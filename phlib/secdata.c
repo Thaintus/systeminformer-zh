@@ -876,10 +876,11 @@ static int __cdecl PhpAccessEntryCompare(
  *
  * \return The string representation of \a Access.
  */
-PPH_STRING PhGetAccessString(
+static PPH_STRING PhpGetAccessString(
     _In_ ACCESS_MASK Access,
     _In_ PPH_ACCESS_ENTRY AccessEntries,
-    _In_ ULONG NumberOfAccessEntries
+    _In_ ULONG NumberOfAccessEntries,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PH_STRING_BUILDER stringBuilder;
@@ -915,7 +916,12 @@ PPH_STRING PhGetAccessString(
             ((Access & accessEntries[i].Access) == accessEntries[i].Access)
             )
         {
-            if (accessEntries[i].ShortName)
+            PCWSTR displayName = ForDisplay && PhGetCurrentLanguage() == PH_LANGUAGE_CHINESE_SIMPLIFIED ?
+                PhLocalizeStringContext(L"security-access", accessEntries[i].Name) : accessEntries[i].Name;
+
+            if (displayName != accessEntries[i].Name)
+                PhAppendStringBuilder2(&stringBuilder, displayName);
+            else if (accessEntries[i].ShortName)
                 PhAppendStringBuilder2(&stringBuilder, accessEntries[i].ShortName);
             else
                 PhAppendStringBuilder2(&stringBuilder, accessEntries[i].Name);
@@ -940,4 +946,24 @@ PPH_STRING PhGetAccessString(
     PhFree(accessEntries);
 
     return PhFinalStringBuilderString(&stringBuilder);
+}
+
+PPH_STRING PhGetAccessString(
+    _In_ ACCESS_MASK Access,
+    _In_ PPH_ACCESS_ENTRY AccessEntries,
+    _In_ ULONG NumberOfAccessEntries
+    )
+{
+    return PhpGetAccessString(Access, AccessEntries, NumberOfAccessEntries, FALSE);
+}
+
+// GUI-only formatter: numeric masks, matching order and source entries are
+// unchanged. Full permission descriptions avoid translating SDK abbreviations.
+PPH_STRING PhGetAccessStringForDisplay(
+    _In_ ACCESS_MASK Access,
+    _In_ PPH_ACCESS_ENTRY AccessEntries,
+    _In_ ULONG NumberOfAccessEntries
+    )
+{
+    return PhpGetAccessString(Access, AccessEntries, NumberOfAccessEntries, TRUE);
 }

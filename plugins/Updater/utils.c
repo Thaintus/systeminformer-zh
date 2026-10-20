@@ -43,7 +43,8 @@ NTSTATUS UpdateShellExecute(
     parameters = PH_AUTO(PhCreateKsiSettingsBlob());
     if (!parameters) parameters = PH_AUTO(PhReferenceEmptyString());
     parameters = PH_AUTO(PhQuoteCommandLine(&parameters->sr, TRUE));
-    parameters = PH_AUTO(PhConcatStrings2(L"-update ", PhGetString(parameters)));
+    parameters = PH_AUTO(PhConcatStrings(4, L"-update ", PhGetString(parameters),
+        L" -language ", PhGetCurrentLanguage() == PH_LANGUAGE_CHINESE_SIMPLIFIED ? L"zh-CN" : L"en-US"));
 
     SystemInformer_PrepareForEarlyShutdown();
 
@@ -73,7 +74,7 @@ NTSTATUS UpdateShellExecute(
 
         if (status != STATUS_CANCELLED) // Ignore UAC decline.
         {
-            PhShowStatus(WindowHandle, L"Unable to execute the setup.", status, 0);
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the setup."), status, 0);
 
             if (Context->StartupCheck)
                 ShowAvailableDialog(Context);

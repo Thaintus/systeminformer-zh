@@ -205,9 +205,9 @@ BOOLEAN PhSipCpuSectionCallback(
 
             // %.2f%% (K: %.2f%%, U: %.2f%%)\n%s\n%s
             PhInitFormatF(&format[0], (cpuKernel + cpuUser) * 100, PhMaxPrecisionUnit);
-            PhInitFormatS(&format[1], L"% (K: ");
+            PhInitFormatS(&format[1], PhLocalizeString(L"% (K: "));
             PhInitFormatF(&format[2], cpuKernel * 100, PhMaxPrecisionUnit);
-            PhInitFormatS(&format[3], L"%, U: ");
+            PhInitFormatS(&format[3], PhLocalizeString(L"%, U: "));
             PhInitFormatF(&format[4], cpuUser * 100, PhMaxPrecisionUnit);
             PhInitFormatS(&format[5], L"%)");
             PhInitFormatSR(&format[6], PH_AUTO_T(PH_STRING, PhSipGetMaxCpuString(getTooltipText->Index))->sr);
@@ -897,9 +897,9 @@ BOOLEAN NTAPI PhSipCpuGraphCallback(
 
                     // %.2f%% (K: %.2f%%, U: %.2f%%)
                     PhInitFormatF(&format[0], (cpuKernel + cpuUser) * 100, PhMaxPrecisionUnit);
-                    PhInitFormatS(&format[1], L"% (K: ");
+                    PhInitFormatS(&format[1], PhLocalizeString(L"% (K: "));
                     PhInitFormatF(&format[2], cpuKernel * 100, PhMaxPrecisionUnit);
-                    PhInitFormatS(&format[3], L"%, U: ");
+                    PhInitFormatS(&format[3], PhLocalizeString(L"%, U: "));
                     PhInitFormatF(&format[4], cpuUser * 100, PhMaxPrecisionUnit);
 
                     if (CpuFrequencyInformation)
@@ -965,9 +965,9 @@ BOOLEAN NTAPI PhSipCpuGraphCallback(
 
                         // %.2f%% (K: %.2f%%, U: %.2f%%)\n%s\n%s
                         PhInitFormatF(&format[0], (cpuKernel + cpuUser) * 100, PhMaxPrecisionUnit);
-                        PhInitFormatS(&format[1], L"% (K: ");
+                        PhInitFormatS(&format[1], PhLocalizeString(L"% (K: "));
                         PhInitFormatF(&format[2], cpuKernel * 100, PhMaxPrecisionUnit);
-                        PhInitFormatS(&format[3], L"%, U: ");
+                        PhInitFormatS(&format[3], PhLocalizeString(L"%, U: "));
                         PhInitFormatF(&format[4], cpuUser * 100, PhMaxPrecisionUnit);
                         PhInitFormatS(&format[5], L"%)");
                         PhInitFormatSR(&format[6], PH_AUTO_T(PH_STRING, PhSipGetMaxCpuString(getTooltipText->Index))->sr);
@@ -994,9 +994,9 @@ BOOLEAN NTAPI PhSipCpuGraphCallback(
 
                         // %.2f%% (K: %.2f%%, U: %.2f%%)%s\n%s
                         PhInitFormatF(&format[count++], (cpuKernel + cpuUser) * 100, PhMaxPrecisionUnit);
-                        PhInitFormatS(&format[count++], L"% (K: ");
+                        PhInitFormatS(&format[count++], PhLocalizeString(L"% (K: "));
                         PhInitFormatF(&format[count++], cpuKernel * 100, PhMaxPrecisionUnit);
-                        PhInitFormatS(&format[count++], L"%, U: ");
+                        PhInitFormatS(&format[count++], PhLocalizeString(L"%, U: "));
                         PhInitFormatF(&format[count++], cpuUser * 100, PhMaxPrecisionUnit);
                         PhInitFormatS(&format[count++], L"%)");
                         PhInitFormatSR(&format[count++], PH_AUTO_T(PH_STRING, PhSipGetMaxCpuString(getTooltipText->Index))->sr);
@@ -1005,9 +1005,9 @@ BOOLEAN NTAPI PhSipCpuGraphCallback(
                         if (PhSystemProcessorInformation.SingleProcessorGroup)
                         {
                             PhInitFormatU(&format[count++], index);
-                            PhInitFormatS(&format[count++], L", Core ");
+                            PhInitFormatS(&format[count++], PhLocalizeString(L", Core "));
                             PhInitFormatU(&format[count++], PhSipGetProcessorRelationshipIndex(RelationProcessorCore, index));
-                            PhInitFormatS(&format[count++], L", Socket ");
+                            PhInitFormatS(&format[count++], PhLocalizeString(L", Socket "));
                             PhInitFormatU(&format[count++], PhSipGetProcessorRelationshipIndex(RelationProcessorPackage, index));
                         }
                         else
@@ -1018,26 +1018,26 @@ BOOLEAN NTAPI PhSipCpuGraphCallback(
                             if (NT_SUCCESS(PhGetProcessorNumberFromIndex(index, &processorNumber)))
                             {
                                 PhInitFormatU(&format[count++], processorNumber.Number);
-                                PhInitFormatS(&format[count++], L", Group ");
+                                PhInitFormatS(&format[count++], PhLocalizeString(L", Group "));
                                 PhInitFormatU(&format[count++], processorNumber.Group);
 
                                 if (PhGetNumaProcessorNode(&processorNumber, &processorNode))
                                 {
-                                    PhInitFormatS(&format[count++], L", Node ");
+                                    PhInitFormatS(&format[count++], PhLocalizeString(L", Node "));
                                     PhInitFormatU(&format[count++], processorNode);
                                 }
                                 else
                                 {
-                                    PhInitFormatS(&format[count++], L", Node ");
+                                    PhInitFormatS(&format[count++], PhLocalizeString(L", Node "));
                                     PhInitFormatU(&format[count++], 0);
                                 }
                             }
                             else
                             {
                                 PhInitFormatU(&format[count++], index);
-                                PhInitFormatS(&format[count++], L", Group ");
+                                PhInitFormatS(&format[count++], PhLocalizeString(L", Group "));
                                 PhInitFormatU(&format[count++], ULONG_MAX);
-                                PhInitFormatS(&format[count++], L", Node ");
+                                PhInitFormatS(&format[count++], PhLocalizeString(L", Node "));
                                 PhInitFormatU(&format[count++], ULONG_MAX);
                             }
                         }
@@ -1049,14 +1049,14 @@ BOOLEAN NTAPI PhSipCpuGraphCallback(
                             PhInitFormatS(&format[count++], L"\n");
 
                             if (PhIsCoreParked(index))
-                                PhInitFormatS(&format[count++], L"Parked\n");
+                                PhInitFormatS(&format[count++], PhLocalizeString(L"Parked\n"));
                         }
                         else
                         {
                             PhInitFormatS(&format[count++], L"\n");
 
                             if (PhIsCoreParked(index))
-                                PhInitFormatS(&format[count++], L"Parked\n");
+                                PhInitFormatS(&format[count++], PhLocalizeString(L"Parked\n"));
                         }
 
                         PhInitFormatSR(&format[count++], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -1125,27 +1125,27 @@ VOID PhSipUpdateCpuPanel(
         switch (PhGetVirtualStatus())
         {
         case PhVirtualStatusVirtualMachine:
-            PhSetWindowText(CpuVirtualizationLabel, L"Virtual machine");
+            PhSetWindowText(CpuVirtualizationLabel, PhLocalizeString(L"Virtual machine"));
             break;
         case PhVirtualStatusEnabledHyperV:
         case PhVirtualStatusEnabledFirmware:
-            PhSetWindowText(CpuVirtualizationLabel, L"Enabled");
+            PhSetWindowText(CpuVirtualizationLabel, PhLocalizeString(L"Enabled"));
             break;
         case PhVirtualStatusDisabledWithHyperV:
-            PhSetWindowText(CpuVirtualizationLabel, L"Disabled / Hyper-V");
+            PhSetWindowText(CpuVirtualizationLabel, PhLocalizeString(L"Disabled / Hyper-V"));
             break;
         case PhVirtualStatusDisabled:
-            PhSetWindowText(CpuVirtualizationLabel, L"Disabled");
+            PhSetWindowText(CpuVirtualizationLabel, PhLocalizeString(L"Disabled"));
             break;
         case PhVirtualStatusNotCapable:
         default:
-            PhSetWindowText(CpuVirtualizationLabel, L"Not capable");
+            PhSetWindowText(CpuVirtualizationLabel, PhLocalizeString(L"Not capable"));
             break;
         }
 
-        PhSetDialogItemText(CpuPanel, IDC_ZL1CACHE_V, CpuL1CacheSize ? PhaFormatSize(CpuL1CacheSize, ULONG_MAX)->Buffer : L"N/A");
-        PhSetDialogItemText(CpuPanel, IDC_ZL2CACHE_V, CpuL2CacheSize ? PhaFormatSize(CpuL2CacheSize, ULONG_MAX)->Buffer : L"N/A");
-        PhSetDialogItemText(CpuPanel, IDC_ZL3CACHE_V, CpuL3CacheSize ? PhaFormatSize(CpuL3CacheSize, ULONG_MAX)->Buffer : L"N/A");
+        PhSetDialogItemText(CpuPanel, IDC_ZL1CACHE_V, CpuL1CacheSize ? PhaFormatSize(CpuL1CacheSize, ULONG_MAX)->Buffer : PhLocalizeString(L"N/A"));
+        PhSetDialogItemText(CpuPanel, IDC_ZL2CACHE_V, CpuL2CacheSize ? PhaFormatSize(CpuL2CacheSize, ULONG_MAX)->Buffer : PhLocalizeString(L"N/A"));
+        PhSetDialogItemText(CpuPanel, IDC_ZL3CACHE_V, CpuL3CacheSize ? PhaFormatSize(CpuL3CacheSize, ULONG_MAX)->Buffer : PhLocalizeString(L"N/A"));
     }
 
     // %.2f%%

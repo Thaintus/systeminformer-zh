@@ -54,7 +54,7 @@ VOID EtUpdateBigPoolTable(
                 Context->ListViewHandle,
                 itemIndex,
                 2,
-                L"Yes"
+                PhLocalizeString(L"Yes")
                 );
         }
         else
@@ -63,7 +63,7 @@ VOID EtUpdateBigPoolTable(
                 Context->ListViewHandle,
                 itemIndex,
                 2,
-                L"No"
+                PhLocalizeString(L"No")
                 );
         }
     }
@@ -105,13 +105,13 @@ INT_PTR CALLBACK EtBigPoolMonDlgProc(
 
             PhSetApplicationWindowIcon(WindowHandle);
 
-            PhSetWindowText(WindowHandle, PhaFormatString(L"Large Allocations (%s)", context->TagString)->Buffer);
+            PhSetWindowText(WindowHandle, PhaFormatString(PhLocalizeString(L"Large Allocations (%s)"), context->TagString)->Buffer);
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 150, L"Address");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"Size");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"NonPaged");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 150, PhLocalizeString(L"Address"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Size"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"NonPaged"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
@@ -195,7 +195,7 @@ INT_PTR CALLBACK EtBigPoolMonDlgProc(
                             break;
 
                         menu = PhCreateEMenu();
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"&Copy", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                         PhInsertCopyListViewEMenuItem(menu, USHRT_MAX, context->ListViewHandle);
 
                         selectedItem = PhShowEMenu(

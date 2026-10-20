@@ -8,6 +8,16 @@ on:
     branches: ['master']
 
 jobs:
+  localization:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+    - name: Validate bilingual resources and UI catalog
+      run: python -X utf8 tools/localization/validate.py
+
   build:
     permissions:
       contents: read

@@ -130,3 +130,6 @@ END
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
+#ifndef APSTUDIO_INVOKED
+#include "UserNotes.zh-CN.rcinc"
+#endif

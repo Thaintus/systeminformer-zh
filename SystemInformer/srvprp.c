@@ -472,8 +472,8 @@ static VOID PhServicePropertiesRefreshControls(
     PPH_STRING serviceStartTypeString;
     PPH_STRING serviceTypeString;
 
-    serviceStartTypeString = PH_AUTO(PhGetWindowText(Context->StartTypeWindowHandle));
-    serviceTypeString = PH_AUTO(PhGetWindowText(Context->TypeWindowHandle));
+    serviceStartTypeString = PH_AUTO(PhGetComboBoxOriginalString(Context->StartTypeWindowHandle));
+    serviceTypeString = PH_AUTO(PhGetComboBoxOriginalString(Context->TypeWindowHandle));
 
     if (PhEqualString2(serviceStartTypeString, L"Auto start", FALSE))
         EnableWindow(Context->DelayedStartWindowHandle, TRUE);
@@ -555,12 +555,12 @@ INT_PTR CALLBACK PhpServiceGeneralDlgProc(
             context->WindowDpi = PhGetWindowDpi(GetParent(hwndDlg));
             PhSetWindowContext(GetParent(hwndDlg), PH_SERVICE_PROP_CONTEXT, context);
 
-            PhAddComboBoxStringRefs(context->TypeWindowHandle, PhServiceTypeStrings, RTL_NUMBER_OF(PhServiceTypeStrings));
-            PhAddComboBoxStringRefs(context->StartTypeWindowHandle, PhServiceStartTypeStrings, RTL_NUMBER_OF(PhServiceStartTypeStrings));
-            PhAddComboBoxStringRefs(context->ErrorControlWindowHandle, PhServiceErrorControlStrings, RTL_NUMBER_OF(PhServiceErrorControlStrings));
+            PhAddComboBoxStringRefsForDisplay(context->TypeWindowHandle, PhServiceTypeStrings, RTL_NUMBER_OF(PhServiceTypeStrings));
+            PhAddComboBoxStringRefsForDisplay(context->StartTypeWindowHandle, PhServiceStartTypeStrings, RTL_NUMBER_OF(PhServiceStartTypeStrings));
+            PhAddComboBoxStringRefsForDisplay(context->ErrorControlWindowHandle, PhServiceErrorControlStrings, RTL_NUMBER_OF(PhServiceErrorControlStrings));
 
             PhSetWindowText(context->DescriptionWindowHandle, PhGetStringOrEmpty(serviceItem->DisplayName));
-            PhSelectComboBoxString(context->TypeWindowHandle, PhGetServiceTypeString(serviceItem->Type)->Buffer, FALSE);
+            PhSelectComboBoxOriginalString(context->TypeWindowHandle, PhGetServiceTypeString(serviceItem->Type)->Buffer);
 
             startType = serviceItem->StartType;
             errorControl = serviceItem->ErrorControl;
@@ -604,10 +604,10 @@ INT_PTR CALLBACK PhpServiceGeneralDlgProc(
                 PhCloseServiceHandle(serviceHandle);
             }
 
-            PhSelectComboBoxString(context->StartTypeWindowHandle, PhGetServiceStartTypeString(startType)->Buffer, FALSE);
-            PhSelectComboBoxString(context->ErrorControlWindowHandle, PhGetServiceErrorControlString(errorControl)->Buffer, FALSE);
+            PhSelectComboBoxOriginalString(context->StartTypeWindowHandle, PhGetServiceStartTypeString(startType)->Buffer);
+            PhSelectComboBoxOriginalString(context->ErrorControlWindowHandle, PhGetServiceErrorControlString(errorControl)->Buffer);
 
-            PhSetWindowText(context->PassBoxWindowHandle, L"password");
+            PhSetWindowText(context->PassBoxWindowHandle, PhLocalizeString(L"password"));
             Button_SetCheck(context->PassCheckBoxWindowHandle, BST_UNCHECKED);
 
             if (NT_SUCCESS(PhGetServiceDllParameter(serviceItem->Type, &serviceItem->Name->sr, &serviceDll)))
@@ -617,7 +617,7 @@ INT_PTR CALLBACK PhpServiceGeneralDlgProc(
             }
             else
             {
-                PhSetDialogItemText(hwndDlg, IDC_SERVICEDLL, L"N/A");
+                PhSetDialogItemText(hwndDlg, IDC_SERVICEDLL, PhLocalizeString(L"N/A"));
             }
 
             PhServicePropertiesRefreshIcon(context);
@@ -793,9 +793,9 @@ INT_PTR CALLBACK PhpServiceGeneralDlgProc(
                         return TRUE;
                     }
 
-                    newServiceTypeString = PH_AUTO(PhGetWindowText(context->TypeWindowHandle));
-                    newServiceStartTypeString = PH_AUTO(PhGetWindowText(context->StartTypeWindowHandle));
-                    newServiceErrorControlString = PH_AUTO(PhGetWindowText(context->ErrorControlWindowHandle));
+                    newServiceTypeString = PH_AUTO(PhGetComboBoxOriginalString(context->TypeWindowHandle));
+                    newServiceStartTypeString = PH_AUTO(PhGetComboBoxOriginalString(context->StartTypeWindowHandle));
+                    newServiceErrorControlString = PH_AUTO(PhGetComboBoxOriginalString(context->ErrorControlWindowHandle));
                     newServiceType = PhGetServiceTypeInteger(&newServiceTypeString->sr);
                     newServiceStartType = PhGetServiceStartTypeInteger(&newServiceStartTypeString->sr);
                     newServiceErrorControl = PhGetServiceErrorControlInteger(&newServiceErrorControlString->sr);
@@ -920,7 +920,7 @@ INT_PTR CALLBACK PhpServiceGeneralDlgProc(
                     goto Cleanup;
 ErrorCase:
 
-                    PhShowStatus(hwndDlg, L"Unable to change service configuration.", status, 0);
+                    PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to change service configuration."), status, 0);
                     SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, PSNRET_INVALID);
 
 Cleanup:

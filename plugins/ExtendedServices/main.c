@@ -149,7 +149,7 @@ VOID NTAPI ProcessMenuInitializingCallback(
         // * There are no extra submenus.
         if (serviceList->Count != 1)
         {
-            servicesMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, L"Ser&vices", NULL);
+            servicesMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"Ser&vices"), NULL);
         }
 
         // Create and add a menu item for each service.
@@ -169,7 +169,7 @@ VOID NTAPI ProcessMenuInitializingCallback(
             if (serviceList->Count == 1)
             {
                 // "Service (Xxx)"
-                escapedName = PhaFormatString(L"Ser&vice (%s)", escapedName->Buffer);
+                escapedName = PhaFormatString(PhLocalizeString(L"Ser&vice (%s)"), escapedName->Buffer);
             }
 
             serviceMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, escapedName->Buffer, NULL);
@@ -180,11 +180,11 @@ VOID NTAPI ProcessMenuInitializingCallback(
                 servicesMenuItem = serviceMenuItem;
             }
 
-            PhInsertEMenuItem(serviceMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_GOTOSERVICE, L"&Go to service", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, startMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_START, L"Sta&rt", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, continueMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_CONTINUE, L"&Continue", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, pauseMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_PAUSE, L"&Pause", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, stopMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_STOP, L"St&op", serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_GOTOSERVICE, PhLocalizeString(L"&Go to service"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, startMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_START, PhLocalizeString(L"Sta&rt"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, continueMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_CONTINUE, PhLocalizeString(L"&Continue"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, pauseMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_PAUSE, PhLocalizeString(L"&Pause"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, stopMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_STOP, PhLocalizeString(L"St&op"), serviceItem), ULONG_MAX);
 
             // Massive copy and paste from mainwnd.c.
             // == START ==
@@ -297,7 +297,7 @@ VOID NTAPI ServicePropertiesInitializingCallback(
         propSheetPage.dwFlags = PSP_USETITLE;
         propSheetPage.hInstance = NtCurrentImageBase();
         propSheetPage.pszTemplate = MAKEINTRESOURCE(IDD_SRVLIST);
-        propSheetPage.pszTitle = L"Dependencies";
+        propSheetPage.pszTitle = PhLocalizeString(L"Dependencies");
         propSheetPage.pfnDlgProc = EspServiceDependenciesDlgProc;
         propSheetPage.lParam = (LPARAM)serviceItem;
         objectProperties->Pages[objectProperties->NumberOfPages++] = CreatePropertySheetPage(&propSheetPage);
@@ -311,7 +311,7 @@ VOID NTAPI ServicePropertiesInitializingCallback(
         propSheetPage.dwFlags = PSP_USETITLE;
         propSheetPage.hInstance = NtCurrentImageBase();
         propSheetPage.pszTemplate = MAKEINTRESOURCE(IDD_SRVLIST);
-        propSheetPage.pszTitle = L"Dependents";
+        propSheetPage.pszTitle = PhLocalizeString(L"Dependents");
         propSheetPage.pfnDlgProc = EspServiceDependentsDlgProc;
         propSheetPage.lParam = (LPARAM)serviceItem;
         objectProperties->Pages[objectProperties->NumberOfPages++] = CreatePropertySheetPage(&propSheetPage);
@@ -325,7 +325,7 @@ VOID NTAPI ServicePropertiesInitializingCallback(
         propSheetPage.dwFlags = PSP_USETITLE;
         propSheetPage.hInstance = NtCurrentImageBase();
         propSheetPage.pszTemplate = MAKEINTRESOURCE(IDD_SRVTRIGGERS);
-        propSheetPage.pszTitle = L"Triggers";
+        propSheetPage.pszTitle = PhLocalizeString(L"Triggers");
         propSheetPage.pfnDlgProc = EspServiceTriggersDlgProc;
         propSheetPage.lParam = (LPARAM)serviceItem;
         objectProperties->Pages[objectProperties->NumberOfPages++] = CreatePropertySheetPage(&propSheetPage);
@@ -339,7 +339,7 @@ VOID NTAPI ServicePropertiesInitializingCallback(
         propSheetPage.dwFlags = PSP_USETITLE;
         propSheetPage.hInstance = NtCurrentImageBase();
         propSheetPage.pszTemplate = MAKEINTRESOURCE(IDD_SRVPACKAGE);
-        propSheetPage.pszTitle = L"Package";
+        propSheetPage.pszTitle = PhLocalizeString(L"Package");
         propSheetPage.pfnDlgProc = EspPackageServiceDlgProc;
         propSheetPage.lParam = (LPARAM)serviceItem;
         objectProperties->Pages[objectProperties->NumberOfPages++] = CreatePropertySheetPage(&propSheetPage);
@@ -367,7 +367,7 @@ VOID NTAPI ServicePropertiesInitializingCallback(
         propSheetPage.dwFlags = PSP_USETITLE;
         propSheetPage.hInstance = NtCurrentImageBase();
         propSheetPage.pszTemplate = MAKEINTRESOURCE(IDD_SRVOTHER);
-        propSheetPage.pszTitle = L"Other";
+        propSheetPage.pszTitle = PhLocalizeString(L"Other");
         propSheetPage.pfnDlgProc = EspServiceOtherDlgProc;
         propSheetPage.lParam = (LPARAM)serviceItem;
         objectProperties->Pages[objectProperties->NumberOfPages++] = CreatePropertySheetPage(&propSheetPage);
@@ -400,7 +400,7 @@ VOID NTAPI ServiceMenuInitializingCallback(
 
         PhInsertEMenuItem(
             menuInfo->Menu,
-            PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_RESTART, L"R&estart", menuInfo->u.Service.Services[0]),
+            PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_RESTART, PhLocalizeString(L"R&estart"), menuInfo->u.Service.Services[0]),
             indexOfMenuItem
             );
     }
@@ -460,7 +460,7 @@ VOID MiListSectionMenuInitializingCallback(
         // * There are no extra submenus.
         if (serviceList->Count != 1)
         {
-            servicesMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, L"Ser&vices", NULL);
+            servicesMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"Ser&vices"), NULL);
         }
 
         // Create and add a menu item for each service.
@@ -480,7 +480,7 @@ VOID MiListSectionMenuInitializingCallback(
             if (serviceList->Count == 1)
             {
                 // "Service (Xxx)"
-                escapedName = PhaFormatString(L"Ser&vice (%s)", escapedName->Buffer);
+                escapedName = PhaFormatString(PhLocalizeString(L"Ser&vice (%s)"), escapedName->Buffer);
             }
 
             serviceMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, escapedName->Buffer, NULL);
@@ -491,11 +491,11 @@ VOID MiListSectionMenuInitializingCallback(
                 servicesMenuItem = serviceMenuItem;
             }
 
-            PhInsertEMenuItem(serviceMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_GOTOSERVICE, L"&Go to service", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, startMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_START, L"Sta&rt", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, continueMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_CONTINUE, L"&Continue", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, pauseMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_PAUSE, L"&Pause", serviceItem), ULONG_MAX);
-            PhInsertEMenuItem(serviceMenuItem, stopMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_STOP, L"St&op", serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_GOTOSERVICE, PhLocalizeString(L"&Go to service"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, startMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_START, PhLocalizeString(L"Sta&rt"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, continueMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_CONTINUE, PhLocalizeString(L"&Continue"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, pauseMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_PAUSE, PhLocalizeString(L"&Pause"), serviceItem), ULONG_MAX);
+            PhInsertEMenuItem(serviceMenuItem, stopMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, ID_SERVICE_STOP, PhLocalizeString(L"St&op"), serviceItem), ULONG_MAX);
 
             // Massive copy and paste from mainwnd.c.
             // == START ==
@@ -589,8 +589,8 @@ LOGICAL DllMain(
             if (!PluginInstance)
                 return FALSE;
 
-            info->DisplayName = L"Extended Services";
-            info->Description = L"Extends service management capabilities.";
+            info->DisplayName = PhLocalizeString(L"Extended Services");
+            info->Description = PhLocalizeString(L"Extends service management capabilities.");
 
             PhRegisterCallback(
                 PhGetPluginCallback(PluginInstance, PluginCallbackMenuItem),

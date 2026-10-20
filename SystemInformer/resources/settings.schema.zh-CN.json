@@ -1,0 +1,7202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/systeminformer/settings.schema.zh-CN.json",
+  "title": "System Informer 设置 (settings.json)",
+  "description": "System Informer JSON 设置文件的 schema。包含已知设置键，并允许插件增加设置键。每个属性说明包含值的格式及设置用途。",
+  "type": "object",
+  "properties": {
+    "InterfaceLanguage": {
+      "description": "界面语言，以十六进制 LANGID 字符串保存：804 为简体中文，409 为英文。重新启动应用后生效；未知值回退到英文。",
+      "type": "string",
+      "enum": [
+        "804",
+        "409"
+      ]
+    },
+    "$schema": {
+      "type": "string",
+      "description": "供编辑器使用的可选 schema 引用。",
+      "examples": [
+        "https://example.com/systeminformer/SystemInformer.exe.settings.schema.json"
+      ]
+    },
+    "AllowOnlyOneInstance": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用（1）时只允许运行一个实例；禁用（0）时允许运行多个实例。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "CloseOnEscape": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用（1）时允许使用 ESC 键关闭窗口；禁用（0）时不允许使用 ESC 键关闭窗口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "DbgHelpSearchPath": {
+      "type": "string",
+      "description": "设置：符号解析的搜索路径。由分号分隔的本地路径与符号服务器连接字符串组成，用于查找 PDB 文件，例如 srv*C:\\Symbols*https://msdl.microsoft.com/download/symbols。"
+    },
+    "DbgHelpUndecorate": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制是否将 C++ 修饰符号名还原为可读的函数签名。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "DisabledPlugins": {
+      "type": "string",
+      "description": "设置：禁用插件列表，包含禁止加载的插件文件名。"
+    },
+    "ElevationLevel": {
+      "description": "控制需要提升权限时的默认操作，例如自动提示请求管理员权限。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "EnableAdvancedOptions": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在设置界面启用高级选项卡，以使用更多功能。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableAvxSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 AVX SIMD 指令以提高性能；出现 AVX 相关崩溃时可禁用（设为 0）。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableBitmapSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用菜单和界面元素的位图支持。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableBreakOnTermination": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在进程右键菜单启用“关键进程”选项，允许将进程标记为关键进程（终止它会导致系统崩溃）。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableBootObjectsEnumerate": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制主菜单中的启动对象枚举。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableCommandLineTooltips": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：悬停进程时，在工具提示中显示完整命令行参数。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableCycleCpuUsage": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：根据消耗的 CPU 周期计算使用率，以提供更准确的数据。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableDeferredLayout": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：延迟主窗口布局和重绘以提高性能；出现窗口显示异常时可禁用（设为 0）。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableDeviceSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用硬件设备和驱动的监视与枚举。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableDeviceNotifySupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用设备连接和移除事件通知。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableImageCoherencySupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：扫描内存映像并与磁盘文件比较，以检测修改或代码注入。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableInstantTooltips": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：悬停界面元素时立即显示工具提示，不延迟。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableHeapReflection": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用堆反射（进程快照）检查堆内存，无需挂起目标进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableHeapMemoryTagging": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用堆内存标记（MTE），帮助检测内存损坏。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableLastProcessShutdown": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：让 System Informer 在系统关机时最后退出，以诊断关机过程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableLinuxSubsystemSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用对适用于 Linux 的 Windows 子系统（WSL）进程与发行版的检测和监视。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableHandleSnapshot": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用句柄快照进行枚举，显示进程已打开的句柄。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableMinidumpKernelMinidump": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：创建进程小型转储时，同时生成内核小型转储。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableMinidumpSnapshot": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：创建小型转储时使用进程快照（PSS），无需挂起进程即可捕获其状态。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableMonospaceFont": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在列表和文本中使用等宽字体。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableNetworkBoundConnections": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在网络页显示已绑定的网络连接（监听端口）。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableNetworkResolve": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：将远端 IP 地址解析为主机名。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableNetworkResolveDoH": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用 DNS over HTTPS（DoH）解析网络地址，以改善隐私与安全性。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableMemStringsTreeDialog": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用树视图对话框显示内存字符串。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnablePackageIconSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：显示 Windows 应用商店打包进程的图标。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableProcessHandlePnPDeviceNameSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：从进程句柄解析即插即用（PnP）设备名称。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnablePlugins": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启动时加载插件。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnablePluginsNative": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启动时使用替代方式加载插件。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableGraphMaxScale": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：根据已观察到的最大值自动缩放图表。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableGraphMaxText": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在图表上以文本显示最大值。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableServiceNonPoll": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用事件监视服务状态变化，替代定期轮询以提高性能。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableServiceNonPollNotify": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用非轮询监视时启用服务状态变化通知。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableServiceStage2": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用更详细的第二阶段服务信息枚举。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableServiceProgressDialog": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启动、停止等服务控制操作期间显示进度对话框。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableShellExecuteSkipIfeoDebugger": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：通过 ShellExecute 启动进程时跳过映像文件执行选项（IFEO）调试器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableStage2": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用第二阶段进程信息，例如映像验证和签名扫描。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableStreamerMode": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用直播模式，在屏幕共享期间隐藏应用及敏感信息，以保护隐私。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableStartAsAdmin": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启动时自动以管理员身份运行。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableStartAsAdminAlwaysOnTop": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：以管理员权限启动时保持窗口置顶。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableDefaultSafePlugins": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：加载默认的一组安全插件。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableSecurityAdvancedDialog": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用高级安全描述符编辑器，以查看和修改对象权限。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableShortRelativeStartTime": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：以简短相对时间（例如 '1m ago'）显示启动时间，替代绝对时间戳。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableShutdownCriticalMenu": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在关机菜单显示关键关机选项。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableShutdownBootMenu": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在关机菜单显示启动选项。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableSilentCrashNotify": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：向本地系统报告应用的静默崩溃。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableThemeSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用自定义主题，例如深色模式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableThemeAcrylicSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在界面中启用亚克力（模糊）材质效果。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableThemeAcrylicWindowSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在主窗口背景启用亚克力（模糊）效果。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableThemeAnimation": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用自定义主题中的界面元素动画。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableThemeNativeButtons": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：强制使用 Windows 原生样式按钮，替代自定义主题按钮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableThreadStackInlineSymbols": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在线程堆栈中解析并显示内联函数符号。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableThreadStackLineInformation": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在线程堆栈中获取并显示符号源代码行信息。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableTokenRemovedPrivileges": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：显示已从进程令牌移除的权限。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableTooltipSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：显示各种界面元素的工具提示。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableUpdateDefaultFirmwareBootEntry": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：将默认固件启动项更新为下一次选择的启动选项。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableVersionSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：提取并显示文件版本信息。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableWarnings": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：对可能危险的操作显示常规警告对话框。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableWarningsRunas": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用“运行身份”功能时显示警告对话框。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnableWindowText": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在窗口标题中显示文本。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "EnvironmentTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存环境变量列表的列配置，包括宽度、顺序和可见性。"
+    },
+    "EnvironmentTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存环境变量列表的排序列和排序方向。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "EnvironmentTreeListFlags": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存控制环境变量列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchControlRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchControlCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchColumnsRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在列选择器搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchColumnsCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在列选择器搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchFindObjectsRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在查找句柄或 DLL 搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchFindObjectsCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在查找句柄或 DLL 搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchMonitorRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在监视搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchMonitorCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在监视搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchMemoryStringsRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在内存字符串搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchMemoryStringsCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在内存字符串搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchOptionsRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在选项搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchOptionsCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在选项搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchEnvironmentRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在环境变量搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchEnvironmentCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在环境变量搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchHandlesRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在句柄搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchHandlesCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在句柄搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchMemoryRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在内存搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchMemoryCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在内存搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchModulesRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在模块搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchModulesCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在模块搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchThreadsRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在线程搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchThreadsCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在线程搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchWmiProvidersRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在WMI 提供程序搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchWmiProvidersCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在WMI 提供程序搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchPackagesRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在程序包搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchPackagesCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在程序包搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchThreadStacksRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在线程堆栈搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchThreadStacksCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在线程堆栈搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchUsersRegex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在用户搜索框中启用正则表达式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchUsersCaseSensitive": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在用户搜索框中启用区分大小写的匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FindObjTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存查找句柄/DLL 列表的列配置。"
+    },
+    "FindObjWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存查找句柄/DLL窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "FindObjWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存查找句柄/DLL窗口的大小。"
+    },
+    "ThreadStacksTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存线程堆栈列表的列配置。"
+    },
+    "ThreadStacksWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存线程堆栈窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ThreadStacksWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存线程堆栈窗口的大小。"
+    },
+    "FileBrowseExecutable": {
+      "type": "string",
+      "description": "设置：保存用于浏览文件的可执行文件路径。"
+    },
+    "FirstRun": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：表示应用是否首次运行的布尔标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "Font": {
+      "type": "string",
+      "description": "设置：配置应用主字体。"
+    },
+    "FontMonospace": {
+      "type": "string",
+      "description": "设置：配置特定视图使用的等宽字体。"
+    },
+    "FontQuality": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：配置字体渲染质量，例如 ClearType。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ForceNoParent": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：强制子窗口不关联父窗口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HandleTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存句柄列表的列配置。"
+    },
+    "HandleTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存句柄列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HandleTreeListFlags": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存控制句柄列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HandlePropertiesWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存句柄属性窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HandlePropertiesWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存句柄属性窗口的大小。"
+    },
+    "HandleStatisticsListViewColumns": {
+      "type": "string",
+      "description": "设置：保存句柄统计列表的列配置。"
+    },
+    "HandleStatisticsListViewSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存句柄统计列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HandleStatisticsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存句柄统计窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HandleStatisticsWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存句柄统计窗口的大小。"
+    },
+    "HideDefaultServices": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在服务列表中隐藏默认系统服务。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideDriverServices": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在服务列表中隐藏驱动服务。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideFreeRegions": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在内存编辑器中隐藏空闲区域。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideOnClose": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：关闭窗口时最小化到系统托盘，而不退出程序。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideOnMinimize": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：窗口最小化时收起到系统托盘。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideOtherUserProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：隐藏其他用户的进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideSignedProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：隐藏具有有效数字签名的进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideMicrosoftProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：隐藏由 Microsoft 签名的进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HideWaitingConnections": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：隐藏处于等待状态的网络连接。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HighlightingDuration": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设置新建和已终止进程保持高亮的时长（毫秒）。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "IconBalloonShowIcon": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制托盘图标气泡通知的可见性。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "IconBalloonMuteSound": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：将托盘图标气泡通知静音。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ToastNotifyEnabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用 Windows Toast 通知代替传统气泡提示。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "IconTrayGuids": {
+      "type": "string",
+      "description": "设置：保存需要持久化或管理的托盘图标 GUID。"
+    },
+    "IconTrayPersistGuidEnabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：持久化托盘图标 GUID，以在重新启动后保留设置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "IconTrayLazyStartDelay": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启动时延迟创建托盘图标。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "IconIgnoreBalloonClick": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：忽略对托盘气泡通知的点击。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "IconSettings": {
+      "type": "string",
+      "description": "设置：保存托盘图标配置数据。"
+    },
+    "IconNotifyMask": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：控制哪些事件触发托盘图标通知的位掩码。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "IconProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：配置各进程的托盘图标。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "IconSingleClick": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：单击托盘图标即可打开主窗口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "IconTogglesVisibility": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：点击托盘图标时切换主窗口显示或隐藏。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "IconTransparencyEnabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用托盘图标透明效果。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "InformationWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存系统信息窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "InformationWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存系统信息窗口的大小。"
+    },
+    "ImageCoherencyScanLevel": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：设置映像一致性扫描的深度或级别。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "JobListViewColumns": {
+      "type": "string",
+      "description": "设置：保存作业列表的列配置。"
+    },
+    "LogEntries": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设置应用日志保留的条目数量。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "LogListViewColumns": {
+      "type": "string",
+      "description": "设置：保存日志列表的列配置。"
+    },
+    "LogWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存日志窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "LogWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存日志窗口的大小。"
+    },
+    "MainWindowAlwaysOnTop": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保持主窗口置顶。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MainWindowClassName": {
+      "type": "string",
+      "description": "设置：保存主窗口的窗口类名。"
+    },
+    "MainWindowOpacity": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制主窗口的不透明度或透明度。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MainWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存主窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MainWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存主窗口的大小。"
+    },
+    "MainWindowState": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存主窗口状态，包括最大化、最小化和正常状态。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MainWindowTabRestoreEnabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启动时恢复之前选择的选项卡。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MainWindowTabRestoreIndex": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存启动时要恢复的选项卡索引。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MaxSizeUnit": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：配置最大大小显示使用的单位，例如 KB、MB。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "MaxPrecisionUnit": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：配置数值的精度单位。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "MemEditBytesPerRow": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设置内存编辑器每行显示的字节数。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "MemEditGotoChoices": {
+      "type": "string",
+      "description": "设置：保存内存编辑器“转到”对话框的历史地址。"
+    },
+    "MemEditPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存内存编辑器窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemEditSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存内存编辑器窗口的大小。"
+    },
+    "MemFilterChoices": {
+      "type": "string",
+      "description": "设置：保存内存搜索使用的历史筛选字符串。"
+    },
+    "MemResultsListViewColumns": {
+      "type": "string",
+      "description": "设置：保存内存搜索结果的列配置。"
+    },
+    "MemResultsPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存内存搜索结果窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemResultsSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存内存搜索结果窗口的大小。"
+    },
+    "MemoryListFlags": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存控制内存列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "MemoryTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存内存树列表的列配置。"
+    },
+    "MemoryTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存内存树列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemoryListsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存内存列表窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemoryReadWriteAddressChoices": {
+      "type": "string",
+      "description": "设置：保存内存读写操作的历史地址。"
+    },
+    "MemoryModifiedWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存已修改内存窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemoryModifiedWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存已修改内存窗口的大小。"
+    },
+    "MemoryModifiedListViewColumns": {
+      "type": "string",
+      "description": "设置：保存已修改内存列表的列配置。"
+    },
+    "MemoryModifiedListViewSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存已修改内存列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemStringsTreeListColumns": {
+      "type": "string",
+      "description": "设置：保存内存字符串列表的列配置。"
+    },
+    "MemStringsTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存内存字符串列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemStringsTreeListFlags": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存控制内存字符串列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "MemStringsMinimumLength": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设置内存扫描检测字符串的最小长度。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "MemStringsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存内存字符串窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MemStringsWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存内存字符串窗口的大小。"
+    },
+    "MiniInfoContainerClassName": {
+      "type": "string",
+      "description": "设置：保存迷你信息容器的窗口类名。"
+    },
+    "MiniInfoGraphClickSwitchesSection": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制点击迷你信息图表时是否切换到对应分区。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MiniInfoShowGraphsDefault": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：仅启用一个托盘图标时，默认显示迷你信息图表分区。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MiniInfoWindowClassName": {
+      "type": "string",
+      "description": "设置：保存迷你信息窗口的窗口类名。"
+    },
+    "MiniInfoWindowEnabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用迷你信息浮层窗口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MiniInfoWindowOpacity": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制迷你信息窗口的不透明度。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MiniInfoWindowPinned": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：将迷你信息窗口固定到桌面。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MiniInfoWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存迷你信息窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "MiniInfoWindowRefreshAutomatically": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用迷你信息窗口自动刷新。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "MiniInfoWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存迷你信息窗口的大小。"
+    },
+    "ModuleTreeListFlags": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存控制模块列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ModuleTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存模块列表的列配置。"
+    },
+    "ModuleTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存模块列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "NetworkTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存网络列表的列配置。"
+    },
+    "NetworkTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存网络列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "NonPollFlushInterval": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设置非轮询模式下的数据刷新间隔。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "NoPurgeProcessRecords": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：不清除已终止进程的记录。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "OptionsCustomColorList": {
+      "type": "string",
+      "description": "设置：保存在选项中定义的自定义颜色列表。"
+    },
+    "OptionsWindowAdvancedColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存高级选项列表的列配置。"
+    },
+    "OptionsWindowAdvancedFlags": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存高级选项窗口的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "OptionsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存选项窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "OptionsWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存选项窗口的大小。"
+    },
+    "PageFileWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存分页文件信息窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "PageFileWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存分页文件信息窗口的大小。"
+    },
+    "PageFileListViewColumns": {
+      "type": "string",
+      "description": "设置：保存分页文件列表的列配置。"
+    },
+    "PluginManagerTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存插件管理器列表的列配置。"
+    },
+    "ProcessServiceListViewColumns": {
+      "type": "string",
+      "description": "设置：保存进程服务列表的列配置。"
+    },
+    "ProcessTreeColumnSetConfig": {
+      "type": "string",
+      "description": "设置：保存进程树列集合配置。"
+    },
+    "ProcessTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存进程树列表的列配置。"
+    },
+    "ProcessTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存进程树列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ProcessTreeListNameDefault": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：设置进程树列表的默认名称列。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ProcPropPage": {
+      "type": "string",
+      "description": "设置：保存最后访问的进程属性页。"
+    },
+    "ProcPropPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存进程属性窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ProcPropSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存进程属性窗口的大小。"
+    },
+    "ProcStatPropPageGroupListViewColumns": {
+      "type": "string",
+      "description": "设置：保存进程统计分组的列配置。"
+    },
+    "ProcStatPropPageGroupListViewSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存进程统计分组的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ProcStatPropPageGroupStates": {
+      "type": "string",
+      "description": "设置：保存进程统计分组的展开状态。"
+    },
+    "ProgramInspectExecutables": {
+      "type": "string",
+      "description": "设置：保存“检查”程序功能的可执行文件列表。"
+    },
+    "PropagateCpuUsage": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在树视图中将子进程 CPU 使用率汇总到父进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ReleaseChannel": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：选择更新通道，例如稳定版或每夜构建。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "RunAsEnableAutoComplete": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用“运行身份”对话框自动补全。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "RunAsProgram": {
+      "type": "string",
+      "description": "设置：保存“运行身份”对话框最后使用的程序路径。"
+    },
+    "RunAsUserName": {
+      "type": "string",
+      "description": "设置：保存“运行身份”对话框最后使用的用户名。"
+    },
+    "RunAsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存运行身份窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "RunAsPackageWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存运行程序包身份窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "RunAsPackageWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存运行程序包身份窗口的大小。"
+    },
+    "RunFileDlgState": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存“运行文件”对话框状态。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SampleCount": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设置性能图表保留的采样数量。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "SampleCountAutomatic": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：根据窗口宽度自动调整采样数量。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScrollToNewProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：自动滚动进程列表以显示新建进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ScrollToRemovedProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：自动滚动进程列表以显示进程移除的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchEngine": {
+      "type": "string",
+      "description": "设置：配置网页搜索使用的搜索引擎。"
+    },
+    "SegmentHeapListViewColumns": {
+      "type": "string",
+      "description": "设置：保存段堆列表的列配置。"
+    },
+    "SegmentHeapListViewSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存段堆列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "SegmentHeapWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存段堆窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "SegmentHeapWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存段堆窗口的大小。"
+    },
+    "SegmentLocksListViewColumns": {
+      "type": "string",
+      "description": "设置：保存段锁列表的列配置。"
+    },
+    "SegmentLocksListViewSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存段锁列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "SegmentLocksWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存段锁窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "SegmentLocksWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存段锁窗口的大小。"
+    },
+    "ServiceWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存服务属性窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ServiceListViewColumns": {
+      "type": "string",
+      "description": "设置：保存服务列表的列配置。"
+    },
+    "ServiceTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存服务树列表的列配置。"
+    },
+    "ServiceTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存服务树列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "SessionShadowHotkey": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：配置启动会话远程控制的快捷键。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ShowPluginLoadErrors": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：插件加载失败时显示错误消息。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ShowCommitInSummary": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在系统摘要图表中显示提交量。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ShowCpuBelow001": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：显示低于 0.01% 的 CPU 使用率。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ShowHexId": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：以十六进制显示进程 ID（PID）。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SortChildProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在树视图中排序子进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SortRootProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在树视图中排序根进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "StartHidden": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启动时隐藏到系统托盘。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SysInfoShowCpuSpeedMhz": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在系统信息窗口中以 MHz 显示 CPU 速度。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SysInfoShowCpuSpeedPerCpu": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：显示每个核心的 CPU 速度。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SysInfoWindowAlwaysOnTop": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保持系统信息窗口置顶。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SysInfoWindowOneGraphPerCpu": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：为每个 CPU 核心显示独立图表。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SysInfoWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存系统信息窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "SysInfoWindowSection": {
+      "type": "string",
+      "description": "设置：保存系统信息窗口最后活动的分区。"
+    },
+    "SysInfoWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存系统信息窗口的大小。"
+    },
+    "SysInfoWindowState": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存系统信息窗口状态，例如最大化状态。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TaskmgrWindowState": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存替代任务管理器窗口的状态。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ThemeWindowForegroundColor": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：主题的自定义前景色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ThemeWindowBackgroundColor": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：主题的自定义背景色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ThemeWindowBackground2Color": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：主题的自定义次背景色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ThemeWindowHighlightColor": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：主题的自定义高亮色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ThemeWindowHighlight2Color": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：主题的自定义次高亮色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ThemeWindowTextColor": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：主题的自定义文字颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ThinRows": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：降低列表行高。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ThreadTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存线程列表的列配置。"
+    },
+    "ThreadTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存线程列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ThreadTreeListFlags": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存控制线程列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ThreadStackTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存线程堆栈列表的列配置。"
+    },
+    "ThreadStackWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存线程堆栈窗口的大小。"
+    },
+    "TokenWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存令牌属性窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "TokenWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存令牌属性窗口的大小。"
+    },
+    "TokenGroupsListViewColumns": {
+      "type": "string",
+      "description": "设置：保存令牌组列表的列配置。"
+    },
+    "TokenGroupsListViewStates": {
+      "type": "string",
+      "description": "设置：保存令牌组状态。"
+    },
+    "TokenGroupsListViewSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存令牌组列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "TokenPrivilegesListViewColumns": {
+      "type": "string",
+      "description": "设置：保存令牌权限列表的列配置。"
+    },
+    "TreeListBorderEnable": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用树列表边框。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TreeListCustomColorsEnable": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用树列表自定义颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TreeListCustomColorText": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：树列表的自定义文字颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TreeListCustomColorFocus": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：树列表的自定义焦点颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TreeListCustomColorSelection": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：树列表的自定义选择颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TreeListCustomRowSize": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：树列表的自定义行高。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TreeListEnableHeaderTotals": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在树列表表头中显示合计。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "TreeListEnableDragReorder": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：允许通过拖动调整树列表列顺序。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UpdateInterval": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设置数据刷新的全局更新间隔。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UserListTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存用户列表的列配置。"
+    },
+    "UserListWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存用户列表窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "UserListWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存用户列表窗口的大小。"
+    },
+    "WmiProviderEnableHiddenMenu": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在 WMI 提供程序视图中启用隐藏菜单项。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "WmiProviderEnableTooltipSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在 WMI 提供程序视图中启用工具提示。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "WmiProviderTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存WMI 提供程序列表的列配置。"
+    },
+    "WmiProviderTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存WMI 提供程序列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "WmiProviderTreeListFlags": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存控制WMI 提供程序列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "VdmHostListViewColumns": {
+      "type": "string",
+      "description": "设置：保存VDM 宿主列表的列配置。"
+    },
+    "ZombieProcessesListViewColumns": {
+      "type": "string",
+      "description": "设置：保存僵尸进程列表的列配置。"
+    },
+    "ZombieProcessesWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存僵尸进程窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ZombieProcessesWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存僵尸进程窗口的大小。"
+    },
+    "ColorNew": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：新建进程或服务的高亮颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorRemoved": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已移除进程或服务的高亮颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorOwnProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用当前用户的进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorOwnProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：当前用户的进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorSystemProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用系统进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorSystemProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：系统进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorServiceProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用服务进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorServiceProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：服务进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorBackgroundProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用后台进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorBackgroundProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：后台进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorJobProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用作业中的进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorJobProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：作业中的进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorWow64Processes": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用WOW64（64 位系统上的 32 位）进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorWow64Processes": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：WOW64 进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorDebuggedProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用正在调试的进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorDebuggedProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：正在调试的进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorElevatedProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用已提升权限（管理员）的进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorElevatedProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已提升权限的进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorHandleFiltered": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用已筛选句柄高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorHandleFiltered": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：已筛选句柄使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UseColorImmersiveProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用沉浸式（UWP）进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorImmersiveProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：沉浸式（UWP）进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorUIAccessProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用UIAccess 进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorUIAccessProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：UIAccess 进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorPicoProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用Pico（WSL）进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorPicoProcesses": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：Pico（WSL）进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorSuspended": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用已挂起进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorSuspended": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已挂起进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorDotNet": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用.NET 进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorDotNet": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：.NET 进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorPacked": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用加壳/压缩映像高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorPacked": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：加壳/压缩映像使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorLowImageCoherency": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用映像一致性较低的进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorLowImageCoherency": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：映像一致性较低的进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorPartiallySuspended": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用部分挂起的进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorPartiallySuspended": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：部分挂起的进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorGuiThreads": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用GUI 线程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorGuiThreads": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：GUI 线程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorRelocatedModules": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用已重定位模块高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorRelocatedModules": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已重定位模块使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorProtectedHandles": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用受保护句柄高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorProtectedHandles": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：受保护句柄使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorProtectedInheritHandles": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用受保护的可继承句柄高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorProtectedInheritHandles": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：受保护的可继承句柄使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorProtectedProcess": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用受保护进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorProtectedProcess": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：受保护进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorInheritHandles": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用可继承句柄高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorInheritHandles": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：可继承句柄使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorEfficiencyMode": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用效率模式中的进程高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorEfficiencyMode": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：效率模式中的进程使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorServiceDisabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用已禁用服务高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorServiceDisabled": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已禁用服务使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorServiceStop": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用已停止服务高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorServiceStop": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已停止服务使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorUnknown": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用未知项目高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorUnknown": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：未知项目使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorSystemThreadStack": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用线程堆栈中的系统帧高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorSystemThreadStack": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：线程堆栈中的系统帧使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorUserThreadStack": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用线程堆栈中的用户帧高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorUserThreadStack": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：线程堆栈中的用户帧使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UseColorInlineThreadStack": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用线程堆栈中的内联帧高亮。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorInlineThreadStack": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：线程堆栈中的内联帧使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "GraphShowText": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在图表上显示文本数值。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "GraphColorMode": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：配置图表颜色模式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ColorCpuKernel": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的内核 CPU 使用率使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorCpuUser": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的用户 CPU 使用率使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorIoReadOther": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的 I/O 读取/其他使用量使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorIoWrite": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的 I/O 写入使用量使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorPrivate": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的私有字节使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorPhysical": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的物理内存使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorPowerUsage": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的功耗使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorTemperature": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的温度使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ColorFanRpm": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：图表中的风扇转速使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "KsiEnable": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 Kernel System Informer（KSystemInformer）驱动。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableWarnings": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用内核驱动相关警告。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiServiceName": {
+      "type": "string",
+      "description": "设置：内核驱动的服务名称。"
+    },
+    "KsiObjectName": {
+      "type": "string",
+      "description": "设置：内核驱动的对象名称。"
+    },
+    "KsiPortName": {
+      "type": "string",
+      "description": "设置：与内核驱动通信的端口名称。"
+    },
+    "KsiAltitude": {
+      "type": "string",
+      "description": "设置：内核驱动的高度（加载顺序）。"
+    },
+    "KsiDisableImageLoadProtection": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：禁用内核驱动的映像加载保护。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableSplashScreen": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：加载驱动期间显示启动画面。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableLoadNative": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用 Native API 加载驱动。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableLoadFilter": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：将驱动作为筛选驱动加载。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiUnloadOnExit": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：应用退出时卸载内核驱动。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiRandomizedPoolTag": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：为驱动内存分配使用随机池标记。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableUnloadProtection": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：防止未经授权的进程卸载驱动。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiDynDataNoEmbedded": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：不使用内核结构的内嵌动态数据。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiClientProcessProtectionLevel": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：设置客户端进程所需的保护级别。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiPreviousTemporaryDriverFile": {
+      "type": "string",
+      "description": "设置：保存之前使用的临时驱动文件路径。"
+    },
+    "KsiEnableFsFeatureOffloadRead": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用文件系统卸载读取功能。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableFsFeatureOffloadWrite": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用文件系统卸载写入功能。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableFsFeatureQueryOpen": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用文件系统查询打开功能。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "KsiEnableFsFeatureBypassIO": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用文件系统 BypassIO 功能。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ProcessHacker.DotNetTools.AsmTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存.NET 程序集树列表的列配置。"
+    },
+    "ProcessHacker.DotNetTools.AsmTreeListFlags": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存.NET 程序集树列表的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ProcessHacker.DotNetTools.AsmTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存.NET 程序集树列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ProcessHacker.DotNetTools.DotNetCategoryIndex": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存 .NET 工具中所选类别的索引。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ProcessHacker.DotNetTools.DotNetListColumns": {
+      "type": "string",
+      "description": "设置：保存.NET 列表的列配置。"
+    },
+    "ProcessHacker.DotNetTools.DotNetListSort": {
+      "type": "string",
+      "description": "设置：保存.NET 列表的排序配置。"
+    },
+    "ProcessHacker.DotNetTools.DotNetListGroupStates": {
+      "type": "string",
+      "description": "设置：保存.NET 列表的分组展开状态。"
+    },
+    "ProcessHacker.DotNetTools.DotNetVerifySignature": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 .NET 程序集签名验证。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedNotifications.LogFileName": {
+      "type": "string",
+      "description": "设置：扩展通知的日志文件路径。"
+    },
+    "ExtendedNotifications.ProcessList": {
+      "type": "string",
+      "description": "设置：配置扩展通知的进程列表。"
+    },
+    "ExtendedNotifications.ServiceList": {
+      "type": "string",
+      "description": "设置：配置扩展通知的服务列表。"
+    },
+    "ExtendedNotifications.DeviceList": {
+      "type": "string",
+      "description": "设置：配置扩展通知的设备列表。"
+    },
+    "ExtendedServices.EnableServicesMenu": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用扩展服务菜单。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.FirstRun": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：表示 Extended Tools 是否首次运行。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.DiskTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存磁盘树列表的列配置。"
+    },
+    "ExtendedTools.DiskTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存磁盘树列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.EnableGpuPerformanceCounters": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 GPU 性能计数器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.EnableNpuPerformanceCounters": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 NPU 性能计数器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.EnableDiskPerformanceCounters": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用磁盘性能计数器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.EnableEtwMonitor": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 ETW（Windows 事件跟踪）监视器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.EnableGpuMonitor": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 GPU 监视器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.EnableNpuMonitor": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 NPU 监视器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.EnableFpsMonitor": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 FPS（每秒帧数）监视器。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.EnableSysInfoGraphs": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用附加系统信息图表。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.UnloadedWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存已卸载模块窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.UnloadedWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存已卸载模块窗口的大小。"
+    },
+    "ExtendedTools.UnloadedListColumns": {
+      "type": "string",
+      "description": "设置：保存已卸载模块列表的列配置。"
+    },
+    "ExtendedTools.ModuleServiceWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存模块服务窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.ModuleServiceWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存模块服务窗口的大小。"
+    },
+    "ExtendedTools.ModuleServiceListColumns": {
+      "type": "string",
+      "description": "设置：保存模块服务列表的列配置。"
+    },
+    "ExtendedTools.GpuDetailsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存GPU 详情窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.GpuDetailsWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存GPU 详情窗口的大小。"
+    },
+    "ExtendedTools.GpuNodesWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存GPU 节点窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.GpuNodesWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存GPU 节点窗口的大小。"
+    },
+    "ExtendedTools.NpuNodesWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存NPU 节点窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.NpuNodesWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存NPU 节点窗口的大小。"
+    },
+    "ExtendedTools.WsWatchWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存工作集监视窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.WsWatchWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存工作集监视窗口的大小。"
+    },
+    "ExtendedTools.WsWatchListColumns": {
+      "type": "string",
+      "description": "设置：保存工作集监视列表的列配置。"
+    },
+    "ExtendedTools.TrayIconGuids": {
+      "type": "string",
+      "description": "设置：保存 Extended Tools 托盘图标的 GUID。"
+    },
+    "ExtendedTools.EnableFahrenheit": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：以华氏度显示温度。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.FwTreeColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存防火墙树列表的列配置。"
+    },
+    "ExtendedTools.FwTreeSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存防火墙树列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.FwIgnorePortScan": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在防火墙视图中忽略端口扫描活动。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.FwIgnoreLoopback": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在防火墙视图中忽略环回流量。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.FwIgnoreAllow": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在防火墙视图中忽略已允许的流量。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.FwSessionGuid": {
+      "type": "string",
+      "pattern": "^\\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\\}$",
+      "description": "GUID 字符串。\n\n设置：保存防火墙视图的会话 GUID。"
+    },
+    "ExtendedTools.ToolbarShowSystemInfoGraph": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在工具栏上显示系统信息图表。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ExtendedTools.WaitChainTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存等待链树列表的列配置。"
+    },
+    "ExtendedTools.WaitChainWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存等待链窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.WaitChainWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存等待链窗口的大小。"
+    },
+    "ExtendedTools.ReparseWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存重解析点窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.ReparseWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存重解析点窗口的大小。"
+    },
+    "ExtendedTools.ReparseListViewColumns": {
+      "type": "string",
+      "description": "设置：保存重解析点列表的列配置。"
+    },
+    "ExtendedTools.ReparseObjidListViewColumns": {
+      "type": "string",
+      "description": "设置：保存重解析对象 ID 列表的列配置。"
+    },
+    "ExtendedTools.ReparseSdListViewColumns": {
+      "type": "string",
+      "description": "设置：保存重解析安全描述符列表的列配置。"
+    },
+    "ExtendedTools.PipeEnumWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存管道枚举窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.PipeEnumWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存管道枚举窗口的大小。"
+    },
+    "ExtendedTools.PipeEnumListViewColumns": {
+      "type": "string",
+      "description": "设置：保存管道枚举列表的列配置。"
+    },
+    "ExtendedTools.PipeEnumListViewColumnsWithKsi": {
+      "type": "string",
+      "description": "设置：保存启用内核支持时的管道枚举列表列配置。"
+    },
+    "ExtendedTools.FirmwareWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存固件窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.FirmwareWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存固件窗口的大小。"
+    },
+    "ExtendedTools.FirmwareListViewColumns": {
+      "type": "string",
+      "description": "设置：保存固件列表的列配置。"
+    },
+    "ExtendedTools.ObjectManagerWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存对象管理器窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.ObjectManagerWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存对象管理器窗口的大小。"
+    },
+    "ExtendedTools.ObjectManagerWindowColumns": {
+      "type": "string",
+      "description": "设置：保存对象管理器窗口的列配置。"
+    },
+    "ExtendedTools.ObjectManagerWindowListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存对象管理器窗口的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.ObjectManagerPropertiesWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存对象管理器属性窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.ObjectManagerLastPath": {
+      "type": "string",
+      "description": "设置：保存对象管理器最后访问的路径。"
+    },
+    "ExtendedTools.ObjectManagerHistory": {
+      "type": "string",
+      "description": "设置：保存对象管理器访问过的历史路径。"
+    },
+    "ExtendedTools.PoolWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存池窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.PoolWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存池窗口的大小。"
+    },
+    "ExtendedTools.PoolTreeViewColumns": {
+      "type": "string",
+      "description": "设置：保存池树视图的列配置。"
+    },
+    "ExtendedTools.PoolTreeViewSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存池树视图的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.BigPoolWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存大池窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.BigPoolWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存大池窗口的大小。"
+    },
+    "ExtendedTools.TpmWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存TPM窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.TpmWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存TPM窗口的大小。"
+    },
+    "ExtendedTools.TpmListViewColumns": {
+      "type": "string",
+      "description": "设置：保存 TPM 列表的列配置。"
+    },
+    "ExtendedTools.SMBIOSWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存SMBIOS窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "ExtendedTools.SMBIOSWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存SMBIOS窗口的大小。"
+    },
+    "ExtendedTools.SMBIOSListViewColumns": {
+      "type": "string",
+      "description": "设置：保存 SMBIOS 列表的列配置。"
+    },
+    "ExtendedTools.SMBIOSShowUndefinedTypes": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：显示未定义的 SMBIOS 类型。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.EnableNDIS": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 NDIS（网络驱动接口规范）监视。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.NetworkList": {
+      "type": "string",
+      "description": "设置：保存网络适配器列表。"
+    },
+    "HardwareDevices.NetworkWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存网络设备窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HardwareDevices.NetworkWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存网络设备窗口的大小。"
+    },
+    "HardwareDevices.NetworkListColumns": {
+      "type": "string",
+      "description": "设置：保存网络设备列表的列配置。"
+    },
+    "HardwareDevices.NetworkListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存网络设备列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HardwareDevices.DiskList": {
+      "type": "string",
+      "description": "设置：保存磁盘驱动器列表。"
+    },
+    "HardwareDevices.DiskWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存磁盘设备窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HardwareDevices.DiskWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存磁盘设备窗口的大小。"
+    },
+    "HardwareDevices.DiskListColumns": {
+      "type": "string",
+      "description": "设置：保存磁盘设备列表的列配置。"
+    },
+    "HardwareDevices.SmartListColumns": {
+      "type": "string",
+      "description": "设置：保存 SMART 属性列表的列配置。"
+    },
+    "HardwareDevices.RaplList": {
+      "type": "string",
+      "description": "设置：保存 RAPL（运行平均功率限制）域列表。"
+    },
+    "HardwareDevices.GraphicsList": {
+      "type": "string",
+      "description": "设置：保存图形适配器列表。"
+    },
+    "HardwareDevices.GraphicsDetailsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存图形详情窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HardwareDevices.GraphicsDetailsWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存图形详情窗口的大小。"
+    },
+    "HardwareDevices.GraphicsNodesWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存图形节点窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HardwareDevices.GraphicsNodesWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存图形节点窗口的大小。"
+    },
+    "HardwareDevices.GraphicsUniqueIndices": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：为图形适配器使用唯一索引。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.DeviceTreeAutoRefresh": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：自动刷新设备树。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.DeviceTreeShowDisconnected": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在设备树中显示已断开的设备。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.DeviceTreeHighlightUpperFiltered": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：高亮具有上层筛选器的设备。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.DeviceTreeHighlightLowerFiltered": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：高亮具有下层筛选器的设备。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.DeviceTreeSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存设备树的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HardwareDevices.DeviceTreeColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存设备树的列配置。"
+    },
+    "HardwareDevices.ColorDeviceProblem": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：存在问题的设备使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HardwareDevices.ColorDeviceDisabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：已禁用设备使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.ColorDeviceDisconnected": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已断开设备使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HardwareDevices.ColorDeviceHighlight": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：高亮设备使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HardwareDevices.ColorDeviceInterface": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：设备接口使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HardwareDevices.ColorDisabledDeviceInterface": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：已禁用设备接口使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HardwareDevices.SortDeviceChildrenByName": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：按名称排序子设备。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.ShowRootDevice": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在树中显示根设备。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.ShowSoftwareComponents": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在设备树中显示软件组件。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.ShowDeviceInterfaces": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在设备树中显示设备接口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.ShowDisabledDeviceInterfaces": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在设备树中显示已禁用设备接口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.DevicePropertiesPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存设备属性窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "HardwareDevices.DevicePropertiesSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存设备属性窗口的大小。"
+    },
+    "HardwareDevices.DeviceGeneralColumns": {
+      "type": "string",
+      "description": "设置：保存设备常规页的列配置。"
+    },
+    "HardwareDevices.DevicePropertiesColumns": {
+      "type": "string",
+      "description": "设置：保存设备属性页的列配置。"
+    },
+    "HardwareDevices.DeviceInterfacesColumns": {
+      "type": "string",
+      "description": "设置：保存设备接口页的列配置。"
+    },
+    "HardwareDevices.ColorDeviceArrived": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：新连接设备使用的颜色。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HardwareDevices.DeviceHighlightingDuration": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：新连接设备保持高亮的时长。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "HardwareDevices.SortChildDevices": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：排序子设备。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "HardwareDevices.SortRootDevices": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：排序根设备。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "NetworkTools.AddressHistory": {
+      "type": "string",
+      "description": "设置：保存 Network Tools 使用过的历史地址。"
+    },
+    "NetworkTools.PingWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存Ping窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "NetworkTools.PingWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存Ping窗口的大小。"
+    },
+    "NetworkTools.PingMinScaling": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：Ping 图表的最小缩放因子。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "NetworkTools.PingTimeout": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：Ping 请求超时值。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "NetworkTools.PingSize": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：Ping 请求数据包大小。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "NetworkTools.TracertWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存路由跟踪窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "NetworkTools.TracertWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存路由跟踪窗口的大小。"
+    },
+    "NetworkTools.TracertTreeColumns": {
+      "type": "string",
+      "description": "设置：保存路由跟踪树的列配置。"
+    },
+    "NetworkTools.TracertTreeSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存路由跟踪树的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "NetworkTools.TracertMaxHops": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：路由跟踪的最大跃点数。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "NetworkTools.WhoisWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存Whois窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "NetworkTools.WhoisWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存Whois窗口的大小。"
+    },
+    "NetworkTools.WhoisProtocalSupport": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 Whois 协议支持。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "NetworkTools.EnableExtendedTcpStats": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用扩展 TCP 统计。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "NetworkTools.MaxMindApiKey": {
+      "type": "string",
+      "description": "设置：MaxMind GeoIP 服务的 API 密钥。"
+    },
+    "NetworkTools.MaxMindApiId": {
+      "type": "string",
+      "description": "设置：MaxMind GeoIP 服务的 API ID。"
+    },
+    "NetworkTools.MaxMindType": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：要使用的 MaxMind 服务类型。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "OnlineChecks.EnableVirusTotalScanning": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 VirusTotal 扫描集成。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "OnlineChecks.VirusTotalHighlightDetection": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：高亮 VirusTotal 检测结果为阳性的进程。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "OnlineChecks.VirusTotalDefautAction": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：VirusTotal 检查的默认操作。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "OnlineChecks.VirusTotalDefautPAT": {
+      "type": "string",
+      "description": "设置：VirusTotal 的默认个人访问令牌（PAT）。"
+    },
+    "OnlineChecks.HybridAnalysisDefautPAT": {
+      "type": "string",
+      "description": "设置：Hybrid Analysis 的默认个人访问令牌（PAT）。"
+    },
+    "OnlineChecks.FileScanDefautPAT": {
+      "type": "string",
+      "description": "设置：File Scan 的默认个人访问令牌（PAT）。"
+    },
+    "ToolStatus.Config": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：状态栏与工具栏配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ToolStatus.ToolbarDisplayStyle": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：配置工具栏显示样式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ToolStatus.SearchBoxDisplayMode": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：配置搜索框显示模式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ToolStatus.TaskbarDisplayStyle": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：配置任务栏功能的显示样式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ToolStatus.ToolbarShowSystemInfoGraph": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制工具栏系统信息图表的可见性。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "ToolStatus.DelayConfig": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：配置工具状态更新的延迟设置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "ToolStatus.RebarConfig": {
+      "type": "string",
+      "description": "设置：保存 Rebar 控件配置。"
+    },
+    "ToolStatus.ToolbarButtonConfig": {
+      "type": "string",
+      "description": "设置：保存工具栏按钮配置。"
+    },
+    "ToolStatus.StatusbarConfig": {
+      "type": "string",
+      "description": "设置：保存状态栏配置。"
+    },
+    "ToolStatus.ToolbarGraphConfig": {
+      "type": "string",
+      "description": "设置：保存工具栏图表配置。"
+    },
+    "ToolStatus.RestoreSelectionAfterSearch": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：清空搜索后恢复之前的选择。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UpdateChecker.PromptStart": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：控制是否在启动时提示更新。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UpdateChecker.UpdateCheck": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存上次更新检查的时间戳或状态。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "UpdateChecker.ChangelogWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存变更日志窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "UpdateChecker.ChangelogWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存变更日志窗口的大小。"
+    },
+    "UpdateChecker.ChangelogListColumns": {
+      "type": "string",
+      "description": "设置：保存变更日志列表的列配置。"
+    },
+    "UpdateChecker.ChangelogListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存变更日志列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "UpdateChecker.UpdateMode": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：配置更新检查器模式。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UpdateChecker.UpdateAvailable": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：表示是否有可用更新。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UpdateChecker.UpdateData": {
+      "type": "string",
+      "description": "设置：保存可用更新的相关数据。"
+    },
+    "UpdateChecker.AutoCheckPage": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：打开更新页时自动检查更新。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UpdateChecker.ShowNotification": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：有可用更新时显示通知。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "UserNotes.ColorCustomList": {
+      "type": "string",
+      "description": "设置：保存用户备注使用的自定义颜色列表。"
+    },
+    "UserNotes.DbListColumns": {
+      "type": "string",
+      "description": "设置：保存用户备注数据库列表的列配置。"
+    },
+    "WindowExplorer.ShowDesktopWindows": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在窗口浏览器中显示与桌面关联的窗口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "WindowExplorer.WindowTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存窗口树列表的列配置。"
+    },
+    "WindowExplorer.WindowsWindowPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存窗口窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "WindowExplorer.WindowsWindowSize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存窗口窗口的大小。"
+    },
+    "WindowExplorer.WindowsPropertyColumns": {
+      "type": "string",
+      "description": "设置：保存窗口属性的列配置。"
+    },
+    "WindowExplorer.WindowsPropertyPosition": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存窗口属性窗口的位置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "WindowExplorer.WindowsPropertySize": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存窗口属性窗口的大小。"
+    },
+    "WindowExplorer.WindowsPropListColumns": {
+      "type": "string",
+      "description": "设置：保存窗口属性列表的列配置。"
+    },
+    "WindowExplorer.WindowsPropStorageColumns": {
+      "type": "string",
+      "description": "设置：保存窗口属性存储的列配置。"
+    },
+    "WindowExplorer.EnableAltEnumWindow": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：使用替代方式枚举窗口。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "WindowExplorer.EnableIcons": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：在窗口浏览器中显示图标。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "WindowExplorer.EnableIconsInternal": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用窗口浏览器的内部图标支持。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "WindowExplorer.EnableWindowPreview": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：悬停时显示窗口预览。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchControlFuzzy": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用搜索控件的模糊匹配。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "DotNetTools.AsmTreeListColumns": {
+      "type": "string",
+      "description": "带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。\n\n设置：保存.NET 程序集树列表的列配置。"
+    },
+    "DotNetTools.AsmTreeListFlags": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：保存控制.NET 程序集树列表显示的标志。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "DotNetTools.AsmTreeListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存.NET 程序集树列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "DotNetTools.DotNetCategoryIndex": {
+      "description": "以十六进制编码的无符号整数（最多 32 位）。\n\n设置：保存 .NET 工具中所选类别的索引。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{1,8}$"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      ]
+    },
+    "DotNetTools.DotNetListColumns": {
+      "type": "string",
+      "description": "设置：保存.NET 列表的列配置。"
+    },
+    "DotNetTools.DotNetListSort": {
+      "description": "整数对，编码为 'x,y'（十进制）。\n\n设置：保存.NET 列表的排序配置。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "DotNetTools.DotNetListGroupStates": {
+      "type": "string",
+      "description": "设置：保存.NET 列表的分组展开状态。"
+    },
+    "DotNetTools.DotNetVerifySignature": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 .NET 程序集签名验证。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchControlInverse": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：反转搜索结果，显示不匹配的项目。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "SearchControlNot": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用搜索控件的逻辑 NOT 运算符。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    }
+  },
+  "additionalProperties": {
+    "description": "System Informer 保存的设置值。大多数值为字符串；部分值表示十六进制整数或 x,y 格式的数值对。",
+    "anyOf": [
+      {
+        "type": "string",
+        "maxLength": 1048576
+      },
+      {
+        "type": "integer"
+      },
+      {
+        "type": "number"
+      },
+      {
+        "type": "boolean"
+      },
+      {
+        "type": "null"
+      },
+      {
+        "type": "object",
+        "additionalProperties": true
+      },
+      {
+        "type": "array",
+        "items": {}
+      }
+    ]
+  }
+}

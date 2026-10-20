@@ -1463,3 +1463,22 @@ EXPORTS
     KsiEnumerateProcessHandles
     KsiLevel
     KsiQueryHashInformationFile
+
+; localization (new named exports; existing export names are retained)
+    PhInitializeLocalization
+    PhGetCurrentLanguage
+    PhLocalizeString
+    PhLocalizeStringRef
+    PhFormatTimeSpanRelativeForDisplay
+    PhLocalizeStringContext
+    PhFormatLogEntryForDisplay
+    PhGetDiaSymbolInformationForDisplay
+    PhGetDevicePropertyStringForDisplay
+    PhAfdFormatSharedInfoFlagsForDisplay
+    PhAfdFormatInterfaceOptionForDisplay
+    PhAfdFormatSocketBestNameForDisplay
+    PhLocalizeStringRefContext
+    PhGetAccessStringForDisplay
+    PhStdGetClientIdNameExForDisplay
+    PhStdGetClientIdNameExWithDisplay
+    PhGetHandleInformationExWithDisplay

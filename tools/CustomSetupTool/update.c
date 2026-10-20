@@ -365,7 +365,7 @@ VOID ShowUpdatePageDialog(
     config.cxWidth = 200;
     config.pszWindowTitle = PhApplicationName;
     config.pszMainInstruction = PhaFormatString(
-        L"Updating to version %lu.%lu.%lu.%lu...",
+        PhLocalizeString(L"Updating to version %lu.%lu.%lu.%lu..."),
         PHAPP_VERSION_MAJOR,
         PHAPP_VERSION_MINOR,
         PHAPP_VERSION_BUILD,
@@ -397,8 +397,8 @@ VOID ShowUpdateCompletedPageDialog(
 
     config.cxWidth = 200;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Update complete.";
-    config.pszContent = L"Select Close to exit.";
+    config.pszMainInstruction = PhLocalizeString(L"Update complete.");
+    config.pszContent = PhLocalizeString(L"Select Close to exit.");
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
 }
@@ -430,7 +430,7 @@ VOID ShowUpdateErrorPageDialog(
     config.cButtons = ARRAYSIZE(TaskDialogButtonArray);
     config.cxWidth = 200;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Error updating to the latest version.";
+    config.pszMainInstruction = PhLocalizeString(L"Error updating to the latest version.");
 
     if (Context->LastStatus)
     {

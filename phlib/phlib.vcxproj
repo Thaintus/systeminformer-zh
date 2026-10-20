@@ -155,6 +155,10 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="localization.c" />
+    <ClInclude Include="include\localization.h" />
+    <ClInclude Include="include\localizationp.h" />
+    <ClInclude Include="localization_table.h" />
     <ClCompile Include="apiimport.c" />
     <ClCompile Include="appresolver.c" />
     <ClCompile Include="appruntime.c" />

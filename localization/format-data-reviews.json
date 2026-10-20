@@ -1,0 +1,559 @@
+[
+  {
+    "file": "SystemInformer/chdlg.c",
+    "category": "protocol",
+    "reason": "Choice history escapes list separators with a literal \\s marker; loading reverses it. This is stored data, not the combo caption.",
+    "literals": [
+      "\\s"
+    ]
+  },
+  {
+    "file": "SystemInformer/kdump.c",
+    "category": "path",
+    "reason": "Default minidump file name uses process, PID, timestamp and the .dmp extension.",
+    "literals": [
+      "%s_%s_%s.dmp"
+    ]
+  },
+  {
+    "file": "SystemInformer/mdump.c",
+    "category": "path",
+    "reason": "Default minidump file name uses process, PID, timestamp and the .dmp extension.",
+    "literals": [
+      "%s_%s_%s.dmp"
+    ]
+  },
+  {
+    "file": "SystemInformer/main.c",
+    "category": "identifier",
+    "reason": "Crash dump naming and named synchronization object prefixes remain stable.",
+    "literals": [
+      "SystemInformer",
+      "_DumpFile_",
+      ".dmp",
+      "SiMutant_"
+    ]
+  },
+  {
+    "file": "SystemInformer/mainwnd.c",
+    "category": "technical-notation",
+    "reason": "RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension.",
+    "literals": [
+      " (RF)",
+      "System Informer ",
+      ".txt"
+    ]
+  },
+  {
+    "file": "SystemInformer/memedit.c",
+    "category": "path",
+    "reason": "Memory dump basename is an actual process/address-range binary filename.",
+    "literals": [
+      "%s_0x%Ix-0x%Ix.bin"
+    ]
+  },
+  {
+    "file": "SystemInformer/notiftoast.cpp",
+    "category": "protocol",
+    "reason": "These are the five XML entity encodings in the XML escaping implementation.",
+    "literals": [
+      "&amp;",
+      "&lt;",
+      "&gt;",
+      "&quot;",
+      "&apos;"
+    ]
+  },
+  {
+    "file": "SystemInformer/procrec.c",
+    "category": "technical-notation",
+    "reason": "FULL is the token elevation marker appended to raw command/process details.",
+    "literals": [
+      "[FULL] %s\r\n"
+    ]
+  },
+  {
+    "file": "SystemInformer/prpggen.c",
+    "category": "technical-notation",
+    "reason": "FULL is the token elevation marker appended to raw command/process details.",
+    "literals": [
+      "[FULL] %s\r\n"
+    ]
+  },
+  {
+    "file": "SystemInformer/prpgmem.c",
+    "category": "path",
+    "reason": "The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.",
+    "literals": [
+      "System Informer (",
+      ".txt",
+      ".bin"
+    ]
+  },
+  {
+    "file": "SystemInformer/prpgmod.c",
+    "category": "path",
+    "reason": "The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.",
+    "literals": [
+      "System Informer (",
+      ".txt"
+    ]
+  },
+  {
+    "file": "SystemInformer/prpgthrd.c",
+    "category": "path",
+    "reason": "The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.",
+    "literals": [
+      "System Informer (",
+      ".txt"
+    ]
+  },
+  {
+    "file": "SystemInformer/runas.c",
+    "category": "identifier",
+    "reason": "Run-as command delimiter and NT object-manager namespace used to open synchronization objects.",
+    "literals": [
+      "\" -ras \"",
+      "\\BaseNamedObjects\\"
+    ]
+  },
+  {
+    "file": "SystemInformer/thrdlist.c",
+    "category": "technical-notation",
+    "reason": "Arg0 and its hexadecimal pointer prefix identify a debugger argument, not prose.",
+    "literals": [
+      " (Arg0: 0x"
+    ]
+  },
+  {
+    "file": "phlib/basesup.c",
+    "category": "technical-notation",
+    "reason": "PhFormatEntropy preserves S/M/X statistical notation in its SDK output.",
+    "literals": [
+      " S (",
+      " M) (",
+      " X)"
+    ]
+  },
+  {
+    "file": "phlib/guisup.c",
+    "category": "path",
+    "reason": "NT object paths used to enumerate sessions and window stations.",
+    "literals": [
+      "\\Sessions\\",
+      "\\Windows\\WindowStations"
+    ]
+  },
+  {
+    "file": "phlib/http.c",
+    "category": "identifier",
+    "reason": "Unique HTTP/multipart identifier prefix.",
+    "literals": [
+      "SystemInformer_A2D1C96D_D25915D9_"
+    ]
+  },
+  {
+    "file": "phlib/kph.c",
+    "category": "path",
+    "reason": "Actual service registry key and Parameters subkey.",
+    "literals": [
+      "System\\CurrentControlSet\\Services",
+      "\\Parameters"
+    ]
+  },
+  {
+    "file": "phlib/native.c",
+    "category": "identifier",
+    "reason": "CLR private IPC object and diagnostics pipe prefixes used to locate runtime objects.",
+    "literals": [
+      "\\BaseNamedObjects\\Cor_Private_IPCBlock_v4_",
+      "\\BaseNamedObjects\\Cor_Private_IPCBlock_",
+      "dotnet-diagnostic-"
+    ]
+  },
+  {
+    "file": "plugins/AgentTools/toolhndl.c",
+    "category": "path",
+    "reason": "Actual Win32 named-pipe namespace.",
+    "literals": [
+      "\\\\.\\pipe\\"
+    ]
+  },
+  {
+    "file": "plugins/AgentTools/toolimg.c",
+    "category": "identifier",
+    "reason": "Synthetic ordinal import/export name participates in image metadata/hash representation.",
+    "literals": [
+      "ord%u"
+    ]
+  },
+  {
+    "file": "tools/peview/hashprp.c",
+    "category": "identifier",
+    "reason": "Synthetic ordinal import/export name participates in image metadata/hash representation.",
+    "literals": [
+      "ord%u"
+    ]
+  },
+  {
+    "file": "plugins/AgentTools/toolproc.c",
+    "category": "compatibility-output",
+    "reason": "MCP tool response diagnostic text stays in the machine interface; the separate user confirmation request is localized.",
+    "literals": [
+      "The process is in a job, but opening one has no user-mode route: it comes from the System Informer driver, which is not available to this instance (access level: %s).",
+      "The %s scan"
+    ]
+  },
+  {
+    "file": "plugins/AgentTools/tools.c",
+    "category": "compatibility-output",
+    "reason": "MCP response status diagnostic, with the raw failure identifier.",
+    "literals": [
+      "failed (%S)"
+    ]
+  },
+  {
+    "file": "plugins/AgentTools/toolsvc.c",
+    "category": "compatibility-output",
+    "reason": "Machine-facing service change description returned by the MCP tool; actual confirmation messages use display resources.",
+    "literals": [
+      "start type %s",
+      "description \"%s\""
+    ]
+  },
+  {
+    "file": "plugins/DotNetTools/asmpage.c",
+    "category": "technical-notation",
+    "reason": "CLR runtime identity and version notation.",
+    "literals": [
+      "CLR v%hu.%hu.%hu.%hu"
+    ]
+  },
+  {
+    "file": "plugins/ExtendedServices/svcpnp.c",
+    "category": "identifier",
+    "reason": "DeviceID command arguments and PDO device identifier annotation.",
+    "literals": [
+      "/DeviceID ",
+      "/DeviceID %s",
+      " (PDO: "
+    ]
+  },
+  {
+    "file": "plugins/ExtendedTools/cacheprp.c",
+    "category": "technical-notation",
+    "reason": "Processor cache level notation, followed by the separately formatted cache type.",
+    "literals": [
+      "L%lu %s"
+    ]
+  },
+  {
+    "file": "plugins/ExtendedTools/firmware_editor.c",
+    "category": "path",
+    "reason": "Binary firmware export filename extension.",
+    "literals": [
+      "%s.bin"
+    ]
+  },
+  {
+    "file": "plugins/ExtendedTools/frameprp.c",
+    "category": "unit",
+    "reason": "FPS remains the standard frames-per-second unit/axis abbreviation.",
+    "literals": [
+      " FPS",
+      " FPS\n",
+      "FPS: "
+    ]
+  },
+  {
+    "file": "plugins/ExtendedTools/gpumini.c",
+    "category": "technical-notation",
+    "reason": "Hardware engine abbreviation plus alignment spaces; descriptive graph text is localized separately.",
+    "literals": [
+      "GPU    "
+    ]
+  },
+  {
+    "file": "plugins/ExtendedTools/npumini.c",
+    "category": "technical-notation",
+    "reason": "Hardware engine abbreviation plus alignment spaces; descriptive graph text is localized separately.",
+    "literals": [
+      "NPU    "
+    ]
+  },
+  {
+    "file": "plugins/ExtendedTools/reparse.c",
+    "category": "path",
+    "reason": "Actual NTFS internal stream/object paths opened by the reparse enumeration code.",
+    "literals": [
+      "\\Device\\HarddiskVolume%I64u\\$Extend\\$Reparse:$R:$INDEX_ALLOCATION",
+      "\\Device\\HarddiskVolume%I64u\\$Extend\\$ObjId:$O:$INDEX_ALLOCATION",
+      "\\Device\\HarddiskVolume%I64u"
+    ]
+  },
+  {
+    "file": "plugins/ExtendedTools/tpm_editor.c",
+    "category": "path",
+    "reason": "TPM handle-based binary export filename.",
+    "literals": [
+      "TPM-%08x.bin"
+    ]
+  },
+  {
+    "file": "plugins/HardwareDevices/devicetree.c",
+    "category": "protocol",
+    "reason": "Official Update Catalog URL; device query is URI-escaped data.",
+    "literals": [
+      "https://www.catalog.update.microsoft.com/search.aspx?q=%s"
+    ]
+  },
+  {
+    "file": "plugins/HardwareDevices/main.c",
+    "category": "protocol",
+    "reason": "Official Update Catalog URL; device query is URI-escaped data.",
+    "literals": [
+      "https://www.catalog.update.microsoft.com/search.aspx?q=%s"
+    ]
+  },
+  {
+    "file": "plugins/HardwareDevices/diskdetails.c",
+    "category": "unit",
+    "reason": "Numeric temperature and Celsius symbol.",
+    "literals": [
+      "%u°C"
+    ]
+  },
+  {
+    "file": "plugins/HardwareDevices/powergraph.c",
+    "category": "unit",
+    "reason": "W is the watt unit suffix; newline is retained by the graph formatter.",
+    "literals": [
+      " W\n"
+    ]
+  },
+  {
+    "file": "plugins/Updater/options.c",
+    "category": "protocol",
+    "reason": "Commit link URL is data, with separately generated visible commit information.",
+    "literals": [
+      "https://github.com/winsiderss/systeminformer/commit/"
+    ]
+  },
+  {
+    "file": "plugins/Updater/page5.c",
+    "category": "technical-notation",
+    "reason": "Product brand followed by its four-part version.",
+    "literals": [
+      "System Informer %lu.%lu.%lu.%lu"
+    ]
+  },
+  {
+    "file": "plugins/Updater/utils.c",
+    "category": "protocol",
+    "reason": "Updater command-line flags and an HTTP diagnostic header name.",
+    "literals": [
+      "-update ",
+      " -language ",
+      "SystemInformer-OsBuild: "
+    ]
+  },
+  {
+    "file": "tools/CustomSetupTool/extract.c",
+    "category": "path",
+    "reason": "Atomic update replacement/staging names and directory suffix.",
+    "literals": [
+      ".new",
+      "%supdate.%s.staging\\"
+    ]
+  },
+  {
+    "file": "tools/CustomSetupTool/main.c",
+    "category": "identifier",
+    "reason": "Installer named mutex prefix.",
+    "literals": [
+      "SiSetupMutant_"
+    ]
+  },
+  {
+    "file": "tools/peview/cfgprp.c",
+    "category": "identifier",
+    "reason": "XFG is the PE guard flag abbreviation.",
+    "literals": [
+      "XFG, "
+    ]
+  },
+  {
+    "file": "tools/peview/clrtableimports.cpp",
+    "category": "technical-notation",
+    "reason": ".NET runtime product identity and version.",
+    "literals": [
+      ".NET Core %lu.%lu.%lu.%lu",
+      ".NET Framework %lu.%lu.%lu.%lu"
+    ]
+  },
+  {
+    "file": "tools/peview/main.c",
+    "category": "identifier",
+    "reason": "PE viewer named mutex prefix.",
+    "literals": [
+      "SiViewerMutant_"
+    ]
+  },
+  {
+    "file": "tools/peview/resviewer.c",
+    "category": "source-code",
+    "reason": "Type-library reconstruction emits IDL syntax and identifiers, not translated UI prose.",
+    "literals": [
+      "UDT",
+      "[propget] ",
+      "[propput] ",
+      ");   // dispid 0x%lx\r\n",
+      "library %s"
+    ]
+  },
+  {
+    "file": "plugins/Updater/toastmain.c",
+    "category": "protocol",
+    "reason": "XML tags, action parameters and progress binding keys remain structural. The four templates use separately localized and XML-escaped human text; regression tests parse them with English and Chinese data.",
+    "literals": [
+      "<toast launch=\"\" duration=\"long\"><visual><binding template=\"ToastGeneric\"><text>%s</text><progress title=\"\" status=\"{progressStatus}\" value=\"{progressValue}\" valueStringOverride=\"{progressValueString}\"/></binding></visual><actions><action content=\"%s\" arguments=\"dismiss\" activationType=\"system\"/></actions></toast>",
+      "<toast launch=\"\" duration=\"long\"><visual><binding template=\"ToastGeneric\"><text>%s</text><text>%s</text></binding></visual></toast>"
+    ]
+  },
+  {
+    "file": "SystemInformer/procmtgn.c",
+    "category": "identifier",
+    "reason": "CF Guard and XF Guard name PE mitigation mechanisms and stay abbreviated.",
+    "literals": [
+      "CF Guard",
+      "XF Guard"
+    ]
+  },
+  {
+    "file": "plugins/AgentTools/toolsvc.c",
+    "category": "compatibility-output",
+    "reason": "MCP service-change summary uses stable English; human consent text is localized separately.",
+    "literals": [
+      "delayed start on",
+      "delayed start off"
+    ]
+  },
+  {
+    "file": "plugins/Updater/utils.c",
+    "category": "identifier",
+    "reason": "Language command argument values are stable locale identifiers.",
+    "literals": [
+      "zh-CN",
+      "en-US"
+    ]
+  },
+  {
+    "file": "tools/peview/resviewer.c",
+    "category": "source-code",
+    "reason": "Synthetic IDL member-name placeholder in reconstructed type-library syntax.",
+    "literals": [
+      "<member>"
+    ]
+  },
+  {
+    "file": "phlib/lsasup.c",
+    "category": "compatibility-output",
+    "reason": "PhGetSidAuthorityName has only the toolsess.c MCP JSON consumer in current source; retain the public API result and authority field in English.",
+    "literals": [
+      "Authority %u"
+    ]
+  },
+  {
+    "file": "plugins/HardwareDevices/gpugraph.c",
+    "category": "technical-notation",
+    "reason": "GPU and NPU are hardware engine prefixes; the remaining caption is device-supplied data.",
+    "literals": [
+      "NPU ",
+      "GPU "
+    ]
+  },
+  {
+    "file": "plugins/HardwareDevices/gpuoptions.c",
+    "category": "technical-notation",
+    "reason": "GPU and NPU are hardware engine prefixes; the remaining caption is device-supplied data.",
+    "literals": [
+      "NPU ",
+      "GPU "
+    ]
+  },
+  {
+    "file": "SystemInformer/devprv.c",
+    "category": "identifier",
+    "reason": "PCI device-kind identifiers, MSI/MSI-X names, payload byte sizes and S0-S5 mappings are typed values. Human power, capability, interrupt and SR-IOV explanations now have separate display formatters; shared model values remain stable.",
+    "literals": [
+      ", S0->",
+      ", S1->",
+      ", S2->",
+      ", S3->",
+      ", S4->",
+      ", S5->",
+      "1024B, ",
+      "128B, ",
+      "2048B, ",
+      "256B, ",
+      "4096B, ",
+      "512B, ",
+      "Msi, ",
+      "MsiX, ",
+      "PciConventional, ",
+      "PciExpressDownstreamSwitchPort, ",
+      "PciExpressEndpoint, ",
+      "PciExpressEventCollector, ",
+      "PciExpressLegacyEndpoint, ",
+      "PciExpressRootComplexIntegratedEndpoint, ",
+      "PciExpressRootPort, ",
+      "PciExpressToPciXBridge, ",
+      "PciExpressTreatedAsPci, ",
+      "PciExpressUpstreamSwitchPort, ",
+      "PciX, ",
+      "PciXToExpressBridge, "
+    ]
+  },
+  {
+    "file": "phlib/nativesocket.c",
+    "category": "compatibility-output",
+    "reason": "These original SDK enum fallbacks remain English. ntobjprp.c uses PhpSocketDisplayEnum with the same typed numeric argument and exact format, resolving known values and unknown-value formats in socket-value context. The raw getter and machine consumers are preserved.",
+    "literals": [
+      "Invalid state (%d)",
+      "Unknown (%d)",
+      "Unrecognized address family %d",
+      "Unrecognized protocol %d",
+      "Unrecognized type (%d)",
+      "Unrecognized value (%d)",
+      "Unrecognized state (%d)"
+    ]
+  },
+  {
+    "file": "phlib/nativesocket.c",
+    "category": "identifier",
+    "reason": "VSOCK, VM, SAN, TLI and RIO are socket/virtual-machine protocol or subsystem abbreviations. Keep their technical notation.",
+    "literals": [
+      "VSOCK:",
+      " (VM: ",
+      "SAN, ",
+      "TLI, ",
+      "RIO, "
+    ]
+  },
+  {
+    "file": "phlib/hndlinfo.c",
+    "category": "identifier",
+    "reason": "PDO is the physical-device-object annotation prefix; the device name following it is raw data.",
+    "literals": [
+      " (PDO: "
+    ]
+  },
+  {
+    "file": "SystemInformer/memprv.c",
+    "category": "compatibility-output",
+    "reason": "PhGetMemoryRegionTypeExString exposes MEMORY_REGION_INFORMATION field names; preserve Private and MappedDataFile/MappedImage tokens. The normal Type/State display uses separate typed-value adapters.",
+    "literals": [
+      "Private, "
+    ]
+  }
+]

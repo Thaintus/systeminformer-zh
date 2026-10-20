@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2022 Winsider Seminars & Solutions, Inc.  All rights reserved.
  *
  * This file is part of System Informer.
@@ -81,7 +81,7 @@ PCWSTR AtpAccessText(
     _In_ PCAT_TOOL Tool
     )
 {
-    return PhGetIntegerSetting(Tool->AccessSetting) == AT_ACCESS_ALLOWED ? L"Allowed" : L"Denied";
+    return PhLocalizeString(PhGetIntegerSetting(Tool->AccessSetting) == AT_ACCESS_ALLOWED ? L"Allowed" : L"Denied");
 }
 
 PCWSTR AtpAuthorizationText(
@@ -91,11 +91,11 @@ PCWSTR AtpAuthorizationText(
     switch (PhGetIntegerSetting(Tool->ConfirmSetting))
     {
     case AT_CONFIRM_ALWAYS:
-        return L"Always ask";
+        return PhLocalizeString(L"Always ask");
     case AT_CONFIRM_DELEGATE:
-        return L"Delegate to client";
+        return PhLocalizeString(L"Delegate to client");
     default:
-        return L"Not required";
+        return PhLocalizeString(L"Not required");
     }
 }
 
@@ -111,25 +111,25 @@ VOID AtpUpdateStatus(
     {
     case AtServerRunning:
         text = PhFormatString(
-            L"Server running. Pipe: %s%s%u",
+            PhLocalizeString(L"Server running. Pipe: %s%s%u"),
             elevated ? SIMCP_PIPE_PROTECTED_PREFIX : L"",
             SIMCP_PIPE_NAME_PREFIX,
             NtCurrentPeb()->SessionId
             );
         break;
     case AtServerFailedPipeExists:
-        text = PhCreateString(L"Not started: the pipe already exists (another instance in this session).");
+        text = PhCreateString(PhLocalizeString(L"Not started: the pipe already exists (another instance in this session)."));
         break;
     case AtServerFailed:
         {
             PPH_STRING message = PhGetStatusMessage(status, 0);
 
-            text = PhFormatString(L"Not started: %s", PhGetStringOrDefault(message, L"unknown error"));
+            text = PhFormatString(PhLocalizeString(L"Not started: %s"), PhGetStringOrDefault(message, PhLocalizeString(L"unknown error")));
             PhClearReference(&message);
         }
         break;
     default:
-        text = PhCreateString(L"Server stopped.");
+        text = PhCreateString(PhLocalizeString(L"Server stopped."));
         break;
     }
 
@@ -209,11 +209,11 @@ ULONG AtpGetCommonValue(
 
 PPH_EMENU_ITEM AtpCreateRadioItem(
     _In_ ULONG Id,
-    _In_ PWSTR Text,
+    _In_ PCWSTR Text,
     _In_ BOOLEAN Checked
     )
 {
-    return PhCreateEMenuItem(Checked ? PH_EMENU_CHECKED | PH_EMENU_RADIOCHECK : 0, Id, Text, NULL, NULL);
+    return PhCreateEMenuItem(Checked ? PH_EMENU_CHECKED | PH_EMENU_RADIOCHECK : 0, Id, PhLocalizeString(Text), NULL, NULL);
 }
 
 VOID AtpAppendAccessItems(
@@ -223,8 +223,8 @@ VOID AtpAppendAccessItems(
 {
     ULONG access = AtpGetCommonValue(Tools, TRUE);
 
-    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_ACCESS_ALLOWED, L"Allowed", access == AT_ACCESS_ALLOWED), ULONG_MAX);
-    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_ACCESS_DENIED, L"Denied", access == AT_ACCESS_DENIED), ULONG_MAX);
+    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_ACCESS_ALLOWED, PhLocalizeString(L"Allowed"), access == AT_ACCESS_ALLOWED), ULONG_MAX);
+    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_ACCESS_DENIED, PhLocalizeString(L"Denied"), access == AT_ACCESS_DENIED), ULONG_MAX);
 }
 
 VOID AtpAppendAuthorizationItems(
@@ -234,9 +234,9 @@ VOID AtpAppendAuthorizationItems(
 {
     ULONG confirm = AtpGetCommonValue(Tools, FALSE);
 
-    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_CONFIRM_ALWAYS, L"Always ask", confirm == AT_CONFIRM_ALWAYS), ULONG_MAX);
-    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_CONFIRM_DELEGATE, L"Delegate to client", confirm == AT_CONFIRM_DELEGATE), ULONG_MAX);
-    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_CONFIRM_NONE, L"Not required", confirm == AT_CONFIRM_NONE), ULONG_MAX);
+    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_CONFIRM_ALWAYS, PhLocalizeString(L"Always ask"), confirm == AT_CONFIRM_ALWAYS), ULONG_MAX);
+    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_CONFIRM_DELEGATE, PhLocalizeString(L"Delegate to client"), confirm == AT_CONFIRM_DELEGATE), ULONG_MAX);
+    PhInsertEMenuItem(Menu, AtpCreateRadioItem(AT_MENU_CONFIRM_NONE, PhLocalizeString(L"Not required"), confirm == AT_CONFIRM_NONE), ULONG_MAX);
 }
 
 VOID AtpApplyMenuChoice(
@@ -265,13 +265,13 @@ VOID AtpApplyMenuChoice(
             if (gated == 1)
                 object = PhCreateString(L"the authorization for this tool");
             else
-                object = PhFormatString(L"the authorization for %u tools", gated);
+                object = PhFormatString(PhLocalizeString(L"the authorization for %u tools"), gated);
 
             proceed = PhShowConfirmMessage(
                 Context->WindowHandle,
-                L"remove",
+                PhLocalizeString(L"remove"),
                 PhGetString(object),
-                L"Connected agents will be able to use it without anyone being asked.",
+                PhLocalizeString(L"Connected agents will be able to use it without anyone being asked."),
                 TRUE
                 );
 
@@ -377,14 +377,14 @@ VOID AtpShowContextMenu(
     }
 
     menu = PhCreateEMenu();
-    access = PhCreateEMenuItem(selection ? 0 : PH_EMENU_DISABLED, 0, L"Access", NULL, NULL);
-    authorization = PhCreateEMenuItem(selection ? 0 : PH_EMENU_DISABLED, 0, L"Authorization", NULL, NULL);
+    access = PhCreateEMenuItem(selection ? 0 : PH_EMENU_DISABLED, 0, PhLocalizeString(L"Access"), NULL, NULL);
+    authorization = PhCreateEMenuItem(selection ? 0 : PH_EMENU_DISABLED, 0, PhLocalizeString(L"Authorization"), NULL, NULL);
     AtpAppendAccessItems(access, tools);
     AtpAppendAuthorizationItems(authorization, tools);
     PhInsertEMenuItem(menu, access, ULONG_MAX);
     PhInsertEMenuItem(menu, authorization, ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, AT_MENU_RESET, selection ? L"Reset to defaults" : L"Reset all to defaults", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, AT_MENU_RESET, selection ? PhLocalizeString(L"Reset to defaults") : PhLocalizeString(L"Reset all to defaults"), NULL, NULL), ULONG_MAX);
 
     item = PhShowEMenu(
         menu,
@@ -418,7 +418,7 @@ int __cdecl AtpToolsSortFunction(
         switch (context->SortColumn)
         {
         case AT_COLUMN_TOOL:
-            result = PhCompareStringZ(node1->Tool->DisplayName, node2->Tool->DisplayName, TRUE);
+            result = PhCompareStringZ(PhLocalizeStringContext(L"agent-tool", node1->Tool->DisplayName), PhLocalizeStringContext(L"agent-tool", node2->Tool->DisplayName), TRUE);
             break;
         case AT_COLUMN_ACCESS:
             result = uintcmp(PhGetIntegerSetting(node1->Tool->AccessSetting), PhGetIntegerSetting(node2->Tool->AccessSetting));
@@ -447,7 +447,8 @@ BOOLEAN NTAPI AtpToolsFilterCallback(
     if (!context || !context->SearchMatchHandle)
         return TRUE;
 
-    if (PhSearchControlMatchZ(context->SearchMatchHandle, node->Tool->DisplayName))
+    if (PhSearchControlMatchZ(context->SearchMatchHandle, PhLocalizeStringContext(L"agent-tool", node->Tool->DisplayName)) ||
+        PhSearchControlMatchZ(context->SearchMatchHandle, node->Tool->DisplayName))
         return TRUE;
 
     return PhSearchControlMatchZ(context->SearchMatchHandle, PH_AUTO_T(PH_STRING, PhZeroExtendToUtf16(node->Tool->Name))->Buffer);
@@ -517,7 +518,7 @@ BOOLEAN NTAPI AtpToolsTreeNewCallback(
             switch (getCellText->Id)
             {
             case AT_COLUMN_TOOL:
-                PhInitializeStringRefLongHint(&getCellText->Text, node->Tool->DisplayName);
+                PhInitializeStringRefLongHint(&getCellText->Text, PhLocalizeStringContext(L"agent-tool", node->Tool->DisplayName));
                 break;
             case AT_COLUMN_ACCESS:
                 PhInitializeStringRefLongHint(&getCellText->Text, (PWSTR)AtpAccessText(node->Tool));
@@ -614,9 +615,9 @@ INT_PTR CALLBACK AtOptionsDlgProc(
             TreeNew_SetExtendedFlags(treeNew, TN_FLAG_ITEM_DRAG_SELECT, TN_FLAG_ITEM_DRAG_SELECT);
             TreeNew_SetTriState(treeNew, TRUE);
             TreeNew_SetSort(treeNew, AT_COLUMN_TOOL, NoSortOrder);
-            PhAddTreeNewColumn(treeNew, AT_COLUMN_TOOL, TRUE, L"Tool", 240, PH_ALIGN_LEFT, 0, 0);
-            PhAddTreeNewColumn(treeNew, AT_COLUMN_ACCESS, TRUE, L"Access", 70, PH_ALIGN_LEFT, 1, 0);
-            PhAddTreeNewColumn(treeNew, AT_COLUMN_AUTHORIZATION, TRUE, L"Authorization", 120, PH_ALIGN_LEFT, 2, 0);
+            PhAddTreeNewColumn(treeNew, AT_COLUMN_TOOL, TRUE, PhLocalizeString(L"Tool"), 240, PH_ALIGN_LEFT, 0, 0);
+            PhAddTreeNewColumn(treeNew, AT_COLUMN_ACCESS, TRUE, PhLocalizeString(L"Access"), 70, PH_ALIGN_LEFT, 1, 0);
+            PhAddTreeNewColumn(treeNew, AT_COLUMN_AUTHORIZATION, TRUE, PhLocalizeString(L"Authorization"), 120, PH_ALIGN_LEFT, 2, 0);
 
             columns = PhGetStringSetting(SETTING_NAME_TOOLS_LISTVIEW_COLUMNS);
             PhCmLoadSettings(treeNew, &columns->sr);
@@ -626,7 +627,7 @@ INT_PTR CALLBACK AtOptionsDlgProc(
             PhAddTreeNewFilter(&context->FilterSupport, AtpToolsFilterCallback, context);
             TreeNew_NodesStructured(treeNew);
 
-            PhCreateSearchControl(WindowHandle, context->SearchHandle, L"Search tools", AtpToolsSearchControlCallback, context);
+            PhCreateSearchControl(WindowHandle, context->SearchHandle, PhLocalizeString(L"Search tools"), AtpToolsSearchControlCallback, context);
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_STATUS), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
@@ -788,10 +789,10 @@ PAT_AGENT_NODE AtpCreateAgentNode(
     switch (ReadAcquire((PLONG)&Connection->Approval))
     {
     case AtApprovalPending:
-        PhMoveReference(&node->ConnectedText, PhConcatStrings2(PhGetString(node->ConnectedText), L" (awaiting approval)"));
+        PhMoveReference(&node->ConnectedText, PhConcatStrings2(PhGetString(node->ConnectedText), PhLocalizeString(L" (awaiting approval)")));
         break;
     case AtApprovalDenied:
-        PhMoveReference(&node->ConnectedText, PhConcatStrings2(PhGetString(node->ConnectedText), L" (denied)"));
+        PhMoveReference(&node->ConnectedText, PhConcatStrings2(PhGetString(node->ConnectedText), PhLocalizeString(L" (denied)")));
         break;
     }
 
@@ -814,7 +815,7 @@ PAT_AGENT_NODE AtpCreateAgentNode(
             PhAppendStringBuilder2(&grants, AtActionInfo[i].AuditName);
 
             if (Connection->SessionPolicy[i] == AtSessionDelegate)
-                PhAppendStringBuilder2(&grants, L" (client)");
+                PhAppendStringBuilder2(&grants, PhLocalizeString(L" (client)"));
         }
     }
 
@@ -825,15 +826,15 @@ PAT_AGENT_NODE AtpCreateAgentNode(
             if (grants.String->Length)
                 PhAppendStringBuilder2(&grants, L", ");
 
-            PhAppendStringBuilder2(&grants, (PWSTR)AtConsentClassDescription(i));
+            PhAppendStringBuilder2(&grants, PhLocalizeString(AtConsentClassDescription(i)));
 
             if (Connection->ClassPolicy[i] == AtSessionDelegate)
-                PhAppendStringBuilder2(&grants, L" (client)");
+                PhAppendStringBuilder2(&grants, PhLocalizeString(L" (client)"));
         }
     }
 
     if (grants.String->Length == 0)
-        PhAppendStringBuilder2(&grants, L"none");
+        PhAppendStringBuilder2(&grants, PhLocalizeString(L"none"));
 
     node->GrantsText = PhFinalStringBuilderString(&grants);
 
@@ -1125,16 +1126,16 @@ INT_PTR CALLBACK AtAgentsDlgProc(
 
             PhSetControlTheme(treeNew, L"explorer");
             TreeNew_SetCallback(treeNew, AtpAgentsTreeNewCallback, context);
-            TreeNew_SetEmptyText(treeNew, &emptyText, 0);
+            TreeNew_SetLocalizedEmptyText(treeNew, &emptyText, 0);
             TreeNew_SetTriState(treeNew, TRUE);
             TreeNew_SetSort(treeNew, AT_AGENT_COLUMN_ID, NoSortOrder);
             PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_ID, TRUE, L"Id", 30, PH_ALIGN_LEFT, 0, 0);
-            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_USER, TRUE, L"User", 90, PH_ALIGN_LEFT, 1, DT_PATH_ELLIPSIS);
-            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_CLIENT, TRUE, L"Client", 110, PH_ALIGN_LEFT, 2, 0);
-            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_LAUNCHER, TRUE, L"Launcher", 140, PH_ALIGN_LEFT, 3, DT_PATH_ELLIPSIS);
-            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_CONNECTED, TRUE, L"Connected", 100, PH_ALIGN_LEFT, 4, 0);
-            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_CALLS, TRUE, L"Calls", 40, PH_ALIGN_LEFT, 5, 0);
-            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_GRANTS, TRUE, L"Session grants", 140, PH_ALIGN_LEFT, 6, 0);
+            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_USER, TRUE, PhLocalizeString(L"User"), 90, PH_ALIGN_LEFT, 1, DT_PATH_ELLIPSIS);
+            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_CLIENT, TRUE, PhLocalizeString(L"Client"), 110, PH_ALIGN_LEFT, 2, 0);
+            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_LAUNCHER, TRUE, PhLocalizeString(L"Launcher"), 140, PH_ALIGN_LEFT, 3, DT_PATH_ELLIPSIS);
+            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_CONNECTED, TRUE, PhLocalizeString(L"Connected"), 100, PH_ALIGN_LEFT, 4, 0);
+            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_CALLS, TRUE, PhLocalizeString(L"Calls"), 40, PH_ALIGN_LEFT, 5, 0);
+            PhAddTreeNewColumn(treeNew, AT_AGENT_COLUMN_GRANTS, TRUE, PhLocalizeString(L"Session grants"), 140, PH_ALIGN_LEFT, 6, 0);
 
             columns = PhGetStringSetting(SETTING_NAME_AGENTS_LISTVIEW_COLUMNS);
             PhCmLoadSettings(treeNew, &columns->sr);

@@ -238,7 +238,7 @@ BOOLEAN NTAPI PvpStringSearchCallback(
     {
         if (!Context->FileSystemNode)
         {
-            Context->FileSystemNode = PhpCreateStringsCategoryNode(L"File System");
+            Context->FileSystemNode = PhpCreateStringsCategoryNode((PWSTR)PhLocalizeString(L"File System"));
             PhAddItemList(Context->SearchResults, Context->FileSystemNode);
         }
 
@@ -248,7 +248,7 @@ BOOLEAN NTAPI PvpStringSearchCallback(
     {
         if (!Context->RegistryNode)
         {
-            Context->RegistryNode = PhpCreateStringsCategoryNode(L"Registry");
+            Context->RegistryNode = PhpCreateStringsCategoryNode((PWSTR)PhLocalizeString(L"Registry"));
             PhAddItemList(Context->SearchResults, Context->RegistryNode);
         }
 
@@ -261,7 +261,7 @@ BOOLEAN NTAPI PvpStringSearchCallback(
     {
         if (!Context->WebNode)
         {
-            Context->WebNode = PhpCreateStringsCategoryNode(L"Web");
+            Context->WebNode = PhpCreateStringsCategoryNode((PWSTR)PhLocalizeString(L"Web"));
             PhAddItemList(Context->SearchResults, Context->WebNode);
         }
         PhAddItemList(Context->WebNode->Children, node);
@@ -839,7 +839,7 @@ VOID PvpSearchStrings(
     Context->EndPointer = PTR_ADD_OFFSET(Context->ReadPointer, PvMappedImage.ViewSize);
     Context->RegionSkips = PhCreateList(5);
 
-    TreeNew_SetEmptyText(Context->TreeNewHandle, &LoadingStringsText, 0);
+    TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &LoadingStringsText, 0);
     TreeNew_NodesStructured(Context->TreeNewHandle);
     TreeNew_SetRedraw(Context->TreeNewHandle, TRUE);
 
@@ -868,11 +868,11 @@ VOID PvpInitializeStringsTree(
     TreeNew_SetRedraw(TreeNewHandle, FALSE);
 
     PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_INDEX, TRUE, L"#", 40, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_INDEX, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_SECTION, TRUE, L"Section", 80, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_SECTION, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_SECTION, TRUE, PhLocalizeString(L"Section"), 80, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_SECTION, 0, 0);
     PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_RVA, TRUE, L"RVA", 80, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_RVA, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_TYPE, TRUE, L"Type", 80, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_TYPE, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_LENGTH, TRUE, L"Length", 80, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_LENGTH, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_STRING, TRUE, L"String", 600, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_STRING, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_TYPE, TRUE, PhLocalizeString(L"Type"), 80, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_TYPE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_LENGTH, TRUE, PhLocalizeString(L"Length"), 80, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_LENGTH, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_STRING, TRUE, PhLocalizeString(L"String"), 600, PH_ALIGN_LEFT, PV_STRINGS_TREE_COLUMN_ITEM_STRING, 0, 0);
 
     TreeNew_SetRedraw(TreeNewHandle, TRUE);
     TreeNew_SetSort(TreeNewHandle, PV_STRINGS_TREE_COLUMN_ITEM_INDEX, AscendingSortOrder);
@@ -944,7 +944,7 @@ INT_PTR CALLBACK PvpStringsMinimumLengthDlgProc(
 
                     if (!minimumLength || minimumLength > MAXULONG32)
                     {
-                        PhShowError2(hwndDlg, L"Invalid minimum length", L"%s", L"");
+                        PhShowError2(hwndDlg, PhLocalizeString(L"Invalid minimum length"), L"%s", L"");
                         break;
                     }
 
@@ -1088,7 +1088,7 @@ INT_PTR CALLBACK PvStringsDlgProc(
         {
             PvpAddPendingStringsNodes(context);
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &EmptyStringsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &EmptyStringsText, 0);
 
             TreeNew_NodesStructured(context->TreeNewHandle);
         }
@@ -1107,7 +1107,7 @@ INT_PTR CALLBACK PvStringsDlgProc(
             if (numberOfNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, 1, context->TreeNewHandle, contextMenuEvent->Column);
 
                 selectedItem = PhShowEMenu(
@@ -1165,13 +1165,13 @@ INT_PTR CALLBACK PvStringsDlgProc(
                     ansi = PhCreateEMenuItem(0, 1, L"ANSI", NULL, NULL);
                     utf8 = PhCreateEMenuItem(0, 2, L"UTF-8", NULL, NULL);
                     unicode = PhCreateEMenuItem(0, 3, L"UTF-16", NULL, NULL);
-                    extendedUnicode = PhCreateEMenuItem(0, 4, L"Extended character set", NULL, NULL);
-                    skipExecutableSection = PhCreateEMenuItem(0, 5, L"Skip .text section", NULL, NULL);
-                    skipHighEntropySections = PhCreateEMenuItem(0, 6, L"Skip high entropy sections", NULL, NULL);
-                    skipStringsWithNumbers = PhCreateEMenuItem(0, 7, L"Skip strings with numbers", NULL, NULL);
-                    skipStringsWithSymbols = PhCreateEMenuItem(0, 8, L"Skip strings with symbols", NULL, NULL);
-                    minimumLength = PhCreateEMenuItem(0, 9, L"Minimum length...", NULL, NULL);
-                    refresh = PhCreateEMenuItem(0, 10, L"Refresh", NULL, NULL);
+                    extendedUnicode = PhCreateEMenuItem(0, 4, PhLocalizeString(L"Extended character set"), NULL, NULL);
+                    skipExecutableSection = PhCreateEMenuItem(0, 5, PhLocalizeString(L"Skip .text section"), NULL, NULL);
+                    skipHighEntropySections = PhCreateEMenuItem(0, 6, PhLocalizeString(L"Skip high entropy sections"), NULL, NULL);
+                    skipStringsWithNumbers = PhCreateEMenuItem(0, 7, PhLocalizeString(L"Skip strings with numbers"), NULL, NULL);
+                    skipStringsWithSymbols = PhCreateEMenuItem(0, 8, PhLocalizeString(L"Skip strings with symbols"), NULL, NULL);
+                    minimumLength = PhCreateEMenuItem(0, 9, PhLocalizeString(L"Minimum length..."), NULL, NULL);
+                    refresh = PhCreateEMenuItem(0, 10, PhLocalizeString(L"Refresh"), NULL, NULL);
 
                     menu = PhCreateEMenu();
                     PhInsertEMenuItem(menu, ansi, ULONG_MAX);

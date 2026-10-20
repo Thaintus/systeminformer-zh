@@ -243,12 +243,16 @@ NTSTATUS SetupCreateUninstallKey(
     PH_IMAGE_VERSION_INFO versionInfo = { 0 };
     PPH_STRING applicationPath;
 
-    SetupDeleteUninstallKey();
-
     applicationPath = SetupCreateFullPath(Context->SetupInstallPath, L"\\SystemInformer.exe");
 
     if (!applicationPath)
         return STATUS_NO_MEMORY;
+
+    // The version resource loader opens an NT path rather than a Win32 drive path
+    PhMoveReference(&applicationPath, PhDosPathNameToNtPathName(&applicationPath->sr));
+
+    if (!applicationPath)
+        return STATUS_OBJECT_PATH_SYNTAX_BAD;
 
     status = PhInitializeImageVersionInfoEx(&versionInfo, &applicationPath->sr, FALSE);
     PhDereferenceObject(applicationPath);
@@ -261,6 +265,8 @@ NTSTATUS SetupCreateUninstallKey(
         PhDeleteImageVersionInfo(&versionInfo);
         return STATUS_OBJECT_NAME_NOT_FOUND;
     }
+
+    SetupDeleteUninstallKey();
 
     status = PhCreateKey(
         &keyHandle,

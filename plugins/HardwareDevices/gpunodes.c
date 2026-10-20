@@ -88,7 +88,7 @@ VOID GraphicsDeviceShowNodesDialog(
 {
     if (Context->DeviceEntry->NumberOfNodes == 0)
     {
-        PhShowError2(ParentWindowHandle, L"There are no graphics nodes to display.", L"%s", L"");
+        PhShowError2(ParentWindowHandle, PhLocalizeString(L"There are no graphics nodes to display."), L"%s", L"");
         return;
     }
 
@@ -98,7 +98,7 @@ VOID GraphicsDeviceShowNodesDialog(
 
         if (!NT_SUCCESS(PhCreateThreadEx(&Context->NodeWindowThreadHandle, EtpGpuNodesDialogThreadStart, Context)))
         {
-            PhShowError2(ParentWindowHandle, L"Unable to create the window.", L"%s", L"");
+            PhShowError2(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), L"%s", L"");
             PhDereferenceObject(Context);
             return;
         }
@@ -554,7 +554,7 @@ BOOLEAN GraphicsDeviceNodesMessageCallback(
 
                     // %.2f%% (Node %lu)
                     PhInitFormatF(&format[0], gpu * 100, 2);
-                    PhInitFormatS(&format[1], L"% (Node ");
+                    PhInitFormatS(&format[1], PhLocalizeString(L"% (Node "));
                     PhInitFormatU(&format[2], index);
                     PhInitFormatC(&format[3], L')');
 
@@ -628,11 +628,11 @@ BOOLEAN GraphicsDeviceNodesMessageCallback(
 
                         // %.2f%%\nNode %lu (%s) on %s\n%s
                         PhInitFormatF(&format[0], gpu * 100, 2);
-                        PhInitFormatS(&format[1], L"%\nNode ");
+                        PhInitFormatS(&format[1], PhLocalizeString(L"%\nNode "));
                         PhInitFormatU(&format[2], index);
                         PhInitFormatS(&format[3], L" (");
                         PhInitFormatSR(&format[4], engineName->sr);
-                        PhInitFormatS(&format[5], L") on ");
+                        PhInitFormatS(&format[5], PhLocalizeStringContext(L"device-node", L") on "));
                         PhInitFormatSR(&format[6], context->Description->sr);
                         PhInitFormatC(&format[7], L'\n');
                         PhInitFormatSR(&format[8], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -645,9 +645,9 @@ BOOLEAN GraphicsDeviceNodesMessageCallback(
 
                         // %.2f%%\nNode %lu on %s\n%s
                         PhInitFormatF(&format[0], gpu * 100, 2);
-                        PhInitFormatS(&format[1], L"%\nNode ");
+                        PhInitFormatS(&format[1], PhLocalizeString(L"%\nNode "));
                         PhInitFormatU(&format[2], index);
-                        PhInitFormatS(&format[3], L" on ");
+                        PhInitFormatS(&format[3], PhLocalizeStringContext(L"device-node", L" on "));
                         PhInitFormatSR(&format[4], context->Description->sr);
                         PhInitFormatC(&format[5], L'\n');
                         PhInitFormatSR(&format[6], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -660,7 +660,7 @@ BOOLEAN GraphicsDeviceNodesMessageCallback(
 
                         // %.2f%%\nNode %lu\n%s
                         PhInitFormatF(&format[0], gpu * 100, 2);
-                        PhInitFormatS(&format[1], L"%\nNode ");
+                        PhInitFormatS(&format[1], PhLocalizeString(L"%\nNode "));
                         PhInitFormatU(&format[2], index);
                         PhInitFormatC(&format[3], L'\n');
                         PhInitFormatSR(&format[4], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);

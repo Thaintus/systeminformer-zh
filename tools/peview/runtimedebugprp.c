@@ -72,14 +72,14 @@ PCWSTR PvRuntimeDebugSectionName(
 {
     switch (Type)
     {
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_STRING_TABLE: return L"String table";
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_GC_STATIC_REGION: return L"GC static region";
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_THREAD_STATIC_REGION: return L"Thread static region";
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_TYPE_MANAGER_INDIRECTION: return L"Type manager indirection";
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_EAGER_CCTOR: return L"Eager cctor";
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_FROZEN_OBJECT_REGION: return L"Frozen object region";
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_THREAD_STATIC_OFFSET_REGION: return L"Thread static offset region";
-    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_IMPORT_ADDRESS_TABLES: return L"Import address tables";
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_STRING_TABLE: return PhLocalizeString(L"String table");
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_GC_STATIC_REGION: return PhLocalizeString(L"GC static region");
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_THREAD_STATIC_REGION: return PhLocalizeString(L"Thread static region");
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_TYPE_MANAGER_INDIRECTION: return PhLocalizeString(L"Type manager indirection");
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_EAGER_CCTOR: return PhLocalizeString(L"Eager cctor");
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_FROZEN_OBJECT_REGION: return PhLocalizeString(L"Frozen object region");
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_THREAD_STATIC_OFFSET_REGION: return PhLocalizeString(L"Thread static offset region");
+    case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_IMPORT_ADDRESS_TABLES: return PhLocalizeString(L"Import address tables");
     case RUNTIME_NATIVEAOT_RTR_SECTION_TYPE_MODULE_INITIALIZER_LIST: return L"ModuleInitializerList";
     case 301: return L"TypeMap";
     case 302: return L"InvokeMap";
@@ -122,7 +122,7 @@ VOID PvRuntimeDebugAddNativeBuildInfo(
 
     if (!NT_SUCCESS(PhGetMappedImageResources(&resources, &PvMappedImage)))
     {
-        PvRuntimeDebugAdd(ListViewHandle, L"Status", L"Resource directory is unavailable or malformed.");
+        PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"Resource directory is unavailable or malformed."));
         return;
     }
 
@@ -152,20 +152,20 @@ VOID PvRuntimeDebugAddNativeBuildInfo(
 
         if (!NT_SUCCESS(status = PhMappedImageRvaToVa(&PvMappedImage, entry.Offset, &dataEntry)))
         {
-            PvRuntimeDebugAdd(ListViewHandle, L"Status", L"Resource data is outside the mapped image.");
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"Resource data is outside the mapped image."));
             continue;
         }
 
         if (!NT_SUCCESS(status = PhMappedImageRvaToVa(&PvMappedImage, dataEntry->OffsetToData, &data)))
         {
-            PvRuntimeDebugAdd(ListViewHandle, L"Status", L"Resource data is outside the mapped image.");
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"Resource data is outside the mapped image."));
             continue;
         }
 
         if ((ULONG_PTR)dataEntry->OffsetToData >= PvMappedImage.ViewSize ||
             (ULONG_PTR)entry.Size > PvMappedImage.ViewSize - dataEntry->OffsetToData)
         {
-            PvRuntimeDebugAdd(ListViewHandle, L"Status", L"Resource data is outside the mapped image.");
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"Resource data is outside the mapped image."));
             continue;
         }
 
@@ -180,16 +180,16 @@ VOID PvRuntimeDebugAddNativeBuildInfo(
 
         if (!NT_SUCCESS(status) || !data || resourceLength != entry.Size)
         {
-            PvRuntimeDebugAdd(ListViewHandle, L"Status", L"Resource data could not be read.");
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"Resource data could not be read."));
             continue;
         }
 
         previewLength = min(resourceLength, 8192UL);
         resourceRva = dataEntry->OffsetToData;
 
-        PvRuntimeDebugAdd(ListViewHandle, L"Language", PhaFormatString(L"0x%04x", (USHORT)entry.Language)->Buffer);
-        PvRuntimeDebugAdd(ListViewHandle, L"Code page", PhaFormatString(L"%lu", entry.CodePage)->Buffer);
-        PvRuntimeDebugAdd(ListViewHandle, L"Size", PhaFormatSize(entry.Size, ULONG_MAX)->Buffer);
+        PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Language"), PhaFormatString(L"0x%04x", (USHORT)entry.Language)->Buffer);
+        PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Code page"), PhaFormatString(L"%lu", entry.CodePage)->Buffer);
+        PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Size"), PhaFormatSize(entry.Size, ULONG_MAX)->Buffer);
         PvRuntimeDebugAdd(ListViewHandle, L"RVA", PhaFormatString(L"0x%lx", resourceRva)->Buffer);
 
         if (NT_SUCCESS(PhMappedImageRvaToSection(&PvMappedImage, resourceRva, &section)))
@@ -207,34 +207,34 @@ VOID PvRuntimeDebugAddNativeBuildInfo(
 
             if (NT_SUCCESS(status))
             {
-                PvRuntimeDebugAdd(ListViewHandle, L"Section", nameBuffer);
+                PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Section"), nameBuffer);
             }
         }
 
         if (!previewLength)
         {
-            PvRuntimeDebugAdd(ListViewHandle, L"Text", L"(empty)");
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Text"), PhLocalizeString(L"(empty)"));
             continue;
         }
 
         text = PhConvertUtf8ToUtf16Ex((PCSTR)data, previewLength);
         if (text)
         {
-            PvRuntimeDebugAdd(ListViewHandle, L"Text", text->Buffer);
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Text"), text->Buffer);
             PhDereferenceObject(text);
         }
         else
         {
             PPH_STRING bytes = PhBufferToHexStringEx(data, min(previewLength, 64UL), FALSE);
-            PvRuntimeDebugAdd(ListViewHandle, L"Text", L"Payload is not valid UTF-8.");
-            PvRuntimeDebugAdd(ListViewHandle, L"Hex preview", bytes->Buffer);
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Text"), PhLocalizeString(L"Payload is not valid UTF-8."));
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Hex preview"), bytes->Buffer);
             PhDereferenceObject(bytes);
         }
 
         if (entry.Size > previewLength)
         {
             PhPrintUInt32(value, entry.Size - previewLength);
-            PvRuntimeDebugAdd(ListViewHandle, L"Preview truncated (bytes)", value);
+            PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Preview truncated (bytes)"), value);
         }
 
         PhFree(resources.ResourceEntries);
@@ -243,7 +243,7 @@ VOID PvRuntimeDebugAddNativeBuildInfo(
     }
 
     PhFree(resources.ResourceEntries);
-    PvRuntimeDebugAdd(ListViewHandle, L"Status", L"Resource is not present.");
+    PvRuntimeDebugAdd(ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"Resource is not present."));
     PvpRuntimeDebugCurrentGroup = 0;
 }
 
@@ -330,13 +330,13 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PvConfigListViewFont(hwndDlg, context->ListViewHandle);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 180, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 350, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 180, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 350, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
-            PhAddListViewGroup(context->ListViewHandle, 0, L"NativeAOT Runtime Debug");
-            PhAddListViewGroup(context->ListViewHandle, 1, L"ReadyToRun Header");
+            PhAddListViewGroup(context->ListViewHandle, 0, PhLocalizeString(L"NativeAOT Runtime Debug"));
+            PhAddListViewGroup(context->ListViewHandle, 1, PhLocalizeString(L"ReadyToRun Header"));
 
             PvConfigTreeBorders(context->ListViewHandle);
             PvSetListViewImageList(hwndDlg, context->ListViewHandle);
@@ -351,14 +351,14 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
                 !NT_SUCCESS(PhGetMappedImageExportFunction(&exports, "DotNetRuntimeDebugHeader", 0, &function)) ||
                 !function.Function)
             {
-                PvRuntimeDebugAdd(context->ListViewHandle, L"Status", L"DotNetRuntimeDebugHeader is not available.");
+                PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"DotNetRuntimeDebugHeader is not available."));
             }
             else
             {
                 // PhGetMappedImageExportFunction returns an RVA, not a VA.
                 rva = (ULONG_PTR)function.Function;
                 PhPrintPointer(buffer, (PVOID)rva);
-                PvRuntimeDebugAdd(context->ListViewHandle, L"Export RVA", buffer);
+                PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Export RVA"), buffer);
 
                 if (NT_SUCCESS(PhMappedImageRvaToVa(&PvMappedImage, rva, &mappedAddress)) &&
                     NT_SUCCESS(PhMappedImageRvaToSection(&PvMappedImage, rva, &section)))
@@ -373,7 +373,7 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
                         PPH_STRING sectionName;
                         memcpy(nameBuffer, section->Name, IMAGE_SIZEOF_SHORT_NAME);
                         sectionName = PhConvertUtf8ToUtf16(nameBuffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Section", sectionName->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Section"), sectionName->Buffer);
                         PhDereferenceObject(sectionName);
                     }
 
@@ -382,9 +382,9 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
                     else
                         previewLength = 0;
 
-                    PvRuntimeDebugAdd(context->ListViewHandle, L"Architecture",
-                        PvMappedImage.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC ? L"32-bit" : L"64-bit");
-                    PvRuntimeDebugAdd(context->ListViewHandle, L"Data size", PhaFormatSize(previewLength, ULONG_MAX)->Buffer);
+                    PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Architecture"),
+                        PvMappedImage.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC ? PhLocalizeString(L"32-bit") : PhLocalizeString(L"64-bit"));
+                    PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Data size"), PhaFormatSize(previewLength, ULONG_MAX)->Buffer);
 
                     // NativeAOT ReadyToRun directory (the structure exposed by the
                     // runtime debug export) follows the layout used by ida-nativeaot.
@@ -397,17 +397,17 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
                         ULONG_PTR requiredSize;
                         WCHAR value[PH_INT64_STR_LEN_1];
 
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Signature", PhaFormatString(L"0x%lx", header->Signature)->Buffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Major version", PhaFormatString(L"%u", header->MajorVersion)->Buffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Minor version", PhaFormatString(L"%u", header->MinorVersion)->Buffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Attributes", PhaFormatString(L"0x%lx", header->Attributes)->Buffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Number of sections", PhaFormatString(L"%u", numberOfSections)->Buffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Entry size", PhaFormatString(L"%u", entrySize)->Buffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Entry type", PhaFormatString(L"%u", entryType)->Buffer);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Layout",
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Signature"), PhaFormatString(L"0x%lx", header->Signature)->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Major version"), PhaFormatString(L"%u", header->MajorVersion)->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Minor version"), PhaFormatString(L"%u", header->MinorVersion)->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Attributes"), PhaFormatString(L"0x%lx", header->Attributes)->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Number of sections"), PhaFormatString(L"%u", numberOfSections)->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Entry size"), PhaFormatString(L"%u", entrySize)->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Entry type"), PhaFormatString(L"%u", entryType)->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Layout"),
                             header->Signature == RUNTIME_NATIVEAOT_RTR_SIGNATURE ?
                             (header->MajorVersion <= 8 ? L".NET 7 layout" : L".NET 8+ layout") :
-                            L"NativeAOT runtime debug header");
+                            PhLocalizeString(L"NativeAOT runtime debug header"));
 
                         requiredSize = (ULONG_PTR)numberOfSections * entrySize;
                         if (header->Signature == RUNTIME_NATIVEAOT_RTR_SIGNATURE && numberOfSections <= RUNTIME_NATIVEAOT_RTR_MAX_SECTIONS && entrySize >= (is64 ? RUNTIME_NATIVEAOT_RTR_SECTION_SIZE64 : RUNTIME_NATIVEAOT_RTR_SECTION_SIZE32) &&
@@ -420,23 +420,23 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
 
                                 PvpRuntimeDebugCurrentGroup = 100 + i;
                                 PhAddListViewGroup(context->ListViewHandle, PvpRuntimeDebugCurrentGroup, PhaFormatString(
-                                    L"RTR Section %u - %s",
+                                    PhLocalizeString(L"RTR Section %u - %s"),
                                     i,
                                     PvRuntimeDebugSectionName(row->Type)
                                     )->Buffer);
 
                                 PhPrintPointer(value, (PVOID)row->Start);
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"Section %u type", i)->Buffer, PhaFormatString(L"0x%lx", row->Type)->Buffer);
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"Section %u name", i)->Buffer, PvRuntimeDebugSectionName(row->Type));
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"Section %u flags", i)->Buffer, PhaFormatString(L"0x%lx", row->Flags)->Buffer);
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"Section %u start", i)->Buffer, value);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"Section %u type"), i)->Buffer, PhaFormatString(L"0x%lx", row->Type)->Buffer);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"Section %u name"), i)->Buffer, PvRuntimeDebugSectionName(row->Type));
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"Section %u flags"), i)->Buffer, PhaFormatString(L"0x%lx", row->Flags)->Buffer);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"Section %u start"), i)->Buffer, value);
                                 PhPrintPointer(value, (PVOID)row->End);
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"Section %u end", i)->Buffer, value);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"Section %u end"), i)->Buffer, value);
                             }
                         }
                         else if (header->Signature == RUNTIME_NATIVEAOT_RTR_SIGNATURE)
                         {
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR sections", L"Invalid or truncated section table.");
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR sections"), PhLocalizeString(L"Invalid or truncated section table."));
                         }
                     }
 
@@ -448,13 +448,13 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
                         if (rtrHeader)
                         {
                             PvpRuntimeDebugCurrentGroup = 1;
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR header RVA", PhaFormatString(L"0x%lx", rtrRva)->Buffer);
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR signature", L"RTR");
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR version", PhaFormatString(L"%u.%u", rtrHeader->MajorVersion, rtrHeader->MinorVersion)->Buffer);
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR attributes", PhaFormatString(L"0x%lx", rtrHeader->Attributes)->Buffer);
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR entry size", PhaFormatString(L"%u", rtrHeader->EntrySize)->Buffer);
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR entry type", PhaFormatString(L"%u", rtrHeader->EntryType)->Buffer);
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR sections", PhaFormatString(L"%u", rtrHeader->NumberOfSections)->Buffer);
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR header RVA"), PhaFormatString(L"0x%lx", rtrRva)->Buffer);
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR signature"), L"RTR");
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR version"), PhaFormatString(L"%u.%u", rtrHeader->MajorVersion, rtrHeader->MinorVersion)->Buffer);
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR attributes"), PhaFormatString(L"0x%lx", rtrHeader->Attributes)->Buffer);
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR entry size"), PhaFormatString(L"%u", rtrHeader->EntrySize)->Buffer);
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR entry type"), PhaFormatString(L"%u", rtrHeader->EntryType)->Buffer);
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR sections"), PhaFormatString(L"%u", rtrHeader->NumberOfSections)->Buffer);
 
                             for (USHORT i = 0; i < rtrHeader->NumberOfSections; i++)
                             {
@@ -463,37 +463,37 @@ INT_PTR CALLBACK PvPeRuntimeDebugDlgProc(
 
                                 PvpRuntimeDebugCurrentGroup = 100 + i;
                                 PhAddListViewGroup(context->ListViewHandle, PvpRuntimeDebugCurrentGroup, PhaFormatString(
-                                    L"RTR Section %u - %s",
+                                    PhLocalizeString(L"RTR Section %u - %s"),
                                     i,
                                     PvRuntimeDebugSectionName(row->Type)
                                     )->Buffer);
 
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"RTR section %u type", i)->Buffer, PhaFormatString(L"0x%lx", row->Type)->Buffer);
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"RTR section %u name", i)->Buffer, PvRuntimeDebugSectionName(row->Type));
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"RTR section %u flags", i)->Buffer, PhaFormatString(L"0x%lx", row->Flags)->Buffer);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"RTR section %u type"), i)->Buffer, PhaFormatString(L"0x%lx", row->Type)->Buffer);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"RTR section %u name"), i)->Buffer, PvRuntimeDebugSectionName(row->Type));
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"RTR section %u flags"), i)->Buffer, PhaFormatString(L"0x%lx", row->Flags)->Buffer);
                                 PhPrintPointer(value, (PVOID)row->Start);
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"RTR section %u start", i)->Buffer, value);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"RTR section %u start"), i)->Buffer, value);
                                 PhPrintPointer(value, (PVOID)row->End);
-                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(L"RTR section %u end", i)->Buffer, value);
+                                PvRuntimeDebugAdd(context->ListViewHandle, PhaFormatString(PhLocalizeString(L"RTR section %u end"), i)->Buffer, value);
                             }
                             PvpRuntimeDebugCurrentGroup = 0;
                         }
                         else
                         {
-                            PvRuntimeDebugAdd(context->ListViewHandle, L"RTR header", L"Not found in readable mapped sections.");
+                            PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"RTR header"), PhLocalizeString(L"Not found in readable mapped sections."));
                         }
                     }
 
                     if (previewLength)
                     {
                         bytes = PhBufferToHexStringEx(mappedAddress, previewLength, FALSE);
-                        PvRuntimeDebugAdd(context->ListViewHandle, L"Header bytes (preview)", bytes->Buffer);
+                        PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Header bytes (preview)"), bytes->Buffer);
                         PhDereferenceObject(bytes);
                     }
                 }
                 else
                 {
-                    PvRuntimeDebugAdd(context->ListViewHandle, L"Status", L"Export address is outside the mapped image.");
+                    PvRuntimeDebugAdd(context->ListViewHandle, PhLocalizeString(L"Status"), PhLocalizeString(L"Export address is outside the mapped image."));
                 }
             }
 

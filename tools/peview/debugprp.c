@@ -284,21 +284,21 @@ VOID PvpAddDebugExDllCharacteristicsItems(
     PhInitializeStringBuilder(&stringBuilder, 0x100);
 
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT)
-        PhAppendStringBuilder2(&stringBuilder, L"CET compatible, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET compatible, "));
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT_STRICT_MODE)
-        PhAppendStringBuilder2(&stringBuilder, L"CET strict mode, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET strict mode, "));
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_CET_SET_CONTEXT_IP_VALIDATION_RELAXED_MODE)
-        PhAppendStringBuilder2(&stringBuilder, L"CET context IP validation relaxed mode, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET context IP validation relaxed mode, "));
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_CET_DYNAMIC_APIS_ALLOW_IN_PROC)
-        PhAppendStringBuilder2(&stringBuilder, L"CET dynamic APIs allowed in-proc, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET dynamic APIs allowed in-proc, "));
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_CET_RESERVED_1)
-        PhAppendStringBuilder2(&stringBuilder, L"CET reserved 1, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET reserved 1, "));
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_CET_RESERVED_2)
-        PhAppendStringBuilder2(&stringBuilder, L"CET reserved 2, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET reserved 2, "));
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_FORWARD_CFI_COMPAT)
-        PhAppendStringBuilder2(&stringBuilder, L"Forward CFI compatible, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Forward CFI compatible, "));
     if (characteristics & IMAGE_DLLCHARACTERISTICS_EX_HOTPATCH_COMPATIBLE)
-        PhAppendStringBuilder2(&stringBuilder, L"Hotpatch compatible, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Hotpatch compatible, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -388,8 +388,8 @@ INT_PTR CALLBACK PvpPeDebugDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PvConfigListViewFont(hwndDlg, context->ListViewHandle);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 220, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 220, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
             PhLoadListViewColumnsFromSetting(L"ImageDebugListViewGroupColumns", context->ListViewHandle);

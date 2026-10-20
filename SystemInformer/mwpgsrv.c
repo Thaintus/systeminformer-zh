@@ -107,11 +107,11 @@ BOOLEAN PhMwpServicesPageCallback(
             PPH_EMENU menu;
             PPH_EMENU_ITEM menuItem;
 
-            menu = PhCreateEMenuItem(0, 0, L"Services", NULL, NULL);
+            menu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Services"), NULL, NULL);
             PhInsertEMenuItem(menuInfo->Menu, menu, menuInfo->StartIndex);
 
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_VIEW_HIDEMICROSOFTSERVICES, L"Hide default services", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_VIEW_HIDEDRIVERSERVICES, L"&Hide driver services", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_VIEW_HIDEMICROSOFTSERVICES, PhLocalizeString(L"Hide default services"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_VIEW_HIDEDRIVERSERVICES, PhLocalizeString(L"&Hide driver services"), NULL, NULL), ULONG_MAX);
 
             if (DriverFilterEntry && (menuItem = PhFindEMenuItem(menu, 0, NULL, ID_VIEW_HIDEDRIVERSERVICES)))
                 menuItem->Flags |= PH_EMENU_CHECKED;
@@ -122,15 +122,15 @@ BOOLEAN PhMwpServicesPageCallback(
                 PPH_EMENU groupMenu;
                 ULONG groupMode = PhGetServiceTreeListGroupMode();
 
-                groupMenu = PhCreateEMenuItem(0, 0, L"&Group services by", NULL, NULL);
+                groupMenu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Group services by"), NULL, NULL);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
                 PhInsertEMenuItem(menu, groupMenu, ULONG_MAX);
 
-                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_NONE, L"&None", NULL, NULL), ULONG_MAX);
-                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_TYPE, L"&Type", NULL, NULL), ULONG_MAX);
-                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_LOADORDER, L"&Load order group", NULL, NULL), ULONG_MAX);
-                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_SVCHOST, L"&Svchost group", NULL, NULL), ULONG_MAX);
-                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_STARTTYPE, L"Start t&ype", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_NONE, PhLocalizeString(L"&None"), NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_TYPE, PhLocalizeString(L"&Type"), NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_LOADORDER, PhLocalizeString(L"&Load order group"), NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_SVCHOST, PhLocalizeString(L"&Svchost group"), NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(groupMenu, PhCreateEMenuItem(0, ID_SERVICE_GROUP_STARTTYPE, PhLocalizeString(L"Start t&ype"), NULL, NULL), ULONG_MAX);
 
                 switch (groupMode)
                 {
@@ -401,19 +401,19 @@ VOID PhShowServiceContextMenu(
         PPH_EMENU_ITEM item;
 
         menu = PhCreateEMenu();
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_START, L"&Start", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_CONTINUE, L"C&ontinue", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_PAUSE, L"&Pause", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_STOP, L"S&top", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_DELETE, L"&Delete\bDel", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_START, PhLocalizeString(L"&Start"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_CONTINUE, PhLocalizeString(L"C&ontinue"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_PAUSE, PhLocalizeString(L"&Pause"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_STOP, PhLocalizeString(L"S&top"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_DELETE, PhLocalizeString(L"&Delete\bDel"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_GOTOPROCESS, L"&Go to process", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_GOTOPROCESS, PhLocalizeString(L"&Go to process"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_OPENKEY, L"Open &key", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_OPENFILELOCATION, L"Open &file location\bCtrl+Enter", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_PROPERTIES, L"P&roperties\bEnter", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_OPENKEY, PhLocalizeString(L"Open &key"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_OPENFILELOCATION, PhLocalizeString(L"Open &file location\bCtrl+Enter"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_PROPERTIES, PhLocalizeString(L"P&roperties\bEnter"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_SERVICE_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
         PhSetFlagsEMenuItem(menu, ID_SERVICE_PROPERTIES, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
         PhMwpInitializeServiceMenu(menu, services, numberOfServices);
         PhInsertCopyCellEMenuItem(menu, ID_SERVICE_COPY, PhMwpServiceTreeNewHandle, ContextMenu->Column);
@@ -472,19 +472,19 @@ VOID PhServiceListInsertContextMenu(
 {
     PH_PLUGIN_MENU_INFORMATION menuInfo;
 
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_START, L"&Start", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_CONTINUE, L"C&ontinue", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_PAUSE, L"&Pause", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_STOP, L"S&top", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_DELETE, L"&Delete\bDel", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_START, PhLocalizeString(L"&Start"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_CONTINUE, PhLocalizeString(L"C&ontinue"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_PAUSE, PhLocalizeString(L"&Pause"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_STOP, PhLocalizeString(L"S&top"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_DELETE, PhLocalizeString(L"&Delete\bDel"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(Menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_GOTOPROCESS, L"&Go to process", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_GOTOPROCESS, PhLocalizeString(L"&Go to process"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(Menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_OPENKEY, L"Open &key", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_OPENFILELOCATION, L"Open &file location\bCtrl+Enter", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_PROPERTIES, L"P&roperties\bEnter", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_OPENKEY, PhLocalizeString(L"Open &key"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_OPENFILELOCATION, PhLocalizeString(L"Open &file location\bCtrl+Enter"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_PROPERTIES, PhLocalizeString(L"P&roperties\bEnter"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(Menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(0, ID_SERVICE_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
     PhSetFlagsEMenuItem(Menu, ID_SERVICE_PROPERTIES, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
     PhMwpInitializeServiceMenu(Menu, Services, NumberOfServices);
 
@@ -600,19 +600,19 @@ VOID PhMwpOnServiceAdded(
                 PhSwapReference(&PhMwpLastNotificationDetails.ServiceName, ServiceItem->Name);
 
                 // The service %s (%s) has been created.
-                PhInitFormatS(&format[0], L"The service ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"The service "));
                 PhInitFormatSR(&format[1], ServiceItem->Name->sr);
                 PhInitFormatS(&format[2], L" (");
                 PhInitFormatSR(&format[3], ServiceItem->DisplayName->sr);
-                PhInitFormatS(&format[4], L") was created");
+                PhInitFormatS(&format[4], PhLocalizeString(L") was created"));
 
                 if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
                 {
-                    PhShowIconNotification(L"Service Created", formatBuffer);
+                    PhShowIconNotification(PhLocalizeString(L"Service Created"), formatBuffer);
                 }
                 else
                 {
-                    PhShowIconNotification(L"Service Created",
+                    PhShowIconNotification(PhLocalizeString(L"Service Created"),
                         PH_AUTO_T(PH_STRING, PhFormat(format, RTL_NUMBER_OF(format), 0))->Buffer);
                 }
             }
@@ -683,19 +683,19 @@ VOID PhMwpOnServiceModified(
                 PhSwapReference(&PhMwpLastNotificationDetails.ServiceName, serviceItem->Name);
 
                 // The service %s (%s) has been started.
-                PhInitFormatS(&format[0], L"The service ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"The service "));
                 PhInitFormatSR(&format[1], serviceItem->Name->sr);
                 PhInitFormatS(&format[2], L" (");
                 PhInitFormatSR(&format[3], serviceItem->DisplayName->sr);
-                PhInitFormatS(&format[4], L") was started");
+                PhInitFormatS(&format[4], PhLocalizeString(L") was started"));
 
                 if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
                 {
-                    PhShowIconNotification(L"Service Started", formatBuffer);
+                    PhShowIconNotification(PhLocalizeString(L"Service Started"), formatBuffer);
                 }
                 else
                 {
-                    PhShowIconNotification(L"Service Started",
+                    PhShowIconNotification(PhLocalizeString(L"Service Started"),
                         PH_AUTO_T(PH_STRING, PhFormat(format, RTL_NUMBER_OF(format), 0))->Buffer);
                 }
             }
@@ -712,19 +712,19 @@ VOID PhMwpOnServiceModified(
                 PhSwapReference(&PhMwpLastNotificationDetails.ServiceName, serviceItem->Name);
 
                 // The service %s (%s) has been stopped.
-                PhInitFormatS(&format[0], L"The service ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"The service "));
                 PhInitFormatSR(&format[1], serviceItem->Name->sr);
                 PhInitFormatS(&format[2], L" (");
                 PhInitFormatSR(&format[3], serviceItem->DisplayName->sr);
-                PhInitFormatS(&format[4], L") was stopped");
+                PhInitFormatS(&format[4], PhLocalizeString(L") was stopped"));
 
                 if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
                 {
-                    PhShowIconNotification(L"Service Stopped", formatBuffer);
+                    PhShowIconNotification(PhLocalizeString(L"Service Stopped"), formatBuffer);
                 }
                 else
                 {
-                    PhShowIconNotification(L"Service Stopped",
+                    PhShowIconNotification(PhLocalizeString(L"Service Stopped"),
                         PH_AUTO_T(PH_STRING, PhFormat(format, RTL_NUMBER_OF(format), 0))->Buffer);
                 }
             }
@@ -741,19 +741,19 @@ VOID PhMwpOnServiceModified(
                 PhSwapReference(&PhMwpLastNotificationDetails.ServiceName, serviceItem->Name);
 
                 // The service %s (%s) has been modified.
-                PhInitFormatS(&format[0], L"The service ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"The service "));
                 PhInitFormatSR(&format[1], serviceItem->Name->sr);
                 PhInitFormatS(&format[2], L" (");
                 PhInitFormatSR(&format[3], serviceItem->DisplayName->sr);
-                PhInitFormatS(&format[4], L") was modified");
+                PhInitFormatS(&format[4], PhLocalizeString(L") was modified"));
 
                 if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
                 {
-                    PhShowIconNotification(L"Service Modified", formatBuffer);
+                    PhShowIconNotification(PhLocalizeString(L"Service Modified"), formatBuffer);
                 }
                 else
                 {
-                    PhShowIconNotification(L"Service Modified",
+                    PhShowIconNotification(PhLocalizeString(L"Service Modified"),
                         PH_AUTO_T(PH_STRING, PhFormat(format, RTL_NUMBER_OF(format), 0))->Buffer);
                 }
             }
@@ -786,19 +786,19 @@ VOID PhMwpOnServiceRemoved(
             PhSwapReference(&PhMwpLastNotificationDetails.ServiceName, ServiceItem->Name);
 
             // The service %s (%s) has been deleted.
-            PhInitFormatS(&format[0], L"The service ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"The service "));
             PhInitFormatSR(&format[1], ServiceItem->Name->sr);
             PhInitFormatS(&format[2], L" (");
             PhInitFormatSR(&format[3], ServiceItem->DisplayName->sr);
-            PhInitFormatS(&format[4], L") was deleted");
+            PhInitFormatS(&format[4], PhLocalizeString(L") was deleted"));
 
             if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
             {
-                PhShowIconNotification(L"Service Deleted", formatBuffer);
+                PhShowIconNotification(PhLocalizeString(L"Service Deleted"), formatBuffer);
             }
             else
             {
-                PhShowIconNotification(L"Service Deleted",
+                PhShowIconNotification(PhLocalizeString(L"Service Deleted"),
                     PH_AUTO_T(PH_STRING, PhFormat(format, RTL_NUMBER_OF(format), 0))->Buffer);
             }
         }

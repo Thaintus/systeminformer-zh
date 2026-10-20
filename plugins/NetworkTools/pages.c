@@ -200,9 +200,9 @@ VOID ShowDbCheckForUpdatesDialog(
     config.pfCallback = CheckForUpdatesDbCallbackProc;
     config.lpCallbackData = (LONG_PTR)Context;
 
-    config.pszWindowTitle = L"Network Tools - GeoLite Updater";
-    config.pszMainInstruction = L"Download the latest GeoLite database?";
-    config.pszContent = L"This product includes GeoLite2 data created by MaxMind, available from <a href=\"https://www.maxmind.com\">https://www.maxmind.com</a>\r\n\r\nSelect download to continue.";
+    config.pszWindowTitle = PhLocalizeString(L"Network Tools - GeoLite Updater");
+    config.pszMainInstruction = PhLocalizeString(L"Download the latest GeoLite database?");
+    config.pszContent = PhLocalizeString(L"This product includes GeoLite2 data created by MaxMind, available from <a href=\"https://www.maxmind.com\">https://www.maxmind.com</a>\r\n\r\nSelect download to continue.");
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
 }
@@ -222,9 +222,9 @@ VOID ShowDbCheckingForUpdatesDialog(
     config.pfCallback = CheckingForUpdatesDbCallbackProc;
     config.lpCallbackData = (LONG_PTR)Context;
 
-    config.pszWindowTitle = L"Network Tools - GeoLite Updater";
-    config.pszMainInstruction = L"Downloading";
-    config.pszContent = L"Downloaded: ~ of ~ (~%%)\r\nSpeed: ~/s";
+    config.pszWindowTitle = PhLocalizeString(L"Network Tools - GeoLite Updater");
+    config.pszMainInstruction = PhLocalizeString(L"Downloading");
+    config.pszContent = PhLocalizeString(L"Downloaded: ~ of ~ (~%%)\r\nSpeed: ~/s");
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
 }
@@ -246,9 +246,9 @@ VOID ShowDbInstallRestartDialog(
     config.pButtons = RestartButtonArray;
     config.cButtons = ARRAYSIZE(RestartButtonArray);
 
-    config.pszWindowTitle = L"Network Tools - GeoLite Updater";
-    config.pszMainInstruction = L"The GeoLite database has been updated.";
-    config.pszContent = L"Please restart System Informer for the changes to take effect...";
+    config.pszWindowTitle = PhLocalizeString(L"Network Tools - GeoLite Updater");
+    config.pszMainInstruction = PhLocalizeString(L"The GeoLite database has been updated.");
+    config.pszContent = PhLocalizeString(L"Please restart System Informer for the changes to take effect...");
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
 }
@@ -269,8 +269,8 @@ VOID ShowDbUpdateFailedDialog(
     config.pfCallback = FinalDbTaskDialogCallbackProc;
     config.lpCallbackData = (LONG_PTR)Context;
 
-    config.pszWindowTitle = L"Network Tools - GeoLite Updater";
-    config.pszMainInstruction = L"Error downloading GeoLite database.";
+    config.pszWindowTitle = PhLocalizeString(L"Network Tools - GeoLite Updater");
+    config.pszMainInstruction = PhLocalizeString(L"Error downloading GeoLite database.");
 
     if (Context->ErrorCode)
     {
@@ -278,7 +278,7 @@ VOID ShowDbUpdateFailedDialog(
 
         if (Context->ErrorCode == ERROR_ACCESS_DENIED)
         {
-            config.pszContent = PhaFormatString(L"[%lu] Access denied (invalid license key)", Context->ErrorCode)->Buffer;
+            config.pszContent = PhaFormatString(PhLocalizeString(L"[%lu] Access denied (invalid license key)"), Context->ErrorCode)->Buffer;
         }
         else if (errorMessage = PhHttpGetErrorMessage(Context->ErrorCode))
         {
@@ -293,7 +293,7 @@ VOID ShowDbUpdateFailedDialog(
     }
     else
     {
-        config.pszContent = L"Click Retry to download the update again.";
+        config.pszContent = PhLocalizeString(L"Click Retry to download the update again.");
     }
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
@@ -310,9 +310,9 @@ VOID ShowDbInvalidSettingsDialog(
     config.dwFlags = TDF_USE_HICON_MAIN | TDF_ALLOW_DIALOG_CANCELLATION;
     config.dwCommonButtons = TDCBF_CLOSE_BUTTON;
     config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(Context->DialogHandle));
-    config.pszWindowTitle = L"Network Tools - GeoLite Updater";
-    config.pszMainInstruction = L"Unable to download GeoLite update.";
-    config.pszContent = L"Please check the Options > Network Tools > GeoLite ID or Key are configured before downloading geoLite updates.";
+    config.pszWindowTitle = PhLocalizeString(L"Network Tools - GeoLite Updater");
+    config.pszMainInstruction = PhLocalizeString(L"Unable to download GeoLite update.");
+    config.pszContent = PhLocalizeString(L"Please check the Options > Network Tools > GeoLite ID or Key are configured before downloading geoLite updates.");
     config.cxWidth = 200;
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);

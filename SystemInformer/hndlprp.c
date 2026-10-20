@@ -23,6 +23,8 @@
 #include <lsasup.h>
 #include <procprv.h>
 #include <secedit.h>
+#include <uipresentation.h>
+#include <alpcstatep.h>
 #include <phafd.h>
 
 typedef enum _PHP_HANDLE_GENERAL_CATEGORY
@@ -152,24 +154,7 @@ CONST PH_ACCESS_ENTRY AlpcFlags[] =
     { L"ALPC_PORFLG_ALLOW_MULTIHANDLE_ATTRIBUTE", ALPC_PORFLG_ALLOW_MULTIHANDLE_ATTRIBUTE, FALSE, FALSE, L"Allow multi-handle attributes"},
 };
 
-CONST PH_ACCESS_ENTRY AlpcStateFlags[] =
-{
-    { L"Initialized", 0x0001UL, FALSE, FALSE, L"Initialized" },
-    { L"ConnectionPending", 0x0008UL, FALSE, FALSE, L"Connection pending" },
-    { L"ConnectionRefused", 0x0010UL, FALSE, FALSE, L"Connection refused" },
-    { L"Disconnected", 0x0020UL, FALSE, FALSE, L"Disconnected" },
-    { L"Closed", 0x0040UL, FALSE, FALSE, L"Closed" },
-    { L"NoFlushOnClose", 0x0080UL, FALSE, FALSE, L"No flush on close" },
-    { L"ReturnExtendedInfo", 0x0100UL, FALSE, FALSE, L"Return extended info" },
-    { L"Waitable", 0x0200UL, FALSE, FALSE, L"Waitable" },
-    { L"DynamicSecurity", 0x0400UL, FALSE, FALSE, L"Dynamic security" },
-    { L"Wow64CompletionList", 0x0800UL, FALSE, FALSE, L"WOW64 completion list" },
-    { L"Lpc", 0x1000UL, FALSE, FALSE, L"LPC" },
-    { L"LpcToLpc", 0x2000UL, FALSE, FALSE, L"LPC-to-LPC" },
-    { L"HasCompletionList", 0x4000UL, FALSE, FALSE, L"Has completion list" },
-    { L"HadCompletionList", 0x8000UL, FALSE, FALSE, L"Had completion list" },
-    { L"EnableCompletionList", 0x10000UL, FALSE, FALSE, L"Enable completion list" },
-};
+
 
 INT_PTR CALLBACK PhpHandleGeneralDlgProc(
     _In_ HWND hwndDlg,
@@ -609,10 +594,10 @@ VOID PhpUpdateHandleGeneralListViewGroups(
     )
 {
     PhListView_EnableGroupView(Context->ListViewClass, TRUE);
-    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_BASICINFO, L"Basic information");
-    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SECURITY, L"Security information");
-    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_REFERENCES, L"References");
-    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_QUOTA, L"Quota charges");
+    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_BASICINFO, PhLocalizeString(L"Basic information"));
+    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SECURITY, PhLocalizeString(L"Security information"));
+    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_REFERENCES, PhLocalizeString(L"References"));
+    PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_QUOTA, PhLocalizeString(L"Quota charges"));
 
     PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_HANDLE_GENERAL_INDEX_NAME, L"Name");
     PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_HANDLE_GENERAL_INDEX_TYPE, L"Type");
@@ -635,7 +620,7 @@ VOID PhpUpdateHandleGeneralListViewGroups(
     }
     else if (PhEqualString2(Context->HandleItem->TypeName, L"ALPC Port", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ALPC, L"ALPC Port");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ALPC, PhLocalizeString(L"ALPC Port"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ALPC, PH_HANDLE_GENERAL_INDEX_FLAGS, L"Flags");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ALPC, PH_HANDLE_GENERAL_INDEX_SEQUENCENUMBER, L"Sequence Number");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ALPC, PH_HANDLE_GENERAL_INDEX_PORTCONTEXT, L"Port Context");
@@ -655,13 +640,13 @@ VOID PhpUpdateHandleGeneralListViewGroups(
     }
     else if (PhEqualString2(Context->HandleItem->TypeName, L"EtwRegistration", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ETW, L"Event trace information");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ETW, PhLocalizeString(L"Event trace information"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ETW, PH_HANDLE_GENERAL_INDEX_ETWORIGINALNAME, L"GUID");
         //PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_ETW, PH_HANDLE_GENERAL_INDEX_ETWGROUPNAME, L"Group GUID");
     }
     else if (PhEqualStringRef2(&Context->HandleItem->TypeName->sr, L"File", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_FILE, L"File information");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_FILE, PhLocalizeString(L"File information"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_FILE, PH_HANDLE_GENERAL_INDEX_FILETYPE, L"Type");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_FILE, PH_HANDLE_GENERAL_INDEX_FILEMODE, L"Mode");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_FILE, PH_HANDLE_GENERAL_INDEX_FILEPOSITION, L"Position");
@@ -676,21 +661,21 @@ VOID PhpUpdateHandleGeneralListViewGroups(
     }
     else if (PhEqualStringRef2(&Context->HandleItem->TypeName->sr, L"Section", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SECTION, L"Section information");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SECTION, PhLocalizeString(L"Section information"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SECTION, PH_HANDLE_GENERAL_INDEX_SECTIONTYPE, L"Type");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SECTION, PH_HANDLE_GENERAL_INDEX_SECTIONFILE, L"File");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SECTION, PH_HANDLE_GENERAL_INDEX_SECTIONSIZE, L"Size");
     }
     else if (PhEqualStringRef2(&Context->HandleItem->TypeName->sr, L"Mutant", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_MUTANT, L"Mutant information");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_MUTANT, PhLocalizeString(L"Mutant information"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_MUTANT, PH_HANDLE_GENERAL_INDEX_MUTANTCOUNT, L"Count");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_MUTANT, PH_HANDLE_GENERAL_INDEX_MUTANTABANDONED, L"Abandoned");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_MUTANT, PH_HANDLE_GENERAL_INDEX_MUTANTOWNER, L"Owner");
     }
     else if (PhEqualStringRef2(&Context->HandleItem->TypeName->sr, L"Process", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, L"Process information");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PhLocalizeString(L"Process information"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PH_HANDLE_GENERAL_INDEX_PROCESSTHREADNAME, L"Name");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PH_HANDLE_GENERAL_INDEX_PROCESSTHREADCREATETIME, L"Created");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PH_HANDLE_GENERAL_INDEX_PROCESSTHREADEXITTIME, L"Exited");
@@ -698,7 +683,7 @@ VOID PhpUpdateHandleGeneralListViewGroups(
     }
     else if (PhEqualStringRef2(&Context->HandleItem->TypeName->sr, L"Thread", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, L"Thread information");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PhLocalizeString(L"Thread information"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PH_HANDLE_GENERAL_INDEX_PROCESSTHREADNAME, L"Name");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PH_HANDLE_GENERAL_INDEX_PROCESSTHREADCREATETIME, L"Created");
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_PROCESSTHREAD, PH_HANDLE_GENERAL_INDEX_PROCESSTHREADEXITTIME, L"Exited");
@@ -706,7 +691,7 @@ VOID PhpUpdateHandleGeneralListViewGroups(
     }
     else if (PhEqualStringRef2(&Context->HandleItem->TypeName->sr, L"SymbolicLink", TRUE))
     {
-        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SYMBOLICLINK, L"Symbolic Link information");
+        PhListView_AddGroup(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SYMBOLICLINK, PhLocalizeString(L"Symbolic Link information"));
         PhAddHandleListViewItem(Context->ListViewClass, PH_HANDLE_GENERAL_CATEGORY_SYMBOLICLINK, PH_HANDLE_GENERAL_INDEX_SYMBOLICLINKLINK, L"Link target");
     }
 }
@@ -721,6 +706,9 @@ VOID PhpUpdateHandleGeneral(
     )
 {
     HANDLE processHandle;
+    PPH_STRING displayName = PhReferenceHandleItemNameForDisplay(Context->HandleItem);
+    if (!displayName && Context->HandleItem->BestObjectName)
+        displayName = PhReferenceObject(Context->HandleItem->BestObjectName);
 
     // Name, FullName
 
@@ -736,18 +724,20 @@ VOID PhpUpdateHandleGeneral(
         PhSetHandleListViewItem(Context, PH_HANDLE_GENERAL_INDEX_FULLNAME, 1, PhGetStringOrEmpty(objectName));
         PhClearReference(&objectName);
     }
-    else if (!PhIsNullOrEmptyString(Context->HandleItem->BestObjectName))
+    else if (!PhIsNullOrEmptyString(displayName))
     {
         PPH_STRING objectName;
 
-        objectName = PhGetBaseName(Context->HandleItem->BestObjectName);
+        objectName = PhGetBaseName(displayName);
         PhSetHandleListViewItem(Context, PH_HANDLE_GENERAL_INDEX_NAME, 1, PhGetStringOrEmpty(objectName));
         PhClearReference(&objectName);
 
-        objectName = PhReferenceObject(Context->HandleItem->BestObjectName);
+        objectName = PhReferenceObject(displayName);
         PhSetHandleListViewItem(Context, PH_HANDLE_GENERAL_INDEX_FULLNAME, 1, PhGetStringOrEmpty(objectName));
         PhClearReference(&objectName);
     }
+
+    PhClearReference(&displayName);
 
     // Type
 
@@ -783,7 +773,7 @@ VOID PhpUpdateHandleGeneral(
         {
             PPH_STRING accessString;
 
-            if (accessString = PH_AUTO(PhGetAccessString(
+            if (accessString = PH_AUTO(PhGetAccessStringForDisplay(
                 Context->HandleItem->GrantedAccess,
                 accessEntries,
                 numberOfAccessEntries
@@ -819,13 +809,13 @@ VOID PhpUpdateHandleGeneral(
             PhInitializeStringBuilder(&stringBuilder, 64);
 
             if (FlagOn(Context->HandleItem->GrantedAccess, genericMapping.GenericRead))
-                PhAppendStringBuilder2(&stringBuilder, L"Read, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Read, "));
             if (FlagOn(Context->HandleItem->GrantedAccess, genericMapping.GenericWrite))
-                PhAppendStringBuilder2(&stringBuilder, L"Write, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Write, "));
             if (FlagOn(Context->HandleItem->GrantedAccess, genericMapping.GenericExecute))
-                PhAppendStringBuilder2(&stringBuilder, L"Execute, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Execute, "));
             if (FlagOn(Context->HandleItem->GrantedAccess, genericMapping.GenericAll))
-                PhAppendStringBuilder2(&stringBuilder, L"All, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"All, "));
 
             if (PhEndsWithStringRef2(&stringBuilder.String->sr, L", ", FALSE))
                 PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -961,43 +951,8 @@ VOID PhpUpdateHandleGeneral(
                 PhSetHandleListViewItem(Context, PH_HANDLE_GENERAL_INDEX_PORTCONTEXT, 1, string);
 
                 {
-                    PCWSTR portTypeString;
-                    PPH_STRING stateFlagsString;
-                    PPH_STRING alpcStateString;
-
-                    switch ((basicInfo.State >> 1) & 0x3)
-                    {
-                    case 1: portTypeString = L"Server connection"; break;
-                    case 2: portTypeString = L"Client communication"; break;
-                    case 3: portTypeString = L"Server communication"; break;
-                    default: portTypeString = L"Unconnected"; break;
-                    }
-
-                    stateFlagsString = PhGetAccessString(
-                        basicInfo.State & ~0x6UL,
-                        (PPH_ACCESS_ENTRY)AlpcStateFlags,
-                        RTL_NUMBER_OF(AlpcStateFlags)
-                        );
-
-                    if (stateFlagsString->Length > 0)
-                    {
-                        alpcStateString = PhFormatString(
-                            L"0x%08lX (%s, %s)",
-                            basicInfo.State,
-                            portTypeString,
-                            stateFlagsString->Buffer
-                            );
-                    }
-                    else
-                    {
-                        alpcStateString = PhFormatString(
-                            L"0x%08lX (%s)",
-                            basicInfo.State,
-                            portTypeString
-                            );
-                    }
-
-                    PhDereferenceObject(stateFlagsString);
+                    PPH_STRING alpcStateString = PhpFormatAlpcStateForDisplay(
+                        basicInfo.State, AlpcStateFlags, RTL_NUMBER_OF(AlpcStateFlags));
                     PhSetHandleListViewItem(Context, PH_HANDLE_GENERAL_INDEX_ALPCSTATE, 1, PhGetString(alpcStateString));
                     PhDereferenceObject(alpcStateString);
                 }
@@ -1028,7 +983,7 @@ VOID PhpUpdateHandleGeneral(
                     clientId.UniqueProcess = connectionInfo.ConnectionPort.OwnerProcessId;
                     clientId.UniqueThread = 0;
 
-                    name = PhStdGetClientIdName(&clientId);
+                    name = PhStdGetClientIdNameExForDisplay(&clientId, NULL);
 
                     if (connectionNames && connectionNames->ConnectionPort.Length > 0)
                     {
@@ -1053,7 +1008,7 @@ VOID PhpUpdateHandleGeneral(
                     clientId.UniqueProcess = connectionInfo.ServerCommunicationPort.OwnerProcessId;
                     clientId.UniqueThread = 0;
 
-                    name = PhStdGetClientIdName(&clientId);
+                    name = PhStdGetClientIdNameExForDisplay(&clientId, NULL);
 
                     if (connectionNames && connectionNames->ServerCommunicationPort.Length > 0)
                     {
@@ -1078,7 +1033,7 @@ VOID PhpUpdateHandleGeneral(
                     clientId.UniqueProcess = connectionInfo.ClientCommunicationPort.OwnerProcessId;
                     clientId.UniqueThread = 0;
 
-                    name = PhStdGetClientIdName(&clientId);
+                    name = PhStdGetClientIdNameExForDisplay(&clientId, NULL);
 
                     if (connectionNames && connectionNames->ClientCommunicationPort.Length > 0)
                     {
@@ -1184,7 +1139,7 @@ VOID PhpUpdateHandleGeneral(
                             clientId.UniqueProcess = UlongToHandle(serverInfo.ProcessId);
                             clientId.UniqueThread = NULL;
 
-                            name = PhGetClientIdName(&clientId);
+                            name = PhGetClientIdNameForDisplay(&clientId);
                             PhSetHandleListViewItem(Context, PH_HANDLE_GENERAL_INDEX_ALPCOWNER, 1, name->Buffer);
                             PhDereferenceObject(name);
                         }
@@ -1871,7 +1826,7 @@ VOID PhpUpdateHandleGeneral(
 
                 if (ownerInfo.ClientId.UniqueProcess)
                 {
-                    name = PhGetClientIdName(&ownerInfo.ClientId);
+                    name = PhGetClientIdNameForDisplay(&ownerInfo.ClientId);
                     PhSetHandleListViewItem(Context, PH_HANDLE_GENERAL_INDEX_MUTANTOWNER, 1, name->Buffer);
                     PhDereferenceObject(name);
                 }
@@ -2226,8 +2181,8 @@ INT_PTR CALLBACK PhpHandleGeneralDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 250, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 250, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
@@ -2321,7 +2276,7 @@ INT_PTR CALLBACK PhpHandleGeneralDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -2465,17 +2420,17 @@ VOID PhAddHandlePermissionsTrustee(
     if (Index)
     {
         index = Index;
-        PhSetListViewSubItem(ListViewHandle, Index, 1, PhGetStringOrDefault(string, L"N/A"));
+        PhSetListViewSubItem(ListViewHandle, Index, 1, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
     }
     else
     {
         index = PhAddListViewItem(
             ListViewHandle,
             MAXINT,
-            PhGetStringOrDefault(string, L"N/A"),
+            PhGetStringOrDefault(string, PhLocalizeString(L"N/A")),
             NULL
             );
-        PhSetListViewSubItem(ListViewHandle, index, 1, L"Allow");
+        PhSetListViewSubItem(ListViewHandle, index, 1, PhLocalizeString(L"Allow"));
     }
 
 
@@ -2487,7 +2442,7 @@ VOID PhAddHandlePermissionsTrustee(
     {
         PPH_STRING accessString;
 
-        if (accessString = PH_AUTO(PhGetAccessString(
+        if (accessString = PH_AUTO(PhGetAccessStringForDisplay(
             TrusteeMask,
             accessEntries,
             numberOfAccessEntries
@@ -2497,7 +2452,7 @@ VOID PhAddHandlePermissionsTrustee(
         }
         else
         {
-            PhSetListViewSubItem(Context->ListViewHandle, index, 2, L"N/A");
+            PhSetListViewSubItem(Context->ListViewHandle, index, 2, PhLocalizeString(L"N/A"));
         }
 
         PhFree(accessEntries);
@@ -2574,7 +2529,7 @@ VOID PhUpdateHandlePermissionsOwnerSecurity(
                     PhMoveReference(&string, PhConcatStringRefZ(&string->sr, L" (APP_CAPABILITY)"));
                 }
 
-                PhSetListViewSubItem(Context->ListViewHeader, 0, 1, PhGetStringOrDefault(string, L"N/A"));
+                PhSetListViewSubItem(Context->ListViewHeader, 0, 1, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
                 PhClearReference(&string);
             }
             else
@@ -2675,7 +2630,7 @@ VOID PhUpdateHandlePermissionsGroupSecurity(
                     PhMoveReference(&string, PhConcatStringRefZ(&string->sr, L" (APP_CAPABILITY)"));
                 }
 
-                PhSetListViewSubItem(Context->ListViewHeader, 1, 1, PhGetStringOrDefault(string, L"N/A"));
+                PhSetListViewSubItem(Context->ListViewHeader, 1, 1, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
                 PhClearReference(&string);
             }
             else
@@ -2952,18 +2907,18 @@ VOID PhUpdateHandlePermissionSecurity(
 
     PhSetListViewStyle(Context->ListViewHeader, FALSE, TRUE);
     PhSetControlTheme(Context->ListViewHeader, L"explorer");
-    PhAddListViewColumn(Context->ListViewHeader, 0, 0, 0, LVCFMT_LEFT, 120, L"Name");
-    PhAddListViewColumn(Context->ListViewHeader, 1, 1, 1, LVCFMT_LEFT, 250, L"Value");
+    PhAddListViewColumn(Context->ListViewHeader, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
+    PhAddListViewColumn(Context->ListViewHeader, 1, 1, 1, LVCFMT_LEFT, 250, PhLocalizeString(L"Value"));
     PhSetExtendedListView(Context->ListViewHeader);
 
     ListView_EnableGroupView(Context->ListViewHeader, TRUE);
-    PhAddListViewGroup(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, L"Security information");
-    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 0, L"Owner", NULL);
-    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 1, L"Group", NULL);
-    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 2, L"Integrity", NULL);
-    PhSetListViewSubItem(Context->ListViewHeader, 0, 1, L"N/A");
-    PhSetListViewSubItem(Context->ListViewHeader, 1, 1, L"N/A");
-    PhSetListViewSubItem(Context->ListViewHeader, 2, 1, L"N/A");
+    PhAddListViewGroup(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, PhLocalizeString(L"Security information"));
+    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 0, PhLocalizeString(L"Owner"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 1, PhLocalizeString(L"Group"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 2, PhLocalizeString(L"Integrity"), NULL);
+    PhSetListViewSubItem(Context->ListViewHeader, 0, 1, PhLocalizeString(L"N/A"));
+    PhSetListViewSubItem(Context->ListViewHeader, 1, 1, PhLocalizeString(L"N/A"));
+    PhSetListViewSubItem(Context->ListViewHeader, 2, 1, PhLocalizeString(L"N/A"));
 
     if (NT_SUCCESS(status = PhOpenProcess(
         &processHandle,
@@ -3044,18 +2999,18 @@ VOID PhUpdateHandleAuditingSecurity(
 
     PhSetListViewStyle(Context->ListViewHeader, FALSE, TRUE);
     PhSetControlTheme(Context->ListViewHeader, L"explorer");
-    PhAddListViewColumn(Context->ListViewHeader, 0, 0, 0, LVCFMT_LEFT, 120, L"Name");
-    PhAddListViewColumn(Context->ListViewHeader, 1, 1, 1, LVCFMT_LEFT, 250, L"Value");
+    PhAddListViewColumn(Context->ListViewHeader, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
+    PhAddListViewColumn(Context->ListViewHeader, 1, 1, 1, LVCFMT_LEFT, 250, PhLocalizeString(L"Value"));
     PhSetExtendedListView(Context->ListViewHeader);
 
     ListView_EnableGroupView(Context->ListViewHeader, TRUE);
-    PhAddListViewGroup(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, L"Auditing information");
-    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 0, L"Owner", NULL);
-    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 1, L"Group", NULL);
-    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 2, L"Integrity", NULL);
-    PhSetListViewSubItem(Context->ListViewHeader, 0, 1, L"N/A");
-    PhSetListViewSubItem(Context->ListViewHeader, 1, 1, L"N/A");
-    PhSetListViewSubItem(Context->ListViewHeader, 2, 1, L"N/A");
+    PhAddListViewGroup(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, PhLocalizeString(L"Auditing information"));
+    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 0, PhLocalizeString(L"Owner"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 1, PhLocalizeString(L"Group"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHeader, PH_HANDLE_GENERAL_CATEGORY_SECURITY, 2, PhLocalizeString(L"Integrity"), NULL);
+    PhSetListViewSubItem(Context->ListViewHeader, 0, 1, PhLocalizeString(L"N/A"));
+    PhSetListViewSubItem(Context->ListViewHeader, 1, 1, PhLocalizeString(L"N/A"));
+    PhSetListViewSubItem(Context->ListViewHeader, 2, 1, PhLocalizeString(L"N/A"));
 
     if (NT_SUCCESS(status = PhOpenProcess(
         &processHandle,
@@ -3166,9 +3121,9 @@ INT_PTR CALLBACK PhpHandlePermissionsDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 140, L"Principal");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, L"Type");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 80, L"Access");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 140, PhLocalizeString(L"Principal"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 80, PhLocalizeString(L"Access"));
             //PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 80, L"Inherited from");
             PhSetExtendedListView(context->ListViewHandle);
 
@@ -3263,7 +3218,7 @@ INT_PTR CALLBACK PhpHandlePermissionsDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -3358,9 +3313,9 @@ INT_PTR CALLBACK PhpHandleAuditingDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 140, L"Principal");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, L"Type");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 80, L"Access");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 140, PhLocalizeString(L"Principal"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 80, PhLocalizeString(L"Access"));
             //PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 80, L"Inherited from");
             //PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 80, L"Source");
             PhSetExtendedListView(context->ListViewHandle);
@@ -3441,7 +3396,7 @@ INT_PTR CALLBACK PhpHandleAuditingDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

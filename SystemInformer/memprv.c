@@ -229,13 +229,13 @@ PPH_STRING PhGetMemoryRegionTypeExString(
     if (MemoryItem->DirectMapped)
         PhAppendStringBuilder2(&stringBuilder, L"DirectMapped, ");
     if (MemoryItem->SoftwareEnclave)
-        PhAppendStringBuilder2(&stringBuilder, L"Software enclave, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Software enclave, "));
     if (MemoryItem->PageSize64K)
         PhAppendStringBuilder2(&stringBuilder, L"PageSize64K, ");
     if (MemoryItem->PlaceholderReservation)
         PhAppendStringBuilder2(&stringBuilder, L"Placeholder, ");
     if (MemoryItem->MappedAwe)
-        PhAppendStringBuilder2(&stringBuilder, L"Mapped AWE, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Mapped AWE, "));
     if (MemoryItem->MappedWriteWatch)
         PhAppendStringBuilder2(&stringBuilder, L"MappedWriteWatch, ");
     if (MemoryItem->PageSizeLarge)

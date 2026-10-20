@@ -35,6 +35,32 @@ typedef struct _COLUMNS_DIALOG_CONTEXT
     PPH_LIST ActiveListArray;
 } COLUMNS_DIALOG_CONTEXT, *PCOLUMNS_DIALOG_CONTEXT;
 
+// Keep a private copy of the label while providers/columns may refresh behind
+// the modal chooser. Identity is the descriptor, not its translated caption.
+typedef struct _COLUMNS_DIALOG_ITEM
+{
+    PH_TREENEW_COLUMN Column;
+    PPH_STRING DisplayText;
+} COLUMNS_DIALOG_ITEM, *PCOLUMNS_DIALOG_ITEM;
+
+static PPH_TREENEW_COLUMN PvColumnsCopyColumn(_In_ PPH_TREENEW_COLUMN Column)
+{
+    PCOLUMNS_DIALOG_ITEM item = PhAllocateZero(sizeof(COLUMNS_DIALOG_ITEM));
+
+    item->Column = *Column;
+    item->DisplayText = PhCreateString(Column->Text ? Column->Text : L"");
+    item->Column.Text = item->DisplayText->Buffer;
+    return &item->Column;
+}
+
+static VOID PvColumnsFreeColumn(_In_ PPH_TREENEW_COLUMN Column)
+{
+    PCOLUMNS_DIALOG_ITEM item = CONTAINING_RECORD(Column, COLUMNS_DIALOG_ITEM, Column);
+
+    PhDereferenceObject(item->DisplayText);
+    PhFree(item);
+}
+
 INT_PTR CALLBACK PvColumnsDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
@@ -74,6 +100,9 @@ VOID PvShowChooseColumnsDialog(
         &context
         );
 
+    for (ULONG i = 0; i < context.Columns->Count; i++)
+        PvColumnsFreeColumn(context.Columns->Items[i]);
+
     PhDereferenceObject(context.Columns);
 }
 
@@ -111,32 +140,35 @@ static int __cdecl PvInactiveColumnsCompareNameTn(
     _In_ const void* elem2
     )
 {
-    PCWSTR column1 = *(PCWSTR*)elem1;
-    PCWSTR column2 = *(PCWSTR*)elem2;
+    PPH_TREENEW_COLUMN column1 = *(PPH_TREENEW_COLUMN*)elem1;
+    PPH_TREENEW_COLUMN column2 = *(PPH_TREENEW_COLUMN*)elem2;
+    INT result = PhCompareStringZ(column1->Text, column2->Text, FALSE);
 
-    return PhCompareStringZ(column1, column2, FALSE);
+    return result ? result : uintcmp(column1->Id, column2->Id);
 }
 
 /**
- * Finds the index of a string in a list.
+ * Retrieves the stable column descriptor stored in a list-box row.
  *
- * \param List The list to search.
- * \param String The string to find.
- * \return The index of the string, or ULONG_MAX if not found.
+ * Display labels are used only for rendering and search, never identity.
  */
-_Success_(return != ULONG_MAX)
-static ULONG IndexOfStringInList(
-    _In_ PPH_LIST List,
-    _In_ PCWSTR String
+static PPH_TREENEW_COLUMN PvColumnsGetItem(
+    _In_ HWND ListBoxHandle,
+    _In_ LONG Index
     )
 {
-    for (ULONG i = 0; i < List->Count; i++)
-    {
-        if (PhEqualStringZ(List->Items[i], String, FALSE))
-            return i;
-    }
+    LRESULT data = ListBox_GetItemData(ListBoxHandle, Index);
 
-    return ULONG_MAX;
+    return data == LB_ERR ? NULL : (PPH_TREENEW_COLUMN)data;
+}
+
+static LONG PvColumnsInsertItem(
+    _In_ HWND ListBoxHandle,
+    _In_ LONG Index,
+    _In_ PPH_TREENEW_COLUMN Column
+    )
+{
+    return (LONG)ListBox_InsertItemData(ListBoxHandle, Index, Column);
 }
 
 /**
@@ -220,7 +252,7 @@ VOID PvColumnsResetListBox(
     {
         for (ULONG i = 0; i < Array->Count; i++)
         {
-            ListBox_InsertString(ListBoxHandle, i, Array->Items[i]);
+            PvColumnsInsertItem(ListBoxHandle, i, Array->Items[i]);
         }
     }
     else
@@ -231,17 +263,64 @@ VOID PvColumnsResetListBox(
         {
             PH_STRINGREF text;
 
-            PhInitializeStringRefLongHint(&text, Array->Items[i]);
+            PhInitializeStringRefLongHint(&text, ((PPH_TREENEW_COLUMN)Array->Items[i])->Text);
 
             if (PvSearchControlMatch(SearchMatchHandle, &text))
             {
-                ListBox_InsertString(ListBoxHandle, index, Array->Items[i]);
+                PvColumnsInsertItem(ListBoxHandle, index, Array->Items[i]);
                 index++;
             }
         }
     }
 
     SendMessage(ListBoxHandle, WM_SETREDRAW, TRUE, 0);
+}
+
+// Filtered rows need not be adjacent in the complete column array. Resolve
+// both rows through their descriptors before changing the persistent order.
+static VOID PvColumnsMoveActiveItem(
+    _In_ PCOLUMNS_DIALOG_CONTEXT Context,
+    _In_ HWND DialogHandle,
+    _In_ BOOLEAN MoveDown
+    )
+{
+    LONG selection = ListBox_GetCurSel(Context->ActiveWindowHandle);
+    LONG count = ListBox_GetCount(Context->ActiveWindowHandle);
+    LONG target;
+    PPH_TREENEW_COLUMN column;
+    PPH_TREENEW_COLUMN targetColumn;
+    ULONG arrayFrom;
+    ULONG arrayTo;
+
+    if (selection == LB_ERR || (!MoveDown && selection == 0) ||
+        (MoveDown && selection >= count - 1))
+        return;
+
+    target = MoveDown ? selection + 1 : selection - 1;
+    column = PvColumnsGetItem(Context->ActiveWindowHandle, selection);
+    targetColumn = PvColumnsGetItem(Context->ActiveWindowHandle, target);
+
+    if (!column || !targetColumn)
+        return;
+
+    arrayFrom = PhFindItemList(Context->ActiveListArray, column);
+    arrayTo = PhFindItemList(Context->ActiveListArray, targetColumn);
+
+    if (arrayFrom == ULONG_MAX || arrayTo == ULONG_MAX)
+        return;
+
+    if (MoveDown)
+        arrayTo++;
+    PhRemoveItemsList(Context->ActiveListArray, arrayFrom, 1);
+    if (arrayTo > arrayFrom)
+        arrayTo--;
+    PhInsertItemList(Context->ActiveListArray, arrayTo, column);
+
+    ListBox_DeleteString(Context->ActiveWindowHandle, selection);
+    PvColumnsInsertItem(Context->ActiveWindowHandle, target, column);
+    ListBox_SetCurSel(Context->ActiveWindowHandle, target);
+    EnableWindow(GetDlgItem(DialogHandle, IDC_MOVEUP), target != 0);
+    EnableWindow(GetDlgItem(DialogHandle, IDC_MOVEDOWN), target != count - 1);
 }
 
 /**
@@ -424,7 +503,7 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                             continue;
                         }
 
-                        copy = PhAllocateCopy(&column, sizeof(PH_TREENEW_COLUMN));
+                        copy = PvColumnsCopyColumn(&column);
                         PhAddItemList(context->Columns, copy);
                         count++;
 
@@ -434,7 +513,7 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                         }
                         else
                         {
-                            PhAddItemList(context->InactiveListArray, (PVOID)column.Text);
+                            PhAddItemList(context->InactiveListArray, copy);
                         }
                     }
 
@@ -459,8 +538,8 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                     {
                         PPH_TREENEW_COLUMN copy = displayOrderList->Items[i];
 
-                        PhAddItemList(context->ActiveListArray, (PVOID)copy->Text);
-                        ListBox_InsertItemData(context->ActiveWindowHandle, i, copy->Text);
+                        PhAddItemList(context->ActiveListArray, copy);
+                        PvColumnsInsertItem(context->ActiveWindowHandle, i, copy);
                     }
                 }
 
@@ -477,9 +556,6 @@ INT_PTR CALLBACK PvColumnsDlgProc(
         break;
     case WM_DESTROY:
         {
-            for (ULONG i = 0; i < context->Columns->Count; i++)
-                PhFree(context->Columns->Items[i]);
-
             if (context->BrushHot)
                 DeleteBrush(context->BrushHot);
             if (context->BrushPushed)
@@ -532,7 +608,7 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                             PPH_TREENEW_COLUMN column = context->Columns->Items[i];
                             ULONG index;
 
-                            index = IndexOfStringInList(context->ActiveListArray, column->Text);
+                            index = PhFindItemList(context->ActiveListArray, column);
                             column->Visible = index != ULONG_MAX;
 
                             TreeNew_SetColumn(context->ControlHandle, TN_COLUMN_FLAG_VISIBLE, column);
@@ -605,16 +681,16 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                 {
                     INT sel;
                     INT count;
-                    PWSTR string;
+                    PPH_TREENEW_COLUMN column;
 
                     sel = ListBox_GetCurSel(context->InactiveWindowHandle);
                     count = ListBox_GetCount(context->InactiveWindowHandle);
 
                     if (sel != LB_ERR)
                     {
-                        if (string = (PWSTR)ListBox_GetItemData(context->InactiveWindowHandle, sel))
+                        if (column = PvColumnsGetItem(context->InactiveWindowHandle, sel))
                         {
-                            ULONG index = IndexOfStringInList(context->InactiveListArray, string);
+                            ULONG index = PhFindItemList(context->InactiveListArray, column);
 
                             if (index != ULONG_MAX)
                             {
@@ -624,7 +700,7 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                                 PhAddItemList(context->ActiveListArray, item);
 
                                 ListBox_DeleteString(context->InactiveWindowHandle, sel);
-                                ListBox_AddItemData(context->ActiveWindowHandle, item);
+                                PvColumnsInsertItem(context->ActiveWindowHandle, ListBox_GetCount(context->ActiveWindowHandle), item);
                             }
 
                             count--;
@@ -647,16 +723,16 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                 {
                     INT sel;
                     INT count;
-                    PWSTR string;
+                    PPH_TREENEW_COLUMN column;
 
                     sel = ListBox_GetCurSel(context->ActiveWindowHandle);
                     count = ListBox_GetCount(context->ActiveWindowHandle);
 
                     if (sel != LB_ERR)
                     {
-                        if (string = (PWSTR)ListBox_GetItemData(context->ActiveWindowHandle, sel))
+                        if (column = PvColumnsGetItem(context->ActiveWindowHandle, sel))
                         {
-                            ULONG index = IndexOfStringInList(context->ActiveListArray, string);
+                            ULONG index = PhFindItemList(context->ActiveListArray, column);
 
                             if (index != ULONG_MAX)
                             {
@@ -669,12 +745,12 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                                 // Sort inactive list with new entry
                                 qsort_s(context->InactiveListArray->Items, context->InactiveListArray->Count, sizeof(ULONG_PTR), PvInactiveColumnsCompareNameTn, NULL);
                                 // Find index of new entry in inactive list
-                                ULONG lb_index = IndexOfStringInList(context->InactiveListArray, item);
+                                ULONG lb_index = PhFindItemList(context->InactiveListArray, item);
 
                                 // Delete from active list
                                 ListBox_DeleteString(context->ActiveWindowHandle, sel);
                                 // Add to list in the same position as the inactive list
-                                ListBox_InsertString(context->InactiveWindowHandle, lb_index, item);
+                                PvColumnsInsertItem(context->InactiveWindowHandle, lb_index, item);
 
                                 PvColumnsResetListBox(context->InactiveWindowHandle, 0, context->InactiveListArray, PvInactiveColumnsCompareNameTn);
                             }
@@ -696,70 +772,10 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                 }
                 break;
             case IDC_MOVEUP:
-                {
-                    INT sel;
-                    INT count;
-                    PWSTR string;
-
-                    sel = ListBox_GetCurSel(context->ActiveWindowHandle);
-                    count = ListBox_GetCount(context->ActiveWindowHandle);
-
-                    if (sel != LB_ERR)
-                    {
-                        if (string = (PWSTR)ListBox_GetItemData(context->ActiveWindowHandle, sel))
-                        {
-                            ULONG index = IndexOfStringInList(context->ActiveListArray, string);
-
-                            if (index != ULONG_MAX)
-                            {
-                                PVOID item = context->ActiveListArray->Items[index];
-                                PhRemoveItemsList(context->ActiveListArray, index, 1);
-                                PhInsertItemList(context->ActiveListArray, index - 1, item);
-
-                                ListBox_DeleteString(context->ActiveWindowHandle, sel);
-                                sel -= 1;
-                                ListBox_InsertItemData(context->ActiveWindowHandle, sel, item);
-                                ListBox_SetCurSel(context->ActiveWindowHandle, sel);
-
-                                EnableWindow(GetDlgItem(hwndDlg, IDC_MOVEUP), sel != 0);
-                                EnableWindow(GetDlgItem(hwndDlg, IDC_MOVEDOWN), sel != count - 1);
-                            }
-                        }
-                    }
-                }
+                PvColumnsMoveActiveItem(context, hwndDlg, FALSE);
                 break;
             case IDC_MOVEDOWN:
-                {
-                    INT sel;
-                    INT count;
-                    PWSTR string;
-
-                    sel = ListBox_GetCurSel(context->ActiveWindowHandle);
-                    count = ListBox_GetCount(context->ActiveWindowHandle);
-
-                    if (sel != LB_ERR && sel != count - 1)
-                    {
-                        if (string = (PWSTR)ListBox_GetItemData(context->ActiveWindowHandle, sel))
-                        {
-                            ULONG index = IndexOfStringInList(context->ActiveListArray, string);
-
-                            if (index != ULONG_MAX)
-                            {
-                                PVOID item = context->ActiveListArray->Items[index];
-                                PhRemoveItemsList(context->ActiveListArray, index, 1);
-                                PhInsertItemList(context->ActiveListArray, index + 1, item);
-
-                                ListBox_DeleteString(context->ActiveWindowHandle, sel);
-                                sel += 1;
-                                ListBox_InsertItemData(context->ActiveWindowHandle, sel, item);
-                                ListBox_SetCurSel(context->ActiveWindowHandle, sel);
-
-                                EnableWindow(GetDlgItem(hwndDlg, IDC_MOVEUP), sel != 0);
-                                EnableWindow(GetDlgItem(hwndDlg, IDC_MOVEDOWN), sel != count - 1);
-                            }
-                        }
-                    }
-                }
+                PvColumnsMoveActiveItem(context, hwndDlg, TRUE);
                 break;
             }
         }
@@ -776,7 +792,8 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                 HDC bufferDc;
                 HBITMAP bufferBitmap;
                 HBITMAP oldBufferBitmap;
-                PWSTR string;
+                PCWSTR string;
+                PPH_TREENEW_COLUMN column;
                 RECT bufferRect =
                 {
                     0, 0,
@@ -789,8 +806,10 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                 if (drawInfo->itemID == LB_ERR)
                     break;
 
-                if (!(string = (PWSTR)ListBox_GetItemData(drawInfo->hwndItem, drawInfo->itemID)))
+                if (!(column = PvColumnsGetItem(drawInfo->hwndItem, drawInfo->itemID)))
                     break;
+
+                string = column->Text;
 
                 bufferDc = CreateCompatibleDC(drawInfo->hDC);
                 bufferBitmap = PhCreateDIBSection(drawInfo->hDC, PHBF_TOPDOWNDIB, bufferRect.right, bufferRect.bottom, NULL);

@@ -479,7 +479,7 @@ PCWSTR EtReparseTagToString(
         return L"LX_BLK";
     }
 
-    return PhaFormatString(L"UNKNOWN: %lu", Tag)->Buffer;
+    return PhaFormatString(PhLocalizeString(L"UNKNOWN: %lu"), Tag)->Buffer;
 }
 
 _Function_class_(PH_ENUM_REPARSE_POINT)
@@ -993,7 +993,7 @@ INT_PTR CALLBACK EtFindSecurityIdsDlgProc(
         {
             context->ListViewHandle = GetDlgItem(WindowHandle, IDC_REPARSE_LIST);
 
-            PhSetWindowText(WindowHandle, L"NTFS SecurityID");
+            PhSetWindowText(WindowHandle, PhLocalizeString(L"NTFS SecurityID"));
             PhSetApplicationWindowIcon(WindowHandle);
 
             ShowWindow(GetDlgItem(WindowHandle, IDRETRY), SW_HIDE);
@@ -1010,7 +1010,7 @@ INT_PTR CALLBACK EtFindSecurityIdsDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 250, L"Filename");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 250, PhLocalizeString(L"Filename"));
 
             PhInitializeWindowTheme(WindowHandle, !!PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT));
 
@@ -1079,7 +1079,7 @@ INT_PTR CALLBACK EtFindSecurityIdsDlgProc(
                             break;
 
                         menu = PhCreateEMenu();
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"&Copy", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                         PhInsertCopyListViewEMenuItem(menu, USHRT_MAX, context->ListViewHandle);
 
                         selectedItem = PhShowEMenu(
@@ -1158,13 +1158,13 @@ INT_PTR CALLBACK EtReparseDlgProc(
             switch (context->MenuItemIndex)
             {
             case ID_REPARSE_POINTS:
-                PhSetWindowText(WindowHandle, L"NTFS Reparse Points");
+                PhSetWindowText(WindowHandle, PhLocalizeString(L"NTFS Reparse Points"));
                 break;
             case ID_REPARSE_OBJID:
-                PhSetWindowText(WindowHandle, L"NTFS Object Identifiers");
+                PhSetWindowText(WindowHandle, PhLocalizeString(L"NTFS Object Identifiers"));
                 break;
             case ID_REPARSE_SDDL:
-                PhSetWindowText(WindowHandle, L"NTFS Security Descriptors");
+                PhSetWindowText(WindowHandle, PhLocalizeString(L"NTFS Security Descriptors"));
                 break;
             }
 
@@ -1188,23 +1188,23 @@ INT_PTR CALLBACK EtReparseDlgProc(
             switch (context->MenuItemIndex)
             {
             case ID_REPARSE_POINTS:
-                PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"File index");
-                PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"Reparse tag");
-                PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 250, L"Filename");
+                PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"File index"));
+                PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"Reparse tag"));
+                PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 250, PhLocalizeString(L"Filename"));
                 PhLoadListViewColumnsFromSetting(SETTING_NAME_REPARSE_LISTVIEW_COLUMNS, context->ListViewHandle);
                 break;
             case ID_REPARSE_OBJID:
-                PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"File index");
-                PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"Object identifier");
-                PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 250, L"Filename");
+                PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"File index"));
+                PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"Object identifier"));
+                PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 250, PhLocalizeString(L"Filename"));
                 PhLoadListViewColumnsFromSetting(SETTING_NAME_REPARSE_OBJECTID_LISTVIEW_COLUMNS, context->ListViewHandle);
                 break;
             case ID_REPARSE_SDDL:
-                PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, L"Volume");
-                PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 50, L"SecurityID");
-                PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, L"Hash");
-                PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 80, L"Length");
-                PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 150, L"Owner");
+                PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, PhLocalizeString(L"Volume"));
+                PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 50, PhLocalizeString(L"SecurityID"));
+                PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, PhLocalizeString(L"Hash"));
+                PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 80, PhLocalizeString(L"Length"));
+                PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 150, PhLocalizeString(L"Owner"));
                 PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 250, L"SDDL");
                 PhLoadListViewColumnsFromSetting(SETTING_NAME_REPARSE_SD_LISTVIEW_COLUMNS, context->ListViewHandle);
                 break;
@@ -1343,7 +1343,7 @@ INT_PTR CALLBACK EtReparseDlgProc(
 
             if (!NT_SUCCESS(status))
             {
-                PhShowStatus(WindowHandle, L"Unable to enumerate the objects.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to enumerate the objects."), status, 0);
             }
 
             EnableWindow(GetDlgItem(WindowHandle, IDRETRY), TRUE);
@@ -1413,15 +1413,15 @@ INT_PTR CALLBACK EtReparseDlgProc(
                         {
                         case ID_REPARSE_POINTS:
                         case ID_REPARSE_OBJID:
-                            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"Remove...", NULL, NULL), ULONG_MAX);
+                            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Remove..."), NULL, NULL), ULONG_MAX);
                             break;
                         case ID_REPARSE_SDDL:
-                            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"Find files...", NULL, NULL), ULONG_MAX);
+                            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Find files..."), NULL, NULL), ULONG_MAX);
                             break;
                         }
 
                         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"&Copy", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                         PhInsertCopyListViewEMenuItem(menu, USHRT_MAX, context->ListViewHandle);
 
                         selectedItem = PhShowEMenu(
@@ -1450,9 +1450,9 @@ INT_PTR CALLBACK EtReparseDlgProc(
                                         {
                                             if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
                                                 WindowHandle,
-                                                L"remove",
-                                                L"the repase point",
-                                                L"The repase point will be permanently deleted.",
+                                                PhLocalizeString(L"remove"),
+                                                PhLocalizeString(L"the repase point"),
+                                                PhLocalizeString(L"The repase point will be permanently deleted."),
                                                 FALSE
                                                 ))
                                             {
@@ -1465,9 +1465,9 @@ INT_PTR CALLBACK EtReparseDlgProc(
                                         {
                                             if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
                                                 WindowHandle,
-                                                L"remove",
-                                                L"the object identifier",
-                                                L"The object identifier will be permanently deleted.",
+                                                PhLocalizeString(L"remove"),
+                                                PhLocalizeString(L"the object identifier"),
+                                                PhLocalizeString(L"The object identifier will be permanently deleted."),
                                                 FALSE
                                                 ))
                                             {
@@ -1504,7 +1504,7 @@ INT_PTR CALLBACK EtReparseDlgProc(
                                                     }
                                                     else
                                                     {
-                                                        PhShowStatus(WindowHandle, L"Unable to remove the reparse point.", status, 0);
+                                                        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to remove the reparse point."), status, 0);
                                                     }
                                                 }
                                                 break;
@@ -1520,7 +1520,7 @@ INT_PTR CALLBACK EtReparseDlgProc(
                                                     }
                                                     else
                                                     {
-                                                        PhShowStatus(WindowHandle, L"Unable to remove the object identifier.", status, 0);
+                                                        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to remove the object identifier."), status, 0);
                                                     }
                                                 }
                                                 break;
@@ -1540,7 +1540,7 @@ INT_PTR CALLBACK EtReparseDlgProc(
                                                     }
                                                     else
                                                     {
-                                                        PhShowStatus(WindowHandle, L"Unable to locate files with the SecurityId.", STATUS_NOT_FOUND, 0);
+                                                        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to locate files with the SecurityId."), STATUS_NOT_FOUND, 0);
                                                     }
                                                 }
                                                 break;

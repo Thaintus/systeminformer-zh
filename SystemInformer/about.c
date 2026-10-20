@@ -28,6 +28,13 @@
 
 static HWND PhAboutWindowHandle = NULL;
 
+static PPH_STRING PhpGetDiagnosticsString(_In_ BOOLEAN ForDisplay);
+
+static PCWSTR PhpDiagnosticsText(_In_ PCWSTR Text, _In_ BOOLEAN ForDisplay)
+{
+    return ForDisplay ? PhLocalizeString(Text) : Text;
+}
+
 static INT_PTR CALLBACK PhpAboutDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
@@ -51,7 +58,7 @@ static INT_PTR CALLBACK PhpAboutDlgProc(
             PhDereferenceObject(versionString);
 
             PhSetDialogItemText(hwndDlg, IDC_CREDITS,
-                L"Thanks to:\n"
+                PhLocalizeString(L"Thanks to:\n"
                 L"    <a href=\"https://github.com/wj32\">wj32</a> - Wen Jia Liu\n"
                 L"    <a href=\"https://github.com/dmex\">dmex</a> - Steven G\n"
                 L"    <a href=\"https://github.com/jxy-s\">jxy-s</a> - Johnny Shaw\n"
@@ -65,7 +72,7 @@ static INT_PTR CALLBACK PhpAboutDlgProc(
                 L"    <a href=\"https://github.com/PCRE2Project/pcre2\">PCRE2</a> by Philip Hazel\n"
                 L"    <a href=\"https://github.com/json-c/json-c\">json-c</a> by Michael Clark\n"
                 L"    MD5 code by Jouni Malinen\n"
-                L"    SHA1 code by Filip Navara, based on code by Steve Reid\n"
+                L"    SHA1 code by Filip Navara, based on code by Steve Reid\n")
                 );
 
             PhSetDialogFocus(hwndDlg, GetDlgItem(hwndDlg, IDOK));
@@ -91,7 +98,7 @@ static INT_PTR CALLBACK PhpAboutDlgProc(
                 break;
             case IDC_DIAGNOSTICS:
                 {
-                    PhShowInformationDialog(hwndDlg, PH_AUTO_T(PH_STRING, PhGetDiagnosticsString())->Buffer, 0);
+                    PhShowInformationDialog(hwndDlg, PH_AUTO_T(PH_STRING, PhpGetDiagnosticsString(TRUE))->Buffer, 0);
                 }
                 break;
             }
@@ -164,8 +171,8 @@ FORCEINLINE ULONG PhpGetObjectTypeObjectCount(
     return info.NumberOfObjects;
 }
 
-PPH_STRING PhGetDiagnosticsString(
-    VOID
+static PPH_STRING PhpGetDiagnosticsString(
+    _In_ BOOLEAN ForDisplay
     )
 {
     PPH_STRING versionString;
@@ -178,10 +185,10 @@ PPH_STRING PhGetDiagnosticsString(
     PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     PhDereferenceObject(versionString);
 
-    PhAppendStringBuilder2(&stringBuilder, L"OBJECT INFORMATION\r\n");
+    PhAppendStringBuilder2(&stringBuilder, PhpDiagnosticsText(L"OBJECT INFORMATION\r\n", ForDisplay));
 
 #define OBJECT_TYPE_COUNT(Type) PhAppendFormatStringBuilder(&stringBuilder, \
-    TEXT(#Type) L": %lu objects\r\n", PhpGetObjectTypeObjectCount(Type))
+    PhpDiagnosticsText(L"%s: %lu objects\r\n", ForDisplay), TEXT(#Type), PhpGetObjectTypeObjectCount(Type))
 
     // ref
     OBJECT_TYPE_COUNT(PhObjectTypeObject);
@@ -209,7 +216,7 @@ PPH_STRING PhGetDiagnosticsString(
     OBJECT_TYPE_COUNT(PhImageListItemType);
 
 #ifdef DEBUG
-    PhAppendStringBuilder2(&stringBuilder, L"STATISTIC INFORMATION\r\n");
+    PhAppendStringBuilder2(&stringBuilder, PhpDiagnosticsText(L"STATISTIC INFORMATION\r\n", ForDisplay));
 
 #define PRINT_STATISTIC(Name) PhAppendFormatStringBuilder(&stringBuilder, \
     TEXT(#Name) L": %u\r\n", PhLibStatisticsBlock.Name)
@@ -241,6 +248,14 @@ PPH_STRING PhGetDiagnosticsString(
 #endif
 
     return PhFinalStringBuilderString(&stringBuilder);
+}
+
+// Keep the application/SDK diagnostic text stable for non-UI consumers.
+PPH_STRING PhGetDiagnosticsString(
+    VOID
+    )
+{
+    return PhpGetDiagnosticsString(FALSE);
 }
 
 PPH_STRING PhGetApplicationVersionString(

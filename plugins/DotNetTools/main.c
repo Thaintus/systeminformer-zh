@@ -347,8 +347,8 @@ LOGICAL DllMain(
                 return FALSE;
 
             info->Interface = &PluginInterface;
-            info->DisplayName = L".NET Tools";
-            info->Description = L"Adds .NET performance counters, assembly information, thread stack support, and more.";
+            info->DisplayName = PhLocalizeString(L".NET Tools");
+            info->Description = PhLocalizeString(L"Adds .NET performance counters, assembly information, thread stack support, and more.");
 
             PhRegisterCallback(
                 PhGetPluginCallback(PluginInstance, PluginCallbackLoad),

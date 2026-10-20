@@ -1338,7 +1338,7 @@ PPH_STRING PhpQueryWmiProviderStatistics(
         PH_STRING_BUILDER stringBuilder;
 
         PhInitializeStringBuilder(&stringBuilder, 0x100);
-        PhAppendFormatStringBuilder(&stringBuilder, L"Statistics for %s: \r\n\r\n", PhGetString(Entry->ProviderName));
+        PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"Statistics for %s: \r\n\r\n"), PhGetString(Entry->ProviderName));
 
         // Note: Strings optimized for string pooling (dmex)
         if (string = PhGetWbemClassObjectString(wbemClassObject, L"ProviderOperation_AccessCheck"))
@@ -1668,7 +1668,7 @@ PPH_STRING PhpQueryWmiProviderStatistics(
             PH_STRING_BUILDER stringBuilder;
 
             PhInitializeStringBuilder(&stringBuilder, 0x100);
-            PhAppendFormatStringBuilder(&stringBuilder, L"Statistics for %s: \r\n\r\n", PhGetString(Entry->ProviderName));
+            PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"Statistics for %s: \r\n\r\n"), PhGetString(Entry->ProviderName));
 
             for (ULONG i = 0; i < RTL_NUMBER_OF(providerStatisticNames); i++)
             {
@@ -1790,10 +1790,10 @@ VOID PhpSetWmiProviderListStatusMessage(
 
     statusMessage = PhGetStatusMessage(0, HRESULT_CODE(Status));
     PhMoveReference(&Context->StatusMessage, PhConcatStrings2(
-        L"Unable to query provider information:\n",
-        PhGetStringOrDefault(statusMessage, L"Unknown error.")
+        PhLocalizeString(L"Unable to query provider information:\n"),
+        PhGetStringOrDefault(statusMessage, PhLocalizeString(L"Unknown error."))
         ));
-    TreeNew_SetEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
+    TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
     //TreeNew_NodesStructured(Context->TreeNewHandle);
     PhClearReference(&statusMessage);
 }
@@ -1862,7 +1862,7 @@ VOID PhpShowWmiProviderStatus(
         }
         else
         {
-            PhShowError2(hWnd, L"Unable to perform the operation.", L"%s", PhGetString(statusMessage));
+            PhShowError2(hWnd, PhLocalizeString(L"Unable to perform the operation."), L"%s", PhGetString(statusMessage));
         }
 
         PhDereferenceObject(statusMessage);
@@ -1871,11 +1871,11 @@ VOID PhpShowWmiProviderStatus(
     {
         if (Message)
         {
-            PhShowError2(hWnd, Message, L"%s", L"Unknown error.");
+            PhShowError2(hWnd, Message, L"%s", PhLocalizeString(L"Unknown error."));
         }
         else
         {
-            PhShowStatus(hWnd, L"Unable to perform the operation.", STATUS_UNSUCCESSFUL, 0);
+            PhShowStatus(hWnd, PhLocalizeString(L"Unable to perform the operation."), STATUS_UNSUCCESSFUL, 0);
         }
     }
 }
@@ -1899,19 +1899,19 @@ VOID PhpShowWmiProviderNodeContextMenu(
 
     if (PhGetIntegerSetting(SETTING_WMI_PROVIDER_ENABLE_HIDDEN_MENU))
     {
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"&Suspend", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, L"Res&ume", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, L"Un&load", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"&Suspend"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"Res&ume"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, PhLocalizeString(L"Un&load"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
     }
 
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 4, L"&Inspect", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 4, PhLocalizeString(L"&Inspect"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 5, L"S&tatistics", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 5, PhLocalizeString(L"S&tatistics"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 6, L"Open &file location", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 6, PhLocalizeString(L"Open &file location"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
     PhInsertCopyCellEMenuItem(menu, IDC_COPY, Context->TreeNewHandle, ContextMenuEvent->Column);
 
     selectedItem = PhShowEMenu(
@@ -2537,10 +2537,10 @@ VOID PhpInitializeWmiProviderTree(
     TreeNew_SetRedraw(Context->TreeNewHandle, FALSE);
 
     // Default columns
-    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_PROVIDER, TRUE, L"Provider", 140, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_NAMESPACE, TRUE, L"Namespace", 180, PH_ALIGN_LEFT, 1, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_FILENAME, TRUE, L"File name", 260, PH_ALIGN_LEFT, 2, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_USER, TRUE, L"User", 80, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_PROVIDER, TRUE, PhLocalizeString(L"Provider"), 140, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_NAMESPACE, TRUE, PhLocalizeString(L"Namespace"), 180, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_FILENAME, TRUE, PhLocalizeString(L"File name"), 260, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PROCESS_WMI_COLUMN_ITEM_USER, TRUE, PhLocalizeString(L"User"), 80, PH_ALIGN_LEFT, 3, 0);
 
     PhCmInitializeManager(&Context->Cm, Context->TreeNewHandle, PHMOTLC_MAXIMUM, PhpWmiProviderTreeNewPostSortFunction);
     PhInitializeTreeNewFilterSupport(&Context->TreeFilterSupport, Context->TreeNewHandle, Context->NodeList);
@@ -2677,7 +2677,7 @@ INT_PTR CALLBACK PhpProcessWmiProvidersDlgProc(
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchWindowHandle,
-                L"Search WMI Providers (Ctrl+K)",
+                PhLocalizeString(L"Search WMI Providers (Ctrl+K)"),
                 SETTING_SEARCH_WMI_PROVIDERS_REGEX,
                 SETTING_SEARCH_WMI_PROVIDERS_CASE_SENSITIVE,
                 PhpProcessWmiProvidersSearchControlCallback,
@@ -2694,8 +2694,8 @@ INT_PTR CALLBACK PhpProcessWmiProvidersDlgProc(
 
             context->TreeFilterEntry = PhAddTreeNewFilter(&context->TreeFilterSupport, PhpProcessWmiProviderTreeFilterCallback, context);
 
-            PhMoveReference(&context->StatusMessage, PhCreateString(L"There are no providers to display."));
-            TreeNew_SetEmptyText(context->TreeNewHandle, &context->StatusMessage->sr, 0);
+            PhMoveReference(&context->StatusMessage, PhCreateString(PhLocalizeString(L"There are no providers to display.")));
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &context->StatusMessage->sr, 0);
             PhLoadSettingsWmiProviderList(context);
 
             PhpRefreshWmiProvidersList(context, processItem);
@@ -2780,8 +2780,8 @@ INT_PTR CALLBACK PhpProcessWmiProvidersDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(hwndDlg, IDC_OPTIONS), &rect))
                         break;
 
-                    namespaceMenuItem = PhCreateEMenuItem(0, PROCESS_WMI_TREE_MENU_ITEM_HIDE_DEFAULT_NAMESPACE, L"Hide default namespace", NULL, NULL);
-                    highlightNamespaceMenuItem = PhCreateEMenuItem(0, PROCESS_WMI_TREE_MENU_ITEM_HIGHLIGHT_DEFAULT_NAMESPACE, L"Highlight default namespace", NULL, NULL);
+                    namespaceMenuItem = PhCreateEMenuItem(0, PROCESS_WMI_TREE_MENU_ITEM_HIDE_DEFAULT_NAMESPACE, PhLocalizeString(L"Hide default namespace"), NULL, NULL);
+                    highlightNamespaceMenuItem = PhCreateEMenuItem(0, PROCESS_WMI_TREE_MENU_ITEM_HIGHLIGHT_DEFAULT_NAMESPACE, PhLocalizeString(L"Highlight default namespace"), NULL, NULL);
 
                     menu = PhCreateEMenu();
                     PhInsertEMenuItem(menu, namespaceMenuItem, ULONG_MAX);

@@ -222,7 +222,7 @@ VOID PhCfgUpdateStatus(
     )
 {
     PhSetWindowText(Context->StatusHandle, PhaFormatString(
-        L"%lu of %lu entries shown",
+        PhLocalizeString(L"%lu of %lu entries shown"),
         Context->DisplayEntryList ? Context->DisplayEntryList->Count : 0,
         Context->EntryList ? Context->EntryList->Count : 0
         )->Buffer);
@@ -815,13 +815,13 @@ VOID PhCfgProcessBitmap(
 
     PhAppendFormatStringBuilder(
         Message,
-        L"%s bitmap @ 0x%I64x: claimed %s, committed %s (%lu region%s), uncommitted %s.\r\n",
-        Wow64 ? L"32-bit" : L"Native",
+        PhLocalizeString(L"%s bitmap @ 0x%I64x: claimed %s, committed %s (%lu region%s), uncommitted %s.\r\n"),
+        Wow64 ? L"32-bit" : PhLocalizeString(L"Native"),
         (ULONG64)BitmapBase,
         PhGetString(claimedString),
         PhGetString(committedString),
         count,
-        count == 1 ? L"" : L"s",
+        (count == 1 || PhGetCurrentLanguage() == PH_LANGUAGE_CHINESE_SIMPLIFIED) ? L"" : L"s",
         PhGetString(excludedString)
         );
 
@@ -893,7 +893,7 @@ NTSTATUS PhCfgEnumerateBitmap(
     }
     else
     {
-        PhAppendStringBuilder2(&message, L"No CFG bitmap is present for this process.\r\n");
+        PhAppendStringBuilder2(&message, PhLocalizeString(L"No CFG bitmap is present for this process.\r\n"));
     }
 
     PhGetProcessIsWow64(Context->ProcessHandle, &isWow64);
@@ -916,7 +916,7 @@ NTSTATUS PhCfgEnumerateBitmap(
     {
         PhAppendFormatStringBuilder(
             &message,
-            L"Listing truncated to %lu entries.\r\n",
+            PhLocalizeString(L"Listing truncated to %lu entries.\r\n"),
             PH_CFG_MAX_ENTRIES
             );
     }
@@ -979,7 +979,7 @@ VOID PhCfgRefresh(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(Context->WindowHandle, L"Unable to enumerate the CFG bitmap.", status, 0);
+        PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to enumerate the CFG bitmap."), status, 0);
     }
 }
 
@@ -1020,19 +1020,19 @@ INT_PTR CALLBACK PhCfgBitmapDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 50, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 55, L"Bitmap");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 110, L"Type");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 120, L"Address");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, L"End");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 70, L"Value");
-            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 260, L"Symbol");
-            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 120, L"Allocation base");
-            PhAddListViewColumn(context->ListViewHandle, 8, 8, 8, LVCFMT_LEFT, 120, L"Region base");
-            PhAddListViewColumn(context->ListViewHandle, 9, 9, 9, LVCFMT_RIGHT, 90, L"Region size");
-            PhAddListViewColumn(context->ListViewHandle, 10, 10, 10, LVCFMT_LEFT, 90, L"Memory type");
-            PhAddListViewColumn(context->ListViewHandle, 11, 11, 11, LVCFMT_LEFT, 80, L"State");
-            PhAddListViewColumn(context->ListViewHandle, 12, 12, 12, LVCFMT_LEFT, 90, L"Protection");
-            PhAddListViewColumn(context->ListViewHandle, 13, 13, 13, LVCFMT_LEFT, 260, L"Mapped file");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 55, PhLocalizeString(L"Bitmap"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 110, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 120, PhLocalizeString(L"Address"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, PhLocalizeString(L"End"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 70, PhLocalizeString(L"Value"));
+            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 260, PhLocalizeString(L"Symbol"));
+            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 120, PhLocalizeString(L"Allocation base"));
+            PhAddListViewColumn(context->ListViewHandle, 8, 8, 8, LVCFMT_LEFT, 120, PhLocalizeString(L"Region base"));
+            PhAddListViewColumn(context->ListViewHandle, 9, 9, 9, LVCFMT_RIGHT, 90, PhLocalizeString(L"Region size"));
+            PhAddListViewColumn(context->ListViewHandle, 10, 10, 10, LVCFMT_LEFT, 90, PhLocalizeString(L"Memory type"));
+            PhAddListViewColumn(context->ListViewHandle, 11, 11, 11, LVCFMT_LEFT, 80, PhLocalizeString(L"State"));
+            PhAddListViewColumn(context->ListViewHandle, 12, 12, 12, LVCFMT_LEFT, 90, PhLocalizeString(L"Protection"));
+            PhAddListViewColumn(context->ListViewHandle, 13, 13, 13, LVCFMT_LEFT, 260, PhLocalizeString(L"Mapped file"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(SETTING_MEMORY_CFG_LIST_VIEW_COLUMNS, context->ListViewHandle);
             PhLoadListViewSortColumnsFromSetting(SETTING_MEMORY_CFG_LIST_VIEW_SORT, context->ListViewHandle);
@@ -1137,9 +1137,9 @@ INT_PTR CALLBACK PhCfgBitmapDlgProc(
                         break;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, imageItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_IMAGE_TARGETS, L"Show image CFG targets", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, modifiedItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_MODIFIED_TARGETS, L"Show modified/allowed targets", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, allValidItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_ALL_VALID_RANGES, L"Show all-valid (no CFG) ranges", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, imageItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_IMAGE_TARGETS, PhLocalizeString(L"Show image CFG targets"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, modifiedItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_MODIFIED_TARGETS, PhLocalizeString(L"Show modified/allowed targets"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, allValidItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_ALL_VALID_RANGES, PhLocalizeString(L"Show all-valid (no CFG) ranges"), NULL, NULL), ULONG_MAX);
 
                     if (context->ShowImageTargets)
                         imageItem->Flags |= PH_EMENU_CHECKED;
@@ -1225,7 +1225,7 @@ INT_PTR CALLBACK PhCfgBitmapDlgProc(
                                 break;
                             case 1:
                                 {
-                                    wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, entry->Wow64 ? L"32-bit" : L"Native", _TRUNCATE);
+                                    wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, entry->Wow64 ? L"32-bit" : PhLocalizeString(L"Native"), _TRUNCATE);
                                 }
                                 break;
                             case 2:
@@ -1406,7 +1406,7 @@ INT_PTR CALLBACK PhCfgBitmapDlgProc(
                 if (ListView_GetSelectedCount(context->ListViewHandle) > 0)
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -1464,7 +1464,7 @@ VOID PhShowProcessCfgBitmapDialog(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to open the process.", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to open the process."), status, 0);
         return;
     }
 

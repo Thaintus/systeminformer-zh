@@ -17,6 +17,7 @@ VOID PvAddDefaultSettings(
     VOID
     )
 {
+    PhpAddIntegerSetting(SETTING_INTERFACE_LANGUAGE, L"804");
     PhpAddIntegerSetting(L"FirstRun", L"1");
     PhpAddStringSetting(L"Font", L""); // null
     PhpAddStringSetting(L"DbgHelpSearchPath", L"SRV*C:\\Symbols*https://msdl.microsoft.com/download/symbols");
@@ -49,6 +50,7 @@ VOID PvAddDefaultSettings(
     PhpAddIntegerSetting(L"MainWindowPageRestoreEnabled", L"1");
     PhpAddIntegerSetting(L"HideInvalidExports", L"0");
     PhpAddStringSetting(L"MainWindowPage", L"General");
+    PhpAddIntegerSetting(L"LegacyMainWindowPageIndex", L"ffffffff");
     PhpAddIntegerPairSetting(L"MainWindowPosition", L"0,0");
     PhpAddScalableIntegerPairSetting(L"MainWindowSize", L"@96|550,580");
     PhpAddIntegerSetting(L"MainWindowState", L"1");
@@ -162,9 +164,11 @@ VOID PvInitializeSettings(
     PPH_STRING settingsPath = NULL;
 
     PvAddDefaultSettings();
+    PhInitializeLocalization(PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE));
 
     // 1. Default locations (Portable, AppData or Registry)
     status = PhLoadSettingsAutoDetect(NULL, L"peview", &settingsPath, NULL, NULL);
+    PhInitializeLocalization(PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE));
 
     if (NT_SUCCESS(status) || status == STATUS_OBJECT_NAME_NOT_FOUND)
     {
@@ -182,8 +186,8 @@ VOID PvInitializeSettings(
                 NULL,
                 TDCBF_YES_BUTTON | TDCBF_NO_BUTTON,
                 TD_WARNING_ICON,
-                L"PE View's settings file is corrupt. Do you want to reset it?",
-                L"If you select No, the settings system will not function properly."
+                PhLocalizeString(L"PE View's settings file is corrupt. Do you want to reset it?"),
+                PhLocalizeString(L"If you select No, the settings system will not function properly.")
                 ) == IDYES)
             {
                 PhResetSettingsFile(&PvSettingsFileName->sr);

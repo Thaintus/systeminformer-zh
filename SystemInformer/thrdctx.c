@@ -214,11 +214,11 @@ VOID PhAddNativeContextItems(
     WCHAR name[16];
 
     ListView_EnableGroupView(lvHandle, TRUE);
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_GENERAL, L"General purpose");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_CONTROL, L"Control and flags");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_SEGMENTS, L"Segments");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_DEBUG, L"Debug registers");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_X87, L"x87 floating point");
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_GENERAL, PhLocalizeString(L"General purpose"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_CONTROL, PhLocalizeString(L"Control and flags"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_SEGMENTS, PhLocalizeString(L"Segments"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_DEBUG, PhLocalizeString(L"Debug registers"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_X87, PhLocalizeString(L"x87 floating point"));
     PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_XMM, L"SSE (XMM)");
 
     for (ULONG i = 0; i < RTL_NUMBER_OF(generalRegisters); i++)
@@ -359,11 +359,11 @@ VOID PhAddWow64ContextItems(
     WCHAR name[16];
 
     ListView_EnableGroupView(lvHandle, TRUE);
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_GENERAL, L"General purpose (WOW64)");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_CONTROL, L"Control and flags");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_SEGMENTS, L"Segments");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_DEBUG, L"Debug registers");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_X87, L"x87 floating point");
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_GENERAL, PhLocalizeString(L"General purpose (WOW64)"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_CONTROL, PhLocalizeString(L"Control and flags"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_SEGMENTS, PhLocalizeString(L"Segments"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_DEBUG, PhLocalizeString(L"Debug registers"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_X87, PhLocalizeString(L"x87 floating point"));
     PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_XMM, L"SSE (XMM)");
 
     PhThreadFrameContextAddItem(Context, PH_CONTEXT_GROUP_GENERAL, L"Eax", PhaFormatString(L"0x%08lx", ThreadContext->Eax)->Buffer);
@@ -428,8 +428,8 @@ VOID PhAddNativeContextItems(
     WCHAR name[16];
 
     ListView_EnableGroupView(lvHandle, TRUE);
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_GENERAL, L"General purpose");
-    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_CONTROL, L"Control and flags");
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_GENERAL, PhLocalizeString(L"General purpose"));
+    PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_CONTROL, PhLocalizeString(L"Control and flags"));
     PhAddListViewGroup(lvHandle, PH_CONTEXT_GROUP_XMM, L"NEON (V)");
 
     for (ULONG i = 0; i < 29; i++)
@@ -650,15 +650,15 @@ INT_PTR CALLBACK PhThreadContextDlgProc(
             {
                 title = PhaConcatStrings(
                     4,
-                    L"Frame Registers - ",
+                    PhLocalizeString(L"Frame Registers - "),
                     context->FrameTitle,
                     L" - ",
-                    PH_AUTO_T(PH_STRING, PhGetClientIdName(&clientId))->Buffer
+                    PH_AUTO_T(PH_STRING, PhGetClientIdNameForDisplay(&clientId))->Buffer
                     );
             }
             else
             {
-                title = PhaConcatStrings2(L"Thread Context - ", PH_AUTO_T(PH_STRING, PhGetClientIdName(&clientId))->Buffer);
+                title = PhaConcatStrings2(PhLocalizeString(L"Thread Context - "), PH_AUTO_T(PH_STRING, PhGetClientIdNameForDisplay(&clientId))->Buffer);
             }
             PhSetWindowText(hwndDlg, title->Buffer);
 
@@ -666,8 +666,8 @@ INT_PTR CALLBACK PhThreadContextDlgProc(
             context->ListViewHandle = GetDlgItem(hwndDlg, IDC_LIST);
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 100, L"Register");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 380, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 100, PhLocalizeString(L"Register"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 380, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
@@ -681,7 +681,7 @@ INT_PTR CALLBACK PhThreadContextDlgProc(
 
             if (!NT_SUCCESS(status))
             {
-                PhShowStatus(hwndDlg, L"Unable to query the thread context.", status, 0);
+                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to query the thread context."), status, 0);
             }
 
             PhSetDialogFocus(hwndDlg, context->ListViewHandle);
@@ -734,7 +734,7 @@ INT_PTR CALLBACK PhThreadContextDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

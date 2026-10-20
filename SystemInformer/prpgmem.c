@@ -147,16 +147,16 @@ VOID PhShowMemoryContextMenu(
         PH_PLUGIN_MENU_INFORMATION menuInfo;
 
         menu = PhCreateEMenu();
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_READWRITEMEMORY, L"&Read/Write memory...", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_CHANGEPROTECTION, L"Change &protection...", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_EMPTYWORKINGSET, L"&Empty working set...", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_READWRITEMEMORY, PhLocalizeString(L"&Read/Write memory..."), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_CHANGEPROTECTION, PhLocalizeString(L"Change &protection..."), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_EMPTYWORKINGSET, PhLocalizeString(L"&Empty working set..."), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_FREE, L"&Free", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_DECOMMIT, L"&Decommit", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_FREE, PhLocalizeString(L"&Free"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_DECOMMIT, PhLocalizeString(L"&Decommit"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_SAVE, L"&Save...", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_SAVE, PhLocalizeString(L"&Save..."), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
         PhSetFlagsEMenuItem(menu, ID_MEMORY_READWRITEMEMORY, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
         PhpInitializeMemoryMenu(menu, ProcessItem->ProcessId, memoryNodes, numberOfMemoryNodes);
         PhInsertCopyCellEMenuItem(menu, ID_MEMORY_COPY, Context->ListContext.TreeNewHandle, ContextMenu->Column);
@@ -266,7 +266,7 @@ BOOLEAN PhpMemoryTreeFilterCallback(
             return TRUE;
     }
 
-    useText = PH_AUTO(PhGetMemoryRegionUseText(memoryItem));
+    useText = PH_AUTO(PhGetMemoryRegionUseTextForDisplay(memoryItem));
     if (!PhIsNullOrEmptyString(useText))
     {
         if (PhSearchControlMatch(memoryContext->SearchMatchHandle, &useText->sr))
@@ -418,8 +418,8 @@ VOID PhpProcessMemorySave(
 
     processItem = PhReferenceProcessItem(MemoryContext->ProcessId);
     PhInitFormatS(&format[0], L"System Informer (");
-    PhInitFormatS(&format[1], processItem ? PhGetStringOrDefault(processItem->ProcessName, L"Unknown process") : L"Unknown process");
-    PhInitFormatS(&format[2], L") Memory");
+    PhInitFormatS(&format[1], processItem ? PhGetStringOrDefault(processItem->ProcessName, PhLocalizeString(L"Unknown process")) : PhLocalizeString(L"Unknown process"));
+    PhInitFormatS(&format[2], PhLocalizeString(L") Memory"));
     PhInitFormatS(&format[3], L".txt");
     if (processItem) PhDereferenceObject(processItem);
 
@@ -482,7 +482,7 @@ VOID PhpProcessMemorySave(
         }
 
         if (!NT_SUCCESS(status))
-            PhShowStatus(MemoryContext->WindowHandle, L"Unable to create the file", status, 0);
+            PhShowStatus(MemoryContext->WindowHandle, PhLocalizeString(L"Unable to create the file"), status, 0);
     }
 
     PhFreeFileDialog(fileDialog);
@@ -587,7 +587,7 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
                 SetWindowFont(memoryContext->TreeNewHandle, memoryContext->TreeNewFont, FALSE);
             }
 
-            TreeNew_SetEmptyText(memoryContext->TreeNewHandle, &PhProcessPropPageLoadingText, 0);
+            TreeNew_SetLocalizedEmptyText(memoryContext->TreeNewHandle, &PhProcessPropPageLoadingText, 0);
 
             memoryContext->AllocationFilterEntry = PhAddTreeNewFilter(&memoryContext->ListContext.AllocationTreeFilterSupport, PhpMemoryTreeFilterCallback, memoryContext);
             memoryContext->FilterEntry = PhAddTreeNewFilter(&memoryContext->ListContext.TreeFilterSupport, PhpMemoryTreeFilterCallback, memoryContext);
@@ -595,7 +595,7 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
             PhCreateSearchControl2(
                 hwndDlg,
                 memoryContext->SearchboxHandle,
-                L"Search Memory (Ctrl+K)",
+                PhLocalizeString(L"Search (Ctrl+K)"),
                 SETTING_SEARCH_MEMORY_REGEX,
                 SETTING_SEARCH_MEMORY_CASE_SENSITIVE,
                 PhpProcessMemorySearchControlCallback,
@@ -712,7 +712,7 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
                         processItem->ProcessId
                         )))
                     {
-                        PhShowStatus(hwndDlg, L"Unable to open the process", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the process"), status, 0);
                         break;
                     }
 
@@ -785,7 +785,7 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
                             }
 
                             if (!NT_SUCCESS(status))
-                                PhShowStatus(hwndDlg, L"Unable to create the file", status, 0);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the file"), status, 0);
                         }
 
                         PhFreeFileDialog(fileDialog);
@@ -912,26 +912,26 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
                     } PH_MEMORY_FILTER_MENU_ITEM;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, freeItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_FREE, L"Hide free pages", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, reservedItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_RESERVED, L"Hide reserved pages", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, guardItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_GUARD, L"Hide guard pages", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, freeItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_FREE, PhLocalizeString(L"Hide free pages"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, reservedItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_RESERVED, PhLocalizeString(L"Hide reserved pages"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, guardItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_GUARD, PhLocalizeString(L"Hide guard pages"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, privateItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_PRIVATE, L"Highlight private pages", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, systemItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_SYSTEM, L"Highlight system pages", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, cfgItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_CFG, L"Highlight CFG pages", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, typeItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_EXECUTE, L"Highlight executable pages", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, modifiedItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_MODIFIED, L"Highlight modified/COW pages", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, privateItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_PRIVATE, PhLocalizeString(L"Highlight private pages"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, systemItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_SYSTEM, PhLocalizeString(L"Highlight system pages"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, cfgItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_CFG, PhLocalizeString(L"Highlight CFG pages"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, typeItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_EXECUTE, PhLocalizeString(L"Highlight executable pages"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, modifiedItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIGHLIGHT_MODIFIED, PhLocalizeString(L"Highlight modified/COW pages"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, zeroPadItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_ZERO_PAD_ADDRESSES, L"Zero pad addresses", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, zeroPadItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_ZERO_PAD_ADDRESSES, PhLocalizeString(L"Zero pad addresses"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_READ_ADDRESS, L"Read/Write &address...", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HEAPS, L"Heaps...", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_MODIFIED, L"Modified...", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_STRINGS, L"Strings...", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_READ_ADDRESS, PhLocalizeString(L"Read/Write &address..."), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HEAPS, PhLocalizeString(L"Heaps..."), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_MODIFIED, PhLocalizeString(L"Modified..."), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_STRINGS, PhLocalizeString(L"Strings..."), NULL, NULL), ULONG_MAX);
 #ifdef _WIN64
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_CFG_BITMAP, L"CFG bitmap...", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_CFG_BITMAP, PhLocalizeString(L"CFG bitmap..."), NULL, NULL), ULONG_MAX);
 #endif
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_SAVE, L"Save...", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_SAVE, PhLocalizeString(L"Save..."), NULL, NULL), ULONG_MAX);
 
                     if (memoryContext->ListContext.HideFreeRegions)
                         freeItem->Flags |= PH_EMENU_CHECKED;
@@ -1050,8 +1050,8 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
 
                             while (PhaChoiceDialog(
                                 hwndDlg,
-                                L"Read/Write Address",
-                                L"Enter an address:",
+                                PhLocalizeString(L"Read/Write Address"),
+                                PhLocalizeString(L"Enter an address:"),
                                 NULL,
                                 0,
                                 NULL,
@@ -1090,7 +1090,7 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
                                     }
                                     else
                                     {
-                                        PhShowStatus(hwndDlg, L"Unable to find the memory region for the selected address.", STATUS_UNSUCCESSFUL, 0);
+                                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to find the memory region for the selected address."), STATUS_UNSUCCESSFUL, 0);
                                     }
                                 }
                             }
@@ -1119,13 +1119,13 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
         {
             if (memoryContext->MemoryItemListValid)
             {
-                TreeNew_SetEmptyText(memoryContext->ListContext.TreeNewHandle, &EmptyMemoryText, 0);
+                TreeNew_SetLocalizedEmptyText(memoryContext->ListContext.TreeNewHandle, &EmptyMemoryText, 0);
 
                 PhReplaceMemoryList(&memoryContext->ListContext, &memoryContext->MemoryItemList);
             }
             else if (memoryContext->LastRunStatus == ULONG_MAX)
             {
-                TreeNew_SetEmptyText(memoryContext->ListContext.TreeNewHandle, &EmptyMemoryText, 0);
+                TreeNew_SetLocalizedEmptyText(memoryContext->ListContext.TreeNewHandle, &EmptyMemoryText, 0);
                 TreeNew_NodesStructured(memoryContext->ListContext.TreeNewHandle);
             }
             else
@@ -1133,8 +1133,8 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
                 PPH_STRING message;
 
                 message = PhGetStatusMessage(memoryContext->LastRunStatus, 0);
-                PhMoveReference(&memoryContext->ErrorMessage, PhFormatString(L"Unable to query memory information:\n%s", PhGetStringOrDefault(message, L"Unknown error.")));
-                TreeNew_SetEmptyText(memoryContext->ListContext.TreeNewHandle, &memoryContext->ErrorMessage->sr, 0);
+                PhMoveReference(&memoryContext->ErrorMessage, PhFormatString(PhLocalizeString(L"Unable to query memory information:\n%s"), PhGetStringOrDefault(message, PhLocalizeString(L"Unknown error."))));
+                TreeNew_SetLocalizedEmptyText(memoryContext->ListContext.TreeNewHandle, &memoryContext->ErrorMessage->sr, 0);
 
                 PhReplaceMemoryList(&memoryContext->ListContext, NULL);
 

@@ -1,0 +1,1911 @@
+file,line,resource,status,english,zh-CN
+SystemInformer/SystemInformer.rc,105,IDD_PROCGENERAL,translated,General,常规
+SystemInformer/SystemInformer.rc,108,IDD_PROCGENERAL,translated,File,文件
+SystemInformer/SystemInformer.rc,112,IDD_PROCGENERAL,translated,<a>Company name link</a>,<a>公司名称链接</a>
+SystemInformer/SystemInformer.rc,113,IDD_PROCGENERAL,translated,Version:,版本：
+SystemInformer/SystemInformer.rc,115,IDD_PROCGENERAL,translated,Image file name (Win32):,映像文件名（Win32）：
+SystemInformer/SystemInformer.rc,117,IDD_PROCGENERAL,translated,Inspect,检查
+SystemInformer/SystemInformer.rc,118,IDD_PROCGENERAL,translated,Open,打开
+SystemInformer/SystemInformer.rc,119,IDD_PROCGENERAL,translated,Process,进程
+SystemInformer/SystemInformer.rc,120,IDD_PROCGENERAL,translated,Command line:,命令行：
+SystemInformer/SystemInformer.rc,122,IDD_PROCGENERAL,translated,Current directory:,当前目录：
+SystemInformer/SystemInformer.rc,124,IDD_PROCGENERAL,translated,Started:,启动时间：
+SystemInformer/SystemInformer.rc,126,IDD_PROCGENERAL,translated,Parent console:,父控制台：
+SystemInformer/SystemInformer.rc,128,IDD_PROCGENERAL,translated,View,查看
+SystemInformer/SystemInformer.rc,129,IDD_PROCGENERAL,translated,Parent process:,父进程：
+SystemInformer/SystemInformer.rc,131,IDD_PROCGENERAL,translated,View,查看
+SystemInformer/SystemInformer.rc,132,IDD_PROCGENERAL,translated,Mitigation policies:,缓解策略：
+SystemInformer/SystemInformer.rc,134,IDD_PROCGENERAL,translated,Details,详情
+SystemInformer/SystemInformer.rc,135,IDD_PROCGENERAL,translated,Protection:,保护：
+SystemInformer/SystemInformer.rc,137,IDD_PROCGENERAL,translated,Image type:,映像类型：
+SystemInformer/SystemInformer.rc,139,IDD_PROCGENERAL,translated,View,查看
+SystemInformer/SystemInformer.rc,140,IDD_PROCGENERAL,translated,Image file name:,映像文件名：
+SystemInformer/SystemInformer.rc,142,IDD_PROCGENERAL,translated,Inspect,检查
+SystemInformer/SystemInformer.rc,143,IDD_PROCGENERAL,translated,Open,打开
+SystemInformer/SystemInformer.rc,144,IDD_PROCGENERAL,translated,Policy,策略
+SystemInformer/SystemInformer.rc,145,IDD_PROCGENERAL,translated,Permissions,权限
+SystemInformer/SystemInformer.rc,146,IDD_PROCGENERAL,translated,Terminate,终止
+SystemInformer/SystemInformer.rc,151,IDD_PROCMODULES,translated,Modules,模块
+SystemInformer/SystemInformer.rc,154,IDD_PROCMODULES,preserved,,
+SystemInformer/SystemInformer.rc,156,IDD_PROCMODULES,translated,Options,选项
+SystemInformer/SystemInformer.rc,161,IDD_PROCTHREADS,translated,Threads,线程
+SystemInformer/SystemInformer.rc,164,IDD_PROCTHREADS,preserved,,
+SystemInformer/SystemInformer.rc,166,IDD_PROCTHREADS,translated,Options,选项
+SystemInformer/SystemInformer.rc,167,IDD_PROCTHREADS,preserved,,
+SystemInformer/SystemInformer.rc,172,IDD_PROCHANDLES,translated,Handles,句柄
+SystemInformer/SystemInformer.rc,175,IDD_PROCHANDLES,translated,Options,选项
+SystemInformer/SystemInformer.rc,177,IDD_PROCHANDLES,preserved,,
+SystemInformer/SystemInformer.rc,182,IDD_PROCENVIRONMENT,translated,Environment,环境
+SystemInformer/SystemInformer.rc,185,IDD_PROCENVIRONMENT,preserved,,
+SystemInformer/SystemInformer.rc,187,IDD_PROCENVIRONMENT,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,188,IDD_PROCENVIRONMENT,translated,Options,选项
+SystemInformer/SystemInformer.rc,193,IDD_THRDSTACK,translated,Thread Stack,线程堆栈
+SystemInformer/SystemInformer.rc,196,IDD_THRDSTACK,translated,Options,选项
+SystemInformer/SystemInformer.rc,197,IDD_THRDSTACK,preserved,,
+SystemInformer/SystemInformer.rc,199,IDD_THRDSTACK,preserved,,
+SystemInformer/SystemInformer.rc,200,IDD_THRDSTACK,translated,Copy,复制
+SystemInformer/SystemInformer.rc,201,IDD_THRDSTACK,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,202,IDD_THRDSTACK,translated,Close,关闭
+SystemInformer/SystemInformer.rc,207,IDD_THRDSCAN,translated,Thread Stack Scan,线程堆栈扫描
+SystemInformer/SystemInformer.rc,210,IDD_THRDSCAN,translated,Copy,复制
+SystemInformer/SystemInformer.rc,211,IDD_THRDSCAN,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,212,IDD_THRDSCAN,translated,Close,关闭
+SystemInformer/SystemInformer.rc,213,IDD_THRDSCAN,preserved,,
+SystemInformer/SystemInformer.rc,218,IDD_ABOUT,translated,About,关于
+SystemInformer/SystemInformer.rc,222,IDD_ABOUT,preserved,System Informer,
+SystemInformer/SystemInformer.rc,223,IDD_ABOUT,preserved,"Copyright (c) Winsider Seminars && Solutions, Inc.",
+SystemInformer/SystemInformer.rc,224,IDD_ABOUT,translated,Credits.,致谢。
+SystemInformer/SystemInformer.rc,225,IDD_ABOUT,translated,"<a href=""https://systeminformer.sourceforge.io"">System Informer on SourceForge.net</a>","<a href=""https://systeminformer.sourceforge.io"">SourceForge.net 上的 System Informer</a>"
+SystemInformer/SystemInformer.rc,227,IDD_ABOUT,translated,Diagnostics,诊断
+SystemInformer/SystemInformer.rc,228,IDD_ABOUT,translated,OK,确定
+SystemInformer/SystemInformer.rc,235,IDD_SRVLIST,preserved,,
+SystemInformer/SystemInformer.rc,237,IDD_SRVLIST,translated,&Start,开始(&S)
+SystemInformer/SystemInformer.rc,238,IDD_SRVLIST,translated,&Pause,暂停(&P)
+SystemInformer/SystemInformer.rc,243,IDD_SRVGENERAL,translated,General,常规
+SystemInformer/SystemInformer.rc,247,IDD_SRVGENERAL,translated,Type:,类型：
+SystemInformer/SystemInformer.rc,249,IDD_SRVGENERAL,translated,Start type:,启动类型：
+SystemInformer/SystemInformer.rc,251,IDD_SRVGENERAL,translated,Error control:,错误控制：
+SystemInformer/SystemInformer.rc,253,IDD_SRVGENERAL,translated,Group:,组：
+SystemInformer/SystemInformer.rc,255,IDD_SRVGENERAL,translated,Binary path:,程序路径：
+SystemInformer/SystemInformer.rc,257,IDD_SRVGENERAL,translated,Browse...,浏览...
+SystemInformer/SystemInformer.rc,258,IDD_SRVGENERAL,translated,User account:,用户账户：
+SystemInformer/SystemInformer.rc,260,IDD_SRVGENERAL,translated,Password:,密码：
+SystemInformer/SystemInformer.rc,262,IDD_SRVGENERAL,preserved,,
+SystemInformer/SystemInformer.rc,263,IDD_SRVGENERAL,translated,Service DLL:,服务 DLL：
+SystemInformer/SystemInformer.rc,265,IDD_SRVGENERAL,translated,Delayed start,延迟启动
+SystemInformer/SystemInformer.rc,266,IDD_SRVGENERAL,translated,Permissions,权限
+SystemInformer/SystemInformer.rc,271,IDD_HNDLGENERAL,translated,General,常规
+SystemInformer/SystemInformer.rc,274,IDD_HNDLGENERAL,preserved,,
+SystemInformer/SystemInformer.rc,279,IDD_INFORMATION,translated,Information,信息
+SystemInformer/SystemInformer.rc,283,IDD_INFORMATION,translated,Save...,保存...
+SystemInformer/SystemInformer.rc,284,IDD_INFORMATION,translated,Copy,复制
+SystemInformer/SystemInformer.rc,285,IDD_INFORMATION,translated,Close,关闭
+SystemInformer/SystemInformer.rc,290,IDD_FINDOBJECTS,translated,Find Handles or DLLs,查找句柄或 DLL
+SystemInformer/SystemInformer.rc,294,IDD_FINDOBJECTS,translated,Find,查找
+SystemInformer/SystemInformer.rc,296,IDD_FINDOBJECTS,preserved,,
+SystemInformer/SystemInformer.rc,301,IDD_ATTACHPROCESS,translated,Attach to Process,附加到进程
+SystemInformer/SystemInformer.rc,304,IDD_ATTACHPROCESS,translated,Connection type:,连接类型：
+SystemInformer/SystemInformer.rc,307,IDD_ATTACHPROCESS,translated,Find,查找
+SystemInformer/SystemInformer.rc,308,IDD_ATTACHPROCESS,translated,List,列表
+SystemInformer/SystemInformer.rc,309,IDD_ATTACHPROCESS,translated,Tree,树状视图
+SystemInformer/SystemInformer.rc,310,IDD_ATTACHPROCESS,preserved,,
+SystemInformer/SystemInformer.rc,311,IDD_ATTACHPROCESS,translated,Show processes for all users,显示所有用户的进程
+SystemInformer/SystemInformer.rc,312,IDD_ATTACHPROCESS,translated,Attach,附加
+SystemInformer/SystemInformer.rc,313,IDD_ATTACHPROCESS,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,318,IDD_THRDSTACKS,translated,Thread Stacks,线程堆栈
+SystemInformer/SystemInformer.rc,322,IDD_THRDSTACKS,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,323,IDD_THRDSTACKS,preserved,,
+SystemInformer/SystemInformer.rc,324,IDD_THRDSTACKS,preserved,,
+SystemInformer/SystemInformer.rc,329,IDD_USRLIST,translated,Users List,用户列表
+SystemInformer/SystemInformer.rc,333,IDD_USRLIST,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,334,IDD_USRLIST,preserved,,
+SystemInformer/SystemInformer.rc,335,IDD_USRLIST,preserved,,
+SystemInformer/SystemInformer.rc,340,IDD_OBJTOKEN,translated,Token,令牌
+SystemInformer/SystemInformer.rc,343,IDD_OBJTOKEN,translated,User:,用户：
+SystemInformer/SystemInformer.rc,345,IDD_OBJTOKEN,translated,User SID:,用户 SID：
+SystemInformer/SystemInformer.rc,347,IDD_OBJTOKEN,translated,Session:,会话：
+SystemInformer/SystemInformer.rc,348,IDD_OBJTOKEN,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,349,IDD_OBJTOKEN,translated,Elevated:,已提升权限：
+SystemInformer/SystemInformer.rc,350,IDD_OBJTOKEN,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,351,IDD_OBJTOKEN,translated,Virtualized:,已虚拟化：
+SystemInformer/SystemInformer.rc,352,IDD_OBJTOKEN,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,353,IDD_OBJTOKEN,preserved,,
+SystemInformer/SystemInformer.rc,354,IDD_OBJTOKEN,translated,Integrity,完整性
+SystemInformer/SystemInformer.rc,355,IDD_OBJTOKEN,translated,Advanced,高级
+SystemInformer/SystemInformer.rc,356,IDD_OBJTOKEN,translated,Permissions,权限
+SystemInformer/SystemInformer.rc,357,IDD_OBJTOKEN,translated,Default token,默认令牌
+SystemInformer/SystemInformer.rc,362,IDD_ZOMBIEPROCESSES,translated,Zombie Processes,僵尸进程
+SystemInformer/SystemInformer.rc,365,IDD_ZOMBIEPROCESSES,translated,Processes highlighted red are hidden while those highlighted grey have terminated.,红色高亮表示隐藏进程，灰色高亮表示已终止进程。
+SystemInformer/SystemInformer.rc,366,IDD_ZOMBIEPROCESSES,preserved,,
+SystemInformer/SystemInformer.rc,367,IDD_ZOMBIEPROCESSES,preserved,,
+SystemInformer/SystemInformer.rc,369,IDD_ZOMBIEPROCESSES,translated,Terminate,终止
+SystemInformer/SystemInformer.rc,370,IDD_ZOMBIEPROCESSES,translated,Save...,保存...
+SystemInformer/SystemInformer.rc,371,IDD_ZOMBIEPROCESSES,translated,&Scan,扫描(&S)
+SystemInformer/SystemInformer.rc,372,IDD_ZOMBIEPROCESSES,translated,Close,关闭
+SystemInformer/SystemInformer.rc,377,IDD_RUNAS,translated,Run As,以其他身份运行
+SystemInformer/SystemInformer.rc,380,IDD_RUNAS,translated,Enter the command to start as the specified user.,输入要以指定用户身份运行的命令。
+SystemInformer/SystemInformer.rc,381,IDD_RUNAS,translated,Program:,程序：
+SystemInformer/SystemInformer.rc,382,IDD_RUNAS,translated,User name:,用户名：
+SystemInformer/SystemInformer.rc,384,IDD_RUNAS,translated,Type:,类型：
+SystemInformer/SystemInformer.rc,386,IDD_RUNAS,translated,Password:,密码：
+SystemInformer/SystemInformer.rc,388,IDD_RUNAS,translated,Toggle elevation,切换权限提升
+SystemInformer/SystemInformer.rc,389,IDD_RUNAS,translated,Session ID:,会话 ID：
+SystemInformer/SystemInformer.rc,390,IDD_RUNAS,translated,Desktop:,桌面：
+SystemInformer/SystemInformer.rc,391,IDD_RUNAS,translated,OK,确定
+SystemInformer/SystemInformer.rc,392,IDD_RUNAS,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,395,IDD_RUNAS,translated,Browse,浏览
+SystemInformer/SystemInformer.rc,396,IDD_RUNAS,translated,Create suspended,以挂起状态创建
+SystemInformer/SystemInformer.rc,398,IDD_RUNAS,translated,Create UIAccess,创建 UIAccess
+SystemInformer/SystemInformer.rc,403,IDD_PROGRESS,translated,Progress,进度
+SystemInformer/SystemInformer.rc,406,IDD_PROGRESS,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,407,IDD_PROGRESS,preserved,,
+SystemInformer/SystemInformer.rc,408,IDD_PROGRESS,translated,Please wait...,请稍候...
+SystemInformer/SystemInformer.rc,413,IDD_PAGEFILES,translated,Pagefiles,分页文件
+SystemInformer/SystemInformer.rc,416,IDD_PAGEFILES,preserved,,
+SystemInformer/SystemInformer.rc,417,IDD_PAGEFILES,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,418,IDD_PAGEFILES,translated,Close,关闭
+SystemInformer/SystemInformer.rc,423,IDD_TOKGENERAL,translated,General,常规
+SystemInformer/SystemInformer.rc,426,IDD_TOKGENERAL,translated,Token,令牌
+SystemInformer/SystemInformer.rc,427,IDD_TOKGENERAL,translated,User:,用户：
+SystemInformer/SystemInformer.rc,429,IDD_TOKGENERAL,translated,User SID:,用户 SID：
+SystemInformer/SystemInformer.rc,431,IDD_TOKGENERAL,translated,Owner:,所有者：
+SystemInformer/SystemInformer.rc,433,IDD_TOKGENERAL,translated,Primary group:,主要组：
+SystemInformer/SystemInformer.rc,435,IDD_TOKGENERAL,translated,Session ID:,会话 ID：
+SystemInformer/SystemInformer.rc,437,IDD_TOKGENERAL,translated,Elevated:,已提升权限：
+SystemInformer/SystemInformer.rc,439,IDD_TOKGENERAL,translated,Virtualization:,虚拟化：
+SystemInformer/SystemInformer.rc,441,IDD_TOKGENERAL,preserved,UIAccess:,
+SystemInformer/SystemInformer.rc,443,IDD_TOKGENERAL,translated,Linked token,链接令牌
+SystemInformer/SystemInformer.rc,444,IDD_TOKGENERAL,translated,Source,来源
+SystemInformer/SystemInformer.rc,445,IDD_TOKGENERAL,translated,Name:,名称：
+SystemInformer/SystemInformer.rc,447,IDD_TOKGENERAL,preserved,LUID:,
+SystemInformer/SystemInformer.rc,453,IDD_TOKADVANCED,translated,Advanced,高级
+SystemInformer/SystemInformer.rc,456,IDD_TOKADVANCED,preserved,,
+SystemInformer/SystemInformer.rc,461,IDD_OBJJOB,translated,Job,作业
+SystemInformer/SystemInformer.rc,464,IDD_OBJJOB,translated,Name:,名称：
+SystemInformer/SystemInformer.rc,466,IDD_OBJJOB,translated,Terminate,终止
+SystemInformer/SystemInformer.rc,467,IDD_OBJJOB,translated,Processes in job:,作业中的进程：
+SystemInformer/SystemInformer.rc,468,IDD_OBJJOB,preserved,,
+SystemInformer/SystemInformer.rc,469,IDD_OBJJOB,translated,Add...,添加...
+SystemInformer/SystemInformer.rc,470,IDD_OBJJOB,translated,Limits:,限制：
+SystemInformer/SystemInformer.rc,471,IDD_OBJJOB,preserved,,
+SystemInformer/SystemInformer.rc,472,IDD_OBJJOB,translated,Advanced,高级
+SystemInformer/SystemInformer.rc,477,IDD_OBJEVENT,translated,Event,事件
+SystemInformer/SystemInformer.rc,480,IDD_OBJEVENT,translated,Type:,类型：
+SystemInformer/SystemInformer.rc,481,IDD_OBJEVENT,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,482,IDD_OBJEVENT,translated,Signaled:,已触发：
+SystemInformer/SystemInformer.rc,483,IDD_OBJEVENT,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,484,IDD_OBJEVENT,translated,Set,设置
+SystemInformer/SystemInformer.rc,485,IDD_OBJEVENT,translated,Reset,重置
+SystemInformer/SystemInformer.rc,486,IDD_OBJEVENT,translated,Pulse,脉冲
+SystemInformer/SystemInformer.rc,491,IDD_OBJMUTANT,translated,Mutant,互斥体
+SystemInformer/SystemInformer.rc,494,IDD_OBJMUTANT,translated,Count:,数量：
+SystemInformer/SystemInformer.rc,495,IDD_OBJMUTANT,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,496,IDD_OBJMUTANT,translated,Abandoned:,已放弃：
+SystemInformer/SystemInformer.rc,497,IDD_OBJMUTANT,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,498,IDD_OBJMUTANT,translated,Owner:,所有者：
+SystemInformer/SystemInformer.rc,499,IDD_OBJMUTANT,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,504,IDD_OBJSEMAPHORE,translated,Semaphore,信号量
+SystemInformer/SystemInformer.rc,507,IDD_OBJSEMAPHORE,translated,Current count:,当前数量：
+SystemInformer/SystemInformer.rc,508,IDD_OBJSEMAPHORE,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,509,IDD_OBJSEMAPHORE,translated,Maximum count:,最大数量：
+SystemInformer/SystemInformer.rc,510,IDD_OBJSEMAPHORE,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,511,IDD_OBJSEMAPHORE,translated,Acquire,获取
+SystemInformer/SystemInformer.rc,512,IDD_OBJSEMAPHORE,translated,Release,释放
+SystemInformer/SystemInformer.rc,517,IDD_OBJTIMER,translated,Timer,计时器
+SystemInformer/SystemInformer.rc,520,IDD_OBJTIMER,translated,Signaled:,已触发：
+SystemInformer/SystemInformer.rc,521,IDD_OBJTIMER,translated,Unknown,未知
+SystemInformer/SystemInformer.rc,522,IDD_OBJTIMER,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,527,IDD_JOBSTATISTICS,translated,Statistics,统计
+SystemInformer/SystemInformer.rc,530,IDD_JOBSTATISTICS,translated,General,常规
+SystemInformer/SystemInformer.rc,531,IDD_JOBSTATISTICS,translated,Active processes,活动进程
+SystemInformer/SystemInformer.rc,532,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,533,IDD_JOBSTATISTICS,translated,Total processes,进程总数
+SystemInformer/SystemInformer.rc,534,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,535,IDD_JOBSTATISTICS,translated,Terminated due to job limits,因作业限制而终止
+SystemInformer/SystemInformer.rc,536,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,537,IDD_JOBSTATISTICS,translated,Time,时间
+SystemInformer/SystemInformer.rc,538,IDD_JOBSTATISTICS,translated,User time,用户时间
+SystemInformer/SystemInformer.rc,539,IDD_JOBSTATISTICS,translated,Kernel time,内核时间
+SystemInformer/SystemInformer.rc,540,IDD_JOBSTATISTICS,translated,User time (period),用户时间（周期）
+SystemInformer/SystemInformer.rc,541,IDD_JOBSTATISTICS,translated,Kernel time (period),内核时间（周期）
+SystemInformer/SystemInformer.rc,542,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,543,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,544,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,545,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,546,IDD_JOBSTATISTICS,translated,Memory,内存
+SystemInformer/SystemInformer.rc,547,IDD_JOBSTATISTICS,translated,Page faults,缺页次数
+SystemInformer/SystemInformer.rc,548,IDD_JOBSTATISTICS,translated,Peak process usage,进程使用量峰值
+SystemInformer/SystemInformer.rc,549,IDD_JOBSTATISTICS,translated,Peak job usage,作业使用量峰值
+SystemInformer/SystemInformer.rc,550,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,551,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,552,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,553,IDD_JOBSTATISTICS,preserved,I/O,
+SystemInformer/SystemInformer.rc,554,IDD_JOBSTATISTICS,translated,Reads,读取次数
+SystemInformer/SystemInformer.rc,555,IDD_JOBSTATISTICS,translated,Read bytes,读取字节数
+SystemInformer/SystemInformer.rc,556,IDD_JOBSTATISTICS,translated,Writes,写入次数
+SystemInformer/SystemInformer.rc,557,IDD_JOBSTATISTICS,translated,Write bytes,写入字节数
+SystemInformer/SystemInformer.rc,558,IDD_JOBSTATISTICS,translated,Other,其他
+SystemInformer/SystemInformer.rc,559,IDD_JOBSTATISTICS,translated,Other bytes,其他字节数
+SystemInformer/SystemInformer.rc,560,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,561,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,562,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,563,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,564,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,565,IDD_JOBSTATISTICS,preserved,Static,
+SystemInformer/SystemInformer.rc,570,IDD_OBJEVENTPAIR,translated,Event Pair,事件对
+SystemInformer/SystemInformer.rc,573,IDD_OBJEVENTPAIR,translated,Set low,设为低电平
+SystemInformer/SystemInformer.rc,574,IDD_OBJEVENTPAIR,translated,Set high,设为高电平
+SystemInformer/SystemInformer.rc,579,IDD_AFFINITY,translated,Affinity,处理器关联性
+SystemInformer/SystemInformer.rc,582,IDD_AFFINITY,translated,OK,确定
+SystemInformer/SystemInformer.rc,583,IDD_AFFINITY,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,584,IDD_AFFINITY,translated,Affinity controls which CPUs threads are allowed to execute on.,关联性决定允许线程在哪些 CPU 上运行。
+SystemInformer/SystemInformer.rc,585,IDD_AFFINITY,preserved,CPU 0,
+SystemInformer/SystemInformer.rc,586,IDD_AFFINITY,preserved,CPU 1,
+SystemInformer/SystemInformer.rc,587,IDD_AFFINITY,preserved,CPU 2,
+SystemInformer/SystemInformer.rc,588,IDD_AFFINITY,preserved,CPU 3,
+SystemInformer/SystemInformer.rc,589,IDD_AFFINITY,preserved,CPU 4,
+SystemInformer/SystemInformer.rc,590,IDD_AFFINITY,preserved,CPU 5,
+SystemInformer/SystemInformer.rc,591,IDD_AFFINITY,preserved,CPU 6,
+SystemInformer/SystemInformer.rc,592,IDD_AFFINITY,preserved,CPU 7,
+SystemInformer/SystemInformer.rc,593,IDD_AFFINITY,preserved,CPU 8,
+SystemInformer/SystemInformer.rc,594,IDD_AFFINITY,preserved,CPU 9,
+SystemInformer/SystemInformer.rc,595,IDD_AFFINITY,preserved,CPU 10,
+SystemInformer/SystemInformer.rc,596,IDD_AFFINITY,preserved,CPU 11,
+SystemInformer/SystemInformer.rc,597,IDD_AFFINITY,preserved,CPU 12,
+SystemInformer/SystemInformer.rc,598,IDD_AFFINITY,preserved,CPU 13,
+SystemInformer/SystemInformer.rc,599,IDD_AFFINITY,preserved,CPU 14,
+SystemInformer/SystemInformer.rc,600,IDD_AFFINITY,preserved,CPU 15,
+SystemInformer/SystemInformer.rc,601,IDD_AFFINITY,preserved,CPU 16,
+SystemInformer/SystemInformer.rc,602,IDD_AFFINITY,preserved,CPU 17,
+SystemInformer/SystemInformer.rc,603,IDD_AFFINITY,preserved,CPU 18,
+SystemInformer/SystemInformer.rc,604,IDD_AFFINITY,preserved,CPU 19,
+SystemInformer/SystemInformer.rc,605,IDD_AFFINITY,preserved,CPU 20,
+SystemInformer/SystemInformer.rc,606,IDD_AFFINITY,preserved,CPU 21,
+SystemInformer/SystemInformer.rc,607,IDD_AFFINITY,preserved,CPU 22,
+SystemInformer/SystemInformer.rc,608,IDD_AFFINITY,preserved,CPU 23,
+SystemInformer/SystemInformer.rc,609,IDD_AFFINITY,preserved,CPU 24,
+SystemInformer/SystemInformer.rc,610,IDD_AFFINITY,preserved,CPU 25,
+SystemInformer/SystemInformer.rc,611,IDD_AFFINITY,preserved,CPU 26,
+SystemInformer/SystemInformer.rc,612,IDD_AFFINITY,preserved,CPU 27,
+SystemInformer/SystemInformer.rc,613,IDD_AFFINITY,preserved,CPU 28,
+SystemInformer/SystemInformer.rc,614,IDD_AFFINITY,preserved,CPU 29,
+SystemInformer/SystemInformer.rc,615,IDD_AFFINITY,preserved,CPU 30,
+SystemInformer/SystemInformer.rc,616,IDD_AFFINITY,preserved,CPU 31,
+SystemInformer/SystemInformer.rc,617,IDD_AFFINITY,preserved,CPU 32,
+SystemInformer/SystemInformer.rc,618,IDD_AFFINITY,preserved,CPU 33,
+SystemInformer/SystemInformer.rc,619,IDD_AFFINITY,preserved,CPU 34,
+SystemInformer/SystemInformer.rc,620,IDD_AFFINITY,preserved,CPU 35,
+SystemInformer/SystemInformer.rc,621,IDD_AFFINITY,preserved,CPU 36,
+SystemInformer/SystemInformer.rc,622,IDD_AFFINITY,preserved,CPU 37,
+SystemInformer/SystemInformer.rc,623,IDD_AFFINITY,preserved,CPU 38,
+SystemInformer/SystemInformer.rc,624,IDD_AFFINITY,preserved,CPU 39,
+SystemInformer/SystemInformer.rc,625,IDD_AFFINITY,preserved,CPU 40,
+SystemInformer/SystemInformer.rc,626,IDD_AFFINITY,preserved,CPU 41,
+SystemInformer/SystemInformer.rc,627,IDD_AFFINITY,preserved,CPU 42,
+SystemInformer/SystemInformer.rc,628,IDD_AFFINITY,preserved,CPU 43,
+SystemInformer/SystemInformer.rc,629,IDD_AFFINITY,preserved,CPU 44,
+SystemInformer/SystemInformer.rc,630,IDD_AFFINITY,preserved,CPU 45,
+SystemInformer/SystemInformer.rc,631,IDD_AFFINITY,preserved,CPU 46,
+SystemInformer/SystemInformer.rc,632,IDD_AFFINITY,preserved,CPU 47,
+SystemInformer/SystemInformer.rc,633,IDD_AFFINITY,preserved,CPU 48,
+SystemInformer/SystemInformer.rc,634,IDD_AFFINITY,preserved,CPU 49,
+SystemInformer/SystemInformer.rc,635,IDD_AFFINITY,preserved,CPU 50,
+SystemInformer/SystemInformer.rc,636,IDD_AFFINITY,preserved,CPU 51,
+SystemInformer/SystemInformer.rc,637,IDD_AFFINITY,preserved,CPU 52,
+SystemInformer/SystemInformer.rc,638,IDD_AFFINITY,preserved,CPU 53,
+SystemInformer/SystemInformer.rc,639,IDD_AFFINITY,preserved,CPU 54,
+SystemInformer/SystemInformer.rc,640,IDD_AFFINITY,preserved,CPU 55,
+SystemInformer/SystemInformer.rc,641,IDD_AFFINITY,preserved,CPU 56,
+SystemInformer/SystemInformer.rc,642,IDD_AFFINITY,preserved,CPU 57,
+SystemInformer/SystemInformer.rc,643,IDD_AFFINITY,preserved,CPU 58,
+SystemInformer/SystemInformer.rc,644,IDD_AFFINITY,preserved,CPU 59,
+SystemInformer/SystemInformer.rc,645,IDD_AFFINITY,preserved,CPU 60,
+SystemInformer/SystemInformer.rc,646,IDD_AFFINITY,preserved,CPU 61,
+SystemInformer/SystemInformer.rc,647,IDD_AFFINITY,preserved,CPU 62,
+SystemInformer/SystemInformer.rc,648,IDD_AFFINITY,preserved,CPU 63,
+SystemInformer/SystemInformer.rc,649,IDD_AFFINITY,translated,Select all,全选
+SystemInformer/SystemInformer.rc,650,IDD_AFFINITY,translated,Deselect all,取消全选
+SystemInformer/SystemInformer.rc,657,IDD_SYSINFO,translated,System Information,系统信息
+SystemInformer/SystemInformer.rc,664,IDD_EDITMESSAGE,translated,Message,消息
+SystemInformer/SystemInformer.rc,667,IDD_EDITMESSAGE,translated,Title:,标题：
+SystemInformer/SystemInformer.rc,669,IDD_EDITMESSAGE,translated,Text:,文字：
+SystemInformer/SystemInformer.rc,671,IDD_EDITMESSAGE,translated,Icon:,图标：
+SystemInformer/SystemInformer.rc,673,IDD_EDITMESSAGE,translated,Timeout (s):,超时（秒）：
+SystemInformer/SystemInformer.rc,675,IDD_EDITMESSAGE,translated,OK,确定
+SystemInformer/SystemInformer.rc,676,IDD_EDITMESSAGE,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,681,IDD_SESSION,translated,Session Properties,会话属性
+SystemInformer/SystemInformer.rc,684,IDD_SESSION,translated,Close,关闭
+SystemInformer/SystemInformer.rc,685,IDD_SESSION,translated,Permissions,权限
+SystemInformer/SystemInformer.rc,686,IDD_SESSION,preserved,,
+SystemInformer/SystemInformer.rc,691,IDD_PROCMEMORY,translated,Memory,内存
+SystemInformer/SystemInformer.rc,694,IDD_PROCMEMORY,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,695,IDD_PROCMEMORY,preserved,,
+SystemInformer/SystemInformer.rc,696,IDD_PROCMEMORY,translated,Options,选项
+SystemInformer/SystemInformer.rc,702,IDD_PROCINFORMER,translated,Monitor,监控
+SystemInformer/SystemInformer.rc,705,IDD_PROCINFORMER,translated,Pause,暂停
+SystemInformer/SystemInformer.rc,706,IDD_PROCINFORMER,translated,Filter,筛选
+SystemInformer/SystemInformer.rc,707,IDD_PROCINFORMER,translated,Clear,清除
+SystemInformer/SystemInformer.rc,709,IDD_PROCINFORMER,preserved,,
+SystemInformer/SystemInformer.rc,714,IDD_SYMBOLS,translated,Symbols,符号
+SystemInformer/SystemInformer.rc,717,IDD_SYMBOLS,preserved,,
+SystemInformer/SystemInformer.rc,718,IDD_SYMBOLS,translated,Close,关闭
+SystemInformer/SystemInformer.rc,723,IDD_CHOOSE,translated,Dialog,对话框
+SystemInformer/SystemInformer.rc,726,IDD_CHOOSE,translated,Text:,文字：
+SystemInformer/SystemInformer.rc,728,IDD_CHOOSE,translated,Option,选项
+SystemInformer/SystemInformer.rc,729,IDD_CHOOSE,translated,OK,确定
+SystemInformer/SystemInformer.rc,730,IDD_CHOOSE,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,737,IDD_OPTGENERAL,translated,General,常规
+SystemInformer/SystemInformer.rc,740,IDD_OPTGENERAL,translated,Search engine:,搜索引擎：
+SystemInformer/SystemInformer.rc,742,IDD_OPTGENERAL,translated,PE viewer:,PE 查看器：
+SystemInformer/SystemInformer.rc,744,IDD_OPTGENERAL,translated,Max. size unit:,最大单位：
+SystemInformer/SystemInformer.rc,746,IDD_OPTGENERAL,translated,Icon processes:,托盘进程数：
+SystemInformer/SystemInformer.rc,748,IDD_OPTGENERAL,translated,Font...,字体...
+SystemInformer/SystemInformer.rc,749,IDD_OPTGENERAL,translated,Monospace...,等宽字体...
+SystemInformer/SystemInformer.rc,750,IDD_OPTGENERAL,translated,Make default...,设为默认...
+SystemInformer/SystemInformer.rc,751,IDD_OPTGENERAL,translated,Graph history length:,图表历史长度：
+SystemInformer/SystemInformer.rc,753,IDD_OPTGENERAL,translated,Automatic,自动
+SystemInformer/SystemInformer.rc,754,IDD_OPTGENERAL,translated,Language (restart required):,语言（重启后生效）：
+SystemInformer/SystemInformer.rc,756,IDD_OPTGENERAL,preserved,,
+SystemInformer/SystemInformer.rc,757,IDD_OPTGENERAL,translated,Application font:,界面字体：
+SystemInformer/SystemInformer.rc,758,IDD_OPTGENERAL,translated,System Informer is the default Task Manager:,System Informer 已设为默认任务管理器：
+SystemInformer/SystemInformer.rc,759,IDD_OPTGENERAL,translated,Symbol path:,符号路径：
+SystemInformer/SystemInformer.rc,765,IDD_OPTHIGHLIGHTING,translated,Highlighting,高亮显示
+SystemInformer/SystemInformer.rc,768,IDD_OPTHIGHLIGHTING,translated,Highlighting duration:,高亮持续时间：
+SystemInformer/SystemInformer.rc,770,IDD_OPTHIGHLIGHTING,translated,New objects:,新建对象：
+SystemInformer/SystemInformer.rc,771,IDD_OPTHIGHLIGHTING,translated,New objects,新建对象
+SystemInformer/SystemInformer.rc,772,IDD_OPTHIGHLIGHTING,translated,Removed objects:,已移除对象：
+SystemInformer/SystemInformer.rc,773,IDD_OPTHIGHLIGHTING,translated,Removed objects,已移除对象
+SystemInformer/SystemInformer.rc,774,IDD_OPTHIGHLIGHTING,preserved,,
+SystemInformer/SystemInformer.rc,775,IDD_OPTHIGHLIGHTING,translated,Double-click an item to change it.,双击项目进行更改。
+SystemInformer/SystemInformer.rc,776,IDD_OPTHIGHLIGHTING,translated,Enable all,全部启用
+SystemInformer/SystemInformer.rc,777,IDD_OPTHIGHLIGHTING,translated,Disable all,全部禁用
+SystemInformer/SystemInformer.rc,782,IDD_OPTTRAYICON,translated,Tray Icon,托盘图标
+SystemInformer/SystemInformer.rc,785,IDD_OPTTRAYICON,translated,Lazy start,延迟初始化
+SystemInformer/SystemInformer.rc,786,IDD_OPTTRAYICON,translated,Single-click tray icons,单击托盘图标
+SystemInformer/SystemInformer.rc,788,IDD_OPTTRAYICON,translated,Persist tray icon layout,保存托盘图标布局
+SystemInformer/SystemInformer.rc,790,IDD_OPTTRAYICON,translated,Transparent tray icons,透明托盘图标
+SystemInformer/SystemInformer.rc,792,IDD_OPTTRAYICON,translated,Reset layout,重置布局
+SystemInformer/SystemInformer.rc,793,IDD_OPTTRAYICON,preserved,,
+SystemInformer/SystemInformer.rc,798,IDD_OPTTHEMES,translated,Themes,主题
+SystemInformer/SystemInformer.rc,801,IDD_OPTTHEMES,translated,Enable theme support (experimental),启用主题支持（实验性）
+SystemInformer/SystemInformer.rc,803,IDD_OPTTHEMES,translated,Theme mode:,主题模式：
+SystemInformer/SystemInformer.rc,809,IDD_CHOOSECOLUMNS,translated,Choose Columns,选择列
+SystemInformer/SystemInformer.rc,812,IDD_CHOOSECOLUMNS,translated,Inactive columns:,隐藏的列：
+SystemInformer/SystemInformer.rc,814,IDD_CHOOSECOLUMNS,translated,Show >,显示 >
+SystemInformer/SystemInformer.rc,815,IDD_CHOOSECOLUMNS,translated,< Hide,< 隐藏
+SystemInformer/SystemInformer.rc,817,IDD_CHOOSECOLUMNS,translated,Move up,上移
+SystemInformer/SystemInformer.rc,818,IDD_CHOOSECOLUMNS,translated,Move down,下移
+SystemInformer/SystemInformer.rc,819,IDD_CHOOSECOLUMNS,translated,OK,确定
+SystemInformer/SystemInformer.rc,820,IDD_CHOOSECOLUMNS,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,821,IDD_CHOOSECOLUMNS,translated,Active columns:,显示的列：
+SystemInformer/SystemInformer.rc,822,IDD_CHOOSECOLUMNS,translated,Select the columns that will appear in the list.,选择要在列表中显示的列。
+SystemInformer/SystemInformer.rc,829,IDD_NETSTACK,translated,Network Stack,网络堆栈
+SystemInformer/SystemInformer.rc,832,IDD_NETSTACK,preserved,,
+SystemInformer/SystemInformer.rc,833,IDD_NETSTACK,translated,Close,关闭
+SystemInformer/SystemInformer.rc,838,IDD_CREATESERVICE,translated,Create Service,创建服务
+SystemInformer/SystemInformer.rc,841,IDD_CREATESERVICE,translated,Name:,名称：
+SystemInformer/SystemInformer.rc,843,IDD_CREATESERVICE,translated,Display name:,显示名称：
+SystemInformer/SystemInformer.rc,845,IDD_CREATESERVICE,translated,Type:,类型：
+SystemInformer/SystemInformer.rc,847,IDD_CREATESERVICE,translated,Start type:,启动类型：
+SystemInformer/SystemInformer.rc,849,IDD_CREATESERVICE,translated,Error control:,错误控制：
+SystemInformer/SystemInformer.rc,851,IDD_CREATESERVICE,translated,Binary path:,程序路径：
+SystemInformer/SystemInformer.rc,853,IDD_CREATESERVICE,translated,Browse...,浏览...
+SystemInformer/SystemInformer.rc,854,IDD_CREATESERVICE,translated,OK,确定
+SystemInformer/SystemInformer.rc,855,IDD_CREATESERVICE,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,860,IDD_PROCPERFORMANCE,translated,Performance,性能
+SystemInformer/SystemInformer.rc,863,IDD_PROCPERFORMANCE,preserved,,
+SystemInformer/SystemInformer.rc,864,IDD_PROCPERFORMANCE,preserved,,
+SystemInformer/SystemInformer.rc,865,IDD_PROCPERFORMANCE,preserved,,
+SystemInformer/SystemInformer.rc,866,IDD_PROCPERFORMANCE,preserved,CPU,
+SystemInformer/SystemInformer.rc,867,IDD_PROCPERFORMANCE,translated,Private bytes,私有字节数
+SystemInformer/SystemInformer.rc,868,IDD_PROCPERFORMANCE,preserved,I/O,
+SystemInformer/SystemInformer.rc,873,IDD_PROCSTATISTICS,translated,Statistics,统计
+SystemInformer/SystemInformer.rc,876,IDD_PROCSTATISTICS,preserved,,
+SystemInformer/SystemInformer.rc,881,IDD_OPTADVANCED,translated,Advanced,高级
+SystemInformer/SystemInformer.rc,885,IDD_OPTADVANCED,translated,Options,选项
+SystemInformer/SystemInformer.rc,886,IDD_OPTADVANCED,preserved,,
+SystemInformer/SystemInformer.rc,887,IDD_OPTADVANCED,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,892,IDD_GDIHANDLES,translated,GDI Handles,GDI 句柄
+SystemInformer/SystemInformer.rc,895,IDD_GDIHANDLES,preserved,,
+SystemInformer/SystemInformer.rc,896,IDD_GDIHANDLES,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,897,IDD_GDIHANDLES,translated,Close,关闭
+SystemInformer/SystemInformer.rc,903,IDD_LOG,translated,Log,日志
+SystemInformer/SystemInformer.rc,906,IDD_LOG,preserved,,
+SystemInformer/SystemInformer.rc,907,IDD_LOG,translated,Clear,清除
+SystemInformer/SystemInformer.rc,908,IDD_LOG,translated,Auto-scroll,自动滚动
+SystemInformer/SystemInformer.rc,909,IDD_LOG,translated,Save...,保存...
+SystemInformer/SystemInformer.rc,910,IDD_LOG,translated,Copy,复制
+SystemInformer/SystemInformer.rc,911,IDD_LOG,translated,Close,关闭
+SystemInformer/SystemInformer.rc,916,IDD_INFORMER,translated,Process Monitor,进程监控器
+SystemInformer/SystemInformer.rc,919,IDD_INFORMER,translated,Pause,暂停
+SystemInformer/SystemInformer.rc,920,IDD_INFORMER,translated,Filter,筛选
+SystemInformer/SystemInformer.rc,921,IDD_INFORMER,translated,Clear,清除
+SystemInformer/SystemInformer.rc,923,IDD_INFORMER,preserved,,
+SystemInformer/SystemInformer.rc,929,IDD_MEMEDIT,translated,Memory,内存
+SystemInformer/SystemInformer.rc,932,IDD_MEMEDIT,preserved,,
+SystemInformer/SystemInformer.rc,933,IDD_MEMEDIT,translated,Re-read,重新读取
+SystemInformer/SystemInformer.rc,934,IDD_MEMEDIT,translated,Write,写入
+SystemInformer/SystemInformer.rc,935,IDD_MEMEDIT,translated,Go to...,转到...
+SystemInformer/SystemInformer.rc,936,IDD_MEMEDIT,translated,Save...,保存...
+SystemInformer/SystemInformer.rc,937,IDD_MEMEDIT,translated,Close,关闭
+SystemInformer/SystemInformer.rc,943,IDD_MEMPROTECT,translated,Memory Protection,内存保护
+SystemInformer/SystemInformer.rc,947,IDD_MEMPROTECT,translated,New value:,新值：
+SystemInformer/SystemInformer.rc,949,IDD_MEMPROTECT,translated,OK,确定
+SystemInformer/SystemInformer.rc,950,IDD_MEMPROTECT,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,955,IDD_MEMSTRINGS,translated,Strings,字符串
+SystemInformer/SystemInformer.rc,958,IDD_MEMSTRINGS,translated,Options,选项
+SystemInformer/SystemInformer.rc,959,IDD_MEMSTRINGS,translated,Filter,筛选
+SystemInformer/SystemInformer.rc,961,IDD_MEMSTRINGS,preserved,,
+SystemInformer/SystemInformer.rc,962,IDD_MEMSTRINGS,preserved,,
+SystemInformer/SystemInformer.rc,967,IDD_MEMSTRINGSMINLEN,translated,String Search,字符串搜索
+SystemInformer/SystemInformer.rc,970,IDD_MEMSTRINGSMINLEN,translated,Minimum length:,最小长度：
+SystemInformer/SystemInformer.rc,972,IDD_MEMSTRINGSMINLEN,translated,OK,确定
+SystemInformer/SystemInformer.rc,973,IDD_MEMSTRINGSMINLEN,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,978,IDD_MEMRESULTS,translated,Results,结果
+SystemInformer/SystemInformer.rc,981,IDD_MEMRESULTS,translated,Results.,结果。
+SystemInformer/SystemInformer.rc,982,IDD_MEMRESULTS,preserved,,
+SystemInformer/SystemInformer.rc,983,IDD_MEMRESULTS,translated,Filter,筛选
+SystemInformer/SystemInformer.rc,984,IDD_MEMRESULTS,translated,Save...,保存...
+SystemInformer/SystemInformer.rc,985,IDD_MEMRESULTS,translated,Copy,复制
+SystemInformer/SystemInformer.rc,986,IDD_MEMRESULTS,translated,Close,关闭
+SystemInformer/SystemInformer.rc,991,IDD_MEMSTRING,translated,String Search,字符串搜索
+SystemInformer/SystemInformer.rc,994,IDD_MEMSTRING,translated,Minimum length:,最小长度：
+SystemInformer/SystemInformer.rc,996,IDD_MEMSTRING,translated,Detect Unicode,检测 Unicode
+SystemInformer/SystemInformer.rc,997,IDD_MEMSTRING,translated,Search in the following types of memory regions:,搜索以下类型的内存区域：
+SystemInformer/SystemInformer.rc,998,IDD_MEMSTRING,translated,Private,私有
+SystemInformer/SystemInformer.rc,999,IDD_MEMSTRING,translated,Image,映像
+SystemInformer/SystemInformer.rc,1000,IDD_MEMSTRING,translated,Mapped,已映射
+SystemInformer/SystemInformer.rc,1001,IDD_MEMSTRING,translated,OK,确定
+SystemInformer/SystemInformer.rc,1002,IDD_MEMSTRING,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1003,IDD_MEMSTRING,translated,Extended Unicode,扩展 Unicode
+SystemInformer/SystemInformer.rc,1008,IDD_OPTGRAPHS,translated,Graphs,图表
+SystemInformer/SystemInformer.rc,1011,IDD_OPTGRAPHS,translated,Show text,显示文字
+SystemInformer/SystemInformer.rc,1012,IDD_OPTGRAPHS,preserved,,
+SystemInformer/SystemInformer.rc,1013,IDD_OPTGRAPHS,translated,Use old colors (black background),使用旧配色（黑色背景）
+SystemInformer/SystemInformer.rc,1015,IDD_OPTGRAPHS,translated,Show commit charge instead of physical memory in summary view,在摘要视图中显示提交量
+SystemInformer/SystemInformer.rc,1021,IDD_PLUGINMANAGER,translated,Plugins,插件
+SystemInformer/SystemInformer.rc,1024,IDD_PLUGINMANAGER,translated,Changes may require a restart to take effect.,更改可能需要重启后生效。
+SystemInformer/SystemInformer.rc,1025,IDD_PLUGINMANAGER,preserved,,
+SystemInformer/SystemInformer.rc,1026,IDD_PLUGINMANAGER,translated,Disabled plugins (0),已禁用的插件（0）
+SystemInformer/SystemInformer.rc,1031,IDD_HANDLESTATS,translated,Handle Statistics,句柄统计
+SystemInformer/SystemInformer.rc,1034,IDD_HANDLESTATS,preserved,,
+SystemInformer/SystemInformer.rc,1035,IDD_HANDLESTATS,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1040,IDD_PROCRECORD,translated,Process Record,进程记录
+SystemInformer/SystemInformer.rc,1043,IDD_PROCRECORD,translated,Name:,名称：
+SystemInformer/SystemInformer.rc,1045,IDD_PROCRECORD,translated,Parent:,父对象：
+SystemInformer/SystemInformer.rc,1047,IDD_PROCRECORD,translated,File,文件
+SystemInformer/SystemInformer.rc,1051,IDD_PROCRECORD,translated,Version:,版本：
+SystemInformer/SystemInformer.rc,1053,IDD_PROCRECORD,translated,Image file name:,映像文件名：
+SystemInformer/SystemInformer.rc,1055,IDD_PROCRECORD,translated,Open,打开
+SystemInformer/SystemInformer.rc,1056,IDD_PROCRECORD,translated,Command line:,命令行：
+SystemInformer/SystemInformer.rc,1058,IDD_PROCRECORD,translated,Started:,启动时间：
+SystemInformer/SystemInformer.rc,1060,IDD_PROCRECORD,translated,Terminated:,已终止：
+SystemInformer/SystemInformer.rc,1062,IDD_PROCRECORD,translated,Session ID:,会话 ID：
+SystemInformer/SystemInformer.rc,1063,IDD_PROCRECORD,preserved,Static,
+SystemInformer/SystemInformer.rc,1064,IDD_PROCRECORD,translated,Properties,属性
+SystemInformer/SystemInformer.rc,1065,IDD_PROCRECORD,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1070,IDD_CHOOSEPROCESS,translated,Select a Process,选择进程
+SystemInformer/SystemInformer.rc,1073,IDD_CHOOSEPROCESS,translated,Select a process from the list below.,从下方列表中选择进程。
+SystemInformer/SystemInformer.rc,1074,IDD_CHOOSEPROCESS,preserved,,
+SystemInformer/SystemInformer.rc,1075,IDD_CHOOSEPROCESS,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1076,IDD_CHOOSEPROCESS,translated,OK,确定
+SystemInformer/SystemInformer.rc,1077,IDD_CHOOSEPROCESS,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1082,IDD_PROCSERVICES,translated,Services,服务
+SystemInformer/SystemInformer.rc,1085,IDD_PROCSERVICES,translated,Services,服务
+SystemInformer/SystemInformer.rc,1090,IDD_SHADOWSESSION,translated,Remote Control,远程控制
+SystemInformer/SystemInformer.rc,1093,IDD_SHADOWSESSION,translated,"To end the remote control session, press this key and the modifiers selected below:",按此键及下方选定的修饰键结束远程控制会话：
+SystemInformer/SystemInformer.rc,1095,IDD_SHADOWSESSION,preserved,Shift,
+SystemInformer/SystemInformer.rc,1096,IDD_SHADOWSESSION,preserved,Ctrl,
+SystemInformer/SystemInformer.rc,1097,IDD_SHADOWSESSION,preserved,Alt,
+SystemInformer/SystemInformer.rc,1098,IDD_SHADOWSESSION,translated,OK,确定
+SystemInformer/SystemInformer.rc,1099,IDD_SHADOWSESSION,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1104,IDD_TOKCAPABILITIES,translated,Capabilities,能力
+SystemInformer/SystemInformer.rc,1107,IDD_TOKCAPABILITIES,preserved,,
+SystemInformer/SystemInformer.rc,1112,IDD_TOKATTRIBUTES,translated,Attributes,属性
+SystemInformer/SystemInformer.rc,1115,IDD_TOKATTRIBUTES,preserved,,
+SystemInformer/SystemInformer.rc,1120,IDD_TOKAPPPOLICY,translated,Policy,策略
+SystemInformer/SystemInformer.rc,1123,IDD_TOKAPPPOLICY,preserved,,
+SystemInformer/SystemInformer.rc,1129,IDD_SYSINFO_CPU,preserved,CPU,
+SystemInformer/SystemInformer.rc,1132,IDD_SYSINFO_CPU,translated,CPU name,CPU 名称
+SystemInformer/SystemInformer.rc,1133,IDD_SYSINFO_CPU,preserved,CPU,
+SystemInformer/SystemInformer.rc,1134,IDD_SYSINFO_CPU,translated,Panel layout,面板布局
+SystemInformer/SystemInformer.rc,1135,IDD_SYSINFO_CPU,translated,Graph layout,图表布局
+SystemInformer/SystemInformer.rc,1143,IDD_SYSINFO_CPUPANEL,translated,Utilization:,利用率：
+SystemInformer/SystemInformer.rc,1144,IDD_SYSINFO_CPUPANEL,translated,Speed:,速度：
+SystemInformer/SystemInformer.rc,1145,IDD_SYSINFO_CPUPANEL,translated,Virtualization:,虚拟化：
+SystemInformer/SystemInformer.rc,1146,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1147,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1148,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1149,IDD_SYSINFO_CPUPANEL,translated,System,系统
+SystemInformer/SystemInformer.rc,1150,IDD_SYSINFO_CPUPANEL,translated,Processes,进程
+SystemInformer/SystemInformer.rc,1151,IDD_SYSINFO_CPUPANEL,translated,Threads,线程
+SystemInformer/SystemInformer.rc,1152,IDD_SYSINFO_CPUPANEL,translated,Handles,句柄
+SystemInformer/SystemInformer.rc,1153,IDD_SYSINFO_CPUPANEL,translated,Uptime,运行时间
+SystemInformer/SystemInformer.rc,1154,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1155,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1156,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1157,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1158,IDD_SYSINFO_CPUPANEL,translated,&Show one graph per CPU,每个 CPU 显示一张图表(&S)
+SystemInformer/SystemInformer.rc,1159,IDD_SYSINFO_CPUPANEL,preserved,CPU,
+SystemInformer/SystemInformer.rc,1160,IDD_SYSINFO_CPUPANEL,translated,Context switches delta,上下文切换增量
+SystemInformer/SystemInformer.rc,1161,IDD_SYSINFO_CPUPANEL,translated,Interrupts delta,中断增量
+SystemInformer/SystemInformer.rc,1162,IDD_SYSINFO_CPUPANEL,translated,DPCs delta,DPC 增量
+SystemInformer/SystemInformer.rc,1163,IDD_SYSINFO_CPUPANEL,translated,System calls delta,系统调用增量
+SystemInformer/SystemInformer.rc,1164,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1165,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1166,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1167,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1168,IDD_SYSINFO_CPUPANEL,translated,Topology,拓扑
+SystemInformer/SystemInformer.rc,1169,IDD_SYSINFO_CPUPANEL,translated,Cores,核心
+SystemInformer/SystemInformer.rc,1170,IDD_SYSINFO_CPUPANEL,translated,Sockets,插槽
+SystemInformer/SystemInformer.rc,1171,IDD_SYSINFO_CPUPANEL,translated,Logical processors,逻辑处理器
+SystemInformer/SystemInformer.rc,1172,IDD_SYSINFO_CPUPANEL,translated,Latency,延迟
+SystemInformer/SystemInformer.rc,1173,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1174,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1175,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1176,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1177,IDD_SYSINFO_CPUPANEL,translated,Hardware,硬件
+SystemInformer/SystemInformer.rc,1178,IDD_SYSINFO_CPUPANEL,translated,L1 cache,L1 缓存
+SystemInformer/SystemInformer.rc,1179,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1180,IDD_SYSINFO_CPUPANEL,translated,L2 cache,L2 缓存
+SystemInformer/SystemInformer.rc,1181,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1182,IDD_SYSINFO_CPUPANEL,translated,L3 cache,L3 缓存
+SystemInformer/SystemInformer.rc,1183,IDD_SYSINFO_CPUPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1189,IDD_SYSINFO_CPUEX,translated,Latency,延迟
+SystemInformer/SystemInformer.rc,1192,IDD_SYSINFO_CPUEX,translated,Latency,延迟
+SystemInformer/SystemInformer.rc,1193,IDD_SYSINFO_CPUEX,preserved,,
+SystemInformer/SystemInformer.rc,1194,IDD_SYSINFO_CPUEX,translated,Panel layout,面板布局
+SystemInformer/SystemInformer.rc,1195,IDD_SYSINFO_CPUEX,translated,Context switches,上下文切换
+SystemInformer/SystemInformer.rc,1196,IDD_SYSINFO_CPUEX,translated,Interrupts,中断
+SystemInformer/SystemInformer.rc,1197,IDD_SYSINFO_CPUEX,translated,Deferred procedure calls,延迟过程调用
+SystemInformer/SystemInformer.rc,1198,IDD_SYSINFO_CPUEX,translated,System calls,系统调用
+SystemInformer/SystemInformer.rc,1199,IDD_SYSINFO_CPUEX,translated,Exception dispatches,异常分发
+SystemInformer/SystemInformer.rc,1206,IDD_SYSINFO_CPUEXPANEL,translated,Deltas,增量
+SystemInformer/SystemInformer.rc,1207,IDD_SYSINFO_CPUEXPANEL,translated,Context switches,上下文切换
+SystemInformer/SystemInformer.rc,1208,IDD_SYSINFO_CPUEXPANEL,translated,Interrupts,中断
+SystemInformer/SystemInformer.rc,1209,IDD_SYSINFO_CPUEXPANEL,preserved,DPCs,
+SystemInformer/SystemInformer.rc,1210,IDD_SYSINFO_CPUEXPANEL,translated,System calls,系统调用
+SystemInformer/SystemInformer.rc,1211,IDD_SYSINFO_CPUEXPANEL,translated,Exception dispatches,异常分发
+SystemInformer/SystemInformer.rc,1212,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1213,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1214,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1215,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1216,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1217,IDD_SYSINFO_CPUEXPANEL,translated,Totals,总计
+SystemInformer/SystemInformer.rc,1218,IDD_SYSINFO_CPUEXPANEL,translated,Context switches,上下文切换
+SystemInformer/SystemInformer.rc,1219,IDD_SYSINFO_CPUEXPANEL,translated,Interrupts,中断
+SystemInformer/SystemInformer.rc,1220,IDD_SYSINFO_CPUEXPANEL,preserved,DPCs,
+SystemInformer/SystemInformer.rc,1221,IDD_SYSINFO_CPUEXPANEL,translated,System calls,系统调用
+SystemInformer/SystemInformer.rc,1222,IDD_SYSINFO_CPUEXPANEL,translated,Exception dispatches,异常分发
+SystemInformer/SystemInformer.rc,1223,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1224,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1225,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1226,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1227,IDD_SYSINFO_CPUEXPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1235,IDD_SYSINFO_MEMPANEL,translated,Commit charge,提交量
+SystemInformer/SystemInformer.rc,1236,IDD_SYSINFO_MEMPANEL,translated,Current,当前
+SystemInformer/SystemInformer.rc,1237,IDD_SYSINFO_MEMPANEL,translated,Peak,峰值
+SystemInformer/SystemInformer.rc,1238,IDD_SYSINFO_MEMPANEL,translated,Limit,限制
+SystemInformer/SystemInformer.rc,1239,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1240,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1241,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1242,IDD_SYSINFO_MEMPANEL,translated,Physical memory,物理内存
+SystemInformer/SystemInformer.rc,1243,IDD_SYSINFO_MEMPANEL,translated,Current,当前
+SystemInformer/SystemInformer.rc,1244,IDD_SYSINFO_MEMPANEL,translated,Cache WS,缓存工作集
+SystemInformer/SystemInformer.rc,1245,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1246,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1247,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1248,IDD_SYSINFO_MEMPANEL,translated,Total,总计
+SystemInformer/SystemInformer.rc,1249,IDD_SYSINFO_MEMPANEL,translated,Kernel WS,内核工作集
+SystemInformer/SystemInformer.rc,1250,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1251,IDD_SYSINFO_MEMPANEL,translated,Driver WS,驱动工作集
+SystemInformer/SystemInformer.rc,1252,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1253,IDD_SYSINFO_MEMPANEL,translated,Paged pool,分页池
+SystemInformer/SystemInformer.rc,1254,IDD_SYSINFO_MEMPANEL,translated,Working set,工作集
+SystemInformer/SystemInformer.rc,1255,IDD_SYSINFO_MEMPANEL,translated,Limit,限制
+SystemInformer/SystemInformer.rc,1256,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1257,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1258,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1259,IDD_SYSINFO_MEMPANEL,translated,Virtual size,虚拟大小
+SystemInformer/SystemInformer.rc,1260,IDD_SYSINFO_MEMPANEL,translated,Allocs delta,分配次数增量
+SystemInformer/SystemInformer.rc,1261,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1262,IDD_SYSINFO_MEMPANEL,translated,Frees delta,释放次数增量
+SystemInformer/SystemInformer.rc,1263,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1264,IDD_SYSINFO_MEMPANEL,translated,Non-paged pool,非分页池
+SystemInformer/SystemInformer.rc,1265,IDD_SYSINFO_MEMPANEL,translated,Usage,使用量
+SystemInformer/SystemInformer.rc,1266,IDD_SYSINFO_MEMPANEL,translated,Allocs delta,分配次数增量
+SystemInformer/SystemInformer.rc,1267,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1268,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1269,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1270,IDD_SYSINFO_MEMPANEL,translated,Limit,限制
+SystemInformer/SystemInformer.rc,1271,IDD_SYSINFO_MEMPANEL,translated,Frees delta,释放次数增量
+SystemInformer/SystemInformer.rc,1272,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1273,IDD_SYSINFO_MEMPANEL,translated,Memory lists,内存列表
+SystemInformer/SystemInformer.rc,1274,IDD_SYSINFO_MEMPANEL,translated,Zeroed,已清零
+SystemInformer/SystemInformer.rc,1275,IDD_SYSINFO_MEMPANEL,translated,Modified,已修改
+SystemInformer/SystemInformer.rc,1276,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1277,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1278,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1279,IDD_SYSINFO_MEMPANEL,translated,Free,空闲
+SystemInformer/SystemInformer.rc,1280,IDD_SYSINFO_MEMPANEL,translated,Modified no-write,已修改且不写入
+SystemInformer/SystemInformer.rc,1281,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1282,IDD_SYSINFO_MEMPANEL,translated,Standby,备用
+SystemInformer/SystemInformer.rc,1283,IDD_SYSINFO_MEMPANEL,translated,Priority 0,优先级 0
+SystemInformer/SystemInformer.rc,1284,IDD_SYSINFO_MEMPANEL,translated,Priority 1,优先级 1
+SystemInformer/SystemInformer.rc,1285,IDD_SYSINFO_MEMPANEL,translated,Priority 2,优先级 2
+SystemInformer/SystemInformer.rc,1286,IDD_SYSINFO_MEMPANEL,translated,Priority 3,优先级 3
+SystemInformer/SystemInformer.rc,1287,IDD_SYSINFO_MEMPANEL,translated,Priority 4,优先级 4
+SystemInformer/SystemInformer.rc,1288,IDD_SYSINFO_MEMPANEL,translated,Priority 5,优先级 5
+SystemInformer/SystemInformer.rc,1289,IDD_SYSINFO_MEMPANEL,translated,Priority 6,优先级 6
+SystemInformer/SystemInformer.rc,1290,IDD_SYSINFO_MEMPANEL,translated,Priority 7,优先级 7
+SystemInformer/SystemInformer.rc,1291,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1292,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1293,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1294,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1295,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1296,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1297,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1298,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1299,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1300,IDD_SYSINFO_MEMPANEL,translated,Paging,分页
+SystemInformer/SystemInformer.rc,1301,IDD_SYSINFO_MEMPANEL,translated,Page faults delta,缺页次数增量
+SystemInformer/SystemInformer.rc,1302,IDD_SYSINFO_MEMPANEL,translated,Pagefile writes delta,分页文件写入增量
+SystemInformer/SystemInformer.rc,1303,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1304,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1305,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1306,IDD_SYSINFO_MEMPANEL,translated,Page reads delta,页面读取增量
+SystemInformer/SystemInformer.rc,1307,IDD_SYSINFO_MEMPANEL,translated,Mapped writes delta,映射写入增量
+SystemInformer/SystemInformer.rc,1308,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1309,IDD_SYSINFO_MEMPANEL,translated,Modified pagefile,已修改的分页文件
+SystemInformer/SystemInformer.rc,1310,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1311,IDD_SYSINFO_MEMPANEL,translated,&More,更多(&M)
+SystemInformer/SystemInformer.rc,1312,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1313,IDD_SYSINFO_MEMPANEL,translated,Reserved,保留
+SystemInformer/SystemInformer.rc,1314,IDD_SYSINFO_MEMPANEL,translated,Mapped IO,映射 I/O
+SystemInformer/SystemInformer.rc,1315,IDD_SYSINFO_MEMPANEL,translated,Mapped reads,映射读取
+SystemInformer/SystemInformer.rc,1316,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1317,IDD_SYSINFO_MEMPANEL,translated,Mapped writes,映射写入
+SystemInformer/SystemInformer.rc,1318,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1319,IDD_SYSINFO_MEMPANEL,translated,&Empty,清空(&E)
+SystemInformer/SystemInformer.rc,1320,IDD_SYSINFO_MEMPANEL,translated,Hardware,硬件
+SystemInformer/SystemInformer.rc,1321,IDD_SYSINFO_MEMPANEL,translated,Slots used,已用插槽
+SystemInformer/SystemInformer.rc,1322,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1323,IDD_SYSINFO_MEMPANEL,translated,Form factor,外形规格
+SystemInformer/SystemInformer.rc,1324,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1325,IDD_SYSINFO_MEMPANEL,translated,Technology,技术
+SystemInformer/SystemInformer.rc,1326,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1327,IDD_SYSINFO_MEMPANEL,translated,Memory type,内存类型
+SystemInformer/SystemInformer.rc,1328,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1329,IDD_SYSINFO_MEMPANEL,translated,Speed,速度
+SystemInformer/SystemInformer.rc,1330,IDD_SYSINFO_MEMPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1336,IDD_SYSINFO_MEM,translated,Memory,内存
+SystemInformer/SystemInformer.rc,1339,IDD_SYSINFO_MEM,translated,Memory,内存
+SystemInformer/SystemInformer.rc,1340,IDD_SYSINFO_MEM,translated,Panel layout,面板布局
+SystemInformer/SystemInformer.rc,1341,IDD_SYSINFO_MEM,translated,Graph layout,图表布局
+SystemInformer/SystemInformer.rc,1342,IDD_SYSINFO_MEM,translated,Total physical,物理内存总量
+SystemInformer/SystemInformer.rc,1343,IDD_SYSINFO_MEM,translated,Commit charge:,提交量：
+SystemInformer/SystemInformer.rc,1344,IDD_SYSINFO_MEM,translated,Physical memory:,物理内存：
+SystemInformer/SystemInformer.rc,1349,IDD_SYSINFO_IO,preserved,I/O,
+SystemInformer/SystemInformer.rc,1352,IDD_SYSINFO_IO,preserved,I/O,
+SystemInformer/SystemInformer.rc,1353,IDD_SYSINFO_IO,translated,Panel layout,面板布局
+SystemInformer/SystemInformer.rc,1354,IDD_SYSINFO_IO,translated,Graph layout,图表布局
+SystemInformer/SystemInformer.rc,1355,IDD_SYSINFO_IO,translated,Read bytes:,读取字节数：
+SystemInformer/SystemInformer.rc,1356,IDD_SYSINFO_IO,translated,Write bytes:,写入字节数：
+SystemInformer/SystemInformer.rc,1357,IDD_SYSINFO_IO,translated,Other bytes:,其他字节数：
+SystemInformer/SystemInformer.rc,1364,IDD_SYSINFO_IOPANEL,translated,I/O deltas,I/O 增量
+SystemInformer/SystemInformer.rc,1365,IDD_SYSINFO_IOPANEL,translated,Reads delta,读取次数增量
+SystemInformer/SystemInformer.rc,1366,IDD_SYSINFO_IOPANEL,translated,Read bytes delta,读取字节数增量
+SystemInformer/SystemInformer.rc,1367,IDD_SYSINFO_IOPANEL,translated,Writes delta,写入次数增量
+SystemInformer/SystemInformer.rc,1368,IDD_SYSINFO_IOPANEL,translated,Write bytes delta,写入字节数增量
+SystemInformer/SystemInformer.rc,1369,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1370,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1371,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1372,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1373,IDD_SYSINFO_IOPANEL,translated,Other delta,其他操作增量
+SystemInformer/SystemInformer.rc,1374,IDD_SYSINFO_IOPANEL,translated,Other bytes delta,其他字节数增量
+SystemInformer/SystemInformer.rc,1375,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1376,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1377,IDD_SYSINFO_IOPANEL,translated,I/O totals,I/O 总计
+SystemInformer/SystemInformer.rc,1378,IDD_SYSINFO_IOPANEL,translated,Reads,读取次数
+SystemInformer/SystemInformer.rc,1379,IDD_SYSINFO_IOPANEL,translated,Read bytes,读取字节数
+SystemInformer/SystemInformer.rc,1380,IDD_SYSINFO_IOPANEL,translated,Writes,写入次数
+SystemInformer/SystemInformer.rc,1381,IDD_SYSINFO_IOPANEL,translated,Write bytes,写入字节数
+SystemInformer/SystemInformer.rc,1382,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1383,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1384,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1385,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1386,IDD_SYSINFO_IOPANEL,translated,Other,其他
+SystemInformer/SystemInformer.rc,1387,IDD_SYSINFO_IOPANEL,translated,Other bytes,其他字节数
+SystemInformer/SystemInformer.rc,1388,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1389,IDD_SYSINFO_IOPANEL,preserved,Static,
+SystemInformer/SystemInformer.rc,1395,IDD_MEMLISTS,translated,Memory Lists,内存列表
+SystemInformer/SystemInformer.rc,1398,IDD_MEMLISTS,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1399,IDD_MEMLISTS,translated,Zeroed,已清零
+SystemInformer/SystemInformer.rc,1400,IDD_MEMLISTS,translated,Free,空闲
+SystemInformer/SystemInformer.rc,1401,IDD_MEMLISTS,translated,Modified,已修改
+SystemInformer/SystemInformer.rc,1402,IDD_MEMLISTS,translated,Modified no-write,已修改且不写入
+SystemInformer/SystemInformer.rc,1403,IDD_MEMLISTS,translated,Bad,异常
+SystemInformer/SystemInformer.rc,1404,IDD_MEMLISTS,translated,Standby,备用
+SystemInformer/SystemInformer.rc,1405,IDD_MEMLISTS,translated,Priority 0,优先级 0
+SystemInformer/SystemInformer.rc,1406,IDD_MEMLISTS,translated,Priority 1,优先级 1
+SystemInformer/SystemInformer.rc,1407,IDD_MEMLISTS,translated,Priority 2,优先级 2
+SystemInformer/SystemInformer.rc,1408,IDD_MEMLISTS,translated,Priority 3,优先级 3
+SystemInformer/SystemInformer.rc,1409,IDD_MEMLISTS,translated,Priority 4,优先级 4
+SystemInformer/SystemInformer.rc,1410,IDD_MEMLISTS,translated,Priority 5,优先级 5
+SystemInformer/SystemInformer.rc,1411,IDD_MEMLISTS,translated,Priority 6,优先级 6
+SystemInformer/SystemInformer.rc,1412,IDD_MEMLISTS,translated,Priority 7,优先级 7
+SystemInformer/SystemInformer.rc,1413,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1414,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1415,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1416,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1417,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1418,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1419,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1420,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1421,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1422,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1423,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1424,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1425,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1426,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1427,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1428,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1429,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1430,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1431,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1432,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1433,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1434,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1435,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1436,IDD_MEMLISTS,translated,(Repurposed),（已重新分配）
+SystemInformer/SystemInformer.rc,1437,IDD_MEMLISTS,translated,&Empty,清空(&E)
+SystemInformer/SystemInformer.rc,1438,IDD_MEMLISTS,translated,Modified pagefile,已修改的分页文件
+SystemInformer/SystemInformer.rc,1439,IDD_MEMLISTS,preserved,Static,
+SystemInformer/SystemInformer.rc,1451,IDD_CONTAINER_RUN,translated,Containers,容器
+SystemInformer/SystemInformer.rc,1454,IDD_CONTAINER_RUN,preserved,,
+SystemInformer/SystemInformer.rc,1455,IDD_CONTAINER_RUN,translated,Run,运行
+SystemInformer/SystemInformer.rc,1456,IDD_CONTAINER_RUN,translated,Open,打开
+SystemInformer/SystemInformer.rc,1457,IDD_CONTAINER_RUN,translated,Pull,拉取
+SystemInformer/SystemInformer.rc,1458,IDD_CONTAINER_RUN,translated,Tag,标记
+SystemInformer/SystemInformer.rc,1459,IDD_CONTAINER_RUN,translated,Delete,删除
+SystemInformer/SystemInformer.rc,1460,IDD_CONTAINER_RUN,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1461,IDD_CONTAINER_RUN,translated,Copy,复制
+SystemInformer/SystemInformer.rc,1462,IDD_CONTAINER_RUN,preserved,,
+SystemInformer/SystemInformer.rc,1463,IDD_CONTAINER_RUN,preserved,,
+SystemInformer/SystemInformer.rc,1464,IDD_CONTAINER_RUN,preserved,,
+SystemInformer/SystemInformer.rc,1466,IDD_CONTAINER_RUN,preserved,,
+SystemInformer/SystemInformer.rc,1467,IDD_CONTAINER_RUN,translated,Ready,就绪
+SystemInformer/SystemInformer.rc,1468,IDD_CONTAINER_RUN,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1473,IDD_CONTAINER_CREATE,translated,Run Container,运行容器
+SystemInformer/SystemInformer.rc,1476,IDD_CONTAINER_CREATE,translated,Image:,映像：
+SystemInformer/SystemInformer.rc,1478,IDD_CONTAINER_CREATE,preserved,,
+SystemInformer/SystemInformer.rc,1479,IDD_CONTAINER_CREATE,translated,Command:,命令：
+SystemInformer/SystemInformer.rc,1481,IDD_CONTAINER_CREATE,translated,Ready,就绪
+SystemInformer/SystemInformer.rc,1482,IDD_CONTAINER_CREATE,preserved,,
+SystemInformer/SystemInformer.rc,1483,IDD_CONTAINER_CREATE,translated,Run,运行
+SystemInformer/SystemInformer.rc,1484,IDD_CONTAINER_CREATE,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1491,IDD_MINIINFO,translated,Content layout,内容布局
+SystemInformer/SystemInformer.rc,1492,IDD_MINIINFO,translated,Section,节
+SystemInformer/SystemInformer.rc,1493,IDD_MINIINFO,translated,Options,选项
+SystemInformer/SystemInformer.rc,1494,IDD_MINIINFO,translated,Pin,固定
+SystemInformer/SystemInformer.rc,1499,IDD_MINIINFO_LIST,preserved,CPU,
+SystemInformer/SystemInformer.rc,1502,IDD_MINIINFO_LIST,preserved,,
+SystemInformer/SystemInformer.rc,1507,IDD_MITIGATION,translated,Mitigation Policies,缓解策略
+SystemInformer/SystemInformer.rc,1510,IDD_MITIGATION,preserved,,
+SystemInformer/SystemInformer.rc,1511,IDD_MITIGATION,translated,Description:,描述：
+SystemInformer/SystemInformer.rc,1513,IDD_MITIGATION,translated,OK,确定
+SystemInformer/SystemInformer.rc,1518,IDD_THRDCONTEXT,translated,Thread Context,线程上下文
+SystemInformer/SystemInformer.rc,1521,IDD_THRDCONTEXT,preserved,,
+SystemInformer/SystemInformer.rc,1522,IDD_THRDCONTEXT,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1527,IDD_ENVIRONMENTVARIABLES,translated,Environment Variables,环境变量
+SystemInformer/SystemInformer.rc,1531,IDD_ENVIRONMENTVARIABLES,preserved,,
+SystemInformer/SystemInformer.rc,1532,IDD_ENVIRONMENTVARIABLES,translated,Add,添加
+SystemInformer/SystemInformer.rc,1533,IDD_ENVIRONMENTVARIABLES,translated,Edit,编辑
+SystemInformer/SystemInformer.rc,1534,IDD_ENVIRONMENTVARIABLES,translated,Delete,删除
+SystemInformer/SystemInformer.rc,1535,IDD_ENVIRONMENTVARIABLES,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1540,IDD_ENVEDIT,translated,Edit Environment Variable,编辑环境变量
+SystemInformer/SystemInformer.rc,1543,IDD_ENVEDIT,translated,Name:,名称：
+SystemInformer/SystemInformer.rc,1545,IDD_ENVEDIT,translated,Value:,值：
+SystemInformer/SystemInformer.rc,1547,IDD_ENVEDIT,translated,OK,确定
+SystemInformer/SystemInformer.rc,1548,IDD_ENVEDIT,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1553,IDD_ENVEDIT_LIST,translated,Edit Environment Variable,编辑环境变量
+SystemInformer/SystemInformer.rc,1556,IDD_ENVEDIT_LIST,preserved,,
+SystemInformer/SystemInformer.rc,1557,IDD_ENVEDIT_LIST,translated,New,新建
+SystemInformer/SystemInformer.rc,1558,IDD_ENVEDIT_LIST,translated,Edit,编辑
+SystemInformer/SystemInformer.rc,1559,IDD_ENVEDIT_LIST,translated,Browse...,浏览...
+SystemInformer/SystemInformer.rc,1560,IDD_ENVEDIT_LIST,translated,Delete,删除
+SystemInformer/SystemInformer.rc,1561,IDD_ENVEDIT_LIST,translated,Move Up,上移
+SystemInformer/SystemInformer.rc,1562,IDD_ENVEDIT_LIST,translated,Move Down,下移
+SystemInformer/SystemInformer.rc,1563,IDD_ENVEDIT_LIST,translated,Edit Text,编辑文本
+SystemInformer/SystemInformer.rc,1564,IDD_ENVEDIT_LIST,translated,OK,确定
+SystemInformer/SystemInformer.rc,1565,IDD_ENVEDIT_LIST,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1570,IDD_OPTADVEDIT,translated,Setting Editor,设置编辑器
+SystemInformer/SystemInformer.rc,1573,IDD_OPTADVEDIT,translated,Name:,名称：
+SystemInformer/SystemInformer.rc,1575,IDD_OPTADVEDIT,translated,Description:,描述：
+SystemInformer/SystemInformer.rc,1577,IDD_OPTADVEDIT,translated,Supported:,支持情况：
+SystemInformer/SystemInformer.rc,1579,IDD_OPTADVEDIT,translated,Value:,值：
+SystemInformer/SystemInformer.rc,1581,IDD_OPTADVEDIT,translated,OK,确定
+SystemInformer/SystemInformer.rc,1582,IDD_OPTADVEDIT,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1587,IDD_OPTIONS,translated,Options,选项
+SystemInformer/SystemInformer.rc,1590,IDD_OPTIONS,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1591,IDD_OPTIONS,preserved,,
+SystemInformer/SystemInformer.rc,1592,IDD_OPTIONS,preserved,,
+SystemInformer/SystemInformer.rc,1593,IDD_OPTIONS,translated,Reset,重置
+SystemInformer/SystemInformer.rc,1594,IDD_OPTIONS,translated,Apply,应用
+SystemInformer/SystemInformer.rc,1595,IDD_OPTIONS,translated,Cleanup,清理
+SystemInformer/SystemInformer.rc,1600,IDD_PLUGINPROPERTIES,translated,Plugin Properties,插件属性
+SystemInformer/SystemInformer.rc,1603,IDD_PLUGINPROPERTIES,translated,Plugin,插件
+SystemInformer/SystemInformer.rc,1604,IDD_PLUGINPROPERTIES,translated,Name:,名称：
+SystemInformer/SystemInformer.rc,1606,IDD_PLUGINPROPERTIES,translated,Internal name:,内部名称：
+SystemInformer/SystemInformer.rc,1608,IDD_PLUGINPROPERTIES,translated,Author:,作者：
+SystemInformer/SystemInformer.rc,1610,IDD_PLUGINPROPERTIES,preserved,URL:,
+SystemInformer/SystemInformer.rc,1612,IDD_PLUGINPROPERTIES,translated,<a>Open</a>,<a>打开</a>
+SystemInformer/SystemInformer.rc,1613,IDD_PLUGINPROPERTIES,translated,File name:,文件名：
+SystemInformer/SystemInformer.rc,1615,IDD_PLUGINPROPERTIES,translated,Version:,版本：
+SystemInformer/SystemInformer.rc,1617,IDD_PLUGINPROPERTIES,translated,Description:,描述：
+SystemInformer/SystemInformer.rc,1619,IDD_PLUGINPROPERTIES,translated,Options...,选项...
+SystemInformer/SystemInformer.rc,1620,IDD_PLUGINPROPERTIES,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1625,IDD_PLUGINSDISABLED,translated,Disabled Plugins,已禁用的插件
+SystemInformer/SystemInformer.rc,1628,IDD_PLUGINSDISABLED,translated,OK,确定
+SystemInformer/SystemInformer.rc,1629,IDD_PLUGINSDISABLED,preserved,,
+SystemInformer/SystemInformer.rc,1630,IDD_PLUGINSDISABLED,translated,Changes may require a restart to take effect.,更改可能需要重启后生效。
+SystemInformer/SystemInformer.rc,1635,IDD_PROCWMIPROVIDERS,preserved,WMI,
+SystemInformer/SystemInformer.rc,1638,IDD_PROCWMIPROVIDERS,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1639,IDD_PROCWMIPROVIDERS,translated,Options,选项
+SystemInformer/SystemInformer.rc,1641,IDD_PROCWMIPROVIDERS,preserved,,
+SystemInformer/SystemInformer.rc,1646,IDD_COLUMNSETS,translated,Organize Column Sets,管理列集合
+SystemInformer/SystemInformer.rc,1649,IDD_COLUMNSETS,translated,Move up,上移
+SystemInformer/SystemInformer.rc,1650,IDD_COLUMNSETS,translated,Move down,下移
+SystemInformer/SystemInformer.rc,1651,IDD_COLUMNSETS,translated,OK,确定
+SystemInformer/SystemInformer.rc,1652,IDD_COLUMNSETS,translated,Rename,重命名
+SystemInformer/SystemInformer.rc,1653,IDD_COLUMNSETS,translated,Delete,删除
+SystemInformer/SystemInformer.rc,1654,IDD_COLUMNSETS,preserved,,
+SystemInformer/SystemInformer.rc,1659,IDD_RUNFILEDLG,translated,Run,运行
+SystemInformer/SystemInformer.rc,1663,IDD_RUNFILEDLG,translated,"Type the name of a program, folder, document, or Internet resource, and Windows will open it for you.",输入程序、文件夹、文档或 Internet 资源的名称，Windows 将为您打开它。
+SystemInformer/SystemInformer.rc,1664,IDD_RUNFILEDLG,translated,&Open:,打开(&O)：
+SystemInformer/SystemInformer.rc,1666,IDD_RUNFILEDLG,translated,OK,确定
+SystemInformer/SystemInformer.rc,1667,IDD_RUNFILEDLG,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1668,IDD_RUNFILEDLG,translated,&Browse...,浏览(&B)...
+SystemInformer/SystemInformer.rc,1669,IDD_RUNFILEDLG,translated,Create this task with TrustedInstaller privileges.,以 TrustedInstaller 权限创建此任务。
+SystemInformer/SystemInformer.rc,1671,IDD_RUNFILEDLG,translated,Create this task with Administrative privileges.,以管理员权限创建此任务。
+SystemInformer/SystemInformer.rc,1677,IDD_PROCDUMP,translated,Process dump,进程转储
+SystemInformer/SystemInformer.rc,1680,IDD_PROCDUMP,translated,Normal,正常
+SystemInformer/SystemInformer.rc,1681,IDD_PROCDUMP,translated,With data segments,包含数据段
+SystemInformer/SystemInformer.rc,1682,IDD_PROCDUMP,translated,With full memory,包含完整内存
+SystemInformer/SystemInformer.rc,1683,IDD_PROCDUMP,translated,With handle data,包含句柄数据
+SystemInformer/SystemInformer.rc,1684,IDD_PROCDUMP,translated,Filter memory,筛选内存
+SystemInformer/SystemInformer.rc,1685,IDD_PROCDUMP,translated,Scan memory,扫描内存
+SystemInformer/SystemInformer.rc,1686,IDD_PROCDUMP,translated,With unloaded modules,包含已卸载模块
+SystemInformer/SystemInformer.rc,1688,IDD_PROCDUMP,translated,With indirectly referenced memory,包含间接引用内存
+SystemInformer/SystemInformer.rc,1690,IDD_PROCDUMP,translated,Filter module paths,筛选模块路径
+SystemInformer/SystemInformer.rc,1692,IDD_PROCDUMP,translated,With process and thread data,包含进程和线程数据
+SystemInformer/SystemInformer.rc,1694,IDD_PROCDUMP,translated,With private read-write memory,包含私有读写内存
+SystemInformer/SystemInformer.rc,1696,IDD_PROCDUMP,translated,Without optional data,不包含可选数据
+SystemInformer/SystemInformer.rc,1698,IDD_PROCDUMP,translated,With full memory info,包含完整内存信息
+SystemInformer/SystemInformer.rc,1700,IDD_PROCDUMP,translated,With thread info,包含线程信息
+SystemInformer/SystemInformer.rc,1701,IDD_PROCDUMP,translated,With code segments,包含代码段
+SystemInformer/SystemInformer.rc,1702,IDD_PROCDUMP,translated,Without auxiliary state,不包含辅助状态
+SystemInformer/SystemInformer.rc,1704,IDD_PROCDUMP,translated,With full auxiliary state,包含完整辅助状态
+SystemInformer/SystemInformer.rc,1706,IDD_PROCDUMP,translated,With private write-copy memory,包含私有写时复制内存
+SystemInformer/SystemInformer.rc,1708,IDD_PROCDUMP,translated,Ignore inaccessible memory,忽略不可访问的内存
+SystemInformer/SystemInformer.rc,1710,IDD_PROCDUMP,translated,With token information,包含令牌信息
+SystemInformer/SystemInformer.rc,1712,IDD_PROCDUMP,translated,With module headers,包含模块头部
+SystemInformer/SystemInformer.rc,1714,IDD_PROCDUMP,translated,With filter triage data,包含筛选分类数据
+SystemInformer/SystemInformer.rc,1716,IDD_PROCDUMP,translated,With AVX state context registers,包含 AVX 状态上下文寄存器
+SystemInformer/SystemInformer.rc,1718,IDD_PROCDUMP,translated,With Intel processor trace data,包含 Intel 处理器跟踪数据
+SystemInformer/SystemInformer.rc,1720,IDD_PROCDUMP,translated,Scan inaccessible partial pages,扫描部分不可访问的页面
+SystemInformer/SystemInformer.rc,1722,IDD_PROCDUMP,translated,Filter write-combined memory,筛选写合并内存
+SystemInformer/SystemInformer.rc,1724,IDD_PROCDUMP,translated,Save,保存
+SystemInformer/SystemInformer.rc,1725,IDD_PROCDUMP,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1730,IDD_LIVEDUMP,translated,Live kernel dump,实时内核转储
+SystemInformer/SystemInformer.rc,1733,IDD_LIVEDUMP,translated,Use dump storage stack,使用转储存储堆栈
+SystemInformer/SystemInformer.rc,1734,IDD_LIVEDUMP,translated,Compress memory pages,压缩内存页面
+SystemInformer/SystemInformer.rc,1735,IDD_LIVEDUMP,translated,Capture user pages,捕获用户页面
+SystemInformer/SystemInformer.rc,1736,IDD_LIVEDUMP,translated,Capture Hypervisor pages,捕获虚拟机监控程序页面
+SystemInformer/SystemInformer.rc,1737,IDD_LIVEDUMP,translated,Include nonessential Hypervisor pages,包含非必要的虚拟机监控程序页面
+SystemInformer/SystemInformer.rc,1739,IDD_LIVEDUMP,translated,Only kernel thread stacks,仅内核线程堆栈
+SystemInformer/SystemInformer.rc,1741,IDD_LIVEDUMP,translated,Save,保存
+SystemInformer/SystemInformer.rc,1742,IDD_LIVEDUMP,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1747,IDD_HEAPS,translated,Heaps,堆
+SystemInformer/SystemInformer.rc,1750,IDD_HEAPS,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1751,IDD_HEAPS,preserved,,
+SystemInformer/SystemInformer.rc,1752,IDD_HEAPS,translated,Sizes in bytes,以字节显示大小
+SystemInformer/SystemInformer.rc,1753,IDD_HEAPS,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1758,IDD_HEAPDETAILS,translated,Heap Counters,堆计数器
+SystemInformer/SystemInformer.rc,1761,IDD_HEAPDETAILS,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1762,IDD_HEAPDETAILS,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1763,IDD_HEAPDETAILS,preserved,,
+SystemInformer/SystemInformer.rc,1768,IDD_PROCVDMHOST,preserved,NTVDM,
+SystemInformer/SystemInformer.rc,1771,IDD_PROCVDMHOST,preserved,,
+SystemInformer/SystemInformer.rc,1776,IDD_RUNPACKAGE,translated,Select a package,选择程序包
+SystemInformer/SystemInformer.rc,1779,IDD_RUNPACKAGE,translated,Select the identity for access to the package file system and registry.,选择用于访问程序包文件系统和注册表的身份。
+SystemInformer/SystemInformer.rc,1780,IDD_RUNPACKAGE,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1781,IDD_RUNPACKAGE,translated,OK,确定
+SystemInformer/SystemInformer.rc,1782,IDD_RUNPACKAGE,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1784,IDD_RUNPACKAGE,translated,Enter the command to start as the specified package.,输入要以指定程序包身份运行的命令。
+SystemInformer/SystemInformer.rc,1785,IDD_RUNPACKAGE,translated,Browse,浏览
+SystemInformer/SystemInformer.rc,1786,IDD_RUNPACKAGE,preserved,,
+SystemInformer/SystemInformer.rc,1792,IDD_GAMESENUMERATION,translated,Games,游戏
+SystemInformer/SystemInformer.rc,1795,IDD_GAMESENUMERATION,translated,Games,游戏
+SystemInformer/SystemInformer.rc,1796,IDD_GAMESENUMERATION,preserved,,
+SystemInformer/SystemInformer.rc,1801,IDD_GAMESENUMERATION,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1802,IDD_GAMESENUMERATION,preserved,,
+SystemInformer/SystemInformer.rc,1803,IDD_GAMESENUMERATION,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1808,IDD_OBJMAPPINGS,translated,Mappings,映射
+SystemInformer/SystemInformer.rc,1811,IDD_OBJMAPPINGS,preserved,,
+SystemInformer/SystemInformer.rc,1812,IDD_OBJMAPPINGS,preserved,Static,
+SystemInformer/SystemInformer.rc,1817,IDD_MODIFIEDPAGES,translated,Modified pages,已修改页面
+SystemInformer/SystemInformer.rc,1820,IDD_MODIFIEDPAGES,preserved,,
+SystemInformer/SystemInformer.rc,1821,IDD_MODIFIEDPAGES,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1822,IDD_MODIFIEDPAGES,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1823,IDD_MODIFIEDPAGES,translated,Status,状态
+SystemInformer/SystemInformer.rc,1828,IDD_MEMCFG,translated,CFG bitmap,CFG 位图
+SystemInformer/SystemInformer.rc,1831,IDD_MEMCFG,preserved,,
+SystemInformer/SystemInformer.rc,1832,IDD_MEMCFG,preserved,,
+SystemInformer/SystemInformer.rc,1833,IDD_MEMCFG,translated,Options,选项
+SystemInformer/SystemInformer.rc,1834,IDD_MEMCFG,translated,Refresh,刷新
+SystemInformer/SystemInformer.rc,1835,IDD_MEMCFG,translated,Close,关闭
+SystemInformer/SystemInformer.rc,1836,IDD_MEMCFG,translated,Status,状态
+SystemInformer/SystemInformer.rc,1841,IDD_CHOOSENEW,translated,Input Prompt,输入提示
+SystemInformer/SystemInformer.rc,1844,IDD_CHOOSENEW,translated,Input Prompt,输入提示
+SystemInformer/SystemInformer.rc,1845,IDD_CHOOSENEW,translated,Input Prompt,输入提示
+SystemInformer/SystemInformer.rc,1846,IDD_CHOOSENEW,preserved,,
+SystemInformer/SystemInformer.rc,1847,IDD_CHOOSENEW,translated,&Ok,确定(&O)
+SystemInformer/SystemInformer.rc,1848,IDD_CHOOSENEW,translated,Cancel,取消
+SystemInformer/SystemInformer.rc,1854,IDD_OBJAFDSOCKET,translated,Socket,套接字
+SystemInformer/SystemInformer.rc,1857,IDD_OBJAFDSOCKET,preserved,,
+SystemInformer/SystemInformer.rc,1862,IDD_HNDLSECURITY,translated,Permissions,权限
+SystemInformer/SystemInformer.rc,1865,IDD_HNDLSECURITY,preserved,,
+SystemInformer/SystemInformer.rc,1866,IDD_HNDLSECURITY,translated,Add,添加
+SystemInformer/SystemInformer.rc,1867,IDD_HNDLSECURITY,translated,Advanced,高级
+SystemInformer/SystemInformer.rc,1868,IDD_HNDLSECURITY,translated,Remove,移除
+SystemInformer/SystemInformer.rc,1869,IDD_HNDLSECURITY,translated,View,查看
+SystemInformer/SystemInformer.rc,1870,IDD_HNDLSECURITY,preserved,,
+SystemInformer/SystemInformer.rc,1875,IDD_HNDLSECAUDIT,translated,Auditing,审核
+SystemInformer/SystemInformer.rc,1878,IDD_HNDLSECAUDIT,preserved,,
+SystemInformer/SystemInformer.rc,1879,IDD_HNDLSECAUDIT,translated,Add,添加
+SystemInformer/SystemInformer.rc,1880,IDD_HNDLSECAUDIT,translated,Advanced,高级
+SystemInformer/SystemInformer.rc,1881,IDD_HNDLSECAUDIT,translated,Remove,移除
+SystemInformer/SystemInformer.rc,1882,IDD_HNDLSECAUDIT,translated,View,查看
+SystemInformer/SystemInformer.rc,1883,IDD_HNDLSECAUDIT,preserved,,
+plugins/AgentTools/AgentTools.rc,57,IDD_OPTIONS,translated,Serve agent tools (MCP) for this session,在此会话中提供智能体工具（MCP）服务
+plugins/AgentTools/AgentTools.rc,59,IDD_OPTIONS,preserved,,
+plugins/AgentTools/AgentTools.rc,60,IDD_OPTIONS,translated,Ask before allowing an agent to connect,允许智能体连接前询问
+plugins/AgentTools/AgentTools.rc,62,IDD_OPTIONS,translated,Allow sandboxed clients (AppContainer or low integrity),允许沙箱客户端（AppContainer 或低完整性）
+plugins/AgentTools/AgentTools.rc,65,IDD_OPTIONS,preserved,,
+plugins/AgentTools/AgentTools.rc,66,IDD_OPTIONS,translated,Delegate to client uses the client's prompt. Not required never asks.,委托给客户端时使用客户端的提示；选择“不需要”则不询问。
+plugins/AgentTools/AgentTools.rc,74,IDD_OPTIONS_AGENTS,translated,Connected agents,已连接的智能体
+plugins/AgentTools/AgentTools.rc,75,IDD_OPTIONS_AGENTS,preserved,,
+plugins/AgentTools/AgentTools.rc,76,IDD_OPTIONS_AGENTS,translated,Revoke grants,撤销授权
+plugins/AgentTools/AgentTools.rc,77,IDD_OPTIONS_AGENTS,translated,Disconnect,断开连接
+plugins/AgentTools/AgentTools.rc,78,IDD_OPTIONS_AGENTS,translated,Client configuration,客户端配置
+plugins/AgentTools/AgentTools.rc,80,IDD_OPTIONS_AGENTS,translated,Copy,复制
+plugins/DotNetTools/DotNetTools.rc,53,IDD_PROCDOTNETPERF,translated,.NET performance,.NET 性能
+plugins/DotNetTools/DotNetTools.rc,56,IDD_PROCDOTNETPERF,preserved,,
+plugins/DotNetTools/DotNetTools.rc,61,IDD_PROCDOTNETASM,translated,.NET assemblies,.NET 程序集
+plugins/DotNetTools/DotNetTools.rc,64,IDD_PROCDOTNETASM,translated,.NET assemblies,.NET 程序集
+plugins/DotNetTools/DotNetTools.rc,65,IDD_PROCDOTNETASM,translated,Options,选项
+plugins/DotNetTools/DotNetTools.rc,67,IDD_PROCDOTNETASM,translated,Refresh,刷新
+plugins/ExtendedNotifications/ExtendedNotifications.rc,53,IDD_PROCESSES,translated,Processes,进程
+plugins/ExtendedNotifications/ExtendedNotifications.rc,56,IDD_PROCESSES,translated,"You can configure processes for which notifications are displayed. Wildcards can be used, and ordering is considered.",可配置需要显示通知的进程。支持通配符，并按规则顺序匹配。
+plugins/ExtendedNotifications/ExtendedNotifications.rc,58,IDD_PROCESSES,translated,Move up,上移
+plugins/ExtendedNotifications/ExtendedNotifications.rc,59,IDD_PROCESSES,translated,Move down,下移
+plugins/ExtendedNotifications/ExtendedNotifications.rc,61,IDD_PROCESSES,translated,Include,包含
+plugins/ExtendedNotifications/ExtendedNotifications.rc,62,IDD_PROCESSES,translated,Exclude,排除
+plugins/ExtendedNotifications/ExtendedNotifications.rc,63,IDD_PROCESSES,translated,Add/Update,添加/更新
+plugins/ExtendedNotifications/ExtendedNotifications.rc,64,IDD_PROCESSES,translated,Remove,移除
+plugins/ExtendedNotifications/ExtendedNotifications.rc,65,IDD_PROCESSES,translated,"Examples:
+note*.exe
+C:\Windows\system32\cmd.exe
+C:\Windows\*","示例：
+note*.exe
+C:\Windows\system32\cmd.exe
+C:\Windows\*"
+plugins/ExtendedNotifications/ExtendedNotifications.rc,70,IDD_SERVICES,translated,Services,服务
+plugins/ExtendedNotifications/ExtendedNotifications.rc,73,IDD_SERVICES,translated,"You can configure services for which notifications are displayed. Wildcards can be used, and ordering is considered.",可配置需要显示通知的服务。支持通配符，并按规则顺序匹配。
+plugins/ExtendedNotifications/ExtendedNotifications.rc,75,IDD_SERVICES,translated,Move up,上移
+plugins/ExtendedNotifications/ExtendedNotifications.rc,76,IDD_SERVICES,translated,Move down,下移
+plugins/ExtendedNotifications/ExtendedNotifications.rc,78,IDD_SERVICES,translated,Include,包含
+plugins/ExtendedNotifications/ExtendedNotifications.rc,79,IDD_SERVICES,translated,Exclude,排除
+plugins/ExtendedNotifications/ExtendedNotifications.rc,80,IDD_SERVICES,translated,Add/Update,添加/更新
+plugins/ExtendedNotifications/ExtendedNotifications.rc,81,IDD_SERVICES,translated,Remove,移除
+plugins/ExtendedNotifications/ExtendedNotifications.rc,82,IDD_SERVICES,translated,"Examples:
+Wdi*
+seclogon","示例：
+Wdi*
+seclogon"
+plugins/ExtendedNotifications/ExtendedNotifications.rc,87,IDD_DEVICES,translated,Devices,设备
+plugins/ExtendedNotifications/ExtendedNotifications.rc,90,IDD_DEVICES,translated,"You can configure devices for which notifications are displayed. Wildcards can be used, and ordering is considered.",可配置需要显示通知的设备。支持通配符，并按规则顺序匹配。
+plugins/ExtendedNotifications/ExtendedNotifications.rc,92,IDD_DEVICES,translated,Move up,上移
+plugins/ExtendedNotifications/ExtendedNotifications.rc,93,IDD_DEVICES,translated,Move down,下移
+plugins/ExtendedNotifications/ExtendedNotifications.rc,95,IDD_DEVICES,translated,Include,包含
+plugins/ExtendedNotifications/ExtendedNotifications.rc,96,IDD_DEVICES,translated,Exclude,排除
+plugins/ExtendedNotifications/ExtendedNotifications.rc,97,IDD_DEVICES,translated,Add/Update,添加/更新
+plugins/ExtendedNotifications/ExtendedNotifications.rc,98,IDD_DEVICES,translated,Remove,移除
+plugins/ExtendedNotifications/ExtendedNotifications.rc,99,IDD_DEVICES,translated,"Examples:
+USB*
+*Keyboard*","示例：
+USB*
+*Keyboard*"
+plugins/ExtendedNotifications/ExtendedNotifications.rc,104,IDD_LOGGING,translated,Logging,日志记录
+plugins/ExtendedNotifications/ExtendedNotifications.rc,107,IDD_LOGGING,translated,File,文件
+plugins/ExtendedNotifications/ExtendedNotifications.rc,108,IDD_LOGGING,translated,Log all events to this file (leave blank to disable this feature):,将所有事件记录到此文件（留空则禁用）：
+plugins/ExtendedNotifications/ExtendedNotifications.rc,110,IDD_LOGGING,translated,Browse...,浏览...
+plugins/ExtendedNotifications/ExtendedNotifications.rc,111,IDD_LOGGING,translated,Changes will require a restart of System Informer.,更改后需要重启 System Informer。
+plugins/ExtendedServices/ExtendedServices.rc,53,IDD_SRVLIST,translated,List,列表
+plugins/ExtendedServices/ExtendedServices.rc,56,IDD_SRVLIST,preserved,Static,
+plugins/ExtendedServices/ExtendedServices.rc,57,IDD_SRVLIST,preserved,Static,
+plugins/ExtendedServices/ExtendedServices.rc,62,IDD_SRVRECOVERY,translated,Recovery,恢复
+plugins/ExtendedServices/ExtendedServices.rc,65,IDD_SRVRECOVERY,translated,First failure:,第一次失败：
+plugins/ExtendedServices/ExtendedServices.rc,67,IDD_SRVRECOVERY,translated,Second failure:,第二次失败：
+plugins/ExtendedServices/ExtendedServices.rc,69,IDD_SRVRECOVERY,translated,Third failure:,第三次失败：
+plugins/ExtendedServices/ExtendedServices.rc,71,IDD_SRVRECOVERY,translated,Reset fail count after:,在此时间后重置失败次数：
+plugins/ExtendedServices/ExtendedServices.rc,73,IDD_SRVRECOVERY,translated,days,天
+plugins/ExtendedServices/ExtendedServices.rc,74,IDD_SRVRECOVERY,translated,Restart service after:,在此时间后重启服务：
+plugins/ExtendedServices/ExtendedServices.rc,76,IDD_SRVRECOVERY,translated,minutes,分钟
+plugins/ExtendedServices/ExtendedServices.rc,77,IDD_SRVRECOVERY,translated,Enable actions for stops with errors,因错误停止时执行操作
+plugins/ExtendedServices/ExtendedServices.rc,79,IDD_SRVRECOVERY,translated,Restart computer options...,重启计算机选项...
+plugins/ExtendedServices/ExtendedServices.rc,80,IDD_SRVRECOVERY,translated,Run program,运行程序
+plugins/ExtendedServices/ExtendedServices.rc,81,IDD_SRVRECOVERY,translated,Program:,程序：
+plugins/ExtendedServices/ExtendedServices.rc,83,IDD_SRVRECOVERY,translated,Browse...,浏览...
+plugins/ExtendedServices/ExtendedServices.rc,84,IDD_SRVRECOVERY,translated,Append /fail=%1% to pass the fail count to the program.,附加 /fail=%1% 可将失败次数传递给程序。
+plugins/ExtendedServices/ExtendedServices.rc,85,IDD_SRVRECOVERY,translated,Subsequent failures:,后续失败：
+plugins/ExtendedServices/ExtendedServices.rc,91,IDD_RESTARTCOMP,translated,Dialog,对话框
+plugins/ExtendedServices/ExtendedServices.rc,94,IDD_RESTARTCOMP,translated,Restart the computer after:,在此时间后重启计算机：
+plugins/ExtendedServices/ExtendedServices.rc,96,IDD_RESTARTCOMP,translated,minutes,分钟
+plugins/ExtendedServices/ExtendedServices.rc,97,IDD_RESTARTCOMP,translated,"Before restarting, send this message to computers on the network:",重启前向网络中的计算机发送以下消息：
+plugins/ExtendedServices/ExtendedServices.rc,100,IDD_RESTARTCOMP,translated,Use default message,使用默认消息
+plugins/ExtendedServices/ExtendedServices.rc,101,IDD_RESTARTCOMP,translated,OK,确定
+plugins/ExtendedServices/ExtendedServices.rc,102,IDD_RESTARTCOMP,translated,Cancel,取消
+plugins/ExtendedServices/ExtendedServices.rc,107,IDD_SRVRECOVERY2,translated,Recovery,恢复
+plugins/ExtendedServices/ExtendedServices.rc,110,IDD_SRVRECOVERY2,translated,"If this service fails, the computer will restart.
+Recovery actions are not supported for this service.","此服务失败时，计算机将重启。
+此服务不支持恢复操作。"
+plugins/ExtendedServices/ExtendedServices.rc,115,IDD_SRVPROGRESS,translated,Progress,进度
+plugins/ExtendedServices/ExtendedServices.rc,118,IDD_SRVPROGRESS,translated,Cancel,取消
+plugins/ExtendedServices/ExtendedServices.rc,119,IDD_SRVPROGRESS,translated,Progress,进度
+plugins/ExtendedServices/ExtendedServices.rc,120,IDD_SRVPROGRESS,preserved,,
+plugins/ExtendedServices/ExtendedServices.rc,125,IDD_SRVOTHER,translated,Other,其他
+plugins/ExtendedServices/ExtendedServices.rc,128,IDD_SRVOTHER,translated,Preshutdown timeout:,预关机超时：
+plugins/ExtendedServices/ExtendedServices.rc,130,IDD_SRVOTHER,translated,milliseconds,毫秒
+plugins/ExtendedServices/ExtendedServices.rc,131,IDD_SRVOTHER,translated,Service SID:,服务 SID：
+plugins/ExtendedServices/ExtendedServices.rc,133,IDD_SRVOTHER,translated,SID type:,SID 类型：
+plugins/ExtendedServices/ExtendedServices.rc,135,IDD_SRVOTHER,translated,Protection:,保护：
+plugins/ExtendedServices/ExtendedServices.rc,137,IDD_SRVOTHER,translated,Required privileges:,所需特权：
+plugins/ExtendedServices/ExtendedServices.rc,138,IDD_SRVOTHER,preserved,,
+plugins/ExtendedServices/ExtendedServices.rc,139,IDD_SRVOTHER,translated,Add...,添加...
+plugins/ExtendedServices/ExtendedServices.rc,140,IDD_SRVOTHER,translated,Remove,移除
+plugins/ExtendedServices/ExtendedServices.rc,145,IDD_OPTIONS,translated,Options,选项
+plugins/ExtendedServices/ExtendedServices.rc,148,IDD_OPTIONS,translated,Enable Services submenu for processes,启用进程的服务子菜单
+plugins/ExtendedServices/ExtendedServices.rc,154,IDD_SRVTRIGGER,translated,Trigger,触发器
+plugins/ExtendedServices/ExtendedServices.rc,157,IDD_SRVTRIGGER,translated,Type:,类型：
+plugins/ExtendedServices/ExtendedServices.rc,159,IDD_SRVTRIGGER,translated,Subtype:,子类型：
+plugins/ExtendedServices/ExtendedServices.rc,162,IDD_SRVTRIGGER,translated,Action:,操作：
+plugins/ExtendedServices/ExtendedServices.rc,164,IDD_SRVTRIGGER,translated,Data items:,数据项：
+plugins/ExtendedServices/ExtendedServices.rc,165,IDD_SRVTRIGGER,preserved,,
+plugins/ExtendedServices/ExtendedServices.rc,166,IDD_SRVTRIGGER,translated,New...,新建...
+plugins/ExtendedServices/ExtendedServices.rc,167,IDD_SRVTRIGGER,translated,Edit...,编辑...
+plugins/ExtendedServices/ExtendedServices.rc,168,IDD_SRVTRIGGER,translated,Delete,删除
+plugins/ExtendedServices/ExtendedServices.rc,169,IDD_SRVTRIGGER,translated,OK,确定
+plugins/ExtendedServices/ExtendedServices.rc,170,IDD_SRVTRIGGER,translated,Cancel,取消
+plugins/ExtendedServices/ExtendedServices.rc,175,IDD_VALUE,translated,Edit Data,编辑数据
+plugins/ExtendedServices/ExtendedServices.rc,178,IDD_VALUE,translated,Values (one per line):,值（每行一个）：
+plugins/ExtendedServices/ExtendedServices.rc,180,IDD_VALUE,translated,OK,确定
+plugins/ExtendedServices/ExtendedServices.rc,181,IDD_VALUE,translated,Cancel,取消
+plugins/ExtendedServices/ExtendedServices.rc,186,IDD_SRVTRIGGERS,translated,Triggers,触发器
+plugins/ExtendedServices/ExtendedServices.rc,189,IDD_SRVTRIGGERS,preserved,,
+plugins/ExtendedServices/ExtendedServices.rc,190,IDD_SRVTRIGGERS,translated,New...,新建...
+plugins/ExtendedServices/ExtendedServices.rc,191,IDD_SRVTRIGGERS,translated,Edit...,编辑...
+plugins/ExtendedServices/ExtendedServices.rc,192,IDD_SRVTRIGGERS,translated,Delete,删除
+plugins/ExtendedServices/ExtendedServices.rc,197,IDD_SRVPNP,preserved,PnP,
+plugins/ExtendedServices/ExtendedServices.rc,200,IDD_SRVPNP,preserved,,
+plugins/ExtendedServices/ExtendedServices.rc,201,IDD_SRVPNP,preserved,Static,
+plugins/ExtendedServices/ExtendedServices.rc,206,IDD_SRVPACKAGE,translated,Package,程序包
+plugins/ExtendedServices/ExtendedServices.rc,209,IDD_SRVPACKAGE,preserved,AppUserModelId:,
+plugins/ExtendedServices/ExtendedServices.rc,211,IDD_SRVPACKAGE,translated,Package name:,程序包名称：
+plugins/ExtendedServices/ExtendedServices.rc,213,IDD_SRVPACKAGE,translated,Internal state directory:,内部状态目录：
+plugins/ExtendedServices/ExtendedServices.rc,215,IDD_SRVPACKAGE,translated,Shared state directory:,共享状态目录：
+plugins/ExtendedServices/ExtendedServices.rc,217,IDD_SRVPACKAGE,translated,Internal state key:,内部状态键：
+plugins/ExtendedServices/ExtendedServices.rc,219,IDD_SRVPACKAGE,translated,None,无
+plugins/ExtendedServices/ExtendedServices.rc,220,IDD_SRVPACKAGE,translated,Shared state key:,共享状态键：
+plugins/ExtendedTools/ExtendedTools.rc,53,IDD_ENVIRONMENTVARIABLES,translated,Environment Variables,环境变量
+plugins/ExtendedTools/ExtendedTools.rc,56,IDD_ENVIRONMENTVARIABLES,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,57,IDD_ENVIRONMENTVARIABLES,translated,Add,添加
+plugins/ExtendedTools/ExtendedTools.rc,58,IDD_ENVIRONMENTVARIABLES,translated,Edit,编辑
+plugins/ExtendedTools/ExtendedTools.rc,59,IDD_ENVIRONMENTVARIABLES,translated,Delete,删除
+plugins/ExtendedTools/ExtendedTools.rc,60,IDD_ENVIRONMENTVARIABLES,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,65,IDD_ENVEDIT,translated,Edit Environment Variable,编辑环境变量
+plugins/ExtendedTools/ExtendedTools.rc,68,IDD_ENVEDIT,translated,Name:,名称：
+plugins/ExtendedTools/ExtendedTools.rc,70,IDD_ENVEDIT,translated,Value:,值：
+plugins/ExtendedTools/ExtendedTools.rc,72,IDD_ENVEDIT,translated,OK,确定
+plugins/ExtendedTools/ExtendedTools.rc,73,IDD_ENVEDIT,translated,Cancel,取消
+plugins/ExtendedTools/ExtendedTools.rc,78,IDD_ENVEDIT_LIST,translated,Edit Environment Variable,编辑环境变量
+plugins/ExtendedTools/ExtendedTools.rc,81,IDD_ENVEDIT_LIST,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,82,IDD_ENVEDIT_LIST,translated,New,新建
+plugins/ExtendedTools/ExtendedTools.rc,83,IDD_ENVEDIT_LIST,translated,Edit,编辑
+plugins/ExtendedTools/ExtendedTools.rc,84,IDD_ENVEDIT_LIST,translated,Browse...,浏览...
+plugins/ExtendedTools/ExtendedTools.rc,85,IDD_ENVEDIT_LIST,translated,Delete,删除
+plugins/ExtendedTools/ExtendedTools.rc,86,IDD_ENVEDIT_LIST,translated,Move Up,上移
+plugins/ExtendedTools/ExtendedTools.rc,87,IDD_ENVEDIT_LIST,translated,Move Down,下移
+plugins/ExtendedTools/ExtendedTools.rc,88,IDD_ENVEDIT_LIST,translated,Edit Text,编辑文本
+plugins/ExtendedTools/ExtendedTools.rc,89,IDD_ENVEDIT_LIST,translated,OK,确定
+plugins/ExtendedTools/ExtendedTools.rc,90,IDD_ENVEDIT_LIST,translated,Cancel,取消
+plugins/ExtendedTools/ExtendedTools.rc,95,IDD_UNLOADEDDLLS,translated,Unloaded Modules,已卸载模块
+plugins/ExtendedTools/ExtendedTools.rc,98,IDD_UNLOADEDDLLS,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,99,IDD_UNLOADEDDLLS,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,100,IDD_UNLOADEDDLLS,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,105,IDD_OBJTPWORKERFACTORY,translated,Worker Factory,工作线程工厂
+plugins/ExtendedTools/ExtendedTools.rc,108,IDD_OBJTPWORKERFACTORY,translated,Worker thread start: Unknown,工作线程起始地址：未知
+plugins/ExtendedTools/ExtendedTools.rc,109,IDD_OBJTPWORKERFACTORY,translated,Worker thread context: Unknown,工作线程上下文：未知
+plugins/ExtendedTools/ExtendedTools.rc,114,IDD_MODSERVICES,translated,Services,服务
+plugins/ExtendedTools/ExtendedTools.rc,117,IDD_MODSERVICES,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,118,IDD_MODSERVICES,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,119,IDD_MODSERVICES,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,124,IDD_PROCDISK,translated,Disk,磁盘
+plugins/ExtendedTools/ExtendedTools.rc,127,IDD_PROCDISK,translated,Read,读取
+plugins/ExtendedTools/ExtendedTools.rc,128,IDD_PROCDISK,translated,Write,写入
+plugins/ExtendedTools/ExtendedTools.rc,135,IDD_SYSINFO_DISKPANEL,translated,Disk I/O,磁盘 I/O
+plugins/ExtendedTools/ExtendedTools.rc,136,IDD_SYSINFO_DISKPANEL,translated,Reads delta,读取次数增量
+plugins/ExtendedTools/ExtendedTools.rc,137,IDD_SYSINFO_DISKPANEL,translated,Read bytes delta,读取字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,138,IDD_SYSINFO_DISKPANEL,translated,Writes delta,写入次数增量
+plugins/ExtendedTools/ExtendedTools.rc,139,IDD_SYSINFO_DISKPANEL,translated,Write bytes delta,写入字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,140,IDD_SYSINFO_DISKPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,141,IDD_SYSINFO_DISKPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,142,IDD_SYSINFO_DISKPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,143,IDD_SYSINFO_DISKPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,148,IDD_OPTIONS,translated,Options,选项
+plugins/ExtendedTools/ExtendedTools.rc,151,IDD_OPTIONS,translated,Changes to settings will require a restart of System Informer.,更改设置后需要重启 System Informer。
+plugins/ExtendedTools/ExtendedTools.rc,152,IDD_OPTIONS,translated,Enable Disk and Network monitoring,启用磁盘和网络监控
+plugins/ExtendedTools/ExtendedTools.rc,154,IDD_OPTIONS,translated,Enable Disk and Network graphs,启用磁盘和网络图表
+plugins/ExtendedTools/ExtendedTools.rc,156,IDD_OPTIONS,translated,Enable GPU monitoring,启用 GPU 监控
+plugins/ExtendedTools/ExtendedTools.rc,157,IDD_OPTIONS,translated,Enable NPU monitoring,启用 NPU 监控
+plugins/ExtendedTools/ExtendedTools.rc,158,IDD_OPTIONS,translated,GPU/NPU temperature unit:,GPU/NPU 温度单位：
+plugins/ExtendedTools/ExtendedTools.rc,160,IDD_OPTIONS,translated,Enable FPS monitoring,启用帧率监控
+plugins/ExtendedTools/ExtendedTools.rc,161,IDD_OPTIONS,translated,Enable per-process GPU adapter statistics,启用各进程的 GPU 适配器统计
+plugins/ExtendedTools/ExtendedTools.rc,162,IDD_OPTIONS,translated,"Note: FPS monitoring requires either administrative privileges or the current user a member of the ""Performance Log Users"" group.",提示：帧率监控需要管理员权限，或当前用户属于“Performance Log Users”组。
+plugins/ExtendedTools/ExtendedTools.rc,167,IDD_WSWATCH,translated,WS Watch,工作集监视
+plugins/ExtendedTools/ExtendedTools.rc,170,IDD_WSWATCH,translated,"Working set watch allows you to monitor page faults that occur in a process. You must enable WS watch for the process to start the monitoring. Once WS watch is enabled, it cannot be disabled.",工作集监视可用于监视进程中的缺页。必须为进程启用工作集监视后才能开始；一旦启用便无法禁用。
+plugins/ExtendedTools/ExtendedTools.rc,171,IDD_WSWATCH,translated,Enable,启用
+plugins/ExtendedTools/ExtendedTools.rc,172,IDD_WSWATCH,translated,WS watch is enabled.,工作集监视已启用。
+plugins/ExtendedTools/ExtendedTools.rc,173,IDD_WSWATCH,translated,Page faults:,缺页次数：
+plugins/ExtendedTools/ExtendedTools.rc,174,IDD_WSWATCH,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,175,IDD_WSWATCH,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,180,IDD_SYSINFO_GPU,preserved,GPU,
+plugins/ExtendedTools/ExtendedTools.rc,183,IDD_SYSINFO_GPU,preserved,GPU,
+plugins/ExtendedTools/ExtendedTools.rc,184,IDD_SYSINFO_GPU,translated,GPU name,GPU 名称
+plugins/ExtendedTools/ExtendedTools.rc,185,IDD_SYSINFO_GPU,translated,Panel layout,面板布局
+plugins/ExtendedTools/ExtendedTools.rc,186,IDD_SYSINFO_GPU,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,187,IDD_SYSINFO_GPU,preserved,GPU:,
+plugins/ExtendedTools/ExtendedTools.rc,188,IDD_SYSINFO_GPU,translated,Dedicated memory:,专用内存：
+plugins/ExtendedTools/ExtendedTools.rc,189,IDD_SYSINFO_GPU,translated,Shared memory:,共享内存：
+plugins/ExtendedTools/ExtendedTools.rc,190,IDD_SYSINFO_GPU,translated,Power usage:,功耗：
+plugins/ExtendedTools/ExtendedTools.rc,191,IDD_SYSINFO_GPU,translated,Temperature:,温度：
+plugins/ExtendedTools/ExtendedTools.rc,192,IDD_SYSINFO_GPU,translated,Fan RPM:,风扇转速：
+plugins/ExtendedTools/ExtendedTools.rc,199,IDD_SYSINFO_GPUPANEL,translated,Dedicated memory,专用内存
+plugins/ExtendedTools/ExtendedTools.rc,200,IDD_SYSINFO_GPUPANEL,translated,Current,当前
+plugins/ExtendedTools/ExtendedTools.rc,201,IDD_SYSINFO_GPUPANEL,translated,Limit,限制
+plugins/ExtendedTools/ExtendedTools.rc,202,IDD_SYSINFO_GPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,203,IDD_SYSINFO_GPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,204,IDD_SYSINFO_GPUPANEL,translated,Shared memory,共享内存
+plugins/ExtendedTools/ExtendedTools.rc,205,IDD_SYSINFO_GPUPANEL,translated,Current,当前
+plugins/ExtendedTools/ExtendedTools.rc,206,IDD_SYSINFO_GPUPANEL,translated,Limit,限制
+plugins/ExtendedTools/ExtendedTools.rc,207,IDD_SYSINFO_GPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,208,IDD_SYSINFO_GPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,209,IDD_SYSINFO_GPUPANEL,translated,Nodes,节点
+plugins/ExtendedTools/ExtendedTools.rc,210,IDD_SYSINFO_GPUPANEL,translated,Details,详情
+plugins/ExtendedTools/ExtendedTools.rc,215,IDD_PROCGPU,preserved,GPU,
+plugins/ExtendedTools/ExtendedTools.rc,218,IDD_PROCGPU,preserved,GPU,
+plugins/ExtendedTools/ExtendedTools.rc,219,IDD_PROCGPU,translated,Dedicated memory,专用内存
+plugins/ExtendedTools/ExtendedTools.rc,220,IDD_PROCGPU,translated,Shared memory,共享内存
+plugins/ExtendedTools/ExtendedTools.rc,221,IDD_PROCGPU,translated,Commit memory,已提交内存
+plugins/ExtendedTools/ExtendedTools.rc,226,IDD_SYSINFO_NPU,preserved,NPU,
+plugins/ExtendedTools/ExtendedTools.rc,229,IDD_SYSINFO_NPU,preserved,NPU,
+plugins/ExtendedTools/ExtendedTools.rc,230,IDD_SYSINFO_NPU,translated,NPU name,NPU 名称
+plugins/ExtendedTools/ExtendedTools.rc,231,IDD_SYSINFO_NPU,translated,Panel layout,面板布局
+plugins/ExtendedTools/ExtendedTools.rc,232,IDD_SYSINFO_NPU,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,233,IDD_SYSINFO_NPU,preserved,NPU:,
+plugins/ExtendedTools/ExtendedTools.rc,234,IDD_SYSINFO_NPU,translated,Dedicated memory:,专用内存：
+plugins/ExtendedTools/ExtendedTools.rc,235,IDD_SYSINFO_NPU,translated,Shared memory:,共享内存：
+plugins/ExtendedTools/ExtendedTools.rc,236,IDD_SYSINFO_NPU,translated,Power usage:,功耗：
+plugins/ExtendedTools/ExtendedTools.rc,237,IDD_SYSINFO_NPU,translated,Temperature:,温度：
+plugins/ExtendedTools/ExtendedTools.rc,238,IDD_SYSINFO_NPU,translated,Fan RPM:,风扇转速：
+plugins/ExtendedTools/ExtendedTools.rc,245,IDD_SYSINFO_NPUPANEL,translated,Dedicated memory,专用内存
+plugins/ExtendedTools/ExtendedTools.rc,246,IDD_SYSINFO_NPUPANEL,translated,Current,当前
+plugins/ExtendedTools/ExtendedTools.rc,247,IDD_SYSINFO_NPUPANEL,translated,Limit,限制
+plugins/ExtendedTools/ExtendedTools.rc,248,IDD_SYSINFO_NPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,249,IDD_SYSINFO_NPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,250,IDD_SYSINFO_NPUPANEL,translated,Shared memory,共享内存
+plugins/ExtendedTools/ExtendedTools.rc,251,IDD_SYSINFO_NPUPANEL,translated,Current,当前
+plugins/ExtendedTools/ExtendedTools.rc,252,IDD_SYSINFO_NPUPANEL,translated,Limit,限制
+plugins/ExtendedTools/ExtendedTools.rc,253,IDD_SYSINFO_NPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,254,IDD_SYSINFO_NPUPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,255,IDD_SYSINFO_NPUPANEL,translated,Nodes,节点
+plugins/ExtendedTools/ExtendedTools.rc,256,IDD_SYSINFO_NPUPANEL,translated,Details,详情
+plugins/ExtendedTools/ExtendedTools.rc,261,IDD_PROCNPU,preserved,NPU,
+plugins/ExtendedTools/ExtendedTools.rc,264,IDD_PROCNPU,preserved,NPU,
+plugins/ExtendedTools/ExtendedTools.rc,265,IDD_PROCNPU,translated,Dedicated memory,专用内存
+plugins/ExtendedTools/ExtendedTools.rc,266,IDD_PROCNPU,translated,Shared memory,共享内存
+plugins/ExtendedTools/ExtendedTools.rc,267,IDD_PROCNPU,translated,Commit memory,已提交内存
+plugins/ExtendedTools/ExtendedTools.rc,272,IDD_SYSINFO_DISK,translated,Disk,磁盘
+plugins/ExtendedTools/ExtendedTools.rc,275,IDD_SYSINFO_DISK,translated,Disk,磁盘
+plugins/ExtendedTools/ExtendedTools.rc,276,IDD_SYSINFO_DISK,translated,Panel layout,面板布局
+plugins/ExtendedTools/ExtendedTools.rc,277,IDD_SYSINFO_DISK,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,278,IDD_SYSINFO_DISK,translated,Read bytes:,读取字节数：
+plugins/ExtendedTools/ExtendedTools.rc,279,IDD_SYSINFO_DISK,translated,Write bytes:,写入字节数：
+plugins/ExtendedTools/ExtendedTools.rc,286,IDD_SYSINFO_NETPANEL,translated,Network I/O,网络 I/O
+plugins/ExtendedTools/ExtendedTools.rc,287,IDD_SYSINFO_NETPANEL,translated,Receives delta,接收次数增量
+plugins/ExtendedTools/ExtendedTools.rc,288,IDD_SYSINFO_NETPANEL,translated,Receive bytes delta,接收字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,289,IDD_SYSINFO_NETPANEL,translated,Sends delta,发送次数增量
+plugins/ExtendedTools/ExtendedTools.rc,290,IDD_SYSINFO_NETPANEL,translated,Send bytes delta,发送字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,291,IDD_SYSINFO_NETPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,292,IDD_SYSINFO_NETPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,293,IDD_SYSINFO_NETPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,294,IDD_SYSINFO_NETPANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,299,IDD_SYSINFO_NET,translated,Network,网络
+plugins/ExtendedTools/ExtendedTools.rc,302,IDD_SYSINFO_NET,translated,Network,网络
+plugins/ExtendedTools/ExtendedTools.rc,303,IDD_SYSINFO_NET,translated,Panel layout,面板布局
+plugins/ExtendedTools/ExtendedTools.rc,304,IDD_SYSINFO_NET,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,305,IDD_SYSINFO_NET,translated,Receive bytes:,接收字节数：
+plugins/ExtendedTools/ExtendedTools.rc,306,IDD_SYSINFO_NET,translated,Send bytes:,发送字节数：
+plugins/ExtendedTools/ExtendedTools.rc,311,IDD_GPUNODES,translated,GPU Nodes,GPU 节点
+plugins/ExtendedTools/ExtendedTools.rc,314,IDD_GPUNODES,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,319,IDD_NPUNODES,translated,NPU Nodes,NPU 节点
+plugins/ExtendedTools/ExtendedTools.rc,322,IDD_NPUNODES,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,329,IDD_PROCDISK_PANEL,translated,Disk I/O,磁盘 I/O
+plugins/ExtendedTools/ExtendedTools.rc,330,IDD_PROCDISK_PANEL,translated,Reads,读取次数
+plugins/ExtendedTools/ExtendedTools.rc,331,IDD_PROCDISK_PANEL,translated,Read bytes,读取字节数
+plugins/ExtendedTools/ExtendedTools.rc,332,IDD_PROCDISK_PANEL,translated,Read bytes delta,读取字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,333,IDD_PROCDISK_PANEL,translated,Writes,写入次数
+plugins/ExtendedTools/ExtendedTools.rc,334,IDD_PROCDISK_PANEL,translated,Write bytes,写入字节数
+plugins/ExtendedTools/ExtendedTools.rc,335,IDD_PROCDISK_PANEL,translated,Write bytes delta,写入字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,336,IDD_PROCDISK_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,337,IDD_PROCDISK_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,338,IDD_PROCDISK_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,339,IDD_PROCDISK_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,340,IDD_PROCDISK_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,341,IDD_PROCDISK_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,346,IDD_SYSINFO_GPUDETAILS,translated,GPU Adapter Details,GPU 适配器详情
+plugins/ExtendedTools/ExtendedTools.rc,349,IDD_SYSINFO_GPUDETAILS,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,354,IDD_SYSINFO_NPUDETAILS,translated,NPU Adapter Details,NPU 适配器详情
+plugins/ExtendedTools/ExtendedTools.rc,357,IDD_SYSINFO_NPUDETAILS,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,362,IDD_PROCFRAMES,preserved,FPS,
+plugins/ExtendedTools/ExtendedTools.rc,365,IDD_PROCFRAMES,preserved,FPS,
+plugins/ExtendedTools/ExtendedTools.rc,366,IDD_PROCFRAMES,translated,Time per frame,每帧耗时
+plugins/ExtendedTools/ExtendedTools.rc,367,IDD_PROCFRAMES,translated,Present interval,呈现间隔
+plugins/ExtendedTools/ExtendedTools.rc,368,IDD_PROCFRAMES,translated,Present duration,呈现耗时
+plugins/ExtendedTools/ExtendedTools.rc,369,IDD_PROCFRAMES,translated,Time until frame rendered,帧渲染前耗时
+plugins/ExtendedTools/ExtendedTools.rc,370,IDD_PROCFRAMES,translated,Time until frame displayed,帧显示前耗时
+plugins/ExtendedTools/ExtendedTools.rc,371,IDD_PROCFRAMES,translated,Average display latency,平均显示延迟
+plugins/ExtendedTools/ExtendedTools.rc,377,IDD_WCT_DIALOG,translated,Wait Chain Traversal,等待链遍历
+plugins/ExtendedTools/ExtendedTools.rc,380,IDD_WCT_DIALOG,translated,Windows,窗口
+plugins/ExtendedTools/ExtendedTools.rc,381,IDD_WCT_DIALOG,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,382,IDD_WCT_DIALOG,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,388,IDD_REPARSEDIALOG,translated,Objects,对象
+plugins/ExtendedTools/ExtendedTools.rc,391,IDD_REPARSEDIALOG,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,392,IDD_REPARSEDIALOG,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,393,IDD_REPARSEDIALOG,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,399,IDD_PIPEDIALOG,translated,Named Pipes,命名管道
+plugins/ExtendedTools/ExtendedTools.rc,402,IDD_PIPEDIALOG,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,403,IDD_PIPEDIALOG,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,404,IDD_PIPEDIALOG,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,405,IDD_PIPEDIALOG,translated,Watch for changes,监视更改
+plugins/ExtendedTools/ExtendedTools.rc,411,IDD_FIRMWARE,translated,Firmware Table,固件表
+plugins/ExtendedTools/ExtendedTools.rc,414,IDD_FIRMWARE,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,415,IDD_FIRMWARE,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,416,IDD_FIRMWARE,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,422,IDD_FIRMWARE_EDITVAR,translated,UEFI Variable,UEFI 变量
+plugins/ExtendedTools/ExtendedTools.rc,425,IDD_FIRMWARE_EDITVAR,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,426,IDD_FIRMWARE_EDITVAR,translated,Re-read,重新读取
+plugins/ExtendedTools/ExtendedTools.rc,427,IDD_FIRMWARE_EDITVAR,translated,Write,写入
+plugins/ExtendedTools/ExtendedTools.rc,428,IDD_FIRMWARE_EDITVAR,translated,Save...,保存...
+plugins/ExtendedTools/ExtendedTools.rc,429,IDD_FIRMWARE_EDITVAR,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,436,IDD_TPM_EDIT,translated,TPM Data,TPM 数据
+plugins/ExtendedTools/ExtendedTools.rc,439,IDD_TPM_EDIT,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,440,IDD_TPM_EDIT,translated,Re-read,重新读取
+plugins/ExtendedTools/ExtendedTools.rc,441,IDD_TPM_EDIT,translated,Write,写入
+plugins/ExtendedTools/ExtendedTools.rc,442,IDD_TPM_EDIT,translated,Save...,保存...
+plugins/ExtendedTools/ExtendedTools.rc,443,IDD_TPM_EDIT,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,449,IDD_OBJMGR,translated,Object Manager,对象管理器
+plugins/ExtendedTools/ExtendedTools.rc,452,IDD_OBJMGR,translated,Refresh (F5),刷新 (F5)
+plugins/ExtendedTools/ExtendedTools.rc,455,IDD_OBJMGR,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,456,IDD_OBJMGR,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,462,IDD_POOL,translated,Pool Table,内存池表
+plugins/ExtendedTools/ExtendedTools.rc,465,IDD_POOL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,467,IDD_POOL,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,468,IDD_POOL,translated,Enable column remaining space resize,自动调整列以填满剩余空间
+plugins/ExtendedTools/ExtendedTools.rc,474,IDD_BIGPOOL,translated,Large Pool Allocations,大内存池分配
+plugins/ExtendedTools/ExtendedTools.rc,477,IDD_BIGPOOL,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,478,IDD_BIGPOOL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,479,IDD_BIGPOOL,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,485,IDD_TPM,translated,Trusted Platform Module,可信平台模块
+plugins/ExtendedTools/ExtendedTools.rc,488,IDD_TPM,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,489,IDD_TPM,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,490,IDD_TPM,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,496,IDD_WBCL,translated,Boot Configuration Log,启动配置日志
+plugins/ExtendedTools/ExtendedTools.rc,499,IDD_WBCL,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,500,IDD_WBCL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,501,IDD_WBCL,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,502,IDD_WBCL,translated,Open File...,打开文件...
+plugins/ExtendedTools/ExtendedTools.rc,503,IDD_WBCL,translated,PCR bank:,PCR 库：
+plugins/ExtendedTools/ExtendedTools.rc,509,IDD_WBCL_GENERAL,translated,General,常规
+plugins/ExtendedTools/ExtendedTools.rc,512,IDD_WBCL_GENERAL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,517,IDD_WBCL_RAW,translated,Raw data,原始数据
+plugins/ExtendedTools/ExtendedTools.rc,526,IDD_FIRMWARE_CERT,translated,Secure Boot Certificates,安全启动证书
+plugins/ExtendedTools/ExtendedTools.rc,529,IDD_FIRMWARE_CERT,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,530,IDD_FIRMWARE_CERT,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,531,IDD_FIRMWARE_CERT,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,536,IDD_FWCERT_GENERAL,translated,General,常规
+plugins/ExtendedTools/ExtendedTools.rc,539,IDD_FWCERT_GENERAL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,544,IDD_FWCERT_RAW,translated,Raw data,原始数据
+plugins/ExtendedTools/ExtendedTools.rc,553,IDD_ATTESTATION,translated,Runtime Attestation Report,运行时证明报告
+plugins/ExtendedTools/ExtendedTools.rc,556,IDD_ATTESTATION,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,557,IDD_ATTESTATION,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,558,IDD_ATTESTATION,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,563,IDD_ATTESTATION_GENERAL,translated,General,常规
+plugins/ExtendedTools/ExtendedTools.rc,566,IDD_ATTESTATION_GENERAL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,571,IDD_ATTESTATION_RAW,translated,Raw data,原始数据
+plugins/ExtendedTools/ExtendedTools.rc,580,IDD_WER,translated,Error Reports,错误报告
+plugins/ExtendedTools/ExtendedTools.rc,583,IDD_WER,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,584,IDD_WER,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,585,IDD_WER,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,590,IDD_WER_GENERAL,translated,General,常规
+plugins/ExtendedTools/ExtendedTools.rc,593,IDD_WER_GENERAL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,598,IDD_WER_SIGNATURE,translated,Signature,签名
+plugins/ExtendedTools/ExtendedTools.rc,601,IDD_WER_SIGNATURE,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,606,IDD_WER_FILES,translated,Files,文件
+plugins/ExtendedTools/ExtendedTools.rc,609,IDD_WER_FILES,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,614,IDD_WER_MODULES,translated,Modules,模块
+plugins/ExtendedTools/ExtendedTools.rc,617,IDD_WER_MODULES,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,622,IDD_PROCNET,translated,Network,网络
+plugins/ExtendedTools/ExtendedTools.rc,625,IDD_PROCNET,translated,Receive,接收
+plugins/ExtendedTools/ExtendedTools.rc,626,IDD_PROCNET,translated,Send,发送
+plugins/ExtendedTools/ExtendedTools.rc,633,IDD_PROCNET_PANEL,translated,Network I/O,网络 I/O
+plugins/ExtendedTools/ExtendedTools.rc,634,IDD_PROCNET_PANEL,translated,Receives,接收次数
+plugins/ExtendedTools/ExtendedTools.rc,635,IDD_PROCNET_PANEL,translated,Receive bytes,接收字节数
+plugins/ExtendedTools/ExtendedTools.rc,636,IDD_PROCNET_PANEL,translated,Receive bytes delta,接收字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,637,IDD_PROCNET_PANEL,translated,Sends,发送次数
+plugins/ExtendedTools/ExtendedTools.rc,638,IDD_PROCNET_PANEL,translated,Send bytes,发送字节数
+plugins/ExtendedTools/ExtendedTools.rc,639,IDD_PROCNET_PANEL,translated,Send bytes delta,发送字节数增量
+plugins/ExtendedTools/ExtendedTools.rc,640,IDD_PROCNET_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,641,IDD_PROCNET_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,642,IDD_PROCNET_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,643,IDD_PROCNET_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,644,IDD_PROCNET_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,645,IDD_PROCNET_PANEL,preserved,Static,
+plugins/ExtendedTools/ExtendedTools.rc,650,IDD_OBJHANDLES,translated,Handles,句柄
+plugins/ExtendedTools/ExtendedTools.rc,653,IDD_OBJHANDLES,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,654,IDD_OBJHANDLES,translated,Total handles found:,找到的句柄总数：
+plugins/ExtendedTools/ExtendedTools.rc,655,IDD_OBJHANDLES,preserved,100000,
+plugins/ExtendedTools/ExtendedTools.rc,656,IDD_OBJHANDLES,translated,By address:,按地址：
+plugins/ExtendedTools/ExtendedTools.rc,657,IDD_OBJHANDLES,preserved,100000,
+plugins/ExtendedTools/ExtendedTools.rc,658,IDD_OBJHANDLES,translated,By name:,按名称：
+plugins/ExtendedTools/ExtendedTools.rc,659,IDD_OBJHANDLES,preserved,100000,
+plugins/ExtendedTools/ExtendedTools.rc,660,IDD_OBJHANDLES,translated,Refresh (F5),刷新 (F5)
+plugins/ExtendedTools/ExtendedTools.rc,665,IDD_POWER_POLICIES,translated,Power Policies,电源策略
+plugins/ExtendedTools/ExtendedTools.rc,668,IDD_POWER_POLICIES,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,669,IDD_POWER_POLICIES,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,670,IDD_POWER_POLICIES,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,675,IDD_POWER_GRID,translated,Power Grid Forecast,电网预测
+plugins/ExtendedTools/ExtendedTools.rc,678,IDD_POWER_GRID,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,680,IDD_POWER_GRID,translated,Refresh,刷新
+plugins/ExtendedTools/ExtendedTools.rc,681,IDD_POWER_GRID,translated,Close,关闭
+plugins/ExtendedTools/ExtendedTools.rc,686,IDD_OBJWINSTA,translated,Desktops,桌面
+plugins/ExtendedTools/ExtendedTools.rc,689,IDD_OBJWINSTA,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,694,IDD_OBJGENERAL,translated,General,常规
+plugins/ExtendedTools/ExtendedTools.rc,697,IDD_OBJGENERAL,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,703,IDD_SMBIOS,preserved,SMBIOS,
+plugins/ExtendedTools/ExtendedTools.rc,706,IDD_SMBIOS,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,712,IDD_ACPI,translated,ACPI Tables,ACPI 表
+plugins/ExtendedTools/ExtendedTools.rc,715,IDD_ACPI,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,720,IDD_PCASRV,translated,Compatibility,兼容性
+plugins/ExtendedTools/ExtendedTools.rc,723,IDD_PCASRV,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,729,IDD_CACHE_LATENCY,translated,Cache Latency,缓存延迟
+plugins/ExtendedTools/ExtendedTools.rc,732,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,733,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,734,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,735,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,736,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,737,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,738,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,739,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,740,IDD_CACHE_LATENCY,translated,Details,详情
+plugins/ExtendedTools/ExtendedTools.rc,741,IDD_CACHE_LATENCY,preserved,L1,
+plugins/ExtendedTools/ExtendedTools.rc,742,IDD_CACHE_LATENCY,preserved,L2,
+plugins/ExtendedTools/ExtendedTools.rc,743,IDD_CACHE_LATENCY,preserved,L3,
+plugins/ExtendedTools/ExtendedTools.rc,744,IDD_CACHE_LATENCY,preserved,DRAM,
+plugins/ExtendedTools/ExtendedTools.rc,745,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,746,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,747,IDD_CACHE_LATENCY,preserved,,
+plugins/ExtendedTools/ExtendedTools.rc,748,IDD_CACHE_LATENCY,translated,OK,确定
+plugins/HardwareDevices/HardwareDevices.rc,52,IDD_NETADAPTER_OPTIONS,translated,Network Adapters,网络适配器
+plugins/HardwareDevices/HardwareDevices.rc,55,IDD_NETADAPTER_OPTIONS,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,56,IDD_NETADAPTER_OPTIONS,translated,Show hidden adapters,显示隐藏的适配器
+plugins/HardwareDevices/HardwareDevices.rc,57,IDD_NETADAPTER_OPTIONS,translated,Select network devices to show on the system information window:,选择要在系统信息窗口中显示的网络设备：
+plugins/HardwareDevices/HardwareDevices.rc,58,IDD_NETADAPTER_OPTIONS,translated,Show physical adapters,显示物理适配器
+plugins/HardwareDevices/HardwareDevices.rc,66,IDD_NETADAPTER_PANEL,translated,Bytes sent,发送字节数
+plugins/HardwareDevices/HardwareDevices.rc,67,IDD_NETADAPTER_PANEL,translated,Bytes received,接收字节数
+plugins/HardwareDevices/HardwareDevices.rc,68,IDD_NETADAPTER_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,69,IDD_NETADAPTER_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,70,IDD_NETADAPTER_PANEL,translated,Bytes total,总字节数
+plugins/HardwareDevices/HardwareDevices.rc,71,IDD_NETADAPTER_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,72,IDD_NETADAPTER_PANEL,translated,Details,详情
+plugins/HardwareDevices/HardwareDevices.rc,73,IDD_NETADAPTER_PANEL,translated,Link state,连接状态
+plugins/HardwareDevices/HardwareDevices.rc,74,IDD_NETADAPTER_PANEL,translated,Link speed,连接速度
+plugins/HardwareDevices/HardwareDevices.rc,75,IDD_NETADAPTER_PANEL,translated,Bytes delta,字节数增量
+plugins/HardwareDevices/HardwareDevices.rc,76,IDD_NETADAPTER_PANEL,translated,Adapter,适配器
+plugins/HardwareDevices/HardwareDevices.rc,77,IDD_NETADAPTER_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,78,IDD_NETADAPTER_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,79,IDD_NETADAPTER_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,80,IDD_NETADAPTER_PANEL,translated,Statistics,统计
+plugins/HardwareDevices/HardwareDevices.rc,85,IDD_NETADAPTER_DETAILS,translated,Adapter Details,适配器详情
+plugins/HardwareDevices/HardwareDevices.rc,88,IDD_NETADAPTER_DETAILS,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,93,IDD_DISKDRIVE_OPTIONS,translated,Disk Drives,磁盘驱动器
+plugins/HardwareDevices/HardwareDevices.rc,96,IDD_DISKDRIVE_OPTIONS,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,97,IDD_DISKDRIVE_OPTIONS,translated,Select disk devices to show on the system information window:,选择要在系统信息窗口中显示的磁盘设备：
+plugins/HardwareDevices/HardwareDevices.rc,98,IDD_DISKDRIVE_OPTIONS,translated,Show hidden devices,显示隐藏的设备
+plugins/HardwareDevices/HardwareDevices.rc,103,IDD_DISKDRIVE_DIALOG,translated,Dialog,对话框
+plugins/HardwareDevices/HardwareDevices.rc,106,IDD_DISKDRIVE_DIALOG,translated,DISK,磁盘
+plugins/HardwareDevices/HardwareDevices.rc,107,IDD_DISKDRIVE_DIALOG,translated,DISK,磁盘
+plugins/HardwareDevices/HardwareDevices.rc,108,IDD_DISKDRIVE_DIALOG,translated,Panel layout,面板布局
+plugins/HardwareDevices/HardwareDevices.rc,109,IDD_DISKDRIVE_DIALOG,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,110,IDD_DISKDRIVE_DIALOG,translated,Read:,读取：
+plugins/HardwareDevices/HardwareDevices.rc,111,IDD_DISKDRIVE_DIALOG,translated,Write:,写入：
+plugins/HardwareDevices/HardwareDevices.rc,118,IDD_DISKDRIVE_PANEL,translated,Statistics,统计
+plugins/HardwareDevices/HardwareDevices.rc,119,IDD_DISKDRIVE_PANEL,translated,Bytes read,读取字节数
+plugins/HardwareDevices/HardwareDevices.rc,120,IDD_DISKDRIVE_PANEL,translated,Bytes written,写入字节数
+plugins/HardwareDevices/HardwareDevices.rc,121,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,122,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,123,IDD_DISKDRIVE_PANEL,translated,Bytes total,总字节数
+plugins/HardwareDevices/HardwareDevices.rc,124,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,125,IDD_DISKDRIVE_PANEL,translated,Active time,活动时间
+plugins/HardwareDevices/HardwareDevices.rc,126,IDD_DISKDRIVE_PANEL,translated,Response time,响应时间
+plugins/HardwareDevices/HardwareDevices.rc,127,IDD_DISKDRIVE_PANEL,translated,Bytes delta,字节数增量
+plugins/HardwareDevices/HardwareDevices.rc,128,IDD_DISKDRIVE_PANEL,translated,Disk,磁盘
+plugins/HardwareDevices/HardwareDevices.rc,129,IDD_DISKDRIVE_PANEL,translated,Details,详情
+plugins/HardwareDevices/HardwareDevices.rc,130,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,131,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,132,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,133,IDD_DISKDRIVE_PANEL,translated,Statistics,统计
+plugins/HardwareDevices/HardwareDevices.rc,134,IDD_DISKDRIVE_PANEL,translated,Queue delta,队列增量
+plugins/HardwareDevices/HardwareDevices.rc,135,IDD_DISKDRIVE_PANEL,translated,Split total,拆分总计
+plugins/HardwareDevices/HardwareDevices.rc,136,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,137,IDD_DISKDRIVE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,142,IDD_DISKDRIVE_DETAILS_SMART,preserved,SMART,
+plugins/HardwareDevices/HardwareDevices.rc,145,IDD_DISKDRIVE_DETAILS_SMART,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,150,IDD_DISKDRIVE_DETAILS_FILESYSTEM,translated,Volume(s),卷
+plugins/HardwareDevices/HardwareDevices.rc,153,IDD_DISKDRIVE_DETAILS_FILESYSTEM,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,158,IDD_NETADAPTER_DIALOG,translated,Dialog,对话框
+plugins/HardwareDevices/HardwareDevices.rc,161,IDD_NETADAPTER_DIALOG,translated,NET,网络
+plugins/HardwareDevices/HardwareDevices.rc,162,IDD_NETADAPTER_DIALOG,translated,NET,网络
+plugins/HardwareDevices/HardwareDevices.rc,163,IDD_NETADAPTER_DIALOG,translated,Panel layout,面板布局
+plugins/HardwareDevices/HardwareDevices.rc,164,IDD_NETADAPTER_DIALOG,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,165,IDD_NETADAPTER_DIALOG,translated,Send:,发送：
+plugins/HardwareDevices/HardwareDevices.rc,166,IDD_NETADAPTER_DIALOG,translated,Receive:,接收：
+plugins/HardwareDevices/HardwareDevices.rc,171,IDD_RAPLDEVICE_DIALOG,preserved,GPU,
+plugins/HardwareDevices/HardwareDevices.rc,174,IDD_RAPLDEVICE_DIALOG,preserved,RAPL,
+plugins/HardwareDevices/HardwareDevices.rc,175,IDD_RAPLDEVICE_DIALOG,translated,RAPL name,RAPL 名称
+plugins/HardwareDevices/HardwareDevices.rc,176,IDD_RAPLDEVICE_DIALOG,translated,Panel layout,面板布局
+plugins/HardwareDevices/HardwareDevices.rc,177,IDD_RAPLDEVICE_DIALOG,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,178,IDD_RAPLDEVICE_DIALOG,translated,Package:,程序包：
+plugins/HardwareDevices/HardwareDevices.rc,179,IDD_RAPLDEVICE_DIALOG,translated,Core:,核心：
+plugins/HardwareDevices/HardwareDevices.rc,180,IDD_RAPLDEVICE_DIALOG,preserved,DRAM:,
+plugins/HardwareDevices/HardwareDevices.rc,181,IDD_RAPLDEVICE_DIALOG,translated,Total:,总计：
+plugins/HardwareDevices/HardwareDevices.rc,188,IDD_RAPLDEVICE_PANEL,translated,Power usage,功耗
+plugins/HardwareDevices/HardwareDevices.rc,189,IDD_RAPLDEVICE_PANEL,translated,CPU package,CPU 封装
+plugins/HardwareDevices/HardwareDevices.rc,190,IDD_RAPLDEVICE_PANEL,translated,CPU cores,CPU 核心
+plugins/HardwareDevices/HardwareDevices.rc,191,IDD_RAPLDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,192,IDD_RAPLDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,193,IDD_RAPLDEVICE_PANEL,preserved,DRAM,
+plugins/HardwareDevices/HardwareDevices.rc,194,IDD_RAPLDEVICE_PANEL,preserved,GPU,
+plugins/HardwareDevices/HardwareDevices.rc,195,IDD_RAPLDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,196,IDD_RAPLDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,197,IDD_RAPLDEVICE_PANEL,translated,CPU components,CPU 组件
+plugins/HardwareDevices/HardwareDevices.rc,198,IDD_RAPLDEVICE_PANEL,translated,Total usage,总使用量
+plugins/HardwareDevices/HardwareDevices.rc,199,IDD_RAPLDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,200,IDD_RAPLDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,205,IDD_RAPLDEVICE_OPTIONS,translated,RAPL Devices,RAPL 设备
+plugins/HardwareDevices/HardwareDevices.rc,208,IDD_RAPLDEVICE_OPTIONS,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,209,IDD_RAPLDEVICE_OPTIONS,translated,Select energy devices to show on the system information window:,选择要在系统信息窗口中显示的能耗设备：
+plugins/HardwareDevices/HardwareDevices.rc,214,IDD_GPUDEVICE_DIALOG,preserved,GPU,
+plugins/HardwareDevices/HardwareDevices.rc,217,IDD_GPUDEVICE_DIALOG,preserved,GPU,
+plugins/HardwareDevices/HardwareDevices.rc,218,IDD_GPUDEVICE_DIALOG,translated,GPU name,GPU 名称
+plugins/HardwareDevices/HardwareDevices.rc,219,IDD_GPUDEVICE_DIALOG,translated,Panel layout,面板布局
+plugins/HardwareDevices/HardwareDevices.rc,220,IDD_GPUDEVICE_DIALOG,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,221,IDD_GPUDEVICE_DIALOG,preserved,GPU:,
+plugins/HardwareDevices/HardwareDevices.rc,222,IDD_GPUDEVICE_DIALOG,translated,Dedicated memory:,专用内存：
+plugins/HardwareDevices/HardwareDevices.rc,223,IDD_GPUDEVICE_DIALOG,translated,Shared memory:,共享内存：
+plugins/HardwareDevices/HardwareDevices.rc,224,IDD_GPUDEVICE_DIALOG,translated,Power Usage:,功耗：
+plugins/HardwareDevices/HardwareDevices.rc,225,IDD_GPUDEVICE_DIALOG,translated,Temperature:,温度：
+plugins/HardwareDevices/HardwareDevices.rc,226,IDD_GPUDEVICE_DIALOG,translated,Fan RPM:,风扇转速：
+plugins/HardwareDevices/HardwareDevices.rc,231,IDD_GPUDEVICE_DETAILS,translated,GPU Adapter Details,GPU 适配器详情
+plugins/HardwareDevices/HardwareDevices.rc,234,IDD_GPUDEVICE_DETAILS,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,241,IDD_GPUDEVICE_PANEL,translated,Dedicated memory,专用内存
+plugins/HardwareDevices/HardwareDevices.rc,242,IDD_GPUDEVICE_PANEL,translated,Current,当前
+plugins/HardwareDevices/HardwareDevices.rc,243,IDD_GPUDEVICE_PANEL,translated,Limit,限制
+plugins/HardwareDevices/HardwareDevices.rc,244,IDD_GPUDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,245,IDD_GPUDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,246,IDD_GPUDEVICE_PANEL,translated,Shared memory,共享内存
+plugins/HardwareDevices/HardwareDevices.rc,247,IDD_GPUDEVICE_PANEL,translated,Current,当前
+plugins/HardwareDevices/HardwareDevices.rc,248,IDD_GPUDEVICE_PANEL,translated,Limit,限制
+plugins/HardwareDevices/HardwareDevices.rc,249,IDD_GPUDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,250,IDD_GPUDEVICE_PANEL,preserved,Static,
+plugins/HardwareDevices/HardwareDevices.rc,251,IDD_GPUDEVICE_PANEL,translated,Nodes,节点
+plugins/HardwareDevices/HardwareDevices.rc,252,IDD_GPUDEVICE_PANEL,translated,Details,详情
+plugins/HardwareDevices/HardwareDevices.rc,257,IDD_GPUDEVICE_NODES,translated,GPU Nodes,GPU 节点
+plugins/HardwareDevices/HardwareDevices.rc,260,IDD_GPUDEVICE_NODES,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,265,IDD_GPUDEVICE_OPTIONS,translated,Graphics Devices,图形设备
+plugins/HardwareDevices/HardwareDevices.rc,268,IDD_GPUDEVICE_OPTIONS,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,269,IDD_GPUDEVICE_OPTIONS,translated,Show hidden adapters,显示隐藏的适配器
+plugins/HardwareDevices/HardwareDevices.rc,270,IDD_GPUDEVICE_OPTIONS,translated,Select graphics devices to show on the system information window:,选择要在系统信息窗口中显示的图形设备：
+plugins/HardwareDevices/HardwareDevices.rc,275,IDD_DEVICE_GENERAL,translated,General,常规
+plugins/HardwareDevices/HardwareDevices.rc,278,IDD_DEVICE_GENERAL,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,280,IDD_DEVICE_GENERAL,translated,Device,设备
+plugins/HardwareDevices/HardwareDevices.rc,287,IDD_DEVICE_PROPERTIES,translated,Properties,属性
+plugins/HardwareDevices/HardwareDevices.rc,290,IDD_DEVICE_PROPERTIES,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,295,IDD_DEVICE_INTERFACES,translated,Interfaces,接口
+plugins/HardwareDevices/HardwareDevices.rc,298,IDD_DEVICE_INTERFACES,preserved,,
+plugins/HardwareDevices/HardwareDevices.rc,303,IDD_DEVICE_RESOURCES,translated,Resources,资源
+plugins/HardwareDevices/HardwareDevices.rc,306,IDD_DEVICE_RESOURCES,preserved,,
+plugins/NetworkTools/NetworkTools.rc,54,IDD_WHOIS,translated,Network Tools,网络工具
+plugins/NetworkTools/NetworkTools.rc,57,IDD_WHOIS,preserved,,
+plugins/NetworkTools/NetworkTools.rc,62,IDD_OPTIONS,translated,Options,选项
+plugins/NetworkTools/NetworkTools.rc,65,IDD_OPTIONS,translated,Ping packet length:,Ping 数据包长度：
+plugins/NetworkTools/NetworkTools.rc,68,IDD_OPTIONS,translated,Max Tracert Hops:,最大跃点数：
+plugins/NetworkTools/NetworkTools.rc,69,IDD_OPTIONS,translated,Enable extended TCP statistics,启用扩展 TCP 统计
+plugins/NetworkTools/NetworkTools.rc,72,IDD_OPTIONS,translated,MaxMind GeoLite Account ID:,MaxMind GeoLite 账户 ID：
+plugins/NetworkTools/NetworkTools.rc,73,IDD_OPTIONS,translated,Open GeoIP.conf,打开 GeoIP.conf
+plugins/NetworkTools/NetworkTools.rc,74,IDD_OPTIONS,translated,Change,更改
+plugins/NetworkTools/NetworkTools.rc,75,IDD_OPTIONS,translated,Note: You can also download GeoLite updates from the Main menu > Tools > Network Tools > Update GeoLite...,提示：也可通过主菜单 > 工具 > 网络工具 > 更新 GeoLite... 下载 GeoLite 更新。
+plugins/NetworkTools/NetworkTools.rc,77,IDD_OPTIONS,translated,MaxMind GeoLite License Key:,MaxMind GeoLite 许可密钥：
+plugins/NetworkTools/NetworkTools.rc,78,IDD_OPTIONS,translated,Change,更改
+plugins/NetworkTools/NetworkTools.rc,79,IDD_OPTIONS,translated,Download update,下载更新
+plugins/NetworkTools/NetworkTools.rc,80,IDD_OPTIONS,translated,Network Tools,网络工具
+plugins/NetworkTools/NetworkTools.rc,81,IDD_OPTIONS,translated,GeoLite Update,GeoLite 更新
+plugins/NetworkTools/NetworkTools.rc,88,IDD_PING,translated,Dialog,对话框
+plugins/NetworkTools/NetworkTools.rc,91,IDD_PING,translated,Pinging X with X bytes of data:,正在 Ping X，数据长度为 X 字节：
+plugins/NetworkTools/NetworkTools.rc,92,IDD_PING,preserved,PingGraphLayout,
+plugins/NetworkTools/NetworkTools.rc,93,IDD_PING,translated,Ping statistics,Ping 统计
+plugins/NetworkTools/NetworkTools.rc,94,IDD_PING,translated,Average: 0.00 ms,平均：0.00 ms
+plugins/NetworkTools/NetworkTools.rc,95,IDD_PING,translated,Pings sent: 0,已发送：0
+plugins/NetworkTools/NetworkTools.rc,96,IDD_PING,translated,Bad replies: 0,错误回复：0
+plugins/NetworkTools/NetworkTools.rc,97,IDD_PING,translated,Minimum: 0.00 ms,最小：0.00 ms
+plugins/NetworkTools/NetworkTools.rc,98,IDD_PING,translated,Pings lost: 0 (0%),丢失次数：0 (0%)
+plugins/NetworkTools/NetworkTools.rc,99,IDD_PING,translated,Anon replies: 0,匿名回复：0
+plugins/NetworkTools/NetworkTools.rc,100,IDD_PING,translated,Maximum: 0.00 ms,最大：0.00 ms
+plugins/NetworkTools/NetworkTools.rc,101,IDD_PING,translated,Deviation: 0.00 ms,偏差：0.00 ms
+plugins/NetworkTools/NetworkTools.rc,106,IDD_TRACERT,translated,Dialog,对话框
+plugins/NetworkTools/NetworkTools.rc,109,IDD_TRACERT,translated,Tracing route to xyz...,正在跟踪到 xyz 的路由...
+plugins/NetworkTools/NetworkTools.rc,110,IDD_TRACERT,translated,Close,关闭
+plugins/NetworkTools/NetworkTools.rc,111,IDD_TRACERT,preserved,,
+plugins/NetworkTools/NetworkTools.rc,112,IDD_TRACERT,translated,Refresh,刷新
+plugins/NetworkTools/NetworkTools.rc,113,IDD_TRACERT,translated,Ping continuously,持续 Ping
+plugins/NetworkTools/NetworkTools.rc,118,IDD_OPTIONSKEY,translated,Update MaxMind License Key,更新 MaxMind 许可密钥
+plugins/NetworkTools/NetworkTools.rc,121,IDD_OPTIONSKEY,translated,Save,保存
+plugins/NetworkTools/NetworkTools.rc,122,IDD_OPTIONSKEY,translated,Cancel,取消
+plugins/NetworkTools/NetworkTools.rc,124,IDD_OPTIONSKEY,translated,Paste the license key below:,在下方粘贴许可密钥：
+plugins/NetworkTools/NetworkTools.rc,125,IDD_OPTIONSKEY,translated,"Checkout <a href=""https://support.maxmind.com/hc/en-us/articles/4407111582235-Generate-a-License-Key"">How-to-generate-a-license-key</a>","查看<a href=""https://support.maxmind.com/hc/en-us/articles/4407111582235-Generate-a-License-Key"">如何生成许可密钥</a>"
+plugins/OnlineChecks/OnlineChecks.rc,61,IDD_OPTIONS,translated,Options,选项
+plugins/OnlineChecks/OnlineChecks.rc,64,IDD_OPTIONS,translated,Enable scanning,启用扫描
+plugins/OnlineChecks/OnlineChecks.rc,65,IDD_OPTIONS,translated,Startup delay (seconds):,启动延迟（秒）：
+plugins/OnlineChecks/OnlineChecks.rc,67,IDD_OPTIONS,preserved,Hybrid-Analysis,
+plugins/OnlineChecks/OnlineChecks.rc,68,IDD_OPTIONS,translated,Automatic scanning,自动扫描
+plugins/OnlineChecks/OnlineChecks.rc,69,IDD_OPTIONS,translated,Automatic submission,自动提交
+plugins/OnlineChecks/OnlineChecks.rc,70,IDD_OPTIONS,translated,Change,更改
+plugins/OnlineChecks/OnlineChecks.rc,71,IDD_OPTIONS,translated,API key:,API 密钥：
+plugins/OnlineChecks/OnlineChecks.rc,72,IDD_OPTIONS,preserved,,
+plugins/OnlineChecks/OnlineChecks.rc,73,IDD_OPTIONS,preserved,VirusTotal,
+plugins/OnlineChecks/OnlineChecks.rc,74,IDD_OPTIONS,translated,Automatic scanning,自动扫描
+plugins/OnlineChecks/OnlineChecks.rc,75,IDD_OPTIONS,translated,Change,更改
+plugins/OnlineChecks/OnlineChecks.rc,76,IDD_OPTIONS,translated,API key:,API 密钥：
+plugins/OnlineChecks/OnlineChecks.rc,77,IDD_OPTIONS,preserved,,
+plugins/OnlineChecks/OnlineChecks.rc,78,IDD_OPTIONS,translated,Scan exclusions,扫描排除项
+plugins/OnlineChecks/OnlineChecks.rc,79,IDD_OPTIONS,translated,Regex matched against the full file path; automatic scanning only.,正则表达式匹配完整文件路径；仅用于自动扫描。
+plugins/OnlineChecks/OnlineChecks.rc,81,IDD_OPTIONS,translated,Remove,移除
+plugins/OnlineChecks/OnlineChecks.rc,83,IDD_OPTIONS,translated,Add,添加
+plugins/OnlineChecks/OnlineChecks.rc,88,IDD_OPTIONSKEY,translated,Update Key,更新密钥
+plugins/OnlineChecks/OnlineChecks.rc,91,IDD_OPTIONSKEY,translated,Save,保存
+plugins/OnlineChecks/OnlineChecks.rc,92,IDD_OPTIONSKEY,translated,Cancel,取消
+plugins/OnlineChecks/OnlineChecks.rc,94,IDD_OPTIONSKEY,translated,Paste the key below:,在下方粘贴密钥：
+plugins/OnlineChecks/OnlineChecks.rc,95,IDD_OPTIONSKEY,translated,"Checkout <a href="""">How-to-generate-a-license-key</a>","查看<a href="""">如何生成许可密钥</a>"
+plugins/OnlineChecks/OnlineChecks.rc,101,IDD_PARTNER,preserved,System Informer,
+plugins/OnlineChecks/OnlineChecks.rc,104,IDD_PARTNER,preserved,,
+plugins/OnlineChecks/OnlineChecks.rc,105,IDD_PARTNER,translated,File reputation analysis,文件信誉分析
+plugins/OnlineChecks/OnlineChecks.rc,106,IDD_PARTNER,translated,"System Informer has partnered with Hybrid-Analysis to provide automatic reputation analysis for processes, loaded modules, and services.",System Informer 与 Hybrid-Analysis 合作为进程、已加载模块和服务提供自动信誉分析。
+plugins/OnlineChecks/OnlineChecks.rc,107,IDD_PARTNER,translated,What is shared with Hybrid-Analysis,与 Hybrid-Analysis 共享的内容
+plugins/OnlineChecks/OnlineChecks.rc,108,IDD_PARTNER,translated,"•  SHA-256 hashes of scanned images, for reputation lookup",•  已扫描映像的 SHA-256 哈希，用于信誉查询
+plugins/OnlineChecks/OnlineChecks.rc,109,IDD_PARTNER,translated,•  Files unknown to Hybrid-Analysis are uploaded for full analysis,•  向 Hybrid-Analysis 上传未知文件以进行完整分析
+plugins/OnlineChecks/OnlineChecks.rc,110,IDD_PARTNER,translated,"Results appear in the Hybrid-Analysis column. To show it, right-click any column header and select ""Choose columns..."".",结果显示在 Hybrid-Analysis 列中。右键单击任意列标题，选择“选择列...”即可显示该列。
+plugins/OnlineChecks/OnlineChecks.rc,111,IDD_PARTNER,preserved,Hybrid-Analysis,
+plugins/OnlineChecks/OnlineChecks.rc,112,IDD_PARTNER,translated,Configure,配置
+plugins/OnlineChecks/OnlineChecks.rc,113,IDD_PARTNER,translated,Keep enabled,保持启用
+plugins/ToolStatus/ToolStatus.rc,52,IDD_OPTIONS,translated,Options,选项
+plugins/ToolStatus/ToolStatus.rc,55,IDD_OPTIONS,translated,Enable toolbar,启用工具栏
+plugins/ToolStatus/ToolStatus.rc,56,IDD_OPTIONS,translated,Enable status bar,启用状态栏
+plugins/ToolStatus/ToolStatus.rc,57,IDD_OPTIONS,translated,Resolve ghost windows to hung windows,将替身窗口解析为原始无响应窗口
+plugins/ToolStatus/ToolStatus.rc,59,IDD_OPTIONS,translated,Auto-hide main menu (Alt or F10 key toggle),自动隐藏主菜单（Alt 或 F10 切换）
+plugins/ToolStatus/ToolStatus.rc,61,IDD_OPTIONS,translated,Enable toolbar menu bar,启用工具栏菜单栏
+plugins/ToolStatus/ToolStatus.rc,62,IDD_OPTIONS,translated,Enable auto focus to search box,自动聚焦搜索框
+plugins/ToolStatus/ToolStatus.rc,64,IDD_OPTIONS,translated,Note: Right-click the toolbar on the main window to customize the icons and graphs.,提示：右键单击主窗口工具栏可自定义图标和图表。
+plugins/ToolStatus/ToolStatus.rc,66,IDD_OPTIONS,translated,Select the graph to show on the taskbar:,选择要在任务栏上显示的图表：
+plugins/ToolStatus/ToolStatus.rc,67,IDD_OPTIONS,translated,Enable large toolbar icons,使用大工具栏图标
+plugins/ToolStatus/ToolStatus.rc,69,IDD_OPTIONS,translated,Use screen overlay when finding windows,查找窗口时使用屏幕覆盖层
+plugins/ToolStatus/ToolStatus.rc,71,IDD_OPTIONS,translated,Use snapshot picker when finding windows,查找窗口时使用快照选择器
+plugins/ToolStatus/ToolStatus.rc,73,IDD_OPTIONS,translated,Toolbar configuration,工具栏配置
+plugins/ToolStatus/ToolStatus.rc,74,IDD_OPTIONS,translated,Taskbar configuration,任务栏配置
+plugins/ToolStatus/ToolStatus.rc,79,IDD_CUSTOMIZE_TB,translated,Customize Toolbar,自定义工具栏
+plugins/ToolStatus/ToolStatus.rc,82,IDD_CUSTOMIZE_TB,translated,Available toolbar buttons:,可用工具栏按钮：
+plugins/ToolStatus/ToolStatus.rc,84,IDD_CUSTOMIZE_TB,translated,Add >,添加 >
+plugins/ToolStatus/ToolStatus.rc,85,IDD_CUSTOMIZE_TB,translated,< Remove,< 移除
+plugins/ToolStatus/ToolStatus.rc,86,IDD_CUSTOMIZE_TB,translated,Current toolbar buttons:,当前工具栏按钮：
+plugins/ToolStatus/ToolStatus.rc,88,IDD_CUSTOMIZE_TB,translated,Move up,上移
+plugins/ToolStatus/ToolStatus.rc,89,IDD_CUSTOMIZE_TB,translated,Move down,下移
+plugins/ToolStatus/ToolStatus.rc,90,IDD_CUSTOMIZE_TB,translated,Text options:,文字选项：
+plugins/ToolStatus/ToolStatus.rc,92,IDD_CUSTOMIZE_TB,translated,Search box:,搜索框：
+plugins/ToolStatus/ToolStatus.rc,94,IDD_CUSTOMIZE_TB,translated,Enable modern icons,使用现代图标
+plugins/ToolStatus/ToolStatus.rc,95,IDD_CUSTOMIZE_TB,translated,Auto-hide main menu (Alt or F10 key toggle),自动隐藏主菜单（Alt 或 F10 切换）
+plugins/ToolStatus/ToolStatus.rc,97,IDD_CUSTOMIZE_TB,translated,Reset,重置
+plugins/ToolStatus/ToolStatus.rc,98,IDD_CUSTOMIZE_TB,translated,Close,关闭
+plugins/ToolStatus/ToolStatus.rc,103,IDD_CUSTOMIZE_SB,translated,Customize Status Bar,自定义状态栏
+plugins/ToolStatus/ToolStatus.rc,106,IDD_CUSTOMIZE_SB,translated,Available status bar entries:,可用状态栏项目：
+plugins/ToolStatus/ToolStatus.rc,108,IDD_CUSTOMIZE_SB,translated,Add >,添加 >
+plugins/ToolStatus/ToolStatus.rc,109,IDD_CUSTOMIZE_SB,translated,< Remove,< 移除
+plugins/ToolStatus/ToolStatus.rc,110,IDD_CUSTOMIZE_SB,translated,Current status bar entries:,当前状态栏项目：
+plugins/ToolStatus/ToolStatus.rc,112,IDD_CUSTOMIZE_SB,translated,Move up,上移
+plugins/ToolStatus/ToolStatus.rc,113,IDD_CUSTOMIZE_SB,translated,Move down,下移
+plugins/ToolStatus/ToolStatus.rc,114,IDD_CUSTOMIZE_SB,translated,Reset,重置
+plugins/ToolStatus/ToolStatus.rc,115,IDD_CUSTOMIZE_SB,translated,Close,关闭
+plugins/Updater/Updater.rc,55,IDD_OPTIONS,translated,Updater Options,更新选项
+plugins/Updater/Updater.rc,58,IDD_OPTIONS,translated,Check for updates automatically,自动检查更新
+plugins/Updater/Updater.rc,61,IDD_OPTIONS,translated,Last update check: N/A,上次检查更新：无
+plugins/Updater/Updater.rc,62,IDD_OPTIONS,translated,Next update check: N/A,下次检查更新：无
+plugins/Updater/Updater.rc,63,IDD_OPTIONS,translated,Show update prompt before main window,在主窗口前显示更新提示
+plugins/Updater/Updater.rc,65,IDD_OPTIONS,translated,Skip check for updates and search automatically,跳过更新检查并自动搜索
+plugins/Updater/Updater.rc,67,IDD_OPTIONS,translated,Show update notifications instead of update prompts,使用更新通知代替更新提示框
+plugins/Updater/Updater.rc,73,IDD_TEXT,translated,Changelog,更新日志
+plugins/Updater/Updater.rc,76,IDD_TEXT,translated,OK,确定
+plugins/Updater/Updater.rc,77,IDD_TEXT,preserved,,
+plugins/UserNotes/UserNotes.rc,53,IDD_OPTIONS,translated,Options,选项
+plugins/UserNotes/UserNotes.rc,56,IDD_OPTIONS,translated,Collapse services on start,启动时折叠服务
+plugins/UserNotes/UserNotes.rc,58,IDD_OPTIONS,preserved,,
+plugins/UserNotes/UserNotes.rc,59,IDD_OPTIONS,translated,Current database configuration values:,当前数据库配置值：
+plugins/UserNotes/UserNotes.rc,64,IDD_PROCCOMMENT,translated,Comment,备注
+plugins/UserNotes/UserNotes.rc,68,IDD_PROCCOMMENT,translated,Revert,还原
+plugins/UserNotes/UserNotes.rc,69,IDD_PROCCOMMENT,translated,Only for processes with the same command line,仅针对命令行相同的进程
+plugins/UserNotes/UserNotes.rc,75,IDD_SRVCOMMENT,translated,Comment,备注
+plugins/WindowExplorer/WindowExplorer.rc,54,IDD_WNDLIST,translated,Windows,窗口
+plugins/WindowExplorer/WindowExplorer.rc,57,IDD_WNDLIST,translated,Options,选项
+plugins/WindowExplorer/WindowExplorer.rc,58,IDD_WNDLIST,translated,Find window,查找窗口
+plugins/WindowExplorer/WindowExplorer.rc,59,IDD_WNDLIST,translated,Pause,暂停
+plugins/WindowExplorer/WindowExplorer.rc,60,IDD_WNDLIST,translated,Windows,窗口
+plugins/WindowExplorer/WindowExplorer.rc,66,IDD_WNDPROPSTORAGE,translated,Property Storage,属性存储
+plugins/WindowExplorer/WindowExplorer.rc,69,IDD_WNDPROPSTORAGE,preserved,,
+plugins/WindowExplorer/WindowExplorer.rc,74,IDD_WNDGENERAL,translated,General,常规
+plugins/WindowExplorer/WindowExplorer.rc,77,IDD_WNDGENERAL,preserved,,
+plugins/WindowExplorer/WindowExplorer.rc,79,IDD_WNDGENERAL,translated,Window,窗口
+plugins/WindowExplorer/WindowExplorer.rc,86,IDD_WNDPROPLIST,translated,Properties,属性
+plugins/WindowExplorer/WindowExplorer.rc,89,IDD_WNDPROPLIST,preserved,,
+plugins/WindowExplorer/WindowExplorer.rc,94,IDD_WNDPREVIEW,translated,Preview,预览
+plugins/WindowExplorer/WindowExplorer.rc,101,IDD_WNDPROPEDIT,translated,Dialog,对话框
+plugins/WindowExplorer/WindowExplorer.rc,104,IDD_WNDPROPEDIT,translated,Name:,名称：
+plugins/WindowExplorer/WindowExplorer.rc,106,IDD_WNDPROPEDIT,translated,Value:,值：
+plugins/WindowExplorer/WindowExplorer.rc,108,IDD_WNDPROPEDIT,translated,OK,确定
+plugins/WindowExplorer/WindowExplorer.rc,109,IDD_WNDPROPEDIT,translated,Cancel,取消
+tools/CustomSetupTool/resource.rc,40,IDD_WELCOME,translated,System Informer Setup,System Informer 安装程序
+tools/CustomSetupTool/resource.rc,43,IDD_WELCOME,preserved,,
+tools/CustomSetupTool/resource.rc,44,IDD_WELCOME,translated,Welcome to the System Informer Setup Wizard,欢迎使用 System Informer 安装向导
+tools/CustomSetupTool/resource.rc,45,IDD_WELCOME,translated,"This will install System Informer on your computer. System Informer helps you monitor system resources, debug software, and detect malware.",这将在此计算机上安装 System Informer。它可帮助您监视系统资源、调试软件和检测恶意软件。
+tools/CustomSetupTool/resource.rc,46,IDD_WELCOME,translated,It is recommended you close all other applications before continuing.,建议关闭其他应用程序后再继续。
+tools/CustomSetupTool/resource.rc,47,IDD_WELCOME,translated,"Click Next to continue, or Cancel to exit setup.",单击“下一步”继续，或单击“取消”退出安装。
+tools/CustomSetupTool/resource.rc,52,IDD_UNINSTALL_WELCOME,translated,System Informer Uninstall,System Informer 卸载程序
+tools/CustomSetupTool/resource.rc,55,IDD_UNINSTALL_WELCOME,preserved,,
+tools/CustomSetupTool/resource.rc,56,IDD_UNINSTALL_WELCOME,translated,Welcome to the System Informer Uninstall Wizard,欢迎使用 System Informer 卸载向导
+tools/CustomSetupTool/resource.rc,57,IDD_UNINSTALL_WELCOME,translated,"This will uninstall System Informer from your computer. System Informer helps you monitor system resources, debug software, and detect malware.",这将从此计算机卸载 System Informer。它可帮助您监视系统资源、调试软件和检测恶意软件。
+tools/CustomSetupTool/resource.rc,58,IDD_UNINSTALL_WELCOME,translated,It is recommended you close all other applications before continuing.,建议关闭其他应用程序后再继续。
+tools/CustomSetupTool/resource.rc,59,IDD_UNINSTALL_WELCOME,translated,"Click Next to continue, or Cancel to exit uninstallation.",单击“下一步”继续，或单击“取消”退出卸载。
+tools/CustomSetupTool/resource.rc,64,IDD_CONFIG,translated,Setup Options,安装选项
+tools/CustomSetupTool/resource.rc,67,IDD_CONFIG,translated,Select Destination Location,选择目标位置
+tools/CustomSetupTool/resource.rc,68,IDD_CONFIG,translated,Where should System Informer be installed?,要将 System Informer 安装到哪里？
+tools/CustomSetupTool/resource.rc,70,IDD_CONFIG,translated,Setup will install System Informer into the following folder.,安装程序将把 System Informer 安装到以下文件夹。
+tools/CustomSetupTool/resource.rc,71,IDD_CONFIG,translated,"To continue, click Next. If you would like to select a different folder, click Browse.",单击“下一步”继续。如需选择其他文件夹，请单击“浏览”。
+tools/CustomSetupTool/resource.rc,73,IDD_CONFIG,translated,Browse...,浏览...
+tools/CustomSetupTool/resource.rc,78,IDD_SHORTCUTS,translated,Shortcut Options,快捷方式选项
+tools/CustomSetupTool/resource.rc,81,IDD_SHORTCUTS,translated,Choose Start Menu Folder,选择开始菜单文件夹
+tools/CustomSetupTool/resource.rc,82,IDD_SHORTCUTS,translated,Choose a Start Menu folder for System Informer shortcuts.,为 System Informer 快捷方式选择开始菜单文件夹。
+tools/CustomSetupTool/resource.rc,84,IDD_SHORTCUTS,translated,Select an existing Start Menu folder or enter a name to create a new folder.,选择现有开始菜单文件夹，或输入名称以创建新文件夹。
+tools/CustomSetupTool/resource.rc,87,IDD_SHORTCUTS,translated,Do not create Start Menu shortcuts,不创建开始菜单快捷方式
+tools/CustomSetupTool/resource.rc,88,IDD_SHORTCUTS,translated,Create desktop shortcut,创建桌面快捷方式
+tools/CustomSetupTool/resource.rc,93,IDD_INSTALL,translated,Installing,正在安装
+tools/CustomSetupTool/resource.rc,96,IDD_INSTALL,translated,Installing,正在安装
+tools/CustomSetupTool/resource.rc,97,IDD_INSTALL,translated,Please wait while Setup installs System Informer on your computer.,安装程序正在此计算机上安装 System Informer，请稍候。
+tools/CustomSetupTool/resource.rc,99,IDD_INSTALL,translated,Status:,状态：
+tools/CustomSetupTool/resource.rc,100,IDD_INSTALL,preserved,,
+tools/CustomSetupTool/resource.rc,101,IDD_INSTALL,preserved,,
+tools/CustomSetupTool/resource.rc,106,IDD_COMPLETED,translated,Installation Complete,安装完成
+tools/CustomSetupTool/resource.rc,109,IDD_COMPLETED,preserved,,
+tools/CustomSetupTool/resource.rc,110,IDD_COMPLETED,translated,Completing the System Informer Setup Wizard,正在完成 System Informer 安装向导
+tools/CustomSetupTool/resource.rc,111,IDD_COMPLETED,translated,Setup has finished installing System Informer on your computer. The application may be launched by selecting the installed shortcuts.,System Informer 已安装到此计算机。可使用已创建的快捷方式启动程序。
+tools/CustomSetupTool/resource.rc,112,IDD_COMPLETED,translated,Click Finish to exit Setup.,单击“完成”退出安装程序。
+tools/CustomSetupTool/resource.rc,113,IDD_COMPLETED,translated,Start System Informer,启动 System Informer
+tools/CustomSetupTool/resource.rc,118,IDD_ERROR,translated,Setup Failed,安装失败
+tools/CustomSetupTool/resource.rc,121,IDD_ERROR,preserved,,
+tools/CustomSetupTool/resource.rc,122,IDD_ERROR,translated,System Informer Setup Wizard failed,System Informer 安装向导失败
+tools/CustomSetupTool/resource.rc,123,IDD_ERROR,translated,Setup was unable to complete the operation.,安装程序无法完成操作。
+tools/CustomSetupTool/resource.rc,124,IDD_ERROR,preserved,,
+tools/CustomSetupTool/resource.rc,125,IDD_ERROR,translated,"Click Retry to try again, or Cancel to exit Setup.",单击“重试”再次尝试，或单击“取消”退出安装程序。
+tools/CustomSetupTool/resource.rc,130,IDD_UNINSTALL,translated,Uninstall,卸载
+tools/CustomSetupTool/resource.rc,133,IDD_UNINSTALL,translated,Ready to Uninstall,准备卸载
+tools/CustomSetupTool/resource.rc,134,IDD_UNINSTALL,translated,Setup is ready to remove System Informer from your computer.,安装程序已准备从此计算机移除 System Informer。
+tools/CustomSetupTool/resource.rc,136,IDD_UNINSTALL,translated,"Click Uninstall to continue with the uninstallation, or click Back if you want to review or change any settings.",单击“卸载”继续，或单击“上一步”查看或更改设置。
+tools/CustomSetupTool/resource.rc,137,IDD_UNINSTALL,translated,Remove application settings,移除应用设置
+tools/CustomSetupTool/resource.rc,142,IDD_UPDATE,translated,Update,更新
+tools/CustomSetupTool/resource.rc,145,IDD_UPDATE,translated,Ready to Update,准备更新
+tools/CustomSetupTool/resource.rc,146,IDD_UPDATE,translated,Setup is ready to update System Informer on your computer.,安装程序已准备更新此计算机上的 System Informer。
+tools/CustomSetupTool/resource.rc,148,IDD_UPDATE,translated,"Click Update to continue with the installation, or click Back if you want to review or change any settings.",单击“更新”继续安装，或单击“上一步”查看或更改设置。
+tools/CustomSetupTool/resource.rc,153,IDD_REPAIR,translated,Repair,修复
+tools/CustomSetupTool/resource.rc,156,IDD_REPAIR,translated,Ready to Repair,准备修复
+tools/CustomSetupTool/resource.rc,157,IDD_REPAIR,translated,Setup is ready to repair System Informer on your computer.,安装程序已准备修复此计算机上的 System Informer。
+tools/CustomSetupTool/resource.rc,159,IDD_REPAIR,translated,"Click Repair to continue, or click Back if you want to review or change any settings.",单击“修复”继续，或单击“上一步”查看或更改设置。
+tools/peview/peview.rc,434,IDD_TABWINDOW,translated,Properties,属性
+tools/peview/peview.rc,437,IDD_TABWINDOW,translated,Close,关闭
+tools/peview/peview.rc,438,IDD_TABWINDOW,preserved,,
+tools/peview/peview.rc,439,IDD_TABWINDOW,preserved,,
+tools/peview/peview.rc,440,IDD_TABWINDOW,preserved,,
+tools/peview/peview.rc,441,IDD_TABWINDOW,translated,Options,选项
+tools/peview/peview.rc,442,IDD_TABWINDOW,translated,Permissions,权限
+tools/peview/peview.rc,448,IDD_STARTPAGE,translated,PE Viewer,PE 查看器
+tools/peview/peview.rc,451,IDD_STARTPAGE,translated,Open recent file,打开最近的文件
+tools/peview/peview.rc,453,IDD_STARTPAGE,preserved,,
+tools/peview/peview.rc,454,IDD_STARTPAGE,translated,"Open a portable executable, library, driver, or debug symbol file.",打开可移植可执行文件、库、驱动程序或调试符号文件。
+tools/peview/peview.rc,455,IDD_STARTPAGE,translated,Cancel,取消
+tools/peview/peview.rc,456,IDD_STARTPAGE,translated,Open,打开
+tools/peview/peview.rc,461,IDD_PEGENERAL,translated,General,常规
+tools/peview/peview.rc,464,IDD_PEGENERAL,preserved,,
+tools/peview/peview.rc,466,IDD_PEGENERAL,translated,File,文件
+tools/peview/peview.rc,470,IDD_PEGENERAL,translated,<a>Company Name Link</a>,<a>公司名称链接</a>
+tools/peview/peview.rc,475,IDD_PEIMPORTS,translated,Imports,导入
+tools/peview/peview.rc,478,IDD_PEIMPORTS,preserved,,
+tools/peview/peview.rc,480,IDD_PEIMPORTS,translated,Options,选项
+tools/peview/peview.rc,485,IDD_PEEXPORTS,translated,Exports,导出
+tools/peview/peview.rc,488,IDD_PEEXPORTS,preserved,,
+tools/peview/peview.rc,490,IDD_PEEXPORTS,translated,Options,选项
+tools/peview/peview.rc,495,IDD_LIBEXPORTS,translated,Exports,导出
+tools/peview/peview.rc,498,IDD_LIBEXPORTS,preserved,,
+tools/peview/peview.rc,503,IDD_PERUNTIMEDEBUG,translated,Runtime Debug,运行时调试
+tools/peview/peview.rc,506,IDD_PERUNTIMEDEBUG,preserved,,
+tools/peview/peview.rc,511,IDD_PECLR,preserved,CLR,
+tools/peview/peview.rc,514,IDD_PECLR,translated,Runtime version:,运行时版本：
+tools/peview/peview.rc,515,IDD_PECLR,preserved,Static,
+tools/peview/peview.rc,516,IDD_PECLR,translated,Flags:,标志：
+tools/peview/peview.rc,517,IDD_PECLR,translated,Version:,版本：
+tools/peview/peview.rc,518,IDD_PECLR,preserved,Static,
+tools/peview/peview.rc,519,IDD_PECLR,preserved,,
+tools/peview/peview.rc,520,IDD_PECLR,translated,Sections:,节：
+tools/peview/peview.rc,521,IDD_PECLR,preserved,MVID:,
+tools/peview/peview.rc,523,IDD_PECLR,preserved,PublicKeyToken:,
+tools/peview/peview.rc,525,IDD_PECLR,preserved,CLR,
+tools/peview/peview.rc,526,IDD_PECLR,translated,Target version:,目标版本：
+tools/peview/peview.rc,527,IDD_PECLR,preserved,Static,
+tools/peview/peview.rc,528,IDD_PECLR,preserved,Static,
+tools/peview/peview.rc,529,IDD_PECLR,translated,Entry point:,入口点：
+tools/peview/peview.rc,535,IDD_PELOADCONFIG,translated,Load config,加载配置
+tools/peview/peview.rc,538,IDD_PELOADCONFIG,preserved,,
+tools/peview/peview.rc,543,IDD_PECFG,preserved,CFG,
+tools/peview/peview.rc,546,IDD_PECFG,preserved,,
+tools/peview/peview.rc,551,IDD_PESYMBOLS,translated,Symbols,符号
+tools/peview/peview.rc,554,IDD_PESYMBOLS,preserved,,
+tools/peview/peview.rc,556,IDD_PESYMBOLS,translated,Options,选项
+tools/peview/peview.rc,561,IDD_PERESOURCES,translated,Resources,资源
+tools/peview/peview.rc,564,IDD_PERESOURCES,preserved,,
+tools/peview/peview.rc,566,IDD_PERESOURCES,translated,Options,选项
+tools/peview/peview.rc,571,IDD_STRINGS,translated,Strings,字符串
+tools/peview/peview.rc,574,IDD_STRINGS,preserved,,
+tools/peview/peview.rc,576,IDD_STRINGS,translated,Options,选项
+tools/peview/peview.rc,581,IDD_STRINGSMINLEN,translated,String Search,字符串搜索
+tools/peview/peview.rc,584,IDD_STRINGSMINLEN,translated,Minimum length:,最小长度：
+tools/peview/peview.rc,586,IDD_STRINGSMINLEN,translated,OK,确定
+tools/peview/peview.rc,587,IDD_STRINGSMINLEN,translated,Cancel,取消
+tools/peview/peview.rc,592,IDD_ELFGENERAL,translated,General,常规
+tools/peview/peview.rc,595,IDD_ELFGENERAL,translated,Target machine:,目标计算机：
+tools/peview/peview.rc,596,IDD_ELFGENERAL,preserved,Static,
+tools/peview/peview.rc,597,IDD_ELFGENERAL,preserved,,
+tools/peview/peview.rc,598,IDD_ELFGENERAL,translated,Sections:,节：
+tools/peview/peview.rc,599,IDD_ELFGENERAL,translated,Entry point:,入口点：
+tools/peview/peview.rc,600,IDD_ELFGENERAL,preserved,Static,
+tools/peview/peview.rc,601,IDD_ELFGENERAL,translated,Image base:,映像基址：
+tools/peview/peview.rc,602,IDD_ELFGENERAL,preserved,Static,
+tools/peview/peview.rc,603,IDD_ELFGENERAL,translated,Image type:,映像类型：
+tools/peview/peview.rc,604,IDD_ELFGENERAL,preserved,Static,
+tools/peview/peview.rc,606,IDD_ELFGENERAL,translated,File,文件
+tools/peview/peview.rc,608,IDD_ELFGENERAL,translated,Version:,版本：
+tools/peview/peview.rc,615,IDD_PEPROPSTORAGE,translated,Properties,属性
+tools/peview/peview.rc,618,IDD_PEPROPSTORAGE,preserved,,
+tools/peview/peview.rc,623,IDD_PEATTR,translated,Attributes,属性
+tools/peview/peview.rc,626,IDD_PEATTR,preserved,,
+tools/peview/peview.rc,631,IDD_PESTREAMS,translated,Streams,流
+tools/peview/peview.rc,634,IDD_PESTREAMS,preserved,,
+tools/peview/peview.rc,639,IDD_PELINKS,translated,Links,链接
+tools/peview/peview.rc,642,IDD_PELINKS,preserved,,
+tools/peview/peview.rc,647,IDD_PIDS,translated,Pids,进程 ID
+tools/peview/peview.rc,650,IDD_PIDS,preserved,,
+tools/peview/peview.rc,655,IDD_ELFDYNAMIC,translated,Dynamic,动态
+tools/peview/peview.rc,658,IDD_ELFDYNAMIC,preserved,,
+tools/peview/peview.rc,663,IDD_TLS,preserved,Tls,
+tools/peview/peview.rc,666,IDD_TLS,preserved,,
+tools/peview/peview.rc,671,IDD_OPTIONS,translated,Options,选项
+tools/peview/peview.rc,674,IDD_OPTIONS,translated,OK,确定
+tools/peview/peview.rc,675,IDD_OPTIONS,translated,Cancel,取消
+tools/peview/peview.rc,676,IDD_OPTIONS,translated,Max. size unit:,最大单位：
+tools/peview/peview.rc,678,IDD_OPTIONS,translated,Font...,字体...
+tools/peview/peview.rc,679,IDD_OPTIONS,translated,Language (restart required):,语言（重启后生效）：
+tools/peview/peview.rc,681,IDD_OPTIONS,preserved,,
+tools/peview/peview.rc,682,IDD_OPTIONS,translated,Application font:,界面字体：
+tools/peview/peview.rc,683,IDD_OPTIONS,translated,Symbol path:,符号路径：
+tools/peview/peview.rc,685,IDD_OPTIONS,translated,Reset,重置
+tools/peview/peview.rc,686,IDD_OPTIONS,translated,Cleanup,清理
+tools/peview/peview.rc,691,IDD_PEPREVIEW,translated,Preview,预览
+tools/peview/peview.rc,699,IDD_PEDIRECTORY,translated,Directories,目录
+tools/peview/peview.rc,702,IDD_PEDIRECTORY,preserved,,
+tools/peview/peview.rc,704,IDD_PEDIRECTORY,translated,Options,选项
+tools/peview/peview.rc,709,IDD_PEPRODID,preserved,ProdID,
+tools/peview/peview.rc,712,IDD_PEPRODID,preserved,,
+tools/peview/peview.rc,713,IDD_PEPRODID,preserved,,
+tools/peview/peview.rc,718,IDD_PEDEBUG,translated,Debug,调试
+tools/peview/peview.rc,721,IDD_PEDEBUG,preserved,,
+tools/peview/peview.rc,726,IDD_PESECTIONS,translated,Sections,节
+tools/peview/peview.rc,729,IDD_PESECTIONS,preserved,,
+tools/peview/peview.rc,731,IDD_PESECTIONS,translated,Options,选项
+tools/peview/peview.rc,736,IDD_PESECURITY,translated,Permissions,权限
+tools/peview/peview.rc,739,IDD_PESECURITY,preserved,,
+tools/peview/peview.rc,741,IDD_PESECURITY,translated,Options,选项
+tools/peview/peview.rc,742,IDD_PESECURITY,translated,Refresh,刷新
+tools/peview/peview.rc,743,IDD_PESECURITY,preserved,Static,
+tools/peview/peview.rc,748,IDD_PEEHCONT,translated,EH Continuation,EH 继续处理
+tools/peview/peview.rc,751,IDD_PEEHCONT,preserved,,
+tools/peview/peview.rc,756,IDD_PEDEBUGPOGO,preserved,POGO,
+tools/peview/peview.rc,759,IDD_PEDEBUGPOGO,preserved,,
+tools/peview/peview.rc,764,IDD_PEDEBUGCRT,preserved,CRT,
+tools/peview/peview.rc,767,IDD_PEDEBUGCRT,preserved,,
+tools/peview/peview.rc,772,IDD_PELAYOUT,translated,Layout,布局
+tools/peview/peview.rc,775,IDD_PELAYOUT,preserved,,
+tools/peview/peview.rc,777,IDD_PELAYOUT,translated,Options,选项
+tools/peview/peview.rc,782,IDD_PEHASHES,translated,Hashes,哈希
+tools/peview/peview.rc,785,IDD_PEHASHES,preserved,,
+tools/peview/peview.rc,790,IDD_PEEXCEPTIONS,translated,Exceptions,异常
+tools/peview/peview.rc,793,IDD_PEEXCEPTIONS,preserved,,
+tools/peview/peview.rc,798,IDD_PERELOCATIONS,translated,Relocations,重定位
+tools/peview/peview.rc,801,IDD_PERELOCATIONS,preserved,,
+tools/peview/peview.rc,806,IDD_PEDYNAMICRELOCATIONS,translated,Dynamic Relocations,动态重定位
+tools/peview/peview.rc,809,IDD_PEDYNAMICRELOCATIONS,preserved,,
+tools/peview/peview.rc,814,IDD_CHOOSECOLUMNS,translated,Choose Columns,选择列
+tools/peview/peview.rc,817,IDD_CHOOSECOLUMNS,translated,Inactive columns:,隐藏的列：
+tools/peview/peview.rc,819,IDD_CHOOSECOLUMNS,translated,Show >,显示 >
+tools/peview/peview.rc,820,IDD_CHOOSECOLUMNS,translated,< Hide,< 隐藏
+tools/peview/peview.rc,822,IDD_CHOOSECOLUMNS,translated,Move up,上移
+tools/peview/peview.rc,823,IDD_CHOOSECOLUMNS,translated,Move down,下移
+tools/peview/peview.rc,824,IDD_CHOOSECOLUMNS,translated,OK,确定
+tools/peview/peview.rc,825,IDD_CHOOSECOLUMNS,translated,Cancel,取消
+tools/peview/peview.rc,826,IDD_CHOOSECOLUMNS,translated,Active columns:,显示的列：
+tools/peview/peview.rc,827,IDD_CHOOSECOLUMNS,translated,Select the columns that will appear in the list.,选择要在列表中显示的列。
+tools/peview/peview.rc,834,IDD_PEHEADERS,translated,Headers,头部
+tools/peview/peview.rc,837,IDD_PEHEADERS,preserved,,
+tools/peview/peview.rc,842,IDD_PECLRIMPORTS,translated,CLR Imports,CLR 导入
+tools/peview/peview.rc,845,IDD_PECLRIMPORTS,preserved,,
+tools/peview/peview.rc,850,IDD_ELFIMPORTS,translated,Imports,导入
+tools/peview/peview.rc,853,IDD_ELFIMPORTS,preserved,,
+tools/peview/peview.rc,858,IDD_ELFEXPORTS,translated,Exports,导出
+tools/peview/peview.rc,861,IDD_ELFEXPORTS,preserved,,
+tools/peview/peview.rc,866,IDD_PEVOLATILE,translated,Volatile Metadata,易失性元数据
+tools/peview/peview.rc,869,IDD_PEVOLATILE,preserved,,
+tools/peview/peview.rc,874,IDD_PECLRTABLES,translated,CLR Tables,CLR 表
+tools/peview/peview.rc,877,IDD_PECLRTABLES,preserved,,
+tools/peview/peview.rc,882,IDD_PECLRTABLEPREVIEW,translated,CLR Table,CLR 表
+tools/peview/peview.rc,885,IDD_PECLRTABLEPREVIEW,preserved,,
+tools/peview/peview.rc,890,IDD_PERESOURCEVIEW,translated,Resource Viewer,资源查看器
+tools/peview/peview.rc,893,IDD_PERESOURCEVIEW,preserved,,
+tools/peview/peview.rc,894,IDD_PERESOURCEVIEW,preserved,,
+tools/peview/peview.rc,900,IDD_PEVERSIONINFO,translated,Links,链接
+tools/peview/peview.rc,903,IDD_PEVERSIONINFO,preserved,,
+tools/peview/peview.rc,908,IDD_GETPROCADDR,preserved,Loadlibrary,
+tools/peview/peview.rc,911,IDD_GETPROCADDR,preserved,,
+tools/peview/peview.rc,916,IDD_GETLOADLIBRARY,preserved,GetProcAddress,
+tools/peview/peview.rc,919,IDD_GETLOADLIBRARY,preserved,,

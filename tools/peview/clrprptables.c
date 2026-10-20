@@ -626,7 +626,7 @@ PPH_STRING PvClrFormatColumnValue(
             {
                 PPH_STRING hexString;
 
-                PhAppendFormatStringBuilder(&stringBuilder, L" (%lu bytes)", length);
+                PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L" (%lu bytes)"), length);
 
                 if (length && (hexString = PhBufferToHexString(data, min(length, PVP_CLR_MAX_BLOB_BYTES))))
                 {
@@ -730,7 +730,7 @@ VOID PvPeClrTablePreviewAddColumns(
                 i + 1,
                 LVCFMT_LEFT,
                 width,
-                PhaFormatString(L"Column %lu (%s)", i, typeName)->Buffer
+                PhaFormatString(PhLocalizeString(L"Column %lu (%s)"), i, typeName)->Buffer
                 );
         }
     }
@@ -817,7 +817,7 @@ INT_PTR CALLBACK PvPeClrTablePreviewDlgProc(
 
             if (tableName = PhConvertUtf8ToUtf16(context->TableName))
             {
-                PhSetWindowText(hwndDlg, PhaFormatString(L"CLR Table: %s", tableName->Buffer)->Buffer);
+                PhSetWindowText(hwndDlg, PhaFormatString(PhLocalizeString(L"CLR Table: %s"), tableName->Buffer)->Buffer);
                 PhDereferenceObject(tableName);
             }
 
@@ -923,7 +923,7 @@ VOID PvPeClrShowTablePreview(
 
     if (!Context->ClrMetadataInitialized)
     {
-        PhShowError(Context->WindowHandle, L"%s", L"Unable to preview CLR table rows because CLR metadata is unavailable.");
+        PhShowError(Context->WindowHandle, L"%s", PhLocalizeString(L"Unable to preview CLR table rows because CLR metadata is unavailable."));
         return;
     }
 
@@ -944,7 +944,7 @@ VOID PvPeClrShowTablePreview(
     if (!NT_SUCCESS(status))
     {
         PhFree(previewContext);
-        PhShowStatus(Context->WindowHandle, L"Unable to preview CLR table rows", status, 0);
+        PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to preview CLR table rows"), status, 0);
         return;
     }
 
@@ -959,7 +959,7 @@ VOID PvPeClrShowTablePreview(
     if (!dialogHandle)
     {
         PhFree(previewContext);
-        PhShowError(Context->WindowHandle, L"%s", L"Unable to create the CLR table preview window.");
+        PhShowError(Context->WindowHandle, L"%s", PhLocalizeString(L"Unable to create the CLR table preview window."));
         return;
     }
 
@@ -1114,12 +1114,12 @@ INT_PTR CALLBACK PvPeClrTablesDlgProc(
             PvSetListViewImageList(context->WindowHandle, context->ListViewHandle);
 
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 50, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 80, L"Count");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 80, L"Size");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, L"RVA (start)");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 120, L"RVA (end)");
-            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 200, L"Hash");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 80, PhLocalizeString(L"Count"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 80, PhLocalizeString(L"Size"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, PhLocalizeString(L"RVA (start)"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 120, PhLocalizeString(L"RVA (end)"));
+            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 200, PhLocalizeString(L"Hash"));
             PhLoadListViewColumnsFromSetting(L"ImageClrTablesListViewColumns", context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);

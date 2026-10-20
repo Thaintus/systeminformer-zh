@@ -1,0 +1,72 @@
+{
+  "EtpGpuFanRpmGraphLabelYFunction": {
+    "file": "plugins/ExtendedTools/gpusys.c",
+    "sha256": "634be017e9d9076f73c3dfa06ce1c84c2ac8f31cce14786d1cd37c2fa8016628",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "EtpGpuPowerUsageGraphLabelYFunction": {
+    "file": "plugins/ExtendedTools/gpusys.c",
+    "sha256": "9c7077ba86f58a8def3ed0922c1c5a6ecb018840351964c48c00cd0323bc460b",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "EtpGpuTemperatureGraphLabelYFunction": {
+    "file": "plugins/ExtendedTools/gpusys.c",
+    "sha256": "d8776fee2b2c3f688d593a8744960c0f223152e4f4182ca25cdc8aee38294fee",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "EtpNpuFanRpmGraphLabelYFunction": {
+    "file": "plugins/ExtendedTools/npusys.c",
+    "sha256": "0f36c4e39cfca8250b1c5c7c646f1072b05ae6d0a7710e3be40ac6f6b2e98f97",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "EtpNpuPowerUsageGraphLabelYFunction": {
+    "file": "plugins/ExtendedTools/npusys.c",
+    "sha256": "e1966334371367bf541e943c1d8a95dc7716bb169b0c2f855e1931fc0ec1d097",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "EtpNpuTemperatureGraphLabelYFunction": {
+    "file": "plugins/ExtendedTools/npusys.c",
+    "sha256": "d3ed7244c7db81bb3c35628b81400d1373f3ef8eb95b0d9a9c8d4142fc3c7e22",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "FramesLabelYFunction": {
+    "file": "plugins/ExtendedTools/frameprp.c",
+    "sha256": "f124477dff6d074615c833eaedc68cc4aabb976afaff48fa1a9ee0ccc96344a4",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "GraphicsDeviceFanLabelYFunction": {
+    "file": "plugins/HardwareDevices/gpugraph.c",
+    "sha256": "10c4e6a866dff75345d3baf53e941eeef074dba150d05c7281e374a5e37cf853",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "GraphicsDevicePowerLabelYFunction": {
+    "file": "plugins/HardwareDevices/gpugraph.c",
+    "sha256": "761fa3e72ed66a31d4e550dfeed9db6cfbaf09e128338d735359268daadd0d76",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "GraphicsDeviceTemperatureLabelYFunction": {
+    "file": "plugins/HardwareDevices/gpugraph.c",
+    "sha256": "8c2d820ab3fa3c0a8c8a4cd1010c3976ee714820d02c2d1f007632c522ad6c2c",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "NetworkPingLabelYFunction": {
+    "file": "plugins/NetworkTools/ping.c",
+    "sha256": "1f4be92f1c707b533a984af1d0b28b44674e23839db5af4dd9de5c5e299ceeb2",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "PhSiDoubleLabelYFunction": {
+    "file": "SystemInformer/sysinfo.c",
+    "sha256": "79fb6873a9d05c3f1c316f07d4bb2e988e7a5d8045d0667b953c141651d05085",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "PhSiSizeLabelYFunction": {
+    "file": "SystemInformer/sysinfo.c",
+    "sha256": "a8926531f3d0ebc992824589a5b5386d743774f8abd1f11c6d0d6319d159bbfa",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "RaplGraphSingleLabelYFunction": {
+    "file": "plugins/HardwareDevices/powergraph.c",
+    "sha256": "6bac97c939c95ce63c644fad84033f69ace07116c8c93f2ebc9f84b478aa7031",
+    "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  }
+}

@@ -850,8 +850,14 @@ PPH_STRING AtpFormatProcessHeadline(
         );
 }
 
-PPH_STRING AtFormatTargetHeadline(
-    _In_ PAT_TARGET Target
+static PCWSTR AtpTargetText(PCWSTR Text, BOOLEAN ForDisplay)
+{
+    return ForDisplay ? PhLocalizeString(Text) : Text;
+}
+
+static PPH_STRING AtpFormatTargetHeadline(
+    _In_ PAT_TARGET Target,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PPH_STRING process = NULL;
@@ -866,30 +872,29 @@ PPH_STRING AtFormatTargetHeadline(
         result = PhReferenceObject(process);
         break;
     case AtTargetThread:
-        result = PhFormatString(L"thread %lu of %s", HandleToUlong(Target->ThreadId), PhGetString(process));
+        result = PhFormatString(AtpTargetText(L"thread %lu of %s", ForDisplay), HandleToUlong(Target->ThreadId), PhGetString(process));
         break;
     case AtTargetService:
         if (Target->ServiceItem->DisplayName && !PhEqualString(Target->ServiceItem->DisplayName, Target->ServiceItem->Name, TRUE))
-            result = PhFormatString(L"service %s (%s)", PhGetString(Target->ServiceItem->Name), PhGetString(Target->ServiceItem->DisplayName));
+            result = PhFormatString(AtpTargetText(L"service %s (%s)", ForDisplay), PhGetString(Target->ServiceItem->Name), PhGetString(Target->ServiceItem->DisplayName));
         else
-            result = PhFormatString(L"service %s", PhGetString(Target->ServiceItem->Name));
+            result = PhFormatString(AtpTargetText(L"service %s", ForDisplay), PhGetString(Target->ServiceItem->Name));
         break;
     case AtTargetHandle:
-        result = PhFormatString(
-            L"handle 0x%Ix (%s) in %s",
+        result = PhFormatString(AtpTargetText(L"handle 0x%Ix (%s) in %s", ForDisplay),
             (ULONG_PTR)Target->HandleValue,
-            PhGetStringOrDefault(Target->HandleTypeName, L"unknown type"),
+            PhGetStringOrDefault(Target->HandleTypeName, AtpTargetText(L"unknown type", ForDisplay)),
             PhGetString(process)
             );
         break;
     case AtTargetConnection:
-        result = PhFormatString(L"connection %s of %s", PhGetString(Target->ConnectionText), PhGetString(process));
+        result = PhFormatString(AtpTargetText(L"connection %s of %s", ForDisplay), PhGetString(Target->ConnectionText), PhGetString(process));
         break;
     case AtTargetDevice:
-        result = PhFormatString(L"device %s", PhGetString(Target->DeviceName));
+        result = PhFormatString(AtpTargetText(L"device %s", ForDisplay), PhGetString(Target->DeviceName));
         break;
     default:
-        result = PhCreateString(L"(no target)");
+        result = PhCreateString(AtpTargetText(L"(no target)", ForDisplay));
         break;
     }
 
@@ -898,6 +903,13 @@ PPH_STRING AtFormatTargetHeadline(
     AtSanitizeDisplayString(result);
 
     return result;
+}
+
+PPH_STRING AtFormatTargetHeadline(
+    _In_ PAT_TARGET Target
+    )
+{
+    return AtpFormatTargetHeadline(Target, TRUE);
 }
 
 VOID AtpAppendDisplayValue(
@@ -921,25 +933,25 @@ VOID AtpAppendProcessDescription(
     _In_ PPH_PROCESS_ITEM ProcessItem
     )
 {
-    PhAppendFormatStringBuilder(Builder, L"\nSequence: %I64u", ProcessItem->ProcessSequenceNumber);
-    AtpAppendDisplayValue(Builder, L"\nImage: ", PhGetStringOrDefault(ProcessItem->FileName, L"(unknown)"));
+    PhAppendFormatStringBuilder(Builder, PhLocalizeString(L"\nSequence: %I64u"), ProcessItem->ProcessSequenceNumber);
+    AtpAppendDisplayValue(Builder, PhLocalizeString(L"\nImage: "), PhGetStringOrDefault(ProcessItem->FileName, L"(unknown)"));
 
     if (ProcessItem->VerifyResult == VrTrusted)
     {
-        AtpAppendDisplayValue(Builder, L"\nSigner: Trusted (", PhGetStringOrDefault(ProcessItem->VerifySignerName, L"unknown"));
+        AtpAppendDisplayValue(Builder, PhLocalizeString(L"\nSigner: Trusted ("), PhGetStringOrDefault(ProcessItem->VerifySignerName, L"unknown"));
         PhAppendStringBuilder2(Builder, L")");
     }
     else if (ProcessItem->VerifyResult == VrUnknown)
     {
-        PhAppendStringBuilder2(Builder, L"\nSigner: not verified");
+        PhAppendStringBuilder2(Builder, PhLocalizeString(L"\nSigner: not verified"));
     }
     else
     {
-        PhAppendStringBuilder2(Builder, L"\nSigner: not trusted");
+        PhAppendStringBuilder2(Builder, PhLocalizeString(L"\nSigner: not trusted"));
     }
 
     if (ProcessItem->UserName)
-        AtpAppendDisplayValue(Builder, L"\nUser: ", PhGetString(ProcessItem->UserName));
+        AtpAppendDisplayValue(Builder, PhLocalizeString(L"\nUser: "), PhGetString(ProcessItem->UserName));
 }
 
 PPH_STRING AtFormatTargetDescription(
@@ -961,22 +973,22 @@ PPH_STRING AtFormatTargetDescription(
         {
             PPH_SERVICE_ITEM serviceItem = Target->ServiceItem;
 
-            PhAppendFormatStringBuilder(&builder, L"\nState: %s", PhGetServiceStateString(serviceItem->State)->Buffer);
-            PhAppendFormatStringBuilder(&builder, L"\nStart type: %s", PhGetServiceStartTypeString(serviceItem->StartType)->Buffer);
-            AtpAppendDisplayValue(&builder, L"\nImage: ", PhGetStringOrDefault(serviceItem->FileName, L"(unknown)"));
+            PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nState: %s"), PhGetServiceStateString(serviceItem->State)->Buffer);
+            PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nStart type: %s"), PhGetServiceStartTypeString(serviceItem->StartType)->Buffer);
+            AtpAppendDisplayValue(&builder, PhLocalizeString(L"\nImage: "), PhGetStringOrDefault(serviceItem->FileName, L"(unknown)"));
 
             if (serviceItem->VerifyResult == VrTrusted)
             {
-                AtpAppendDisplayValue(&builder, L"\nSigner: Trusted (", PhGetStringOrDefault(serviceItem->VerifySignerName, L"unknown"));
+                AtpAppendDisplayValue(&builder, PhLocalizeString(L"\nSigner: Trusted ("), PhGetStringOrDefault(serviceItem->VerifySignerName, L"unknown"));
                 PhAppendStringBuilder2(&builder, L")");
             }
             else if (serviceItem->VerifyResult == VrUnknown)
             {
-                PhAppendStringBuilder2(&builder, L"\nSigner: not verified");
+                PhAppendStringBuilder2(&builder, PhLocalizeString(L"\nSigner: not verified"));
             }
             else
             {
-                PhAppendStringBuilder2(&builder, L"\nSigner: not trusted");
+                PhAppendStringBuilder2(&builder, PhLocalizeString(L"\nSigner: not trusted"));
             }
 
             if (serviceItem->ProcessId)
@@ -985,22 +997,22 @@ PPH_STRING AtFormatTargetDescription(
         break;
     case AtTargetHandle:
         {
-            AtpAppendDisplayValue(&builder, L"\nObject: ", PhGetStringOrDefault(Target->HandleObjectName, L"(unnamed)"));
+            AtpAppendDisplayValue(&builder, PhLocalizeString(L"\nObject: "), PhGetStringOrDefault(Target->HandleObjectName, L"(unnamed)"));
             AtpAppendProcessDescription(&builder, Target->ProcessItem);
         }
         break;
     case AtTargetConnection:
         {
-            PhAppendFormatStringBuilder(&builder, L"\nState: %s", PhGetTcpStateName(Target->NetworkItem->State)->Buffer);
+            PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nState: %s"), PhGetTcpStateName(Target->NetworkItem->State)->Buffer);
             AtpAppendProcessDescription(&builder, Target->ProcessItem);
         }
         break;
     case AtTargetDevice:
         {
             if (Target->DeviceClass)
-                AtpAppendDisplayValue(&builder, L"\nClass: ", PhGetString(Target->DeviceClass));
+                AtpAppendDisplayValue(&builder, PhLocalizeString(L"\nClass: "), PhGetString(Target->DeviceClass));
 
-            AtpAppendDisplayValue(&builder, L"\nInstance: ", PhGetString(Target->DeviceInstanceId));
+            AtpAppendDisplayValue(&builder, PhLocalizeString(L"\nInstance: "), PhGetString(Target->DeviceInstanceId));
         }
         break;
     default:
@@ -1021,7 +1033,7 @@ PPH_STRING AtFormatTargetAudit(
     PPH_STRING headline;
     PPH_STRING result;
 
-    headline = AtFormatTargetHeadline(Target);
+    headline = AtpFormatTargetHeadline(Target, FALSE);
 
     if (Target->ProcessItem)
     {

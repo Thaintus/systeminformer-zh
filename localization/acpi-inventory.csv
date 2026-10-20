@@ -1,0 +1,107 @@
+file,line,producer,status,english,zh-CN
+plugins/ExtendedTools/acpitable.c,409,EtAddAcpiItem,translated-label,Raw data,原始数据
+plugins/ExtendedTools/acpitable.c,430,ET_ACPI_SIG,translated-label,Signature,签名
+plugins/ExtendedTools/acpitable.c,431,ET_ACPI_UINT32,translated-label,Length,长度
+plugins/ExtendedTools/acpitable.c,432,ET_ACPI_UINT32,translated-label,Revision,修订版本
+plugins/ExtendedTools/acpitable.c,433,ET_ACPI_UINT32IX,translated-label,Checksum,校验和
+plugins/ExtendedTools/acpitable.c,434,EtAddAcpiAnsiString,technical-label,OEM ID,OEM ID
+plugins/ExtendedTools/acpitable.c,435,EtAddAcpiAnsiString,translated-label,OEM table ID,OEM 表 ID
+plugins/ExtendedTools/acpitable.c,436,ET_ACPI_UINT32,translated-label,OEM revision,OEM 修订版本
+plugins/ExtendedTools/acpitable.c,437,EtAddAcpiAnsiString,translated-label,Creator ID,创建者 ID
+plugins/ExtendedTools/acpitable.c,438,ET_ACPI_UINT32,translated-label,Creator revision,创建者修订版本
+plugins/ExtendedTools/acpitable.c,492,ET_ACPI_GROUP,translated-label,Fixed ACPI Description Table (FADT),固定 ACPI 描述表 (FADT)
+plugins/ExtendedTools/acpitable.c,496,ET_ACPI_UINT32IX,translated-label,FACS address,FACS 地址
+plugins/ExtendedTools/acpitable.c,498,ET_ACPI_UINT32IX,translated-label,DSDT address,DSDT 地址
+plugins/ExtendedTools/acpitable.c,500,ET_ACPI_UINT32,translated-label,Interrupt model,中断模型
+plugins/ExtendedTools/acpitable.c,502,ET_ACPI_UINT32,translated-label,Power profile,电源配置类型
+plugins/ExtendedTools/acpitable.c,504,ET_ACPI_UINT32,translated-label,SCI interrupt vector,SCI 中断向量
+plugins/ExtendedTools/acpitable.c,506,ET_ACPI_UINT32IX,translated-label,SMI command port,SMI 命令端口
+plugins/ExtendedTools/acpitable.c,508,ET_ACPI_UINT32IX,translated-label,ACPI enable value,ACPI 启用值
+plugins/ExtendedTools/acpitable.c,510,ET_ACPI_UINT32IX,translated-label,ACPI disable value,ACPI 禁用值
+plugins/ExtendedTools/acpitable.c,512,ET_ACPI_UINT32IX,translated-label,S4BIOS request value,S4BIOS 请求值
+plugins/ExtendedTools/acpitable.c,514,ET_ACPI_UINT32IX,translated-label,P-state control,P 状态控制
+plugins/ExtendedTools/acpitable.c,516,ET_ACPI_UINT32IX,translated-label,PM1a event block,PM1a 事件块
+plugins/ExtendedTools/acpitable.c,518,ET_ACPI_UINT32IX,translated-label,PM1b event block,PM1b 事件块
+plugins/ExtendedTools/acpitable.c,520,ET_ACPI_UINT32IX,translated-label,PM1a control block,PM1a 控制块
+plugins/ExtendedTools/acpitable.c,522,ET_ACPI_UINT32IX,translated-label,PM1b control block,PM1b 控制块
+plugins/ExtendedTools/acpitable.c,524,ET_ACPI_UINT32IX,translated-label,PM2 control block,PM2 控制块
+plugins/ExtendedTools/acpitable.c,526,ET_ACPI_UINT32IX,translated-label,PM timer block,PM 计时器块
+plugins/ExtendedTools/acpitable.c,528,ET_ACPI_UINT32IX,translated-label,GP0 block,GP0 块
+plugins/ExtendedTools/acpitable.c,530,ET_ACPI_UINT32IX,translated-label,GP1 block,GP1 块
+plugins/ExtendedTools/acpitable.c,532,ET_ACPI_UINT32,translated-label,C2 latency (microseconds),C2 延迟（微秒）
+plugins/ExtendedTools/acpitable.c,534,ET_ACPI_UINT32,translated-label,C3 latency (microseconds),C3 延迟（微秒）
+plugins/ExtendedTools/acpitable.c,536,ET_ACPI_UINT32IX,translated-label,Boot architecture flags,启动体系结构标志
+plugins/ExtendedTools/acpitable.c,538,ET_ACPI_UINT32IX,translated-label,Flags,标志
+plugins/ExtendedTools/acpitable.c,547,ET_ACPI_GROUP,translated-label,Firmware ACPI Control Structure (FACS),固件 ACPI 控制结构 (FACS)
+plugins/ExtendedTools/acpitable.c,548,ET_ACPI_SIG,translated-label,Signature,签名
+plugins/ExtendedTools/acpitable.c,550,ET_ACPI_UINT32,translated-label,Length,长度
+plugins/ExtendedTools/acpitable.c,552,ET_ACPI_UINT32IX,translated-label,Hardware signature,硬件签名
+plugins/ExtendedTools/acpitable.c,554,ET_ACPI_UINT32IX,translated-label,Firmware waking vector,固件唤醒向量
+plugins/ExtendedTools/acpitable.c,556,ET_ACPI_UINT32IX,translated-label,Global lock,全局锁
+plugins/ExtendedTools/acpitable.c,558,ET_ACPI_UINT32IX,translated-label,Flags,标志
+plugins/ExtendedTools/acpitable.c,560,ET_ACPI_UINT64IX,translated-label,Firmware waking vector (64-bit),固件唤醒向量（64 位）
+plugins/ExtendedTools/acpitable.c,562,ET_ACPI_UINT32,translated-label,Version,版本
+plugins/ExtendedTools/acpitable.c,599,ET_ACPI_GROUP,translated-label,Multiple APIC Description Table (APIC),多 APIC 描述表 (APIC)
+plugins/ExtendedTools/acpitable.c,603,ET_ACPI_UINT32IX,translated-label,Local APIC address,本地 APIC 地址
+plugins/ExtendedTools/acpitable.c,605,ET_ACPI_BOOLEAN,translated-label,PC-AT Compatible,兼容 PC-AT
+plugins/ExtendedTools/acpitable.c,611,ET_ACPI_GROUP,translated-label,APIC Interrupt Controllers,APIC 中断控制器
+plugins/ExtendedTools/acpitable.c,639,EtAddAcpiUInt32,translated-label,Processor ID,处理器 ID
+plugins/ExtendedTools/acpitable.c,640,EtAddAcpiUInt32,technical-label,APIC ID,
+plugins/ExtendedTools/acpitable.c,641,EtAddAcpiUInt32IX,translated-label,Flags,标志
+plugins/ExtendedTools/acpitable.c,642,EtAddAcpiBoolean,translated-label,Enabled,已启用
+plugins/ExtendedTools/acpitable.c,650,EtAddAcpiUInt32,technical-label,I/O APIC ID,
+plugins/ExtendedTools/acpitable.c,651,EtAddAcpiUInt32IX,translated-label,Memory Address,内存地址
+plugins/ExtendedTools/acpitable.c,652,EtAddAcpiUInt32,translated-label,Global IRQ Base,全局 IRQ 基址
+plugins/ExtendedTools/acpitable.c,660,EtAddAcpiUInt32,translated-label,Bus,总线
+plugins/ExtendedTools/acpitable.c,661,EtAddAcpiUInt32,translated-label,Source IRQ,源 IRQ
+plugins/ExtendedTools/acpitable.c,662,EtAddAcpiUInt32,translated-label,Global IRQ,全局 IRQ
+plugins/ExtendedTools/acpitable.c,663,EtAddAcpiUInt32IX,translated-label,Flags,标志
+plugins/ExtendedTools/acpitable.c,671,EtAddAcpiUInt32IX,technical-label,x2APIC ID,
+plugins/ExtendedTools/acpitable.c,672,EtAddAcpiUInt32IX,translated-label,Flags,标志
+plugins/ExtendedTools/acpitable.c,673,EtAddAcpiUInt32,technical-label,UID,
+plugins/ExtendedTools/acpitable.c,674,EtAddAcpiBoolean,translated-label,Enabled,已启用
+plugins/ExtendedTools/acpitable.c,694,ET_ACPI_GROUP,translated-label,High Precision Event Timer (HPET),高精度事件计时器 (HPET)
+plugins/ExtendedTools/acpitable.c,698,ET_ACPI_UINT32IX,translated-label,Event timer block ID,事件计时器块 ID
+plugins/ExtendedTools/acpitable.c,700,EtAcpiGenericAddress,translated-label,Base address,基址
+plugins/ExtendedTools/acpitable.c,702,ET_ACPI_UINT32,translated-label,HPET number,HPET 编号
+plugins/ExtendedTools/acpitable.c,704,ET_ACPI_UINT32,translated-label,Minimum tick count,最小时钟计数
+plugins/ExtendedTools/acpitable.c,706,ET_ACPI_UINT32IX,translated-label,Page protection,页保护
+plugins/ExtendedTools/acpitable.c,719,ET_ACPI_GROUP,translated-label,PCI Memory-Mapped Configuration (MCFG),PCI 内存映射配置 (MCFG)
+plugins/ExtendedTools/acpitable.c,740,ET_ACPI_UINT64IX,translated-label,Base address,基址
+plugins/ExtendedTools/acpitable.c,741,ET_ACPI_UINT32,translated-label,Segment,段
+plugins/ExtendedTools/acpitable.c,742,ET_ACPI_UINT32,translated-label,Start bus,起始总线
+plugins/ExtendedTools/acpitable.c,743,ET_ACPI_UINT32,translated-label,End bus,结束总线
+plugins/ExtendedTools/acpitable.c,759,ET_ACPI_GROUP,translated-label,System Resource Affinity Table (SRAT),系统资源亲和性表 (SRAT)
+plugins/ExtendedTools/acpitable.c,763,ET_ACPI_UINT32,translated-label,Table revision,表修订版本
+plugins/ExtendedTools/acpitable.c,795,EtAddAcpiUInt32,translated-label,Proximity Domain,邻近域
+plugins/ExtendedTools/acpitable.c,796,EtAddAcpiUInt32,technical-label,APIC ID,
+plugins/ExtendedTools/acpitable.c,797,EtAddAcpiUInt32IX,translated-label,Flags,标志
+plugins/ExtendedTools/acpitable.c,798,EtAddAcpiBoolean,translated-label,Enabled,已启用
+plugins/ExtendedTools/acpitable.c,815,EtAddAcpiUInt32,translated-label,Proximity Domain,邻近域
+plugins/ExtendedTools/acpitable.c,816,EtAddAcpiUInt64IX,translated-label,Base Address,基址
+plugins/ExtendedTools/acpitable.c,817,EtAddAcpiUInt64IX,translated-label,Length,长度
+plugins/ExtendedTools/acpitable.c,818,EtAddAcpiUInt32IX,translated-label,Flags,标志
+plugins/ExtendedTools/acpitable.c,844,ET_ACPI_GROUP,translated-label,System Locality Information Table (SLIT),系统本地性信息表 (SLIT)
+plugins/ExtendedTools/acpitable.c,848,ET_ACPI_UINT64IX,translated-label,Locality count,本地性数量
+plugins/ExtendedTools/acpitable.c,857,ET_ACPI_GROUP,translated-label,Boot Graphics Resource Table (BGRT),启动图形资源表 (BGRT)
+plugins/ExtendedTools/acpitable.c,861,ET_ACPI_UINT32,translated-label,Version,版本
+plugins/ExtendedTools/acpitable.c,863,ET_ACPI_UINT32IX,translated-label,Status,状态
+plugins/ExtendedTools/acpitable.c,865,ET_ACPI_UINT32,translated-label,Image type,图像类型
+plugins/ExtendedTools/acpitable.c,867,ET_ACPI_UINT64IX,translated-label,Logo address,徽标地址
+plugins/ExtendedTools/acpitable.c,869,ET_ACPI_UINT32,translated-label,Offset X,X 偏移
+plugins/ExtendedTools/acpitable.c,871,ET_ACPI_UINT32,translated-label,Offset Y,Y 偏移
+plugins/ExtendedTools/acpitable.c,448,EtAcpiAddressSpaceString,translated-label,System memory,系统内存
+plugins/ExtendedTools/acpitable.c,450,EtAcpiAddressSpaceString,translated-label,System I/O,系统 I/O
+plugins/ExtendedTools/acpitable.c,452,EtAcpiAddressSpaceString,translated-label,PCI configuration,PCI 配置
+plugins/ExtendedTools/acpitable.c,454,EtAcpiAddressSpaceString,translated-label,Embedded controller,嵌入式控制器
+plugins/ExtendedTools/acpitable.c,456,EtAcpiAddressSpaceString,technical-label,SMBus,
+plugins/ExtendedTools/acpitable.c,458,EtAcpiAddressSpaceString,technical-label,PCC,
+plugins/ExtendedTools/acpitable.c,460,EtAcpiAddressSpaceString,translated-label,Functional fixed hardware,功能固定硬件
+plugins/ExtendedTools/acpitable.c,462,EtAcpiAddressSpaceString,translated-label,Unknown,未知
+plugins/ExtendedTools/acpitable.c,572,EtAcpiMadtEntryTypeString,translated-label,Processor local APIC,处理器本地 APIC
+plugins/ExtendedTools/acpitable.c,574,EtAcpiMadtEntryTypeString,technical-label,I/O APIC,
+plugins/ExtendedTools/acpitable.c,576,EtAcpiMadtEntryTypeString,translated-label,Interrupt source override,中断源覆盖
+plugins/ExtendedTools/acpitable.c,578,EtAcpiMadtEntryTypeString,translated-label,I/O NMI source,I/O NMI 源
+plugins/ExtendedTools/acpitable.c,580,EtAcpiMadtEntryTypeString,translated-label,Local NMI source,本地 NMI 源
+plugins/ExtendedTools/acpitable.c,582,EtAcpiMadtEntryTypeString,translated-label,Processor local x2APIC,处理器本地 x2APIC
+plugins/ExtendedTools/acpitable.c,584,EtAcpiMadtEntryTypeString,translated-label,Other,其他

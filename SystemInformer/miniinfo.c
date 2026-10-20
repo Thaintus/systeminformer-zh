@@ -1137,8 +1137,13 @@ VOID PhMipUpdateSectionText(
     }
     else
     {
+        PPH_STRING name = PhCreateString2(&Section->Name);
+        PH_STRINGREF label;
+
+        PhInitializeStringRefLongHint(&label, PhLocalizeString(name->Buffer));
         PhSetDialogItemText(PhMipWindow, IDC_SECTION,
-            PH_AUTO_T(PH_STRING, PhConcatStringRef2(&DownArrowPrefix, &Section->Name))->Buffer);
+            PH_AUTO_T(PH_STRING, PhConcatStringRef2(&DownArrowPrefix, &label))->Buffer);
+        PhDereferenceObject(name);
     }
 }
 
@@ -1273,7 +1278,7 @@ VOID PhMipShowSectionMenu(
         menuItem = PhCreateEMenuItem(
             (section == CurrentSection ? (PH_EMENU_CHECKED | PH_EMENU_RADIOCHECK) : 0),
             0,
-            PH_AUTO_T(PH_STRING, PhCreateString2(&section->Name))->Buffer,
+            PhLocalizeString(PH_AUTO_T(PH_STRING, PhCreateString2(&section->Name))->Buffer),
             NULL,
             section
             );
@@ -1301,7 +1306,7 @@ PPH_EMENU PhpMipCreateMenu(
     PPH_EMENU_ITEM menuItem;
 
     menu = PhCreateEMenu();
-    menuItem = PhCreateEMenuItem(0, 0, L"&Opacity", NULL, NULL);
+    menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Opacity"), NULL, NULL);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_10, L"10%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_20, L"20%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_30, L"30%", NULL, NULL), ULONG_MAX);
@@ -1311,11 +1316,11 @@ PPH_EMENU PhpMipCreateMenu(
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_70, L"70%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_80, L"80%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_90, L"90%", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_OPAQUE, L"Opaque", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_OPAQUE, PhLocalizeString(L"Opaque"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, menuItem, ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MINIINFO_REFRESH, L"&Refresh\bF5", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MINIINFO_REFRESHAUTOMATICALLY, L"Refresh a&utomatically\bF6", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MINIINFO_REFRESH, PhLocalizeString(L"&Refresh\bF5"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MINIINFO_REFRESHAUTOMATICALLY, PhLocalizeString(L"Refresh a&utomatically\bF6"), NULL, NULL), ULONG_MAX);
 
     return menu;
 }
@@ -1657,7 +1662,7 @@ INT_PTR CALLBACK PhMipListSectionDialogProc(
             TreeNew_SetRedraw(listSection->TreeNewHandle, FALSE);
             TreeNew_SetCallback(listSection->TreeNewHandle, PhMipListSectionTreeNewCallback, listSection);
             TreeNew_SetRowHeight(listSection->TreeNewHandle, PhMipCalculateRowHeight(hwndDlg));
-            PhAddTreeNewColumnEx2(listSection->TreeNewHandle, MIP_SINGLE_COLUMN_ID, TRUE, L"Process", 1, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_CUSTOMDRAW);
+            PhAddTreeNewColumnEx2(listSection->TreeNewHandle, MIP_SINGLE_COLUMN_ID, TRUE, PhLocalizeString(L"Process"), 1, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_CUSTOMDRAW);
             TreeNew_SetRedraw(listSection->TreeNewHandle, TRUE);
 
             listSection->Callback(listSection, MiListSectionDialogCreated, hwndDlg, NULL);
@@ -2014,7 +2019,7 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             else
             {
                 getTitleText.Subtitle = PhFormatString(
-                    L"%s (%u processes)",
+                    PhLocalizeString(L"%s (%u processes)"),
                     processItem->ProcessName->Buffer,
                     node->ProcessGroup->Processes->Count
                     );
@@ -2027,16 +2032,18 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             if (node->RepresentativeIsHung)
             {
                 static CONST PH_STRINGREF hungPrefix = PH_STRINGREF_INIT(L"(Not responding) ");
+                PH_STRINGREF displayPrefix = PhLocalizeStringRef(&hungPrefix);
 
-                PhMoveReference(&getTitleText.Title, PhConcatStringRef2(&hungPrefix, &getTitleText.Title->sr));
+                PhMoveReference(&getTitleText.Title, PhConcatStringRef2(&displayPrefix, &getTitleText.Title->sr));
                 getTitleText.TitleColor = RGB(0xff, 0x00, 0x00);
             }
 
             if (node->RepresentativeIsTerminated)
             {
                 static CONST PH_STRINGREF terminatedPrefix = PH_STRINGREF_INIT(L"(Terminated) ");
+                PH_STRINGREF displayPrefix = PhLocalizeStringRef(&terminatedPrefix);
 
-                PhMoveReference(&getTitleText.Title, PhConcatStringRef2(&terminatedPrefix, &getTitleText.Title->sr));
+                PhMoveReference(&getTitleText.Title, PhConcatStringRef2(&displayPrefix, &getTitleText.Title->sr));
                 getTitleText.TitleColor = RGB(0xA9, 0xA9, 0xA9);
             }
 
@@ -2309,13 +2316,13 @@ VOID PhMipShowListSectionContextMenu(
     // TODO: If there are multiple processes, then create submenus for each process.
     PhAddMiniProcessMenuItems(menu, ListSection->SelectedRepresentativeProcessId);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PROCESS_GOTOPROCESS, L"&Go to process", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PROCESS_GOTOPROCESS, PhLocalizeString(L"&Go to process"), NULL, NULL), ULONG_MAX);
     PhSetFlagsEMenuItem(menu, ID_PROCESS_GOTOPROCESS, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
 
     if (selectedNode->ProcessGroup->Processes->Count != 1)
     {
         if (item = PhFindEMenuItem(menu, 0, NULL, ID_PROCESS_GOTOPROCESS))
-            PhModifyEMenuItem(item, PH_EMENU_MODIFY_TEXT, 0, L"&Go to processes", NULL);
+                    PhModifyEMenuItem(item, PH_EMENU_MODIFY_TEXT, 0, (PWSTR)PhLocalizeString(L"&Go to processes"), NULL);
     }
 
     memset(&menuInfo, 0, sizeof(PH_MINIINFO_LIST_SECTION_MENU_INFORMATION));
@@ -2404,7 +2411,7 @@ VOID PhMipHandleListSectionCommand(
 
             if (invalid)
             {
-                PhShowStatus(PhMainWndHandle, L"The process does not exist.", STATUS_INVALID_CID, 0);
+                PhShowStatus(PhMainWndHandle, PhLocalizeString(L"The process does not exist."), STATUS_INVALID_CID, 0);
             }
         }
         break;
@@ -2426,7 +2433,7 @@ BOOLEAN PhMipCpuListSectionCallback(
             PH_FORMAT format[3];
 
             // CPU    %.2f%%
-            PhInitFormatS(&format[0], L"CPU    ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"CPU    "));
             PhInitFormatF(&format[1], (PhCpuUserUsage + PhCpuKernelUsage) * 100, PhMaxPrecisionUnit);
             PhInitFormatC(&format[2], L'%');
 
@@ -2559,7 +2566,7 @@ BOOLEAN PhMipCommitListSectionCallback(
             FLOAT commitFraction = (FLOAT)PhPerfInformation.CommittedPages / PhPerfInformation.CommitLimit;
             PH_FORMAT format[5];
 
-            PhInitFormatS(&format[0], L"Commit    ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Commit    "));
             PhInitFormatSize(&format[1], UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE));
             PhInitFormatS(&format[2], L" (");
             PhInitFormatF(&format[3], commitFraction * 100, PhMaxPrecisionUnit);
@@ -2623,7 +2630,7 @@ BOOLEAN PhMipCommitListSectionCallback(
             privateBytes = *(PULONG64)getUsageText->SortData->UserData;
 
             PhMoveReference(&getUsageText->Line1, PhFormatSize(privateBytes, ULONG_MAX));
-            PhMoveReference(&getUsageText->Line2, PhCreateString(L"Private bytes"));
+            PhMoveReference(&getUsageText->Line2, PhCreateString(PhLocalizeString(L"Private bytes")));
             getUsageText->Line2Color = GetSysColor(COLOR_GRAYTEXT);
         }
         return TRUE;
@@ -2671,7 +2678,7 @@ BOOLEAN PhMipPhysicalListSectionCallback(
             FLOAT physicalPercent = physicalFraction * 100;
             PH_FORMAT format[5];
 
-            PhInitFormatS(&format[0], L"Physical    ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Physical    "));
             PhInitFormatSize(&format[1], UInt32x32To64(physicalUsage, PAGE_SIZE));
             PhInitFormatS(&format[2], L" (");
             PhInitFormatF(&format[3], physicalPercent, PhMaxPrecisionUnit);
@@ -2735,7 +2742,7 @@ BOOLEAN PhMipPhysicalListSectionCallback(
             privateBytes = *(PULONG64)getUsageText->SortData->UserData;
 
             PhMoveReference(&getUsageText->Line1, PhFormatSize(privateBytes, ULONG_MAX));
-            PhMoveReference(&getUsageText->Line2, PhCreateString(L"Working set"));
+            PhMoveReference(&getUsageText->Line2, PhCreateString(PhLocalizeString(L"Working set")));
             getUsageText->Line2Color = GetSysColor(COLOR_GRAYTEXT);
         }
         return TRUE;
@@ -2780,11 +2787,11 @@ BOOLEAN PhMipIoListSectionCallback(
         {
             PH_FORMAT format[6];
 
-            PhInitFormatS(&format[0], L"I/O    R: ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"I/O    R: "));
             PhInitFormatSizeWithPrecision(&format[1], PhIoReadDelta.Delta, 0);
-            PhInitFormatS(&format[2], L"  W: ");
+            PhInitFormatS(&format[2], PhLocalizeString(L"  W: "));
             PhInitFormatSizeWithPrecision(&format[3], PhIoWriteDelta.Delta, 0);
-            PhInitFormatS(&format[4], L"  O: ");
+            PhInitFormatS(&format[4], PhLocalizeString(L"  O: "));
             PhInitFormatSizeWithPrecision(&format[5], PhIoOtherDelta.Delta, 0);
 
             ListSection->Section->Parameters->SetSectionText(ListSection->Section,
@@ -2976,7 +2983,7 @@ static PPH_MIP_GRAPH_ROW_NODE PhMipGraphsCreateRowNode(
     PhInitializeTreeNewNode(&node->Node);
     PhInitializeGraphState(&node->GraphState);
     node->Kind = Definition->Kind;
-    node->Title = Definition->Title;
+    node->Title = PhLocalizeStringRef(&Definition->Title);
 
     return node;
 }
@@ -3102,9 +3109,9 @@ VOID PhMipGraphsFormatTooltipIo(
 {
     PH_FORMAT format[4];
 
-    PhInitFormatS(&format[0], L"R+O: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"R+O: "));
     PhInitFormatSizeWithPrecision(&format[1], PhIoReadDelta.Delta + PhIoOtherDelta.Delta, 1);
-    PhInitFormatS(&format[2], L"\nW: ");
+    PhInitFormatS(&format[2], PhLocalizeString(L"\nW: "));
     PhInitFormatSizeWithPrecision(&format[3], PhIoWriteDelta.Delta, 1);
 
     *TooltipText = PhFormat(format, RTL_NUMBER_OF(format), 64);
@@ -3116,9 +3123,9 @@ VOID PhMipGraphsFormatTooltipCommit(
 {
     PH_FORMAT format[4];
 
-    PhInitFormatS(&format[0], L"Used: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"Used: "));
     PhInitFormatSize(&format[1], UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE));
-    PhInitFormatS(&format[2], L"\nLimit: ");
+    PhInitFormatS(&format[2], PhLocalizeString(L"\nLimit: "));
     PhInitFormatSize(&format[3], UInt32x32To64(PhPerfInformation.CommitLimit, PAGE_SIZE));
 
     *TooltipText = PhFormat(format, RTL_NUMBER_OF(format), 64);
@@ -3133,9 +3140,9 @@ VOID PhMipGraphsFormatTooltipPhysical(
 
     physicalUsagePages = PhSystemBasicInformation.NumberOfPhysicalPages - PhPerfInformation.AvailablePages;
 
-    PhInitFormatS(&format[0], L"Used: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"Used: "));
     PhInitFormatSize(&format[1], UInt32x32To64(physicalUsagePages, PAGE_SIZE));
-    PhInitFormatS(&format[2], L"\nTotal: ");
+    PhInitFormatS(&format[2], PhLocalizeString(L"\nTotal: "));
     PhInitFormatSize(&format[3], UInt32x32To64(PhSystemBasicInformation.NumberOfPhysicalPages, PAGE_SIZE));
 
     *TooltipText = PhFormat(format, RTL_NUMBER_OF(format), 64);

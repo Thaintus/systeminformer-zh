@@ -125,26 +125,26 @@ PPH_STRING PvpPeGetClrFlagsText(
     PhInitializeStringBuilder(&stringBuilder, 256);
 
     if (PvImageCor20Header->Flags & COMIMAGE_FLAGS_ILONLY)
-        PhAppendStringBuilder2(&stringBuilder, L"IL only, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"IL only, "));
     if (PvImageCor20Header->Flags & COMIMAGE_FLAGS_32BITREQUIRED)
-        PhAppendStringBuilder2(&stringBuilder, L"32-bit only, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"32-bit only, "));
     if (PvImageCor20Header->Flags & COMIMAGE_FLAGS_32BITPREFERRED)
-        PhAppendStringBuilder2(&stringBuilder, L"32-bit preferred, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"32-bit preferred, "));
     if (PvImageCor20Header->Flags & COMIMAGE_FLAGS_IL_LIBRARY)
-        PhAppendStringBuilder2(&stringBuilder, L"IL library, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"IL library, "));
 
     if (PvImageCor20Header->StrongNameSignature.VirtualAddress != 0 && PvImageCor20Header->StrongNameSignature.Size != 0)
     {
         if (PvImageCor20Header->Flags & COMIMAGE_FLAGS_STRONGNAMESIGNED)
-            PhAppendStringBuilder2(&stringBuilder, L"Strong-name signed, ");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Strong-name signed, "));
         else
-            PhAppendStringBuilder2(&stringBuilder, L"Strong-name delay signed, ");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Strong-name delay signed, "));
     }
 
     if (PvImageCor20Header->Flags & COMIMAGE_FLAGS_NATIVE_ENTRYPOINT)
-        PhAppendStringBuilder2(&stringBuilder, L"Native entry-point, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Native entry-point, "));
     if (PvImageCor20Header->Flags & COMIMAGE_FLAGS_TRACKDEBUGDATA)
-        PhAppendStringBuilder2(&stringBuilder, L"Track debug data, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Track debug data, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -230,7 +230,7 @@ PPH_STRING PvpPeClrGetMvid(
                 hash = PhBufferToHexStringEx(PTR_ADD_OFFSET(ClrMetaData, streamHeader->Offset), sizeof(GUID), FALSE);
 
                 guidMvidString = PhFormatString(
-                    L"%s (%s) (deterministic)",
+                    PhLocalizeString(L"%s (%s) (deterministic)"),
                     PhGetStringOrEmpty(string),
                     PhGetStringOrEmpty(hash)
                     );
@@ -470,11 +470,11 @@ INT_PTR CALLBACK PvpPeClrDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 80, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"RVA (start)");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, L"RVA (end)");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 100, L"Size");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 80, L"Hash");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 80, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"RVA (start)"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, PhLocalizeString(L"RVA (end)"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 100, PhLocalizeString(L"Size"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 80, PhLocalizeString(L"Hash"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(L"ImageClrListViewColumns", context->ListViewHandle);
             PvSetListViewImageList(context->WindowHandle, context->ListViewHandle);

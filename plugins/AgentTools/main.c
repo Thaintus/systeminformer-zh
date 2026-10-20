@@ -71,8 +71,8 @@ LOGICAL DllMain(
             if (!PluginInstance)
                 return FALSE;
 
-            info->DisplayName = L"Agent Tools";
-            info->Description = L"Exposes System Informer's process data and actions to AI agents over the Model Context Protocol.";
+            info->DisplayName = PhLocalizeString(L"Agent Tools");
+            info->Description = PhLocalizeString(L"Exposes System Informer's process data and actions to AI agents over the Model Context Protocol.");
 
             PhRegisterCallback(
                 PhGetPluginCallback(PluginInstance, PluginCallbackLoad),

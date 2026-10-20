@@ -269,7 +269,7 @@ ULONG EtAddAcpiGroup(
     )
 {
     ULONG group = Context->GroupCounter++;
-    PhAddListViewGroup(Context->ListViewHandle, group, Name);
+    PhAddListViewGroup(Context->ListViewHandle, group, PhLocalizeString(Name));
     return group;
 }
 
@@ -281,7 +281,7 @@ VOID EtAddAcpiItem(
     )
 {
     ULONG index = Context->IndexCounter++;
-    PhAddListViewGroupItem(Context->ListViewHandle, Group, index, Name, NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, Group, index, PhLocalizeString(Name), NULL);
     PhSetListViewSubItem(Context->ListViewHandle, index, 1, Value);
 }
 
@@ -445,21 +445,21 @@ PCWSTR EtAcpiAddressSpaceString(
     switch (AddressSpaceId)
     {
     case 0:
-        return L"System memory";
+        return PhLocalizeString(L"System memory");
     case 1:
-        return L"System I/O";
+        return PhLocalizeString(L"System I/O");
     case 2:
-        return L"PCI configuration";
+        return PhLocalizeString(L"PCI configuration");
     case 3:
-        return L"Embedded controller";
+        return PhLocalizeString(L"Embedded controller");
     case 4:
         return L"SMBus";
     case 0x0a:
         return L"PCC";
     case 0x7f:
-        return L"Functional fixed hardware";
+        return PhLocalizeString(L"Functional fixed hardware");
     default:
-        return L"Unknown";
+        return PhLocalizeString(L"Unknown");
     }
 }
 
@@ -477,7 +477,7 @@ VOID EtAcpiGenericAddress(
     PhInitFormatI64X(&format[2], Address->Address);
     PhInitFormatS(&format[3], L" (");
     PhInitFormatU(&format[4], Address->BitWidth);
-    PhInitFormatS(&format[5], L" bits)");
+    PhInitFormatS(&format[5], PhLocalizeString(L" bits)"));
     string = PhFormat(format, 6, 40);
     EtAddAcpiItem(Context, Group, Name, PhGetString(string));
     PhDereferenceObject(string);
@@ -569,19 +569,19 @@ PCWSTR EtAcpiMadtEntryTypeString(
     switch (Type)
     {
     case ET_MADT_PROCESSOR_LOCAL_APIC:
-        return L"Processor local APIC";
+        return PhLocalizeString(L"Processor local APIC");
     case ET_MADT_IO_APIC:
         return L"I/O APIC";
     case ET_MADT_ISA_VECTOR_OVERRIDE:
-        return L"Interrupt source override";
+        return PhLocalizeString(L"Interrupt source override");
     case ET_MADT_IO_NMI_SOURCE:
-        return L"I/O NMI source";
+        return PhLocalizeString(L"I/O NMI source");
     case ET_MADT_LOCAL_NMI_SOURCE:
-        return L"Local NMI source";
+        return PhLocalizeString(L"Local NMI source");
     case ET_MADT_PROCESSOR_LOCAL_X2APIC:
-        return L"Processor local x2APIC";
+        return PhLocalizeString(L"Processor local x2APIC");
     default:
-        return L"Other";
+        return PhLocalizeString(L"Other");
     }
 }
 
@@ -731,7 +731,7 @@ VOID EtAcpiMcfg(
         PH_FORMAT format[2];
         PPH_STRING name;
 
-        PhInitFormatS(&format[0], L"Configuration space #");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Configuration space #"));
         PhInitFormatU(&format[1], number++);
         name = PhFormat(format, 2, 30);
 
@@ -784,7 +784,7 @@ VOID EtAcpiSrat(
             if (entry + sizeof(*proc) <= end) {
                 ULONG proxDomain = proc->ProximityDomainLo | (proc->ProximityDomainHi[0] << 8) | (proc->ProximityDomainHi[1] << 16) | (proc->ProximityDomainHi[2] << 24);
                 PH_FORMAT fmt[4];
-                PhInitFormatS(&fmt[0], L"Processor APIC (Node: ");
+                PhInitFormatS(&fmt[0], PhLocalizeString(L"Processor APIC (Node: "));
                 PhInitFormatU(&fmt[1], proxDomain);
                 PhInitFormatS(&fmt[2], L", APIC ID: ");
                 PhInitFormatU(&fmt[3], proc->ApicId);
@@ -804,9 +804,9 @@ VOID EtAcpiSrat(
                 PET_ACPI_SRAT_MEMORY mem = (PET_ACPI_SRAT_MEMORY)entry;
                 if (entry + sizeof(*mem) <= end) {
                     PH_FORMAT fmt[4];
-                    PhInitFormatS(&fmt[0], L"Memory (Node: ");
+                    PhInitFormatS(&fmt[0], PhLocalizeString(L"Memory (Node: "));
                     PhInitFormatU(&fmt[1], mem->ProximityDomain);
-                    PhInitFormatS(&fmt[2], L", Base: 0x");
+                    PhInitFormatS(&fmt[2], PhLocalizeString(L", Base: 0x"));
                     PhInitFormatI64X(&fmt[3], mem->BaseAddress);
                     PPH_STRING nameStr = PhFormat(fmt, 4, 50);
                     ULONG entryGroup = EtAddAcpiGroup(Context, PhGetString(nameStr));
@@ -822,7 +822,7 @@ VOID EtAcpiSrat(
         default:
             {
                 PH_FORMAT fmt[2];
-                PhInitFormatS(&fmt[0], L"Unknown SRAT Entry Type ");
+                PhInitFormatS(&fmt[0], PhLocalizeString(L"Unknown SRAT Entry Type "));
                 PhInitFormatU(&fmt[1], type);
                 PPH_STRING nameStr = PhFormat(fmt, 2, 40);
                 ULONG entryGroup = EtAddAcpiGroup(Context, PhGetString(nameStr));
@@ -882,7 +882,7 @@ VOID EtAcpiGenericTable(
     PPH_STRING name;
     PPH_STRING signature;
     signature = EtAcpiSignatureToString(Header->Signature);
-    name = PhConcatStrings2(L"Table ", PhGetString(signature));
+    name = PhConcatStrings2(PhLocalizeString(L"Table "), PhGetString(signature));
 
     ULONG group = EtAddAcpiGroup(Context, PhGetString(name));
 
@@ -1142,8 +1142,8 @@ INT_PTR CALLBACK EtAcpiTableDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 220, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 220, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
@@ -1215,7 +1215,7 @@ INT_PTR CALLBACK EtAcpiTableDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

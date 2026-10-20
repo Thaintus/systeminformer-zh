@@ -12,6 +12,7 @@
 
 #include <phapp.h>
 #include <hndlprv.h>
+#include <procprv.h>
 
 #include <hndlinfo.h>
 #include <kphuser.h>
@@ -20,6 +21,7 @@
 #include <workqueue.h>
 
 #include <extmgri.h>
+#include <localizationp.h>
 
 typedef struct _PH_HANDLE_QUERY_DATA
 {
@@ -37,6 +39,7 @@ typedef struct _PH_HANDLE_QUERY_S1_DATA
     PPH_STRING TypeName;
     PPH_STRING ObjectName;
     PPH_STRING BestObjectName;
+    PPH_STRING DisplayBestObjectName;
     ULONG FileFlags;
 } PH_HANDLE_QUERY_S1_DATA, *PPH_HANDLE_QUERY_S1_DATA;
 
@@ -81,6 +84,45 @@ VOID PhpClearHandleQueryData(
 
 PPH_OBJECT_TYPE PhHandleProviderType = NULL;
 PPH_OBJECT_TYPE PhHandleItemType = NULL;
+
+// Private extension leaves PH_HANDLE_ITEM and existing plugin offsets unchanged.
+static PH_EM_APP_CONTEXT PhpHandleDisplayAppContext;
+static const PH_STRINGREF PhpHandleDisplayAppName = PH_STRINGREF_INIT(L"SystemInformer.Localization");
+
+static VOID NTAPI PhpHandleDisplayCreate(PVOID Object, PH_EM_OBJECT_TYPE ObjectType, PVOID Extension)
+{
+    PhpInitializeDisplayNameCache(Extension);
+}
+
+static VOID NTAPI PhpHandleDisplayDelete(PVOID Object, PH_EM_OBJECT_TYPE ObjectType, PVOID Extension)
+{
+    PhpUpdateDisplayNameCache(Extension, NULL, NULL);
+}
+
+VOID PhInitializeHandleDisplayNames(VOID)
+{
+    // Called during startup, after the extension manager and before plugins/items.
+    PhEmInitializeAppContext(&PhpHandleDisplayAppContext, &PhpHandleDisplayAppName);
+    PhEmSetObjectExtension(&PhpHandleDisplayAppContext, EmHandleItemType,
+        sizeof(PHP_DISPLAY_NAME_CACHE), PhpHandleDisplayCreate, PhpHandleDisplayDelete);
+}
+
+static PPHP_DISPLAY_NAME_CACHE PhpGetHandleDisplayCache(PPH_HANDLE_ITEM HandleItem)
+{
+    return PhEmGetObjectExtension(&PhpHandleDisplayAppContext, EmHandleItemType, HandleItem);
+}
+
+PPH_STRING PhReferenceHandleItemNameForDisplay(PPH_HANDLE_ITEM HandleItem)
+{
+    PPH_STRING displayName;
+    PhpReferenceDisplayNameCache(PhpGetHandleDisplayCache(HandleItem), NULL, &displayName);
+    return displayName;
+}
+
+VOID PhSetHandleItemNameForDisplay(PPH_HANDLE_ITEM HandleItem, PPH_STRING DisplayName)
+{
+    PhpUpdateDisplayNameCache(PhpGetHandleDisplayCache(HandleItem), HandleItem->BestObjectName, DisplayName);
+}
 
 /**
  * Creates a handle provider for a process.
@@ -416,6 +458,8 @@ BOOLEAN PhpClearHandleItemName(
 {
     BOOLEAN modified = FALSE;
 
+    PhpUpdateDisplayNameCache(PhpGetHandleDisplayCache(HandleItem), NULL, NULL);
+
     if (!HandleItem->NameResolved)
     {
         HandleItem->NameResolved = TRUE;
@@ -452,7 +496,11 @@ NTSTATUS PhpHandleQueryStage1Worker(
     PPH_HANDLE_PROVIDER handleProvider = data->Header.HandleProvider;
     PPH_HANDLE_ITEM handleItem = data->Header.HandleItem;
 
-    data->Status = PhGetHandleInformationEx(
+    static const PH_HANDLE_NAME_DISPLAY_CALLBACKS callbacks = {
+        PhGetClientIdName, PhGetClientIdNameWithDisplay
+    };
+
+    data->Status = PhGetHandleInformationExWithDisplay(
         handleProvider->ProcessHandle,
         handleItem->Handle,
         handleItem->TypeIndex,
@@ -462,7 +510,9 @@ NTSTATUS PhpHandleQueryStage1Worker(
         &data->TypeName,
         &data->ObjectName,
         &data->BestObjectName,
-        NULL
+        NULL,
+        &data->DisplayBestObjectName,
+        &callbacks
         );
 
     if (PhIsNullOrEmptyString(data->TypeName))
@@ -545,6 +595,7 @@ BOOLEAN PhpFillHandleItemStage1(
 {
     PPH_HANDLE_ITEM handleItem = Data->Header.HandleItem;
     BOOLEAN modified = FALSE;
+    PPH_STRING previousDisplayName;
 
     if (!NT_SUCCESS(Data->Status))
     {
@@ -596,6 +647,14 @@ BOOLEAN PhpFillHandleItemStage1(
         modified = TRUE;
     }
 
+    previousDisplayName = PhReferenceHandleItemNameForDisplay(handleItem);
+    if (PhCompareStringWithNull(previousDisplayName,
+        Data->DisplayBestObjectName ? Data->DisplayBestObjectName : handleItem->BestObjectName, FALSE) != 0)
+        modified = TRUE;
+    PhpUpdateDisplayNameCache(PhpGetHandleDisplayCache(handleItem),
+        handleItem->BestObjectName, Data->DisplayBestObjectName);
+    PhClearReference(&previousDisplayName);
+
     if ((handleItem->FileFlags & PH_HANDLE_FILE_SHARED_MASK) != Data->FileFlags)
     {
         handleItem->FileFlags &= ~PH_HANDLE_FILE_SHARED_MASK;
@@ -620,6 +679,7 @@ VOID PhpFreeHandleQueryData(
     if (stage1Data->TypeName) PhDereferenceObject(stage1Data->TypeName);
     if (stage1Data->ObjectName) PhDereferenceObject(stage1Data->ObjectName);
     if (stage1Data->BestObjectName) PhDereferenceObject(stage1Data->BestObjectName);
+    PhClearReference(&stage1Data->DisplayBestObjectName);
 
     PhDereferenceObject(Data->HandleItem);
     PhFree(Data);
@@ -943,3 +1003,102 @@ VOID PhHandleProviderUpdate(
 
     PhInvokeCallback(&handleProvider->HandleUpdatedEvent, NULL);
 }
+
+#ifdef DEBUG
+// Explicit, isolated diagnostic entry. Uses real provider queue/commit/delete
+// code, synthetic captured results and one invalid-handle worker request.
+static VOID PhpQueueCapturedHandleTestResult(PPH_HANDLE_PROVIDER Provider,
+    PPH_HANDLE_ITEM Item, NTSTATUS Status, PPH_STRING Raw, PPH_STRING Display)
+{
+    PPH_HANDLE_QUERY_S1_DATA data = PhAllocateZero(sizeof(PH_HANDLE_QUERY_S1_DATA));
+    data->Header.HandleProvider = Provider;
+    data->Header.HandleItem = PhReferenceObject(Item);
+    data->Status = Status;
+    data->BestObjectName = Raw ? PhReferenceObject(Raw) : NULL;
+    data->DisplayBestObjectName = Display ? PhReferenceObject(Display) : NULL;
+    RtlInterlockedPushEntrySList(&Provider->QueryListHead, &data->Header.ListEntry);
+}
+
+NTSTATUS PhTestHandleDisplayProvider(PPH_STRING *Report)
+{
+    PPH_HANDLE_PROVIDER provider = NULL;
+    PPH_HANDLE_ITEM item = NULL;
+    PPH_STRING raw = PhCreateString(L"Original process label");
+    PPH_STRING display = PhCreateString(L"\x663e\x793a\x540d\x79f0");
+    PPH_STRING staleRaw = PhCreateString(L"Stale original");
+    PPH_STRING staleDisplay = PhCreateString(L"Stale display");
+    PPH_STRING retained = NULL, observed = NULL;
+    HANDLE fakeHandle = (HANDLE)(LONG_PTR)-8;
+    ULONG checks = 0;
+    BOOLEAN workerExecuted = FALSE;
+    ULONG failedLine = 0;
+    ULONGLONG deadline;
+    NTSTATUS result = STATUS_UNSUCCESSFUL;
+#define PHP_PROVIDER_VERIFY(expression) do { if (!(expression)) { failedLine = __LINE__; goto Cleanup; } checks++; } while (0)
+    PHP_PROVIDER_VERIFY(KsiLevel() == KphLevelNone);
+    provider = PhCreateHandleProvider(NtCurrentProcessId());
+    PHP_PROVIDER_VERIFY(NT_SUCCESS(provider->RunStatus));
+    item = PhCreateHandleItem(NULL);
+    item->Handle = fakeHandle;
+    item->TypeIndex = PhGetObjectTypeNumberZ(L"Event");
+    PhReferenceObject(item); // hash table ownership, distinct from this test
+    PhpAddHandleItem(provider, item);
+    PhpQueueCapturedHandleTestResult(provider, item, STATUS_SUCCESS, raw, display);
+    PhpFlushHandleQueryData(provider);
+    retained = PhReferenceHandleItemNameForDisplay(item);
+    PHP_PROVIDER_VERIFY(PhEqualString(item->BestObjectName, raw, FALSE));
+    PHP_PROVIDER_VERIFY(PhEqualString(retained, display, FALSE));
+
+    // Clear via the real failure path; the simulated UI keeps its own ref.
+    PhpQueueCapturedHandleTestResult(provider, item, STATUS_IO_TIMEOUT, NULL, NULL);
+    PhpFlushHandleQueryData(provider);
+    observed = PhReferenceHandleItemNameForDisplay(item);
+    PHP_PROVIDER_VERIFY(observed == NULL && item->BestObjectName == NULL);
+    PHP_PROVIDER_VERIFY(PhEqualString(retained, display, FALSE));
+
+    // Cancel/discard an actual queued result: both owned strings are released.
+    PhpQueueCapturedHandleTestResult(provider, item, STATUS_SUCCESS, staleRaw, staleDisplay);
+    PHP_PROVIDER_VERIFY(PhGetObjectRefCount(staleRaw) == 2 && PhGetObjectRefCount(staleDisplay) == 2);
+    PhpClearHandleQueryData(provider);
+    PHP_PROVIDER_VERIFY(PhGetObjectRefCount(staleRaw) == 1 && PhGetObjectRefCount(staleDisplay) == 1);
+
+    // Queue against old identity, delete it, and reuse the same numeric handle.
+    PhpQueueCapturedHandleTestResult(provider, item, STATUS_SUCCESS, staleRaw, staleDisplay);
+    PhpRemoveHandleItem(provider, item);
+    PhDereferenceObject(item);
+    item = PhCreateHandleItem(NULL);
+    item->Handle = fakeHandle;
+    item->TypeIndex = PhGetObjectTypeNumberZ(L"Event");
+    PhReferenceObject(item);
+    PhpAddHandleItem(provider, item);
+    PhpFlushHandleQueryData(provider);
+    observed = PhReferenceHandleItemNameForDisplay(item);
+    PHP_PROVIDER_VERIFY(observed == NULL && item->BestObjectName == NULL);
+    PHP_PROVIDER_VERIFY(PhGetObjectRefCount(staleRaw) == 1 && PhGetObjectRefCount(staleDisplay) == 1);
+    PHP_PROVIDER_VERIFY(PhEqualString(retained, display, FALSE));
+
+    // Real background work queue + invalid handle query + result queue + flush.
+    // It cannot reach a file timeout or driver operation with this handle.
+    workerExecuted = TRUE;
+    PhpQueueHandleQueryStage1(provider, item);
+    deadline = GetTickCount64() + 5000;
+    while (!RtlQueryDepthSList(&provider->QueryListHead) && GetTickCount64() < deadline) Sleep(1);
+    PHP_PROVIDER_VERIFY(RtlQueryDepthSList(&provider->QueryListHead) != 0);
+    PhpFlushHandleQueryData(provider);
+    observed = PhReferenceHandleItemNameForDisplay(item);
+    PHP_PROVIDER_VERIFY(item->NameResolved && observed == NULL && item->BestObjectName == NULL);
+    while (PhGetObjectRefCount(provider) != 1 && GetTickCount64() < deadline) Sleep(1);
+    PHP_PROVIDER_VERIFY(PhGetObjectRefCount(provider) == 1);
+    result = STATUS_SUCCESS;
+Cleanup:
+    if (item) PhDereferenceObject(item);
+    if (provider) PhDereferenceObject(provider);
+    PhClearReference(&observed); PhClearReference(&retained);
+    PhDereferenceObject(raw); PhDereferenceObject(display);
+    PhDereferenceObject(staleRaw); PhDereferenceObject(staleDisplay);
+    *Report = PhFormatString(L"{\"passed\":%s,\"checks\":%lu,\"failed_line\":%lu,\"driver_calls\":false,\"real_worker_invalid_handle\":%s,\"timeout_status_injected\":true}\r\n",
+        NT_SUCCESS(result) ? L"true" : L"false", checks, failedLine, workerExecuted ? L"true" : L"false");
+#undef PHP_PROVIDER_VERIFY
+    return result;
+}
+#endif

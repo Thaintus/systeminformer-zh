@@ -68,13 +68,13 @@ BEGIN
     CONTROL         "Automatic scanning",IDC_HA_LOOKUPS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,31,100,10
     CONTROL         "Automatic submission",IDC_HA_SUBMIT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,120,31,110,10
     PUSHBUTTON      "Change",IDC_APIKEYIDBTN,16,45,50,14
-    LTEXT           "API key:",IDC_STATIC,72,48,30,8
-    LTEXT           "",IDC_HA_KEY_STATUS,103,48,199,8
+    LTEXT           "API key:",IDC_STATIC,72,48,42,8
+    LTEXT           "",IDC_HA_KEY_STATUS,116,48,186,8
     GROUPBOX        "VirusTotal",IDC_VT_GROUP,7,67,300,44
     CONTROL         "Automatic scanning",IDC_VT_LOOKUPS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,79,130,10
     PUSHBUTTON      "Change",IDC_VTKEYIDBTN,16,93,50,14
-    LTEXT           "API key:",IDC_STATIC,72,96,30,8
-    LTEXT           "",IDC_VT_KEY_STATUS,103,96,199,8
+    LTEXT           "API key:",IDC_STATIC,72,96,42,8
+    LTEXT           "",IDC_VT_KEY_STATUS,116,96,186,8
     GROUPBOX        "Scan exclusions",IDC_EXCLUDE_GROUP,7,115,300,111
     LTEXT           "Regex matched against the full file path; automatic scanning only.",IDC_STATIC,16,126,284,8
     LISTBOX         IDC_EXCLUDE_LIST,16,138,224,66,LBS_NOINTEGRALHEIGHT | LBS_NOTIFY | WS_VSCROLL | WS_TABSTOP
@@ -166,3 +166,7 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
+
+#ifndef APSTUDIO_INVOKED
+#include "OnlineChecks.zh-CN.rcinc"
+#endif

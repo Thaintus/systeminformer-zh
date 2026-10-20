@@ -68,25 +68,25 @@ VOID PhInitializeMemoryList(
     TreeNew_SetCallback(TreeNewHandle, PhpMemoryTreeNewCallback, Context);
 
     // Default columns
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_BASEADDRESS, TRUE, L"Base address", 120, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), -2, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_TYPE, TRUE, L"Type", 90, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_SIZE, TRUE, L"Size", 80, PH_ALIGN_RIGHT, 1, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_PROTECTION, TRUE, L"Protection", 60, PH_ALIGN_LEFT, 2, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_USE, TRUE, L"Use", 200, PH_ALIGN_LEFT, 3, 0);
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_TOTALWS, TRUE, L"Total WS", 80, PH_ALIGN_RIGHT, 4, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_PRIVATEWS, TRUE, L"Private WS", 80, PH_ALIGN_RIGHT, 5, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_SHAREABLEWS, TRUE, L"Shareable WS", 80, PH_ALIGN_RIGHT, 6, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_SHAREDWS, TRUE, L"Shared WS", 80, PH_ALIGN_RIGHT, 7, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_LOCKEDWS, TRUE, L"Locked WS", 80, PH_ALIGN_RIGHT, 8, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_BASEADDRESS, TRUE, PhLocalizeString(L"Base address"), 120, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), -2, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_TYPE, TRUE, PhLocalizeString(L"Type"), 90, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_SIZE, TRUE, PhLocalizeString(L"Size"), 80, PH_ALIGN_RIGHT, 1, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_PROTECTION, TRUE, PhLocalizeString(L"Protection"), 60, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_USE, TRUE, PhLocalizeString(L"Use"), 200, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_TOTALWS, TRUE, PhLocalizeString(L"Total WS"), 80, PH_ALIGN_RIGHT, 4, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_PRIVATEWS, TRUE, PhLocalizeString(L"Private WS"), 80, PH_ALIGN_RIGHT, 5, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_SHAREABLEWS, TRUE, PhLocalizeString(L"Shareable WS"), 80, PH_ALIGN_RIGHT, 6, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_SHAREDWS, TRUE, PhLocalizeString(L"Shared WS"), 80, PH_ALIGN_RIGHT, 7, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_LOCKEDWS, TRUE, PhLocalizeString(L"Locked WS"), 80, PH_ALIGN_RIGHT, 8, DT_RIGHT, TRUE);
     // Customizable columns
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_COMMITTED, FALSE, L"Committed", 80, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_PRIVATE, FALSE, L"Private", 80, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_SIGNING_LEVEL, FALSE, L"Signing level", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_ORIGINAL_PROTECTION, FALSE, L"Original protection", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_ORIGINAL_PAGES, FALSE, L"Original pages", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_MODIFIED_PAGES, TRUE, L"Modified pages", 90, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_REGIONTYPE, FALSE, L"Region type", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_PRIORITY, FALSE, L"Priority", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_COMMITTED, FALSE, PhLocalizeString(L"Committed"), 80, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(TreeNewHandle, PHMMTLC_PRIVATE, FALSE, PhLocalizeString(L"Private"), 80, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_SIGNING_LEVEL, FALSE, PhLocalizeString(L"Signing level"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_ORIGINAL_PROTECTION, FALSE, PhLocalizeString(L"Original protection"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_ORIGINAL_PAGES, FALSE, PhLocalizeString(L"Original pages"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_MODIFIED_PAGES, TRUE, PhLocalizeString(L"Modified pages"), 90, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_REGIONTYPE, FALSE, PhLocalizeString(L"Region type"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PHMMTLC_PRIORITY, FALSE, PhLocalizeString(L"Priority"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
 
     PhCmInitializeManager(&Context->Cm, TreeNewHandle, PHMMTLC_MAXIMUM, PhpMemoryTreeNewPostSortFunction);
     PhInitializeTreeNewFilterSupport(&Context->AllocationTreeFilterSupport, TreeNewHandle, Context->AllocationBaseNodeList);
@@ -576,8 +576,14 @@ extern PCWSTR PhGetProcessHeapClassText(
     _In_ ULONG HeapClass
     );
 
-PPH_STRING NTAPI PhGetMemoryRegionUseText(
-    _In_ PPH_MEMORY_ITEM MemoryItem
+static PCWSTR PhpMemoryUseText(PCWSTR Text, BOOLEAN ForDisplay)
+{
+    return ForDisplay ? PhLocalizeString(Text) : Text;
+}
+
+static PPH_STRING PhpGetMemoryRegionUseText(
+    _In_ PPH_MEMORY_ITEM MemoryItem,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PH_MEMORY_REGION_TYPE type = MemoryItem->RegionType;
@@ -600,64 +606,78 @@ PPH_STRING NTAPI PhGetMemoryRegionUseText(
         return PhCreateString(L"HYPERVISOR_SHARED_DATA");
     case PebRegion:
     case Peb32Region:
-        return PhFormatString(L"PEB%s", type == Peb32Region ? L" 32-bit" : L"");
+        return PhFormatString(PhpMemoryUseText(L"PEB%s", ForDisplay), type == Peb32Region ? L" 32-bit" : L"");
     case TebRegion:
     case Teb32Region:
-        return PhFormatString(L"TEB%s (thread %lu)",
+        return PhFormatString(PhpMemoryUseText(L"TEB%s (thread %lu)", ForDisplay),
             type == Teb32Region ? L" 32-bit" : L"", HandleToUlong(MemoryItem->u.Teb.ThreadId));
     case StackRegion:
     case Stack32Region:
-        return PhFormatString(L"Stack%s (thread %lu)",
+        return PhFormatString(PhpMemoryUseText(L"Stack%s (thread %lu)", ForDisplay),
             type == Stack32Region ? L" 32-bit" : L"", HandleToUlong(MemoryItem->u.Stack.ThreadId));
     case HeapRegion:
     case Heap32Region:
-        return PhFormatString(L"%s%s (ID %lu)",
-            MemoryItem->u.Heap.ClassValid ? PhGetProcessHeapClassText(MemoryItem->u.Heap.Class) : L"Heap",
+        return PhFormatString(PhpMemoryUseText(L"%s%s (ID %lu)", ForDisplay),
+            MemoryItem->u.Heap.ClassValid ? PhpMemoryUseText(PhGetProcessHeapClassText(MemoryItem->u.Heap.Class), ForDisplay) : PhpMemoryUseText(L"Heap", ForDisplay),
             type == Heap32Region ? L" 32-bit" : L"", (ULONG)MemoryItem->u.Heap.Index + 1);
     case HeapSegmentRegion:
     case HeapSegment32Region:
-        return PhFormatString(L"%s Segment%s (ID %lu)",
-            MemoryItem->u.HeapSegment.HeapItem->u.Heap.ClassValid ? PhGetProcessHeapClassText(MemoryItem->u.HeapSegment.HeapItem->u.Heap.Class) : L"Heap",
+        return PhFormatString(PhpMemoryUseText(L"%s Segment%s (ID %lu)", ForDisplay),
+            MemoryItem->u.HeapSegment.HeapItem->u.Heap.ClassValid ? PhpMemoryUseText(PhGetProcessHeapClassText(MemoryItem->u.HeapSegment.HeapItem->u.Heap.Class), ForDisplay) : PhpMemoryUseText(L"Heap", ForDisplay),
             type == HeapSegment32Region ? L" 32-bit" : L"", (ULONG)MemoryItem->u.HeapSegment.HeapItem->u.Heap.Index + 1);
     case CfgBitmapRegion:
     case CfgBitmap32Region:
-        return PhFormatString(L"CFG Bitmap%s",
+        return PhFormatString(PhpMemoryUseText(L"CFG Bitmap%s", ForDisplay),
             type == CfgBitmap32Region ? L" 32-bit" : L"");
     case ApiSetMapRegion:
-        return PhFormatString(L"ApiSetMap");
+        return PhFormatString(PhpMemoryUseText(L"ApiSetMap", ForDisplay));
     case ReadOnlySharedMemoryRegion:
-        return PhFormatString(L"CSR shared memory");
+        return PhFormatString(PhpMemoryUseText(L"CSR shared memory", ForDisplay));
     case CodePageDataRegion:
-        return PhFormatString(L"CodePage data");
+        return PhFormatString(PhpMemoryUseText(L"CodePage data", ForDisplay));
     case GdiSharedHandleTableRegion:
-        return PhFormatString(L"GDI shared handle table");
+        return PhFormatString(PhpMemoryUseText(L"GDI shared handle table", ForDisplay));
     case ShimDataRegion:
-        return PhFormatString(L"Shim data");
+        return PhFormatString(PhpMemoryUseText(L"Shim data", ForDisplay));
     case ActivationContextDataRegion:
         switch (MemoryItem->u.ActivationContextData.Type)
         {
         case ProcessActivationContext:
-            return PhFormatString(L"Process activation context data");
+            return PhFormatString(PhpMemoryUseText(L"Process activation context data", ForDisplay));
         case SystemActivationContext:
-            return PhFormatString(L"System activation context data");
+            return PhFormatString(PhpMemoryUseText(L"System activation context data", ForDisplay));
         default:
-            return PhFormatString(L"Activation context data");
+            return PhFormatString(PhpMemoryUseText(L"Activation context data", ForDisplay));
         }
     case WerRegistrationDataRegion:
-        return PhFormatString(L"WER registration data");
+        return PhFormatString(PhpMemoryUseText(L"WER registration data", ForDisplay));
     case SiloSharedDataRegion:
-        return PhFormatString(L"Silo shared data");
+        return PhFormatString(PhpMemoryUseText(L"Silo shared data", ForDisplay));
     case TelemetryCoverageRegion:
-        return PhFormatString(L"Telemetry coverage map");
+        return PhFormatString(PhpMemoryUseText(L"Telemetry coverage map", ForDisplay));
     case ProcessParametersRegion:
-        return PhFormatString(L"USER_PROCESS_PARAMETERS");
+        return PhFormatString(PhpMemoryUseText(L"USER_PROCESS_PARAMETERS", ForDisplay));
     case LeapSecondDataRegion:
-        return PhFormatString(L"LEAP_SECOND_DATA");
+        return PhFormatString(PhpMemoryUseText(L"LEAP_SECOND_DATA", ForDisplay));
     case DesktopHeapRegion:
-        return PhFormatString(L"Desktop heap");
+        return PhFormatString(PhpMemoryUseText(L"Desktop heap", ForDisplay));
     default:
         return NULL;
     }
+}
+
+PPH_STRING NTAPI PhGetMemoryRegionUseText(
+    _In_ PPH_MEMORY_ITEM MemoryItem
+    )
+{
+    return PhpGetMemoryRegionUseText(MemoryItem, FALSE);
+}
+
+PPH_STRING PhGetMemoryRegionUseTextForDisplay(
+    _In_ PPH_MEMORY_ITEM MemoryItem
+    )
+{
+    return PhpGetMemoryRegionUseText(MemoryItem, TRUE);
 }
 
 VOID PhpUpdateMemoryNodeUseText(
@@ -665,7 +685,7 @@ VOID PhpUpdateMemoryNodeUseText(
     )
 {
     if (!MemoryNode->UseText)
-        MemoryNode->UseText = PhGetMemoryRegionUseText(MemoryNode->MemoryItem);
+        MemoryNode->UseText = PhGetMemoryRegionUseTextForDisplay(MemoryNode->MemoryItem);
 }
 
 VOID PhpUpdateMemoryRegionTypeExText(
@@ -965,9 +985,9 @@ BOOLEAN NTAPI PhpMemoryTreeNewCallback(
                     if (FlagOn(memoryItem->State, MEM_FREE))
                     {
                         if (memoryItem->RegionType == UnusableRegion)
-                            PhInitializeStringRef(&getCellText->Text, L"Free (Unusable)");
+                            PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Free (Unusable)"));
                         else
-                            PhInitializeStringRef(&getCellText->Text, L"Free");
+                            PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Free"));
                     }
                     else if (node->IsAllocationBase)
                     {
@@ -975,8 +995,7 @@ BOOLEAN NTAPI PhpMemoryTreeNewCallback(
 
                         if (string = PhGetMemoryTypeString(memoryItem->Type))
                         {
-                            getCellText->Text.Length = string->Length;
-                            getCellText->Text.Buffer = string->Buffer;
+                            getCellText->Text = PhLocalizeStringRefContext(L"typed-value", string);
                         }
                         else
                         {
@@ -988,9 +1007,9 @@ BOOLEAN NTAPI PhpMemoryTreeNewCallback(
                         PH_FORMAT format[3];
                         SIZE_T returnLength;
 
-                        PhInitFormatSR(&format[0], *PhGetMemoryTypeString(memoryItem->Type));
+                        PhInitFormatSR(&format[0], PhLocalizeStringRefContext(L"typed-value", PhGetMemoryTypeString(memoryItem->Type)));
                         PhInitFormatS(&format[1], L": ");
-                        PhInitFormatSR(&format[2], *PhGetMemoryStateString(memoryItem->State));
+                        PhInitFormatSR(&format[2], PhLocalizeStringRefContext(L"typed-value", PhGetMemoryStateString(memoryItem->State)));
 
                         if (PhFormatToBuffer(format, 3, node->TypeText, sizeof(node->TypeText), &returnLength))
                         {
@@ -1068,8 +1087,7 @@ BOOLEAN NTAPI PhpMemoryTreeNewCallback(
 
                         if (string = PhGetSigningLevelString(memoryItem->u.MappedFile.SigningLevel))
                         {
-                            getCellText->Text.Length = string->Length;
-                            getCellText->Text.Buffer = string->Buffer;
+                            getCellText->Text = PhLocalizeStringRefContext(L"typed-value", string);
                         }
                     }
                 }
@@ -1145,7 +1163,7 @@ BOOLEAN NTAPI PhpMemoryTreeNewCallback(
                     {
                         PH_FORMAT format[4];
 
-                        PhInitFormatSR(&format[0], *PhGetMemoryPagePriorityString((ULONG)memoryItem->Priority));
+                        PhInitFormatSR(&format[0], PhLocalizeStringRefContext(L"typed-value", PhGetMemoryPagePriorityString((ULONG)memoryItem->Priority)));
                         PhInitFormatS(&format[1], L" (");
                         PhInitFormatU(&format[2], (ULONG)memoryItem->Priority);
                         PhInitFormatS(&format[3], L")");

@@ -258,7 +258,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_GPU,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_GPU],
         NULL,
-        L"&GPU history",
+        PhLocalizeString(L"&GPU history"),
         EtGpuEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -270,7 +270,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_NPU,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_NPU],
         NULL,
-        L"&NPU history",
+        PhLocalizeString(L"&NPU history"),
         EtNpuEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -282,7 +282,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_DISK,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_DISK],
         NULL,
-        L"&Disk history",
+        PhLocalizeString(L"&Disk history"),
         EtEtwEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -294,7 +294,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_NETWORK,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_NETWORK],
         NULL,
-        L"&Network history",
+        PhLocalizeString(L"&Network history"),
         EtEtwEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -306,7 +306,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_GPUTEXT,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_GPUTEXT],
         NULL,
-        L"&GPU usage (text)",
+        PhLocalizeString(L"&GPU usage (text)"),
         EtGpuEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -318,7 +318,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_DISKTEXT,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_DISKTEXT],
         NULL,
-        L"&Disk usage (text)",
+        PhLocalizeString(L"&Disk usage (text)"),
         EtEtwEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -330,7 +330,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_NETWORKTEXT,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_NETWORKTEXT],
         NULL,
-        L"&Network usage (text)",
+        PhLocalizeString(L"&Network usage (text)"),
         EtEtwEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -342,7 +342,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_GPUMEM,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_GPUMEM],
         NULL,
-        L"&GPU memory history",
+        PhLocalizeString(L"&GPU memory history"),
         EtGpuEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -354,7 +354,7 @@ VOID EtRegisterNotifyIcons(
         ETP_TRAY_ICON_ID_GPUMEMTEXT,
         EtpTrayIconGuids[ETP_TRAY_ICON_GUID_GPUMEMTEXT],
         NULL,
-        L"&GPU memory usage (text)",
+        PhLocalizeString(L"&GPU memory usage (text)"),
         EtGpuEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
         &data
         );
@@ -368,7 +368,7 @@ VOID EtRegisterNotifyIcons(
             ETP_TRAY_ICON_ID_GPUTEMP,
             EtpTrayIconGuids[ETP_TRAY_ICON_GUID_GPUTEMP],
             NULL,
-            L"&GPU temperature history",
+            PhLocalizeString(L"&GPU temperature history"),
             EtGpuEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
             &data
             );
@@ -380,7 +380,7 @@ VOID EtRegisterNotifyIcons(
             ETP_TRAY_ICON_ID_GPUTEMPTEXT,
             EtpTrayIconGuids[ETP_TRAY_ICON_GUID_GPUTEMPTEXT],
             NULL,
-            L"&GPU temperature (text)",
+            PhLocalizeString(L"&GPU temperature (text)"),
             EtGpuEnabled ? 0 : PH_NF_ICON_UNAVAILABLE,
             &data
             );
@@ -467,7 +467,7 @@ VOID EtpGpuIconUpdateCallback(
     else
         maxGpuProcessItem = NULL;
 
-    PhInitFormatS(&format[0], L"GPU usage: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"GPU usage: "));
     PhInitFormatFD(&format[1], EtGpuNodeUsage * 100, EtMaxPrecisionUnit);
     PhInitFormatC(&format[2], '%');
 
@@ -608,7 +608,7 @@ VOID EtpNpuIconUpdateCallback(
     else
         maxNpuProcessItem = NULL;
 
-    PhInitFormatS(&format[0], L"NPU usage: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"NPU usage: "));
     PhInitFormatF(&format[1], EtNpuNodeUsage * 100, EtMaxPrecisionUnit);
     PhInitFormatC(&format[2], '%');
 
@@ -747,9 +747,9 @@ VOID EtpDiskIconUpdateCallback(
     else
         maxDiskProcessItem = NULL;
 
-    PhInitFormatS(&format[0], L"Disk\nR: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"Disk\nR: "));
     PhInitFormatSize(&format[1], EtDiskReadDelta.Delta);
-    PhInitFormatS(&format[2], L"\nW: ");
+    PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
     PhInitFormatSize(&format[3], EtDiskWriteDelta.Delta);
 
     if (maxDiskProcessItem)
@@ -902,9 +902,9 @@ VOID EtpNetworkIconUpdateCallback(
     else
         maxNetworkProcessItem = NULL;
 
-    PhInitFormatS(&format[0], L"Network\nR: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"Network\nR: "));
     PhInitFormatSize(&format[1], EtNetworkReceiveDelta.Delta);
-    PhInitFormatS(&format[2], L"\nS: ");
+    PhInitFormatS(&format[2], PhLocalizeString(L"\nS: "));
     PhInitFormatSize(&format[3], EtNetworkSendDelta.Delta);
 
     if (maxNetworkProcessItem)
@@ -1008,7 +1008,7 @@ VOID EtpGpuTextIconUpdateCallback(
     else
         maxGpuProcessItem = NULL;
 
-    PhInitFormatS(&format[0], L"GPU usage: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"GPU usage: "));
     PhInitFormatFD(&format[1], EtGpuNodeUsage * 100, EtMaxPrecisionUnit);
     PhInitFormatC(&format[2], '%');
 
@@ -1094,9 +1094,9 @@ VOID EtpDiskTextIconUpdateCallback(
     else
         maxDiskProcessItem = NULL;
 
-    PhInitFormatS(&format[0], L"Disk\nR: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"Disk\nR: "));
     PhInitFormatSize(&format[1], EtDiskReadDelta.Delta);
-    PhInitFormatS(&format[2], L"\nW: ");
+    PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
     PhInitFormatSize(&format[3], EtDiskWriteDelta.Delta);
 
     if (maxDiskProcessItem)
@@ -1178,9 +1178,9 @@ VOID EtpNetworkTextIconUpdateCallback(
     else
         maxNetworkProcessItem = NULL;
 
-    PhInitFormatS(&format[0], L"Network\nR: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"Network\nR: "));
     PhInitFormatSize(&format[1], EtNetworkReceiveDelta.Delta);
-    PhInitFormatS(&format[2], L"\nS: ");
+    PhInitFormatS(&format[2], PhLocalizeString(L"\nS: "));
     PhInitFormatSize(&format[3], EtNetworkSendDelta.Delta);
 
     if (maxNetworkProcessItem)
@@ -1267,7 +1267,7 @@ VOID EtpGpuMemoryIconUpdateCallback(
 
     // Text
 
-    PhInitFormatS(&format[0], L"GPU memory usage: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"GPU memory usage: "));
     PhInitFormatSize(&format[1], EtGpuDedicatedUsage);
 
     *NewText = PhFormat(format, 2, 0);
@@ -1328,7 +1328,7 @@ VOID EtpGpuMemoryTextIconUpdateCallback(
 
     // Text
 
-    PhInitFormatS(&format[0], L"GPU memory usage: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"GPU memory usage: "));
     PhInitFormatSize(&format[1], EtGpuDedicatedUsage);
 
     *NewText = PhFormat(format, 2, 0);
@@ -1405,7 +1405,7 @@ VOID EtpGpuTemperatureIconUpdateCallback(
 
     // Text
 
-    PhInitFormatS(&format[0], L"GPU temperature: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"GPU temperature: "));
     if (EtGpuFahrenheitEnabled)
     {
         PhInitFormatF(&format[1], (EtGpuTemperature * 1.8f + 32), 1);
@@ -1478,7 +1478,7 @@ VOID EtpGpuTemperatureTextIconUpdateCallback(
 
     // Text
 
-    PhInitFormatS(&format[0], L"GPU temperature: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"GPU temperature: "));
     if (EtGpuFahrenheitEnabled)
     {
         PhInitFormatF(&format[1], (EtGpuTemperature * 1.8f + 32), 1);
@@ -1802,9 +1802,9 @@ BOOLEAN EtpToolbarDiskHistoryGraphMessageCallback(
                     diskWrite = PhGetItemCircularBuffer_ULONG(&EtDiskWriteHistory, getTooltipText->Index);
 
                     // R: %s\nW: %s%s\n%s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
                     PhInitFormatSize(&format[1], diskRead);
-                    PhInitFormatS(&format[2], L"\nW: ");
+                    PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
                     PhInitFormatSize(&format[3], diskWrite);
                     PhInitFormatSR(&format[4], PH_AUTO_T(PH_STRING, EtpGetMaxDiskString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[5], L'\n');
@@ -1957,9 +1957,9 @@ BOOLEAN EtpToolbarNetworkHistoryGraphMessageCallback(
                     networkSend = PhGetItemCircularBuffer_ULONG(&EtNetworkSendHistory, getTooltipText->Index);
 
                     // R: %s\nS: %s%s\n%s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
                     PhInitFormatSize(&format[1], networkReceive);
-                    PhInitFormatS(&format[2], L"\nS: ");
+                    PhInitFormatS(&format[2], PhLocalizeStringContext(L"network", L"\nS: "));
                     PhInitFormatSize(&format[3], networkSend);
                     PhInitFormatSR(&format[4], PH_AUTO_T(PH_STRING, EtpGetMaxNetworkString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[5], L'\n');
@@ -2016,7 +2016,7 @@ VOID EtRegisterToolbarGraphs(
         ToolStatusInterface->RegisterToolbarGraph(
             PluginInstance,
             5,
-            L"GPU history",
+            (PWSTR)PhLocalizeString(L"GPU history"),
             EtGpuEnabled ? 0 : TOOLSTATUS_GRAPH_UNAVAILABLE,
             NULL,
             EtpToolbarGpuHistoryGraphMessageCallback
@@ -2025,7 +2025,7 @@ VOID EtRegisterToolbarGraphs(
         ToolStatusInterface->RegisterToolbarGraph(
             PluginInstance,
             6,
-            L"NPU history",
+            (PWSTR)PhLocalizeString(L"NPU history"),
             EtNpuEnabled ? 0 : TOOLSTATUS_GRAPH_UNAVAILABLE,
             NULL,
             EtpToolbarNpuHistoryGraphMessageCallback
@@ -2034,7 +2034,7 @@ VOID EtRegisterToolbarGraphs(
         ToolStatusInterface->RegisterToolbarGraph(
             PluginInstance,
             7,
-            L"Disk history",
+            (PWSTR)PhLocalizeString(L"Disk history"),
             EtEtwEnabled ? 0 : TOOLSTATUS_GRAPH_UNAVAILABLE,
             NULL,
             EtpToolbarDiskHistoryGraphMessageCallback
@@ -2043,7 +2043,7 @@ VOID EtRegisterToolbarGraphs(
         ToolStatusInterface->RegisterToolbarGraph(
             PluginInstance,
             8,
-            L"Network history",
+            (PWSTR)PhLocalizeString(L"Network history"),
             EtEtwEnabled ? 0 : TOOLSTATUS_GRAPH_UNAVAILABLE,
             NULL,
             EtpToolbarNetworkHistoryGraphMessageCallback

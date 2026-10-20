@@ -91,7 +91,7 @@ PPV_PROPCONTEXT PvCreatePropContext(
     propSheetHeader.phpage = propContext->PropSheetPages;
 
     propSheetHeader.dwFlags |= PSH_USEPSTARTPAGE;
-    propSheetHeader.pStartPage = propContext->StartPage->Buffer;
+    propSheetHeader.pStartPage = PhLocalizeString(propContext->StartPage->Buffer);
 
     memcpy(&propContext->PropSheetHeader, &propSheetHeader, sizeof(PROPSHEETHEADER));
 
@@ -174,7 +174,7 @@ static HWND PvpCreateOptionsButton(
         OptionsButton = CreateWindowEx(
             WS_EX_NOPARENTNOTIFY,
             WC_BUTTON,
-            L"Options",
+            PhLocalizeString(L"Options"),
             WS_CHILD | WS_VISIBLE | WS_TABSTOP,
             clientRect.right - rect.right,
             rect.top,
@@ -216,7 +216,7 @@ static HWND PvpCreateSecurityButton(
         SecurityButton = CreateWindowEx(
             WS_EX_NOPARENTNOTIFY,
             WC_BUTTON,
-            L"Permissions",
+            PhLocalizeString(L"Permissions"),
             WS_CHILD | WS_VISIBLE | WS_TABSTOP,
             rect.right + 3,
             rect.top,
@@ -310,6 +310,16 @@ INT CALLBACK PvpPropSheetProc(
 
             if (PhEnableThemeSupport)
                 PhInitializeWindowTheme(hwndDlg, TRUE);
+
+            // Tab captions are localized. Restore a language-independent index
+            // for the legacy host without replacing modern host page IDs.
+            {
+                HWND tabControl = PropSheet_GetTabControl(hwndDlg);
+                ULONG index = PhGetIntegerSetting(L"LegacyMainWindowPageIndex");
+
+                if (index < (ULONG)TabCtrl_GetItemCount(tabControl))
+                    PropSheet_SetCurSel(hwndDlg, NULL, index);
+            }
         }
         break;
     }
@@ -344,8 +354,7 @@ LRESULT CALLBACK PvpPropSheetWndProc(
     case WM_DESTROY:
         {
             HWND tabControl;
-            TCITEM tabItem;
-            WCHAR text[128] = L"";
+            INT index;
 
             // Save the window position and size.
 
@@ -355,14 +364,9 @@ LRESULT CALLBACK PvpPropSheetWndProc(
 
             tabControl = PropSheet_GetTabControl(hWnd);
 
-            tabItem.mask = TCIF_TEXT;
-            tabItem.pszText = text;
-            tabItem.cchTextMax = RTL_NUMBER_OF(text) - sizeof(UNICODE_NULL);
-
-            if (TabCtrl_GetItem(tabControl, TabCtrl_GetCurSel(tabControl), &tabItem))
-            {
-                PhSetStringSetting(L"MainWindowPage", text);
-            }
+            index = TabCtrl_GetCurSel(tabControl);
+            if (index >= 0)
+                PhSetIntegerSetting(L"LegacyMainWindowPageIndex", (ULONG)index);
         }
         break;
     case WM_NCDESTROY:
@@ -435,7 +439,7 @@ BOOLEAN PhpInitializePropSheetLayoutStage1(
         // Hide the OK button.
         ShowWindow(GetDlgItem(hwnd, IDOK), SW_HIDE);
         // Set the Cancel button's text to "Close".
-        PhSetDialogItemText(hwnd, IDCANCEL, L"Close");
+        PhSetDialogItemText(hwnd, IDCANCEL, PhLocalizeString(L"Close"));
 
         PropSheetContext->LayoutInitialized = TRUE;
 

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Headers">
@@ -416,6 +416,12 @@
     <ClInclude Include="include\sysinfop.h">
       <Filter>Headers</Filter>
     </ClInclude>
+      <ClInclude Include="include\sysinfopanelp.h">
+        <Filter>Headers</Filter>
+      </ClInclude>
+      <ClInclude Include="include\statpriorityp.h">
+        <Filter>Headers</Filter>
+      </ClInclude>
     <ClInclude Include="include\notifico.h">
       <Filter>Headers</Filter>
     </ClInclude>
@@ -513,6 +519,15 @@
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="include\ksisup.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="include\alpcstatep.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="include\memlistcommandp.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="include\uipresentation.h">
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="include\devprv.h">

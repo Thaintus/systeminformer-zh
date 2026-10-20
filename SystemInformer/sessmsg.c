@@ -42,19 +42,19 @@ INT_PTR CALLBACK PhpSessionSendMessageDlgProc(
             PhCenterWindow(hwndDlg, GetParent(hwndDlg));
 
             iconComboBox = GetDlgItem(hwndDlg, IDC_TYPE);
-            ComboBox_AddString(iconComboBox, L"None");
-            ComboBox_AddString(iconComboBox, L"Information");
-            ComboBox_AddString(iconComboBox, L"Warning");
-            ComboBox_AddString(iconComboBox, L"Error");
-            ComboBox_AddString(iconComboBox, L"Question");
-            PhSelectComboBoxString(iconComboBox, L"None", FALSE);
+            PhAddComboBoxStringForDisplay(iconComboBox, L"None");
+            PhAddComboBoxStringForDisplay(iconComboBox, L"Information");
+            PhAddComboBoxStringForDisplay(iconComboBox, L"Warning");
+            PhAddComboBoxStringForDisplay(iconComboBox, L"Error");
+            PhAddComboBoxStringForDisplay(iconComboBox, L"Question");
+            PhSelectComboBoxOriginalString(iconComboBox, L"None");
 
             if (currentUserName = PhGetTokenUserString(PhGetOwnTokenAttributes().TokenHandle, TRUE))
             {
                 PhSetDialogItemText(
                     hwndDlg,
                     IDC_TITLE,
-                    PhaFormatString(L"Message from %s", currentUserName->Buffer)->Buffer
+                    PhaFormatString(PhLocalizeString(L"Message from %s"), currentUserName->Buffer)->Buffer
                     );
                 PhDereferenceObject(currentUserName);
             }
@@ -81,17 +81,19 @@ INT_PTR CALLBACK PhpSessionSendMessageDlgProc(
                     ULONG sessionId = PtrToUlong(PhGetWindowContext(hwndDlg, PH_WINDOW_CONTEXT_DEFAULT));
                     PPH_STRING title;
                     PPH_STRING text;
+                    PPH_STRING iconTypeString;
                     ULONG icon = 0;
                     ULONG64 timeout = 0;
                     ULONG response;
 
                     title = PhaGetDlgItemText(hwndDlg, IDC_TITLE);
                     text = PhaGetDlgItemText(hwndDlg, IDC_TEXT);
+                    iconTypeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_TYPE)));
 
                     PhFindIntegerSiKeyValuePairs(
                         PhpMessageBoxIconPairs,
                         sizeof(PhpMessageBoxIconPairs),
-                        PhaGetDlgItemText(hwndDlg, IDC_TYPE)->Buffer,
+                        iconTypeString->Buffer,
                         &icon
                         );
                     PhStringToInteger64(
@@ -117,7 +119,7 @@ INT_PTR CALLBACK PhpSessionSendMessageDlgProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"Unable to send the message", 0, GetLastError());
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to send the message"), 0, GetLastError());
                     }
                 }
                 break;

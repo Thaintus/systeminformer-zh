@@ -234,7 +234,7 @@ VOID RaplDeviceUpdatePanel(
     if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
         PhSetWindowText(Context->RaplDeviceProcessorUsageLabel, formatBuffer);
     else
-        PhSetWindowText(Context->RaplDeviceProcessorUsageLabel, L"N/A");
+        PhSetWindowText(Context->RaplDeviceProcessorUsageLabel, PhLocalizeString(L"N/A"));
 
     PhInitFormatF(&format[0], Context->DeviceEntry->CurrentCorePower, 2);
     PhInitFormatS(&format[1], L" W");
@@ -242,7 +242,7 @@ VOID RaplDeviceUpdatePanel(
     if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
         PhSetWindowText(Context->RaplDeviceCoreUsageLabel, formatBuffer);
     else
-        PhSetWindowText(Context->RaplDeviceCoreUsageLabel, L"N/A");
+        PhSetWindowText(Context->RaplDeviceCoreUsageLabel, PhLocalizeString(L"N/A"));
 
     PhInitFormatF(&format[0], Context->DeviceEntry->CurrentDramPower, 2);
     PhInitFormatS(&format[1], L" W");
@@ -250,7 +250,7 @@ VOID RaplDeviceUpdatePanel(
     if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
         PhSetWindowText(Context->RaplDeviceDimmUsageLabel, formatBuffer);
     else
-        PhSetWindowText(Context->RaplDeviceDimmUsageLabel, L"N/A");
+        PhSetWindowText(Context->RaplDeviceDimmUsageLabel, PhLocalizeString(L"N/A"));
 
     PhInitFormatF(&format[0], Context->DeviceEntry->CurrentDiscreteGpuPower, 2);
     PhInitFormatS(&format[1], L" W");
@@ -258,7 +258,7 @@ VOID RaplDeviceUpdatePanel(
     if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
         PhSetWindowText(Context->RaplDeviceGpuLimitLabel, formatBuffer);
     else
-        PhSetWindowText(Context->RaplDeviceGpuLimitLabel, L"N/A");
+        PhSetWindowText(Context->RaplDeviceGpuLimitLabel, PhLocalizeString(L"N/A"));
 
     PhInitFormatF(&format[0], Context->DeviceEntry->CurrentComponentPower, 2);
     PhInitFormatS(&format[1], L" W");
@@ -266,7 +266,7 @@ VOID RaplDeviceUpdatePanel(
     if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
         PhSetWindowText(Context->RaplDeviceComponentUsageLabel, formatBuffer);
     else
-        PhSetWindowText(Context->RaplDeviceComponentUsageLabel, L"N/A");
+        PhSetWindowText(Context->RaplDeviceComponentUsageLabel, PhLocalizeString(L"N/A"));
 
     PhInitFormatF(&format[0], Context->DeviceEntry->CurrentTotalPower, 2);
     PhInitFormatS(&format[1], L" W");
@@ -274,7 +274,7 @@ VOID RaplDeviceUpdatePanel(
     if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), formatBuffer, sizeof(formatBuffer), NULL))
         PhSetWindowText(Context->RaplDeviceTotalUsageLabel, formatBuffer);
     else
-        PhSetWindowText(Context->RaplDeviceTotalUsageLabel, L"N/A");
+        PhSetWindowText(Context->RaplDeviceTotalUsageLabel, PhLocalizeString(L"N/A"));
 }
 
 /**
@@ -858,7 +858,7 @@ INT_PTR CALLBACK RaplDeviceDialogProc(
 
             SetWindowFont(GetDlgItem(WindowHandle, IDC_TITLE), context->SysinfoSection->Parameters->LargeFont, FALSE);
             SetWindowFont(GetDlgItem(WindowHandle, IDC_DEVICENAME), context->SysinfoSection->Parameters->MediumFont, FALSE);
-            PhSetDialogItemText(WindowHandle, IDC_DEVICENAME, PhGetStringOrDefault(context->DeviceEntry->DeviceName, L"Unknown"));
+            PhSetDialogItemText(WindowHandle, IDC_DEVICENAME, PhGetStringOrDefault(context->DeviceEntry->DeviceName, PhLocalizeString(L"Unknown")));
 
             context->RaplDevicePanel = PhCreateDialog(PluginInstance->DllBase, MAKEINTRESOURCE(IDD_RAPLDEVICE_PANEL), WindowHandle, RaplDevicePanelDialogProc, context);
             ShowWindow(context->RaplDevicePanel, SW_SHOW);

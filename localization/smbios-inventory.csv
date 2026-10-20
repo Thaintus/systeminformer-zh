@@ -1,0 +1,778 @@
+file,line,table_macro,status,english,zh-CN,consumer
+plugins/ExtendedTools/smbios.c,32,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,33,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,34,SIP,connected-display-entry,Ok,正常,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,35,SIP,connected-display-entry,Non-critical,非关键,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,36,SIP,connected-display-entry,Critical,关键,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,37,SIP,connected-display-entry,Non-recoverable,不可恢复,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,42,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,43,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,44,SIP,connected-display-entry,Ok,正常,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,45,SIP,connected-display-entry,Bad read,读取错误,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,46,SIP,connected-display-entry,Parity,奇偶校验,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,47,SIP,connected-display-entry,Single-bit,单比特,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,48,SIP,connected-display-entry,Double-bit,双比特,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,49,SIP,connected-display-entry,Multi-bit,多比特,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,50,SIP,connected-display-entry,Nibble,半字节,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,51,SIP,connected-display-entry,Checksum,校验和,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,52,SIP,technical-preserved,CRC,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,53,SIP,connected-display-entry,Corrected singled-bit,已纠正单比特错误,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,54,SIP,connected-display-entry,Corrected,已纠正,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,55,SIP,connected-display-entry,Uncorrectable,不可纠正,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,60,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,61,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,62,SIP,connected-display-entry,Device,设备,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,63,SIP,connected-display-entry,Partition,分区,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,68,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,69,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,70,SIP,connected-display-entry,Read,读取,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,71,SIP,connected-display-entry,Write,写入,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,72,SIP,connected-display-entry,Partial write,部分写入,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,319,ET_SMBIOS_FLAG,connected-display-entry,Not supported,不支持,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,320,ET_SMBIOS_FLAG,technical-preserved,ISA,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,321,ET_SMBIOS_FLAG,technical-preserved,MCA,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,322,ET_SMBIOS_FLAG,technical-preserved,EISA,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,323,ET_SMBIOS_FLAG,technical-preserved,PCI,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,324,ET_SMBIOS_FLAG,technical-preserved,PCMCIA,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,325,ET_SMBIOS_FLAG,technical-preserved,PNP,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,326,ET_SMBIOS_FLAG,technical-preserved,APM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,327,ET_SMBIOS_FLAG,connected-display-entry,Upgradeable,可升级,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,328,ET_SMBIOS_FLAG,connected-display-entry,Shadowing,影子复制,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,329,ET_SMBIOS_FLAG,technical-preserved,VL-VESA,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,330,ET_SMBIOS_FLAG,technical-preserved,ESCD,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,331,ET_SMBIOS_FLAG,connected-display-entry,Boot from CD,从光盘启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,332,ET_SMBIOS_FLAG,connected-display-entry,Selectable boot,可选择启动方式,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,333,ET_SMBIOS_FLAG,connected-display-entry,ROM socketed,ROM 采用插座安装,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,334,ET_SMBIOS_FLAG,connected-display-entry,PCMCIA boot,从 PCMCIA 启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,335,ET_SMBIOS_FLAG,technical-preserved,EDD,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,336,ET_SMBIOS_FLAG,connected-display-entry,NEC 9800 floppy,NEC 9800 软驱,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,337,ET_SMBIOS_FLAG,connected-display-entry,Toshiba floppy,Toshiba 软驱,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,338,ET_SMBIOS_FLAG,connected-display-entry,"5.25"" 360KB floppy","5.25"" 360KB 软驱",EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,339,ET_SMBIOS_FLAG,connected-display-entry,"5.25"" 1.5MB floppy","5.25"" 1.5MB 软驱",EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,340,ET_SMBIOS_FLAG,connected-display-entry,"3.5"" 720KM floppy","3.5"" 720KM 软驱",EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,341,ET_SMBIOS_FLAG,connected-display-entry,"3.5"" 2.88MB floppy","3.5"" 2.88MB 软驱",EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,342,ET_SMBIOS_FLAG,connected-display-entry,Print screen,屏幕打印,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,343,ET_SMBIOS_FLAG,connected-display-entry,8020 keyboard,8020 键盘,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,344,ET_SMBIOS_FLAG,connected-display-entry,Serial,串行,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,345,ET_SMBIOS_FLAG,connected-display-entry,Printer,打印机,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,346,ET_SMBIOS_FLAG,connected-display-entry,CGA video,CGA 视频,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,347,ET_SMBIOS_FLAG,technical-preserved,NEC PC-98,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,353,ET_SMBIOS_FLAG,technical-preserved,ACPI,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,354,ET_SMBIOS_FLAG,connected-display-entry,USB legacy,旧式 USB 支持,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,355,ET_SMBIOS_FLAG,technical-preserved,AGP,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,356,ET_SMBIOS_FLAG,connected-display-entry,I20 boot,从 I20 启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,357,ET_SMBIOS_FLAG,connected-display-entry,LS-120 boot,从 LS-120 启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,358,ET_SMBIOS_FLAG,connected-display-entry,ZIP boot,从 ZIP 启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,359,ET_SMBIOS_FLAG,connected-display-entry,1394 boot,从 1394 启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,360,ET_SMBIOS_FLAG,connected-display-entry,Smart battery,智能电池,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,361,ET_SMBIOS_FLAG,connected-display-entry,BIOS boot,BIOS 启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,362,ET_SMBIOS_FLAG,connected-display-entry,Function key network boot,通过功能键进行网络启动,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,363,ET_SMBIOS_FLAG,connected-display-entry,Content distribution,内容分发,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,364,ET_SMBIOS_FLAG,technical-preserved,UEFI,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,365,ET_SMBIOS_FLAG,connected-display-entry,Manufacturing mode,制造模式,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,439,SIP,connected-display-entry,Reserved,保留,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,440,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,441,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,442,SIP,connected-display-entry,APM timer,APM 计时器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,443,SIP,connected-display-entry,Modem ring,调制解调器振铃,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,444,SIP,connected-display-entry,LAN remote,局域网远程唤醒,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,445,SIP,connected-display-entry,Power switch,电源开关,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,446,SIP,technical-preserved,PCI PME,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,447,SIP,connected-display-entry,AC power restored,交流供电恢复,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,494,ET_SMBIOS_FLAG,connected-display-entry,Hosting,承载,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,495,ET_SMBIOS_FLAG,connected-display-entry,Daughter,子板,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,496,ET_SMBIOS_FLAG,connected-display-entry,Removable,可移除,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,497,ET_SMBIOS_FLAG,connected-display-entry,Replaceable,可更换,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,498,ET_SMBIOS_FLAG,connected-display-entry,Hot swappable,可热插拔,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,503,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,504,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,505,SIP,connected-display-entry,Server blade,刀片服务器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,506,SIP,connected-display-entry,Connectivity switch,连接交换机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,507,SIP,connected-display-entry,System management module,系统管理模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,508,SIP,connected-display-entry,Processor module,处理器模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,509,SIP,connected-display-entry,I/O module,I/O 模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,510,SIP,connected-display-entry,Memory module,内存模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,511,SIP,connected-display-entry,Daughter board,子板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,512,SIP,connected-display-entry,Motherboard,主板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,513,SIP,connected-display-entry,Processor memory module,处理器内存模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,514,SIP,connected-display-entry,Processor I/O module,处理器 I/O 模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,515,SIP,connected-display-entry,Interconnect,互连,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,591,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,592,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,593,SIP,connected-display-entry,Desktop,桌面,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,594,SIP,connected-display-entry,Low-profile desktop,低矮型台式机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,595,SIP,connected-display-entry,Pizza box,披萨盒式机箱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,596,SIP,connected-display-entry,Mini tower,小型塔式机箱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,597,SIP,connected-display-entry,Tower,塔式机箱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,598,SIP,connected-display-entry,Portable,便携式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,599,SIP,connected-display-entry,Laptop,膝上型计算机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,600,SIP,connected-display-entry,Notebook,笔记本计算机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,601,SIP,connected-display-entry,Hand held,手持式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,602,SIP,connected-display-entry,Docking station,扩展坞,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,603,SIP,connected-display-entry,All-in-one,一体机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,604,SIP,connected-display-entry,Sub notebook,超小型笔记本,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,605,SIP,connected-display-entry,Space saving,节省空间型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,606,SIP,connected-display-entry,Lunch box,午餐盒式机箱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,607,SIP,connected-display-entry,Main server,主服务器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,608,SIP,connected-display-entry,Expansion,扩展,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,609,SIP,connected-display-entry,Sub chassis,子机箱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,610,SIP,connected-display-entry,Bus expansion,总线扩展,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,611,SIP,connected-display-entry,Peripheral,外围设备,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,612,SIP,technical-preserved,RAID,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,613,SIP,connected-display-entry,Rack mount,机架式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,614,SIP,connected-display-entry,Sealed-case,密封机箱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,615,SIP,connected-display-entry,Multi-system,多系统,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,616,SIP,technical-preserved,Compact PCI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,617,SIP,technical-preserved,Advanced TCA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,618,SIP,connected-display-entry,Blade,刀片式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,619,SIP,connected-display-entry,Blade enclosure,刀片机箱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,620,SIP,connected-display-entry,Tablet,平板计算机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,621,SIP,connected-display-entry,Convertible,可翻转式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,622,SIP,connected-display-entry,Detachable,可拆卸式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,623,SIP,connected-display-entry,Gateway,网关,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,624,SIP,connected-display-entry,Embedded,嵌入式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,625,SIP,connected-display-entry,Mini,迷你型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,626,SIP,connected-display-entry,Sick,异常,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,631,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,632,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,633,SIP,connected-display-entry,Safe,安全,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,634,SIP,connected-display-entry,Warning,警告,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,635,SIP,connected-display-entry,Critical,关键,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,636,SIP,connected-display-entry,Non-recoverable,不可恢复,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,641,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,642,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,643,SIP,connected-display-entry,None,无,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,644,SIP,connected-display-entry,Locked out,已锁止,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,645,SIP,connected-display-entry,Enabled,已启用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,730,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,731,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,732,SIP,connected-display-entry,Central,中央处理器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,733,SIP,connected-display-entry,Math,数学处理器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,734,SIP,technical-preserved,DSP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,735,SIP,connected-display-entry,Video,视频,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,740,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,741,SIP,connected-display-entry,Enabled,已启用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,742,SIP,connected-display-entry,Disabled by user,已被用户禁用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,743,SIP,connected-display-entry,Disabled by firmware,已被固件禁用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,744,SIP,connected-display-entry,Idle,空闲,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,745,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,750,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,751,ET_SMBIOS_FLAG,connected-display-entry,64-bit capable,支持 64 位,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,752,ET_SMBIOS_FLAG,connected-display-entry,Multi-core,多核心,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,753,ET_SMBIOS_FLAG,connected-display-entry,Hardware threaded,支持硬件线程,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,754,ET_SMBIOS_FLAG,connected-display-entry,Execute protection,执行保护,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,755,ET_SMBIOS_FLAG,connected-display-entry,Enhanced virtualization,增强虚拟化,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,756,ET_SMBIOS_FLAG,connected-display-entry,Power performance control,功耗性能控制,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,757,ET_SMBIOS_FLAG,connected-display-entry,128-bit capable,支持 128 位,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,758,ET_SMBIOS_FLAG,technical-preserved,ARM64 SOC,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,923,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,924,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,925,SIP,connected-display-entry,None,无,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,926,SIP,connected-display-entry,8-bit parity,8 位奇偶校验,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,927,SIP,connected-display-entry,32-bit ECC,32 位 ECC,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,928,SIP,connected-display-entry,64-bit ECC,64 位 ECC,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,929,SIP,connected-display-entry,128-bit ECC,128 位 ECC,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,930,SIP,technical-preserved,CRC,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,935,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,936,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,937,SIP,connected-display-entry,Single-bit,单比特,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,938,SIP,connected-display-entry,Double-bit,双比特,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,939,SIP,connected-display-entry,Scrubbing,数据清理,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,944,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,945,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,946,SIP,connected-display-entry,One-way,单路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,947,SIP,connected-display-entry,Two-way,双路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,948,SIP,connected-display-entry,Four-way,四路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,949,SIP,connected-display-entry,Eight-way,八路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,950,SIP,connected-display-entry,Sixteen-way,十六路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,955,ET_SMBIOS_FLAG,connected-display-entry,Other,其他,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,956,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,957,ET_SMBIOS_FLAG,technical-preserved,70ns,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,958,ET_SMBIOS_FLAG,technical-preserved,60ns,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,959,ET_SMBIOS_FLAG,technical-preserved,50ns,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,964,ET_SMBIOS_FLAG,connected-display-entry,Other,其他,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,965,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,966,ET_SMBIOS_FLAG,connected-display-entry,Standard,标准,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,967,ET_SMBIOS_FLAG,connected-display-entry,Fast-page mode,快页模式,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,968,ET_SMBIOS_FLAG,technical-preserved,EDO,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,969,ET_SMBIOS_FLAG,connected-display-entry,Parity,奇偶校验,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,970,ET_SMBIOS_FLAG,technical-preserved,ECC,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,971,ET_SMBIOS_FLAG,technical-preserved,SIMM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,972,ET_SMBIOS_FLAG,technical-preserved,DIMM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,973,ET_SMBIOS_FLAG,connected-display-entry,Burst EDO,突发 EDO,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,974,ET_SMBIOS_FLAG,technical-preserved,SDRAM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1085,ET_SMBIOS_FLAG,connected-display-entry,Other,其他,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1086,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1087,ET_SMBIOS_FLAG,connected-display-entry,Standard,标准,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1088,ET_SMBIOS_FLAG,connected-display-entry,Fast-page mode,快页模式,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1089,ET_SMBIOS_FLAG,technical-preserved,EDO,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1090,ET_SMBIOS_FLAG,connected-display-entry,Parity,奇偶校验,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1091,ET_SMBIOS_FLAG,technical-preserved,ECC,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1092,ET_SMBIOS_FLAG,technical-preserved,SIMM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1093,ET_SMBIOS_FLAG,technical-preserved,DIMM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1094,ET_SMBIOS_FLAG,connected-display-entry,Burst EDO,突发 EDO,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1095,ET_SMBIOS_FLAG,technical-preserved,SDRAM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1190,SIP,connected-display-entry,Internal,内部,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1191,SIP,connected-display-entry,External,外部,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1192,SIP,connected-display-entry,Reserved,保留,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1193,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1198,SIP,connected-display-entry,Write through,直写,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1199,SIP,connected-display-entry,Write back,回写,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1200,SIP,connected-display-entry,Write with memory address,随内存地址变化,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1201,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1206,ET_SMBIOS_FLAG,connected-display-entry,Other,其他,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1207,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1208,ET_SMBIOS_FLAG,connected-display-entry,Non-burst,非突发,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1209,ET_SMBIOS_FLAG,connected-display-entry,Burst,突发,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1210,ET_SMBIOS_FLAG,connected-display-entry,Pipeline burst,流水线突发,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1211,ET_SMBIOS_FLAG,connected-display-entry,Synchronous,同步,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1212,ET_SMBIOS_FLAG,connected-display-entry,Asynchronous,异步,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1217,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1218,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1219,SIP,connected-display-entry,None,无,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1220,SIP,connected-display-entry,Parity,奇偶校验,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1221,SIP,connected-display-entry,Single-bit ECC,单比特 ECC,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1222,SIP,connected-display-entry,Multi-bit ECC,多比特 ECC,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1227,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1228,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1229,SIP,connected-display-entry,Instruction,指令,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1230,SIP,connected-display-entry,Data,数据,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1231,SIP,connected-display-entry,Unified,统一,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1236,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1237,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1238,SIP,connected-display-entry,Direct mapped,直接映射,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1239,SIP,connected-display-entry,2-way,2 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1240,SIP,connected-display-entry,4-way,4 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1241,SIP,connected-display-entry,Full,完整,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1242,SIP,connected-display-entry,8-way,8 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1243,SIP,connected-display-entry,16-way,16 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1244,SIP,connected-display-entry,12-way,12 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1245,SIP,connected-display-entry,24-way,24 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1246,SIP,connected-display-entry,32-way,32 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1247,SIP,connected-display-entry,48-way,48 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1248,SIP,connected-display-entry,64-way,64 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1249,SIP,connected-display-entry,20-way,20 路,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1353,SIP,connected-display-entry,None,无,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1354,SIP,technical-preserved,Centronics,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1355,SIP,connected-display-entry,Mini centronics,小型 Centronics,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1356,SIP,connected-display-entry,Proprietary,专有,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1357,SIP,connected-display-entry,DB-25 pin male,DB-25 公头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1358,SIP,connected-display-entry,DB-25 pin female,DB-25 母头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1359,SIP,connected-display-entry,DB-15 pin male,DB-15 公头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1360,SIP,connected-display-entry,DB-15 pin female,DB-15 母头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1361,SIP,connected-display-entry,DB-9 pin male,DB-9 公头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1362,SIP,connected-display-entry,DB-9 pin female,DB-9 母头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1363,SIP,technical-preserved,RJ-11,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1364,SIP,technical-preserved,RJ-54,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1365,SIP,connected-display-entry,50-pin miniSCSI,50 针 miniSCSI,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1366,SIP,technical-preserved,Mini-DIN,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1367,SIP,technical-preserved,Micro-DIN,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1368,SIP,technical-preserved,PS/2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1369,SIP,connected-display-entry,Infrared,红外,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1370,SIP,technical-preserved,HP-HIL,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1371,SIP,technical-preserved,USB,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1372,SIP,technical-preserved,SSA-SCSI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1373,SIP,connected-display-entry,Circular DIN-8 male,圆形 DIN-8 公头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1374,SIP,connected-display-entry,Circular WIN-8 female,圆形 WIN-8 母头,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1375,SIP,connected-display-entry,On board IDE,板载 IDE,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1376,SIP,connected-display-entry,On board floppy,板载软驱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1377,SIP,connected-display-entry,9-pin dual inline,9 针双列直插,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1378,SIP,connected-display-entry,25-pin dual inline,25 针双列直插,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1379,SIP,connected-display-entry,50-pin dial inline,50 针双列直插,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1380,SIP,connected-display-entry,68-pin dual inline,68 针双列直插,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1381,SIP,connected-display-entry,On board input CD-ROM,板载 CD-ROM 输入,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1382,SIP,connected-display-entry,Mini-centronics type-14,小型 Centronics 14 型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1383,SIP,connected-display-entry,Mini-centronics type-16,小型 Centronics 16 型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1384,SIP,connected-display-entry,Mini-jack,迷你插孔,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1385,SIP,technical-preserved,BNC,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1386,SIP,technical-preserved,1394,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1387,SIP,technical-preserved,SAS/SATA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1388,SIP,technical-preserved,USB-C,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1389,SIP,technical-preserved,PC-98,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1390,SIP,technical-preserved,PC-98 hireso,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1391,SIP,technical-preserved,PC-H98,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1392,SIP,technical-preserved,PC-98 note,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1393,SIP,technical-preserved,PC-98 full,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1394,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1399,SIP,connected-display-entry,None,无,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1400,SIP,connected-display-entry,Parallel port XT/AT,并行端口 XT/AT,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1401,SIP,connected-display-entry,Parallel port PS/2,并行端口 PS/2,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1402,SIP,connected-display-entry,Parallel port ECP,并行端口 ECP,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1403,SIP,connected-display-entry,Parallel port EPP,并行端口 EPP,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1404,SIP,connected-display-entry,Parallel port ECP/EPP,并行端口 ECP/EPP,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1405,SIP,connected-display-entry,Serial port XT/AT,串行端口 XT/AT,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1406,SIP,connected-display-entry,Serial port 16450,串行端口 16450,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1407,SIP,connected-display-entry,Serial port 16550,串行端口 16550,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1408,SIP,connected-display-entry,Serial port 16550A,串行端口 16550A,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1409,SIP,technical-preserved,SCSI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1410,SIP,technical-preserved,MIDI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1411,SIP,connected-display-entry,Joy stick,操纵杆,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1412,SIP,connected-display-entry,Keyboard,键盘,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1413,SIP,connected-display-entry,Mouse,鼠标,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1414,SIP,technical-preserved,SSA SCSI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1415,SIP,technical-preserved,USB,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1416,SIP,technical-preserved,FireWire,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1417,SIP,connected-display-entry,PCMCIA type I,PCMCIA I 型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1418,SIP,connected-display-entry,PCMCIA type II,PCMCIA II 型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1419,SIP,connected-display-entry,PCMCIA type III,PCMCIA III 型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1420,SIP,connected-display-entry,Card bus,卡总线,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1421,SIP,connected-display-entry,Access bus,访问总线,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1422,SIP,technical-preserved,SCSI II,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1423,SIP,connected-display-entry,SCSI wide,宽 SCSI,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1424,SIP,technical-preserved,PC-98,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1425,SIP,technical-preserved,PC-98-Hireso,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1426,SIP,technical-preserved,PC-H98,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1427,SIP,connected-display-entry,Video,视频,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1428,SIP,connected-display-entry,Audio,音频,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1429,SIP,connected-display-entry,Modem,调制解调器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1430,SIP,connected-display-entry,Network,网络,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1431,SIP,technical-preserved,SATA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1432,SIP,technical-preserved,SAS,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1433,SIP,technical-preserved,MFDP (Display port),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1434,SIP,technical-preserved,Thunderbolt,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1435,SIP,technical-preserved,8251,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1436,SIP,technical-preserved,8251 FIFO,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1437,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1468,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1469,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1470,SIP,technical-preserved,ISA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1471,SIP,technical-preserved,MCA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1472,SIP,technical-preserved,EISA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1473,SIP,technical-preserved,PCI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1474,SIP,technical-preserved,PCMCIA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1475,SIP,technical-preserved,VL-VESA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1476,SIP,connected-display-entry,Proprietary,专有,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1477,SIP,connected-display-entry,Processor card slot,处理器卡插槽,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1478,SIP,connected-display-entry,Memory card slot,内存卡插槽,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1479,SIP,connected-display-entry,Riser card slot,转接卡插槽,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1480,SIP,technical-preserved,NuBus,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1481,SIP,connected-display-entry,PCI - 66MHz capable,PCI - 支持 66MHz,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1482,SIP,technical-preserved,AGP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1483,SIP,technical-preserved,AGP 2X,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1484,SIP,technical-preserved,AGP 4X,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1485,SIP,technical-preserved,PCI-X,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1486,SIP,technical-preserved,AGP 8X,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1487,SIP,technical-preserved,M.2 socket 1-DP (A),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1488,SIP,technical-preserved,M.2 socket 1-SD (E),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1489,SIP,technical-preserved,M.2 socket 2 (B),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1490,SIP,technical-preserved,M.2 socket 3 (M),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1491,SIP,technical-preserved,MXM type I,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1492,SIP,technical-preserved,MXM type II,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1493,SIP,technical-preserved,MXM type III (standard),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1494,SIP,technical-preserved,MXM type III (HE),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1495,SIP,technical-preserved,MXM type IV,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1496,SIP,technical-preserved,MXM 3.0 type A,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1497,SIP,technical-preserved,MXM 3.0 type B,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1498,SIP,technical-preserved,PCI express gen 2 SFF-8639 (U.2),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1499,SIP,technical-preserved,PCI express gen 3 SFF-8639 (U.2),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1500,SIP,connected-display-entry,PCI express mini 52-pin (CEM spec. 2.0) with keep-outs,PCI Express Mini 52 针 (CEM 规范 2.0)，含避让区,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1501,SIP,connected-display-entry,PCI express mini 52-pin (CEM spec. 2.0) without keep-outs,PCI Express Mini 52 针 (CEM 规范 2.0)，不含避让区,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1502,SIP,connected-display-entry,PCI Express Mini 76-pin (CEM spec. 2.0),PCI Express Mini 76 针 (CEM 规范 2.0),EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1503,SIP,technical-preserved,PCI express gen 4 SFF-8639 (U.2),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1504,SIP,technical-preserved,PCI express gen 5 SFF-8639 (U.2),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1505,SIP,technical-preserved,OCP NIC 3.0 (SFF),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1506,SIP,technical-preserved,OCP NIC 3.0 (LFF),,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1507,SIP,connected-display-entry,OCP NIC prior to 3.0,OCP NIC 3.0 之前版本,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1508,SIP,technical-preserved,CXL flexbus 1.0,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1509,SIP,technical-preserved,PC-98/C20,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1510,SIP,technical-preserved,PC-98/C24,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1511,SIP,technical-preserved,PC-98/E,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1512,SIP,technical-preserved,PC-98/Local bus,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1513,SIP,technical-preserved,PC-98/Card,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1514,SIP,technical-preserved,PCI express,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1515,SIP,technical-preserved,PCI express x1,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1516,SIP,technical-preserved,PCI express x2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1517,SIP,technical-preserved,PCI express x4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1518,SIP,technical-preserved,PCI express x8,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1519,SIP,technical-preserved,PCI express x16,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1520,SIP,technical-preserved,PCI express gen 2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1521,SIP,technical-preserved,PCI express gen 2 x1,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1522,SIP,technical-preserved,PCI express gen 2 x2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1523,SIP,technical-preserved,PCI express gen 2 x4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1524,SIP,technical-preserved,PCI express gen 2 x8,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1525,SIP,technical-preserved,PCI express gen 2 x16,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1526,SIP,technical-preserved,PCI express gen 3,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1527,SIP,technical-preserved,PCI express gen 3 x1,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1528,SIP,technical-preserved,PCI express gen 3 x2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1529,SIP,technical-preserved,PCI express gen 3 x4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1530,SIP,technical-preserved,PCI express gen 3 x8,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1531,SIP,technical-preserved,PCI express gen 3 x16,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1532,SIP,technical-preserved,PCI express gen 4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1533,SIP,technical-preserved,PCI express gen 4 x1,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1534,SIP,technical-preserved,PCI express gen 4 x2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1535,SIP,technical-preserved,PCI express gen 4 x4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1536,SIP,technical-preserved,PCI express gen 4 x8,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1537,SIP,technical-preserved,PCI express gen 4 x16,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1538,SIP,technical-preserved,PCI express gen 5,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1539,SIP,technical-preserved,PCI express gen 5 x1,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1540,SIP,technical-preserved,PCI express gen 5 x2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1541,SIP,technical-preserved,PCI express gen 5 x4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1542,SIP,technical-preserved,PCI express gen 5 x8,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1543,SIP,technical-preserved,PCI express gen 5 x16,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1544,SIP,technical-preserved,PCI express gen 6,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1545,SIP,technical-preserved,"EDSFF E1.S, E1.L",,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1546,SIP,technical-preserved,"EDSFF E3.S, E3.L",,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1551,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1552,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1553,SIP,connected-display-entry,8 bit,8 位,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1554,SIP,connected-display-entry,16 bit,16 位,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1555,SIP,connected-display-entry,32 bit,32 位,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1556,SIP,connected-display-entry,64 bit,64 位,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1557,SIP,connected-display-entry,128 bit,128 位,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1558,SIP,connected-display-entry,1x or 1x,1x 或 1x,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1559,SIP,connected-display-entry,2x or 2x,2x 或 2x,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1560,SIP,connected-display-entry,4x or 4x,4x 或 4x,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1561,SIP,connected-display-entry,8x or 8x,8x 或 8x,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1562,SIP,connected-display-entry,12x or 12x,12x 或 12x,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1563,SIP,connected-display-entry,16x or 16x,16x 或 16x,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1564,SIP,connected-display-entry,32x or 32x,32x 或 32x,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1569,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1570,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1571,SIP,connected-display-entry,Available,可用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1572,SIP,connected-display-entry,In use,使用中,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1573,SIP,connected-display-entry,Unavailable,不可用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1578,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1579,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1580,SIP,connected-display-entry,Short,短型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1581,SIP,connected-display-entry,Long,长型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1582,SIP,connected-display-entry,"2.5"" drive","2.5"" 驱动器",EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1583,SIP,connected-display-entry,"3.4"" drive","3.4"" 驱动器",EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1588,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1589,ET_SMBIOS_FLAG,technical-preserved,5 V,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1590,ET_SMBIOS_FLAG,technical-preserved,3.3 V,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1591,ET_SMBIOS_FLAG,connected-display-entry,Shared,共享,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1592,ET_SMBIOS_FLAG,technical-preserved,Card-16,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1593,ET_SMBIOS_FLAG,technical-preserved,CardBus,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1594,ET_SMBIOS_FLAG,connected-display-entry,Zoom video,缩放视频,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1595,ET_SMBIOS_FLAG,connected-display-entry,Modem ring resume,调制解调器振铃恢复,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1600,ET_SMBIOS_FLAG,connected-display-entry,PME signal,PME 信号,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1601,ET_SMBIOS_FLAG,connected-display-entry,Hot-plug,热插拔,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1602,ET_SMBIOS_FLAG,connected-display-entry,SMBus signal,SMBus 信号,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1603,ET_SMBIOS_FLAG,connected-display-entry,PCIE Bifurcation,PCIe 分叉,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1604,ET_SMBIOS_FLAG,connected-display-entry,Surprise removal,意外移除,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1605,ET_SMBIOS_FLAG,technical-preserved,Flexbus CLX 1,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1606,ET_SMBIOS_FLAG,technical-preserved,Flexbus CLX 2,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1607,ET_SMBIOS_FLAG,technical-preserved,Flexbus CLX 4,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,1612,SIP,connected-display-entry,Not applicable,不适用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1613,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1614,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1615,SIP,connected-display-entry,Full height,全高,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1616,SIP,connected-display-entry,Low profile,低矮型,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1723,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1724,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1725,SIP,connected-display-entry,Video,视频,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1726,SIP,connected-display-entry,Controller,控制器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1727,SIP,connected-display-entry,Ethernet,以太网,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1728,SIP,connected-display-entry,Token ring,令牌环,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1729,SIP,connected-display-entry,Sound,声音,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1730,SIP,connected-display-entry,PATA controller,PATA 控制器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1731,SIP,connected-display-entry,SATA controller,SATA 控制器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1732,SIP,connected-display-entry,SAS controller,SAS 控制器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1906,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1907,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1908,SIP,connected-display-entry,Motherboard,主板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1909,SIP,technical-preserved,ISA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1910,SIP,technical-preserved,EISA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1911,SIP,technical-preserved,PCI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1912,SIP,technical-preserved,MCA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1913,SIP,technical-preserved,PCMCIA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1914,SIP,connected-display-entry,Proprietary,专有,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1915,SIP,technical-preserved,NuBus,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1916,SIP,technical-preserved,PC-98/C20,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1917,SIP,technical-preserved,PC-98/C24,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1918,SIP,technical-preserved,PC-98/E,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1919,SIP,technical-preserved,PC-98/Local bus,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1920,SIP,technical-preserved,CXL,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1925,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1926,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1927,SIP,connected-display-entry,System,系统,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1928,SIP,connected-display-entry,Video,视频,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1929,SIP,connected-display-entry,Flash,闪存,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1930,SIP,connected-display-entry,Non-volatile,非易失性,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1931,SIP,connected-display-entry,Cache,缓存,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1936,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1937,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1938,SIP,connected-display-entry,None,无,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1939,SIP,connected-display-entry,Parity,奇偶校验,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1940,SIP,connected-display-entry,Single-bit ECC,单比特 ECC,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1941,SIP,connected-display-entry,Multi-bit ECC,多比特 ECC,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1942,SIP,technical-preserved,CRC,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1986,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1987,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1988,SIP,technical-preserved,SIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1989,SIP,technical-preserved,SIP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1990,SIP,connected-display-entry,Chip,芯片,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1991,SIP,technical-preserved,DIP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1992,SIP,technical-preserved,ZIP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1993,SIP,connected-display-entry,Proprietary,专有,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1994,SIP,technical-preserved,DIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1995,SIP,technical-preserved,TSOP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1996,SIP,connected-display-entry,Row of chips,芯片排,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1997,SIP,technical-preserved,RIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1998,SIP,technical-preserved,SODIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,1999,SIP,technical-preserved,SRIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2000,SIP,technical-preserved,FB-DIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2001,SIP,connected-display-entry,Die,裸片,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2002,SIP,technical-preserved,CAMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2007,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2008,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2009,SIP,technical-preserved,DRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2010,SIP,technical-preserved,EDRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2011,SIP,technical-preserved,VRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2012,SIP,technical-preserved,SRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2013,SIP,technical-preserved,RAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2014,SIP,technical-preserved,ROM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2015,SIP,connected-display-entry,FLASH,闪存,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2016,SIP,technical-preserved,EEPROM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2017,SIP,technical-preserved,FEPROM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2018,SIP,technical-preserved,EPROM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2019,SIP,technical-preserved,CDRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2020,SIP,technical-preserved,3DRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2021,SIP,technical-preserved,SDRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2022,SIP,technical-preserved,SGRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2023,SIP,technical-preserved,RDRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2024,SIP,technical-preserved,DDR,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2025,SIP,technical-preserved,DDR2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2026,SIP,technical-preserved,DDR2-FM-DIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2027,SIP,technical-preserved,DDR3,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2028,SIP,technical-preserved,FBD2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2029,SIP,technical-preserved,DDR4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2030,SIP,technical-preserved,LPDDR,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2031,SIP,technical-preserved,LPDDR2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2032,SIP,technical-preserved,LPDDR3,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2033,SIP,technical-preserved,LPDDR4,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2034,SIP,connected-display-entry,Local non-volatile,本地非易失性,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2035,SIP,technical-preserved,HBM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2036,SIP,technical-preserved,HBM2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2037,SIP,technical-preserved,DDR5,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2038,SIP,technical-preserved,LPDDR5,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2039,SIP,technical-preserved,HBM3,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2044,ET_SMBIOS_FLAG,connected-display-entry,Reserved,保留,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2045,ET_SMBIOS_FLAG,connected-display-entry,Other,其他,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2046,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2047,ET_SMBIOS_FLAG,connected-display-entry,Fast-paged,快页式,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2048,ET_SMBIOS_FLAG,connected-display-entry,Static column,静态列,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2049,ET_SMBIOS_FLAG,connected-display-entry,Pseudo-static,伪静态,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2050,ET_SMBIOS_FLAG,technical-preserved,RAMBUS,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2051,ET_SMBIOS_FLAG,connected-display-entry,Synchronous,同步,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2052,ET_SMBIOS_FLAG,technical-preserved,CMOS,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2053,ET_SMBIOS_FLAG,technical-preserved,EDO,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2054,ET_SMBIOS_FLAG,connected-display-entry,Window DRAM,窗口式 DRAM,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2055,ET_SMBIOS_FLAG,connected-display-entry,Cache DRAM,缓存式 DRAM,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2056,ET_SMBIOS_FLAG,connected-display-entry,Non-volatile,非易失性,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2057,ET_SMBIOS_FLAG,connected-display-entry,Buffered,带缓冲,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2058,ET_SMBIOS_FLAG,connected-display-entry,Unbuffered,无缓冲,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2059,ET_SMBIOS_FLAG,technical-preserved,LRDIMM,,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2064,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2065,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2066,SIP,technical-preserved,DRAM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2067,SIP,technical-preserved,NVDIMM-N,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2068,SIP,technical-preserved,NVDIMM-F,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2069,SIP,technical-preserved,NVDIMM-P,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2070,SIP,technical-preserved,Intel Optane,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2071,SIP,technical-preserved,MRDIMM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2076,ET_SMBIOS_FLAG,connected-display-entry,Reserved,保留,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2077,ET_SMBIOS_FLAG,connected-display-entry,Other,其他,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2078,ET_SMBIOS_FLAG,connected-display-entry,Unknown,未知,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2079,ET_SMBIOS_FLAG,connected-display-entry,Volatile,volatile 限定,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2080,ET_SMBIOS_FLAG,connected-display-entry,Byte-accessible persistent,按字节访问的持久性模式,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2081,ET_SMBIOS_FLAG,connected-display-entry,Block-accessible persistent,按块访问的持久性模式,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,2495,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2496,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2497,SIP,connected-display-entry,Mouse,鼠标,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2498,SIP,connected-display-entry,Track ball,轨迹球,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2499,SIP,connected-display-entry,Track point,指点杆,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2500,SIP,connected-display-entry,Glide point,滑动指点器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2501,SIP,connected-display-entry,Touch pad,触摸板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2502,SIP,connected-display-entry,Touch screen,触摸屏,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2503,SIP,connected-display-entry,Optical sensor,光学传感器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2508,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2509,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2510,SIP,connected-display-entry,Serial,串行,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2511,SIP,technical-preserved,PS/2,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2512,SIP,connected-display-entry,Infrared,红外,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2513,SIP,technical-preserved,HP-HIL,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2514,SIP,connected-display-entry,Bus mouse,总线鼠标,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2515,SIP,connected-display-entry,Apple desktop bus,Apple 桌面总线,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2516,SIP,connected-display-entry,Bus mouse DB-9,总线鼠标 DB-9,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2517,SIP,connected-display-entry,Bus mouse micro-DIN,总线鼠标 micro-DIN,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2518,SIP,technical-preserved,USB,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2519,SIP,technical-preserved,I2C,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2520,SIP,technical-preserved,SPI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2545,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2546,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2547,SIP,connected-display-entry,Lead acid,铅酸,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2548,SIP,connected-display-entry,Nickel cadmium,镍镉,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2549,SIP,connected-display-entry,Nickel metal,镍金属,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2550,SIP,connected-display-entry,Lithium-ion,锂离子,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2551,SIP,connected-display-entry,Zinc air,锌空气,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2552,SIP,connected-display-entry,Lithium polymer,锂聚合物,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2653,SIP,connected-display-entry,Reserved,保留,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2654,SIP,connected-display-entry,Operating system,操作系统,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2655,SIP,connected-display-entry,System utilities,系统实用程序,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2656,SIP,connected-display-entry,Do not reboot,不重新启动,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2704,SIP,connected-display-entry,Disabled,已禁用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2705,SIP,connected-display-entry,Enabled,已启用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2706,SIP,connected-display-entry,Not implemented,未实现,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2707,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2762,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2763,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2764,SIP,connected-display-entry,Processor,处理器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2765,SIP,connected-display-entry,Disk,磁盘,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2766,SIP,connected-display-entry,Peripheral bay,外设舱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2767,SIP,connected-display-entry,System management module,系统管理模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2768,SIP,connected-display-entry,Motherboard,主板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2769,SIP,connected-display-entry,Memory module,内存模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2770,SIP,connected-display-entry,Processor module,处理器模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2771,SIP,connected-display-entry,Power unit,电源单元,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2772,SIP,connected-display-entry,Add-in card,扩展卡,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2880,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2881,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2882,SIP,connected-display-entry,Fan,风扇,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2883,SIP,connected-display-entry,Centrifugal blower,离心鼓风机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2884,SIP,connected-display-entry,Chip fan,芯片风扇,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2885,SIP,connected-display-entry,Cabinet fan,机箱风扇,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2886,SIP,connected-display-entry,Power supply fan,电源风扇,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2887,SIP,connected-display-entry,Heat pipe,热管,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2888,SIP,connected-display-entry,Integrated refrigeration,集成制冷,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2889,SIP,connected-display-entry,Active cooling,主动冷却,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2890,SIP,connected-display-entry,Passive cooling,被动冷却,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2895,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2896,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2897,SIP,connected-display-entry,Ok,正常,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2898,SIP,connected-display-entry,Non-critical,非关键,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2899,SIP,connected-display-entry,Critical,关键,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2900,SIP,connected-display-entry,Non-recoverable,不可恢复,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2943,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2944,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2945,SIP,connected-display-entry,Processor,处理器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2946,SIP,connected-display-entry,Disk,磁盘,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2947,SIP,connected-display-entry,Peripheral bay,外设舱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2948,SIP,connected-display-entry,System management module,系统管理模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2949,SIP,connected-display-entry,Motherboard,主板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2950,SIP,connected-display-entry,Memory module,内存模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2951,SIP,connected-display-entry,Processor module,处理器模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2952,SIP,connected-display-entry,Power unit,电源单元,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2953,SIP,connected-display-entry,Add-in card,扩展卡,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2954,SIP,connected-display-entry,Front panel board,前面板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2955,SIP,connected-display-entry,Back panel board,后面板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2956,SIP,connected-display-entry,Power system board,电源系统板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,2957,SIP,connected-display-entry,Drive back plane,驱动器背板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3071,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3072,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3073,SIP,connected-display-entry,Processor,处理器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3074,SIP,connected-display-entry,Disk,磁盘,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3075,SIP,connected-display-entry,Peripheral bay,外设舱,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3076,SIP,connected-display-entry,System management module,系统管理模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3077,SIP,connected-display-entry,Motherboard,主板,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3078,SIP,connected-display-entry,Memory module,内存模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3079,SIP,connected-display-entry,Processor module,处理器模块,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3080,SIP,connected-display-entry,Power unit,电源单元,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3081,SIP,connected-display-entry,Add-in card,扩展卡,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3191,SIP,connected-display-entry,No error,无错误,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3192,SIP,connected-display-entry,No bootable media,无可启动介质,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3193,SIP,connected-display-entry,System failed to load,系统加载失败,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3194,SIP,connected-display-entry,Firmware detected hardware failure,固件检测到硬件故障,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3195,SIP,connected-display-entry,Operating system detected hardware failure,操作系统检测到硬件故障,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3196,SIP,connected-display-entry,User-requested boot,用户请求启动,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3197,SIP,connected-display-entry,Security violation,安全违规,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3198,SIP,connected-display-entry,Previously requested,此前已请求,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3199,SIP,connected-display-entry,Watchdog expired,看门狗已超时,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3263,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3264,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3265,SIP,technical-preserved,LM75,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3266,SIP,technical-preserved,LM78,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3267,SIP,technical-preserved,LM79,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3268,SIP,technical-preserved,LM80,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3269,SIP,technical-preserved,LM81,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3270,SIP,technical-preserved,ADM9240,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3271,SIP,technical-preserved,DS1780,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3272,SIP,technical-preserved,1617,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3273,SIP,technical-preserved,GL518SM,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3274,SIP,technical-preserved,W83781D,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3275,SIP,technical-preserved,HT82H791,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3280,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3281,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3282,SIP,connected-display-entry,I/O port,I/O 端口,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3283,SIP,connected-display-entry,Memory,内存,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3284,SIP,connected-display-entry,SM bus,SM 总线,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3364,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3365,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3366,SIP,technical-preserved,Rambus,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3367,SIP,technical-preserved,SyncLink,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3411,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3412,SIP,technical-preserved,KCS,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3413,SIP,technical-preserved,SMIC,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3414,SIP,technical-preserved,BT,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3415,SIP,technical-preserved,SSIF,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3420,SIP,connected-display-entry,Successive,连续,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3421,SIP,connected-display-entry,32-bit,32 位,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3422,SIP,technical-preserved,16-bit,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3492,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3493,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3494,SIP,connected-display-entry,Manual,手动,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3495,SIP,connected-display-entry,Auto-switch,自动切换,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3496,SIP,connected-display-entry,Wide range,宽范围,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3497,SIP,connected-display-entry,Not applicable,不适用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3502,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3503,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3504,SIP,connected-display-entry,Ok,正常,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3505,SIP,connected-display-entry,Non-critical,非关键,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3506,SIP,connected-display-entry,Critical,关键,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3511,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3512,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3513,SIP,connected-display-entry,Linear,线性,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3514,SIP,connected-display-entry,Switching,开关式,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3515,SIP,connected-display-entry,Battery,电池,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3516,SIP,technical-preserved,UPS,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3517,SIP,connected-display-entry,Converter,转换器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3518,SIP,connected-display-entry,Regulator,稳压器,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3659,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3660,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3661,SIP,connected-display-entry,Video,视频,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3662,SIP,technical-preserved,SCSI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3663,SIP,connected-display-entry,Ethernet,以太网,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3664,SIP,connected-display-entry,Token ring,令牌环,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3665,SIP,connected-display-entry,Sound,声音,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3666,SIP,technical-preserved,PATA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3667,SIP,technical-preserved,SATA,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3668,SIP,technical-preserved,SAS,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3669,SIP,connected-display-entry,Wireless LAN,无线局域网,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3670,SIP,technical-preserved,Bluetooth,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3671,SIP,technical-preserved,WWAN,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3672,SIP,technical-preserved,eMMC,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3673,SIP,technical-preserved,NVMe,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3674,SIP,technical-preserved,UFS,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3714,SIP,connected-display-entry,Network interface,网络接口,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3715,SIP,connected-display-entry,OEM defined,OEM 定义,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3720,SIP,connected-display-entry,Reserved 0,保留 0,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3721,SIP,connected-display-entry,Reserved 1,保留 1,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3722,SIP,technical-preserved,IPMI,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3723,SIP,technical-preserved,MCTP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3724,SIP,technical-preserved,Refresh over IP,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3725,SIP,connected-display-entry,OEM defined,OEM 定义,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3819,ET_SMBIOS_FLAG,connected-display-entry,Configurable via firmware update,可通过固件更新配置,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,3820,ET_SMBIOS_FLAG,connected-display-entry,Configurable via software update,可通过软件更新配置,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,3821,ET_SMBIOS_FLAG,connected-display-entry,Configurable via proprietary update,可通过专有更新配置,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,3887,SIP,technical-preserved,x86,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3888,SIP,technical-preserved,x64,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3889,SIP,technical-preserved,IA-64,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3890,SIP,technical-preserved,ARM 32,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3891,SIP,technical-preserved,ARM 64,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3892,SIP,technical-preserved,RISC-V 32,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3893,SIP,technical-preserved,RISC-V 64,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3894,SIP,technical-preserved,RISC-V 128,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3895,SIP,technical-preserved,LoongArch 32,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3896,SIP,technical-preserved,LoongArch 64,,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3965,ET_SMBIOS_FLAG,connected-display-entry,Updatable,可更新,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,3966,ET_SMBIOS_FLAG,connected-display-entry,Write protected,写保护,EtAddSMBIOSFlags copied ShortName lookup
+plugins/ExtendedTools/smbios.c,3971,SIP,connected-display-entry,Other,其他,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3972,SIP,connected-display-entry,Unknown,未知,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3973,SIP,connected-display-entry,Disabled,已禁用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3974,SIP,connected-display-entry,Enabled,已启用,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3975,SIP,connected-display-entry,Absent,不存在,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3976,SIP,connected-display-entry,Standby (offline),待机 (脱机),EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3977,SIP,connected-display-entry,Standby (spare),待机 (备用),EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,3978,SIP,connected-display-entry,Offline,脱机,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,4063,SIP,connected-display-entry,Reserved,保留,EtAddSMBIOSEnum lookup
+plugins/ExtendedTools/smbios.c,4064,SIP,connected-display-entry,UEFI device path,UEFI 设备路径,EtAddSMBIOSEnum lookup

@@ -265,13 +265,36 @@ ISecurityInformation *PhSecurityInformation_Create(
     info->Context = Context;
     info->IsPage = IsPage;
 
+    // Publish an immutable per-editor display array; callbacks never rewrite
+    // shared static tables, including when separate editors use worker threads.
+    info->InheritTypes[0].dwFlags = 0;
+    info->InheritTypes[1].dwFlags = CONTAINER_INHERIT_ACE;
+    info->InheritTypes[2].dwFlags = INHERIT_ONLY_ACE | CONTAINER_INHERIT_ACE;
+
+    if (info->ObjectType == PH_SE_WMIDEF_OBJECT_TYPE)
+    {
+        info->InheritTypes[0].pszName = PhLocalizeString(L"This namespace only");
+        info->InheritTypes[1].pszName = PhLocalizeString(L"This namespace and subnamespaces");
+        info->InheritTypes[2].pszName = PhLocalizeString(L"Subnamespaces only");
+    }
+    else
+    {
+        info->InheritTypes[0].pszName = PhLocalizeString(L"This folder only");
+        info->InheritTypes[1].pszName = PhLocalizeString(L"This folder, subfolders and files");
+        info->InheritTypes[2].pszName = PhLocalizeString(L"Subfolders and files only");
+    }
+
     if (PhGetAccessEntries(ObjectType, &info->AccessEntriesArray, &info->NumberOfAccessEntries))
     {
         info->AccessEntries = PhAllocateZero(sizeof(SI_ACCESS) * info->NumberOfAccessEntries);
 
         for (i = 0; i < info->NumberOfAccessEntries; i++)
         {
-            info->AccessEntries[i].pszName = info->AccessEntriesArray[i].Name;
+            // SI_ACCESS is the editor's display copy. Keep the SDK entries,
+            // access masks and object type identifiers in their original form.
+            info->AccessEntries[i].pszName = IS_INTRESOURCE(info->AccessEntriesArray[i].Name) ?
+                info->AccessEntriesArray[i].Name :
+                PhLocalizeStringContext(L"security-access", info->AccessEntriesArray[i].Name);
             info->AccessEntries[i].mask = info->AccessEntriesArray[i].Access;
 
             if (info->AccessEntriesArray[i].General)
@@ -298,7 +321,7 @@ ISecurityInformation *PhSecurityInformation_Create(
     if (PhIsNullOrEmptyString(info->ObjectNameString))
     {
         // Note: The ACUI dialog doesn't allow empty strings for the object name. (dmex)  
-        PhMoveReference(&info->ObjectNameString, PhCreateString(L"Unknown"));
+        PhMoveReference(&info->ObjectNameString, PhCreateString(PhLocalizeString(L"Unknown")));
     }
 
     return &info->Interface;
@@ -645,32 +668,9 @@ HRESULT STDMETHODCALLTYPE PhSecurityInformation_GetInheritTypes(
 
     PhSecurityInformation* this = CONTAINING_RECORD(This, PhSecurityInformation, Interface);
 
-    if (this->ObjectType == PH_SE_WMIDEF_OBJECT_TYPE)
-    {
-        static const SI_INHERIT_TYPE inheritTypes[] =
-        {
-            { NULL, 0, L"This namespace only" },
-            { NULL, CONTAINER_INHERIT_ACE, L"This namespace and subnamespaces" },
-            { NULL, INHERIT_ONLY_ACE | CONTAINER_INHERIT_ACE, L"Subnamespaces only" },
-        };
-
-        *InheritTypes = (PSI_INHERIT_TYPE)inheritTypes;
-        *InheritTypesCount = RTL_NUMBER_OF(inheritTypes);
-        return S_OK;
-    }
-    else
-    {
-        static const SI_INHERIT_TYPE inheritTypes[] =
-        {
-            { NULL, 0, L"This folder only" },
-            { NULL, CONTAINER_INHERIT_ACE, L"This folder, subfolders and files" },
-            { NULL, INHERIT_ONLY_ACE | CONTAINER_INHERIT_ACE, L"Subfolders and files only" },
-        };
-
-        *InheritTypes = (PSI_INHERIT_TYPE)inheritTypes;
-        *InheritTypesCount = RTL_NUMBER_OF(inheritTypes);
-        return S_OK;
-    }
+    *InheritTypes = this->InheritTypes;
+    *InheritTypesCount = RTL_NUMBER_OF(this->InheritTypes);
+    return S_OK;
 }
 
 HRESULT STDMETHODCALLTYPE PhSecurityInformation_PropertySheetPageCallback(

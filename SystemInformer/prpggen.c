@@ -65,7 +65,7 @@ PPH_STRING PhGetProcessItemProtectionText(
 
             // Isolated User Mode (IUM) (dmex)
             if (ProcessItem->Protection.Type == PsProtectedTypeNone && ProcessItem->IsSecureProcess)
-                return PhConcatStrings2(L"Secure (IUM)", signer);
+                return PhConcatStrings2(PhLocalizeString(L"Secure (IUM)"), signer);
 
             return PhConcatStrings2(type, signer);
         }
@@ -184,7 +184,7 @@ VOID PhpUpdateProcessMitigationPolicies(
     HANDLE processHandle;
     PH_PROCESS_MITIGATION_POLICY_ALL_INFORMATION information;
 
-    PhSetDialogItemText(hwndDlg, IDC_MITIGATION, L"N/A");
+    PhSetDialogItemText(hwndDlg, IDC_MITIGATION, PhLocalizeString(L"N/A"));
 
     if (NT_SUCCESS(status = PhOpenProcess(
         &processHandle,
@@ -250,7 +250,7 @@ VOID PhpUpdateProcessMitigationPolicies(
             }
             else
             {
-                PhSetDialogItemText(hwndDlg, IDC_MITIGATION, L"None");
+                PhSetDialogItemText(hwndDlg, IDC_MITIGATION, PhLocalizeString(L"None"));
             }
 
             PhDeleteStringBuilder(&sb);
@@ -503,7 +503,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                 if (processItem->VerifySignerName)
                 {
                     PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME_LINK,
-                        PhaFormatString(L"<a>(Verified) %s</a>", processItem->VerifySignerName->Buffer)->Buffer);
+                        PhaFormatString(PhLocalizeString(L"<a>(Verified) %s</a>"), processItem->VerifySignerName->Buffer)->Buffer);
                     ShowWindow(GetDlgItem(hwndDlg, IDC_COMPANYNAME), SW_HIDE);
                     ShowWindow(GetDlgItem(hwndDlg, IDC_COMPANYNAME_LINK), SW_SHOW);
                 }
@@ -511,7 +511,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                 {
                     PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME,
                         PhaConcatStrings2(
-                        L"(Verified) ",
+                        PhLocalizeString(L"(Verified) "),
                         PhGetStringOrEmpty(processItem->VersionInfo.CompanyName)
                         )->Buffer);
                 }
@@ -520,7 +520,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
             {
                 PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME,
                     PhaConcatStrings2(
-                    L"(UNVERIFIED) ",
+                    PhLocalizeString(L"(UNVERIFIED) "),
                     PhGetStringOrEmpty(processItem->VersionInfo.CompanyName)
                     )->Buffer);
             }
@@ -576,25 +576,25 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                 if (processItem->CreateTime.QuadPart < currentTime.QuadPart)
                 {
                     startTime = processItem->CreateTime;
-                    startTimeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - startTime.QuadPart));
+                    startTimeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - startTime.QuadPart));
 
                     PhLargeIntegerToLocalSystemTime(&startTimeFields, &startTime);
                     startTimeString = PhaFormatDateTime(&startTimeFields);
 
                     PhSetWindowText(context->StartedLabelHandle, PhaFormatString(
-                        L"%s ago (%s)",
+                        PhLocalizeString(L"%s ago (%s)"),
                         startTimeRelativeString->Buffer,
                         startTimeString->Buffer
                         )->Buffer);
                 }
                 else
                 {
-                    PhSetWindowText(context->StartedLabelHandle, L"N/A");
+                    PhSetWindowText(context->StartedLabelHandle, PhLocalizeString(L"N/A"));
                 }
             }
             else
             {
-                PhSetWindowText(context->StartedLabelHandle, L"N/A");
+                PhSetWindowText(context->StartedLabelHandle, PhLocalizeString(L"N/A"));
             }
 
             // Parent
@@ -605,7 +605,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                 clientId.UniqueThread = NULL;
 
                 PhSetDialogItemText(hwndDlg, IDC_PARENTPROCESS,
-                    PH_AUTO_T(PH_STRING, PhGetClientIdNameEx(&clientId, parentProcess->ProcessName))->Buffer);
+                    PH_AUTO_T(PH_STRING, PhGetClientIdNameExForDisplay(&clientId, parentProcess->ProcessName))->Buffer);
 
                 PhDereferenceObject(parentProcess);
             }
@@ -613,12 +613,12 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
             {
                 if (processItem->ProcessId == SYSTEM_IDLE_PROCESS_ID)
                 {
-                    PhSetDialogItemText(hwndDlg, IDC_PARENTPROCESS, L"N/A");
+                    PhSetDialogItemText(hwndDlg, IDC_PARENTPROCESS, PhLocalizeString(L"N/A"));
                 }
                 else
                 {
                     PhSetDialogItemText(hwndDlg, IDC_PARENTPROCESS, PhaFormatString(
-                        L"Non-existent process (%lu)", HandleToUlong(processItem->ParentProcessId))->Buffer);
+                        PhLocalizeString(L"Non-existent process (%lu)"), HandleToUlong(processItem->ParentProcessId))->Buffer);
                 }
 
                 EnableWindow(GetDlgItem(hwndDlg, IDC_VIEWPARENTPROCESS), FALSE);
@@ -636,7 +636,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
             {
                 if (parentProcess->ProcessId == SYSTEM_IDLE_PROCESS_ID)
                 {
-                    PhSetDialogItemText(hwndDlg, IDC_PARENTCONSOLE, L"N/A");
+                    PhSetDialogItemText(hwndDlg, IDC_PARENTCONSOLE, PhLocalizeString(L"N/A"));
                     EnableWindow(GetDlgItem(hwndDlg, IDC_VIEWPARENTCONSOLE), FALSE);
                 }
                 else
@@ -647,7 +647,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                     PhSetDialogItemText(
                         hwndDlg,
                         IDC_PARENTCONSOLE,
-                        PH_AUTO_T(PH_STRING, PhGetClientIdNameEx(&clientId, parentProcess->ProcessName))->Buffer
+                        PH_AUTO_T(PH_STRING, PhGetClientIdNameExForDisplay(&clientId, parentProcess->ProcessName))->Buffer
                         );
                 }
 
@@ -655,7 +655,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
             }
             else
             {
-                PhSetDialogItemText(hwndDlg, IDC_PARENTCONSOLE, L"N/A");
+                PhSetDialogItemText(hwndDlg, IDC_PARENTCONSOLE, PhLocalizeString(L"N/A"));
                 EnableWindow(GetDlgItem(hwndDlg, IDC_VIEWPARENTCONSOLE), FALSE);
             }
 
@@ -665,7 +665,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
 
             // Protection
 
-            PPH_STRING string = PhGetProcessProtectionString(processItem->Protection, (BOOLEAN)processItem->IsSecureProcess);
+            PPH_STRING string = PhGetProcessProtectionStringForDisplay(processItem->Protection, (BOOLEAN)processItem->IsSecureProcess);
             PhSetDialogItemText(hwndDlg, IDC_PROTECTION, PhpGetStringOrNa(string));
             PhClearReference(&string);
 
@@ -760,7 +760,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                         }
                         else
                         {
-                            PhShowStatus(hwndDlg, L"Unable to locate the file.", STATUS_NOT_FOUND, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to locate the file."), STATUS_NOT_FOUND, 0);
                         }
                     }
                 }
@@ -785,7 +785,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                         }
                         else
                         {
-                            PhShowStatus(hwndDlg, L"Unable to locate the file.", STATUS_NOT_FOUND, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to locate the file."), STATUS_NOT_FOUND, 0);
                         }
                     }
                 }
@@ -837,7 +837,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"The process does not exist.", STATUS_NOT_FOUND, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"The process does not exist."), STATUS_NOT_FOUND, 0);
                     }
                 }
                 break;
@@ -853,7 +853,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"The process does not exist.", STATUS_NOT_FOUND, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"The process does not exist."), STATUS_NOT_FOUND, 0);
                     }
                 }
                 break;
@@ -896,9 +896,9 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                         break;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"No-Write-Up", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, L"No-Read-Up", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, L"No-Execute-Up", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"No-Write-Up"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"No-Read-Up"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, PhLocalizeString(L"No-Execute-Up"), NULL, NULL), ULONG_MAX);
 
                     status = PhOpenProcess(
                         &processHandle,
@@ -959,9 +959,9 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                     {
                         if (PhShowConfirmMessage(
                             hwndDlg,
-                            L"update",
-                            L"the integrity label",
-                            L"Altering the integrity label for a process may produce undesirable results, instability or data corruption.",
+                            PhLocalizeString(L"update"),
+                            PhLocalizeString(L"the integrity label"),
+                            PhLocalizeString(L"Altering the integrity label for a process may produce undesirable results, instability or data corruption."),
                             FALSE
                             ))
                         {
@@ -1002,7 +1002,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
 
                         if (!NT_SUCCESS(status))
                         {
-                            PhShowStatus(hwndDlg, L"Unable to set the integrity label", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to set the integrity label"), status, 0);
                         }
                     }
 
@@ -1068,7 +1068,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                                 }
                                 else
                                 {
-                                    PhShowStatus(hwndDlg, L"Unable to perform the operation.", status, 0);
+                                    PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to perform the operation."), status, 0);
                                 }
                             }
                         }
@@ -1101,12 +1101,12 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                         if (processItem->CreateTime.QuadPart < currentTime.QuadPart)
                         {
                             startTime = processItem->CreateTime;
-                            startTimeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - startTime.QuadPart));
+                            startTimeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - startTime.QuadPart));
                             PhLargeIntegerToLocalSystemTime(&startTimeFields, &startTime);
                             startTimeString = PhaFormatDateTime(&startTimeFields);
 
                             PhSetWindowText(context->StartedLabelHandle, PhaFormatString(
-                                L"%s ago (%s)",
+                                PhLocalizeString(L"%s ago (%s)"),
                                 PhGetString(startTimeRelativeString),
                                 PhGetString(startTimeString)
                                 )->Buffer);
@@ -1118,7 +1118,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                     }
                     else
                     {
-                        PhSetWindowText(context->StartedLabelHandle, L"N/A");
+                        PhSetWindowText(context->StartedLabelHandle, PhLocalizeString(L"N/A"));
                     }
                 }
                 break;

@@ -256,7 +256,7 @@ PPH_STRING AtpFormatRequester(
 
     PhAcquireQueuedLockExclusive(&Connection->Lock);
 
-    PhAppendStringBuilder2(&builder, L"Requested by ");
+    PhAppendStringBuilder2(&builder, PhLocalizeString(L"Requested by "));
 
     if (Connection->ClientName)
     {
@@ -270,7 +270,7 @@ PPH_STRING AtpFormatRequester(
     }
     else
     {
-        PhAppendStringBuilder2(&builder, L"an unidentified client");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"an unidentified client"));
     }
 
     // Whoever holds the broker's standard handles is driving the session, and that is the one
@@ -278,21 +278,21 @@ PPH_STRING AtpFormatRequester(
     switch (Connection->StdioOrigin)
     {
     case AtStdioResolved:
-        PhAppendStringBuilder2(&builder, L"\nClient: ");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"\nClient: "));
         AtpAppendStdioClients(&builder, Connection);
         break;
     case AtStdioConsole:
-        PhAppendStringBuilder2(&builder, L"\nClient: a console");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"\nClient: a console"));
         break;
     default:
-        PhAppendStringBuilder2(&builder, L"\nClient: not verified");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"\nClient: not verified"));
         break;
     }
 
     if (Connection->BrokerImageName)
         broker = PhGetBaseName(Connection->BrokerImageName);
 
-    PhAppendFormatStringBuilder(&builder, L"\nBroker: %s (verified)", PhGetStringOrDefault(broker, L"unknown"));
+    PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nBroker: %s (verified)"), PhGetStringOrDefault(broker, L"unknown"));
     PhClearReference(&broker);
 
     // The claim survived the handshake, which refuses one the handles disprove, but holding them is
@@ -300,10 +300,10 @@ PPH_STRING AtpFormatRequester(
     if (Connection->LauncherImageName)
         launcher = PhGetBaseName(Connection->LauncherImageName);
 
-    PhAppendFormatStringBuilder(&builder, L"\nLauncher: %s (self-reported)", PhGetStringOrDefault(launcher, L"unknown"));
+    PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nLauncher: %s (self-reported)"), PhGetStringOrDefault(launcher, L"unknown"));
     PhClearReference(&launcher);
 
-    PhAppendFormatStringBuilder(&builder, L"\nUser: %s", PhGetStringOrDefault(Connection->UserName, L"unknown"));
+    PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nUser: %s"), PhGetStringOrDefault(Connection->UserName, L"unknown"));
 
     PhReleaseQueuedLockExclusive(&Connection->Lock);
 
@@ -454,16 +454,16 @@ PPH_STRING AtFormatCallerDescription(
     }
     else
     {
-        PhAppendStringBuilder2(&builder, L"an MCP client that did not identify itself");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"an MCP client that did not identify itself"));
     }
 
-    PhAppendStringBuilder2(&builder, L" (unverified) launched via ");
-    PhAppendStringBuilder2(&builder, PhGetStringOrDefault(Connection->LauncherImageName, L"an unknown process"));
-    PhAppendStringBuilder2(&builder, L" (unverified)");
+    PhAppendStringBuilder2(&builder, PhLocalizeString(L" (unverified) launched via "));
+    PhAppendStringBuilder2(&builder, PhGetStringOrDefault(Connection->LauncherImageName, PhLocalizeString(L"an unknown process")));
+    PhAppendStringBuilder2(&builder, PhLocalizeString(L" (unverified)"));
 
     PhAppendFormatStringBuilder(
         &builder,
-        L"; running as %s at %s integrity",
+        PhLocalizeString(L"; running as %s at %s integrity"),
         PhGetStringOrDefault(Connection->UserName, L"the current user"),
         Connection->IntegrityString ? Connection->IntegrityString : L"unknown"
         );
@@ -623,9 +623,9 @@ HRESULT CALLBACK AtpConsentDialogCallback(
                 PH_FORMAT format[3];
                 PPH_STRING footer;
 
-                PhInitFormatS(&format[0], L"Automatically denied in ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Automatically denied in "));
                 PhInitFormatU(&format[1], (AT_CONSENT_TIMEOUT_MS - elapsed + 999) / 1000);
-                PhInitFormatS(&format[2], L" seconds.");
+                PhInitFormatS(&format[2], PhLocalizeString(L" seconds."));
                 footer = PhFormat(format, RTL_NUMBER_OF(format), 64);
                 SendMessage(WindowHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_FOOTER, (LPARAM)footer->Buffer);
 
@@ -722,21 +722,21 @@ VOID AtpCreateSessionPolicyControls(
     for (i = 0; i < RTL_NUMBER_OF(items); i++)
     {
         memset(&textRect, 0, sizeof(RECT));
-        DrawText(hdc, items[i], -1, &textRect, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+        DrawText(hdc, PhLocalizeString(items[i]), -1, &textRect, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
         itemWidth = max(itemWidth, textRect.right);
     }
 
     comboWidth = itemWidth + PhGetSystemMetrics(SM_CXVSCROLL, dpi) + PhMultiplyDivideSigned(14, dpi, USER_DEFAULT_SCREEN_DPI);
 
     // The long label when the row has room for it and the drop-down, else the short one.
-    labelText = longLabel;
+    labelText = PhLocalizeString(longLabel);
     memset(&textRect, 0, sizeof(RECT));
     DrawText(hdc, labelText, -1, &textRect, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
     labelWidth = textRect.right;
 
     if (labelWidth + gap + comboWidth > available)
     {
-        labelText = shortLabel;
+        labelText = PhLocalizeString(shortLabel);
         memset(&textRect, 0, sizeof(RECT));
         DrawText(hdc, labelText, -1, &textRect, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
         labelWidth = textRect.right;
@@ -794,14 +794,14 @@ VOID AtpCreateSessionPolicyControls(
     SetWindowPos(combo, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
     // The choice lasts for this connection; the persistent setting lives in Options.
-    index = ComboBox_AddString(combo, items[0]);
+    index = ComboBox_AddString(combo, PhLocalizeString(items[0]));
     ComboBox_SetItemData(combo, index, AtSessionAsk);
-    index = ComboBox_AddString(combo, items[1]);
+    index = ComboBox_AddString(combo, PhLocalizeString(items[1]));
     ComboBox_SetItemData(combo, index, AtSessionAllow);
 
     if (Request->OfferDelegate)
     {
-        index = ComboBox_AddString(combo, items[2]);
+        index = ComboBox_AddString(combo, PhLocalizeString(items[2]));
         ComboBox_SetItemData(combo, index, AtSessionDelegate);
     }
 
@@ -864,8 +864,8 @@ VOID AtpCompleteConnectionRequest(
     if (Request->TimedOut)
     {
         PhShowIconNotification(
-            L"Agent connection denied",
-            L"An agent connected to System Informer and nobody allowed it in time. It was disconnected."
+            PhLocalizeString(L"Agent connection denied"),
+            PhLocalizeString(L"An agent connected to System Informer and nobody allowed it in time. It was disconnected.")
             );
     }
 
@@ -932,12 +932,12 @@ NTSTATUS NTAPI AtpConsentDialogWorker(
         config.cxWidth = 250;
 
         if (request->OfferHoldAnswer)
-            config.pszVerificationText = L"Use this answer for all connections until restart";
+            config.pszVerificationText = PhLocalizeString(L"Use this answer for all connections until restart");
 
         buttons[0].nButtonID = IDYES;
-        buttons[0].pszButtonText = request->AcceptText ? request->AcceptText : L"Approve";
+        buttons[0].pszButtonText = request->AcceptText ? request->AcceptText : PhLocalizeString(L"Approve");
         buttons[1].nButtonID = IDNO;
-        buttons[1].pszButtonText = request->DeclineText ? request->DeclineText : L"Deny";
+        buttons[1].pszButtonText = request->DeclineText ? request->DeclineText : PhLocalizeString(L"Deny");
         config.cButtons = RTL_NUMBER_OF(buttons);
         config.pButtons = buttons;
         config.nDefaultButton = IDNO;
@@ -992,7 +992,7 @@ PAT_CONSENT_REQUEST AtpCreateConsentRequest(
     PhInitializeEvent(&request->CompletedEvent);
     request->Action = Action;
     request->MainIcon = AtpCreateRequestIcon(Connection);
-    request->Footer = PhFormatString(L"Automatically denied in %u seconds.", AT_CONSENT_TIMEOUT_MS / 1000);
+    request->Footer = PhFormatString(PhLocalizeString(L"Automatically denied in %u seconds."), AT_CONSENT_TIMEOUT_MS / 1000);
 
     return request;
 }
@@ -1088,7 +1088,7 @@ AT_CONSENT_RESULT AtpAskUser(
 
         request->Instruction = PhFormatString(
             L"%s %s%s%s?",
-            Action->Headline,
+            PhLocalizeString(Action->Headline),
             PhGetString(headline),
             Target->Parameter ? L" to " : L"",
             Target->Parameter ? PhGetString(Target->Parameter) : L""
@@ -1097,7 +1097,7 @@ AT_CONSENT_RESULT AtpAskUser(
     }
     else
     {
-        request->Instruction = PhFormatString(L"%s?", Action->Headline);
+        request->Instruction = PhFormatString(L"%s?", PhLocalizeString(Action->Headline));
     }
 
     // Every tool asks the same way; the drop-down decides whether this connection is asked again.
@@ -1105,7 +1105,7 @@ AT_CONSENT_RESULT AtpAskUser(
     request->OfferDelegate = Call->ClientElicitation;
 
     if (Action->Tier == AtTierNetworkEgress)
-        request->Content = PhFormatString(L"%s\n\nThis sends the request off this machine to a service on the internet.", PhGetString(requester));
+        request->Content = PhFormatString(PhLocalizeString(L"%s\n\nThis sends the request off this machine to a service on the internet."), PhGetString(requester));
     else
         request->Content = PhReferenceObject(requester);
 
@@ -1117,8 +1117,8 @@ AT_CONSENT_RESULT AtpAskUser(
     if (result == AtConsentTimeout)
     {
         PhShowIconNotification(
-            L"Agent request denied",
-            L"An agent asked System Informer to perform an action and nobody confirmed it in time. The request was denied."
+            PhLocalizeString(L"Agent request denied"),
+            PhLocalizeString(L"An agent asked System Informer to perform an action and nobody confirmed it in time. The request was denied.")
             );
     }
 
@@ -1140,38 +1140,40 @@ BOOLEAN AtpConfirmSessionPolicy(
     AT_SESSION_POLICY policy;
     AT_CONSENT_RESULT result;
     PPH_STRING content;
+    PH_STRINGREF localizedUndo;
     PCWSTR scope;
 
     request = AtpCreateConsentRequest(Action, connection);
     PhMoveReference(&request->Footer,
-        PhFormatString(L"No answer in %u seconds keeps asking each time.", AT_CONSENT_TIMEOUT_MS / 1000));
+        PhFormatString(PhLocalizeString(L"No answer in %u seconds keeps asking each time."), AT_CONSENT_TIMEOUT_MS / 1000));
 
     if (Policy == AtSessionDelegate)
     {
-        request->Instruction = PhCreateString(L"Let the client confirm this from now on?");
+        request->Instruction = PhCreateString(PhLocalizeString(L"Let the client confirm this from now on?"));
         content = PhFormatString(
-            L"Later requests to %s are confirmed by the connected client instead of by System "
-            L"Informer, which cannot check how the client presents them.",
-            Action->Verb
+            PhLocalizeString(L"Later requests to %s are confirmed by the connected client instead of by System "
+            L"Informer, which cannot check how the client presents them."),
+            PhLocalizeString(Action->Verb)
             );
-        request->AcceptText = L"Let the client ask";
-        request->DeclineText = L"Keep asking here";
+        request->AcceptText = PhLocalizeString(L"Let the client ask");
+        request->DeclineText = PhLocalizeString(L"Keep asking here");
     }
     else
     {
-        request->Instruction = PhCreateString(L"Stop asking about this for this connection?");
+        request->Instruction = PhCreateString(PhLocalizeString(L"Stop asking about this for this connection?"));
 
         // A classed grant covers every tool in the class, and the description says so.
         if (scope = AtConsentClassDescription(Action->Class))
-            content = PhFormatString(L"This connection will be able to %s without being asked again.", scope);
+            content = PhFormatString(PhLocalizeString(L"This connection will be able to %s without being asked again."), PhLocalizeString(scope));
         else
-            content = PhFormatString(L"This connection will be able to %s, against any target, without being asked again.", Action->Verb);
+            content = PhFormatString(PhLocalizeString(L"This connection will be able to %s, against any target, without being asked again."), PhLocalizeString(Action->Verb));
 
-        request->AcceptText = L"Stop asking";
-        request->DeclineText = L"Ask each time";
+        request->AcceptText = PhLocalizeString(L"Stop asking");
+        request->DeclineText = PhLocalizeString(L"Ask each time");
     }
 
-    request->Content = PhConcatStringRef2(&content->sr, &undo);
+    PhInitializeStringRefLongHint(&localizedUndo, PhLocalizeString(undo.Buffer));
+    request->Content = PhConcatStringRef2(&content->sr, &localizedUndo);
     PhDereferenceObject(content);
 
     AtpSubmitConsentRequest(request);
@@ -1197,7 +1199,7 @@ PPH_STRING AtpFormatConnectionRequester(
     // The client's own name when it has sent initialize; the launcher as reported.
     if (Connection->ClientName)
     {
-        PhAppendStringBuilder2(&builder, L"Requested by ");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"Requested by "));
         PhAppendStringBuilder(&builder, &Connection->ClientName->sr);
 
         if (Connection->ClientVersion)
@@ -1214,7 +1216,7 @@ PPH_STRING AtpFormatConnectionRequester(
 
     PhAppendFormatStringBuilder(
         &builder,
-        L"Process: %s (PID %lu)%s",
+        PhLocalizeString(L"Process: %s (PID %lu)%s"),
         PhGetStringOrDefault(launcher, L"unknown"),
         Connection->LauncherProcessId,
         AtpLauncherMatchesStdio(Connection) ? L"" : L" (UNVERIFIED)"
@@ -1222,13 +1224,13 @@ PPH_STRING AtpFormatConnectionRequester(
     PhClearReference(&launcher);
 
     if (Connection->LauncherVerifyChecked && Connection->LauncherVerifyResult == VrTrusted)
-        PhAppendFormatStringBuilder(&builder, L"\nSigner: %s (trusted)", PhGetStringOrDefault(Connection->LauncherSignerName, L"unknown"));
+        PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nSigner: %s (trusted)"), PhGetStringOrDefault(Connection->LauncherSignerName, L"unknown"));
     else if (!Connection->LauncherVerifyChecked || Connection->LauncherVerifyResult == VrUnknown)
-        PhAppendStringBuilder2(&builder, L"\nSigner: not verified");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"\nSigner: not verified"));
     else
-        PhAppendStringBuilder2(&builder, L"\nSigner: not trusted");
+        PhAppendStringBuilder2(&builder, PhLocalizeString(L"\nSigner: not trusted"));
 
-    PhAppendFormatStringBuilder(&builder, L"\nUser: %s", PhGetStringOrDefault(Connection->UserName, L"unknown"));
+    PhAppendFormatStringBuilder(&builder, PhLocalizeString(L"\nUser: %s"), PhGetStringOrDefault(Connection->UserName, L"unknown"));
 
     PhReleaseQueuedLockExclusive(&Connection->Lock);
 
@@ -1266,7 +1268,7 @@ VOID AtConsentRequestConnection(
     request->ConnectionRequest = TRUE;
     request->OfferHoldAnswer = TRUE;
     request->Connection = PhReferenceObject(Connection);
-    request->Instruction = PhFormatString(L"%s?", action->Headline);
+    request->Instruction = PhFormatString(L"%s?", PhLocalizeString(action->Headline));
     // Content is built when the dialog comes up, so the client's name can be included.
 
     Connection->ApprovalRequest = request;

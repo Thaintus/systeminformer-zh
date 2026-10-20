@@ -1,0 +1,734 @@
+context,english,zh-CN,status
+agent-prompt, to ,为 ,translated-display-context
+agent-tool,Analyze thread wait,分析线程等待,translated-display-context
+agent-tool,Ask Hybrid Analysis about a hash,向 Hybrid Analysis 查询哈希,translated-display-context
+agent-tool,Ask VirusTotal about a hash,向 VirusTotal 查询哈希,translated-display-context
+agent-tool,Cancel thread I/O,取消线程 I/O,translated-display-context
+agent-tool,Change service configuration,更改服务配置,translated-display-context
+agent-tool,Close a window,关闭窗口,translated-display-context
+agent-tool,Close handle,关闭句柄,translated-display-context
+agent-tool,Close network connection,关闭网络连接,translated-display-context
+agent-tool,Continue service,继续服务,translated-display-context
+agent-tool,Empty a process working set,清空进程工作集,translated-display-context
+agent-tool,Enable or disable a device,启用或禁用设备,translated-display-context
+agent-tool,Find handles,查找句柄,translated-display-context
+agent-tool,Find handles to an object,查找指向对象的句柄,translated-display-context
+agent-tool,Find modules,查找模块,translated-display-context
+agent-tool,Find who is using a file,查找正在使用文件的进程,translated-display-context
+agent-tool,Freeze a process,冻结进程,translated-display-context
+agent-tool,Get .NET assemblies,获取 .NET 程序集,translated-display-context
+agent-tool,Get ALPC port info,获取 ALPC 端口信息,translated-display-context
+agent-tool,Get GPU usage,获取 GPU 使用情况,translated-display-context
+agent-tool,Get SMBIOS information,获取 SMBIOS 信息,translated-display-context
+agent-tool,Get TPM information,获取 TPM 信息,translated-display-context
+agent-tool,Get UEFI variables,获取 UEFI 变量,translated-display-context
+agent-tool,Get a driver or device object,获取驱动程序或设备对象,translated-display-context
+agent-tool,Get cached scan verdict,获取缓存的扫描结果,translated-display-context
+agent-tool,Get device resources,获取设备资源,translated-display-context
+agent-tool,Get disk health,获取磁盘健康状况,translated-display-context
+agent-tool,Get disk identity,获取磁盘标识,translated-display-context
+agent-tool,Get disk performance,获取磁盘性能,translated-display-context
+agent-tool,Get file info,获取文件信息,translated-display-context
+agent-tool,Get handle details,获取句柄详情,translated-display-context
+agent-tool,Get image coherency,获取映像一致性,translated-display-context
+agent-tool,Get kernel driver status,获取内核驱动程序状态,translated-display-context
+agent-tool,Get memory details,获取内存详情,translated-display-context
+agent-tool,Get modified image pages,获取已修改的映像页面,translated-display-context
+agent-tool,Get object info,获取对象信息,translated-display-context
+agent-tool,Get object security,获取对象安全信息,translated-display-context
+agent-tool,Get pagefile information,获取分页文件信息,translated-display-context
+agent-tool,Get process GPU usage,获取进程 GPU 使用情况,translated-display-context
+agent-tool,Get process I/O rates,获取进程 I/O 速率,translated-display-context
+agent-tool,Get process details,获取进程详情,translated-display-context
+agent-tool,Get process history,获取进程历史,translated-display-context
+agent-tool,Get process job,获取进程作业,translated-display-context
+agent-tool,Get process mitigations,获取进程缓解措施,translated-display-context
+agent-tool,Get process token,获取进程令牌,translated-display-context
+agent-tool,Get processor information,获取处理器信息,translated-display-context
+agent-tool,Get saved process notes,获取已保存的进程备注,translated-display-context
+agent-tool,Get section mappings,获取节映射,translated-display-context
+agent-tool,Get security posture,获取安全状态,translated-display-context
+agent-tool,Get service details,获取服务详情,translated-display-context
+agent-tool,Get system environment variables,获取系统环境变量,translated-display-context
+agent-tool,Get system history,获取系统历史,translated-display-context
+agent-tool,Get system information,获取系统信息,translated-display-context
+agent-tool,Get the driver's view of a process,获取驱动程序记录的进程状态,translated-display-context
+agent-tool,Get unloaded modules,获取已卸载模块,translated-display-context
+agent-tool,Get window information,获取窗口信息,translated-display-context
+agent-tool,Hash a file,计算文件哈希,translated-display-context
+agent-tool,Inspect executable image,检查可执行映像,translated-display-context
+agent-tool,List WMI event subscriptions,列出 WMI 事件订阅,translated-display-context
+agent-tool,List a directory,列出目录,translated-display-context
+agent-tool,List autostart entries,列出自动启动项,translated-display-context
+agent-tool,List devices,列出设备,translated-display-context
+agent-tool,List firewall events,列出防火墙事件,translated-display-context
+agent-tool,List graphics adapters,列出图形适配器,translated-display-context
+agent-tool,List kernel drivers,列出内核驱动程序,translated-display-context
+agent-tool,List kernel pool usage by tag,按标记列出内核池使用情况,translated-display-context
+agent-tool,List logon sessions,列出登录会话,translated-display-context
+agent-tool,List named pipes,列出命名管道,translated-display-context
+agent-tool,List network adapters,列出网络适配器,translated-display-context
+agent-tool,List network connections,列出网络连接,translated-display-context
+agent-tool,List process handles,列出进程句柄,translated-display-context
+agent-tool,List process memory regions,列出进程内存区域,translated-display-context
+agent-tool,List process modules,列出进程模块,translated-display-context
+agent-tool,List process threads,列出进程线程,translated-display-context
+agent-tool,List process windows,列出进程窗口,translated-display-context
+agent-tool,List processes,列出进程,translated-display-context
+agent-tool,List recent events,列出近期事件,translated-display-context
+agent-tool,List recent process exits,列出近期退出的进程,translated-display-context
+agent-tool,List scheduled tasks,列出计划任务,translated-display-context
+agent-tool,List services,列出服务,translated-display-context
+agent-tool,List terminal sessions,列出终端会话,translated-display-context
+agent-tool,List the object namespace,列出对象命名空间,translated-display-context
+agent-tool,List windows,列出窗口,translated-display-context
+agent-tool,Look up an account,查询账户,translated-display-context
+agent-tool,Look up an address country,查询地址所属国家或地区,translated-display-context
+agent-tool,Look up an address registration,查询地址注册信息,translated-display-context
+agent-tool,Pause service,暂停服务,translated-display-context
+agent-tool,Ping a host,Ping 主机,translated-display-context
+agent-tool,Rank processes by recent activity,按近期活动对进程排序,translated-display-context
+agent-tool,Read a registry key,读取注册表项,translated-display-context
+agent-tool,Read process environment variables,读取进程环境变量,translated-display-context
+agent-tool,Read process handle names,读取进程句柄名称,translated-display-context
+agent-tool,Read process memory,读取进程内存,translated-display-context
+agent-tool,Read process thread stacks,读取进程线程堆栈,translated-display-context
+agent-tool,Read strings from a file,读取文件中的字符串,translated-display-context
+agent-tool,Read thread stack,读取线程堆栈,translated-display-context
+agent-tool,Read thread wait chains,读取线程等待链,translated-display-context
+agent-tool,Resolve symbol,解析符号,translated-display-context
+agent-tool,Restart service,重启服务,translated-display-context
+agent-tool,Resume process,恢复进程,translated-display-context
+agent-tool,Resume thread,恢复线程,translated-display-context
+agent-tool,Save a process comment,保存进程注释,translated-display-context
+agent-tool,Scan for hidden processes,扫描隐藏进程,translated-display-context
+agent-tool,Search process memory,搜索进程内存,translated-display-context
+agent-tool,Search process strings,搜索进程字符串,translated-display-context
+agent-tool,Set process I/O priority,设置进程 I/O 优先级,translated-display-context
+agent-tool,Set process affinity,设置进程关联性,translated-display-context
+agent-tool,Set process page priority,设置进程页面优先级,translated-display-context
+agent-tool,Set process priority,设置进程优先级,translated-display-context
+agent-tool,Set window state,设置窗口状态,translated-display-context
+agent-tool,Start service,启动服务,translated-display-context
+agent-tool,Stop service,停止服务,translated-display-context
+agent-tool,Suspend process,挂起进程,translated-display-context
+agent-tool,Suspend thread,挂起线程,translated-display-context
+agent-tool,System Informer status,System Informer 状态,translated-display-context
+agent-tool,Terminate process,终止进程,translated-display-context
+agent-tool,Terminate thread,终止线程,translated-display-context
+agent-tool,Thaw a process,解冻进程,translated-display-context
+agent-tool,Verify file signature,验证文件签名,translated-display-context
+agent-tool,Write process memory dump,写入进程内存转储,translated-display-context
+alpc-state,Client communication,客户端通信,translated-display-context
+alpc-state,Closed,已关闭,translated-display-context
+alpc-state,ConnectionPending,等待连接,translated-display-context
+alpc-state,ConnectionRefused,连接被拒绝,translated-display-context
+alpc-state,Disconnected,已断开,translated-display-context
+alpc-state,DynamicSecurity,动态安全,translated-display-context
+alpc-state,EnableCompletionList,启用完成列表,translated-display-context
+alpc-state,HadCompletionList,曾有完成列表,translated-display-context
+alpc-state,HasCompletionList,具有完成列表,translated-display-context
+alpc-state,Initialized,已初始化,translated-display-context
+alpc-state,Lpc,LPC,translated-display-context
+alpc-state,LpcToLpc,LPC 到 LPC,translated-display-context
+alpc-state,NoFlushOnClose,关闭时不刷新,translated-display-context
+alpc-state,ReturnExtendedInfo,返回扩展信息,translated-display-context
+alpc-state,Server communication,服务端通信,translated-display-context
+alpc-state,Server connection,服务端连接,translated-display-context
+alpc-state,Unconnected,未连接,translated-display-context
+alpc-state,Waitable,可等待,translated-display-context
+alpc-state,Wow64CompletionList,WOW64 完成列表,translated-display-context
+cpu,% (K: ,% (内核: ,translated-display-context
+cpu,"%, U: ","%, 用户: ",translated-display-context
+device-flags,Advanced power aware,支持高级电源管理,translated-display-context
+device-flags,Advanced power enumerator,高级电源枚举器,translated-display-context
+device-flags,Allow app container traversal,允许应用容器遍历,translated-display-context
+device-flags,Autogenerated device name,自动生成的设备名称,translated-display-context
+device-flags,Bad partial,部分配置有误,translated-display-context
+device-flags,Being removed,正在移除,translated-display-context
+device-flags,Boot log problem,启动日志问题,translated-display-context
+device-flags,Child with invalid ID,子设备 ID 无效,translated-display-context
+device-flags,Cluster shared volume,群集共享卷,translated-display-context
+device-flags,Disabled,可禁用,translated-display-context
+device-flags,Disconnected,已断开连接,translated-display-context
+device-flags,Dock device,扩展坞设备,translated-display-context
+device-flags,Driver blocked,驱动程序被阻止,translated-display-context
+device-flags,Driver loaded,驱动程序已加载,translated-display-context
+device-flags,Eject supported,支持弹出,translated-display-context
+device-flags,Enumerated,已枚举,translated-display-context
+device-flags,Enumerator loaded,枚举器已加载,translated-display-context
+device-flags,Filtered,已筛选,translated-display-context
+device-flags,Floppy disk,软盘,translated-display-context
+device-flags,Hardware disabled,硬件已禁用,translated-display-context
+device-flags,Hardware enum,硬件枚举,translated-display-context
+device-flags,Has problem,存在问题,translated-display-context
+device-flags,Hidden from device manager,在设备管理器中隐藏,translated-display-context
+device-flags,Legacy driver,旧式驱动程序,translated-display-context
+device-flags,Lock supported,支持锁定,translated-display-context
+device-flags,Manually installed,已手动安装,translated-display-context
+device-flags,Mounted,已挂载,translated-display-context
+device-flags,NT driver,NT 驱动程序,translated-display-context
+device-flags,NT enumerator,NT 枚举器,translated-display-context
+device-flags,Needs enumerated,需要枚举,translated-display-context
+device-flags,Needs reboot,需要重启,translated-display-context
+device-flags,No dynamic,不支持动态配置,translated-display-context
+device-flags,PnP device,即插即用设备,translated-display-context
+device-flags,Portable device,便携设备,translated-display-context
+device-flags,Query remove active,正在查询移除,translated-display-context
+device-flags,Query remove pending,移除查询待处理,translated-display-context
+device-flags,Raw device ok,允许使用原始设备,translated-display-context
+device-flags,Read only device,只读设备,translated-display-context
+device-flags,Rebalance candidate,重新平衡候选,translated-display-context
+device-flags,Received config,已接收配置,translated-display-context
+device-flags,Remote device,远程设备,translated-display-context
+device-flags,Removable,可移除,translated-display-context
+device-flags,Removable media,可移动介质,translated-display-context
+device-flags,Require security check,要求安全检查,translated-display-context
+device-flags,Retrieved from device,从设备获取,translated-display-context
+device-flags,Secure device,安全设备,translated-display-context
+device-flags,Secure open,安全打开,translated-display-context
+device-flags,Silent install,静默安装,translated-display-context
+device-flags,Started,已启动,translated-display-context
+device-flags,Surprise removal ok,允许意外移除,translated-display-context
+device-flags,Terminal services device,终端服务设备,translated-display-context
+device-flags,To be freed,资源待释放,translated-display-context
+device-flags,Unique ID,唯一 ID,translated-display-context
+device-flags,User assigned name,用户指定的名称,translated-display-context
+device-flags,Virtual SCSI device,虚拟 SCSI 设备,translated-display-context
+device-flags,Virtual volume,虚拟卷,translated-display-context
+device-flags,Wakeup device,唤醒设备,translated-display-context
+device-flags,WebDAV device,WebDAV 设备,translated-display-context
+device-flags,Write once media,一次写入介质,translated-display-context
+device-node, on , 位于 ,translated-display-context
+device-node,) on ,) 位于 ,translated-display-context
+disk,"
+O: ","
+其他: ",translated-display-context
+disk,"
+W: ","
+写: ",translated-display-context
+disk,", W: ",", 写: ",translated-display-context
+disk,R+O: ,读+其他: ,translated-display-context
+disk,R: ,读: ,translated-display-context
+disk,W: ,写: ,translated-display-context
+gpu-engine,Copy,复制,translated-display-context
+gpu-engine,Crypto,加密,translated-display-context
+gpu-engine,ERROR (%lu),未知引擎类型 (%lu),translated-display-context
+gpu-engine,Overlay,叠加,translated-display-context
+gpu-engine,Scene Assembly,场景装配,translated-display-context
+gpu-engine,Video Codec,视频编解码,translated-display-context
+gpu-engine,Video Decode,视频解码,translated-display-context
+gpu-engine,Video Encode,视频编码,translated-display-context
+gpu-engine,Video Processing,视频处理,translated-display-context
+module-load-count,Static,静态,translated-display-context
+network,"
+S: ","
+发: ",translated-display-context
+network,R: ,收: ,translated-display-context
+network,S: ,发: ,translated-display-context
+options-section,Agent Tools - Agents,智能体工具 - 智能体,translated-display-context
+options-section,Disk Devices,磁盘设备,translated-display-context
+options-section,ExtendedTools,扩展工具,translated-display-context
+options-section,Network Devices,网络设备,translated-display-context
+options-section,NetworkTools,网络工具,translated-display-context
+options-section,Notifications - Devices,通知 - 设备,translated-display-context
+options-section,Notifications - Logging,通知 - 日志,translated-display-context
+options-section,Notifications - Processes,通知 - 进程,translated-display-context
+options-section,Notifications - Services,通知 - 服务,translated-display-context
+options-section,OnlineChecks,在线检查,translated-display-context
+options-section,ToolStatus,工具栏与状态栏,translated-display-context
+options-section,Updater,更新,translated-display-context
+options-section,UserNotes,用户备注,translated-display-context
+process-protection,Full,完整,translated-display-context
+process-protection,Light,轻量,translated-display-context
+process-protection,None,无,translated-display-context
+process-protection,Secure (IUM),安全（IUM）,translated-display-context
+security-access,Access clipboard,访问剪贴板,translated-display-context
+security-access,Access global atoms,访问全局原子,translated-display-context
+security-access,Access kernel logger,访问内核记录器,translated-display-context
+security-access,Access real-time events,访问实时事件,translated-display-context
+security-access,Access realtime,访问实时会话,translated-display-context
+security-access,Activate local,本地激活,translated-display-context
+security-access,Activate remote,远程激活,translated-display-context
+security-access,Add member,添加成员,translated-display-context
+security-access,Adjust defaults,调整默认值,translated-display-context
+security-access,Adjust groups,调整组,translated-display-context
+security-access,Adjust privileges,调整特权,translated-display-context
+security-access,Adjust quotas,调整配额,translated-display-context
+security-access,Adjust session ID,调整会话 ID,translated-display-context
+security-access,Adjust system access,调整系统访问权限,translated-display-context
+security-access,Administer audit log,管理审核日志,translated-display-context
+security-access,Administer server,管理服务器,translated-display-context
+security-access,Administer trust,管理信任,translated-display-context
+security-access,Alert,发送警报,translated-display-context
+security-access,Assign as primary token,分配为主令牌,translated-display-context
+security-access,Assign processes,分配进程,translated-display-context
+security-access,Bind transactions,绑定事务,translated-display-context
+security-access,Change password,更改密码,translated-display-context
+security-access,Change permissions,更改权限,translated-display-context
+security-access,Commit,提交,translated-display-context
+security-access,Complete propagation,完成传播,translated-display-context
+security-access,Connect,连接,translated-display-context
+security-access,Control,控制,translated-display-context
+security-access,Create,创建,translated-display-context
+security-access,Create account,创建账户,translated-display-context
+security-access,Create alias,创建别名,translated-display-context
+security-access,Create desktop,创建桌面,translated-display-context
+security-access,Create domain,创建域,translated-display-context
+security-access,Create files / write data,创建文件 / 写入数据,translated-display-context
+security-access,Create folders / append data,创建文件夹 / 追加数据,translated-display-context
+security-access,Create group,创建组,translated-display-context
+security-access,Create links,创建链接,translated-display-context
+security-access,Create logfile,创建日志文件,translated-display-context
+security-access,Create menus,创建菜单,translated-display-context
+security-access,Create objects,创建对象,translated-display-context
+security-access,Create on disk logs,创建磁盘日志,translated-display-context
+security-access,Create privilege,创建特权,translated-display-context
+security-access,Create processes,创建进程,translated-display-context
+security-access,Create real-time logs,创建实时日志,translated-display-context
+security-access,Create realtime,创建实时会话,translated-display-context
+security-access,Create resource manager,创建资源管理器,translated-display-context
+security-access,Create secret,创建机密,translated-display-context
+security-access,Create service,创建服务,translated-display-context
+security-access,Create subdirectories,创建子目录,translated-display-context
+security-access,Create subkeys,创建子项,translated-display-context
+security-access,Create threads,创建线程,translated-display-context
+security-access,Create user,创建用户,translated-display-context
+security-access,Create window hooks,创建窗口钩子,translated-display-context
+security-access,Create windows,创建窗口,translated-display-context
+security-access,Delete,删除,translated-display-context
+security-access,Delete subfolders and files,删除子文件夹及文件,translated-display-context
+security-access,Direct impersonate,直接模拟,translated-display-context
+security-access,Disconnect,断开连接,translated-display-context
+security-access,Duplicate,复制,translated-display-context
+security-access,Duplicate handles,复制句柄,translated-display-context
+security-access,Enable account,启用账户,translated-display-context
+security-access,Enable provider GUIDs,启用提供程序 GUID,translated-display-context
+security-access,Enlist,登记事务参与,translated-display-context
+security-access,Enumerate,枚举,translated-display-context
+security-access,Enumerate dependents,枚举依赖项,translated-display-context
+security-access,Enumerate desktops,枚举桌面,translated-display-context
+security-access,Enumerate domains,枚举域,translated-display-context
+security-access,Enumerate services,枚举服务,translated-display-context
+security-access,Enumerate subkeys,枚举子项,translated-display-context
+security-access,Execute,执行,translated-display-context
+security-access,Execute local,本地执行,translated-display-context
+security-access,Execute methods,执行方法,translated-display-context
+security-access,Execute remote,远程执行,translated-display-context
+security-access,Exit windows,退出 Windows,translated-display-context
+security-access,Extend size,扩展大小,translated-display-context
+security-access,Force password change,强制更改密码,translated-display-context
+security-access,Full control,完全控制,translated-display-context
+security-access,Full control (extended),完全控制（扩展）,translated-display-context
+security-access,Full write,完全写入,translated-display-context
+security-access,GUID enable,启用 GUID,translated-display-context
+security-access,Get alias membership,获取别名成员关系,translated-display-context
+security-access,Get context,获取上下文,translated-display-context
+security-access,Get notifications,获取通知,translated-display-context
+security-access,Get private information,获取私有信息,translated-display-context
+security-access,Guest access,来宾访问,translated-display-context
+security-access,Guest access (current),来宾访问（当前）,translated-display-context
+security-access,Impersonate,模拟,translated-display-context
+security-access,Initialize,初始化,translated-display-context
+security-access,Interrogate,查询服务状态,translated-display-context
+security-access,Join group,加入组,translated-display-context
+security-access,List accounts,列出账户,translated-display-context
+security-access,List folder / read data,列出文件夹 / 读取数据,translated-display-context
+security-access,List groups,列出组,translated-display-context
+security-access,List members,列出成员,translated-display-context
+security-access,Lock,锁定,translated-display-context
+security-access,Log events,记录事件,translated-display-context
+security-access,Logoff,注销,translated-display-context
+security-access,Logon,登录,translated-display-context
+security-access,Lookup,查找,translated-display-context
+security-access,Lookup domain,查找域,translated-display-context
+security-access,Lookup names,查找名称,translated-display-context
+security-access,Map for execute,映射以执行,translated-display-context
+security-access,Map for execute (explicit),映射以执行（显式授权）,translated-display-context
+security-access,Map for read,映射以读取,translated-display-context
+security-access,Map for write,映射以写入,translated-display-context
+security-access,Message,消息,translated-display-context
+security-access,Modify,修改,translated-display-context
+security-access,Modify boot config,修改启动配置,translated-display-context
+security-access,Modify configuration,修改配置,translated-display-context
+security-access,Modify memory,修改内存,translated-display-context
+security-access,Modify state,修改状态,translated-display-context
+security-access,Notification,通知,translated-display-context
+security-access,Notify,通知,translated-display-context
+security-access,Partial write,部分写入,translated-display-context
+security-access,Pause / continue,暂停 / 继续,translated-display-context
+security-access,Playback journals,回放日志,translated-display-context
+security-access,Propagate,传播,translated-display-context
+security-access,Provider write,提供程序写入,translated-display-context
+security-access,Query,查询,translated-display-context
+security-access,Query POSIX,查询 POSIX 信息,translated-display-context
+security-access,Query authentication,查询身份验证信息,translated-display-context
+security-access,Query configuration,查询配置,translated-display-context
+security-access,Query controllers,查询控制器,translated-display-context
+security-access,Query domain name,查询域名,translated-display-context
+security-access,Query information,查询信息,translated-display-context
+security-access,Query limited information,查询有限信息,translated-display-context
+security-access,Query lock status,查询锁定状态,translated-display-context
+security-access,Query source,查询来源,translated-display-context
+security-access,Query status,查询状态,translated-display-context
+security-access,Query value,查询值,translated-display-context
+security-access,Query values,查询值,translated-display-context
+security-access,Read,读取,translated-display-context
+security-access,Read & execute,读取和执行,translated-display-context
+security-access,Read account,读取账户,translated-display-context
+security-access,Read attributes,读取属性,translated-display-context
+security-access,Read description,读取说明,translated-display-context
+security-access,Read events,读取事件,translated-display-context
+security-access,Read extended attributes,读取扩展属性,translated-display-context
+security-access,Read general,读取常规信息,translated-display-context
+security-access,Read group information,读取组信息,translated-display-context
+security-access,Read information,读取信息,translated-display-context
+security-access,Read logon,读取登录信息,translated-display-context
+security-access,Read memory,读取内存,translated-display-context
+security-access,Read objects,读取对象,translated-display-context
+security-access,Read other parameters,读取其他参数,translated-display-context
+security-access,Read password parameters,读取密码参数,translated-display-context
+security-access,Read permissions,读取权限,translated-display-context
+security-access,Read preferences,读取首选项,translated-display-context
+security-access,Read screen,读取屏幕,translated-display-context
+security-access,Ready worker,准备工作线程,translated-display-context
+security-access,Record journals,记录日志,translated-display-context
+security-access,Recover,恢复,translated-display-context
+security-access,Register guids,注册 GUID,translated-display-context
+security-access,Register protocols,注册协议,translated-display-context
+security-access,Register provider GUIDs,注册提供程序 GUID,translated-display-context
+security-access,Release worker,释放工作线程,translated-display-context
+security-access,Remote control,远程控制,translated-display-context
+security-access,Remote enable,启用远程访问,translated-display-context
+security-access,Remove member,移除成员,translated-display-context
+security-access,Rename,重命名,translated-display-context
+security-access,Reset,重置,translated-display-context
+security-access,Rollback,回滚,translated-display-context
+security-access,Set POSIX,设置 POSIX 信息,translated-display-context
+security-access,Set attributes,设置属性,translated-display-context
+security-access,Set audit requirements,设置审核要求,translated-display-context
+security-access,Set authentication,设置身份验证信息,translated-display-context
+security-access,Set context,设置上下文,translated-display-context
+security-access,Set controllers,设置控制器,translated-display-context
+security-access,Set default quota limits,设置默认配额限制,translated-display-context
+security-access,Set information,设置信息,translated-display-context
+security-access,Set limited information,设置有限信息,translated-display-context
+security-access,Set quotas,设置配额,translated-display-context
+security-access,Set security attributes,设置安全属性,translated-display-context
+security-access,Set session ID,设置会话 ID,translated-display-context
+security-access,Set token,设置令牌,translated-display-context
+security-access,Set value,设置值,translated-display-context
+security-access,Set values,设置值,translated-display-context
+security-access,Shutdown,关闭系统,translated-display-context
+security-access,Start,启动,translated-display-context
+security-access,Stop,停止,translated-display-context
+security-access,Subordinate rights,下级权限,translated-display-context
+security-access,Superior rights,上级权限,translated-display-context
+security-access,Suspend / resume,挂起 / 恢复,translated-display-context
+security-access,Suspend / resume / set port,挂起 / 恢复 / 设置端口,translated-display-context
+security-access,Switch desktop,切换桌面,translated-display-context
+security-access,Synchronize,同步,translated-display-context
+security-access,Take ownership,取得所有权,translated-display-context
+security-access,Terminate,终止,translated-display-context
+security-access,Traverse,遍历,translated-display-context
+security-access,Traverse folder / execute file,遍历文件夹 / 执行文件,translated-display-context
+security-access,User access,用户访问,translated-display-context
+security-access,User access (current),用户访问（当前）,translated-display-context
+security-access,User-defined control,用户定义的控制,translated-display-context
+security-access,View,查看,translated-display-context
+security-access,View audit information,查看审核信息,translated-display-context
+security-access,View local information,查看本地信息,translated-display-context
+security-access,Virtual channels,虚拟通道,translated-display-context
+security-access,Wait,等待,translated-display-context
+security-access,Wake,唤醒,translated-display-context
+security-access,Write,写入,translated-display-context
+security-access,Write account,写入账户,translated-display-context
+security-access,Write attributes,写入属性,translated-display-context
+security-access,Write extended attributes,写入扩展属性,translated-display-context
+security-access,Write group information,写入组信息,translated-display-context
+security-access,Write memory,写入内存,translated-display-context
+security-access,Write objects,写入对象,translated-display-context
+security-access,Write other parameters,写入其他参数,translated-display-context
+security-access,Write password parameters,写入密码参数,translated-display-context
+security-access,Write preferences,写入首选项,translated-display-context
+socket-best, on , 本地地址 ,translated-display-context
+socket-best, to , 远程地址 ,translated-display-context
+socket-best,AFD socket:,AFD 套接字：,translated-display-context
+socket-value,Bound,已绑定,translated-display-context
+socket-value,Bound (specific),已绑定（指定地址）,translated-display-context
+socket-value,Close wait,关闭等待,translated-display-context
+socket-value,Closed,已关闭,translated-display-context
+socket-value,Closing,正在关闭,translated-display-context
+socket-value,Connected,已连接,translated-display-context
+socket-value,Constrained,受约束,translated-display-context
+socket-value,Datagram,数据报,translated-display-context
+socket-value,Default,默认,translated-display-context
+socket-value,Don't perform,不执行,translated-display-context
+socket-value,Edge-restricted,边缘受限,translated-display-context
+socket-value,Established,已建立,translated-display-context
+socket-value,FIN wait 1,FIN 等待 1,translated-display-context
+socket-value,FIN wait 2,FIN 等待 2,translated-display-context
+socket-value,Initializing,正在初始化,translated-display-context
+socket-value,Invalid state (%d),无效状态 (%d),translated-display-context
+socket-value,Last ACK,最后 ACK,translated-display-context
+socket-value,Listen,侦听,translated-display-context
+socket-value,Neither,无分组,translated-display-context
+socket-value,Not set,未设置,translated-display-context
+socket-value,Open,已打开,translated-display-context
+socket-value,Perform,执行,translated-display-context
+socket-value,Probe,探测,translated-display-context
+socket-value,Pseudo-stream,伪流,translated-display-context
+socket-value,Raw,原始,translated-display-context
+socket-value,Reliably-delivered message,可靠传递消息,translated-display-context
+socket-value,Restricted,受限,translated-display-context
+socket-value,SYN received,已接收 SYN,translated-display-context
+socket-value,SYN sent,已发送 SYN,translated-display-context
+socket-value,Stream,流,translated-display-context
+socket-value,Time wait,时间等待,translated-display-context
+socket-value,Unconstrained,不受约束,translated-display-context
+socket-value,Unknown (%d),未知 (%d),translated-display-context
+socket-value,Unrecognized address family %d,无法识别的地址族 %d,translated-display-context
+socket-value,Unrecognized protocol %d,无法识别的协议 %d,translated-display-context
+socket-value,Unrecognized state (%d),无法识别的状态 (%d),translated-display-context
+socket-value,Unrecognized type (%d),无法识别的类型 (%d),translated-display-context
+socket-value,Unrecognized value (%d),无法识别的值 (%d),translated-display-context
+socket-value,Unrestricted,不受限制,translated-display-context
+theme-mode,Automatic,自动,translated-display-context
+theme-mode,Custom,自定义,translated-display-context
+theme-mode,Dark,深色,translated-display-context
+theme-mode,Light,浅色,translated-display-context
+typed-value,.pdata,.pdata,translated-display-context
+typed-value,APLC,ALPC,translated-display-context
+typed-value,Abandoned,已弃用,translated-display-context
+typed-value,Above normal,高于正常,translated-display-context
+typed-value,Admin,管理,translated-display-context
+typed-value,Allocated Size,已分配大小,translated-display-context
+typed-value,Allowed,允许,translated-display-context
+typed-value,Allowed (AppContainer),允许（AppContainer）,translated-display-context
+typed-value,Antimalware,反恶意软件,translated-display-context
+typed-value,Architecture,体系结构,translated-display-context
+typed-value,As data,作为数据,translated-display-context
+typed-value,As image,作为映像,translated-display-context
+typed-value,Attribute list size,属性列表大小,translated-display-context
+typed-value,Attribute typecode,属性类型代码,translated-display-context
+typed-value,Attributes,属性,translated-display-context
+typed-value,Authenticode,Authenticode,translated-display-context
+typed-value,Auto start,自动启动,translated-display-context
+typed-value,BI,双向,translated-display-context
+typed-value,Background,后台,translated-display-context
+typed-value,Base relocation,基址重定位,translated-display-context
+typed-value,Below normal,低于正常,translated-display-context
+typed-value,Blocked,已阻塞,translated-display-context
+typed-value,Boot start,引导时启动,translated-display-context
+typed-value,Bound imports,绑定导入,translated-display-context
+typed-value,Broadcast,广播,translated-display-context
+typed-value,CLR,CLR,translated-display-context
+typed-value,COM,COM,translated-display-context
+typed-value,COM Activation,COM 激活,translated-display-context
+typed-value,Campus‑local (abandoned),园区本地（已弃用）,translated-display-context
+typed-value,Change time,更改时间,translated-display-context
+typed-value,CodeGen,CodeGen,translated-display-context
+typed-value,Commit,已提交,translated-display-context
+typed-value,Continue pending,正在继续,translated-display-context
+typed-value,Creation time,创建时间,translated-display-context
+typed-value,Critical,关键,translated-display-context
+typed-value,CriticalSection,临界区,translated-display-context
+typed-value,Cross‑site (transitional),跨站点（过渡）,translated-display-context
+typed-value,Custom 2,自定义 2,translated-display-context
+typed-value,Custom 4,自定义 4,translated-display-context
+typed-value,Custom 5,自定义 5,translated-display-context
+typed-value,Custom 6,自定义 6,translated-display-context
+typed-value,Custom 7,自定义 7,translated-display-context
+typed-value,Custom/plugin,自定义/插件,translated-display-context
+typed-value,DLL,DLL,translated-display-context
+typed-value,DOS Name,DOS 名称,translated-display-context
+typed-value,DROP,丢弃,translated-display-context
+typed-value,DROP (AppContainer),丢弃（AppContainer）,translated-display-context
+typed-value,DROP (MAC),丢弃（MAC）,translated-display-context
+typed-value,Debug,调试,translated-display-context
+typed-value,DeferredReady,延迟就绪,translated-display-context
+typed-value,Delay load dependency,延迟加载依赖,translated-display-context
+typed-value,Delay load imports,延迟加载导入,translated-display-context
+typed-value,Demand start,按需启动,translated-display-context
+typed-value,Developer,开发者,translated-display-context
+typed-value,Disabled,已禁用,translated-display-context
+typed-value,Driver,驱动程序,translated-display-context
+typed-value,Dynamic,动态,translated-display-context
+typed-value,Dynamic forwarder dependency,动态转发依赖,translated-display-context
+typed-value,Enclave dependency,安全区依赖,translated-display-context
+typed-value,Enclave module,安全区模块,translated-display-context
+typed-value,Enclave primary,安全区主模块,translated-display-context
+typed-value,Enterprise,企业,translated-display-context
+typed-value,Error,错误,translated-display-context
+typed-value,Exception,异常,translated-display-context
+typed-value,Expired certificate,证书已过期,translated-display-context
+typed-value,Export,导出,translated-display-context
+typed-value,Extended Attributes,扩展属性,translated-display-context
+typed-value,Extents,区段,translated-display-context
+typed-value,FPO,FPO,translated-display-context
+typed-value,FS driver,文件系统驱动程序,translated-display-context
+typed-value,FWD,转发,translated-display-context
+typed-value,File attributes,文件属性,translated-display-context
+typed-value,File entry flags,文件条目标志,translated-display-context
+typed-value,File reference number,文件引用号,translated-display-context
+typed-value,Filename,文件名,translated-display-context
+typed-value,Flags,标志,translated-display-context
+typed-value,Flood Protection,泛洪防护,translated-display-context
+typed-value,Free,空闲,translated-display-context
+typed-value,GateWait,门控等待,translated-display-context
+typed-value,Global,全局,translated-display-context
+typed-value,Global PTR,全局指针,translated-display-context
+typed-value,HLINK Name,硬链接名称,translated-display-context
+typed-value,High,高,translated-display-context
+typed-value,High (AppContainer),高（AppContainer）,translated-display-context
+typed-value,Highest,最高,translated-display-context
+typed-value,IAT,IAT,translated-display-context
+typed-value,IPsec Integrity Block,IPsec 完整性阻止,translated-display-context
+typed-value,Idle,空闲,translated-display-context
+typed-value,Ignore,忽略,translated-display-context
+typed-value,Image,映像,translated-display-context
+typed-value,Import,导入,translated-display-context
+typed-value,In,入站,translated-display-context
+typed-value,Initialized,已初始化,translated-display-context
+typed-value,Interface,接口,translated-display-context
+typed-value,Invalid,无效,translated-display-context
+typed-value,Invalid hash,哈希无效,translated-display-context
+typed-value,Kernel module,内核模块,translated-display-context
+typed-value,LastUsn,LastUsn,translated-display-context
+typed-value,Link,链路,translated-display-context
+typed-value,Linklocal,链路本地,translated-display-context
+typed-value,Load configuration,加载配置,translated-display-context
+typed-value,Loopback,环回,translated-display-context
+typed-value,Loopback [Bi],环回 [双向],translated-display-context
+typed-value,Loopback [Fwd],环回 [转发],translated-display-context
+typed-value,Loopback [In],环回 [入站],translated-display-context
+typed-value,Loopback [Out],环回 [出站],translated-display-context
+typed-value,Low,低,translated-display-context
+typed-value,Low (AppContainer),低（AppContainer）,translated-display-context
+typed-value,Lowest,最低,translated-display-context
+typed-value,MEM_IMAGE,MEM_IMAGE,translated-display-context
+typed-value,MEM_MAPPED,MEM_MAPPED,translated-display-context
+typed-value,MEM_PRIVATE,MEM_PRIVATE,translated-display-context
+typed-value,Mapped,映射,translated-display-context
+typed-value,Mapped file,映射文件,translated-display-context
+typed-value,Mapped image,映射映像,translated-display-context
+typed-value,Maximum,最大值,translated-display-context
+typed-value,Medium,中,translated-display-context
+typed-value,Medium (AppContainer),中（AppContainer）,translated-display-context
+typed-value,Medium+,中+,translated-display-context
+typed-value,Medium+ (AppContainer),中+（AppContainer）,translated-display-context
+typed-value,Metadata space allocated,已分配的元数据空间,translated-display-context
+typed-value,Metadata space used,已使用的元数据空间,translated-display-context
+typed-value,Microsoft,Microsoft,translated-display-context
+typed-value,Multicast,多播,translated-display-context
+typed-value,Multicast-Linklocal,链路本地多播,translated-display-context
+typed-value,Mutex,互斥体,translated-display-context
+typed-value,N/A,不适用,translated-display-context
+typed-value,NTFS Name,NTFS 名称,translated-display-context
+typed-value,Name,名称,translated-display-context
+typed-value,No,否,translated-display-context
+typed-value,No (Default),否（默认）,translated-display-context
+typed-value,No (Full),否（完整）,translated-display-context
+typed-value,No (Limited),否（受限）,translated-display-context
+typed-value,No Access,无访问权限,translated-display-context
+typed-value,No signature,无签名,translated-display-context
+typed-value,No unwind metadata,无栈展开元数据,translated-display-context
+typed-value,Normal,正常,translated-display-context
+typed-value,Not Owned,未拥有,translated-display-context
+typed-value,Not trusted,不可信,translated-display-context
+typed-value,Number of file records,文件记录数,translated-display-context
+typed-value,Number of nonresident attributes,非驻留属性数,translated-display-context
+typed-value,Number of resident attributes,驻留属性数,translated-display-context
+typed-value,Organization,组织,translated-display-context
+typed-value,Other,其他,translated-display-context
+typed-value,Out,出站,translated-display-context
+typed-value,Own interactive process,独立交互进程,translated-display-context
+typed-value,Own process,独立进程,translated-display-context
+typed-value,Owned,已拥有,translated-display-context
+typed-value,OwnerId,OwnerId,translated-display-context
+typed-value,Package own process,程序包独立进程,translated-display-context
+typed-value,Package share process,程序包共享进程,translated-display-context
+typed-value,Parent ID,父项 ID,translated-display-context
+typed-value,Patch image,补丁映像,translated-display-context
+typed-value,Pause pending,正在暂停,translated-display-context
+typed-value,Paused,已暂停,translated-display-context
+typed-value,Pid Only,仅进程 ID,translated-display-context
+typed-value,Pid Only (RPCSS),仅进程 ID（RPCSS）,translated-display-context
+typed-value,Private,私有,translated-display-context
+typed-value,ProcessWait,进程等待,translated-display-context
+typed-value,QoS Policy Packet,QoS 策略数据包,translated-display-context
+typed-value,RFC1918,RFC1918,translated-display-context
+typed-value,Ready,就绪,translated-display-context
+typed-value,Real time,实时,translated-display-context
+typed-value,Real-time,实时,translated-display-context
+typed-value,Region‑local (abandoned),区域本地（已弃用）,translated-display-context
+typed-value,Reserved,已保留,translated-display-context
+typed-value,Resource,资源,translated-display-context
+typed-value,Revoked certificate,证书已吊销,translated-display-context
+typed-value,Running,正在运行,translated-display-context
+typed-value,SMB I/O,SMB I/O,translated-display-context
+typed-value,Secure,安全,translated-display-context
+typed-value,Secure (AppContainer),安全（AppContainer）,translated-display-context
+typed-value,Security,安全,translated-display-context
+typed-value,Security policy failure,安全策略检查失败,translated-display-context
+typed-value,SecurityId,SecurityId,translated-display-context
+typed-value,SendMessage,发送消息,translated-display-context
+typed-value,Severe,严重,translated-display-context
+typed-value,Share interactive process,共享交互进程,translated-display-context
+typed-value,Share process,共享进程,translated-display-context
+typed-value,Site,站点,translated-display-context
+typed-value,Size,大小,translated-display-context
+typed-value,Socket I/O,套接字 I/O,translated-display-context
+typed-value,Standby,待命,translated-display-context
+typed-value,Start pending,正在启动,translated-display-context
+typed-value,Static dependency,静态依赖,translated-display-context
+typed-value,Static forwarder dependency,静态转发依赖,translated-display-context
+typed-value,Stop pending,正在停止,translated-display-context
+typed-value,Stopped,已停止,translated-display-context
+typed-value,StorageReserveId,StorageReserveId,translated-display-context
+typed-value,StoreApp,StoreApp,translated-display-context
+typed-value,Stream,流,translated-display-context
+typed-value,Subnet,子网,translated-display-context
+typed-value,System,系统,translated-display-context
+typed-value,System (AppContainer),系统（AppContainer）,translated-display-context
+typed-value,System start,系统启动时启动,translated-display-context
+typed-value,TLS,TLS,translated-display-context
+typed-value,Terminated,已终止,translated-display-context
+typed-value,Thread,线程,translated-display-context
+typed-value,ThreadWait,线程等待,translated-display-context
+typed-value,Time critical,时间关键,translated-display-context
+typed-value,Transition,转换中,translated-display-context
+typed-value,Trusted,可信,translated-display-context
+typed-value,UNKNOWN,未知,translated-display-context
+typed-value,Unavailable,不可用,translated-display-context
+typed-value,Unchecked,未检查,translated-display-context
+typed-value,Unicast,单播,translated-display-context
+typed-value,Unknoen,未知,translated-display-context
+typed-value,Unknown,未知,translated-display-context
+typed-value,Unsigned,未签名,translated-display-context
+typed-value,Unspecified,未指定,translated-display-context
+typed-value,Untrusted,不可信,translated-display-context
+typed-value,Untrusted (AppContainer),不可信（AppContainer）,translated-display-context
+typed-value,User own process,用户独立进程,translated-display-context
+typed-value,User own process (instance),用户独立进程（实例）,translated-display-context
+typed-value,User share process,用户共享进程,translated-display-context
+typed-value,User share process (instance),用户共享进程（实例）,translated-display-context
+typed-value,VPN Auth Failure,VPN 身份验证失败,translated-display-context
+typed-value,VPN Failure (Phase 1),VPN 失败（阶段 1）,translated-display-context
+typed-value,VPN Failure (Phase 2),VPN 失败（阶段 2）,translated-display-context
+typed-value,Valid,有效,translated-display-context
+typed-value,Valid Data Length,有效数据长度,translated-display-context
+typed-value,Very low,很低,translated-display-context
+typed-value,WOW64 DLL,WOW64 DLL,translated-display-context
+typed-value,Waiting,正在等待,translated-display-context
+typed-value,WaitingForProcessInSwap,等待进程换入,translated-display-context
+typed-value,WinTcb,WinTcb,translated-display-context
+typed-value,Windows,Windows,translated-display-context
+typed-value,Write time,写入时间,translated-display-context
+typed-value,Yes,是,translated-display-context
+typed-value,Yes (Default),是（默认）,translated-display-context
+typed-value,Yes (Full),是（完整）,translated-display-context
+typed-value,Yes (Limited),是（受限）,translated-display-context
+update-interval,1 day,1 天,translated-display-context
+update-interval,1 month,1 个月,translated-display-context
+update-interval,1 week,1 周,translated-display-context

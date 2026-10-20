@@ -484,7 +484,7 @@ VOID ShowFindDialog(
 
     if (!FindText_I)
     {
-        PhShowStatus(OwnerWindow, L"Unable to display Find dialog.", 0, ERROR_PROC_NOT_FOUND);
+        PhShowStatus(OwnerWindow, PhLocalizeString(L"Unable to display Find dialog."), 0, ERROR_PROC_NOT_FOUND);
         return;
     }
 

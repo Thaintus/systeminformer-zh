@@ -1421,28 +1421,28 @@ PVOID AtpCreateElicitationParams(
     if (Action->Tier == AtTierWrite)
     {
         message = PhFormatString(
-            L"System Informer: allow the connected agent to %s%s%s?\n\n%s\n\nRequested by: %s\n\nThis request was made by an AI agent through System Informer. Confirm only if you intended it.",
-            Action->Verb,
-            Target && Target->Parameter ? L" to " : L"",
+            PhLocalizeString(L"System Informer: allow the connected agent to %s%s%s?\n\n%s\n\nRequested by: %s\n\nThis request was made by an AI agent through System Informer. Confirm only if you intended it."),
+            PhLocalizeString(Action->Verb),
+            Target && Target->Parameter ? PhLocalizeStringContext(L"agent-prompt", L" to ") : L"",
             Target && Target->Parameter ? PhGetString(Target->Parameter) : L"",
-            PhGetStringOrDefault(target, L"(no target)"),
+            PhGetStringOrDefault(target, PhLocalizeString(L"(no target)")),
             PhGetString(caller)
             );
     }
     else if (Action->Tier == AtTierSensitiveRead)
     {
         message = PhFormatString(
-            L"System Informer: allow the connected agent to %s for the rest of this session?\n\nFirst target: %s\n\nRequested by: %s\n\nConfirm only if you intended it.",
-            Action->Verb,
-            PhGetStringOrDefault(target, L"(none)"),
+            PhLocalizeString(L"System Informer: allow the connected agent to %s for the rest of this session?\n\nFirst target: %s\n\nRequested by: %s\n\nConfirm only if you intended it."),
+            PhLocalizeString(Action->Verb),
+            PhGetStringOrDefault(target, PhLocalizeString(L"(none)")),
             PhGetString(caller)
             );
     }
     else if (Action->Tier == AtTierNetworkEgress)
     {
         message = PhFormatString(
-            L"System Informer: allow the connected agent to %s%s%s?\n\nRequested by: %s\n\nThis sends the request off this machine to a service on the internet. Confirm only if you intended it.",
-            Action->Verb,
+            PhLocalizeString(L"System Informer: allow the connected agent to %s%s%s?\n\nRequested by: %s\n\nThis sends the request off this machine to a service on the internet. Confirm only if you intended it."),
+            PhLocalizeString(Action->Verb),
             Target && Target->Parameter ? L" " : L"",
             Target && Target->Parameter ? PhGetString(Target->Parameter) : L"",
             PhGetString(caller)
@@ -1451,8 +1451,8 @@ PVOID AtpCreateElicitationParams(
     else
     {
         message = PhFormatString(
-            L"System Informer: allow the connected agent to %s for the rest of this session?\n\nRequested by: %s\n\nConfirm only if you intended it.",
-            Action->Verb,
+            PhLocalizeString(L"System Informer: allow the connected agent to %s for the rest of this session?\n\nRequested by: %s\n\nConfirm only if you intended it."),
+            PhLocalizeString(Action->Verb),
             PhGetString(caller)
             );
     }
@@ -1469,8 +1469,8 @@ PVOID AtpCreateElicitationParams(
     properties = PhCreateJsonObject();
     confirm = PhCreateJsonObject();
     PhAddJsonObject(confirm, "type", "boolean");
-    PhAddJsonObject(confirm, "title", "Allow");
-    PhAddJsonObject(confirm, "description", "Set to true to allow the action described in the message.");
+    AtJsonAddStringZ(confirm, "title", PhLocalizeString(L"Allow"));
+    AtJsonAddStringZ(confirm, "description", PhLocalizeString(L"Set to true to allow the action described in the message."));
     PhAddJsonObjectBoolean(confirm, "default", FALSE);
     PhAddJsonObjectValue(properties, "confirm", confirm);
     PhAddJsonObjectValue(schema, "properties", properties);

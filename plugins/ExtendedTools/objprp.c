@@ -263,7 +263,7 @@ VOID EtpObjectGeneralPageUpdate(
             context->ListViewHandle,
             PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO,
             OBJECT_GENERAL_INDEX_ATTRIBUTES,
-            L"Object attributes",
+            PhLocalizeString(L"Object attributes"),
             NULL
             );
 
@@ -274,13 +274,13 @@ VOID EtpObjectGeneralPageUpdate(
 
             PhInitializeStringBuilder(&stringBuilder, 10);
             if (context->HandleItem->Attributes & OBJ_PERMANENT)
-                PhAppendStringBuilder2(&stringBuilder, L"Permanent, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Permanent, "));
             if (context->HandleItem->Attributes & OBJ_EXCLUSIVE)
-                PhAppendStringBuilder2(&stringBuilder, L"Exclusive, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Exclusive, "));
             if (context->HandleItem->Attributes & OBJ_KERNEL_HANDLE)
-                PhAppendStringBuilder2(&stringBuilder, L"Kernel object, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Kernel object, "));
             if (context->HandleItem->Attributes & PH_OBJ_KERNEL_ACCESS_ONLY)
-                PhAppendStringBuilder2(&stringBuilder, L"Kernel only access, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Kernel only access, "));
 
             // Remove the trailing ", ".
             if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
@@ -301,12 +301,12 @@ VOID EtpObjectGeneralPageUpdate(
             PPH_STRING driverName;
             KPH_DRIVER_BASIC_INFORMATION basicInfo;
 
-            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, L"Driver information");
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERIMAGE, L"Driver Image", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERSERVICE, L"Driver Service Name", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERSIZE, L"Driver Size", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERSTART, L"Driver Start Address", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERFLAGS, L"Driver Flags", NULL);
+            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, PhLocalizeString(L"Driver information"));
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERIMAGE, PhLocalizeString(L"Driver Image"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERSERVICE, PhLocalizeString(L"Driver Service Name"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERSIZE, PhLocalizeString(L"Driver Size"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERSTART, PhLocalizeString(L"Driver Start Address"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DRIVER, OBJECT_GENERAL_INDEX_DRIVERFLAGS, PhLocalizeString(L"Driver Flags"), NULL);
 
             if (KsiLevel() == KphLevelMax &&
                 NT_SUCCESS(EtDuplicateHandleFromProcessEx(
@@ -363,12 +363,12 @@ VOID EtpObjectGeneralPageUpdate(
             OBJECT_ATTRIBUTES objectAttributes;
             UNICODE_STRING objectName;
 
-            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, L"Device information");
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVLOW, L"Lower-edge driver", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVLOWPATH, L"Lower-edge driver image", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVHIGH, L"Upper-edge driver", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVHIGHPATH, L"Upper-edge driver Image", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEPNPNAME, L"PnP Device Name", NULL);
+            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, PhLocalizeString(L"Device information"));
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVLOW, PhLocalizeString(L"Lower-edge driver"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVLOWPATH, PhLocalizeString(L"Lower-edge driver image"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVHIGH, PhLocalizeString(L"Upper-edge driver"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEDRVHIGHPATH, PhLocalizeString(L"Upper-edge driver Image"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DEVICE, OBJECT_GENERAL_INDEX_DEVICEPNPNAME, PhLocalizeString(L"PnP Device Name"), NULL);
 
             if (KsiLevel() == KphLevelMax &&
                 !PhIsNullOrEmptyString(context->HandleItem->ObjectName))
@@ -447,9 +447,9 @@ VOID EtpObjectGeneralPageUpdate(
             PH_STRINGREF stationName;
             PH_STRINGREF pathPart;
 
-            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_WINDOWSTATION, L"Window Station information");
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_WINDOWSTATION, OBJECT_GENERAL_INDEX_WINSTATYPE, L"Type", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_WINDOWSTATION, OBJECT_GENERAL_INDEX_WINSTAVISIBLE, L"Visible", NULL);
+            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_WINDOWSTATION, PhLocalizeString(L"Window Station information"));
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_WINDOWSTATION, OBJECT_GENERAL_INDEX_WINSTATYPE, PhLocalizeString(L"Type"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_WINDOWSTATION, OBJECT_GENERAL_INDEX_WINSTAVISIBLE, PhLocalizeString(L"Visible"), NULL);
 
             if (!PhIsNullOrEmptyString(context->HandleItem->ObjectName))
             {
@@ -485,10 +485,10 @@ VOID EtpObjectGeneralPageUpdate(
         {
             HDESK hDesktop;
 
-            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, L"Desktop information");
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, OBJECT_GENERAL_INDEX_DESKTOPIO, L"Input desktop", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, OBJECT_GENERAL_INDEX_DESKTOPSID, L"User SID", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, OBJECT_GENERAL_INDEX_DESKTOPHEAP, L"Heap size", NULL);
+            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, PhLocalizeString(L"Desktop information"));
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, OBJECT_GENERAL_INDEX_DESKTOPIO, PhLocalizeString(L"Input desktop"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, OBJECT_GENERAL_INDEX_DESKTOPSID, PhLocalizeString(L"User SID"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_DESKTOP, OBJECT_GENERAL_INDEX_DESKTOPHEAP, PhLocalizeString(L"Heap size"), NULL);
 
             if (NT_SUCCESS(EtDuplicateHandleFromProcessEx(
                 (PHANDLE)&hDesktop,
@@ -533,15 +533,15 @@ VOID EtpObjectGeneralPageUpdate(
             PPH_STRING accessString;
             PH_STRING_BUILDER stringBuilder;
 
-            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, L"Type information");
-            PhAddListViewGroupItem(context->ListViewHandle,OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEINDEX, L"Index", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEOBJECTS, L"Objects", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEHANDLES, L"Handles", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPEAKOBJECTS, L"Peak Objects", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPEAKHANDLES, L"Peak Handles", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPOOLTYPE, L"Pool Type", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPAGECHARGE, L"Default Paged Charge", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPENPAGECHARGE, L"Default NP Charge", NULL);
+            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, PhLocalizeString(L"Type information"));
+            PhAddListViewGroupItem(context->ListViewHandle,OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEINDEX, PhLocalizeString(L"Index"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEOBJECTS, PhLocalizeString(L"Objects"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEHANDLES, PhLocalizeString(L"Handles"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPEAKOBJECTS, PhLocalizeString(L"Peak Objects"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPEAKHANDLES, PhLocalizeString(L"Peak Handles"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPOOLTYPE, PhLocalizeString(L"Pool Type"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPEPAGECHARGE, PhLocalizeString(L"Default Paged Charge"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE, OBJECT_GENERAL_INDEX_TYPENPAGECHARGE, PhLocalizeString(L"Default NP Charge"), NULL);
 
             if (!PhIsNullOrEmptyString(context->HandleItem->ObjectName) &&
                 PhSplitStringRefAtLastChar(&context->HandleItem->ObjectName->sr, OBJ_NAME_PATH_SEPARATOR, &firstPart, &typeName))
@@ -582,13 +582,13 @@ VOID EtpObjectGeneralPageUpdate(
                             PhPrintUInt32(string, objectType->DefaultNonPagedPoolCharge);
                             PhSetListViewSubItem(context->ListViewHandle, OBJECT_GENERAL_INDEX_TYPENPAGECHARGE, 1, string);
 
-                            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, L"Type access information");
-                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEVALIDMASK, L"Valid Access Mask", NULL);
-                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICREAD, L"Generic Read", NULL);
-                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICWRITE, L"Generic Write", NULL);
-                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICEXECUTE, L"Generic Execute", NULL);
-                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICALL, L"Generic All", NULL);
-                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEINVALIDATTRIBUTES, L"Invalid Attributes", NULL);
+                            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, PhLocalizeString(L"Type access information"));
+                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEVALIDMASK, PhLocalizeString(L"Valid Access Mask"), NULL);
+                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICREAD, PhLocalizeString(L"Generic Read"), NULL);
+                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICWRITE, PhLocalizeString(L"Generic Write"), NULL);
+                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICEXECUTE, PhLocalizeString(L"Generic Execute"), NULL);
+                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEGENERICALL, PhLocalizeString(L"Generic All"), NULL);
+                            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_TYPE_ACCESS, OBJECT_GENERAL_INDEX_TYPEINVALIDATTRIBUTES, PhLocalizeString(L"Invalid Attributes"), NULL);
 
                             accessString = PH_AUTO(EtGetAccessString2(&typeName, objectType->ValidAccessMask));
                             PhSetListViewSubItem(context->ListViewHandle, OBJECT_GENERAL_INDEX_TYPEVALIDMASK, 1, PhGetString(accessString));
@@ -647,15 +647,15 @@ VOID EtpObjectGeneralPageUpdate(
             ULONG sessionId;
             SYSTEMTIME systemTime;
 
-            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, L"Session information");
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONNAME, L"Session Name", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONID, L"Session ID", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONUSERNAME, L"User name", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONSTATE, L"State", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONLOGON, L"Logon time", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONCONNECT, L"Connect time", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONDISCONNECT, L"Disconnect time", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONLASTINPUT, L"Last input time", NULL);
+            PhAddListViewGroup(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, PhLocalizeString(L"Session information"));
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONNAME, PhLocalizeString(L"Session Name"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONID, PhLocalizeString(L"Session ID"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONUSERNAME, PhLocalizeString(L"User name"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONSTATE, PhLocalizeString(L"State"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONLOGON, PhLocalizeString(L"Logon time"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONCONNECT, PhLocalizeString(L"Connect time"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONDISCONNECT, PhLocalizeString(L"Disconnect time"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, OBJECT_GENERAL_CATEGORY_SESSION, OBJECT_GENERAL_INDEX_SESSIONLASTINPUT, PhLocalizeString(L"Last input time"), NULL);
 
             if (!PhIsNullOrEmptyString(context->HandleItem->ObjectName) &&
                 PhSplitStringRefAtLastChar(&context->HandleItem->ObjectName->sr, OBJ_NAME_PATH_SEPARATOR, &firstPart, &sessionName) &&
@@ -707,23 +707,23 @@ PPH_STRING EtGetWindowStationType(
 {
     if (PhEqualStringRef2(StationName, T_WINSTA_INTERACTIVE, TRUE))
     {
-        return PhCreateString(L"Interactive Window Station");
+        return PhCreateString(PhLocalizeString(L"Interactive Window Station"));
     }
 
     PH_FORMAT format[3];
 
     PhInitFormatC(&format[0], UNICODE_NULL);
     PhInitFormatC(&format[1], L' ');
-    PhInitFormatS(&format[2], L"logon session");
+    PhInitFormatS(&format[2], PhLocalizeString(L"logon session"));
 
     if (PhFindStringInStringRefZ(StationName, T_WINSTA_SYSTEM, TRUE) != SIZE_MAX)
-        PhInitFormatS(&format[0], L"System");
+        PhInitFormatS(&format[0], PhLocalizeString(L"System"));
     if (PhFindStringInStringRefZ(StationName, T_WINSTA_ANONYMOUS, TRUE) != SIZE_MAX)
-        PhInitFormatS(&format[0], L"Anonymous");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Anonymous"));
     if (PhFindStringInStringRefZ(StationName, T_WINSTA_LOCALSERVICE, TRUE) != SIZE_MAX)
-        PhInitFormatS(&format[0], L"Local Service");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Local Service"));
     if (PhFindStringInStringRefZ(StationName, T_WINSTA_NETWORK_SERVICE, TRUE) != SIZE_MAX)
-        PhInitFormatS(&format[0], L"Network Service");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Network Service"));
 
     return format[0].u.Char != UNICODE_NULL ? PhFormat(format, RTL_NUMBER_OF(format), 0) : NULL;
 }
@@ -885,7 +885,7 @@ INT_PTR CALLBACK EtpTpWorkerFactoryPageDlgProc(
                         PhSetDialogItemText(
                             hwndDlg,
                             IDC_WORKERTHREADSTART,
-                            PhaFormatString(L"Worker Thread Start: %s", symbol->Buffer)->Buffer
+                            PhaFormatString(PhLocalizeString(L"Worker Thread Start: %s"), symbol->Buffer)->Buffer
                             );
                         PhDereferenceObject(symbol);
                     }
@@ -895,7 +895,7 @@ INT_PTR CALLBACK EtpTpWorkerFactoryPageDlgProc(
                         PhSetDialogItemText(
                             hwndDlg,
                             IDC_WORKERTHREADSTART,
-                            PhaFormatString(L"Worker Thread Start: %s", value)->Buffer
+                            PhaFormatString(PhLocalizeString(L"Worker Thread Start: %s"), value)->Buffer
                             );
                     }
 
@@ -903,7 +903,7 @@ INT_PTR CALLBACK EtpTpWorkerFactoryPageDlgProc(
                     PhSetDialogItemText(
                         hwndDlg,
                         IDC_WORKERTHREADCONTEXT,
-                        PhaFormatString(L"Worker Thread Context: %s", value)->Buffer
+                        PhaFormatString(PhLocalizeString(L"Worker Thread Context: %s"), value)->Buffer
                         );
                 }
 
@@ -949,7 +949,7 @@ PPH_STRING EtGetAccessStringZ(
         &numberOfAccessEntries
         ))
     {
-        accessString = PH_AUTO(PhGetAccessString(
+        accessString = PH_AUTO(PhGetAccessStringForDisplay(
             Access,
             accessEntries,
             numberOfAccessEntries
@@ -1254,15 +1254,15 @@ VOID EtpEnumObjectHandles(
             switch (handleInfo->HandleAttributes & (OBJ_PROTECT_CLOSE | OBJ_INHERIT))
             {
                 case OBJ_PROTECT_CLOSE:
-                    PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, L"Protected");
+                    PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, PhLocalizeString(L"Protected"));
                     entry->Color = colorProtected, entry->UseCustomColor = TRUE;
                     break;
                 case OBJ_INHERIT:
-                    PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, L"Inherit");
+                    PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, PhLocalizeString(L"Inherit"));
                     entry->Color = colorInherit, entry->UseCustomColor = TRUE;
                     break;
                 case OBJ_PROTECT_CLOSE | OBJ_INHERIT:
-                    PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, L"Protected, Inherit");
+                    PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, PhLocalizeString(L"Protected, Inherit"));
                     entry->Color = colorProtectedInherit, entry->UseCustomColor = TRUE;
                     break;
             }
@@ -1278,8 +1278,8 @@ VOID EtpEnumObjectHandles(
             {
                 if (!Context->ColumnsAdded)
                 {
-                    Context->ColumnsAdded = !!PhAddListViewColumn(Context->ListViewHandle, ETHNLVC_NAME, ETHNLVC_NAME, ETHNLVC_NAME, LVCFMT_LEFT, 200, L"Name");
-                    PhAddListViewColumn(Context->ListViewHandle, ETHNLVC_ORIGNAME, ETHNLVC_ORIGNAME, ETHNLVC_ORIGNAME, LVCFMT_LEFT, 200, L"Original name");
+                    Context->ColumnsAdded = !!PhAddListViewColumn(Context->ListViewHandle, ETHNLVC_NAME, ETHNLVC_NAME, ETHNLVC_NAME, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+                    PhAddListViewColumn(Context->ListViewHandle, ETHNLVC_ORIGNAME, ETHNLVC_ORIGNAME, ETHNLVC_ORIGNAME, LVCFMT_LEFT, 200, PhLocalizeString(L"Original name"));
                 }
 
                 if (useWorkQueue && entry->HandleItem->TypeIndex == EtFileTypeIndex)
@@ -1311,7 +1311,7 @@ VOID EtpEnumObjectHandles(
     }
 
     if (isTypeObject)
-        PhSetDialogItemText(Context->WindowHandle, IDC_OBJ_HANDLESBYNAME_L, L"By type:");
+        PhSetDialogItemText(Context->WindowHandle, IDC_OBJ_HANDLESBYNAME_L, PhLocalizeString(L"By type:"));
 
     PhPrintUInt32(string, Context->TotalHandlesCount);
     PhSetDialogItemText(Context->WindowHandle, IDC_OBJ_HANDLESTOTAL, string);
@@ -1571,10 +1571,10 @@ INT_PTR CALLBACK EtpObjHandlesPageDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_PROCESS, ETHNLVC_PROCESS, ETHNLVC_PROCESS, LVCFMT_LEFT, 120, L"Process");
-            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_HANDLE, ETHNLVC_HANDLE, ETHNLVC_HANDLE, LVCFMT_LEFT, 50, L"Handle");
-            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_ACCESS, ETHNLVC_ACCESS, ETHNLVC_ACCESS, LVCFMT_LEFT, 125, L"Access");
-            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_ATTRIBUTES, ETHNLVC_ATTRIBUTES, ETHNLVC_ATTRIBUTES, LVCFMT_LEFT, 70, L"Attributes");
+            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_PROCESS, ETHNLVC_PROCESS, ETHNLVC_PROCESS, LVCFMT_LEFT, 120, PhLocalizeString(L"Process"));
+            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_HANDLE, ETHNLVC_HANDLE, ETHNLVC_HANDLE, LVCFMT_LEFT, 50, PhLocalizeString(L"Handle"));
+            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_ACCESS, ETHNLVC_ACCESS, ETHNLVC_ACCESS, LVCFMT_LEFT, 125, PhLocalizeString(L"Access"));
+            PhAddListViewColumn(context->ListViewHandle, ETHNLVC_ATTRIBUTES, ETHNLVC_ATTRIBUTES, ETHNLVC_ATTRIBUTES, LVCFMT_LEFT, 70, PhLocalizeString(L"Attributes"));
             PhSetExtendedListView(context->ListViewHandle);
             ExtendedListView_SetSort(context->ListViewHandle, 0, NoSortOrder);
             ExtendedListView_SetItemColorFunction(context->ListViewHandle, EtColorItemColorFunction);
@@ -1749,17 +1749,17 @@ INT_PTR CALLBACK EtpObjHandlesPageDlgProc(
                     PhGetListViewContextMenuPoint(context->ListViewHandle, &point);
 
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_CLOSEHANDLE, L"C&lose\bDel", NULL, NULL), ULONG_MAX);
-                PhInsertEMenuItem(menu, protectedMenuItem = PhCreateEMenuItem(0, IDC_HANDLE_PROTECTED, L"&Protected", NULL, NULL), ULONG_MAX);
-                PhInsertEMenuItem(menu, inheritMenuItem = PhCreateEMenuItem(0, IDC_HANDLE_INHERIT, L"&Inherit", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_CLOSEHANDLE, PhLocalizeString(L"C&lose\bDel"), NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, protectedMenuItem = PhCreateEMenuItem(0, IDC_HANDLE_PROTECTED, PhLocalizeString(L"&Protected"), NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, inheritMenuItem = PhCreateEMenuItem(0, IDC_HANDLE_INHERIT, PhLocalizeString(L"&Inherit"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                PhInsertEMenuItem(menu, gotoMenuItem = PhCreateEMenuItem(0, IDC_GOTOPROCESS, L"&Go to process\bCtrl+Enter", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, gotoMenuItem = PhCreateEMenuItem(0, IDC_GOTOPROCESS, PhLocalizeString(L"&Go to process\bCtrl+Enter"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                PhInsertEMenuItem(menu, secMenuItem = PhCreateEMenuItem(0, IDC_SECURITY, L"&Security", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, secMenuItem = PhCreateEMenuItem(0, IDC_SECURITY, PhLocalizeString(L"&Security"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                PhInsertEMenuItem(menu, propMenuItem = PhCreateEMenuItem(0, IDC_PROPERTIES, L"Prope&rties\bEnter", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, propMenuItem = PhCreateEMenuItem(0, IDC_PROPERTIES, PhLocalizeString(L"Prope&rties\bEnter"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
                 PhSetFlagsEMenuItem(menu, IDC_PROPERTIES, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
 
@@ -1836,15 +1836,15 @@ INT_PTR CALLBACK EtpObjHandlesPageDlgProc(
                                 switch (listviewItems[0]->HandleItem->Attributes & (OBJ_PROTECT_CLOSE | OBJ_INHERIT))
                                 {
                                 case OBJ_PROTECT_CLOSE:
-                                    PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, L"Protected");
+                                    PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, PhLocalizeString(L"Protected"));
                                     listviewItems[0]->Color = PhGetIntegerSetting(SETTING_COLOR_PROTECTED_HANDLES), listviewItems[0]->UseCustomColor = TRUE;
                                     break;
                                 case OBJ_INHERIT:
-                                    PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, L"Inherit");
+                                    PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, PhLocalizeString(L"Inherit"));
                                     listviewItems[0]->Color = PhGetIntegerSetting(SETTING_COLOR_INHERIT_HANDLES), listviewItems[0]->UseCustomColor = TRUE;
                                     break;
                                 case OBJ_PROTECT_CLOSE | OBJ_INHERIT:
-                                    PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, L"Protected, Inherit");
+                                    PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, ETHNLVC_ATTRIBUTES, PhLocalizeString(L"Protected, Inherit"));
                                     listviewItems[0]->Color = PhGetIntegerSetting(SETTING_COLOR_PARTIALLY_SUSPENDED), listviewItems[0]->UseCustomColor = TRUE;
                                     break;
                                 default:
@@ -2125,10 +2125,10 @@ INT_PTR CALLBACK EtpWinStaPageDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, ETDTLVC_NAME, ETDTLVC_NAME, ETDTLVC_NAME, LVCFMT_LEFT, 152, L"Name");
+            PhAddListViewColumn(context->ListViewHandle, ETDTLVC_NAME, ETDTLVC_NAME, ETDTLVC_NAME, LVCFMT_LEFT, 152, PhLocalizeString(L"Name"));
             PhAddListViewColumn(context->ListViewHandle, ETDTLVC_SID, ETDTLVC_SID, ETDTLVC_SID, LVCFMT_LEFT, 105, L"SID");
-            PhAddListViewColumn(context->ListViewHandle, ETDTLVC_HEAP, ETDTLVC_HEAP, ETDTLVC_HEAP, LVCFMT_LEFT, 62, L"Heap Size");
-            PhAddListViewColumn(context->ListViewHandle, ETDTLVC_IO, ETDTLVC_IO, ETDTLVC_IO, LVCFMT_LEFT, 45, L"Input");
+            PhAddListViewColumn(context->ListViewHandle, ETDTLVC_HEAP, ETDTLVC_HEAP, ETDTLVC_HEAP, LVCFMT_LEFT, 62, PhLocalizeString(L"Heap Size"));
+            PhAddListViewColumn(context->ListViewHandle, ETDTLVC_IO, ETDTLVC_IO, ETDTLVC_IO, LVCFMT_LEFT, 45, PhLocalizeString(L"Input"));
             PhSetExtendedListView(context->ListViewHandle);
             ExtendedListView_SetSort(context->ListViewHandle, 0, NoSortOrder);
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
@@ -2234,9 +2234,9 @@ INT_PTR CALLBACK EtpWinStaPageDlgProc(
                     PhGetListViewContextMenuPoint(context->ListViewHandle, &point);
 
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, secMenuItem = PhCreateEMenuItem(0, IDC_SECURITY, L"&Security\bEnter", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, secMenuItem = PhCreateEMenuItem(0, IDC_SECURITY, PhLocalizeString(L"&Security\bEnter"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
                 PhSetFlagsEMenuItem(menu, IDC_SECURITY, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
                 if (numberOfItems > 1)
@@ -2331,28 +2331,28 @@ INT_PTR CALLBACK EtpObjGeneralPageDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 135, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 135, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Value"));
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
 
-            PhAddListViewGroup(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, L"Basic information");
-            PhAddListViewGroup(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_REFERENCES, L"References");
-            PhAddListViewGroup(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_QUOTA, L"Quota charges");
+            PhAddListViewGroup(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PhLocalizeString(L"Basic information"));
+            PhAddListViewGroup(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_REFERENCES, PhLocalizeString(L"References"));
+            PhAddListViewGroup(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_QUOTA, PhLocalizeString(L"Quota charges"));
 
             // Insert the base rows in PH_PLUGIN_HANDLE_GENERAL_INDEX order so the raw indexes
             // match the enumeration. The item param carries the index for lookups after
             // front-inserted type-specific rows shift the raw positions.
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_NAME, L"Name", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_NAME + 1));
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_TYPE, L"Type", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_TYPE + 1));
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_OBJECT, L"Object address", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_OBJECT + 1));
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_ACCESSMASK, L"Granted access", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_ACCESSMASK + 1));
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_REFERENCES, PH_PLUGIN_HANDLE_GENERAL_INDEX_REFERENCES, L"References", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_REFERENCES + 1));
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_REFERENCES, PH_PLUGIN_HANDLE_GENERAL_INDEX_HANDLES, L"Handles", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_HANDLES + 1));
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_QUOTA, PH_PLUGIN_HANDLE_GENERAL_INDEX_PAGED, L"Paged", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_PAGED + 1));
-            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_QUOTA, PH_PLUGIN_HANDLE_GENERAL_INDEX_NONPAGED, L"Non-paged", UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_NONPAGED + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_NAME, PhLocalizeString(L"Name"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_NAME + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_TYPE, PhLocalizeString(L"Type"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_TYPE + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_OBJECT, PhLocalizeString(L"Object address"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_OBJECT + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_BASICINFO, PH_PLUGIN_HANDLE_GENERAL_INDEX_ACCESSMASK, PhLocalizeString(L"Granted access"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_ACCESSMASK + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_REFERENCES, PH_PLUGIN_HANDLE_GENERAL_INDEX_REFERENCES, PhLocalizeString(L"References"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_REFERENCES + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_REFERENCES, PH_PLUGIN_HANDLE_GENERAL_INDEX_HANDLES, PhLocalizeString(L"Handles"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_HANDLES + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_QUOTA, PH_PLUGIN_HANDLE_GENERAL_INDEX_PAGED, PhLocalizeString(L"Paged"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_PAGED + 1));
+            PhAddListViewGroupItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_CATEGORY_QUOTA, PH_PLUGIN_HANDLE_GENERAL_INDEX_NONPAGED, PhLocalizeString(L"Non-paged"), UlongToPtr(PH_PLUGIN_HANDLE_GENERAL_INDEX_NONPAGED + 1));
 
             PhSetListViewSubItem(
                 context->ListViewHandle,
@@ -2375,7 +2375,7 @@ INT_PTR CALLBACK EtpObjGeneralPageDlgProc(
             }
             else
             {
-                PhSetListViewSubItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_INDEX_ACCESSMASK, 1, L"N/A");
+                PhSetListViewSubItem(context->ListViewHandle, PH_PLUGIN_HANDLE_GENERAL_INDEX_ACCESSMASK, 1, PhLocalizeString(L"N/A"));
             }
 
             if (context->ProcessId == NtCurrentProcessId() ||
@@ -2464,7 +2464,7 @@ INT_PTR CALLBACK EtpObjGeneralPageDlgProc(
                 PhGetListViewContextMenuPoint(context->ListViewHandle, &point);
 
             menu = PhCreateEMenu();
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
             PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
             item = PhShowEMenu(

@@ -96,55 +96,55 @@ VOID PhInitializeThreadList(
     // Default columns
     PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_TID, TRUE, L"TID", 50, PH_ALIGN_RIGHT, 0, DT_RIGHT);
     PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPU, TRUE, L"CPU", 45, PH_ALIGN_RIGHT, 1, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CYCLESDELTA, TRUE, L"Cycles delta", 80, PH_ALIGN_RIGHT, 2, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTADDRESSWIN32, TRUE, L"Start address (Win32)", 180, PH_ALIGN_LEFT, 3, 0);
-    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PRIORITYSYMBOLIC, TRUE, L"Priority (symbolic)", 80, PH_ALIGN_LEFT, 4, 0, TRUE);
+    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CYCLESDELTA, TRUE, PhLocalizeString(L"Cycles delta"), 80, PH_ALIGN_RIGHT, 2, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTADDRESSWIN32, TRUE, PhLocalizeString(L"Start address (Win32)"), 180, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PRIORITYSYMBOLIC, TRUE, PhLocalizeString(L"Priority (symbolic)"), 80, PH_ALIGN_LEFT, 4, 0, TRUE);
     // Available columns
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_SERVICE, FALSE, L"Service", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_NAME, FALSE, L"Name", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTED, FALSE, L"Created", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTMODULE, FALSE, L"Start module", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CONTEXTSWITCHES, FALSE, L"Context switches", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CONTEXTSWITCHESDELTA, FALSE, L"Context switches delta", 100, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PRIORITY, FALSE, L"Priority", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_BASEPRIORITY, FALSE, L"Base priority", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PAGEPRIORITY, FALSE, L"Page priority", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOPRIORITY, FALSE, L"I/O priority", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CYCLES, FALSE, L"Cycles", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STATE, FALSE, L"State", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_KERNELTIME, FALSE, L"Kernel time", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_USERTIME, FALSE, L"User time", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IDEALPROCESSOR, FALSE, L"Ideal processor", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CRITICAL, FALSE, L"Critical", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_TIDHEX, FALSE, L"TID (hex)", 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT);
-    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPUCORECYCLES, FALSE, L"CPU (relative)", 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_TOKEN_STATE, FALSE, L"Impersonation", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PENDINGIRP, FALSE, L"Pending IRP", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_LASTSYSTEMCALL, FALSE, L"Last system call", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_LASTSTATUSCODE, FALSE, L"Last status code", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_TIMELINE, FALSE, L"Timeline", 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TN_COLUMN_FLAG_CUSTOMDRAW | TN_COLUMN_FLAG_SORTDESCENDING);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_APARTMENTTYPE, FALSE, L"COM apartment", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_APARTMENTFLAGS, FALSE, L"COM flags", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_FIBER, FALSE, L"Fiber", 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PRIORITYBOOST, FALSE, L"Priority boost", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPUUSER, FALSE, L"CPU (user)", 50, PH_ALIGN_LEFT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPUKERNEL, FALSE, L"CPU (kernel)", 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_SERVICE, FALSE, PhLocalizeString(L"Service"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_NAME, FALSE, PhLocalizeString(L"Name"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTED, FALSE, PhLocalizeString(L"Created"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTMODULE, FALSE, PhLocalizeString(L"Start module"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CONTEXTSWITCHES, FALSE, PhLocalizeString(L"Context switches"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CONTEXTSWITCHESDELTA, FALSE, PhLocalizeString(L"Context switches delta"), 100, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PRIORITY, FALSE, PhLocalizeString(L"Priority"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_BASEPRIORITY, FALSE, PhLocalizeString(L"Base priority"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PAGEPRIORITY, FALSE, PhLocalizeString(L"Page priority"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOPRIORITY, FALSE, PhLocalizeString(L"I/O priority"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CYCLES, FALSE, PhLocalizeString(L"Cycles"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STATE, FALSE, PhLocalizeString(L"State"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_KERNELTIME, FALSE, PhLocalizeString(L"Kernel time"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_USERTIME, FALSE, PhLocalizeString(L"User time"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IDEALPROCESSOR, FALSE, PhLocalizeString(L"Ideal processor"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CRITICAL, FALSE, PhLocalizeString(L"Critical"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_TIDHEX, FALSE, PhLocalizeString(L"TID (hex)"), 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT);
+    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPUCORECYCLES, FALSE, PhLocalizeString(L"CPU (relative)"), 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_TOKEN_STATE, FALSE, PhLocalizeString(L"Impersonation"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PENDINGIRP, FALSE, PhLocalizeString(L"Pending IRP"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_LASTSYSTEMCALL, FALSE, PhLocalizeString(L"Last system call"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_LASTSTATUSCODE, FALSE, PhLocalizeString(L"Last status code"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_TIMELINE, FALSE, PhLocalizeString(L"Timeline"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TN_COLUMN_FLAG_CUSTOMDRAW | TN_COLUMN_FLAG_SORTDESCENDING);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_APARTMENTTYPE, FALSE, PhLocalizeString(L"COM apartment"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_APARTMENTFLAGS, FALSE, PhLocalizeString(L"COM flags"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_FIBER, FALSE, PhLocalizeString(L"Fiber"), 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_PRIORITYBOOST, FALSE, PhLocalizeString(L"Priority boost"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPUUSER, FALSE, PhLocalizeString(L"CPU (user)"), 50, PH_ALIGN_LEFT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPUKERNEL, FALSE, PhLocalizeString(L"CPU (kernel)"), 50, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
     //PhAddTreeNewColumnEx2(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CPUHISTORY, FALSE, L"CPU history", 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TN_COLUMN_FLAG_CUSTOMDRAW | TN_COLUMN_FLAG_SORTDESCENDING);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STACKUSAGE, FALSE, L"Stack usage", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_WAITTIME, FALSE, L"Wait time", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOREADS, FALSE, L"I/O reads", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOWRITES, FALSE, L"I/O writes", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOOTHER, FALSE, L"I/O other", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOREADBYTES, FALSE, L"I/O read bytes", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOWRITEBYTES, FALSE, L"I/O write bytes", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOOTHERBYTES, FALSE, L"I/O other bytes", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_LXSSTID, FALSE, L"TID (LXSS)", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_POWERTHROTTLING, FALSE, L"Power throttling", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STACKUSAGE, FALSE, PhLocalizeString(L"Stack usage"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_WAITTIME, FALSE, PhLocalizeString(L"Wait time"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOREADS, FALSE, PhLocalizeString(L"I/O reads"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOWRITES, FALSE, PhLocalizeString(L"I/O writes"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOOTHER, FALSE, PhLocalizeString(L"I/O other"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOREADBYTES, FALSE, PhLocalizeString(L"I/O read bytes"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOWRITEBYTES, FALSE, PhLocalizeString(L"I/O write bytes"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_IOOTHERBYTES, FALSE, PhLocalizeString(L"I/O other bytes"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_LXSSTID, FALSE, PhLocalizeString(L"TID (LXSS)"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_POWERTHROTTLING, FALSE, PhLocalizeString(L"Power throttling"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
     //PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_CONTAINERID, FALSE, L"Container ID", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTADDRESS, FALSE, L"Start address (Native)", 180, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_KSTACKUSAGE, FALSE, L"Kernel stack usage", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_RPC, FALSE, L"RPC usage", 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_ACTUALBASEPRIORITY, FALSE, L"Base priority (actual)", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_STARTADDRESS, FALSE, PhLocalizeString(L"Start address (Native)"), 180, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_KSTACKUSAGE, FALSE, PhLocalizeString(L"Kernel stack usage"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_RPC, FALSE, PhLocalizeString(L"RPC usage"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(TreeNewHandle, PH_THREAD_TREELIST_COLUMN_ACTUALBASEPRIORITY, FALSE, PhLocalizeString(L"Base priority (actual)"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
 
     PhCmInitializeManager(&Context->Cm, TreeNewHandle, PH_THREAD_TREELIST_COLUMN_MAXIMUM, PhpThreadTreeNewPostSortFunction);
     PhInitializeTreeNewFilterSupport(&Context->TreeFilterSupport, Context->TreeNewHandle, Context->NodeList);
@@ -1692,7 +1692,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                 break;
             case PH_THREAD_TREELIST_COLUMN_PRIORITYSYMBOLIC:
                 {
-                    getCellText->Text = *PhGetBasePrioritySymbolicString(threadItem->BasePriority);
+                    getCellText->Text = PhLocalizeStringRefContext(L"typed-value", PhGetBasePrioritySymbolicString(threadItem->BasePriority));
                 }
                 break;
             case PH_THREAD_TREELIST_COLUMN_SERVICE:
@@ -1784,8 +1784,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                         pagePriority = PhPagePriorityNames[node->PagePriority];
                     }
 
-                    getCellText->Text.Buffer = pagePriority.Buffer;
-                    getCellText->Text.Length = pagePriority.Length;
+                    getCellText->Text = PhLocalizeStringRefContext(L"typed-value", &pagePriority);
                 }
                 break;
             case PH_THREAD_TREELIST_COLUMN_IOPRIORITY:
@@ -1799,8 +1798,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                         ioPriority = PhIoPriorityHintNames[node->IoPriority];
                     }
 
-                    getCellText->Text.Buffer = ioPriority.Buffer;
-                    getCellText->Text.Length = ioPriority.Length;
+                    getCellText->Text = PhLocalizeStringRefContext(L"typed-value", &ioPriority);
                 }
                 break;
             case PH_THREAD_TREELIST_COLUMN_CYCLES:
@@ -1826,20 +1824,22 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                     {
                         static const PH_STRINGREF stringUnknown = PH_STRINGREF_INIT(L"Unknown");
 
-                        if ((ULONG)threadItem->State < MaximumThreadState)
-                            PhMoveReference(&node->StateText, PhCreateString2((PPH_STRINGREF)&PhKThreadStateNames[(ULONG)threadItem->State]));
-                        else
-                            PhMoveReference(&node->StateText, PhCreateString2((PPH_STRINGREF)&stringUnknown));
+                        PH_STRINGREF stateDisplay = PhLocalizeStringRefContext(L"typed-value",
+                            (ULONG)threadItem->State < MaximumThreadState ?
+                            &PhKThreadStateNames[(ULONG)threadItem->State] : &stringUnknown);
+                        PhMoveReference(&node->StateText, PhCreateString2(&stateDisplay));
                     }
                     else
                     {
                         static const PH_STRINGREF stringWait = PH_STRINGREF_INIT(L"Wait:");
                         static const PH_STRINGREF stringWaiting = PH_STRINGREF_INIT(L"Waiting");
+                        PH_STRINGREF waitDisplay = PhLocalizeStringRef(&stringWait);
+                        PH_STRINGREF waitingDisplay = PhLocalizeStringRefContext(L"typed-value", &stringWaiting);
 
                         if ((ULONG)threadItem->WaitReason < MaximumWaitReason)
-                            PhMoveReference(&node->StateText, PhConcatStringRef2((PPH_STRINGREF)&stringWait, (PPH_STRINGREF)&PhKWaitReasonNames[(ULONG)threadItem->WaitReason]));
+                            PhMoveReference(&node->StateText, PhConcatStringRef2(&waitDisplay, (PPH_STRINGREF)&PhKWaitReasonNames[(ULONG)threadItem->WaitReason]));
                         else
-                            PhMoveReference(&node->StateText, PhCreateString2((PPH_STRINGREF)&stringWaiting));
+                            PhMoveReference(&node->StateText, PhCreateString2(&waitingDisplay));
                     }
 
                     if (threadItem->ThreadHandle && threadItem->WaitReason == Suspended)
@@ -1907,7 +1907,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                     PhpUpdateThreadNodeBreakOnTermination(node);
 
                     if (node->BreakOnTermination)
-                        PhInitializeStringRef(&getCellText->Text, L"Critical");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Critical"));
                     else
                         PhInitializeEmptyStringRef(&getCellText->Text);
                 }
@@ -1963,11 +1963,11 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                     }
                     else if (node->TokenState == PH_THREAD_TOKEN_STATE_ANONYMOUS)
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Anonymous");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Anonymous"));
                     }
                     else if (node->TokenState == PH_THREAD_TOKEN_STATE_PRESENT)
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Yes");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Yes"));
                     }
                     else
                     {
@@ -1980,7 +1980,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                     PhpUpdateThreadNodeIoPending(node);
 
                     if (node->PendingIrp)
-                        PhInitializeStringRef(&getCellText->Text, L"Yes");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Yes"));
                     else
                         PhInitializeEmptyStringRef(&getCellText->Text);
                 }
@@ -2025,7 +2025,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                                 {
                                     PPH_STRING waitTime;
 
-                                    waitTime = PhFormatTimeSpanRelative(node->LastSystemCall.WaitTime);
+                                    waitTime = PhFormatTimeSpanRelativeForDisplay(node->LastSystemCall.WaitTime);
                                     PhInitFormatS(&format[5], L") [");
                                     PhInitFormatSR(&format[6], waitTime->sr);
                                     PhInitFormatC(&format[7], L']');
@@ -2051,7 +2051,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                                 {
                                     PPH_STRING waitTime;
 
-                                    waitTime = PhFormatTimeSpanRelative(node->LastSystemCall.WaitTime);
+                                    waitTime = PhFormatTimeSpanRelativeForDisplay(node->LastSystemCall.WaitTime);
                                     PhInitFormatS(&format[4], L") [");
                                     PhInitFormatSR(&format[5], waitTime->sr);
                                     PhInitFormatC(&format[6], L']');
@@ -2199,7 +2199,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
 
                     if (node->Fiber)
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Yes");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Yes"));
                     }
                     else
                     {
@@ -2212,7 +2212,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                     PhpUpdateThreadNodePriorityBoost(node);
 
                     if (node->PriorityBoost)
-                        PhInitializeStringRef(&getCellText->Text, L"Yes");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Yes"));
                     else
                         PhInitializeEmptyStringRef(&getCellText->Text);
                 }
@@ -2419,7 +2419,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                 {
                     if (threadItem->PowerThrottling)
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Yes");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Yes"));
                     }
                     else
                     {
@@ -2439,7 +2439,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
 
                     if (node->HasRpcState)
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Yes");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Yes"));
                     }
                     else
                     {
@@ -2660,7 +2660,7 @@ PPH_STRING PhGetApartmentTypeString(
     ULONG count = 0;
 
     if (ApartmentInfo->InNeutral)
-        PhInitFormatS(&format[count++], L"NTA on ");
+        PhInitFormatS(&format[count++], PhLocalizeString(L"NTA on "));
 
     switch (ApartmentInfo->Type)
     {
@@ -2668,7 +2668,7 @@ PPH_STRING PhGetApartmentTypeString(
         PhInitFormatS(&format[count++], L"STA");
         break;
     case PH_APARTMENT_TYPE_MAIN_STA:
-        PhInitFormatS(&format[count++], L"Main STA");
+        PhInitFormatS(&format[count++], PhLocalizeString(L"Main STA"));
         break;
     case PH_APARTMENT_TYPE_APPLICATION_STA:
         PhInitFormatS(&format[count++], L"ASTA");
@@ -2677,7 +2677,7 @@ PPH_STRING PhGetApartmentTypeString(
         PhInitFormatS(&format[count++], L"MTA");
         break;
     case PH_APARTMENT_TYPE_IMPLICIT_MTA:
-        PhInitFormatS(&format[count++], L"Implicit MTA");
+        PhInitFormatS(&format[count++], PhLocalizeString(L"Implicit MTA"));
         break;
     default:
         assert(FALSE);
@@ -2735,13 +2735,27 @@ PPH_STRING PhGetApartmentFlagsString(
     };
 
     PPH_STRING string;
+    PPH_ACCESS_ENTRY displayEntries = NULL;
     PH_FORMAT format[4];
+
+    if (PhGetCurrentLanguage() == PH_LANGUAGE_CHINESE_SIMPLIFIED)
+    {
+        // PhAllocateCopy has a legacy mutable input annotation; it only reads
+        // this immutable source while producing the private display array.
+        displayEntries = PhAllocateCopy((PVOID)oleTlsflags, sizeof(oleTlsflags));
+
+        for (ULONG i = 0; i < RTL_NUMBER_OF(oleTlsflags); i++)
+            displayEntries[i].ShortName = PhLocalizeString(oleTlsflags[i].ShortName);
+    }
 
     string = PhGetAccessString(
         ApartmentState,
-        (PPH_ACCESS_ENTRY)oleTlsflags,
+        displayEntries ? displayEntries : (PPH_ACCESS_ENTRY)oleTlsflags,
         RTL_NUMBER_OF(oleTlsflags)
         );
+
+    if (displayEntries)
+        PhFree(displayEntries);
 
     PhInitFormatSR(&format[0], string->sr);
     PhInitFormatS(&format[1], L" (0x");

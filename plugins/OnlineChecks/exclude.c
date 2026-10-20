@@ -305,8 +305,8 @@ VOID ScanExclusionsAddFromEdit(
             WindowHandle,
             TD_YES_BUTTON | TD_NO_BUTTON,
             TD_INFORMATION_ICON,
-            L"This looks like a wildcard path, not a regular expression.",
-            L"Convert it to a regular expression? Backslashes will be escaped and wildcards expanded."
+            PhLocalizeString(L"This looks like a wildcard path, not a regular expression."),
+            PhLocalizeString(L"Convert it to a regular expression? Backslashes will be escaped and wildcards expanded.")
             ) == IDYES)
         {
             PhMoveReference(&pattern, ExcludePathToRegex(&pattern->sr));
@@ -321,7 +321,7 @@ VOID ScanExclusionsAddFromEdit(
     }
     else
     {
-        PhShowError2(WindowHandle, L"The regular expression could not be compiled.", L"%s", message);
+        PhShowError2(WindowHandle, PhLocalizeString(L"The regular expression could not be compiled."), L"%s", message);
     }
 
     PhDereferenceObject(pattern);

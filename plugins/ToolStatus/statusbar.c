@@ -157,42 +157,42 @@ PWSTR StatusBarGetText(
     switch (CommandID)
     {
     case ID_STATUS_CPUUSAGE:
-        return L"CPU usage";
+        return (PWSTR)PhLocalizeString(L"CPU usage");
     case ID_STATUS_PHYSICALMEMORY:
-        return L"Physical memory";
+        return (PWSTR)PhLocalizeString(L"Physical memory");
     case ID_STATUS_NUMBEROFPROCESSES:
-        return L"Number of processes";
+        return (PWSTR)PhLocalizeString(L"Number of processes");
     case ID_STATUS_COMMITCHARGE:
-        return L"Commit charge";
+        return (PWSTR)PhLocalizeString(L"Commit charge");
     case ID_STATUS_FREEMEMORY:
-        return L"Free physical memory";
+        return (PWSTR)PhLocalizeString(L"Free physical memory");
     case ID_STATUS_NUMBEROFTHREADS:
-        return L"Number of threads";
+        return (PWSTR)PhLocalizeString(L"Number of threads");
     case ID_STATUS_NUMBEROFHANDLES:
-        return L"Number of handles";
+        return (PWSTR)PhLocalizeString(L"Number of handles");
     case ID_STATUS_NUMBEROFVISIBLEITEMS:
-        return L"Number of visible items";
+        return (PWSTR)PhLocalizeString(L"Number of visible items");
     case ID_STATUS_NUMBEROFSELECTEDITEMS:
-        return L"Number of selected items";
+        return (PWSTR)PhLocalizeString(L"Number of selected items");
     case ID_STATUS_INTERVALSTATUS:
-        return L"Interval status";
+        return (PWSTR)PhLocalizeString(L"Interval status");
     case ID_STATUS_IO_RO:
-        return L"I/O read+other";
+        return (PWSTR)PhLocalizeString(L"I/O read+other");
     case ID_STATUS_IO_W:
-        return L"I/O write";
+        return (PWSTR)PhLocalizeString(L"I/O write");
     case ID_STATUS_MAX_CPU_PROCESS:
-        return L"Max. CPU process";
+        return (PWSTR)PhLocalizeString(L"Max. CPU process");
     case ID_STATUS_MAX_IO_PROCESS:
-        return L"Max. I/O process";
+        return (PWSTR)PhLocalizeString(L"Max. I/O process");
     case ID_STATUS_SELECTEDWORKINGSET:
-        return L"Selected process WS";
+        return (PWSTR)PhLocalizeString(L"Selected process WS");
     case ID_STATUS_SELECTEDPRIVATEBYTES:
-        return L"Selected process private bytes";
+        return (PWSTR)PhLocalizeString(L"Selected process private bytes");
     case ID_STATUS_KSICOUNTER:
-        return L"KSI status";
+        return (PWSTR)PhLocalizeString(L"KSI status");
     }
 
-    return L"ERROR";
+    return (PWSTR)PhLocalizeString(L"ERROR");
 }
 
 VOID StatusBarShowMenu(
@@ -208,7 +208,7 @@ VOID StatusBarShowMenu(
         return;
 
     menu = PhCreateEMenu();
-    menuItem = PhCreateEMenuItem(0, COMMAND_ID_ENABLE_SEARCHBOX, L"Customize...", NULL, NULL);
+    menuItem = PhCreateEMenuItem(0, COMMAND_ID_ENABLE_SEARCHBOX, PhLocalizeString(L"Customize..."), NULL, NULL);
     PhInsertEMenuItem(menu, menuItem, ULONG_MAX);
 
     selectedItem = PhShowEMenu(
@@ -295,7 +295,7 @@ VOID StatusBarUpdate(
                 FLOAT cpuUsage = SystemStatistics.CpuKernelUsage + SystemStatistics.CpuUserUsage;
                 PH_FORMAT format[3];
 
-                PhInitFormatS(&format[0], L"CPU usage: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"CPU usage: "));
                 PhInitFormatF(&format[1], cpuUsage * 100, 2);
                 PhInitFormatS(&format[2], L"%");
 
@@ -314,7 +314,7 @@ VOID StatusBarUpdate(
                 commitUsage = SystemStatistics.Performance->CommittedPages;
                 commitFraction = (FLOAT)commitUsage / SystemStatistics.Performance->CommitLimit * 100;
 
-                PhInitFormatS(&format[0], L"Commit charge: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Commit charge: "));
                 PhInitFormatSize(&format[1], UInt32x32To64(commitUsage, PAGE_SIZE));
                 PhInitFormatS(&format[2], L" (");
                 PhInitFormatF(&format[3], commitFraction, 2);
@@ -335,7 +335,7 @@ VOID StatusBarUpdate(
                 physicalUsage = PhSystemBasicInformation.NumberOfPhysicalPages - SystemStatistics.Performance->AvailablePages;
                 physicalFraction = (FLOAT)physicalUsage / PhSystemBasicInformation.NumberOfPhysicalPages * 100;
 
-                PhInitFormatS(&format[0], L"Physical memory: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Physical memory: "));
                 PhInitFormatSize(&format[1], UInt32x32To64(physicalUsage, PAGE_SIZE));
                 PhInitFormatS(&format[2], L" (");
                 PhInitFormatF(&format[3], physicalFraction, 2);
@@ -356,7 +356,7 @@ VOID StatusBarUpdate(
                 physicalFree = SystemStatistics.Performance->AvailablePages;
                 physicalFreeFraction = (FLOAT)physicalFree / PhSystemBasicInformation.NumberOfPhysicalPages * 100;
 
-                PhInitFormatS(&format[0], L"Free memory: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Free memory: "));
                 PhInitFormatSize(&format[1], UInt32x32To64(physicalFree, PAGE_SIZE));
                 PhInitFormatS(&format[2], L" (");
                 PhInitFormatF(&format[3], physicalFreeFraction, 2);
@@ -369,7 +369,7 @@ VOID StatusBarUpdate(
             {
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"Processes: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Processes: "));
                 PhInitFormatI64UGroupDigits(&format[1], SystemStatistics.NumberOfProcesses);
 
                 PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -379,7 +379,7 @@ VOID StatusBarUpdate(
             {
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"Threads: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Threads: "));
                 PhInitFormatI64UGroupDigits(&format[1], SystemStatistics.NumberOfThreads);
 
                 PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -389,7 +389,7 @@ VOID StatusBarUpdate(
             {
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"Handles: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Handles: "));
                 PhInitFormatI64UGroupDigits(&format[1], SystemStatistics.NumberOfHandles);
 
                 PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -399,7 +399,7 @@ VOID StatusBarUpdate(
             {
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"I/O R+O: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"I/O R+O: "));
                 PhInitFormatSize(&format[1], (SystemStatistics.IoReadDelta.Delta + SystemStatistics.IoOtherDelta.Delta));
 
                 PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -409,7 +409,7 @@ VOID StatusBarUpdate(
             {
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"I/O W: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"I/O W: "));
                 PhInitFormatSize(&format[1], SystemStatistics.IoWriteDelta.Delta);
 
                 PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -507,7 +507,7 @@ VOID StatusBarUpdate(
                 {
                     PH_FORMAT format[2];
 
-                    PhInitFormatS(&format[0], L"Visible: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Visible: "));
                     PhInitFormatI64UGroupDigits(&format[1], TreeNew_GetFlatNodeCount(tnHandle));
 
                     PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -516,7 +516,7 @@ VOID StatusBarUpdate(
                 {
                     PH_FORMAT format[1];
 
-                    PhInitFormatS(&format[0], L"Visible: N/A");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Visible: N/A"));
 
                     PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
                 }
@@ -530,7 +530,7 @@ VOID StatusBarUpdate(
                 {
                     PH_FORMAT format[2];
 
-                    PhInitFormatS(&format[0], L"Selected: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected: "));
                     PhInitFormatI64UGroupDigits(&format[1], TreeNew_GetSelectedNodeCount(tnHandle));
 
                     PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -539,7 +539,7 @@ VOID StatusBarUpdate(
                 {
                     PH_FORMAT format[1];
 
-                    PhInitFormatS(&format[0], L"Selected: N/A");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected: N/A"));
 
                     PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
                 }
@@ -554,28 +554,28 @@ VOID StatusBarUpdate(
                     switch (PhGetIntegerSetting(SETTING_UPDATE_INTERVAL))
                     {
                     case 500:
-                        PhInitFormatS(&format[0], L"Interval: Fast");
+                        PhInitFormatS(&format[0], PhLocalizeString(L"Interval: Fast"));
                         break;
                     case 1000:
-                        PhInitFormatS(&format[0], L"Interval: Normal");
+                        PhInitFormatS(&format[0], PhLocalizeString(L"Interval: Normal"));
                         break;
                     case 2000:
-                        PhInitFormatS(&format[0], L"Interval: Below normal");
+                        PhInitFormatS(&format[0], PhLocalizeString(L"Interval: Below normal"));
                         break;
                     case 5000:
-                        PhInitFormatS(&format[0], L"Interval: Slow");
+                        PhInitFormatS(&format[0], PhLocalizeString(L"Interval: Slow"));
                         break;
                     case 10000:
-                        PhInitFormatS(&format[0], L"Interval: Very slow");
+                        PhInitFormatS(&format[0], PhLocalizeString(L"Interval: Very slow"));
                         break;
                     default:
-                        PhInitFormatS(&format[0], L"Interval: N/A");
+                        PhInitFormatS(&format[0], PhLocalizeString(L"Interval: N/A"));
                         break;
                     }
                 }
                 else
                 {
-                    PhInitFormatS(&format[0], L"Interval: Paused");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Interval: Paused"));
                 }
 
                 PhFormatToBuffer(format, RTL_NUMBER_OF(format), text[count], sizeof(text[count]), &textLength[count]);
@@ -598,13 +598,13 @@ VOID StatusBarUpdate(
 
                 if (value)
                 {
-                    PhInitFormatS(&format[0], L"Selected WS: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected WS: "));
                     PhInitFormatSize(&format[1], value);
                     PhFormatToBuffer(format, 2, text[count], sizeof(text[count]), &textLength[count]);
                 }
                 else
                 {
-                    PhInitFormatS(&format[0], L"Selected WS: N/A");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected WS: N/A"));
                     PhFormatToBuffer(format, 1, text[count], sizeof(text[count]), &textLength[count]);
                 }
 
@@ -629,13 +629,13 @@ VOID StatusBarUpdate(
 
                 if (value)
                 {
-                    PhInitFormatS(&format[0], L"Selected private bytes: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected private bytes: "));
                     PhInitFormatSize(&format[1], value);
                     PhFormatToBuffer(format, 2, text[count], sizeof(text[count]), &textLength[count]);
                 }
                 else
                 {
-                    PhInitFormatS(&format[0], L"Selected private bytes: N/A");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected private bytes: N/A"));
                     PhFormatToBuffer(format, 1, text[count], sizeof(text[count]), &textLength[count]);
                 }
 
@@ -656,15 +656,15 @@ VOID StatusBarUpdate(
 
                 if (KsiLevel() == KphLevelNone)
                 {
-                    PhInitFormatS(&format[1], L"not connected");
+                    PhInitFormatS(&format[1], PhLocalizeString(L"not connected"));
                     PhFormatToBuffer(format, 2, text[count], sizeof(text[count]), &textLength[count]);
                 }
                 else
                 {
                     PhInitFormatI64U(&format[1], duration);
-                    PhInitFormatS(&format[2], L", D ");
+                    PhInitFormatS(&format[2], PhLocalizeString(L", D "));
                     PhInitFormatI64U(&format[3], durationDown);
-                    PhInitFormatS(&format[4], L", U ");
+                    PhInitFormatS(&format[4], PhLocalizeString(L", U "));
                     PhInitFormatI64U(&format[5], durationUp);
                     PhFormatToBuffer(format, 6, text[count], sizeof(text[count]), &textLength[count]);
                 }

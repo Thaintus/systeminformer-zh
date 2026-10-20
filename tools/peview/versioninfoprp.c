@@ -141,17 +141,17 @@ PPH_STRING PvVersionInfoFlagsToString(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (BooleanFlagOn(Flags, VS_FF_DEBUG))
-        PhAppendStringBuilder2(&stringBuilder, L"Debug, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Debug, "));
     if (BooleanFlagOn(Flags, VS_FF_PRERELEASE))
-        PhAppendStringBuilder2(&stringBuilder, L"Pre-release, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Pre-release, "));
     if (BooleanFlagOn(Flags, VS_FF_PATCHED))
-        PhAppendStringBuilder2(&stringBuilder, L"Patched, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Patched, "));
     if (BooleanFlagOn(Flags, VS_FF_PRIVATEBUILD))
-        PhAppendStringBuilder2(&stringBuilder, L"Private build, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Private build, "));
     if (BooleanFlagOn(Flags, VS_FF_INFOINFERRED))
         PhAppendStringBuilder2(&stringBuilder, L"INFOINFERRED, ");
     if (BooleanFlagOn(Flags, VS_FF_SPECIALBUILD))
-        PhAppendStringBuilder2(&stringBuilder, L"Special build, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Special build, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -323,7 +323,7 @@ PPH_STRING PvVersionInfoFileOSToString(
     {
         PhAppendStringBuilder2(&stringBuilder, PvVersionInfoFileOSGuestToString(FileOS));
         if (HIWORD(FileOS))
-            PhAppendStringBuilder2(&stringBuilder, L" on ");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L" on "));
     }
 
     PhAppendStringBuilder2(&stringBuilder, PvVersionInfoFileOSHostToString(FileOS));
@@ -347,19 +347,19 @@ PPH_STRING PvVersionInfoFileTypeToString(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (Flags == VFT_UNKNOWN)
-        PhAppendStringBuilder2(&stringBuilder, L"Unknown, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Unknown, "));
     if (Flags == VFT_APP)
-        PhAppendStringBuilder2(&stringBuilder, L"Application, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Application, "));
     if (Flags == VFT_DLL)
         PhAppendStringBuilder2(&stringBuilder, L"DLL, ");
     if (Flags == VFT_DRV)
-        PhAppendStringBuilder2(&stringBuilder, L"Driver, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Driver, "));
     if (Flags == VFT_FONT)
-        PhAppendStringBuilder2(&stringBuilder, L"Font, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Font, "));
     if (Flags == VFT_VXD)
         PhAppendStringBuilder2(&stringBuilder, L"VXD, ");
     if (Flags == VFT_STATIC_LIB)
-        PhAppendStringBuilder2(&stringBuilder, L"Static library, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Static library, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -552,8 +552,8 @@ INT_PTR CALLBACK PvpPeVersionInfoDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PvConfigListViewFont(hwndDlg, context->ListViewHandle);
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(L"ImageVersionInfoListViewColumns", context->ListViewHandle);
             PvConfigTreeBorders(context->ListViewHandle);

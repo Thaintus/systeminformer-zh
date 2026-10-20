@@ -54,6 +54,32 @@ typedef struct _COLUMNS_DIALOG_CONTEXT
     LONG DragInsertIndex;
 } COLUMNS_DIALOG_CONTEXT, *PCOLUMNS_DIALOG_CONTEXT;
 
+// Keep a private copy of the label while providers/columns may refresh behind
+// the modal chooser. Identity is the descriptor, not its translated caption.
+typedef struct _COLUMNS_DIALOG_ITEM
+{
+    PH_TREENEW_COLUMN Column;
+    PPH_STRING DisplayText;
+} COLUMNS_DIALOG_ITEM, *PCOLUMNS_DIALOG_ITEM;
+
+static PPH_TREENEW_COLUMN PhpColumnsCopyColumn(_In_ PPH_TREENEW_COLUMN Column)
+{
+    PCOLUMNS_DIALOG_ITEM item = PhAllocateZero(sizeof(COLUMNS_DIALOG_ITEM));
+
+    item->Column = *Column;
+    item->DisplayText = PhCreateString(Column->Text ? Column->Text : L"");
+    item->Column.Text = item->DisplayText->Buffer;
+    return &item->Column;
+}
+
+static VOID PhpColumnsFreeColumn(_In_ PPH_TREENEW_COLUMN Column)
+{
+    PCOLUMNS_DIALOG_ITEM item = CONTAINING_RECORD(Column, COLUMNS_DIALOG_ITEM, Column);
+
+    PhDereferenceObject(item->DisplayText);
+    PhFree(item);
+}
+
 INT_PTR CALLBACK PhpColumnsDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
@@ -93,6 +119,9 @@ VOID PhShowChooseColumnsDialog(
         &context
         );
 
+    for (ULONG i = 0; i < context.Columns->Count; i++)
+        PhpColumnsFreeColumn(context.Columns->Items[i]);
+
     PhDereferenceObject(context.Columns);
 }
 
@@ -126,36 +155,44 @@ static int __cdecl PhpColumnsCompareDisplayIndexTn(
  */
 static int __cdecl PhpInactiveColumnsCompareNameTn(
     _In_ void* Context,
-    _In_ const void *elem1,
-    _In_ const void *elem2
+    _In_ const void* elem1,
+    _In_ const void* elem2
     )
 {
-    PCWSTR column1 = *(PCWSTR *)elem1;
-    PCWSTR column2 = *(PCWSTR *)elem2;
+    PPH_TREENEW_COLUMN column1 = *(PPH_TREENEW_COLUMN*)elem1;
+    PPH_TREENEW_COLUMN column2 = *(PPH_TREENEW_COLUMN*)elem2;
+    INT result = PhCompareStringZ(column1->Text, column2->Text, FALSE);
 
-    return PhCompareStringZ(column1, column2, FALSE);
+    return result ? result : uintcmp(column1->Id, column2->Id);
 }
 
 /**
- * Finds the index of a string in a list.
+ * Retrieves the stable column descriptor stored in a list-box row.
  *
- * \param List The list to search.
- * \param String The string to find.
- * \return The index of the string, or ULONG_MAX if not found.
+ * Display labels are used only for rendering and search, never identity.
  */
-_Success_(return != ULONG_MAX)
-static ULONG IndexOfStringInList(
-    _In_ PPH_LIST List,
-    _In_ PCWSTR String
+static PPH_TREENEW_COLUMN PhpColumnsGetItem(
+    _In_ HWND ListBoxHandle,
+    _In_ LONG Index
     )
 {
-    for (ULONG i = 0; i < List->Count; i++)
-    {
-        if (PhEqualStringZ(List->Items[i], String, FALSE))
-            return i;
-    }
+    LRESULT data = ListBox_GetItemData(ListBoxHandle, Index);
 
-    return ULONG_MAX;
+    return data == LB_ERR ? NULL : (PPH_TREENEW_COLUMN)data;
+}
+
+static LONG PhpColumnsInsertItem(
+    _In_ HWND ListBoxHandle,
+    _In_ LONG Index,
+    _In_ PPH_TREENEW_COLUMN Column
+    )
+{
+    LONG index = ListBox_InsertString(ListBoxHandle, Index, Column->Text);
+
+    if (index >= 0)
+        ListBox_SetItemData(ListBoxHandle, index, (LPARAM)Column);
+
+    return index;
 }
 
 /**
@@ -571,7 +608,7 @@ VOID PhpColumnsResetListBox(
     {
         for (ULONG i = 0; i < Array->Count; i++)
         {
-            ListBox_InsertString(ListBoxHandle, i, Array->Items[i]);
+            PhpColumnsInsertItem(ListBoxHandle, i, Array->Items[i]);
         }
     }
     else
@@ -582,11 +619,11 @@ VOID PhpColumnsResetListBox(
         {
             PH_STRINGREF text;
 
-            PhInitializeStringRefLongHint(&text, Array->Items[i]);
+            PhInitializeStringRefLongHint(&text, ((PPH_TREENEW_COLUMN)Array->Items[i])->Text);
 
             if (PhSearchControlMatch(MatchHandle, &text))
             {
-                ListBox_InsertString(ListBoxHandle, index, Array->Items[i]);
+                PhpColumnsInsertItem(ListBoxHandle, index, Array->Items[i]);
                 index++;
             }
         }
@@ -612,7 +649,7 @@ static VOID PhpColumnsMoveActiveItem(
 {
     LONG count;
     LONG target;
-    PPH_STRING string;
+    PPH_TREENEW_COLUMN column;
     ULONG arrayFrom;
     ULONG arrayTo;
     PVOID item;
@@ -626,30 +663,26 @@ static VOID PhpColumnsMoveActiveItem(
     if (ToIndex == FromIndex || ToIndex == FromIndex + 1) // no-op move
         return;
 
-    string = PhGetListBoxString(Context->ActiveWindowHandle, FromIndex);
+    column = PhpColumnsGetItem(Context->ActiveWindowHandle, FromIndex);
 
-    if (PhIsNullOrEmptyString(string))
-    {
-        PhClearReference(&string);
+    if (!column)
         return;
-    }
 
-    arrayFrom = IndexOfStringInList(Context->ActiveListArray, string->Buffer);
+    arrayFrom = PhFindItemList(Context->ActiveListArray, column);
 
     if (arrayFrom != ULONG_MAX)
     {
         // The listbox may be filtered, so translate the insert row to an array
-        // position through the string of the item currently at that row.
+        // position through the stable column object currently at that row.
         if (ToIndex >= count)
         {
             arrayTo = Context->ActiveListArray->Count;
         }
         else
         {
-            PPH_STRING targetString = PhGetListBoxString(Context->ActiveWindowHandle, ToIndex);
+            PPH_TREENEW_COLUMN targetColumn = PhpColumnsGetItem(Context->ActiveWindowHandle, ToIndex);
 
-            arrayTo = targetString ? IndexOfStringInList(Context->ActiveListArray, targetString->Buffer) : ULONG_MAX;
-            PhClearReference(&targetString);
+            arrayTo = targetColumn ? PhFindItemList(Context->ActiveListArray, targetColumn) : ULONG_MAX;
 
             if (arrayTo == ULONG_MAX)
                 arrayTo = Context->ActiveListArray->Count;
@@ -669,14 +702,13 @@ static VOID PhpColumnsMoveActiveItem(
             target--;
 
         ListBox_DeleteString(Context->ActiveWindowHandle, FromIndex);
-        ListBox_InsertString(Context->ActiveWindowHandle, target, item);
+        PhpColumnsInsertItem(Context->ActiveWindowHandle, target, item);
         ListBox_SetCurSel(Context->ActiveWindowHandle, target);
 
         EnableWindow(Context->MoveUpHandle, target != 0);
         EnableWindow(Context->MoveDownHandle, target != count - 1);
     }
 
-    PhClearReference(&string);
 }
 
 // Moves the item at inactive listbox row InactiveIndex into the active list at
@@ -695,7 +727,7 @@ static VOID PhpColumnsShowItem(
     )
 {
     LONG count;
-    PPH_STRING string;
+    PPH_TREENEW_COLUMN column;
 
     count = ListBox_GetCount(Context->InactiveWindowHandle);
 
@@ -704,11 +736,11 @@ static VOID PhpColumnsShowItem(
 
     PhpColumnsSetHotItem(Context, NULL, LB_ERR);
 
-    string = PhGetListBoxString(Context->InactiveWindowHandle, InactiveIndex);
+    column = PhpColumnsGetItem(Context->InactiveWindowHandle, InactiveIndex);
 
-    if (!PhIsNullOrEmptyString(string))
+    if (column)
     {
-        ULONG index = IndexOfStringInList(Context->InactiveListArray, string->Buffer);
+        ULONG index = PhFindItemList(Context->InactiveListArray, column);
 
         if (index != ULONG_MAX)
         {
@@ -725,10 +757,9 @@ static VOID PhpColumnsShowItem(
             }
             else
             {
-                PPH_STRING targetString = PhGetListBoxString(Context->ActiveWindowHandle, ActiveInsertIndex);
+                PPH_TREENEW_COLUMN targetColumn = PhpColumnsGetItem(Context->ActiveWindowHandle, ActiveInsertIndex);
 
-                arrayTo = targetString ? IndexOfStringInList(Context->ActiveListArray, targetString->Buffer) : ULONG_MAX;
-                PhClearReference(&targetString);
+                arrayTo = targetColumn ? PhFindItemList(Context->ActiveListArray, targetColumn) : ULONG_MAX;
 
                 if (arrayTo == ULONG_MAX)
                     arrayTo = Context->ActiveListArray->Count;
@@ -737,7 +768,7 @@ static VOID PhpColumnsShowItem(
             PhInsertItemList(Context->ActiveListArray, arrayTo, item);
 
             ListBox_DeleteString(Context->InactiveWindowHandle, InactiveIndex);
-            ListBox_InsertString(Context->ActiveWindowHandle, ActiveInsertIndex, item);
+            PhpColumnsInsertItem(Context->ActiveWindowHandle, ActiveInsertIndex, item);
         }
 
         count--;
@@ -751,7 +782,6 @@ static VOID PhpColumnsShowItem(
         }
     }
 
-    PhClearReference(&string);
 }
 
 // Moves the item at active listbox row ActiveIndex back into the (sorted) inactive list.
@@ -767,7 +797,7 @@ static VOID PhpColumnsHideItem(
     )
 {
     LONG count;
-    PPH_STRING string;
+    PPH_TREENEW_COLUMN column;
 
     count = ListBox_GetCount(Context->ActiveWindowHandle);
 
@@ -776,11 +806,11 @@ static VOID PhpColumnsHideItem(
 
     PhpColumnsSetHotItem(Context, NULL, LB_ERR);
 
-    string = PhGetListBoxString(Context->ActiveWindowHandle, ActiveIndex);
+    column = PhpColumnsGetItem(Context->ActiveWindowHandle, ActiveIndex);
 
-    if (!PhIsNullOrEmptyString(string))
+    if (column)
     {
-        ULONG index = IndexOfStringInList(Context->ActiveListArray, string->Buffer);
+        ULONG index = PhFindItemList(Context->ActiveListArray, column);
 
         if (index != ULONG_MAX)
         {
@@ -807,7 +837,6 @@ static VOID PhpColumnsHideItem(
         }
     }
 
-    PhClearReference(&string);
 }
 
 // Returns the insert row under the cursor for a drag list target, count when the
@@ -1019,7 +1048,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
             PhCreateSearchControl(
                 hwndDlg,
                 context->SearchInactiveHandle,
-                L"Inactive columns...",
+                PhLocalizeString(L"Inactive columns..."),
                 PhpInactiveColumnsSearchControlCallback,
                 context
                 );
@@ -1027,7 +1056,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
             PhCreateSearchControl(
                 hwndDlg,
                 context->SearchActiveHandle,
-                L"Active columns...",
+                PhLocalizeString(L"Active columns..."),
                 PhpActiveColumnsSearchControlCallback,
                 context
                 );
@@ -1093,7 +1122,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
                             continue;
                         }
 
-                        copy = PhAllocateCopy(&column, sizeof(PH_TREENEW_COLUMN));
+                        copy = PhpColumnsCopyColumn(&column);
                         PhAddItemList(context->Columns, copy);
                         count++;
 
@@ -1103,7 +1132,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
                         }
                         else
                         {
-                            PhAddItemList(context->InactiveListArray, (PWSTR)column.Text);
+                            PhAddItemList(context->InactiveListArray, copy);
                         }
                     }
 
@@ -1128,8 +1157,8 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
                     {
                         PPH_TREENEW_COLUMN copy = displayOrderList->Items[i];
 
-                        PhAddItemList(context->ActiveListArray, (PWSTR)copy->Text);
-                        ListBox_InsertString(context->ActiveWindowHandle, i, copy->Text);
+                        PhAddItemList(context->ActiveListArray, copy);
+                        PhpColumnsInsertItem(context->ActiveWindowHandle, i, copy);
                     }
                 }
 
@@ -1148,9 +1177,6 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
         {
             PhpColumnsSetDragInsert(context, NULL, INT_ERROR);
             PhpColumnsDestroyDragImage(context, hwndDlg);
-
-            for (ULONG i = 0; i < context->Columns->Count; i++)
-                PhFree(context->Columns->Items[i]);
 
             if (context->BrushNormal)
                 DeleteBrush(context->BrushNormal);
@@ -1210,7 +1236,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
                             PPH_TREENEW_COLUMN column = context->Columns->Items[i];
                             ULONG index;
 
-                            index = IndexOfStringInList(context->ActiveListArray, column->Text);
+                            index = PhFindItemList(context->ActiveListArray, column);
                             column->Visible = index != ULONG_MAX;
 
                             TreeNew_SetColumn(context->ControlHandle, TN_COLUMN_FLAG_VISIBLE, column);

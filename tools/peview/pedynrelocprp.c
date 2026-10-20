@@ -264,11 +264,11 @@ PPH_STRING PvDynRelocEntryInfoString(
         }
     case IMAGE_DYNAMIC_RELOCATION_GUARD_RF_PROLOGUE:
         *TypeName = L"RF_PROLOGUE";
-        return PhFormatString(L"%u bytes", Entry->RFPrologue.PrologueByteCount);
+        return PhFormatString(PhLocalizeString(L"%u bytes"), Entry->RFPrologue.PrologueByteCount);
     case IMAGE_DYNAMIC_RELOCATION_GUARD_RF_EPILOGUE:
         *TypeName = L"RF_EPILOGUE";
         return PhFormatString(
-            L"%u epilogues, %u bytes, %u branches (%u byte elems)",
+            PhLocalizeString(L"%u epilogues, %u bytes, %u branches (%u byte elems)"),
             Entry->RFEpilogue.EpilogueCount,
             Entry->RFEpilogue.EpilogueByteCount,
             Entry->RFEpilogue.BranchDescriptorCount,
@@ -300,7 +300,7 @@ PPH_STRING PvDynRelocEntryInfoString(
             );
     case IMAGE_DYNAMIC_RELOCATION_GUARD_SWITCHTABLE_BRANCH:
         *TypeName = L"BRANCH";
-        return PhFormatString(L"Register %u", Entry->SwitchBranch.Record.RegisterNumber);
+        return PhFormatString(PhLocalizeString(L"Register %u"), Entry->SwitchBranch.Record.RegisterNumber);
     default:
         // Entries with no dedicated DVRT symbol carry an ordinary base-relocation record; name it
         // from the record type as the flat list did (this should only be ABS in practice, but the
@@ -432,7 +432,7 @@ PPH_STRING PvDynRelocFeatureString(
     {
         ULONG capability = Feature & ~0x80000000ul;
         PPH_STRING inner = PvDynRelocFeatureString(capability);
-        PPH_STRING result = PhFormatString(L"OS special function: %ls", inner->Buffer);
+        PPH_STRING result = PhFormatString(PhLocalizeString(L"OS special function: %ls"), inner->Buffer);
 
         PhDereferenceObject(inner);
         return result;
@@ -745,18 +745,18 @@ PPH_STRING PvDynRelocBuildCondition(
                 // either way the rendering names both fields, so no two rungs that differ in
                 // extended family can collapse to the same string.
                 if (family == 15)
-                    PhAppendFormatStringBuilder(&sb, L"family %lu (15+%lu)", family + extFamily, extFamily);
+                    PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"family %lu (15+%lu)"), family + extFamily, extFamily);
                 else
-                    PhAppendFormatStringBuilder(&sb, L"family %lu ext family %lu", family, extFamily);
+                    PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"family %lu ext family %lu"), family, extFamily);
             }
             else
             {
-                PhAppendFormatStringBuilder(&sb, L"family %lu", family);
+                PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"family %lu"), family);
             }
         }
         else if (haveExtFamily)
         {
-            PhAppendFormatStringBuilder(&sb, L"ext family %lu", extFamily);
+            PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"ext family %lu"), extFamily);
         }
 
         if (haveModel || haveExtModel)
@@ -771,7 +771,7 @@ PPH_STRING PvDynRelocBuildCondition(
                 // this rung cannot collapse onto one that constrained only the base model.
                 PhAppendFormatStringBuilder(
                     &sb,
-                    L"model 0x%02lX (%lu:%lu)",
+                    PhLocalizeString(L"model 0x%02lX (%lu:%lu)"),
                     (extModel << 4) | model,
                     extModel,
                     model
@@ -780,15 +780,15 @@ PPH_STRING PvDynRelocBuildCondition(
             else if (haveModel && haveExtModel)
             {
                 // Base family does not fold the extended model: both fields stand alone.
-                PhAppendFormatStringBuilder(&sb, L"model %lu ext model %lu", model, extModel);
+                PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"model %lu ext model %lu"), model, extModel);
             }
             else if (haveModel)
             {
-                PhAppendFormatStringBuilder(&sb, L"model %lu", model);
+                PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"model %lu"), model);
             }
             else
             {
-                PhAppendFormatStringBuilder(&sb, L"ext model %lu", extModel);
+                PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"ext model %lu"), extModel);
             }
         }
 
@@ -796,7 +796,7 @@ PPH_STRING PvDynRelocBuildCondition(
     }
 
     if (!needAnd)
-        PhAppendStringBuilder2(&sb, L"(unconstrained)");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"(unconstrained)"));
 
     *Index = thenIndex;
     *CommonFalse = commonFalse;
@@ -871,7 +871,7 @@ VOID PvDynRelocAddBddOutcomes(
         if (Expanded[Index])
         {
             PvAddDynRelocNode(Context, ParentNode, NULL, NULL,
-                PhFormatString(L"(shared node %lu)", Index));
+                PhFormatString(PhLocalizeString(L"(shared node %lu)"), Index));
             return;
         }
 
@@ -882,7 +882,7 @@ VOID PvDynRelocAddBddOutcomes(
 
         if (alwaysAbsent)
         {
-            guard = PhFormatString(L"%ls (always absent)", condition->Buffer);
+            guard = PhFormatString(PhLocalizeString(L"%ls (always absent)"), condition->Buffer);
             PhDereferenceObject(condition);
         }
         else
@@ -1015,7 +1015,7 @@ VOID PvEnumerateDynamicRelocationEntries(
                         NULL,
                         PH_AUTO_T(PH_STRING, PhFormatString(L"0x%lx", entry->FuncOverride.OriginalRva))->Buffer,
                         L"FUNCTION",
-                        PhFormatString(L"original 0x%lx", entry->FuncOverride.OriginalRva)
+                        PhFormatString(PhLocalizeString(L"original 0x%lx"), entry->FuncOverride.OriginalRva)
                         );
 
                     PvDynRelocSetRvaColumns(group->RootNode, entry->FuncOverride.OriginalRva);
@@ -1058,7 +1058,7 @@ VOID PvEnumerateDynamicRelocationEntries(
             sitesNode = PvAddDynRelocNode(
                 Context,
                 group->RootNode,
-                PH_AUTO_T(PH_STRING, PhFormatString(L"Patch sites (%lu)", group->Sites->Count))->Buffer,
+                PH_AUTO_T(PH_STRING, PhFormatString(PhLocalizeString(L"Patch sites (%lu)"), group->Sites->Count))->Buffer,
                 NULL,
                 NULL
                 );
@@ -1086,7 +1086,7 @@ VOID PvEnumerateDynamicRelocationEntries(
                     sitesNode,
                     PH_AUTO_T(PH_STRING, PhFormatString(L"0x%lx", site->FuncOverride.BlockRva + site->FuncOverride.Record.Offset))->Buffer,
                     PvDynRelocOverrideTypeName(site->FuncOverride.Record.Type),
-                    patchWidth ? PhFormatString(L"%lu bytes", patchWidth) : NULL
+                    patchWidth ? PhFormatString(PhLocalizeString(L"%lu bytes"), patchWidth) : NULL
                     );
 
                 PvDynRelocSetEntryColumns(siteNode, site);
@@ -1104,7 +1104,7 @@ VOID PvEnumerateDynamicRelocationEntries(
                 ULONG outcomeCount = PvDynRelocAddOverrideDecisionTree(Context, treeNode, group->Representative);
 
                 // Label the group node with the outcome count, mirroring "Patch sites (N)".
-                treeNode->Rva = PhFormatString(L"Outcomes (%lu)", outcomeCount);
+                treeNode->Rva = PhFormatString(PhLocalizeString(L"Outcomes (%lu)"), outcomeCount);
             }
         }
 
@@ -1154,10 +1154,10 @@ VOID PvInitializeDynRelocTree(
     TreeNew_SetCallback(Context->TreeNewHandle, PvDynRelocTreeNewCallback, Context);
 
     PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_RVA, TRUE, L"RVA", 140, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_TYPE, TRUE, L"Type", 110, PH_ALIGN_LEFT, 1, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_INFO, TRUE, L"Info", 260, PH_ALIGN_LEFT, 2, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_SECTION, TRUE, L"Section", 80, PH_ALIGN_LEFT, 3, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_SYMBOL, TRUE, L"Symbol", 260, PH_ALIGN_LEFT, 4, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_TYPE, TRUE, PhLocalizeString(L"Type"), 110, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_INFO, TRUE, PhLocalizeString(L"Info"), 260, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_SECTION, TRUE, PhLocalizeString(L"Section"), 80, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PV_DYNRELOC_TREE_COLUMN_SYMBOL, TRUE, PhLocalizeString(L"Symbol"), 260, PH_ALIGN_LEFT, 4, 0);
 
     settings = PhGetStringSetting(L"ImageDynamicRelocationsTreeColumns");
     PhCmLoadSettings(Context->TreeNewHandle, &settings->sr);
@@ -1540,7 +1540,7 @@ INT_PTR CALLBACK PvpPeDynamicRelocationDlgProc(
             PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->TreeNewHandle, NULL, PH_ANCHOR_ALL);
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &LoadingDynRelocText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &LoadingDynRelocText, 0);
 
             // Loading must be set before the worker starts: it is what keeps UI-thread readers off
             // NodeList/NodeRootList while the worker appends to them.
@@ -1550,7 +1550,7 @@ INT_PTR CALLBACK PvpPeDynamicRelocationDlgProc(
             {
                 context->ThreadHandle = NULL;
                 context->Loading = FALSE;
-                TreeNew_SetEmptyText(context->TreeNewHandle, &EmptyDynRelocText, 0);
+                TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &EmptyDynRelocText, 0);
             }
 
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
@@ -1603,7 +1603,7 @@ INT_PTR CALLBACK PvpPeDynamicRelocationDlgProc(
 
             TreeNew_SetRedraw(context->TreeNewHandle, TRUE);
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &EmptyDynRelocText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &EmptyDynRelocText, 0);
         }
         break;
     case WM_DPICHANGED:
@@ -1628,7 +1628,7 @@ INT_PTR CALLBACK PvpPeDynamicRelocationDlgProc(
                     PPH_EMENU_ITEM selectedItem;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyCellEMenuItem(menu, USHRT_MAX, context->TreeNewHandle, contextMenuEvent->Column);
 
                     selectedItem = PhShowEMenu(

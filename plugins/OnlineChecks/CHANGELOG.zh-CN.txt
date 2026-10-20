@@ -1,0 +1,31 @@
+历史变更记录，版本号及服务名称对应原始 CHANGELOG.txt。
+
+1.8
+ * 增加 VirusTotal 进程列
+ * 移除 Comodo CAMAS 上传功能
+
+1.7
+ * 修复 virusscan.jotti.org 上传功能
+
+1.6
+ * 将 VirusTotal 可执行文件大小上限更新为 128 MB
+
+1.5
+ * 增加 CIMA 哈希检查
+ * 增加文件已分析提示
+
+1.4
+ * 增加上传进度
+ * 更新界面
+
+1.3
+ * 更新 VirusTotal 上传功能并增加哈希检查
+
+1.2
+ * 增加 Comodo Instant Malware Analysis
+
+1.1
+ * 更新 VirusTotal 上传功能
+
+1.0
+ * 首次发布

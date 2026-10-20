@@ -269,3 +269,6 @@ IDB_PNG1                PNG                     "../../SystemInformer/resources/
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
+#ifndef APSTUDIO_INVOKED
+#include "resource.zh-CN.rcinc"
+#endif

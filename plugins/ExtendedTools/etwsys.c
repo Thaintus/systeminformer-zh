@@ -232,9 +232,9 @@ BOOLEAN EtpDiskSysInfoSectionCallback(
             diskWrite = PhGetItemCircularBuffer_ULONG(&EtDiskWriteHistory, getTooltipText->Index);
 
             // R: %s\nW: %s%s\n%s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
             PhInitFormatSize(&format[1], diskRead);
-            PhInitFormatS(&format[2], L"\nW: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
             PhInitFormatSize(&format[3], diskWrite);
             PhInitFormatSR(&format[4], PH_AUTO_T(PH_STRING, EtpGetMaxDiskString(getTooltipText->Index))->sr);
             PhInitFormatC(&format[5], L'\n');
@@ -249,12 +249,12 @@ BOOLEAN EtpDiskSysInfoSectionCallback(
             PPH_SYSINFO_DRAW_PANEL drawPanel = Parameter1;
             PH_FORMAT format[4];
 
-            drawPanel->Title = PhCreateString(L"Disk");
+            drawPanel->Title = PhCreateString(PhLocalizeString(L"Disk"));
 
             // R: %s\nW: %s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
             PhInitFormatSize(&format[1], EtDiskReadDelta.Delta);
-            PhInitFormatS(&format[2], L"\nW: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
             PhInitFormatSize(&format[3], EtDiskWriteDelta.Delta);
 
             drawPanel->SubTitle = PhFormat(format, RTL_NUMBER_OF(format), 0);
@@ -685,7 +685,7 @@ VOID EtpNotifyDiskReadGraph(
                     diskRead = PhGetItemCircularBuffer_ULONG(&EtDiskReadHistory, getTooltipText->Index);
 
                     // R: %s\nW: %s%s\n%s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
                     PhInitFormatSize(&format[1], diskRead);
                     PhInitFormatSR(&format[2], PH_AUTO_T(PH_STRING, EtpGetMaxDiskString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[3], L'\n');
@@ -810,7 +810,7 @@ VOID EtpNotifyDiskWriteGraph(
                     diskWrite = PhGetItemCircularBuffer_ULONG(&EtDiskWriteHistory, getTooltipText->Index);
 
                     // W: %s%s\n%s
-                    PhInitFormatS(&format[0], L"W: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"W: "));
                     PhInitFormatSize(&format[1], diskWrite);
                     PhInitFormatSR(&format[2], PH_AUTO_T(PH_STRING, EtpGetMaxDiskString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[3], L'\n');
@@ -1094,9 +1094,9 @@ BOOLEAN EtpNetworkSysInfoSectionCallback(
             networkSend = PhGetItemCircularBuffer_ULONG(&EtNetworkSendHistory, getTooltipText->Index);
 
             // R: %s\nS: %s%s\n%s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
             PhInitFormatSize(&format[1], networkReceive);
-            PhInitFormatS(&format[2], L"\nS: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"network", L"\nS: "));
             PhInitFormatSize(&format[3], networkSend);
             PhInitFormatSR(&format[4], PH_AUTO_T(PH_STRING, EtpGetMaxNetworkString(getTooltipText->Index))->sr);
             PhInitFormatC(&format[5], L'\n');
@@ -1111,12 +1111,12 @@ BOOLEAN EtpNetworkSysInfoSectionCallback(
             PPH_SYSINFO_DRAW_PANEL drawPanel = Parameter1;
             PH_FORMAT format[4];
 
-            drawPanel->Title = PhCreateString(L"Network");
+            drawPanel->Title = PhCreateString(PhLocalizeString(L"Network"));
 
             // R: %s\nS: %s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
             PhInitFormatSize(&format[1], EtNetworkReceiveDelta.Delta);
-            PhInitFormatS(&format[2], L"\nS: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"network", L"\nS: "));
             PhInitFormatSize(&format[3], EtNetworkSendDelta.Delta);
 
             drawPanel->SubTitle = PhFormat(format, RTL_NUMBER_OF(format), 0);
@@ -1541,7 +1541,7 @@ VOID EtpNotifyNetworkReceiveGraph(
                     networkReceive = PhGetItemCircularBuffer_ULONG(&EtNetworkReceiveHistory, getTooltipText->Index);
 
                     // R: %s\nS: %s%s\n%s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
                     PhInitFormatSize(&format[1], networkReceive);
                     PhInitFormatSR(&format[2], PH_AUTO_T(PH_STRING, EtpGetMaxNetworkString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[3], L'\n');
@@ -1668,7 +1668,7 @@ VOID EtpNotifyNetworkSendGraph(
                     networkSend = PhGetItemCircularBuffer_ULONG(&EtNetworkSendHistory, getTooltipText->Index);
 
                     // R: %s\nS: %s%s\n%s
-                    PhInitFormatS(&format[0], L"S: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"S: "));
                     PhInitFormatSize(&format[1], networkSend);
                     PhInitFormatSR(&format[2], PH_AUTO_T(PH_STRING, EtpGetMaxNetworkString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[3], L'\n');

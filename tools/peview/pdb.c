@@ -268,7 +268,7 @@ VOID PrintLocation(
 
     if (IDiaSymbol_get_locationType(IDiaSymbol, &dwLocType) != S_OK)
     {
-        PhAppendFormatStringBuilder(StringBuilder, L"symbol in optimized code");
+        PhAppendFormatStringBuilder(StringBuilder, PhLocalizeString(L"symbol in optimized code"));
         return;
     }
 
@@ -353,7 +353,7 @@ VOID PrintLocation(
     case LocIsNull:
         break;
     default:
-        PhAppendFormatStringBuilder(StringBuilder, L"Error - invalid location type: 0x%X", dwLocType);
+        PhAppendFormatStringBuilder(StringBuilder, PhLocalizeString(L"Error - invalid location type: 0x%X"), dwLocType);
         break;
     }
 }
@@ -366,8 +366,8 @@ VOID PrintBool(
 {
     if (Value)
     {
-        PhAppendStringBuilder2(StringBuilder, Name);
-        PhAppendStringBuilder2(StringBuilder, L": Yes\r\n");
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(Name));
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L": Yes\r\n"));
     }
 }
 
@@ -379,7 +379,7 @@ VOID PrintHex(
 {
     if (Value != 0)
     {
-        PhAppendStringBuilder2(StringBuilder, Name);
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(Name));
         PhAppendFormatStringBuilder(StringBuilder, L": 0x%llx\r\n", Value);
     }
 }
@@ -392,7 +392,7 @@ VOID PrintBSTR(
 {
     if (Value && *Value)
     {
-        PhAppendStringBuilder2(StringBuilder, Name);
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(Name));
         PhAppendStringBuilder2(StringBuilder, L": ");
         PhAppendStringBuilder2(StringBuilder, Value);
         PhAppendStringBuilder2(StringBuilder, L"\r\n");
@@ -409,7 +409,7 @@ VOID PrintName(
 
     if (IDiaSymbol_get_name(pSymbol, &bstrName) != S_OK)
     {
-        PhAppendFormatStringBuilder(StringBuilder, L"(none)");
+        PhAppendFormatStringBuilder(StringBuilder, PhLocalizeString(L"(none)"));
         return;
     }
 
@@ -446,7 +446,7 @@ VOID PrintData(
 
     if (IDiaSymbol_get_dataKind(IDiaSymbol, &dwDataKind) != S_OK)
     {
-        PhAppendFormatStringBuilder(StringBuilder, L"ERROR - PrintData() get_dataKind");
+        PhAppendFormatStringBuilder(StringBuilder, PhLocalizeString(L"ERROR - PrintData() get_dataKind"));
         return;
     }
 
@@ -492,7 +492,7 @@ VOID PrintType(
 
     if (IDiaSymbol_get_symTag(pSymbol, &dwTag) != S_OK)
     {
-        PhAppendStringBuilder2(StringBuilder, L"ERROR - can't retrieve the symbol's SymTag\n");
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"ERROR - can't retrieve the symbol's SymTag\n"));
         return;
     }
     IDiaSymbol_get_length(pSymbol, &ulLen);
@@ -652,7 +652,7 @@ VOID PrintType(
         {
             if (IDiaSymbol_get_baseType(pSymbol, &dwInfo) != S_OK)
             {
-                PhAppendStringBuilder2(StringBuilder, L"SymTagBaseType get_baseType\n");
+                PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"SymTagBaseType get_baseType\n"));
 
                 if (bstrName)
                 {
@@ -761,7 +761,7 @@ VOID PrintType(
 
             if ((IDiaSymbol_get_dataBytes(pSymbol, cbData, &cbData, NULL) == S_OK) && (cbData != 0))
             {
-                PhAppendFormatStringBuilder(StringBuilder, L", Data: ");
+                PhAppendFormatStringBuilder(StringBuilder, PhLocalizeString(L", Data: "));
 
                 BYTE* pbData = PhAllocate(cbData);
 
@@ -797,7 +797,7 @@ VOID PrintSymbolType(
 
     if (IDiaSymbol_get_type(Symbol, &idiaSymbolType) == S_OK)
     {
-        PhAppendFormatStringBuilder(StringBuilder, L", Type: ");
+        PhAppendFormatStringBuilder(StringBuilder, PhLocalizeString(L", Type: "));
 
         PrintType(StringBuilder, idiaSymbolType);
 
@@ -975,7 +975,7 @@ VOID PrintTypeInDetail(
         break;
 
     default:
-        PhAppendFormatStringBuilder(StringBuilder, L"ERROR - PrintTypeInDetail() invalid SymTag\n");
+        PhAppendFormatStringBuilder(StringBuilder, PhLocalizeString(L"ERROR - PrintTypeInDetail() invalid SymTag\n"));
     }
 
     PhAppendCharStringBuilder(StringBuilder, L'\n');
@@ -992,7 +992,7 @@ VOID PrintTypeInDetail(
         {
             if (dwValue < RTL_NUMBER_OF(rgLanguage))
             {
-                PhAppendStringBuilder2(StringBuilder, L"Language: ");
+                PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"Language: "));
                 PhAppendStringBuilder(StringBuilder, rgLanguage[dwValue]);
                 PhAppendStringBuilder2(StringBuilder, L"\r\n");
             }
@@ -1085,7 +1085,7 @@ VOID PrintTypeInDetail(
                 IDiaSymbol* pInlinee;
                 if (pSymbol3->lpVtbl->get_inlinee(pSymbol3, &pInlinee) == S_OK)
                 {
-                    PhAppendStringBuilder2(StringBuilder, L"Inlinee: ");
+                    PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"Inlinee: "));
                     PrintName(StringBuilder, pInlinee);
                     PhAppendStringBuilder2(StringBuilder, L"\r\n");
                     IDiaSymbol_Release(pInlinee);
@@ -1125,7 +1125,7 @@ VOID PrintTypeInDetail(
                     pbData = PhAllocate(cbData);
                     if (pSymbol10->lpVtbl->get_sourceLink(pSymbol10, cbData, &cbData, (BYTE*)pbData) == S_OK)
                     {
-                        PhAppendStringBuilder2(StringBuilder, L"Source Link: Found\r\n");
+                        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"Source Link: Found\r\n"));
                     }
                     PhFree(pbData);
                 }
@@ -1722,7 +1722,7 @@ VOID PePdbDumpDiaLineNumbers(
         if (fileName)
             name = PhFormatString(L"%s:%lu", fileName, line);
         else
-            name = PhFormatString(L"Line %lu", line);
+            name = PhFormatString(PhLocalizeString(L"Line %lu"), line);
 
         node = PePdbCreateSyntheticSymbolNode2(
             Context,
@@ -1979,7 +1979,7 @@ VOID PePdbDumpDiaSegments(
         IDiaSegment_get_write(segment, &write);
         IDiaSegment_get_execute(segment, &execute);
 
-        name = PhFormatString(L"Frame %lu", frame);
+        name = PhFormatString(PhLocalizeString(L"Frame %lu"), frame);
         node = PePdbCreateSyntheticSymbolNode2(
             Context,
             categoryNode,
@@ -2457,7 +2457,7 @@ NTSTATUS PeDumpFileSymbols(
 
             if (!NT_SUCCESS(status))
             {
-                PhShowStatus(NULL, L"Unable to load the file.", status, 0);
+                PhShowStatus(NULL, PhLocalizeString(L"Unable to load the file."), status, 0);
                 return status;
             }
 
@@ -2479,7 +2479,7 @@ NTSTATUS PeDumpFileSymbols(
 
         if (!NT_SUCCESS(status))
         {
-            PhShowStatus(NULL, L"Unable to load the file.", status, 0);
+            PhShowStatus(NULL, PhLocalizeString(L"Unable to load the file."), status, 0);
             return status;
         }
     }
@@ -2487,7 +2487,7 @@ NTSTATUS PeDumpFileSymbols(
     if (!baseOfDll)
     {
         PostMessage(Context->WindowHandle, WM_PV_SEARCH_FINISHED, 0, 0);
-        PhShowStatus(NULL, L"Unable to load the file.", STATUS_UNSUCCESSFUL, 0);
+        PhShowStatus(NULL, PhLocalizeString(L"Unable to load the file."), STATUS_UNSUCCESSFUL, 0);
         return STATUS_UNSUCCESSFUL;
     }
 

@@ -49,22 +49,22 @@ typedef struct _GPU_DETAILS_CONTEXT
 VOID EtpGpuDetailsAddListViewItemGroups(
     _In_ HWND ListView)
 {
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_PHYSICALLOCTION, L"Physical Location", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_DRIVERDATE, L"Driver Date", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_DRIVERVERSION, L"Driver Version", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_WDDMVERSION, L"WDDM Version", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_VENDORID, L"Vendor ID", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_DEVICEID, L"Device ID", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_TOTALMEMORY, L"Total Memory", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_RESERVEDMEMORY, L"Reserved Memory", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_GPUFREQUENCY, L"GPU Frequency", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_GPUMAXFREQUENCY, L"Max GPU Frequency", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_MEMORYFREQUENCY, L"Memory Frequency", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_MEMORYBANDWIDTH, L"Memory Bandwidth", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_PCIEBANDWIDTH, L"PCIE Bandwidth", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_FANRPM, L"Fan RPM", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_POWERUSAGE, L"Power Usage", NULL);
-    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_TEMPERATURE, L"Temperature", NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_PHYSICALLOCTION, PhLocalizeString(L"Physical Location"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_DRIVERDATE, PhLocalizeString(L"Driver Date"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_DRIVERVERSION, PhLocalizeString(L"Driver Version"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_WDDMVERSION, PhLocalizeString(L"WDDM Version"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_VENDORID, PhLocalizeString(L"Vendor ID"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_DEVICEID, PhLocalizeString(L"Device ID"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_TOTALMEMORY, PhLocalizeString(L"Total Memory"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_RESERVEDMEMORY, PhLocalizeString(L"Reserved Memory"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_GPUFREQUENCY, PhLocalizeString(L"GPU Frequency"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_GPUMAXFREQUENCY, PhLocalizeString(L"Max GPU Frequency"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_MEMORYFREQUENCY, PhLocalizeString(L"Memory Frequency"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_MEMORYBANDWIDTH, PhLocalizeString(L"Memory Bandwidth"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_PCIEBANDWIDTH, PhLocalizeString(L"PCIE Bandwidth"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_FANRPM, PhLocalizeString(L"Fan RPM"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_POWERUSAGE, PhLocalizeString(L"Power Usage"), NULL);
+    PhAddListViewItem(ListView, GPUADAPTER_DETAILS_INDEX_TEMPERATURE, PhLocalizeString(L"Temperature"), NULL);
 }
 
 VOID EtpQueryAdapterDeviceProperties(
@@ -403,8 +403,8 @@ INT_PTR CALLBACK GraphicsDeviceDetailsDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 230, L"Property");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 230, PhLocalizeString(L"Property"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
@@ -490,7 +490,7 @@ INT_PTR CALLBACK GraphicsDeviceDetailsDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, 1, context->ListViewHandle);
 
                     item = PhShowEMenu(

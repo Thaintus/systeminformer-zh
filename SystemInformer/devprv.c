@@ -3052,8 +3052,17 @@ VOID NTAPI PhpDevPropFillPciDeviceType(
     }
 }
 
+static PCWSTR PhpDeviceDisplayText(
+    _In_ PCWSTR English,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    return ForDisplay ? PhLocalizeString(English) : English;
+}
+
 PPH_STRING PhpDevPropPciDeviceInterruptSupportToString(
-    _In_ ULONG Flags
+    _In_ ULONG Flags,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PH_STRING_BUILDER stringBuilder;
@@ -3062,7 +3071,7 @@ PPH_STRING PhpDevPropPciDeviceInterruptSupportToString(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (BooleanFlagOn(Flags, DevProp_PciDevice_InterruptType_LineBased))
-        PhAppendStringBuilder2(&stringBuilder, L"Line based, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDeviceDisplayText(L"Line based, ", ForDisplay));
     if (BooleanFlagOn(Flags, DevProp_PciDevice_InterruptType_Msi))
         PhAppendStringBuilder2(&stringBuilder, L"Msi, ");
     if (BooleanFlagOn(Flags, DevProp_PciDevice_InterruptType_MsiX))
@@ -3096,7 +3105,7 @@ VOID NTAPI PhpDevPropFillPciDeviceInterruptSupport(
 
     if (Property->Valid)
     {
-        Property->AsString = PhpDevPropPciDeviceInterruptSupportToString(Property->UInt32);
+        Property->AsString = PhpDevPropPciDeviceInterruptSupportToString(Property->UInt32, FALSE);
     }
 }
 
@@ -3155,7 +3164,8 @@ VOID NTAPI PhpDevPropFillPciDeviceRequestSize(
 }
 
 PPH_STRING PhpDevPropPciDeviceSriovSupportToString(
-    _In_ ULONG Flags
+    _In_ ULONG Flags,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PH_STRING_BUILDER stringBuilder;
@@ -3164,15 +3174,15 @@ PPH_STRING PhpDevPropPciDeviceSriovSupportToString(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (BooleanFlagOn(Flags, DevProp_PciDevice_SriovSupport_Ok))
-        PhAppendStringBuilder2(&stringBuilder, L"Ok, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDeviceDisplayText(L"Ok, ", ForDisplay));
     if (BooleanFlagOn(Flags, DevProp_PciDevice_SriovSupport_MissingAcs))
-        PhAppendStringBuilder2(&stringBuilder, L"MissingAcs, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDeviceDisplayText(L"MissingAcs, ", ForDisplay));
     if (BooleanFlagOn(Flags, DevProp_PciDevice_SriovSupport_MissingPfDriver))
-        PhAppendStringBuilder2(&stringBuilder, L"MissingPfDriver, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDeviceDisplayText(L"MissingPfDriver, ", ForDisplay));
     if (BooleanFlagOn(Flags, DevProp_PciDevice_SriovSupport_NoBusResource))
-        PhAppendStringBuilder2(&stringBuilder, L"NoBusResource, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDeviceDisplayText(L"NoBusResource, ", ForDisplay));
     if (BooleanFlagOn(Flags, DevProp_PciDevice_SriovSupport_DidntGetVfBarSpace))
-        PhAppendStringBuilder2(&stringBuilder, L"DidntGetVfBarSpace, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDeviceDisplayText(L"DidntGetVfBarSpace, ", ForDisplay));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -3202,7 +3212,7 @@ VOID NTAPI PhpDevPropFillPciDeviceSriovSupport(
 
     if (Property->Valid)
     {
-        Property->AsString = PhpDevPropPciDeviceSriovSupportToString(Property->UInt32);
+        Property->AsString = PhpDevPropPciDeviceSriovSupportToString(Property->UInt32, FALSE);
     }
 }
 
@@ -3574,7 +3584,8 @@ PCPH_STRINGREF PhpDevSysPowerStateString(
 }
 
 PPH_STRING PhpDevSysPowerPowerDataString(
-    _In_ PCM_POWER_DATA PowerData
+    _In_ PCM_POWER_DATA PowerData,
+    _In_ BOOLEAN ForDisplay
     )
 {
     static const PH_ACCESS_ENTRY pdCap[] =
@@ -3590,6 +3601,7 @@ PPH_STRING PhpDevSysPowerPowerDataString(
         { L"PDCAP_WARM_EJECT_SUPPORTED", PDCAP_WARM_EJECT_SUPPORTED, FALSE, FALSE, L"Warm eject" },
     };
 
+    PH_ACCESS_ENTRY displayCapabilities[RTL_NUMBER_OF(pdCap)];
     PH_FORMAT format[29];
     ULONG count = 0;
     PPH_STRING capabilities;
@@ -3600,19 +3612,19 @@ PPH_STRING PhpDevSysPowerPowerDataString(
     {
         PhInitFormatS(&format[count++], L", ");
         PhInitFormatU(&format[count++], PowerData->PD_D1Latency);
-        PhInitFormatS(&format[count++], L" D1 latency");
+        PhInitFormatS(&format[count++], PhpDeviceDisplayText(L" D1 latency", ForDisplay));
     }
     if (PowerData->PD_D2Latency)
     {
         PhInitFormatS(&format[count++], L", ");
         PhInitFormatU(&format[count++], PowerData->PD_D2Latency);
-        PhInitFormatS(&format[count++], L" D2 latency");
+        PhInitFormatS(&format[count++], PhpDeviceDisplayText(L" D2 latency", ForDisplay));
     }
     if (PowerData->PD_D2Latency)
     {
         PhInitFormatS(&format[count++], L", ");
         PhInitFormatU(&format[count++], PowerData->PD_D3Latency);
-        PhInitFormatS(&format[count++], L" D3 latency");
+        PhInitFormatS(&format[count++], PhpDeviceDisplayText(L" D3 latency", ForDisplay));
     }
     PhInitFormatS(&format[count++], L", S0->");
     PhInitFormatSR(&format[count++], *PhpDevPowerStateString(PowerData->PD_PowerStateMapping[PowerSystemWorking]));
@@ -3626,7 +3638,13 @@ PPH_STRING PhpDevSysPowerPowerDataString(
     PhInitFormatSR(&format[count++], *PhpDevPowerStateString(PowerData->PD_PowerStateMapping[PowerSystemHibernate]));
     PhInitFormatS(&format[count++], L", S5->");
     PhInitFormatSR(&format[count++], *PhpDevPowerStateString(PowerData->PD_PowerStateMapping[PowerSystemShutdown]));
-    capabilities = PhGetAccessString(PowerData->PD_Capabilities, (PVOID)pdCap, RTL_NUMBER_OF(pdCap));
+    memcpy(displayCapabilities, pdCap, sizeof(pdCap));
+    if (ForDisplay)
+    {
+        for (ULONG i = 0; i < RTL_NUMBER_OF(displayCapabilities); i++)
+            displayCapabilities[i].ShortName = PhLocalizeString(displayCapabilities[i].ShortName);
+    }
+    capabilities = PhGetAccessString(PowerData->PD_Capabilities, displayCapabilities, RTL_NUMBER_OF(displayCapabilities));
     PhInitFormatS(&format[count++], L", (");
     PhInitFormatSR(&format[count++], capabilities->sr);
     PhInitFormatS(&format[count++], L" (0x");
@@ -3634,7 +3652,7 @@ PPH_STRING PhpDevSysPowerPowerDataString(
     PhInitFormatS(&format[count++], L"))");
     if (PowerData->PD_DeepestSystemWake != PowerSystemUnspecified)
     {
-        PhInitFormatS(&format[count++], L", Deepest wake ");
+        PhInitFormatS(&format[count++], PhpDeviceDisplayText(L", Deepest wake ", ForDisplay));
         PhInitFormatSR(&format[count++], *PhpDevSysPowerStateString(PowerData->PD_DeepestSystemWake));
     }
 
@@ -3643,6 +3661,52 @@ PPH_STRING PhpDevSysPowerPowerDataString(
     PhClearReference(&capabilities);
 
     return string;
+}
+
+static PPH_STRING PhpFormatDeviceFlags(
+    _In_ const DEVPROPKEY* PropertyKey,
+    _In_ ULONG Value,
+    _In_ BOOLEAN ForDisplay
+    );
+
+// Returns an owned display string. The provider's public AsString, raw data,
+// property layout and values consumed by AgentTools remain untouched.
+PPH_STRING NTAPI PhGetDevicePropertyStringForDisplay(
+    _In_ PPH_DEVICE_ITEM Item,
+    _In_ PH_DEVICE_PROPERTY_CLASS Class
+    )
+{
+    PPH_DEVICE_PROPERTY property = PhGetDeviceProperty(Item, Class);
+    const DEVPROPKEY* flagKey = NULL;
+
+    if (property->Valid && property->Type == PhDevicePropertyTypeUInt32)
+    {
+        if (Class == PhDevicePropertyPciInterruptSupport)
+            return PhpDevPropPciDeviceInterruptSupportToString(property->UInt32, TRUE);
+        if (Class == PhDevicePropertyPciSriovSupport)
+            return PhpDevPropPciDeviceSriovSupportToString(property->UInt32, TRUE);
+    }
+
+    switch (Class)
+    {
+    case PhDevicePropertyDevNodeStatus: flagKey = &DEVPKEY_Device_DevNodeStatus; break;
+    case PhDevicePropertyDevCapabilities: flagKey = &DEVPKEY_Device_Capabilities; break;
+    case PhDevicePropertyCharacteristics: flagKey = &DEVPKEY_Device_Characteristics; break;
+    case PhDevicePropertyClassCharacteristics: flagKey = &DEVPKEY_DeviceClass_Characteristics; break;
+    case PhDevicePropertyFriendlyNameAttributes: flagKey = &DEVPKEY_Device_FriendlyNameAttributes; break;
+    }
+
+    if (flagKey && property->Valid && property->Type == PhDevicePropertyTypeUInt32)
+        return PhpFormatDeviceFlags(flagKey, property->UInt32, TRUE);
+
+    if (Class == PhDevicePropertyPowerData && property->Valid &&
+        property->Type == PhDevicePropertyTypeBinary &&
+        property->Binary.Size >= sizeof(CM_POWER_DATA))
+    {
+        return PhpDevSysPowerPowerDataString((PCM_POWER_DATA)property->Binary.Buffer, TRUE);
+    }
+
+    return property->AsString ? PhReferenceObject(property->AsString) : PhReferenceEmptyString();
 }
 
 _Function_class_(PH_DEVICE_PROPERTY_FILL_CALLBACK)
@@ -3665,19 +3729,16 @@ VOID NTAPI PhpDevPropFillPowerData(
     if (Property->Valid)
     {
         if (Property->Binary.Size >= sizeof(CM_POWER_DATA))
-            Property->AsString = PhpDevSysPowerPowerDataString((PCM_POWER_DATA)Property->Binary.Buffer);
+            Property->AsString = PhpDevSysPowerPowerDataString((PCM_POWER_DATA)Property->Binary.Buffer, FALSE);
         else
             Property->AsString = PhBufferToHexString(Property->Binary.Buffer, Property->Binary.Size);
     }
 }
 
-_Function_class_(PH_DEVICE_PROPERTY_FILL_CALLBACK)
-VOID NTAPI PhpDevPropFillUInt32Flags(
-    _In_ HDEVINFO DeviceInfoSet,
-    _In_ PPH_DEVINFO_DATA DeviceInfoData,
+static PPH_STRING PhpFormatDeviceFlags(
     _In_ const DEVPROPKEY* PropertyKey,
-    _Out_ PPH_DEVICE_PROPERTY Property,
-    _In_ ULONG Flags
+    _In_ ULONG Value,
+    _In_ BOOLEAN ForDisplay
     )
 {
 #define PH_DEVICE_FLAG(x, n) { TEXT(#x), x, FALSE, FALSE, n }
@@ -3763,13 +3824,7 @@ VOID NTAPI PhpDevPropFillUInt32Flags(
     PPH_ACCESS_ENTRY entries = NULL;
     ULONG count = 0;
 
-    PhpDevPropFillUInt32Common(
-        DeviceInfoSet,
-        DeviceInfoData,
-        PropertyKey,
-        Property,
-        Flags
-        );
+
 
     if (PropertyKey == &DEVPKEY_Device_DevNodeStatus)
     {
@@ -3795,24 +3850,37 @@ VOID NTAPI PhpDevPropFillUInt32Flags(
 
     if (entries)
     {
-        if (Property->UInt32)
+        if (Value)
         {
             PH_FORMAT format[4];
             PPH_STRING string;
+            PPH_STRING result;
 
-            string = PhGetAccessString(Property->UInt32, entries, count);
+            if (ForDisplay)
+            {
+                PPH_ACCESS_ENTRY displayEntries = PhAllocateCopy(entries, count * sizeof(PH_ACCESS_ENTRY));
+                for (ULONG i = 0; i < count; i++)
+                    displayEntries[i].ShortName = PhLocalizeStringContext(L"device-flags", displayEntries[i].ShortName);
+                string = PhGetAccessString(Value, displayEntries, count);
+                PhFree(displayEntries);
+            }
+            else
+            {
+                string = PhGetAccessString(Value, entries, count);
+            }
             PhInitFormatSR(&format[0], string->sr);
             PhInitFormatS(&format[1], L" (0x");
-            PhInitFormatX(&format[2], Property->UInt32);
+            PhInitFormatX(&format[2], Value);
             PhInitFormatS(&format[3], L")");
 
-            Property->AsString = PhFormat(format, ARRAYSIZE(format), 10);
+            result = PhFormat(format, ARRAYSIZE(format), 10);
 
             PhDereferenceObject(string);
+            return result;
         }
         else
         {
-            Property->AsString = PhReferenceEmptyString();
+            return PhReferenceEmptyString();
         }
     }
     else
@@ -3820,10 +3888,30 @@ VOID NTAPI PhpDevPropFillUInt32Flags(
         PH_FORMAT format[2];
 
         PhInitFormatS(&format[0], L"0x");
-        PhInitFormatIX(&format[1], Property->UInt32);
+        PhInitFormatIX(&format[1], Value);
 
-        Property->AsString = PhFormat(format, ARRAYSIZE(format), 10);
+        return PhFormat(format, ARRAYSIZE(format), 10);
     }
+}
+
+_Function_class_(PH_DEVICE_PROPERTY_FILL_CALLBACK)
+VOID NTAPI PhpDevPropFillUInt32Flags(
+    _In_ HDEVINFO DeviceInfoSet,
+    _In_ PPH_DEVINFO_DATA DeviceInfoData,
+    _In_ const DEVPROPKEY* PropertyKey,
+    _Out_ PPH_DEVICE_PROPERTY Property,
+    _In_ ULONG Flags
+    )
+{
+    PhpDevPropFillUInt32Common(
+        DeviceInfoSet,
+        DeviceInfoData,
+        PropertyKey,
+        Property,
+        Flags
+        );
+
+    Property->AsString = PhpFormatDeviceFlags(PropertyKey, Property->UInt32, FALSE);
 }
 
 static const PH_DEVICE_PROPERTY_TABLE_ENTRY PhpDeviceItemPropertyTable[] =

@@ -1220,7 +1220,7 @@ VOID PhRunAsExecuteCommmand(
 
     program = PH_AUTO(PhGetWindowText(Context->ProgramComboBoxWindowHandle));
     username = PH_AUTO(PhGetWindowText(Context->UserComboBoxWindowHandle));
-    logonTypeString = PH_AUTO(PhGetWindowText(Context->TypeComboBoxWindowHandle));
+    logonTypeString = PH_AUTO(PhGetComboBoxOriginalString(Context->TypeComboBoxWindowHandle));
     useLinkedToken = Button_GetCheck(GetDlgItem(Context->WindowHandle, IDC_TOGGLEELEVATION)) == BST_CHECKED;
     createSuspended = Button_GetCheck(GetDlgItem(Context->WindowHandle, IDC_TOGGLESUSPENDED)) == BST_CHECKED;
     createUIAccess = Button_GetCheck(GetDlgItem(Context->WindowHandle, IDC_TOGGLEUIACCESS)) == BST_CHECKED;
@@ -1290,7 +1290,7 @@ VOID PhRunAsExecuteCommmand(
         &logonType
         ))
     {
-        PhShowStatus(Context->WindowHandle, L"Unable to start the program.", STATUS_INVALID_PARAMETER, 0);
+        PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to start the program."), STATUS_INVALID_PARAMETER, 0);
         return;
     }
 
@@ -1425,16 +1425,16 @@ VOID PhRunAsExecuteCommmand(
             {
                 PhShowError2(
                     Context->WindowHandle,
-                    L"Unable to start the program.",
+                    PhLocalizeString(L"Unable to start the program."),
                     L"%s",
-                    L"Unable to start the execution alias with a process token."
+                    PhLocalizeString(L"Unable to start the execution alias with a process token.")
                     );
             }
             else
             {
                 PhShowStatus(
                     Context->WindowHandle,
-                    L"Unable to start the program.",
+                    PhLocalizeString(L"Unable to start the program."),
                     status,
                     0
                     );
@@ -1513,12 +1513,12 @@ INT_PTR CALLBACK PhpRunAsDlgProc(
                 }
             }
 
-            ComboBox_AddString(context->TypeComboBoxWindowHandle, L"Batch");
-            ComboBox_AddString(context->TypeComboBoxWindowHandle, L"Interactive");
-            ComboBox_AddString(context->TypeComboBoxWindowHandle, L"Network");
-            ComboBox_AddString(context->TypeComboBoxWindowHandle, L"New credentials");
-            ComboBox_AddString(context->TypeComboBoxWindowHandle, L"Service");
-            PhSelectComboBoxString(context->TypeComboBoxWindowHandle, L"Interactive", FALSE);
+            PhAddComboBoxStringForDisplay(context->TypeComboBoxWindowHandle, L"Batch");
+            PhAddComboBoxStringForDisplay(context->TypeComboBoxWindowHandle, L"Interactive");
+            PhAddComboBoxStringForDisplay(context->TypeComboBoxWindowHandle, L"Network");
+            PhAddComboBoxStringForDisplay(context->TypeComboBoxWindowHandle, L"New credentials");
+            PhAddComboBoxStringForDisplay(context->TypeComboBoxWindowHandle, L"Service");
+            PhSelectComboBoxOriginalString(context->TypeComboBoxWindowHandle, L"Interactive");
 
             PhpAddProgramsToComboBox(context->ProgramComboBoxWindowHandle);
             PhpAddAccountsToComboBox(context->UserComboBoxWindowHandle);
@@ -1632,12 +1632,12 @@ INT_PTR CALLBACK PhpRunAsDlgProc(
                         if (IsServiceAccount(username))
                         {
                             EnableWindow(context->PasswordEditWindowHandle, FALSE);
-                            PhSelectComboBoxString(context->TypeComboBoxWindowHandle, L"Service", FALSE);
+                            PhSelectComboBoxOriginalString(context->TypeComboBoxWindowHandle, L"Service");
                         }
                         else
                         {
                             EnableWindow(context->PasswordEditWindowHandle, TRUE);
-                            PhSelectComboBoxString(context->TypeComboBoxWindowHandle, L"Interactive", FALSE);
+                            PhSelectComboBoxOriginalString(context->TypeComboBoxWindowHandle, L"Interactive");
                         }
                     }
                 }
@@ -3437,7 +3437,7 @@ INT_PTR CALLBACK PhpRunFileWndProc(
                         {
                             if (!(NT_NTWIN32(status) && WIN32_FROM_NTSTATUS(status) == ERROR_CANCELLED))
                             {
-                                PhShowStatus(hwndDlg, L"Unable to execute the command.", status, 0);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to execute the command."), status, 0);
                             }
                         }
 

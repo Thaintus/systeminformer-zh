@@ -1010,6 +1010,8 @@
 #define ID_MENUBAR_DRIVERSTATUS         10335
 #define ID_MENUBAR_ELEVATE              10336
 
+#define IDC_INTERFACE_LANGUAGE          1543
+
 #define IDDYNAMIC                       50000
 #define IDPLUGINS                       55000
 
@@ -1019,7 +1021,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        296
 #define _APS_NEXT_COMMAND_VALUE         10337
-#define _APS_NEXT_CONTROL_VALUE         1543
+#define _APS_NEXT_CONTROL_VALUE         1544
 #define _APS_NEXT_SYMED_VALUE           170
 #endif
 #endif

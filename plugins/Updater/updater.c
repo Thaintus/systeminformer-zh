@@ -1012,7 +1012,7 @@ NTSTATUS UpdateDownloadThread(
         goto CleanupExit;
     }
 
-    string = PhFormatString(L"Downloading release %s...", PhGetStringOrEmpty(context->Version));
+    string = PhFormatString(PhLocalizeString(L"Downloading release %s..."), PhGetStringOrEmpty(context->Version));
     SendMessage(context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, (LPARAM)string->Buffer);
     SendMessage(context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_CONTENT, (LPARAM)L"Downloaded: ~ of ~ (0%)\r\nSpeed: ~ KB/s");
     PhDereferenceObject(string);
@@ -1112,13 +1112,13 @@ NTSTATUS UpdateDownloadThread(
         WCHAR stringformat[MAX_PATH];
 
         // L"Downloaded: %s / %s (%.0f%%)\r\nSpeed: %s/s"
-        PhInitFormatS(&format[0], L"Downloaded: ");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Downloaded: "));
         PhInitFormatSize(&format[1], totalDownloaded);
-        PhInitFormatS(&format[2], L" of ");
+        PhInitFormatS(&format[2], PhLocalizeString(L" of "));
         PhInitFormatSize(&format[3], contentLength);
         PhInitFormatS(&format[4], L" (");
         PhInitFormatU(&format[5], percent);
-        PhInitFormatS(&format[6], L"%)\r\nSpeed: ");
+        PhInitFormatS(&format[6], PhLocalizeString(L"%)\r\nSpeed: "));
         PhInitFormatSize(&format[7], timeBitsPerSecond);
         PhInitFormatS(&format[8], L"/s");
 
@@ -1283,13 +1283,13 @@ LRESULT CALLBACK TaskDialogSubclassProc(
                     WCHAR string[MAX_PATH];
 
                     // L"Downloaded: %s / %s (%.0f%%)\r\nSpeed: %s/s"
-                    PhInitFormatS(&format[0], L"Downloaded: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Downloaded: "));
                     PhInitFormatSize(&format[1], context->ProgressDownloaded);
-                    PhInitFormatS(&format[2], L" of ");
+                    PhInitFormatS(&format[2], PhLocalizeString(L" of "));
                     PhInitFormatSize(&format[3], context->ProgressTotal);
                     PhInitFormatS(&format[4], L" (");
                     PhInitFormatI64U(&format[5], percent);
-                    PhInitFormatS(&format[6], L"%)\r\nSpeed: ");
+                    PhInitFormatS(&format[6], PhLocalizeString(L"%)\r\nSpeed: "));
                     PhInitFormatSize(&format[7], context->ProgressBitsPerSecond);
                     PhInitFormatS(&format[8], L"/s");
 
@@ -1447,7 +1447,7 @@ NTSTATUS ShowUpdateDialogThread(
     // Start TaskDialog bootstrap
     config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED;
     config.hInstance = NtCurrentImageBase();
-    config.pszContent = L"Initializing...";
+    config.pszContent = PhLocalizeString(L"Initializing...");
     config.lpCallbackData = (LONG_PTR)context;
     config.pfCallback = TaskDialogBootstrapCallback;
     PhShowTaskDialog(&config, NULL, NULL, NULL);
@@ -1479,7 +1479,7 @@ VOID ShowUpdateDialog(
     {
         if (!NT_SUCCESS(PhCreateThreadEx(&UpdateDialogThreadHandle, ShowUpdateDialogThread, Context)))
         {
-            PhShowError2(NULL, L"Unable to create the window.", L"%s", L"");
+            PhShowError2(NULL, PhLocalizeString(L"Unable to create the window."), L"%s", L"");
             return;
         }
 
@@ -1596,7 +1596,7 @@ VOID ShowStartupUpdateDialog(
         TASKDIALOGCONFIG config = { sizeof(TASKDIALOGCONFIG) };
         config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED;
         config.hInstance = NtCurrentImageBase();
-        config.pszContent = L"Initializing...";
+        config.pszContent = PhLocalizeString(L"Initializing...");
         config.lpCallbackData = (LONG_PTR)context;
         config.pfCallback = TaskDialogBootstrapCallback;
         PhShowTaskDialog(&config, NULL, NULL, NULL);

@@ -596,7 +596,7 @@ VOID PhRunAsPackageInitializeTree(
     TreeNew_SetCallback(Context->TreeNewHandle, PhRunAsPackageTreeNewCallback, Context);
     TreeNew_SetRowHeight(Context->TreeNewHandle, PhScaleToDisplay(48, Context->WindowDpi));
 
-    PhAddTreeNewColumnEx2(Context->TreeNewHandle, PH_RUNASPACKAGE_TREE_COLUMN_ITEM_NAME, TRUE, L"Package", 80, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_CUSTOMDRAW);
+    PhAddTreeNewColumnEx2(Context->TreeNewHandle, PH_RUNASPACKAGE_TREE_COLUMN_ITEM_NAME, TRUE, PhLocalizeString(L"Package"), 80, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_CUSTOMDRAW);
     //PhAddTreeNewColumnEx2(Context->TreeNewHandle, PH_PLUGIN_TREE_COLUMN_ITEM_VERSION, TRUE, L"Version", 80, PH_ALIGN_CENTER, 1, DT_CENTER, 0);
 
     //PhRunAsPackageLoadSettingsTreeList(Context);
@@ -604,7 +604,7 @@ VOID PhRunAsPackageInitializeTree(
     PhInitializeTreeNewFilterSupport(&Context->TreeFilterSupport, Context->TreeNewHandle, Context->NodeList);
     Context->TreeFilterEntry = PhAddTreeNewFilter(&Context->TreeFilterSupport, PhRunAsPackageTreeFilterCallback, Context);
 
-    TreeNew_SetEmptyText(Context->TreeNewHandle, &PhRunAsPackageLoadingText, 0);
+    TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &PhRunAsPackageLoadingText, 0);
     TreeNew_SetTriState(Context->TreeNewHandle, TRUE);
     TreeNew_SetRedraw(Context->TreeNewHandle, TRUE);
 }
@@ -825,7 +825,7 @@ INT_PTR CALLBACK PhRunAsPackageWndProc(
             PhCreateSearchControl2(
                 WindowHandle,
                 context->SearchBoxHandle,
-                L"Search Packages",
+                PhLocalizeString(L"Search Packages"),
                 SETTING_SEARCH_PACKAGES_REGEX,
                 SETTING_SEARCH_PACKAGES_CASE_SENSITIVE,
                 PhpRunAsPackageSearchControlCallback,
@@ -1002,7 +1002,7 @@ INT_PTR CALLBACK PhRunAsPackageWndProc(
                             }
                             else
                             {
-                                PhShowStatus(WindowHandle, L"Unable to execute the command.", 0, status);
+                                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the command."), 0, status);
                             }
 
                             PhClearReference(&directoryString);

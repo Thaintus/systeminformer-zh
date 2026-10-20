@@ -992,41 +992,50 @@ PPH_STRING PhAfdFormatCreationFlags(
  * \param[in] SharedInfo The shared socket information buffer.
  * \return A string with the flag names.
  */
-PPH_STRING PhAfdFormatSharedInfoFlags(
-    _In_ PSOCK_SHARED_INFO SharedInfo
+static PCWSTR PhpSocketDisplayText(
+    _In_ PCWSTR English,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    return ForDisplay ? PhLocalizeString(English) : English;
+}
+
+static PPH_STRING PhpAfdFormatSharedInfoFlags(
+    _In_ PSOCK_SHARED_INFO SharedInfo,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PH_STRING_BUILDER stringBuilder;
 
     if (!SharedInfo->Flags)
-        return PhCreateString(L"None");
+        return PhCreateString(PhpSocketDisplayText(L"None", ForDisplay));
 
     PhInitializeStringBuilder(&stringBuilder, 80);
 
     PhAppendFormatStringBuilder(&stringBuilder, L"0x%x (", SharedInfo->Flags);
 
     if (SharedInfo->Listening)
-        PhAppendStringBuilder2(&stringBuilder, L"Listening, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Listening, ", ForDisplay));
     if (SharedInfo->Broadcast)
-        PhAppendStringBuilder2(&stringBuilder, L"Broadcast, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Broadcast, ", ForDisplay));
     if (SharedInfo->Debug)
-        PhAppendStringBuilder2(&stringBuilder, L"Debug, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Debug, ", ForDisplay));
     if (SharedInfo->OobInline)
-        PhAppendStringBuilder2(&stringBuilder, L"OOB in line, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"OOB in line, ", ForDisplay));
     if (SharedInfo->ReuseAddresses)
-        PhAppendStringBuilder2(&stringBuilder, L"Reuse addresses, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Reuse addresses, ", ForDisplay));
     if (SharedInfo->ExclusiveAddressUse)
-        PhAppendStringBuilder2(&stringBuilder, L"Exclusive address use, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Exclusive address use, ", ForDisplay));
     if (SharedInfo->NonBlocking)
-        PhAppendStringBuilder2(&stringBuilder, L"Non-blocking, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Non-blocking, ", ForDisplay));
     if (SharedInfo->DontUseWildcard)
-        PhAppendStringBuilder2(&stringBuilder, L"Don't use wildcard, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Don't use wildcard, ", ForDisplay));
     if (SharedInfo->ReceiveShutdown)
-        PhAppendStringBuilder2(&stringBuilder, L"Receive shutdown, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Receive shutdown, ", ForDisplay));
     if (SharedInfo->SendShutdown)
-        PhAppendStringBuilder2(&stringBuilder, L"Send shutdown, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Send shutdown, ", ForDisplay));
     if (SharedInfo->ConditionalAccept)
-        PhAppendStringBuilder2(&stringBuilder, L"Conditional accept, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Conditional accept, ", ForDisplay));
     if (SharedInfo->IsSANSocket)
         PhAppendStringBuilder2(&stringBuilder, L"SAN, ");
     if (SharedInfo->fIsTLI)
@@ -1034,9 +1043,9 @@ PPH_STRING PhAfdFormatSharedInfoFlags(
     if (SharedInfo->Rio)
         PhAppendStringBuilder2(&stringBuilder, L"RIO, ");
     if (SharedInfo->ReceiveBufferSizeSet)
-        PhAppendStringBuilder2(&stringBuilder, L"Receive buffer size set, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Receive buffer size set, ", ForDisplay));
     if (SharedInfo->SendBufferSizeSet)
-        PhAppendStringBuilder2(&stringBuilder, L"Send buffer size set, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpSocketDisplayText(L"Send buffer size set, ", ForDisplay));
 
     // Remove the trailing comma
     PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -1045,6 +1054,20 @@ PPH_STRING PhAfdFormatSharedInfoFlags(
 
     return PhFinalStringBuilderString(&stringBuilder);
 }
+PPH_STRING NTAPI PhAfdFormatSharedInfoFlags(
+    _In_ PSOCK_SHARED_INFO SharedInfo
+    )
+{
+    return PhpAfdFormatSharedInfoFlags(SharedInfo, FALSE);
+}
+
+PPH_STRING NTAPI PhAfdFormatSharedInfoFlagsForDisplay(
+    _In_ PSOCK_SHARED_INFO SharedInfo
+    )
+{
+    return PhpAfdFormatSharedInfoFlags(SharedInfo, TRUE);
+}
+
 
 /**
  * Looks up a name of a known address family.
@@ -1446,8 +1469,9 @@ PPH_STRING PhAfdFormatTcpState(
  * \param[in] Interface The interface identifier.
  * \return A human-readable string with the interface IP address or scope ID.
  */
-PPH_STRING PhAfdFormatInterfaceOption(
-    _In_ ULONG Interface
+static PPH_STRING PhpAfdFormatInterfaceOption(
+    _In_ ULONG Interface,
+    _In_ BOOLEAN ForDisplay
     )
 {
     if (Interface & 0x000000FF)
@@ -1477,7 +1501,7 @@ PPH_STRING PhAfdFormatInterfaceOption(
             return PhCreateString2(&string);
         }
 
-        return PhFormatString(L"Error: %lu", status);
+        return PhFormatString(PhpSocketDisplayText(L"Error: %lu", ForDisplay), status);
     }
     else if (Interface)
     {
@@ -1491,9 +1515,23 @@ PPH_STRING PhAfdFormatInterfaceOption(
     else
     {
         // The zero interface is special
-        return PhCreateString(L"Default");
+        return PhCreateString(PhpSocketDisplayText(L"Default", ForDisplay));
     }
 }
+PPH_STRING NTAPI PhAfdFormatInterfaceOption(
+    _In_ ULONG Interface
+    )
+{
+    return PhpAfdFormatInterfaceOption(Interface, FALSE);
+}
+
+PPH_STRING NTAPI PhAfdFormatInterfaceOptionForDisplay(
+    _In_ ULONG Interface
+    )
+{
+    return PhpAfdFormatInterfaceOption(Interface, TRUE);
+}
+
 
 /**
  * Retrieves the address information required to format a human-readable name for an AFD socket.
@@ -1525,9 +1563,18 @@ NTSTATUS PhAfdQuerySocketAddressInfo(
  * \param[in] AddressInfo The socket address information from PhAfdQuerySocketAddressInfo.
  * \return The best handle name representation available on success, or NULL on error.
  */
+static PCWSTR PhpSocketBestDisplayText(
+    _In_ PCWSTR English,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    return ForDisplay ? PhLocalizeStringContext(L"socket-best", English) : English;
+}
+
 _Maybenull_
-PPH_STRING PhAfdFormatSocketBestName(
-    _In_ PPH_AFD_SOCKET_ADDRESS_INFORMATION AddressInfo
+static PPH_STRING PhpAfdFormatSocketBestName(
+    _In_ PPH_AFD_SOCKET_ADDRESS_INFORMATION AddressInfo,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PPH_STRING string = NULL;
@@ -1536,7 +1583,7 @@ PPH_STRING PhAfdFormatSocketBestName(
     PPH_STRING addressString = NULL;
     PPH_STRING remoteAddressString = NULL;
 
-    PhInitFormatS(&format[count++], L"AFD socket:");
+    PhInitFormatS(&format[count++], PhpSocketBestDisplayText(L"AFD socket:", ForDisplay));
 
     if (AddressInfo->HasSharedInfo)
     {
@@ -1546,7 +1593,7 @@ PPH_STRING PhAfdFormatSocketBestName(
         if (detail = PhpAfdGetSocketStateString(AddressInfo->SharedInfo.State))
         {
             PhInitFormatC(&format[count++], L' ');
-            PhInitFormatS(&format[count++], detail);
+            PhInitFormatS(&format[count++], ForDisplay ? PhLocalizeStringContext(L"socket-value", detail) : detail);
         }
 
         // Protocol
@@ -1562,7 +1609,7 @@ PPH_STRING PhAfdFormatSocketBestName(
         NT_SUCCESS(PhAfdFormatAddress(&AddressInfo->LocalAddress, &addressString, PH_AFD_ADDRESS_SIMPLIFY)) &&
         !PhIsNullOrEmptyString(addressString))
     {
-        PhInitFormatS(&format[count++], L" on ");
+        PhInitFormatS(&format[count++], PhpSocketBestDisplayText(L" on ", ForDisplay));
         PhInitFormatSR(&format[count++], addressString->sr);
     }
 
@@ -1571,7 +1618,7 @@ PPH_STRING PhAfdFormatSocketBestName(
         NT_SUCCESS(PhAfdFormatAddress(&AddressInfo->RemoteAddress, &remoteAddressString, PH_AFD_ADDRESS_SIMPLIFY)) &&
         !PhIsNullOrEmptyString(remoteAddressString))
     {
-        PhInitFormatS(&format[count++], L" to ");
+        PhInitFormatS(&format[count++], PhpSocketBestDisplayText(L" to ", ForDisplay));
         PhInitFormatSR(&format[count++], remoteAddressString->sr);
     }
 
@@ -1582,4 +1629,20 @@ PPH_STRING PhAfdFormatSocketBestName(
     PhClearReference(&remoteAddressString);
 
     return string;
+}
+
+_Maybenull_
+PPH_STRING NTAPI PhAfdFormatSocketBestName(
+    _In_ PPH_AFD_SOCKET_ADDRESS_INFORMATION AddressInfo
+    )
+{
+    return PhpAfdFormatSocketBestName(AddressInfo, FALSE);
+}
+
+_Maybenull_
+PPH_STRING NTAPI PhAfdFormatSocketBestNameForDisplay(
+    _In_ PPH_AFD_SOCKET_ADDRESS_INFORMATION AddressInfo
+    )
+{
+    return PhpAfdFormatSocketBestName(AddressInfo, TRUE);
 }

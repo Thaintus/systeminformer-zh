@@ -57,19 +57,19 @@ VOID PhpGraphBarBuildSegments(
 {
     Segments[0].Value = Memory->HardwareReserved;
     Segments[0].Color = PH_GRAPHBAR_COLOR_HARDWARE;
-    Segments[0].Name = L"Hardware Reserved";
+    Segments[0].Name = PhLocalizeString(L"Hardware Reserved");
     Segments[1].Value = Memory->InUse;
     Segments[1].Color = PH_GRAPHBAR_COLOR_INUSE;
-    Segments[1].Name = L"In Use";
+    Segments[1].Name = PhLocalizeString(L"In Use");
     Segments[2].Value = Memory->Modified;
     Segments[2].Color = PH_GRAPHBAR_COLOR_MODIFIED;
-    Segments[2].Name = L"Modified";
+    Segments[2].Name = PhLocalizeString(L"Modified");
     Segments[3].Value = Memory->Standby;
     Segments[3].Color = PH_GRAPHBAR_COLOR_STANDBY;
-    Segments[3].Name = L"Standby";
+    Segments[3].Name = PhLocalizeString(L"Standby");
     Segments[4].Value = Memory->Free;
     Segments[4].Color = PH_GRAPHBAR_COLOR_FREE;
-    Segments[4].Name = L"Free";
+    Segments[4].Name = PhLocalizeString(L"Free");
 }
 
 /**

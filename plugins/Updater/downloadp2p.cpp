@@ -243,7 +243,7 @@ EXTERN_C NTSTATUS UpdateDownloadFileWithDeliveryOptimization(
     if (Context->DialogHandle)
         SendMessage(Context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, (LPARAM)L"Initializing Delivery Optimization...");
     else if (Context->ToastMode)
-        UpdaterUpdateProgressToast(Context, L"Initializing Delivery Optimization...");
+        UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Initializing Delivery Optimization..."));
 
     memset(Result, 0, sizeof(UPDATER_DOWNLOAD_RESULT));
 
@@ -451,7 +451,7 @@ EXTERN_C NTSTATUS UpdateDownloadFileWithDeliveryOptimization(
     }
     else if (Context->ToastMode)
     {
-        UpdaterUpdateProgressToast(Context, L"Starting Delivery Optimization download...");
+        UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Starting Delivery Optimization download..."));
     }
 
     result = idoDownloadClass->Start(nullptr);

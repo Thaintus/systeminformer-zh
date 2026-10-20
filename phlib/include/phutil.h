@@ -1019,6 +1019,15 @@ PhFormatTimeSpanRelative(
     _In_ ULONG64 TimeSpan
     );
 
+// Display-only relative time. The original formatter keeps its English output
+// for SDK/data consumers.
+PHLIBAPI
+PPH_STRING
+NTAPI
+PhFormatTimeSpanRelativeForDisplay(
+    _In_ ULONG64 TimeSpan
+    );
+
 PHLIBAPI
 PPH_STRING
 NTAPI

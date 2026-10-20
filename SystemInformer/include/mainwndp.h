@@ -392,7 +392,7 @@ PPH_EMENU PhMwpCreateProcessMenu(
 //
 
 VOID PhMwpLayoutTabControl(
-    _Inout_ HDWP *DeferHandle
+    _Inout_opt_ HDWP *DeferHandle
     );
 
 VOID PhMwpNotifyTabControl(

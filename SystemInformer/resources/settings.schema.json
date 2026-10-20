@@ -5,6 +5,11 @@
   "description": "Schema for System Informer JSON settings file. Includes known keys and allows additional plugin keys. Each property description contains value-format notes plus a setting description.",
   "type": "object",
   "properties": {
+    "InterfaceLanguage": {
+      "description": "User interface language, stored as a hexadecimal LANGID string: 804 = Simplified Chinese, 409 = English. Changes take effect after restarting the application; unknown values fall back to English.",
+      "type": "string",
+      "enum": ["804", "409"]
+    },
     "$schema": {
       "type": "string",
       "description": "Optional schema reference for editor tooling.",

@@ -13,17 +13,6 @@
 #include "toolstatus.h"
 #include <toolstatusintf.h>
 
-_Function_class_(PH_HASHTABLE_EQUAL_FUNCTION)
-BOOLEAN PluginInterfaceTabInfoHashtableEqualFunction(
-    _In_ PVOID Entry1,
-    _In_ PVOID Entry2
-    );
-
-_Function_class_(PH_HASHTABLE_HASH_FUNCTION)
-ULONG PluginInterfaceTabInfoHashtableHashFunction(
-    _In_ PVOID Entry
-    );
-
 ULONG_PTR PluginInterfaceGetSearchMatchHandle(
     VOID
     );
@@ -38,7 +27,13 @@ PTOOLSTATUS_TAB_INFO PluginInterfaceRegisterTabInfo(
     _In_opt_ PCPH_STRINGREF BannerText
     );
 
-static PPH_HASHTABLE TabInfoHashtable = NULL;
+typedef struct _TOOLSTATUS_TAB_ENTRY
+{
+    TOOLSTATUS_TAB_INFO Info;
+    PPH_MAIN_TAB_PAGE Page;
+} TOOLSTATUS_TAB_ENTRY, *PTOOLSTATUS_TAB_ENTRY;
+
+static PPH_LIST TabInfoList = NULL;
 static PH_CALLBACK_DECLARE(PluginInterfaceSearchChangedEvent);
 
 CONST TOOLSTATUS_INTERFACE PluginInterface =
@@ -56,34 +51,7 @@ VOID PluginInterfaceInitialize(
     VOID
     )
 {
-    TabInfoHashtable = PhCreateHashtable(
-        sizeof(PTOOLSTATUS_TAB_INFO),
-        PluginInterfaceTabInfoHashtableEqualFunction,
-        PluginInterfaceTabInfoHashtableHashFunction,
-        3
-        );
-}
-
-_Function_class_(PH_HASHTABLE_EQUAL_FUNCTION)
-BOOLEAN PluginInterfaceTabInfoHashtableEqualFunction(
-    _In_ PVOID Entry1,
-    _In_ PVOID Entry2
-    )
-{
-    PTOOLSTATUS_TAB_INFO entry1 = *(PTOOLSTATUS_TAB_INFO *)Entry1;
-    PTOOLSTATUS_TAB_INFO entry2 = *(PTOOLSTATUS_TAB_INFO *)Entry2;
-
-    return entry1->Index == entry2->Index;
-}
-
-_Function_class_(PH_HASHTABLE_HASH_FUNCTION)
-ULONG PluginInterfaceTabInfoHashtableHashFunction(
-    _In_ PVOID Entry
-    )
-{
-    PTOOLSTATUS_TAB_INFO entry = *(PTOOLSTATUS_TAB_INFO *)Entry;
-
-    return PhHashInt32(entry->Index);
+    TabInfoList = PhCreateList(3);
 }
 
 ULONG_PTR PluginInterfaceGetSearchMatchHandle(
@@ -113,32 +81,45 @@ PTOOLSTATUS_TAB_INFO PluginInterfaceRegisterTabInfo(
     _In_opt_ PCPH_STRINGREF BannerText
     )
 {
-    PTOOLSTATUS_TAB_INFO entry;
+    PTOOLSTATUS_TAB_ENTRY entry;
+    PPH_MAIN_TAB_PAGE page = SystemInformer_GetTabPage(TabIndex);
+
+    for (ULONG i = 0; i < TabInfoList->Count; i++)
+    {
+        entry = TabInfoList->Items[i];
+        if (page ? entry->Page == page : !entry->Page && entry->Info.Index == (ULONG)TabIndex)
+        {
+            entry->Info.Index = TabIndex;
+            entry->Info.BannerText = BannerText;
+            return &entry->Info;
+        }
+    }
 
     // Keep published tab information at a stable address for the process lifetime. (dmex)
-    entry = PhAllocateZero(sizeof(TOOLSTATUS_TAB_INFO));
-    entry->Index = TabIndex;
-    entry->BannerText = BannerText;
-
-    if (PhAddEntryHashtable(TabInfoHashtable, &entry))
-        return entry;
-
-    PhFree(entry);
-    return NULL;
+    entry = PhAllocateZero(sizeof(TOOLSTATUS_TAB_ENTRY));
+    entry->Page = page;
+    entry->Info.Index = TabIndex;
+    entry->Info.BannerText = BannerText;
+    PhAddItemList(TabInfoList, entry);
+    return &entry->Info;
 }
 
 PTOOLSTATUS_TAB_INFO FindTabInfo(
     _In_ LONG TabIndex
     )
 {
-    TOOLSTATUS_TAB_INFO lookupEntry;
-    PTOOLSTATUS_TAB_INFO lookupEntryPtr = &lookupEntry;
-    PTOOLSTATUS_TAB_INFO *entry;
+    PPH_MAIN_TAB_PAGE page = SystemInformer_GetTabPage(TabIndex);
 
-    lookupEntry.Index = TabIndex;
+    for (ULONG i = 0; i < TabInfoList->Count; i++)
+    {
+        PTOOLSTATUS_TAB_ENTRY entry = TabInfoList->Items[i];
 
-    if (entry = PhFindEntryHashtable(TabInfoHashtable, &lookupEntryPtr))
-        return *entry;
+        if (page ? entry->Page == page : !entry->Page && entry->Info.Index == (ULONG)TabIndex)
+        {
+            entry->Info.Index = TabIndex;
+            return &entry->Info;
+        }
+    }
 
     return NULL;
 }
@@ -149,7 +130,7 @@ HWND GetTabIndexTreeNewHandle(
 {
     PTOOLSTATUS_TAB_INFO tabInfo;
 
-    if (tabInfo = FindTabInfo(TabIndex))
+    if ((tabInfo = FindTabInfo(TabIndex)) && tabInfo->GetTreeNewHandle)
     {
         return tabInfo->GetTreeNewHandle();
     }
@@ -166,10 +147,12 @@ PPH_STRING GetTabIndexBannerText(
 
     if ((tabInfo = FindTabInfo(TabIndex)) && tabInfo->BannerText)
     {
+        PH_STRINGREF displayText = PhLocalizeStringRef(tabInfo->BannerText);
+
         if (AppendString)
-            return PhConcatStringRef2(tabInfo->BannerText, AppendString);
+            return PhConcatStringRef2(&displayText, AppendString);
         else
-            return PhCreateString2(tabInfo->BannerText);
+            return PhCreateString2(&displayText);
     }
 
     return NULL;

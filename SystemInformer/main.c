@@ -16,6 +16,7 @@
 #include <graphscroll.h>
 #include <hexedit.h>
 #include <hndlinfo.h>
+#include <hndlprv.h>
 #include <objbase.h>
 
 #include <extmgri.h>
@@ -61,6 +62,8 @@ INT WINAPI wWinMain(
     LONG result;
 #ifdef DEBUG
     PHP_BASE_THREAD_DBG dbg;
+    WCHAR providerTestPath[1024];
+    DWORD providerTestLength;
 #endif
 
     if (!NT_SUCCESS(PhInitializePhLib(L"System Informer")))
@@ -77,6 +80,13 @@ INT WINAPI wWinMain(
         return 1;
 
     PhpProcessStartupParameters();
+#ifdef DEBUG
+    providerTestLength = GetEnvironmentVariableW(L"SI_LOCALIZATION_PROVIDER_TEST", providerTestPath, RTL_NUMBER_OF(providerTestPath));
+    if (providerTestLength && (providerTestLength >= RTL_NUMBER_OF(providerTestPath) ||
+        !PhStartupParameters.NoKph || !PhStartupParameters.NoPlugins ||
+        !PhStartupParameters.NewInstance || !PhStartupParameters.SettingsFileName)) return 2;
+#endif
+
     PhpEnablePrivileges();
 
     if (PhStartupParameters.RunAsServiceMode)
@@ -119,6 +129,22 @@ INT WINAPI wWinMain(
 
     PhInitializeAppSystem();
     PhEmInitialization();
+    PhInitializeHandleDisplayNames();
+#ifdef DEBUG
+    if (providerTestLength)
+    {
+        PPH_STRING report;
+        DWORD written;
+        NTSTATUS testStatus = PhTestHandleDisplayProvider(&report);
+        PPH_BYTES utf8 = PhConvertUtf16ToUtf8Ex(report->Buffer, report->Length);
+        HANDLE file = CreateFileW(providerTestPath, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        BOOLEAN saved = file != INVALID_HANDLE_VALUE && WriteFile(file, utf8->Buffer, (DWORD)utf8->Length, &written, NULL) && written == utf8->Length;
+        if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+        PhDereferenceObject(utf8); PhDereferenceObject(report);
+        PhExitApplication(NT_SUCCESS(testStatus) && saved ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL);
+    }
+#endif
+
 
     if (PhStartupParameters.ShowOptions)
     {
@@ -151,11 +177,11 @@ INT WINAPI wWinMain(
     {
         PhShowWarning2(
             NULL,
-            L"Warning.",
+            PhLocalizeString(L"Warning."),
             L"%s",
-            L"You are attempting to run the 32-bit version of System Informer on 64-bit Windows. "
+            PhLocalizeString(L"You are attempting to run the 32-bit version of System Informer on 64-bit Windows. "
             L"Most features will not work correctly.\n\n"
-            L"Please run the 64-bit version of System Informer instead."
+            L"Please run the 64-bit version of System Informer instead.")
             );
         PhExitApplication(STATUS_IMAGE_SUBSYSTEM_NOT_PRESENT);
     }
@@ -190,7 +216,7 @@ INT WINAPI wWinMain(
 
     if (!PhMainWndInitialization(CmdShow))
     {
-        PhShowStatus(NULL, L"Unable to create the window.", 0, ERROR_OUTOFMEMORY);
+        PhShowStatus(NULL, PhLocalizeString(L"Unable to create the window."), 0, ERROR_OUTOFMEMORY);
         return 1;
     }
 
@@ -950,7 +976,7 @@ LONG CALLBACK PhpUnhandledExceptionCallback(
         config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_USE_COMMAND_LINKS | TDF_EXPAND_FOOTER_AREA;
         config.pszWindowTitle = PhApplicationName;
         config.pszMainIcon = TD_ERROR_ICON;
-        config.pszMainInstruction = L"System Informer has crashed :(";
+        config.pszMainInstruction = PhLocalizeString(L"System Informer has crashed :(");
         config.cButtons = RTL_NUMBER_OF(buttons);
         config.pButtons = buttons;
         config.nDefaultButton = 106;
@@ -998,8 +1024,8 @@ LONG CALLBACK PhpUnhandledExceptionCallback(
             if (PhShowMessage(
                 NULL,
                 MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2,
-                L"System Informer has crashed :(\r\n\r\n%s",
-                L"Do you want to create a minidump in ProgramData\\SystemInformer\\CrashDumps?"
+                PhLocalizeString(L"System Informer has crashed :(\r\n\r\n%s"),
+                PhLocalizeString(L"Do you want to create a minidump in ProgramData\\SystemInformer\\CrashDumps?")
                 ) == IDYES)
             {
                 PhpCreateUnhandledExceptionCrashDump(ExceptionInfo, PhTriageDumpTypeMinimal);
@@ -1390,7 +1416,7 @@ VOID PhInitializeDesktopPolicy(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(NULL, L"Unable to initialize desktop policy.", status, 0);
+        PhShowStatus(NULL, PhLocalizeString(L"Unable to initialize desktop policy."), status, 0);
     }
 
     PhExitApplication(status);
@@ -1427,7 +1453,7 @@ VOID PhEnableTerminationPolicy(
 
         if (!NT_SUCCESS(status))
         {
-            PhShowStatus(NULL, L"Unable to configure termination policy.", status, 0);
+            PhShowStatus(NULL, PhLocalizeString(L"Unable to configure termination policy."), status, 0);
         }
     }
 }
@@ -1485,6 +1511,7 @@ VOID PhInitializeAppSettings(
 {
     PhSettingsInitialization();
     PhAddDefaultSettings();
+    PhInitializeLocalization(PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE));
 
     if (!PhStartupParameters.NoSettings)
     {
@@ -1539,14 +1566,14 @@ VOID PhInitializeAppSettings(
         }
 
         // Handle errors
-        if (status == STATUS_FILE_CORRUPT_ERROR)
+        if (status == STATUS_FILE_CORRUPT_ERROR && !PhStartupParameters.Help)
         {
             if (PhShowMessage2(
                 NULL,
                 TD_YES_BUTTON | TD_NO_BUTTON,
                 TD_WARNING_ICON,
-                L"System Informer's settings file is corrupt. Do you want to reset it?",
-                L"If you select No, the settings system will not function properly."
+                PhLocalizeString(L"System Informer's settings file is corrupt. Do you want to reset it?"),
+                PhLocalizeString(L"If you select No, the settings system will not function properly.")
                 ) == IDYES)
             {
                 if (PhSettingsFileName)
@@ -1557,12 +1584,13 @@ VOID PhInitializeAppSettings(
                 PhClearReference(&PhSettingsFileName);
             }
         }
-        else if (!NT_SUCCESS(status) && status != STATUS_OBJECT_NAME_NOT_FOUND)
+        else if (!NT_SUCCESS(status) && status != STATUS_OBJECT_NAME_NOT_FOUND && !PhStartupParameters.Help)
         {
-            PhShowStatus(NULL, L"Unable to load the settings file.", status, 0);
+            PhShowStatus(NULL, PhLocalizeString(L"Unable to load the settings file."), status, 0);
         }
     }
 
+    PhInitializeLocalization(PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE));
     PhUpdateCachedSettings();
 
     // Apply basic global settings.
@@ -1913,11 +1941,17 @@ VOID PhpProcessStartupParameters(
         NULL
         ) || PhStartupParameters.Help)
     {
+        // Help exits before the normal startup path. Load the selected UI
+        // language here as well, before displaying any command-line help.
+        PhStartupParameters.Help = TRUE;
+        PhGuiSupportInitialization();
+        PhInitializeAppSettings();
+
         PhShowInformation2(
             NULL,
-            L"Command line options:",
+            PhLocalizeString(L"Command line options:"),
             L"%s",
-            L"-debug\n"
+            PhLocalizeString(L"-debug\n"
             L"-elevate\n"
             L"-help\n"
             L"-hide\n"
@@ -1933,7 +1967,7 @@ VOID PhpProcessStartupParameters(
             L"-settings filename\n"
             L"-sysinfo [section-name]\n"
             L"-channel [channel-name]\n"
-            L"-v"
+            L"-v")
             );
 
         PhExitApplication(STATUS_SUCCESS);

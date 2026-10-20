@@ -164,8 +164,8 @@ VOID PhpSetEnvironmentListStatusMessage(
 {
     if (Context->ProcessItem->State & PH_PROCESS_ITEM_REMOVED || Status == STATUS_PARTIAL_COPY)
     {
-        PhMoveReference(&Context->StatusMessage, PhCreateString(L"There are no environment variables to display."));
-        TreeNew_SetEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
+        PhMoveReference(&Context->StatusMessage, PhCreateString(PhLocalizeString(L"There are no environment variables to display.")));
+        TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
     }
     else
     {
@@ -173,10 +173,10 @@ VOID PhpSetEnvironmentListStatusMessage(
 
         statusMessage = PhGetStatusMessage(Status, 0);
         PhMoveReference(&Context->StatusMessage, PhConcatStrings2(
-            L"Unable to query environment information:\n",
-            PhGetStringOrDefault(statusMessage, L"Unknown error.")
+            PhLocalizeString(L"Unable to query environment information:\n"),
+            PhGetStringOrDefault(statusMessage, PhLocalizeString(L"Unknown error."))
             ));
-        TreeNew_SetEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
+        TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
         //TreeNew_NodesStructured(Context->TreeNewHandle);
         PhClearReference(&statusMessage);
     }
@@ -763,9 +763,9 @@ INT_PTR CALLBACK PhpEditEnvDlgProc(
 
                     if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
                         hwndDlg,
-                        L"edit",
-                        L"the selected environment variable",
-                        L"Some programs may restrict access or ban your account when editing the environment variable(s) of the process.",
+                        PhLocalizeString(L"edit"),
+                        PhLocalizeString(L"the selected environment variable"),
+                        PhLocalizeString(L"Some programs may restrict access or ban your account when editing the environment variable(s) of the process."),
                         FALSE
                         ))
                     {
@@ -789,12 +789,12 @@ INT_PTR CALLBACK PhpEditEnvDlgProc(
 
                             if (!NT_SUCCESS(status))
                             {
-                                PhShowStatus(hwndDlg, L"Unable to set the environment variable.", status, 0);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to set the environment variable."), status, 0);
                                 break;
                             }
                             else if (status == STATUS_TIMEOUT)
                             {
-                                PhShowStatus(hwndDlg, L"Unable to delete the environment variable.", 0, WAIT_TIMEOUT);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to delete the environment variable."), 0, WAIT_TIMEOUT);
                                 break;
                             }
 
@@ -926,9 +926,9 @@ BOOLEAN PhpEditEnvironmentNode(
 
                 if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
                     Context->WindowHandle,
-                    L"edit",
-                    L"the selected environment variable",
-                    L"Some programs may restrict access or ban your account when editing the environment variable(s) of the process.",
+                    PhLocalizeString(L"edit"),
+                    PhLocalizeString(L"the selected environment variable"),
+                    PhLocalizeString(L"Some programs may restrict access or ban your account when editing the environment variable(s) of the process."),
                     FALSE
                     ))
                 {
@@ -950,11 +950,11 @@ BOOLEAN PhpEditEnvironmentNode(
 
                 if (status == STATUS_TIMEOUT)
                 {
-                    PhShowStatus(Context->WindowHandle, L"Unable to set the environment variable.", 0, WAIT_TIMEOUT);
+                    PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to set the environment variable."), 0, WAIT_TIMEOUT);
                 }
                 else if (!NT_SUCCESS(status))
                 {
-                    PhShowStatus(Context->WindowHandle, L"Unable to set the environment variable.", status, 0);
+                    PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to set the environment variable."), status, 0);
                 }
                 else
                 {
@@ -999,12 +999,12 @@ VOID PhpShowEnvironmentNodeContextMenu(
     menu = PhCreateEMenu();
     if (!PhpHasSelectedEnvironmentGroupNode(nodes, numberOfNodes))
     {
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ENV_EDIT, L"Edit", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ENV_EDIT, PhLocalizeString(L"Edit"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ENV_DELETE, L"Delete", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ENV_DELETE, PhLocalizeString(L"Delete"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
     }
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ENV_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ENV_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
     PhInsertCopyCellEMenuItem(menu, ID_ENV_COPY, Context->TreeNewHandle, ContextMenuEvent->Column);
 
     selectedItem = PhShowEMenu(
@@ -1599,8 +1599,8 @@ VOID PhpInitializeEnvironmentTree(
     TreeNew_SetRedraw(Context->TreeNewHandle, FALSE);
     TreeNew_SetCallback(Context->TreeNewHandle, PhpEnvironmentTreeNewCallback, Context);
     // Default columns
-    PhAddTreeNewColumn(Context->TreeNewHandle, ENVIRONMENT_COLUMN_ITEM_NAME, TRUE, L"Name", 250, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, ENVIRONMENT_COLUMN_ITEM_VALUE, TRUE, L"Value", 250, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, ENVIRONMENT_COLUMN_ITEM_NAME, TRUE, PhLocalizeString(L"Name"), 250, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, ENVIRONMENT_COLUMN_ITEM_VALUE, TRUE, PhLocalizeString(L"Value"), 250, PH_ALIGN_LEFT, 1, 0);
     // Customizable columns
     // ...
     // Search filters
@@ -1718,7 +1718,7 @@ INT_PTR CALLBACK PhpProcessEnvironmentDlgProc(
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchWindowHandle,
-                L"Search Environment (Ctrl+K)",
+                PhLocalizeString(L"Search Environment (Ctrl+K)"),
                 SETTING_SEARCH_ENVIRONMENT_REGEX,
                 SETTING_SEARCH_ENVIRONMENT_CASE_SENSITIVE,
                 PhpProcessEnvironmentSearchControlCallback,
@@ -1737,8 +1737,8 @@ INT_PTR CALLBACK PhpProcessEnvironmentDlgProc(
             PhInitializeArray(&context->Items, sizeof(PH_ENVIRONMENT_ITEM), 100);
             context->TreeFilterEntry = PhAddTreeNewFilter(&context->TreeFilterSupport, PhpProcessEnvironmentTreeFilterCallback, context);
 
-            PhMoveReference(&context->StatusMessage, PhCreateString(L"There are no environment variables to display."));
-            TreeNew_SetEmptyText(context->TreeNewHandle, &context->StatusMessage->sr, 0);
+            PhMoveReference(&context->StatusMessage, PhCreateString(PhLocalizeString(L"There are no environment variables to display.")));
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &context->StatusMessage->sr, 0);
             PhLoadSettingsEnvironmentList(context);
 
             if (processItem->IsSubsystemProcess)
@@ -1819,15 +1819,15 @@ INT_PTR CALLBACK PhpProcessEnvironmentDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(hwndDlg, IDC_OPTIONS), &rect))
                         break;
 
-                    processMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_PROCESS_TYPE, L"Hide process", NULL, NULL);
-                    userMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_USER_TYPE, L"Hide user", NULL, NULL);
-                    systemMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_SYSTEM_TYPE, L"Hide system", NULL, NULL);
-                    cmdMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_CMD_TYPE, L"Hide cmd", NULL, NULL);
-                    highlightProcessMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_PROCESS_TYPE, L"Highlight process", NULL, NULL);
-                    highlightUserMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_USER_TYPE, L"Highlight user", NULL, NULL);
-                    highlightSystemMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_SYSTEM_TYPE, L"Highlight system", NULL, NULL);
-                    highlightCmdMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_CMD_TYPE, L"Highlight cmd", NULL, NULL);
-                    newProcessMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_NEW_ENVIRONMENT_VARIABLE, L"New variable...", NULL, NULL);
+                    processMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_PROCESS_TYPE, PhLocalizeString(L"Hide process"), NULL, NULL);
+                    userMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_USER_TYPE, PhLocalizeString(L"Hide user"), NULL, NULL);
+                    systemMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_SYSTEM_TYPE, PhLocalizeString(L"Hide system"), NULL, NULL);
+                    cmdMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIDE_CMD_TYPE, PhLocalizeString(L"Hide cmd"), NULL, NULL);
+                    highlightProcessMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_PROCESS_TYPE, PhLocalizeString(L"Highlight process"), NULL, NULL);
+                    highlightUserMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_USER_TYPE, PhLocalizeString(L"Highlight user"), NULL, NULL);
+                    highlightSystemMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_SYSTEM_TYPE, PhLocalizeString(L"Highlight system"), NULL, NULL);
+                    highlightCmdMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_CMD_TYPE, PhLocalizeString(L"Highlight cmd"), NULL, NULL);
+                    newProcessMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_NEW_ENVIRONMENT_VARIABLE, PhLocalizeString(L"New variable..."), NULL, NULL);
 
                     menu = PhCreateEMenu();
                     PhInsertEMenuItem(menu, processMenuItem, ULONG_MAX);
@@ -1961,9 +1961,9 @@ INT_PTR CALLBACK PhpProcessEnvironmentDlgProc(
 
                     if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
                         context->WindowHandle,
-                        L"delete",
-                        L"the selected environment variable",
-                        L"Some programs may restrict access or ban your account when editing the environment variable(s) of the process.",
+                        PhLocalizeString(L"delete"),
+                        PhLocalizeString(L"the selected environment variable"),
+                        PhLocalizeString(L"Some programs may restrict access or ban your account when editing the environment variable(s) of the process."),
                         FALSE
                         ))
                     {
@@ -1987,11 +1987,11 @@ INT_PTR CALLBACK PhpProcessEnvironmentDlgProc(
 
                     if (status == STATUS_TIMEOUT)
                     {
-                        PhShowStatus(hwndDlg, L"Unable to delete the environment variable.", 0, WAIT_TIMEOUT);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to delete the environment variable."), 0, WAIT_TIMEOUT);
                     }
                     else if (!NT_SUCCESS(status))
                     {
-                        PhShowStatus(hwndDlg, L"Unable to delete the environment variable.", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to delete the environment variable."), status, 0);
                     }
                 }
                 break;

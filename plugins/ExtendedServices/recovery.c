@@ -48,9 +48,9 @@ VOID EspAddServiceActionStrings(
     ULONG i;
 
     for (i = 0; i < sizeof(ServiceActionPairs) / sizeof(PH_KEY_VALUE_PAIR); i++)
-        ComboBox_AddString(ComboBoxHandle, (PWSTR)ServiceActionPairs[i].Key);
+        PhAddComboBoxStringForDisplay(ComboBoxHandle, (PCWSTR)ServiceActionPairs[i].Key);
 
-    PhSelectComboBoxString(ComboBoxHandle, (PWSTR)ServiceActionPairs[0].Key, FALSE);
+    PhSelectComboBoxOriginalString(ComboBoxHandle, (PWSTR)ServiceActionPairs[0].Key);
 }
 
 SC_ACTION_TYPE EspStringToServiceAction(
@@ -83,7 +83,7 @@ SC_ACTION_TYPE ComboBoxToServiceAction(
 {
     PPH_STRING string;
 
-    string = PH_AUTO(PhGetComboBoxString(ComboBoxHandle, ComboBox_GetCurSel(ComboBoxHandle)));
+    string = PH_AUTO(PhGetComboBoxOriginalString(ComboBoxHandle));
 
     if (!string)
         return SC_ACTION_NONE;
@@ -99,9 +99,9 @@ VOID ServiceActionToComboBox(
     PCWSTR string;
 
     if (string = EspServiceActionToString(ActionType))
-        PhSelectComboBoxString(ComboBoxHandle, string, FALSE);
+        PhSelectComboBoxOriginalString(ComboBoxHandle, string);
     else
-        PhSelectComboBoxString(ComboBoxHandle, (PWSTR)ServiceActionPairs[0].Key, FALSE);
+        PhSelectComboBoxOriginalString(ComboBoxHandle, (PWSTR)ServiceActionPairs[0].Key);
 }
 
 VOID EspFixControls(
@@ -305,9 +305,9 @@ INT_PTR CALLBACK EspServiceRecoveryDlgProc(
                 {
                     PhShowWarning2(
                         WindowHandle,
-                        L"Unable to query service recovery information.",
-                        L"The service has %lu failure actions configured, but this program only supports editing 3. "
-                        L"If you save the recovery information using this program, the additional failure actions will be lost.",
+                        PhLocalizeString(L"Unable to query service recovery information."),
+                        PhLocalizeString(L"The service has %lu failure actions configured, but this program only supports editing 3. "
+                        L"If you save the recovery information using this program, the additional failure actions will be lost."),
                         context->NumberOfActions
                         );
                 }
@@ -323,9 +323,9 @@ INT_PTR CALLBACK EspServiceRecoveryDlgProc(
 
                 PhShowWarning2(
                     WindowHandle,
-                    L"Unable to query service recovery information.",
+                    PhLocalizeString(L"Unable to query service recovery information."),
                     L"%s",
-                    PhGetStringOrDefault(errorMessage, L"Unknown error.")
+                    PhGetStringOrDefault(errorMessage, PhLocalizeString(L"Unknown error."))
                     );
 
                 PhClearReference(&errorMessage);
@@ -568,7 +568,7 @@ ErrorCase:
 
                         if (PhShowContinueStatus(
                             WindowHandle,
-                            L"Unable to change service recovery information.",
+                            PhLocalizeString(L"Unable to change service recovery information."),
                             status,
                             0))
                         {
@@ -691,9 +691,9 @@ INT_PTR CALLBACK RestartComputerDlgProc(
                     // This message is exactly the same as the one in the Services console,
                     // except the double spaces are replaced by single spaces.
                     message = PhaFormatString(
-                        L"Your computer is connected to the computer named %s. "
+                        PhLocalizeString(L"Your computer is connected to the computer named %s. "
                         L"The %s service on %s has ended unexpectedly. "
-                        L"%s will restart automatically, and then you can reestablish the connection.",
+                        L"%s will restart automatically, and then you can reestablish the connection."),
                         computerName,
                         context->ServiceItem->Name->Buffer,
                         computerName,

@@ -3059,26 +3059,22 @@ BOOLEAN PhThemeWindowDrawItem(
             SetTextColor(DrawInfo->hDC, PhThemeWindowMenuSelectedTextColor);
             FillRect(DrawInfo->hDC, &DrawInfo->rcItem, PhThemeWindowBackgroundBrush);
 
-            INT length = ComboBox_GetLBTextLen(DrawInfo->hwndItem, DrawInfo->itemID);
+            PPH_STRING comboText = PhGetComboBoxString(DrawInfo->hwndItem, DrawInfo->itemID);
 
-            if (length == CB_ERR)
+            if (!comboText)
                 break;
 
-            if (length < MAX_PATH)
             {
-                WCHAR comboText[MAX_PATH] = L"";
-
-                if (ComboBox_GetLBText(DrawInfo->hwndItem, DrawInfo->itemID, comboText) == CB_ERR)
-                    break;
-
                 DrawText(
                     DrawInfo->hDC,
-                    comboText,
-                    (UINT)PhCountStringZ(comboText),
+                    comboText->Buffer,
+                    (UINT)(comboText->Length / sizeof(WCHAR)),
                     &DrawInfo->rcItem,
                     DT_LEFT | DT_END_ELLIPSIS | DT_SINGLELINE
                     );
             }
+
+            PhDereferenceObject(comboText);
 
             return TRUE;
         }
@@ -3828,23 +3824,34 @@ LRESULT CALLBACK PhThemeWindowDrawToolbar(
             if (buttonInfo.fsStyle & BTNS_SHOWTEXT)
             {
                 RECT textRect = DrawInfo->nmcd.rc;
-                WCHAR buttonText[MAX_PATH] = L"";
-
-                SendMessage(
+                LONG_PTR textLength = SendMessage(
                     DrawInfo->nmcd.hdr.hwndFrom,
                     TB_GETBUTTONTEXT,
                     (ULONG)DrawInfo->nmcd.dwItemSpec,
-                    (LPARAM)buttonText
+                    0
                     );
 
-                textRect.left += edgeWidth + bitmapWidth - (isDropDown * 12); // PhScaleToDisplay(10, dpiValue);
-                DrawText(
-                    DrawInfo->nmcd.hdc,
-                    buttonText,
-                    (UINT)PhCountStringZ(buttonText),
-                    &textRect,
-                    DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX
-                    );
+                // TB_GETBUTTONTEXT has no destination-size parameter. Labels
+                // from translations/plugins need storage for the actual text.
+                if (textLength >= 0 && textLength < INT_MAX)
+                {
+                    PWSTR buttonText = PhAllocateZero(((SIZE_T)textLength + 1) * sizeof(WCHAR));
+
+                    if (SendMessage(DrawInfo->nmcd.hdr.hwndFrom, TB_GETBUTTONTEXT,
+                        (ULONG)DrawInfo->nmcd.dwItemSpec, (LPARAM)buttonText) != INT_ERROR)
+                    {
+                        textRect.left += edgeWidth + bitmapWidth - (isDropDown * 12); // PhScaleToDisplay(10, dpiValue);
+                        DrawText(
+                            DrawInfo->nmcd.hdc,
+                            buttonText,
+                            (INT)PhCountStringZ(buttonText),
+                            &textRect,
+                            DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX
+                            );
+                    }
+
+                    PhFree(buttonText);
+                }
             }
 
             //DrawInfo->clrText = RGB(0x0, 0xff, 0);
@@ -4175,7 +4182,7 @@ VOID ThemeWindowRenderGroupBoxControl(
     )
 {
     ULONG returnLength;
-    WCHAR text[0x80];
+    PPH_STRING text = PhGetWindowText(WindowHandle);
     LONG dpiValue;
 
     SetBkMode(bufferDc, TRANSPARENT);
@@ -4185,14 +4192,16 @@ VOID ThemeWindowRenderGroupBoxControl(
 
     dpiValue = PhGetWindowDpi(WindowHandle);
 
-    if (NT_SUCCESS(PhGetWindowTextToBuffer(WindowHandle, PH_GET_WINDOW_TEXT_INTERNAL, text, RTL_NUMBER_OF(text), &returnLength)))
+    returnLength = text ? (ULONG)(text->Length / sizeof(WCHAR)) : 0;
+
+    if (returnLength)
     {
         SIZE nameSize = { 0 };
         RECT bufferRect;
 
         GetTextExtentPoint32(
             bufferDc,
-            text,
+            text->Buffer,
             returnLength,
             &nameSize
             );
@@ -4209,13 +4218,14 @@ VOID ThemeWindowRenderGroupBoxControl(
         bufferRect.left += PhScaleToDisplay(10, dpiValue);
         DrawText(
             bufferDc,
-            text,
+            text->Buffer,
             returnLength,
             &bufferRect,
             DT_LEFT | DT_END_ELLIPSIS | DT_SINGLELINE
             );
         bufferRect.left -= PhScaleToDisplay(10, dpiValue);
     }
+    PhClearReference(&text);
 }
 
 VOID ThemeWindowRenderClippedGroupBoxControl(
@@ -4225,7 +4235,7 @@ VOID ThemeWindowRenderClippedGroupBoxControl(
     )
 {
     ULONG returnLength = 0;
-    WCHAR text[0x80];
+    PPH_STRING text = PhGetWindowText(WindowHandle);
     HFONT oldFont;
     SIZE textSize = { 0 };
     LONG dpiValue;
@@ -4240,11 +4250,13 @@ VOID ThemeWindowRenderClippedGroupBoxControl(
 
     dpiValue = PhGetWindowDpi(WindowHandle);
 
-    if (NT_SUCCESS(PhGetWindowTextToBuffer(WindowHandle, PH_GET_WINDOW_TEXT_INTERNAL, text, RTL_NUMBER_OF(text), &returnLength)))
+    returnLength = text ? (ULONG)(text->Length / sizeof(WCHAR)) : 0;
+
+    if (returnLength)
     {
         GetTextExtentPoint32(
             BufferDc,
-            text,
+            text->Buffer,
             returnLength,
             &textSize
             );
@@ -4283,11 +4295,12 @@ VOID ThemeWindowRenderClippedGroupBoxControl(
         SetDCBrushColor(BufferDc, PhThemeWindowBackgroundColor);
         FillRect(BufferDc, &textRect, PhpStockDCBrush);
 
-        TextOut(BufferDc, textOffsetX + textPadding, 0, text, returnLength);
+        TextOut(BufferDc, textOffsetX + textPadding, 0, text->Buffer, returnLength);
     }
 
     if (oldFont)
         SelectFont(BufferDc, oldFont);
+    PhClearReference(&text);
 }
 
 LRESULT CALLBACK PhpThemeWindowGroupBoxSubclassProc(
@@ -4617,13 +4630,11 @@ VOID ThemeWindowRenderTabControl(
     INT currentSelection;
     INT count;
     RECT contentRect;
-    TCITEM tabItem;
     HFONT oldFont;
     LONG cxEdge;
     LONG cyEdge;
     LONG cxPad;
     LONG cyPad;
-    WCHAR tabHeaderText[MAX_PATH] = L"";
     RECT clipRect;
 
     // The paint DC only covers the invalid region (a rcPaint-sized buffer or the
@@ -4660,10 +4671,6 @@ VOID ThemeWindowRenderTabControl(
     currentSelection = TabCtrl_GetCurSel(WindowHandle);
     count = TabCtrl_GetItemCount(WindowHandle);
 
-    memset(&tabItem, 0, sizeof(TCITEM));
-    tabItem.mask = TCIF_TEXT;
-    tabItem.cchTextMax = RTL_NUMBER_OF(tabHeaderText);
-    tabItem.pszText = tabHeaderText;
 
     for (INT pass = 0; pass < 2; pass++)
     {
@@ -4715,7 +4722,9 @@ VOID ThemeWindowRenderTabControl(
                     );
             }
 
-            if (TabCtrl_GetItem(WindowHandle, i, &tabItem))
+            PPH_STRING text = PhGetTabControlItemText(WindowHandle, i);
+
+            if (text)
             {
                 PhInflateRect(&textRect, -cxPad, -cyPad);
 
@@ -4725,11 +4734,12 @@ VOID ThemeWindowRenderTabControl(
                 SetTextColor(bufferDc, PhThemeWindowTextColor);
                 DrawText(
                     bufferDc,
-                    tabItem.pszText,
-                    (UINT)PhCountStringZ(tabItem.pszText),
+                    text->Buffer,
+                    (UINT)(text->Length / sizeof(WCHAR)),
                     &textRect,
                     DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX | DT_END_ELLIPSIS
                     );
+                PhDereferenceObject(text);
             }
         }
     }
@@ -4794,15 +4804,8 @@ VOID ThemeWindowRenderTabControlOld(
     headerBottom = clientRect->top;
     clientRect->top = oldTop;
 
-    TCITEM tabItem;
-    WCHAR tabHeaderText[MAX_PATH] = L"";
 
-    memset(&tabItem, 0, sizeof(TCITEM));
 
-    tabItem.mask = TCIF_TEXT | TCIF_IMAGE | TCIF_STATE;
-    tabItem.dwStateMask = TCIS_BUTTONPRESSED | TCIS_HIGHLIGHTED;
-    tabItem.cchTextMax = RTL_NUMBER_OF(tabHeaderText);
-    tabItem.pszText = tabHeaderText;
 
     HBRUSH dcBrush = PhpStockDCBrush;
 
@@ -4852,15 +4855,18 @@ VOID ThemeWindowRenderTabControlOld(
         }
 
         {
-            if (TabCtrl_GetItem(WindowHandle, i, &tabItem))
+            PPH_STRING text = PhGetTabControlItemText(WindowHandle, i);
+
+            if (text)
             {
                 DrawText(
                     bufferDc,
-                    tabItem.pszText,
-                    (UINT)PhCountStringZ(tabItem.pszText),
+                    text->Buffer,
+                    (UINT)(text->Length / sizeof(WCHAR)),
                     &itemRect,
                     DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX
                 );
+                PhDereferenceObject(text);
             }
         }
     }
@@ -4876,15 +4882,18 @@ VOID ThemeWindowRenderTabControlOld(
         SetDCBrushColor(bufferDc, PhPtInRect(&itemRect, &Context->CursorPos) ? PhThemeWindowHighlightColor : RGB(0x50, 0x50, 0x50));
         FillRect(bufferDc, &itemRect, dcBrush);
 
-        if (TabCtrl_GetItem(WindowHandle, currentSelection, &tabItem))
+        PPH_STRING text = PhGetTabControlItemText(WindowHandle, currentSelection);
+
+        if (text)
         {
             DrawText(
                 bufferDc,
-                tabItem.pszText,
-                (UINT)PhCountStringZ(tabItem.pszText),
+                text->Buffer,
+                (UINT)(text->Length / sizeof(WCHAR)),
                 &itemRect,
                 DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX
             );
+            PhDereferenceObject(text);
         }
 
     }
@@ -5265,28 +5274,24 @@ VOID ThemeWindowRenderComboBox(
         if (index == CB_ERR)
             goto CleanupExit;
 
-        INT length = ComboBox_GetLBTextLen(WindowHandle, index);
+        PPH_STRING comboText = PhGetComboBoxString(WindowHandle, index);
 
-        if (length == CB_ERR)
+        if (!comboText)
             goto CleanupExit;
 
-        if (length < MAX_PATH)
         {
-            WCHAR comboText[MAX_PATH] = L"";
-
-            if (ComboBox_GetLBText(WindowHandle, index, comboText) == CB_ERR)
-                goto CleanupExit;
-
             bufferRect.left += 5;
             bufferRect.right -= 15; // info.rcItem.right
             DrawText(
                 bufferDc,
-                comboText,
-                (UINT)PhCountStringZ(comboText),
+                comboText->Buffer,
+                (UINT)(comboText->Length / sizeof(WCHAR)),
                 &bufferRect,
                 DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS
                 );
         }
+
+        PhDereferenceObject(comboText);
     }
 
 CleanupExit:

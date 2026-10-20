@@ -655,7 +655,7 @@ NTSTATUS UploadFileThreadStart(
     }
 
     {
-        PPH_STRING msg = PhFormatString(L"Uploading %s...", PhGetStringOrEmpty(context->BaseFileName));
+        PPH_STRING msg = PhFormatString(PhLocalizeString(L"Uploading %s..."), PhGetStringOrEmpty(context->BaseFileName));
         SendMessage(context->DialogHandle, TDM_SET_MARQUEE_PROGRESS_BAR, FALSE, 0);
         SendMessage(context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, (LPARAM)PhGetString(msg));
         PhDereferenceObject(msg);
@@ -716,13 +716,13 @@ NTSTATUS UploadFileThreadStart(
         WCHAR string[MAX_PATH];
 
         // L"Uploaded: %s / %s (%.0f%%)\r\nSpeed: %s/s"
-        PhInitFormatS(&format[0], L"Uploaded: ");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Uploaded: "));
         PhInitFormatSize(&format[1], totalUploadedLength);
-        PhInitFormatS(&format[2], L" of ");
+        PhInitFormatS(&format[2], PhLocalizeString(L" of "));
         PhInitFormatSize(&format[3], context->TotalFileLength);
         PhInitFormatS(&format[4], L" (");
         PhInitFormatU(&format[5], percent);
-        PhInitFormatS(&format[6], L"%)\r\nSpeed: ");
+        PhInitFormatS(&format[6], PhLocalizeString(L"%)\r\nSpeed: "));
         PhInitFormatSize(&format[7], timeBitsPerSecond);
         PhInitFormatS(&format[8], L"/s");
 
@@ -1719,13 +1719,13 @@ LRESULT CALLBACK OnlineChecksTaskDialogSubclass(
                     WCHAR string[MAX_PATH];
 
                     // L"Uploaded: %s / %s (%.0f%%)\r\nSpeed: %s/s"
-                    PhInitFormatS(&format[0], L"Uploaded: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Uploaded: "));
                     PhInitFormatSize(&format[1], context->ProgressUploaded);
-                    PhInitFormatS(&format[2], L" of ");
+                    PhInitFormatS(&format[2], PhLocalizeString(L" of "));
                     PhInitFormatSize(&format[3], context->ProgressTotal);
                     PhInitFormatS(&format[4], L" (");
                     PhInitFormatI64U(&format[5], percent);
-                    PhInitFormatS(&format[6], L"%)\r\nSpeed: ");
+                    PhInitFormatS(&format[6], PhLocalizeString(L"%)\r\nSpeed: "));
                     PhInitFormatSize(&format[7], context->ProgressBitsPerSecond);
                     PhInitFormatS(&format[8], L"/s");
 
@@ -1823,7 +1823,7 @@ NTSTATUS OnlineChecksUploadDialogThread(
 
     config.hInstance = PluginInstance->DllBase;
     config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED;
-    config.pszContent = L"Initializing...";
+    config.pszContent = PhLocalizeString(L"Initializing...");
     config.lpCallbackData = (LONG_PTR)context;
     config.pfCallback = OnlineChecksTaskDialogBootstrap;
     PhShowTaskDialog(&config, NULL, NULL, NULL);
@@ -1922,6 +1922,6 @@ VOID UploadServiceToOnlineService(
     }
     else
     {
-        PhShowStatus(WindowHandle, L"Unable to query the service.", STATUS_OBJECT_NAME_NOT_FOUND, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to query the service."), STATUS_OBJECT_NAME_NOT_FOUND, 0);
     }
 }

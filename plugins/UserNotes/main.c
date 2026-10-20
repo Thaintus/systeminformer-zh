@@ -326,10 +326,10 @@ VOID NTAPI MainMenuInitializingCallback(
     if (menuInfo->u.MainMenu.SubMenuIndex != PH_MENU_ITEM_LOCATION_TOOLS)
         return;
 
-    onlineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, L"&User Notes", NULL);
-    PhInsertEMenuItem(onlineMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, FILE_PRIORITY_SAVE_IFEO, L"Configure priority for executable...", NULL), ULONG_MAX);
-    PhInsertEMenuItem(onlineMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, FILE_IO_PRIORITY_SAVE_IFEO, L"Configure IO priority for executable...", NULL), ULONG_MAX);
-    PhInsertEMenuItem(onlineMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, FILE_PAGE_PRIORITY_SAVE_IFEO, L"Configure page priority for executable...", NULL), ULONG_MAX);
+    onlineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"&User Notes"), NULL);
+    PhInsertEMenuItem(onlineMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, FILE_PRIORITY_SAVE_IFEO, PhLocalizeString(L"Configure priority for executable..."), NULL), ULONG_MAX);
+    PhInsertEMenuItem(onlineMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, FILE_IO_PRIORITY_SAVE_IFEO, PhLocalizeString(L"Configure IO priority for executable..."), NULL), ULONG_MAX);
+    PhInsertEMenuItem(onlineMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, FILE_PAGE_PRIORITY_SAVE_IFEO, PhLocalizeString(L"Configure page priority for executable..."), NULL), ULONG_MAX);
     PhInsertEMenuItem(menuInfo->Menu, onlineMenuItem, ULONG_MAX);
 }
 
@@ -386,7 +386,7 @@ PPH_STRING ShowFileDialog(
         if (!NT_SUCCESS(status))
         {
             PhClearReference(&fileName);
-            PhShowStatus(ParentWindowHandle, L"Unable to configure IFEO priority for this image.", status, 0);
+            PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to configure IFEO priority for this image."), status, 0);
         }
     }
 
@@ -456,7 +456,7 @@ HRESULT CALLBACK TaskDialogBootstrapCallback(
                             config.dwCommonButtons = TDCBF_CLOSE_BUTTON;
                             config.pszMainIcon = TD_ERROR_ICON;
                             config.pszWindowTitle = SystemInformer_GetWindowName();
-                            config.pszMainInstruction = L"Unable to update the IFEO key for priority.";
+                            config.pszMainInstruction = PhLocalizeString(L"Unable to update the IFEO key for priority.");
                             config.cxWidth = 200;
 
                             if (context->StatusMessage = PhGetStatusMessage(status, 0))
@@ -499,7 +499,7 @@ HRESULT CALLBACK TaskDialogBootstrapCallback(
                             config.dwCommonButtons = TDCBF_CLOSE_BUTTON;
                             config.pszMainIcon = TD_ERROR_ICON;
                             config.pszWindowTitle = SystemInformer_GetWindowName();
-                            config.pszMainInstruction = L"Unable to update the IFEO key for priority.";
+                            config.pszMainInstruction = PhLocalizeString(L"Unable to update the IFEO key for priority.");
                             config.cxWidth = 200;
 
                             if (context->StatusMessage = PhGetStatusMessage(status, 0))
@@ -542,7 +542,7 @@ HRESULT CALLBACK TaskDialogBootstrapCallback(
                             config.dwCommonButtons = TDCBF_CLOSE_BUTTON;
                             config.pszMainIcon = TD_ERROR_ICON;
                             config.pszWindowTitle = SystemInformer_GetWindowName();
-                            config.pszMainInstruction = L"Unable to update the IFEO key for priority.";
+                            config.pszMainInstruction = PhLocalizeString(L"Unable to update the IFEO key for priority.");
                             config.cxWidth = 200;
 
                             if (context->StatusMessage = PhGetStatusMessage(status, 0))
@@ -605,9 +605,9 @@ VOID ShowProcessPriorityDialog(
     config.dwFlags = TDF_USE_HICON_MAIN | TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED | TDF_ENABLE_HYPERLINKS | TDF_POSITION_RELATIVE_TO_WINDOW;
     config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(MenuItem->OwnerWindow));
     config.pszWindowTitle = PhGetString(FileName);
-    config.pszMainInstruction = L"Select the default process priority.";
-    config.pszContent = L"The process priority will be applied by Windows even when System Informer isn't currently running. "
-    L"Note: Realtime priority requires the User has the SeIncreaseBasePriorityPrivilege or the process running as Administrator.";
+    config.pszMainInstruction = PhLocalizeString(L"Select the default process priority.");
+    config.pszContent = PhLocalizeString(L"The process priority will be applied by Windows even when System Informer isn't currently running. "
+    L"Note: Realtime priority requires the User has the SeIncreaseBasePriorityPrivilege or the process running as Administrator.");
     config.nDefaultButton = IDCANCEL;
     config.pRadioButtons = TaskDialogRadioButtonArray;
     config.cRadioButtons = RTL_NUMBER_OF(TaskDialogRadioButtonArray);
@@ -688,9 +688,9 @@ VOID ShowProcessIoPriorityDialog(
     config.dwFlags = TDF_USE_HICON_MAIN | TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED | TDF_ENABLE_HYPERLINKS | TDF_POSITION_RELATIVE_TO_WINDOW;
     config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(MenuItem->OwnerWindow));
     config.pszWindowTitle = PhGetString(FileName);
-    config.pszMainInstruction = L"Select the default process IO priority.";
-    config.pszContent = L"The IO priority will be applied by Windows even when System Informer isn't currently running. "
-    L"Note: High IO priority requires the User has the SeIncreaseBasePriorityPrivilege or the process running as Administrator.";
+    config.pszMainInstruction = PhLocalizeString(L"Select the default process IO priority.");
+    config.pszContent = PhLocalizeString(L"The IO priority will be applied by Windows even when System Informer isn't currently running. "
+    L"Note: High IO priority requires the User has the SeIncreaseBasePriorityPrivilege or the process running as Administrator.");
     config.nDefaultButton = IDCANCEL;
     config.pRadioButtons = TaskDialogRadioButtonArray;
     config.cRadioButtons = RTL_NUMBER_OF(TaskDialogRadioButtonArray);
@@ -766,8 +766,8 @@ VOID ShowProcessPagePriorityDialog(
     config.dwFlags = TDF_USE_HICON_MAIN | TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED | TDF_ENABLE_HYPERLINKS | TDF_POSITION_RELATIVE_TO_WINDOW;
     config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(MenuItem->OwnerWindow));
     config.pszWindowTitle = PhGetString(FileName);
-    config.pszMainInstruction = L"Select the default process page priority.";
-    config.pszContent = L"The page priority will be applied by Windows even when System Informer isn't currently running.";
+    config.pszMainInstruction = PhLocalizeString(L"Select the default process page priority.");
+    config.pszContent = PhLocalizeString(L"The page priority will be applied by Windows even when System Informer isn't currently running.");
     config.nDefaultButton = IDCANCEL;
     config.pRadioButtons = TaskDialogRadioButtonArray;
     config.cRadioButtons = RTL_NUMBER_OF(TaskDialogRadioButtonArray);
@@ -858,9 +858,9 @@ VOID ShowProcessD3DKMTPriorityDialog(
         config.cbSize = sizeof(TASKDIALOGCONFIG);
         config.dwFlags = TDF_USE_HICON_MAIN | TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED | TDF_ENABLE_HYPERLINKS | TDF_POSITION_RELATIVE_TO_WINDOW;
         config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(MenuItem->OwnerWindow));
-        config.pszWindowTitle = L"D3DKMT scheduling priority";
-        config.pszMainInstruction = L"Select the graphics scheduling priority.";
-        config.pszContent = L"Note: Realtime priority requires the User has the SeIncreaseBasePriorityPrivilege or the process running as Administrator.";
+        config.pszWindowTitle = PhLocalizeString(L"D3DKMT scheduling priority");
+        config.pszMainInstruction = PhLocalizeString(L"Select the graphics scheduling priority.");
+        config.pszContent = PhLocalizeString(L"Note: Realtime priority requires the User has the SeIncreaseBasePriorityPrivilege or the process running as Administrator.");
         config.nDefaultButton = IDCANCEL;
         config.nDefaultRadioButton = priorityClass;
         config.pRadioButtons = TaskDialogRadioButtonArray;
@@ -886,13 +886,13 @@ VOID ShowProcessD3DKMTPriorityDialog(
 
             if (!NT_SUCCESS(status))
             {
-                PhShowStatus(MenuItem->OwnerWindow, L"Unable to update graphics scheduling priority", status, 0);
+                PhShowStatus(MenuItem->OwnerWindow, PhLocalizeString(L"Unable to update graphics scheduling priority"), status, 0);
             }
         }
     }
     else
     {
-        PhShowStatus(MenuItem->OwnerWindow, L"Unable to query graphics scheduling priority", status, 0);
+        PhShowStatus(MenuItem->OwnerWindow, PhLocalizeString(L"Unable to query graphics scheduling priority"), status, 0);
     }
 }
 
@@ -929,11 +929,11 @@ VOID NTAPI MenuItemCallback(
 
                     if (NT_SUCCESS(status))
                     {
-                        PhShowInformation2(menuItem->OwnerWindow, L"Successfully deleted the IFEO key.", L"%s", L"");
+                        PhShowInformation2(menuItem->OwnerWindow, PhLocalizeString(L"Successfully deleted the IFEO key."), L"%s", L"");
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to update the IFEO for priority.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to update the IFEO for priority."), status, 0);
                     }
                 }
                 else
@@ -966,11 +966,11 @@ VOID NTAPI MenuItemCallback(
 
                     if (NT_SUCCESS(status))
                     {
-                        PhShowInformation2(menuItem->OwnerWindow, L"Successfully deleted the IFEO key.", L"%s", L"");
+                        PhShowInformation2(menuItem->OwnerWindow, PhLocalizeString(L"Successfully deleted the IFEO key."), L"%s", L"");
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to update the IFEO for IO priority.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to update the IFEO for IO priority."), status, 0);
                     }
                 }
                 else
@@ -1003,11 +1003,11 @@ VOID NTAPI MenuItemCallback(
 
                     if (NT_SUCCESS(status))
                     {
-                        PhShowInformation2(menuItem->OwnerWindow, L"Successfully deleted the IFEO key.", L"%s", L"");
+                        PhShowInformation2(menuItem->OwnerWindow, PhLocalizeString(L"Successfully deleted the IFEO key."), L"%s", L"");
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to update the IFEO for page priority.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to update the IFEO for page priority."), status, 0);
                     }
                 }
                 else
@@ -1054,7 +1054,7 @@ VOID NTAPI MenuItemCallback(
                 }
                 else
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to query priority.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query priority."), status, 0);
                 }
             }
 
@@ -1090,7 +1090,7 @@ VOID NTAPI MenuItemCallback(
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to query priority.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query priority."), status, 0);
                     }
                 }
 
@@ -1115,7 +1115,7 @@ VOID NTAPI MenuItemCallback(
 
                 if (!NT_SUCCESS(status))
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to update the IFEO for priority.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to update the IFEO for priority."), status, 0);
                 }
             }
             else
@@ -1151,7 +1151,7 @@ VOID NTAPI MenuItemCallback(
                 }
                 else
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to query IO priority.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query IO priority."), status, 0);
                 }
             }
 
@@ -1187,7 +1187,7 @@ VOID NTAPI MenuItemCallback(
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to query IO priority.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query IO priority."), status, 0);
                     }
                 }
 
@@ -1213,7 +1213,7 @@ VOID NTAPI MenuItemCallback(
 
                 if (!NT_SUCCESS(status))
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to update the IFEO for IO priority.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to update the IFEO for IO priority."), status, 0);
                 }
             }
             else
@@ -1361,14 +1361,14 @@ VOID NTAPI MenuItemCallback(
                     {
                         PhShowInformation2(
                             menuItem->OwnerWindow,
-                            L"Unable to query the current affinity.",
-                            L"This process has multi-group affinity, %s",
+                            PhLocalizeString(L"Unable to query the current affinity."),
+                            PhLocalizeString(L"This process has multi-group affinity, %s"),
                             L"you can only change affinity for individual threads."
                             );
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to query process affinity.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process affinity."), status, 0);
                     }
                 }
             }
@@ -1417,14 +1417,14 @@ VOID NTAPI MenuItemCallback(
                         {
                             PhShowInformation2(
                                 menuItem->OwnerWindow,
-                                L"Unable to query the current affinity.",
-                                L"This process has multi-group affinity, %s",
+                                PhLocalizeString(L"Unable to query the current affinity."),
+                                PhLocalizeString(L"This process has multi-group affinity, %s"),
                                 L"you can only change affinity for individual threads."
                                 );
                         }
                         else
                         {
-                            PhShowStatus(menuItem->OwnerWindow, L"Unable to query process affinity.", status, 0);
+                            PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process affinity."), status, 0);
                         }
                     }
                 }
@@ -1461,7 +1461,7 @@ VOID NTAPI MenuItemCallback(
                 }
                 else
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to query page priority.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query page priority."), status, 0);
                 }
             }
 
@@ -1497,7 +1497,7 @@ VOID NTAPI MenuItemCallback(
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to query page priority.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query page priority."), status, 0);
                     }
                 }
 
@@ -1523,7 +1523,7 @@ VOID NTAPI MenuItemCallback(
 
                 if (!NT_SUCCESS(status))
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to update the IFEO for page priority.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to update the IFEO for page priority."), status, 0);
                 }
             }
             else
@@ -1553,7 +1553,7 @@ VOID NTAPI MenuItemCallback(
 
             if (!NT_SUCCESS(status))
             {
-                PhShowStatus(menuItem->OwnerWindow, L"Unable to query process boost.", status, 0);
+                PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process boost."), status, 0);
             }
         }
         break;
@@ -1583,7 +1583,7 @@ VOID NTAPI MenuItemCallback(
                 }
                 else
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to query process boost.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process boost."), status, 0);
                 }
             }
 
@@ -1619,7 +1619,7 @@ VOID NTAPI MenuItemCallback(
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to query process boost.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process boost."), status, 0);
                     }
                 }
 
@@ -1656,7 +1656,7 @@ VOID NTAPI MenuItemCallback(
 
             if (!NT_SUCCESS(status))
             {
-                PhShowStatus(menuItem->OwnerWindow, L"Unable to query process efficiency mode.", status, 0);
+                PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process efficiency mode."), status, 0);
             }
         }
         break;
@@ -1697,7 +1697,7 @@ VOID NTAPI MenuItemCallback(
                 }
                 else
                 {
-                    PhShowStatus(menuItem->OwnerWindow, L"Unable to query process efficiency mode.", status, 0);
+                    PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process efficiency mode."), status, 0);
                 }
             }
 
@@ -1744,7 +1744,7 @@ VOID NTAPI MenuItemCallback(
                     }
                     else
                     {
-                        PhShowStatus(menuItem->OwnerWindow, L"Unable to query process efficiency mode.", status, 0);
+                        PhShowStatus(menuItem->OwnerWindow, PhLocalizeString(L"Unable to query process efficiency mode."), status, 0);
                     }
                 }
 
@@ -2177,11 +2177,11 @@ VOID AddSavePriorityMenuItemsAndHook(
         ULONG index = PhIndexOfEMenuItem(MenuInfo->Menu, affinityMenuItem);
         PhRemoveEMenuItem(MenuInfo->Menu, affinityMenuItem, 0);
 
-        affinityMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, L"&Affinity", NULL);
-        PhInsertEMenuItem(affinityMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_AFFINITY_ID, L"Set &affinity", NULL), ULONG_MAX);
+        affinityMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"&Affinity"), NULL);
+        PhInsertEMenuItem(affinityMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_AFFINITY_ID, PhLocalizeString(L"Set &affinity"), NULL), ULONG_MAX);
         PhInsertEMenuItem(affinityMenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(affinityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_AFFINITY_SAVE_ID, PhaFormatString(L"&Save for %s", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
-        PhInsertEMenuItem(affinityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_AFFINITY_SAVE_FOR_THIS_COMMAND_LINE_ID, L"Save &for this command line", NULL), ULONG_MAX);
+        PhInsertEMenuItem(affinityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_AFFINITY_SAVE_ID, PhaFormatString(PhLocalizeString(L"&Save for %s"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(affinityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_AFFINITY_SAVE_FOR_THIS_COMMAND_LINE_ID, PhLocalizeString(L"Save &for this command line"), NULL), ULONG_MAX);
         PhInsertEMenuItem(MenuInfo->Menu, affinityMenuItem, index);
 
         if (!ProcessItem->CommandLine)
@@ -2200,11 +2200,11 @@ VOID AddSavePriorityMenuItemsAndHook(
     // Boost
     if (affinityMenuItem)
     {
-        boostMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, L"&Boost", NULL);
-        PhInsertEMenuItem(boostMenuItem, boostPluginMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_BOOST_PRIORITY_ID, L"Set &boost", NULL), ULONG_MAX);
+        boostMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"&Boost"), NULL);
+        PhInsertEMenuItem(boostMenuItem, boostPluginMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_BOOST_PRIORITY_ID, PhLocalizeString(L"Set &boost"), NULL), ULONG_MAX);
         PhInsertEMenuItem(boostMenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(boostMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_BOOST_PRIORITY_SAVE_ID, PhaFormatString(L"&Save for %s", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
-        PhInsertEMenuItem(boostMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_BOOST_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, L"Save &for this command line", NULL), ULONG_MAX);
+        PhInsertEMenuItem(boostMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_BOOST_PRIORITY_SAVE_ID, PhaFormatString(PhLocalizeString(L"&Save for %s"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(boostMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_BOOST_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, PhLocalizeString(L"Save &for this command line"), NULL), ULONG_MAX);
         PhInsertEMenuItem(MenuInfo->Menu, boostMenuItem, PhIndexOfEMenuItem(MenuInfo->Menu, affinityMenuItem) + 1);
 
         if (!ProcessItem->CommandLine)
@@ -2233,11 +2233,11 @@ VOID AddSavePriorityMenuItemsAndHook(
     // Efficiency
     if (boostMenuItem)
     {
-        efficiencyMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, L"&Efficiency", NULL);
-        PhInsertEMenuItem(efficiencyMenuItem, efficiencyPluginMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_ID, L"Set &efficiency mode", NULL), ULONG_MAX);
+        efficiencyMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"&Efficiency"), NULL);
+        PhInsertEMenuItem(efficiencyMenuItem, efficiencyPluginMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_ID, PhLocalizeString(L"Set &efficiency mode"), NULL), ULONG_MAX);
         PhInsertEMenuItem(efficiencyMenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(efficiencyMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_SAVE_ID, PhaFormatString(L"&Save for %s", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
-        PhInsertEMenuItem(efficiencyMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_SAVE_FOR_THIS_COMMAND_LINE_ID, L"Save &for this command line", NULL), ULONG_MAX);
+        PhInsertEMenuItem(efficiencyMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_SAVE_ID, PhaFormatString(PhLocalizeString(L"&Save for %s"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(efficiencyMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_SAVE_FOR_THIS_COMMAND_LINE_ID, PhLocalizeString(L"Save &for this command line"), NULL), ULONG_MAX);
         PhInsertEMenuItem(MenuInfo->Menu, efficiencyMenuItem, PhIndexOfEMenuItem(MenuInfo->Menu, boostMenuItem) + 1);
 
         if (!ProcessItem->CommandLine)
@@ -2271,9 +2271,9 @@ VOID AddSavePriorityMenuItemsAndHook(
     if (priorityMenuItem = PhFindEMenuItem(MenuInfo->Menu, 0, NULL, PHAPP_ID_PROCESS_PRIORITYCLASS))
     {
         PhInsertEMenuItem(priorityMenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(priorityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PRIORITY_SAVE_ID, PhaFormatString(L"&Save for %s", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
-        PhInsertEMenuItem(priorityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, L"Save &for this command line", NULL), ULONG_MAX);
-        PhInsertEMenuItem(priorityMenuItem, saveIfeoMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PRIORITY_SAVE_IFEO, PhaFormatString(L"&Save for %s (IFEO)", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(priorityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PRIORITY_SAVE_ID, PhaFormatString(PhLocalizeString(L"&Save for %s"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(priorityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, PhLocalizeString(L"Save &for this command line"), NULL), ULONG_MAX);
+        PhInsertEMenuItem(priorityMenuItem, saveIfeoMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PRIORITY_SAVE_IFEO, PhaFormatString(PhLocalizeString(L"&Save for %s (IFEO)"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
 
         if (!ProcessItem->CommandLine)
             saveForCommandLineMenuItem->Flags |= PH_EMENU_DISABLED;
@@ -2297,9 +2297,9 @@ VOID AddSavePriorityMenuItemsAndHook(
     if (ioPriorityMenuItem = PhFindEMenuItem(MenuInfo->Menu, 0, NULL, PHAPP_ID_PROCESS_IOPRIORITY))
     {
         PhInsertEMenuItem(ioPriorityMenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(ioPriorityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_IO_PRIORITY_SAVE_ID, PhaFormatString(L"&Save for %s", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
-        PhInsertEMenuItem(ioPriorityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_IO_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, L"Save &for this command line", NULL), ULONG_MAX);
-        PhInsertEMenuItem(ioPriorityMenuItem, saveIfeoMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_IO_PRIORITY_SAVE_IFEO, PhaFormatString(L"&Save for %s (IFEO)", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(ioPriorityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_IO_PRIORITY_SAVE_ID, PhaFormatString(PhLocalizeString(L"&Save for %s"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(ioPriorityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_IO_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, PhLocalizeString(L"Save &for this command line"), NULL), ULONG_MAX);
+        PhInsertEMenuItem(ioPriorityMenuItem, saveIfeoMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_IO_PRIORITY_SAVE_IFEO, PhaFormatString(PhLocalizeString(L"&Save for %s (IFEO)"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
 
         if (!ProcessItem->CommandLine)
             saveForCommandLineMenuItem->Flags |= PH_EMENU_DISABLED;
@@ -2323,9 +2323,9 @@ VOID AddSavePriorityMenuItemsAndHook(
     if (pagePriorityMenuItem = PhFindEMenuItem(MenuInfo->Menu, 0, NULL, PHAPP_ID_PROCESS_PAGEPRIORITY))
     {
         PhInsertEMenuItem(pagePriorityMenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(pagePriorityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PAGE_PRIORITY_SAVE_ID, PhaFormatString(L"&Save for %s", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
-        PhInsertEMenuItem(pagePriorityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PAGE_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, L"Save &for this command line", NULL), ULONG_MAX);
-        PhInsertEMenuItem(pagePriorityMenuItem, saveIfeoMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PAGE_PRIORITY_SAVE_IFEO, PhaFormatString(L"&Save for %s (IFEO)", ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(pagePriorityMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PAGE_PRIORITY_SAVE_ID, PhaFormatString(PhLocalizeString(L"&Save for %s"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
+        PhInsertEMenuItem(pagePriorityMenuItem, saveForCommandLineMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PAGE_PRIORITY_SAVE_FOR_THIS_COMMAND_LINE_ID, PhLocalizeString(L"Save &for this command line"), NULL), ULONG_MAX);
+        PhInsertEMenuItem(pagePriorityMenuItem, saveIfeoMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_PAGE_PRIORITY_SAVE_IFEO, PhaFormatString(PhLocalizeString(L"&Save for %s (IFEO)"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);
 
         if (!ProcessItem->CommandLine)
             saveForCommandLineMenuItem->Flags |= PH_EMENU_DISABLED;
@@ -2379,14 +2379,14 @@ VOID ProcessMenuInitializingCallback(
         highlightPresent = TRUE;
     UnlockDb();
 
-    PhInsertEMenuItem(miscMenuItem, collapseMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_COLLAPSE_ID, L"Col&lapse by default", NULL), 0);
-    PhInsertEMenuItem(miscMenuItem, highlightMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_HIGHLIGHT_ID, L"Highligh&t", UlongToPtr(highlightPresent)), 1);
+    PhInsertEMenuItem(miscMenuItem, collapseMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_COLLAPSE_ID, PhLocalizeString(L"Col&lapse by default"), NULL), 0);
+    PhInsertEMenuItem(miscMenuItem, highlightMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_HIGHLIGHT_ID, PhLocalizeString(L"Highligh&t"), UlongToPtr(highlightPresent)), 1);
     PhInsertEMenuItem(miscMenuItem, PhCreateEMenuSeparator(), 2);
 
     if (gdiHandlesMenuItem = PhFindEMenuItem(miscMenuItem, 0, NULL, PHAPP_ID_MISCELLANEOUS_GDIHANDLES))
     {
         ULONG index = PhIndexOfEMenuItem(miscMenuItem, gdiHandlesMenuItem);
-        PhInsertEMenuItem(miscMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_D3DKMT_ID, L"Graphics priority...", NULL), index + 1);
+        PhInsertEMenuItem(miscMenuItem, PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_D3DKMT_ID, PhLocalizeString(L"Graphics priority..."), NULL), index + 1);
     }
 
     LockDb();
@@ -2508,7 +2508,7 @@ VOID ServicePropertiesInitializingCallback(
         propSheetPage.dwFlags = PSP_USETITLE;
         propSheetPage.hInstance = PluginInstance->DllBase;
         propSheetPage.pszTemplate = MAKEINTRESOURCE(IDD_SRVCOMMENT);
-        propSheetPage.pszTitle = L"Comment";
+        propSheetPage.pszTitle = PhLocalizeString(L"Comment");
         propSheetPage.pfnDlgProc = ServiceCommentPageDlgProc;
         propSheetPage.lParam = (LPARAM)objectProperties->Parameter;
         objectProperties->Pages[objectProperties->NumberOfPages++] = CreatePropertySheetPage(&propSheetPage);
@@ -2978,9 +2978,9 @@ LOGICAL DllMain(
             return FALSE;
 
         info->Interface = &PluginInterface;
-        info->DisplayName = L"User Notes";
-        info->Description = L"Allows the user to add comments for processes and services,"
-            L" save process priority and affinity, highlight individual processes and show processes collapsed by default.";
+        info->DisplayName = PhLocalizeString(L"User Notes");
+        info->Description = PhLocalizeString(L"Allows the user to add comments for processes and services,"
+            L" save process priority and affinity, highlight individual processes and show processes collapsed by default.");
 
         PhRegisterCallback(
             PhGetPluginCallback(PluginInstance, PluginCallbackLoad),

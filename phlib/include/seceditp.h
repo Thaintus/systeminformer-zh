@@ -55,6 +55,7 @@ typedef struct _PhSecurityInformation
     BOOLEAN IsPage;
     BOOLEAN HaveGenericMapping;
     PPH_ACCESS_ENTRY AccessEntriesArray;
+    SI_INHERIT_TYPE InheritTypes[3];
     PSI_ACCESS AccessEntries;
     ULONG NumberOfAccessEntries;
     GENERIC_MAPPING GenericMapping;

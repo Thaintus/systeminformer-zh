@@ -135,17 +135,17 @@ PCWSTR PvGetRecentFileGroupName(
     switch (GroupId)
     {
     case PV_RECENT_GROUP_TODAY:
-        return L"Today";
+        return PhLocalizeString(L"Today");
     case PV_RECENT_GROUP_YESTERDAY:
-        return L"Yesterday";
+        return PhLocalizeString(L"Yesterday");
     case PV_RECENT_GROUP_THISWEEK:
-        return L"This week";
+        return PhLocalizeString(L"This week");
     case PV_RECENT_GROUP_THISMONTH:
-        return L"This month";
+        return PhLocalizeString(L"This month");
     case PV_RECENT_GROUP_THISYEAR:
-        return L"This year";
+        return PhLocalizeString(L"This year");
     default:
-        return L"Older";
+        return PhLocalizeString(L"Older");
     }
 }
 
@@ -483,11 +483,11 @@ VOID PvRefreshRecentFileList(
 
     if (Context->RecentFileList->Count == 0)
     {
-        PhSetWindowText(GetDlgItem(Context->WindowHandle, IDC_START_TITLE), L"No recent files");
+        PhSetWindowText(GetDlgItem(Context->WindowHandle, IDC_START_TITLE), PhLocalizeString(L"No recent files"));
     }
     else
     {
-        PhSetWindowText(GetDlgItem(Context->WindowHandle, IDC_START_TITLE), L"Open recent");
+        PhSetWindowText(GetDlgItem(Context->WindowHandle, IDC_START_TITLE), PhLocalizeString(L"Open recent"));
     }
 }
 
@@ -574,12 +574,12 @@ VOID PvpShowRecentFileMenu(
     fileName = PvpGetSelectedRecentFile(Context);
 
     menu = PhCreateEMenu();
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"&Open", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, L"Open &containing folder", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, L"Copy &path", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"&Open"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"Open &containing folder"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, PhLocalizeString(L"Copy &path"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 4, L"&Remove from list", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 5, L"Clear &list", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 4, PhLocalizeString(L"&Remove from list"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 5, PhLocalizeString(L"Clear &list"), NULL, NULL), ULONG_MAX);
     PhSetFlagsEMenuItem(menu, 1, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
 
     if (!fileName)
@@ -766,9 +766,9 @@ INT_PTR CALLBACK PvpStartPageDialogProc(
                 );
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 200, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 340, L"Path");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 140, L"Date modified");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 340, PhLocalizeString(L"Path"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 140, PhLocalizeString(L"Date modified"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(L"StartWindowListViewColumns", context->ListViewHandle);
 

@@ -48,7 +48,7 @@ typedef enum _PVP_PRODID_HASH_FLAGS
     PVP_PRODID_HASH_SORTED = 0x4,   // sort entries ascending by ProductId
 } PVP_PRODID_HASH_FLAGS;
 
-PWSTR PvpGetProductIdName(
+PCWSTR PvpGetProductIdName(
     _In_ ULONG ProductId
     )
 {
@@ -75,23 +75,23 @@ PWSTR PvpGetProductIdName(
     else if (ProductId >= prodidAliasObj60)
         return L"Visual Studio 1998 (6.0)";
     else if (ProductId == 1)
-        return L"Linker (Import Table)";
+        return PhLocalizeString(L"Linker (Import Table)");
 
-    return PhaFormatString(L"Report error (%lu)", ProductId)->Buffer;
+    return PhaFormatString(PhLocalizeString(L"Report error (%lu)"), ProductId)->Buffer;
 }
 
-PWSTR PvpGetProductIdComponent(
+PCWSTR PvpGetProductIdComponent(
     _In_ ULONG ProductId
     )
 {
     switch (ProductId)
     {
     case prodidUnknown: // linker generated unnamed ordinal export stubs with RVAs of zero?
-        return L"Linker generated export object";
+        return PhLocalizeString(L"Linker generated export object");
     case prodidImport0:
-        return L"Linker generated import object";
+        return PhLocalizeString(L"Linker generated import object");
     case prodidResource:
-        return L"Resource compiler object";
+        return PhLocalizeString(L"Resource compiler object");
 
     case prodidAliasObj60:
         return L"ALIASOBJ (6.0)";
@@ -355,7 +355,7 @@ PWSTR PvpGetProductIdComponent(
         return L"Profile Guided Optimization (Output) (C11)";
     }
 
-    return PhaFormatString(L"Report error (%lu)", ProductId)->Buffer;
+    return PhaFormatString(PhLocalizeString(L"Report error (%lu)"), ProductId)->Buffer;
 }
 
 /**
@@ -731,34 +731,34 @@ INT_PTR CALLBACK PvpPeProdIdDlgProc(
 
             PhSetListViewStyle(context->HashListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->HashListViewHandle, L"explorer");
-            PhAddListViewColumn(context->HashListViewHandle, 0, 0, 0, LVCFMT_LEFT, 200, L"Name");
-            PhAddListViewColumn(context->HashListViewHandle, 1, 1, 1, LVCFMT_LEFT, 320, L"Value");
+            PhAddListViewColumn(context->HashListViewHandle, 0, 0, 0, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->HashListViewHandle, 1, 1, 1, LVCFMT_LEFT, 320, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->HashListViewHandle);
             PhLoadListViewColumnsFromSetting(L"ImageProdIdHashListViewColumns", context->HashListViewHandle);
             PvConfigTreeBorders(context->HashListViewHandle);
 
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_XORKEY, L"XOR key", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_CHECKSUMVALID, L"Checksum valid", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_DANSSIGNATURE, L"DanS signature present", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHMD5, L"Rich header MD5 (deobfuscated)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHRAWMD5, L"Rich header MD5 (obfuscated)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHSHA1, L"Rich header SHA-1 (deobfuscated)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHRAWSHA1, L"Rich header SHA-1 (obfuscated)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODID, L"ProdID SHA-256 (PE Viewer)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODIDCOUNT, L"ProdID count SHA-256 (PE Viewer)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODIDVERSION, L"ProdID version SHA-256 (PE Viewer)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODIDVERSIONCOUNT, L"ProdID version count SHA-256 (PE Viewer)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODID, L"Sorted ProdID SHA-256 (PE Viewer)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODIDCOUNT, L"Sorted ProdID count SHA-256 (PE Viewer)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODIDVERSION, L"Sorted ProdID version SHA-256 (PE Viewer)", NULL);
-            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODIDVERSIONCOUNT, L"Sorted ProdID version count SHA-256 (PE Viewer)", NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_XORKEY, PhLocalizeString(L"XOR key"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_CHECKSUMVALID, PhLocalizeString(L"Checksum valid"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_DANSSIGNATURE, PhLocalizeString(L"DanS signature present"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHMD5, PhLocalizeString(L"Rich header MD5 (deobfuscated)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHRAWMD5, PhLocalizeString(L"Rich header MD5 (obfuscated)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHSHA1, PhLocalizeString(L"Rich header SHA-1 (deobfuscated)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_RICHRAWSHA1, PhLocalizeString(L"Rich header SHA-1 (obfuscated)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODID, PhLocalizeString(L"ProdID SHA-256 (PE Viewer)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODIDCOUNT, PhLocalizeString(L"ProdID count SHA-256 (PE Viewer)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODIDVERSION, PhLocalizeString(L"ProdID version SHA-256 (PE Viewer)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_PRODIDVERSIONCOUNT, PhLocalizeString(L"ProdID version count SHA-256 (PE Viewer)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODID, PhLocalizeString(L"Sorted ProdID SHA-256 (PE Viewer)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODIDCOUNT, PhLocalizeString(L"Sorted ProdID count SHA-256 (PE Viewer)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODIDVERSION, PhLocalizeString(L"Sorted ProdID version SHA-256 (PE Viewer)"), NULL);
+            PhAddListViewItem(context->HashListViewHandle, PVP_PRODID_HASH_INDEX_SORTEDPRODIDVERSIONCOUNT, PhLocalizeString(L"Sorted ProdID version count SHA-256 (PE Viewer)"), NULL);
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"Component");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"Version");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, L"Count");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Component"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"Version"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, PhLocalizeString(L"Count"));
             //PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 100, L"Product");
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(L"ImageProdIdListViewColumns", context->ListViewHandle);

@@ -199,8 +199,8 @@ VOID NTAPI MenuItemCallback(
 
             while (PhChoiceDialog(
                 menuItem->OwnerWindow,
-                L"Ping the Hostname or IP Address",
-                L"You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.",
+                PhLocalizeString(L"Ping the Hostname or IP Address"),
+                PhLocalizeString(L"You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target."),
                 NULL,
                 0,
                 NULL,
@@ -225,8 +225,8 @@ VOID NTAPI MenuItemCallback(
 
             while (PhChoiceDialog(
                 menuItem->OwnerWindow,
-                L"Tracert the Hostname or IP Address",
-                L"You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.",
+                PhLocalizeString(L"Tracert the Hostname or IP Address"),
+                PhLocalizeString(L"You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target."),
                 NULL,
                 0,
                 NULL,
@@ -251,8 +251,8 @@ VOID NTAPI MenuItemCallback(
 
             while (PhChoiceDialog(
                 menuItem->OwnerWindow,
-                L"Whois the Hostname or IP Address",
-                L"You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.",
+                PhLocalizeString(L"Whois the Hostname or IP Address"),
+                PhLocalizeString(L"You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target."),
                 NULL,
                 0,
                 NULL,
@@ -288,12 +288,12 @@ VOID NTAPI MainMenuInitializingCallback(
     if (menuInfo->u.MainMenu.SubMenuIndex != PH_MENU_ITEM_LOCATION_TOOLS)
         return;
 
-    networkToolsMenu = PhPluginCreateEMenuItem(PluginInstance, 0, 0, L"&Network Tools", NULL);
-    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_GEOIP_UPDATE, L"&GeoLite database update...", NULL), ULONG_MAX);
+    networkToolsMenu = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"&Network Tools"), NULL);
+    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_GEOIP_UPDATE, PhLocalizeString(L"&GeoLite database update..."), NULL), ULONG_MAX);
     PhInsertEMenuItem(networkToolsMenu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_PING, L"&Ping address...", NULL), ULONG_MAX);
-    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_TRACERT, L"&Traceroute address...", NULL), ULONG_MAX);
-    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_WHOIS, L"&Whois address...", NULL), ULONG_MAX);
+    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_PING, PhLocalizeString(L"&Ping address..."), NULL), ULONG_MAX);
+    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_TRACERT, PhLocalizeString(L"&Traceroute address..."), NULL), ULONG_MAX);
+    PhInsertEMenuItem(networkToolsMenu, PhPluginCreateEMenuItem(PluginInstance, 0, MAINMENU_ACTION_WHOIS, PhLocalizeString(L"&Whois address..."), NULL), ULONG_MAX);
     PhInsertEMenuItem(menuInfo->Menu, networkToolsMenu, ULONG_MAX);
 }
 
@@ -315,7 +315,7 @@ VOID NTAPI NetworkMenuInitializingCallback(
         networkItem = NULL;
 
     PhInsertEMenuItem(menuInfo->Menu, pingMenu = PhPluginCreateEMenuItem(PluginInstance, 0, NETWORK_ACTION_PING, L"&Ping", networkItem), 0);
-    PhInsertEMenuItem(menuInfo->Menu, traceMenu = PhPluginCreateEMenuItem(PluginInstance, 0, NETWORK_ACTION_TRACEROUTE, L"&Traceroute", networkItem), 1);
+    PhInsertEMenuItem(menuInfo->Menu, traceMenu = PhPluginCreateEMenuItem(PluginInstance, 0, NETWORK_ACTION_TRACEROUTE, PhLocalizeString(L"&Traceroute"), networkItem), 1);
     PhInsertEMenuItem(menuInfo->Menu, whoisMenu = PhPluginCreateEMenuItem(PluginInstance, 0, NETWORK_ACTION_WHOIS, L"&Whois", networkItem), 2);
     PhInsertEMenuItem(menuInfo->Menu, PhCreateEMenuSeparator(), 3);
 
@@ -810,7 +810,7 @@ VOID NTAPI TreeNewMessageCallback(
             }
             else if (!GeoDbInitialized)
             {
-                DrawText(hdc, L"Geoip database not found.", -1, &rect, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS | DT_SINGLELINE);
+                DrawText(hdc, PhLocalizeString(L"Geoip database not found."), -1, &rect, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS | DT_SINGLELINE);
             }
         }
         break;
@@ -1041,8 +1041,8 @@ LOGICAL DllMain(
             if (!PluginInstance)
                 return FALSE;
 
-            info->DisplayName = L"Network Tools";
-            info->Description = L"Provides ping, traceroute and whois for network connections.";
+            info->DisplayName = PhLocalizeString(L"Network Tools");
+            info->Description = PhLocalizeString(L"Provides ping, traceroute and whois for network connections.");
             info->Interface = &PluginInterface;
 
             PhRegisterCallback(

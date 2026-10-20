@@ -59,12 +59,12 @@ PPH_STRING PhpaGetRelativeTimeString(
 
     time = *Time;
     PhQuerySystemTime(&currentTime);
-    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - time.QuadPart));
+    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - time.QuadPart));
 
     PhLargeIntegerToLocalSystemTime(&timeFields, &time);
     timeString = PhaFormatDateTime(&timeFields);
 
-    return PhaFormatString(L"%s ago (%s)", timeRelativeString->Buffer, timeString->Buffer);
+    return PhaFormatString(PhLocalizeString(L"%s ago (%s)"), timeRelativeString->Buffer, timeString->Buffer);
 }
 
 INT_PTR CALLBACK PhpProcessRecordDlgProc(
@@ -133,13 +133,13 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
                     clientId.UniqueThread = NULL;
 
                     PhSetDialogItemText(hwndDlg, IDC_PARENT,
-                        PH_AUTO_T(PH_STRING, PhGetClientIdNameEx(&clientId, parentProcess->ProcessName))->Buffer);
+                        PH_AUTO_T(PH_STRING, PhGetClientIdNameExForDisplay(&clientId, parentProcess->ProcessName))->Buffer);
 
                     PhDereferenceObject(parentProcess);
                 }
                 else
                 {
-                    PhSetDialogItemText(hwndDlg, IDC_PARENT, PhaFormatString(L"Non-existent process (%u)",
+                    PhSetDialogItemText(hwndDlg, IDC_PARENT, PhaFormatString(PhLocalizeString(L"Non-existent process (%u)"),
                         HandleToUlong(context->Record->ParentProcessId))->Buffer);
                 }
 
@@ -147,7 +147,7 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
             }
             else
             {
-                PhSetDialogItemText(hwndDlg, IDC_PARENT, PhaFormatString(L"Unknown process (%u)",
+                PhSetDialogItemText(hwndDlg, IDC_PARENT, PhaFormatString(PhLocalizeString(L"Unknown process (%u)"),
                     HandleToUlong(context->Record->ParentProcessId))->Buffer);
 
                 EnableWindow(GetDlgItem(hwndDlg, IDC_PROPERTIES), FALSE);
@@ -189,10 +189,10 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
             SendMessage(GetDlgItem(hwndDlg, IDC_VIEWCOMMANDLINE), BM_SETIMAGE, IMAGE_ICON,
                 (LPARAM)PH_LOAD_SHARED_ICON_SMALL(PhInstanceHandle, MAKEINTRESOURCE(IDI_MAGNIFIER), dpiValue));
 
-            PhSetDialogItemText(hwndDlg, IDC_NAME, PhGetStringOrDefault(versionInfo.FileDescription, L"N/A"));
-            PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME, PhGetStringOrDefault(versionInfo.CompanyName, L"N/A"));
-            PhSetDialogItemText(hwndDlg, IDC_VERSION, PhGetStringOrDefault(versionInfo.FileVersion, L"N/A"));
-            PhSetDialogItemText(hwndDlg, IDC_FILENAME, PhGetStringOrDefault(fileName, L"N/A"));
+            PhSetDialogItemText(hwndDlg, IDC_NAME, PhGetStringOrDefault(versionInfo.FileDescription, PhLocalizeString(L"N/A")));
+            PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME, PhGetStringOrDefault(versionInfo.CompanyName, PhLocalizeString(L"N/A")));
+            PhSetDialogItemText(hwndDlg, IDC_VERSION, PhGetStringOrDefault(versionInfo.FileVersion, PhLocalizeString(L"N/A")));
+            PhSetDialogItemText(hwndDlg, IDC_FILENAME, PhGetStringOrDefault(fileName, PhLocalizeString(L"N/A")));
 
             if (versionInfoInitialized)
                 PhDeleteImageVersionInfo(&versionInfo);
@@ -200,7 +200,7 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
             if (!fileName)
                 EnableWindow(GetDlgItem(hwndDlg, IDC_OPENFILENAME), FALSE);
 
-            PhSetDialogItemText(hwndDlg, IDC_CMDLINE, PhGetStringOrDefault(context->Record->CommandLine, L"N/A"));
+            PhSetDialogItemText(hwndDlg, IDC_CMDLINE, PhGetStringOrDefault(context->Record->CommandLine, PhLocalizeString(L"N/A")));
 
             if (!context->Record->CommandLine)
                 EnableWindow(GetDlgItem(hwndDlg, IDC_VIEWCOMMANDLINE), FALSE);
@@ -208,12 +208,12 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
             if (context->Record->CreateTime.QuadPart != 0)
                 PhSetDialogItemText(hwndDlg, IDC_STARTED, PhpaGetRelativeTimeString(&context->Record->CreateTime)->Buffer);
             else
-                PhSetDialogItemText(hwndDlg, IDC_STARTED, L"N/A");
+                PhSetDialogItemText(hwndDlg, IDC_STARTED, PhLocalizeString(L"N/A"));
 
             if (context->Record->ExitTime.QuadPart != 0)
                 PhSetDialogItemText(hwndDlg, IDC_TERMINATED, PhpaGetRelativeTimeString(&context->Record->ExitTime)->Buffer);
             else
-                PhSetDialogItemText(hwndDlg, IDC_TERMINATED, L"N/A");
+                PhSetDialogItemText(hwndDlg, IDC_TERMINATED, PhLocalizeString(L"N/A"));
 
             PhSetDialogItemValue(hwndDlg, IDC_SESSIONID, context->Record->SessionId, FALSE);
 
@@ -304,9 +304,9 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
                     {
                         PhShowError2(
                             hwndDlg,
-                            L"Unable to show the process properties.",
+                            PhLocalizeString(L"Unable to show the process properties."),
                             L"%s",
-                            L"The process has already terminated; only the process record is available."
+                            PhLocalizeString(L"The process has already terminated; only the process record is available.")
                             );
                     }
                 }

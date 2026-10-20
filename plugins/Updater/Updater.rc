@@ -121,3 +121,6 @@ END
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
+#ifndef APSTUDIO_INVOKED
+#include "Updater.zh-CN.rcinc"
+#endif

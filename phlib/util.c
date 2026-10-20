@@ -1234,7 +1234,7 @@ BOOLEAN PhpShowMessageOneTime(
     config.pszMainIcon = Icon;
     config.pszMainInstruction = Title;
     config.pszContent = PhGetString(message);
-    config.pszVerificationText = L"Don't show this message again";
+    config.pszVerificationText = PhLocalizeString(L"Don't show this message again");
     config.cxWidth = 200;
 
     if (PhShowTaskDialog(
@@ -1466,16 +1466,16 @@ VOID PhShowStatus(
         if (Message)
             PhShowError2(WindowHandle, Message, L"%s", PhGetString(statusMessage));
         else
-            PhShowError2(WindowHandle, L"Unable to perform the operation.", L"%s", PhGetString(statusMessage));
+            PhShowError2(WindowHandle, PhLocalizeString(L"Unable to perform the operation."), L"%s", PhGetString(statusMessage));
 
         PhDereferenceObject(statusMessage);
     }
     else
     {
         if (Message)
-            PhShowError2(WindowHandle, L"Unable to perform the operation.", L"%s", Message);
+            PhShowError2(WindowHandle, PhLocalizeString(L"Unable to perform the operation."), L"%s", Message);
         else
-            PhShowStatus(WindowHandle, L"Unable to perform the operation.", STATUS_UNSUCCESSFUL, 0);
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to perform the operation."), STATUS_UNSUCCESSFUL, 0);
     }
 }
 
@@ -1501,16 +1501,16 @@ VOID PhShowStatusHR(
         if (Message)
             PhShowError2(WindowHandle, Message, L"%s", PhGetString(statusMessage));
         else
-            PhShowError2(WindowHandle, L"Unable to perform the operation.", L"%s", PhGetString(statusMessage));
+            PhShowError2(WindowHandle, PhLocalizeString(L"Unable to perform the operation."), L"%s", PhGetString(statusMessage));
 
         PhDereferenceObject(statusMessage);
     }
     else
     {
         if (Message)
-            PhShowError2(WindowHandle, L"Unable to perform the operation.", L"%s", Message);
+            PhShowError2(WindowHandle, PhLocalizeString(L"Unable to perform the operation."), L"%s", Message);
         else
-            PhShowStatusHR(WindowHandle, L"Unable to perform the operation.", E_FAIL, 0);
+            PhShowStatusHR(WindowHandle, PhLocalizeString(L"Unable to perform the operation."), E_FAIL, 0);
     }
 }
 
@@ -1539,11 +1539,11 @@ BOOLEAN PhShowContinueStatus(
     if (Message && statusMessage)
         result = PhShowMessage2(WindowHandle, TD_OK_BUTTON | TD_CLOSE_BUTTON, TD_ERROR_ICON, Message, L"%s", PhGetString(statusMessage));
     else if (Message)
-        result = PhShowMessage2(WindowHandle, TD_OK_BUTTON | TD_CANCEL_BUTTON, TD_ERROR_ICON, L"Unable to perform the operation.", L"%s", Message);
+        result = PhShowMessage2(WindowHandle, TD_OK_BUTTON | TD_CANCEL_BUTTON, TD_ERROR_ICON, PhLocalizeString(L"Unable to perform the operation."), L"%s", Message);
     else if (statusMessage)
-        result = PhShowMessage2(WindowHandle, TD_OK_BUTTON | TD_CANCEL_BUTTON, TD_ERROR_ICON, L"Unable to perform the operation.", L"%s", PhGetString(statusMessage));
+        result = PhShowMessage2(WindowHandle, TD_OK_BUTTON | TD_CANCEL_BUTTON, TD_ERROR_ICON, PhLocalizeString(L"Unable to perform the operation."), L"%s", PhGetString(statusMessage));
     else
-        result = PhShowMessage2(WindowHandle, TD_OK_BUTTON | TD_CANCEL_BUTTON, TD_ERROR_ICON, L"Unable to perform the operation.", L"");
+        result = PhShowMessage2(WindowHandle, TD_OK_BUTTON | TD_CANCEL_BUTTON, TD_ERROR_ICON, PhLocalizeString(L"Unable to perform the operation."), L"");
 
     if (statusMessage) PhDereferenceObject(statusMessage);
 
@@ -1577,7 +1577,7 @@ BOOLEAN PhShowConfirmMessage(
     BOOLEAN result;
 
     // Make sure the verb is all lowercase.
-    verbString = PhCreateString(Verb);
+    verbString = PhCreateString(PhLocalizeString(Verb));
     verb = PhLowerString(verbString);
 
     // "terminate" -> "Terminate"
@@ -1586,10 +1586,10 @@ BOOLEAN PhShowConfirmMessage(
 
     // "terminate", "the process" -> "terminate the process"
     action = PhConcatStrings(3, verb->Buffer, L" ", Object);
-    mainInstruction = PhConcatStrings(3, L"Do you want to ", action->Buffer, L"?");
+    mainInstruction = PhFormatString(PhLocalizeString(L"Do you want to %s?"), action->Buffer);
 
     if (Message)
-        content = PhConcatStrings2(Message, L" Are you sure you want to continue?");
+        content = PhConcatStrings2(PhLocalizeString(Message), PhLocalizeString(L" Are you sure you want to continue?"));
 
     {
         ULONG button;
@@ -1609,7 +1609,7 @@ BOOLEAN PhShowConfirmMessage(
         buttons[0].nButtonID = IDYES;
         buttons[0].pszButtonText = verbCaps->Buffer;
         buttons[1].nButtonID = IDNO;
-        buttons[1].pszButtonText = L"Cancel";
+        buttons[1].pszButtonText = PhLocalizeString(L"Cancel");
 
         config.cButtons = 2;
         config.pButtons = buttons;
@@ -1630,7 +1630,7 @@ BOOLEAN PhShowConfirmMessage(
         else if (PhShowMessage(
             WindowHandle,
             MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2,
-            L"Are you sure you want to %s?",
+            PhLocalizeString(L"Are you sure you want to %s?"),
             action->Buffer
             ) == IDYES)
         {
@@ -2959,8 +2959,17 @@ PPH_STRING PhFormatTimeSpanEx(
  *
  * \param TimeSpan The time span, in ticks.
  */
-PPH_STRING PhFormatTimeSpanRelative(
-    _In_ ULONG64 TimeSpan
+static PCWSTR PhpRelativeTimeText(
+    _In_ PCWSTR Text,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    return ForDisplay ? PhLocalizeString(Text) : Text;
+}
+
+static PPH_STRING PhpFormatTimeSpanRelative(
+    _In_ ULONG64 TimeSpan,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PPH_STRING string;
@@ -2980,23 +2989,23 @@ PPH_STRING PhFormatTimeSpanRelative(
 
     if (centuries >= 1)
     {
-        string = PhFormatString(L"%u %s", (ULONG)centuries, (ULONG)centuries == 1 ? L"century" : L"centuries");
+        string = PhFormatString(L"%u %s", (ULONG)centuries, (ULONG)centuries == 1 ? PhpRelativeTimeText(L"century", ForDisplay) : PhpRelativeTimeText(L"centuries", ForDisplay));
     }
     else if (years >= 1)
     {
-        string = PhFormatString(L"%u %s", (ULONG)years, (ULONG)years == 1 ? L"year" : L"years");
+        string = PhFormatString(L"%u %s", (ULONG)years, (ULONG)years == 1 ? PhpRelativeTimeText(L"year", ForDisplay) : PhpRelativeTimeText(L"years", ForDisplay));
     }
     else if (months >= 1)
     {
-        string = PhFormatString(L"%u %s", (ULONG)months, (ULONG)months == 1 ? L"month" : L"months");
+        string = PhFormatString(L"%u %s", (ULONG)months, (ULONG)months == 1 ? PhpRelativeTimeText(L"month", ForDisplay) : PhpRelativeTimeText(L"months", ForDisplay));
     }
     else if (fortnights >= 1)
     {
-        string = PhFormatString(L"%u %s", (ULONG)fortnights, (ULONG)fortnights == 1 ? L"fortnight" : L"fortnights");
+        string = PhFormatString(L"%u %s", (ULONG)fortnights, (ULONG)fortnights == 1 ? PhpRelativeTimeText(L"fortnight", ForDisplay) : PhpRelativeTimeText(L"fortnights", ForDisplay));
     }
     else if (weeks >= 1)
     {
-        string = PhFormatString(L"%u %s", (ULONG)weeks, (ULONG)weeks == 1 ? L"week" : L"weeks");
+        string = PhFormatString(L"%u %s", (ULONG)weeks, (ULONG)weeks == 1 ? PhpRelativeTimeText(L"week", ForDisplay) : PhpRelativeTimeText(L"weeks", ForDisplay));
     }
     else
     {
@@ -3020,16 +3029,16 @@ PPH_STRING PhFormatTimeSpanRelative(
             if (hoursPartial >= 1)
             {
                 string = PhFormatString(
-                    L"%u %s and %u %s",
+                    PhpRelativeTimeText(L"%u %s and %u %s", ForDisplay),
                     (ULONG)days,
-                    (ULONG)days == 1 ? L"day" : L"days",
+                    (ULONG)days == 1 ? PhpRelativeTimeText(L"day", ForDisplay) : PhpRelativeTimeText(L"days", ForDisplay),
                     hoursPartial,
-                    hoursPartial == 1 ? L"hour" : L"hours"
+                    hoursPartial == 1 ? PhpRelativeTimeText(L"hour", ForDisplay) : PhpRelativeTimeText(L"hours", ForDisplay)
                     );
             }
             else
             {
-                string = PhFormatString(L"%u %s", (ULONG)days, (ULONG)days == 1 ? L"day" : L"days");
+                string = PhFormatString(L"%u %s", (ULONG)days, (ULONG)days == 1 ? PhpRelativeTimeText(L"day", ForDisplay) : PhpRelativeTimeText(L"days", ForDisplay));
             }
         }
         else if (hours >= 1)
@@ -3039,16 +3048,16 @@ PPH_STRING PhFormatTimeSpanRelative(
             if (minutesPartial >= 1)
             {
                 string = PhFormatString(
-                    L"%u %s and %u %s",
+                    PhpRelativeTimeText(L"%u %s and %u %s", ForDisplay),
                     (ULONG)hours,
-                    (ULONG)hours == 1 ? L"hour" : L"hours",
+                    (ULONG)hours == 1 ? PhpRelativeTimeText(L"hour", ForDisplay) : PhpRelativeTimeText(L"hours", ForDisplay),
                     (ULONG)minutesPartial,
-                    (ULONG)minutesPartial == 1 ? L"minute" : L"minutes"
+                    (ULONG)minutesPartial == 1 ? PhpRelativeTimeText(L"minute", ForDisplay) : PhpRelativeTimeText(L"minutes", ForDisplay)
                     );
             }
             else
             {
-                string = PhFormatString(L"%u %s", (ULONG)hours, (ULONG)hours == 1 ? L"hour" : L"hours");
+                string = PhFormatString(L"%u %s", (ULONG)hours, (ULONG)hours == 1 ? PhpRelativeTimeText(L"hour", ForDisplay) : PhpRelativeTimeText(L"hours", ForDisplay));
             }
         }
         else if (minutes >= 1)
@@ -3058,34 +3067,35 @@ PPH_STRING PhFormatTimeSpanRelative(
             if (secondsPartial >= 1)
             {
                 string = PhFormatString(
-                    L"%u %s and %u %s",
+                    PhpRelativeTimeText(L"%u %s and %u %s", ForDisplay),
                     (ULONG)minutes,
-                    (ULONG)minutes == 1 ? L"minute" : L"minutes",
+                    (ULONG)minutes == 1 ? PhpRelativeTimeText(L"minute", ForDisplay) : PhpRelativeTimeText(L"minutes", ForDisplay),
                     (ULONG)secondsPartial,
-                    (ULONG)secondsPartial == 1 ? L"second" : L"seconds"
+                    (ULONG)secondsPartial == 1 ? PhpRelativeTimeText(L"second", ForDisplay) : PhpRelativeTimeText(L"seconds", ForDisplay)
                     );
             }
             else
             {
-                string = PhFormatString(L"%u %s", (ULONG)minutes, (ULONG)minutes == 1 ? L"minute" : L"minutes");
+                string = PhFormatString(L"%u %s", (ULONG)minutes, (ULONG)minutes == 1 ? PhpRelativeTimeText(L"minute", ForDisplay) : PhpRelativeTimeText(L"minutes", ForDisplay));
             }
         }
         else if (seconds >= 1)
         {
-            string = PhFormatString(L"%u %s", (ULONG)seconds, (ULONG)seconds == 1 ? L"second" : L"seconds");
+            string = PhFormatString(L"%u %s", (ULONG)seconds, (ULONG)seconds == 1 ? PhpRelativeTimeText(L"second", ForDisplay) : PhpRelativeTimeText(L"seconds", ForDisplay));
         }
         else if (milliseconds >= 1)
         {
-            string = PhFormatString(L"%u %s", (ULONG)milliseconds, (ULONG)milliseconds == 1 ? L"millisecond" : L"milliseconds");
+            string = PhFormatString(L"%u %s", (ULONG)milliseconds, (ULONG)milliseconds == 1 ? PhpRelativeTimeText(L"millisecond", ForDisplay) : PhpRelativeTimeText(L"milliseconds", ForDisplay));
         }
         else
         {
-            string = PhCreateString(L"a very short time");
+            string = PhCreateString(PhpRelativeTimeText(L"a very short time", ForDisplay));
         }
     }
 
     // Turn 1 into "a", e.g. 1 minute -> a minute
-    if (PhStartsWithString2(string, L"1 ", FALSE))
+    if ((!ForDisplay || PhGetCurrentLanguage() != PH_LANGUAGE_CHINESE_SIMPLIFIED) &&
+        PhStartsWithString2(string, L"1 ", FALSE))
     {
         // Special vowel case: a hour -> an hour
         if (string->Buffer[2] != L'h')
@@ -3095,6 +3105,20 @@ PPH_STRING PhFormatTimeSpanRelative(
     }
 
     return string;
+}
+
+PPH_STRING NTAPI PhFormatTimeSpanRelative(
+    _In_ ULONG64 TimeSpan
+    )
+{
+    return PhpFormatTimeSpanRelative(TimeSpan, FALSE);
+}
+
+PPH_STRING NTAPI PhFormatTimeSpanRelativeForDisplay(
+    _In_ ULONG64 TimeSpan
+    )
+{
+    return PhpFormatTimeSpanRelative(TimeSpan, TRUE);
 }
 
 /**
@@ -7442,7 +7466,7 @@ VOID PhShellExecute(
 
     if (!PhShellExecuteWin32(&info))
     {
-        PhShowStatus(WindowHandle, L"Unable to execute the program.", 0, PhGetLastError());
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the program."), 0, PhGetLastError());
     }
 }
 
@@ -7605,7 +7629,7 @@ VOID PhShellProperties(
 
     if (!PhShellExecuteWin32(&info))
     {
-        PhShowStatus(WindowHandle, L"Unable to execute the program.", 0, PhGetLastError());
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the program."), 0, PhGetLastError());
     }
 }
 
@@ -8145,6 +8169,8 @@ typedef struct _PHP_FILE_DIALOG
 {
     BOOLEAN UseIFileDialog;
     BOOLEAN Save;
+    PPH_STRING FilterText;
+    COMDLG_FILTERSPEC *FilterSpecs;
     union
     {
         OPENFILENAME *OpenFileName;
@@ -8169,7 +8195,7 @@ PPHP_FILE_DIALOG PhpCreateFileDialog(
     PPHP_FILE_DIALOG fileDialog;
 
     assert(!!OpenFileName != !!FileDialog);
-    fileDialog = PhAllocate(sizeof(PHP_FILE_DIALOG));
+    fileDialog = PhAllocateZero(sizeof(PHP_FILE_DIALOG));
     fileDialog->Save = Save;
 
     if (OpenFileName)
@@ -8262,6 +8288,10 @@ VOID PhFreeFileDialog(
         PhpFreeOpenFileName(fileDialog->u.OpenFileName);
     }
 
+    // Release COM before its owned type descriptors and embedded strings.
+    PhClearReference(&fileDialog->FilterText);
+    if (fileDialog->FilterSpecs)
+        PhFree(fileDialog->FilterSpecs);
     PhFree(fileDialog);
 }
 
@@ -8496,11 +8526,63 @@ VOID PhSetFileDialogFilter(
 
     if (fileDialog->UseIFileDialog)
     {
-        IFileDialog_SetFileTypes(
-            fileDialog->u.FileDialog,
-            NumberOfFilters,
-            (COMDLG_FILTERSPEC *)Filters
-            );
+        PH_STRING_BUILDER builder;
+        PPH_STRING text;
+        COMDLG_FILTERSPEC *specs;
+        PCWSTR cursor;
+        HRESULT result;
+
+        // Preserve the API's handling of empty/invalid inputs rather than
+        // dereferencing optional strings while constructing display copies.
+        if (!Filters || !NumberOfFilters)
+        {
+            IFileDialog_SetFileTypes(fileDialog->u.FileDialog, NumberOfFilters, (COMDLG_FILTERSPEC *)Filters);
+            return;
+        }
+        for (ULONG i = 0; i < NumberOfFilters; i++)
+        {
+            if (!Filters[i].Name || !Filters[i].Filter)
+            {
+                IFileDialog_SetFileTypes(fileDialog->u.FileDialog, NumberOfFilters, (COMDLG_FILTERSPEC *)Filters);
+                return;
+            }
+        }
+
+        // Descriptions are UI text. Pattern bytes and caller descriptors stay
+        // unchanged; own both the descriptor array and its strings until COM
+        // is released, including if an implementation retains their pointers.
+        PhInitializeStringBuilder(&builder, 64);
+        for (ULONG i = 0; i < NumberOfFilters; i++)
+        {
+            PhAppendStringBuilder2(&builder, PhLocalizeString(Filters[i].Name));
+            PhAppendCharStringBuilder(&builder, UNICODE_NULL);
+            PhAppendStringBuilder2(&builder, Filters[i].Filter);
+            PhAppendCharStringBuilder(&builder, UNICODE_NULL);
+        }
+        text = PhFinalStringBuilderString(&builder);
+        specs = PhAllocate(sizeof(COMDLG_FILTERSPEC) * NumberOfFilters);
+        cursor = text->Buffer;
+        for (ULONG i = 0; i < NumberOfFilters; i++)
+        {
+            specs[i].pszName = cursor;
+            cursor += PhCountStringZ(cursor) + 1;
+            specs[i].pszSpec = cursor;
+            cursor += PhCountStringZ(cursor) + 1;
+        }
+
+        result = IFileDialog_SetFileTypes(fileDialog->u.FileDialog, NumberOfFilters, specs);
+        if (SUCCEEDED(result))
+        {
+            if (fileDialog->FilterSpecs)
+                PhFree(fileDialog->FilterSpecs);
+            PhMoveReference(&fileDialog->FilterText, text);
+            fileDialog->FilterSpecs = specs;
+        }
+        else
+        {
+            PhFree(specs);
+            PhDereferenceObject(text);
+        }
     }
     else
     {
@@ -8513,7 +8595,7 @@ VOID PhSetFileDialogFilter(
 
         for (i = 0; i < NumberOfFilters; i++)
         {
-            PhAppendStringBuilder2(&filterBuilder, Filters[i].Name);
+            PhAppendStringBuilder2(&filterBuilder, PhLocalizeString(Filters[i].Name));
             PhAppendCharStringBuilder(&filterBuilder, 0);
             PhAppendStringBuilder2(&filterBuilder, Filters[i].Filter);
             PhAppendCharStringBuilder(&filterBuilder, 0);

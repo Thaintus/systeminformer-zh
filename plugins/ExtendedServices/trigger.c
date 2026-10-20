@@ -308,8 +308,8 @@ PES_TRIGGER_CONTEXT EsCreateServiceTriggerContext(
 
     PhSetListViewStyle(TriggersLv, FALSE, TRUE);
     PhSetControlTheme(TriggersLv, L"explorer");
-    PhAddListViewColumn(TriggersLv, 0, 0, 0, LVCFMT_LEFT, 300, L"Trigger");
-    PhAddListViewColumn(TriggersLv, 1, 1, 1, LVCFMT_LEFT, 60, L"Action");
+    PhAddListViewColumn(TriggersLv, 0, 0, 0, LVCFMT_LEFT, 300, PhLocalizeString(L"Trigger"));
+    PhAddListViewColumn(TriggersLv, 1, 1, 1, LVCFMT_LEFT, 60, PhLocalizeString(L"Action"));
     PhSetExtendedListView(TriggersLv);
 
     EnableWindow(GetDlgItem(WindowHandle, IDC_EDIT), FALSE);
@@ -475,12 +475,12 @@ VOID EspFormatTriggerInfo(
 
             if (!Info->Subtype)
             {
-                triggerString = L"Device interface arrival";
+                triggerString = (PWSTR)PhLocalizeString(L"Device interface arrival");
             }
             else
             {
                 guidString = PhFormatGuid(Info->Subtype);
-                stringUsed = PhConcatStrings2(L"Device interface arrival: ", guidString->Buffer);
+                stringUsed = PhConcatStrings2(PhLocalizeString(L"Device interface arrival: "), guidString->Buffer);
                 triggerString = stringUsed->Buffer;
             }
         }
@@ -491,12 +491,12 @@ VOID EspFormatTriggerInfo(
 
             if (!Info->Subtype)
             {
-                triggerString = L"Custom system state change";
+                triggerString = (PWSTR)PhLocalizeString(L"Custom system state change");
             }
             else
             {
                 guidString = PhFormatGuid(Info->Subtype);
-                stringUsed = PhConcatStrings2(L"Custom system state change: ", guidString->Buffer);
+                stringUsed = PhConcatStrings2(PhLocalizeString(L"Custom system state change: "), guidString->Buffer);
                 triggerString = stringUsed->Buffer;
             }
         }
@@ -509,13 +509,13 @@ VOID EspFormatTriggerInfo(
 
                 // Try to lookup the publisher name from the GUID. (wj32)
                 publisherName = PhGetEtwPublisherName(Info->Subtype);
-                stringUsed = PhConcatStrings2(L"Custom: ", publisherName->Buffer);
+                stringUsed = PhConcatStrings2(PhLocalizeString(L"Custom: "), publisherName->Buffer);
                 PhDereferenceObject(publisherName);
                 triggerString = stringUsed->Buffer;
             }
             else
             {
-                triggerString = L"Custom";
+                triggerString = (PWSTR)PhLocalizeString(L"Custom");
             }
         }
         break;
@@ -533,18 +533,18 @@ VOID EspFormatTriggerInfo(
                     if (!Info->Subtype && !SubTypeEntries[i].Guid)
                     {
                         subTypeFound = TRUE;
-                        triggerString = SubTypeEntries[i].Name;
+                        triggerString = (PWSTR)PhLocalizeString(SubTypeEntries[i].Name);
                         break;
                     }
                     else if (Info->Subtype && SubTypeEntries[i].Guid && IsEqualGUID(Info->Subtype, SubTypeEntries[i].Guid))
                     {
                         subTypeFound = TRUE;
-                        triggerString = SubTypeEntries[i].Name;
+                        triggerString = (PWSTR)PhLocalizeString(SubTypeEntries[i].Name);
                         break;
                     }
                     else if (!subTypeFound && SubTypeEntries[i].Guid == &SubTypeUnknownGuid)
                     {
-                        triggerString = SubTypeEntries[i].Name;
+                        triggerString = (PWSTR)PhLocalizeString(SubTypeEntries[i].Name);
                         break;
                     }
                 }
@@ -552,7 +552,7 @@ VOID EspFormatTriggerInfo(
 
             if (!typeFound)
             {
-                triggerString = L"Unknown";
+                triggerString = (PWSTR)PhLocalizeString(L"Unknown");
             }
         }
         break;
@@ -561,13 +561,13 @@ VOID EspFormatTriggerInfo(
     switch (Info->Action)
     {
     case SERVICE_TRIGGER_ACTION_SERVICE_START:
-        actionString = L"Start";
+        actionString = (PWSTR)PhLocalizeString(L"Start");
         break;
     case SERVICE_TRIGGER_ACTION_SERVICE_STOP:
-        actionString = L"Stop";
+        actionString = (PWSTR)PhLocalizeString(L"Stop");
         break;
     default:
-        actionString = L"Unknown";
+        actionString = (PWSTR)PhLocalizeString(L"Unknown");
         break;
     }
 
@@ -938,7 +938,7 @@ VOID EspFixServiceTriggerControls(
     typeComboBox = GetDlgItem(WindowHandle, IDC_TYPE);
     subTypeComboBox = GetDlgItem(WindowHandle, IDC_SUBTYPE);
 
-    selectedTypeString = PhGetWindowText(typeComboBox);
+    selectedTypeString = PhGetComboBoxOriginalString(typeComboBox);
     type = EspTriggerTypeStringToInteger(selectedTypeString->Buffer);
     PhDereferenceObject(selectedTypeString);
 
@@ -952,12 +952,12 @@ VOID EspFixServiceTriggerControls(
         {
         case SERVICE_TRIGGER_TYPE_DEVICE_INTERFACE_ARRIVAL:
             {
-                ComboBox_AddString(subTypeComboBox, L"Custom");
+                PhAddComboBoxStringForDisplay(subTypeComboBox, L"Custom");
             }
             break;
         case SERVICE_TRIGGER_TYPE_CUSTOM_SYSTEM_STATE_CHANGE:
             {
-                ComboBox_AddString(subTypeComboBox, L"Custom");
+                PhAddComboBoxStringForDisplay(subTypeComboBox, L"Custom");
             }
             break;
         case SERVICE_TRIGGER_TYPE_CUSTOM:
@@ -965,7 +965,7 @@ VOID EspFixServiceTriggerControls(
                 PETW_PUBLISHER_ENTRY entries;
                 ULONG numberOfEntries;
 
-                ComboBox_AddString(subTypeComboBox, L"Custom");
+                PhAddComboBoxStringForDisplay(subTypeComboBox, L"Custom");
 
                 // Display a list of publishers.
                 if (NT_SUCCESS(EspEnumerateEtwPublishers(&entries, &numberOfEntries)))
@@ -988,7 +988,7 @@ VOID EspFixServiceTriggerControls(
             {
                 if (SubTypeEntries[i].Type == type && SubTypeEntries[i].Guid && SubTypeEntries[i].Guid != &SubTypeUnknownGuid)
                 {
-                    ComboBox_AddString(subTypeComboBox, SubTypeEntries[i].Name);
+                    PhAddComboBoxStringForDisplay(subTypeComboBox, SubTypeEntries[i].Name);
                 }
             }
             break;
@@ -999,7 +999,7 @@ VOID EspFixServiceTriggerControls(
         Context->LastSelectedType = type;
     }
 
-    selectedSubTypeString = PhGetWindowText(subTypeComboBox);
+    selectedSubTypeString = PhGetComboBoxOriginalString(subTypeComboBox);
 
     if (PhEqualString2(selectedSubTypeString, L"Custom", FALSE))
     {
@@ -1125,15 +1125,15 @@ VOID EspFormatTriggerData(
     }
     else if (Data->Type == SERVICE_TRIGGER_DATA_TYPE_LEVEL)
     {
-        *Text = PhFormatString(L"(level) %u", Data->Byte);
+        *Text = PhFormatString(PhLocalizeString(L"(level) %u"), Data->Byte);
     }
     else if (Data->Type == SERVICE_TRIGGER_DATA_TYPE_KEYWORD_ANY)
     {
-        *Text = PhFormatString(L"(keyword any) 0x%I64x", Data->UInt64);
+        *Text = PhFormatString(PhLocalizeString(L"(keyword any) 0x%I64x"), Data->UInt64);
     }
     else if (Data->Type == SERVICE_TRIGGER_DATA_TYPE_KEYWORD_ALL)
     {
-        *Text = PhFormatString(L"(keyword all) 0x%I64x", Data->UInt64);
+        *Text = PhFormatString(PhLocalizeString(L"(keyword all) 0x%I64x"), Data->UInt64);
     }
     else
     {
@@ -1184,16 +1184,16 @@ INT_PTR CALLBACK EspServiceTriggerDlgProc(
 
             for (i = 0; i < sizeof(TypeEntries) / sizeof(TYPE_ENTRY); i++)
             {
-                ComboBox_AddString(typeComboBox, TypeEntries[i].Name);
+                PhAddComboBoxStringForDisplay(typeComboBox, TypeEntries[i].Name);
 
                 if (TypeEntries[i].Type == context->EditingInfo->Type)
                 {
-                    PhSelectComboBoxString(typeComboBox, TypeEntries[i].Name, FALSE);
+                    PhSelectComboBoxOriginalString(typeComboBox, TypeEntries[i].Name);
                 }
             }
 
-            ComboBox_AddString(actionComboBox, L"Start");
-            ComboBox_AddString(actionComboBox, L"Stop");
+            PhAddComboBoxStringForDisplay(actionComboBox, L"Start");
+            PhAddComboBoxStringForDisplay(actionComboBox, L"Stop");
             ComboBox_SetCurSel(actionComboBox, context->EditingInfo->Action == SERVICE_TRIGGER_ACTION_SERVICE_START ? 0 : 1);
 
             EspFixServiceTriggerControls(WindowHandle, context);
@@ -1209,7 +1209,7 @@ INT_PTR CALLBACK EspServiceTriggerDlgProc(
                         IsEqualGUID(SubTypeEntries[i].Guid, context->EditingInfo->Subtype)
                         )
                     {
-                        PhSelectComboBoxString(GetDlgItem(WindowHandle, IDC_SUBTYPE), SubTypeEntries[i].Name, FALSE);
+                        PhSelectComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_SUBTYPE), SubTypeEntries[i].Name);
                         break;
                     }
                 }
@@ -1233,7 +1233,7 @@ INT_PTR CALLBACK EspServiceTriggerDlgProc(
             lvHandle = GetDlgItem(WindowHandle, IDC_LIST);
             PhSetListViewStyle(lvHandle, FALSE, TRUE);
             PhSetControlTheme(lvHandle, L"explorer");
-            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 280, L"Data");
+            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 280, PhLocalizeString(L"Data"));
 
             if (context->EditingInfo->DataList)
             {
@@ -1395,8 +1395,8 @@ INT_PTR CALLBACK EspServiceTriggerDlgProc(
 
                     PhInitializeAutoPool(&autoPool);
 
-                    typeString = PhaGetDlgItemText(WindowHandle, IDC_TYPE);
-                    subTypeString = PhaGetDlgItemText(WindowHandle, IDC_SUBTYPE);
+                    typeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_TYPE)));
+                    subTypeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_SUBTYPE)));
                     customSubTypeString = PhaGetDlgItemText(WindowHandle, IDC_SUBTYPECUSTOM);
                     actionString = PhaGetDlgItemText(WindowHandle, IDC_ACTION);
 
@@ -1430,7 +1430,7 @@ INT_PTR CALLBACK EspServiceTriggerDlgProc(
                         {
                             if (!EspLookupEtwPublisherGuid(&subTypeString->sr, &context->EditingInfo->SubtypeBuffer))
                             {
-                                PhShowError2(WindowHandle, L"Unable to find the ETW publisher GUID.", L"%s", L"");
+                                PhShowError2(WindowHandle, PhLocalizeString(L"Unable to find the ETW publisher GUID."), L"%s", L"");
                                 goto DoNotClose;
                             }
 
@@ -1460,7 +1460,7 @@ INT_PTR CALLBACK EspServiceTriggerDlgProc(
                         }
                         else
                         {
-                            PhShowError2(WindowHandle, L"The custom subtype is invalid.", L"%s", L"Please ensure that the string is a valid GUID: \"{x-x-x-x-x}\".");
+                            PhShowError2(WindowHandle, PhLocalizeString(L"The custom subtype is invalid."), L"%s", PhLocalizeString(L"Please ensure that the string is a valid GUID: \"{x-x-x-x-x}\"."));
                             goto DoNotClose;
                         }
                     }
@@ -1484,9 +1484,9 @@ INT_PTR CALLBACK EspServiceTriggerDlgProc(
                             WindowHandle,
                             TD_OK_BUTTON | TD_CANCEL_BUTTON,
                             TD_WARNING_ICON,
-                            PhaFormatString(L"The trigger type \"%s\" does not allow data items to be configured.", typeString->Buffer)->Buffer,
+                            PhaFormatString(PhLocalizeString(L"The trigger type \"%s\" does not allow data items to be configured."), typeString->Buffer)->Buffer,
                             L"%s",
-                            L"If you continue, they will be removed."
+                            PhLocalizeString(L"If you continue, they will be removed.")
                             ) != IDOK)
                         {
                             goto DoNotClose;

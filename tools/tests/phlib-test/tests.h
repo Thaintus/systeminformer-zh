@@ -14,6 +14,12 @@
 
 #include <ph.h>
 
+VOID Test_plugin_error(VOID);
+
+VOID Test_localization(
+    VOID
+    );
+
 VOID Test_basesup(
     VOID
     );

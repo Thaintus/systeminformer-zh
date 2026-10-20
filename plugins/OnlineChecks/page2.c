@@ -95,7 +95,7 @@ VOID ShowFileFoundDialog(
     config.dwCommonButtons = TDCBF_CLOSE_BUTTON;
     config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(Context->DialogHandle));
     config.pszMainInstruction = PhaFormatString(
-        L"%s was last analyzed %s",
+        PhLocalizeString(L"%s was last analyzed %s"),
         PhGetStringOrEmpty(Context->BaseFileName),
         PhGetStringOrEmpty(Context->LastAnalysisDate)
         )->Buffer;

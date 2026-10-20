@@ -141,15 +141,15 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 {
                     PhInitializeStringBuilder(&sb, 20);
                     PhAppendStringBuilder2(&sb, L"DEP");
-                    if (data->Permanent) PhAppendStringBuilder2(&sb, L" (permanent)");
+                    if (data->Permanent) PhAppendStringBuilder2(&sb, PhLocalizeString(L" (permanent)"));
                     *ShortDescription = PhFinalStringBuilderString(&sb);
                 }
 
                 if (LongDescription)
                 {
                     PhInitializeStringBuilder(&sb, 50);
-                    PhAppendFormatStringBuilder(&sb, L"Data Execution Prevention (DEP) is%s enabled for this process.\r\n", data->Permanent ? L" permanently" : L"");
-                    if (data->DisableAtlThunkEmulation) PhAppendStringBuilder2(&sb, L"ATL thunk emulation is disabled.\r\n");
+                    PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"Data Execution Prevention (DEP) is%s enabled for this process.\r\n"), data->Permanent ? PhLocalizeString(L" permanently") : L"");
+                    if (data->DisableAtlThunkEmulation) PhAppendStringBuilder2(&sb, PhLocalizeString(L"ATL thunk emulation is disabled.\r\n"));
                     *LongDescription = PhFinalStringBuilderString(&sb);
                 }
 
@@ -171,9 +171,9 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                     if (data->EnableHighEntropy || data->EnableForceRelocateImages)
                     {
                         PhAppendStringBuilder2(&sb, L" (");
-                        if (data->EnableHighEntropy) PhAppendStringBuilder2(&sb, L"high entropy, ");
-                        if (data->EnableForceRelocateImages) PhAppendStringBuilder2(&sb, L"force relocate, ");
-                        if (data->DisallowStrippedImages) PhAppendStringBuilder2(&sb, L"disallow stripped, ");
+                        if (data->EnableHighEntropy) PhAppendStringBuilder2(&sb, PhLocalizeString(L"high entropy, "));
+                        if (data->EnableForceRelocateImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"force relocate, "));
+                        if (data->DisallowStrippedImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"disallow stripped, "));
                         if (PhEndsWithStringRef2(&sb.String->sr, L", ", FALSE)) PhRemoveEndStringBuilder(&sb, 2);
                         PhAppendCharStringBuilder(&sb, L')');
                     }
@@ -184,10 +184,10 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (LongDescription)
                 {
                     PhInitializeStringBuilder(&sb, 100);
-                    PhAppendStringBuilder2(&sb, L"Address Space Layout Randomization is enabled for this process.\r\n");
-                    if (data->EnableHighEntropy) PhAppendStringBuilder2(&sb, L"High entropy randomization is enabled.\r\n");
-                    if (data->EnableForceRelocateImages) PhAppendStringBuilder2(&sb, L"All images are being forcibly relocated (regardless of whether they support ASLR).\r\n");
-                    if (data->DisallowStrippedImages) PhAppendStringBuilder2(&sb, L"Images with stripped relocation data are disallowed.\r\n");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"Address Space Layout Randomization is enabled for this process.\r\n"));
+                    if (data->EnableHighEntropy) PhAppendStringBuilder2(&sb, PhLocalizeString(L"High entropy randomization is enabled.\r\n"));
+                    if (data->EnableForceRelocateImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"All images are being forcibly relocated (regardless of whether they support ASLR).\r\n"));
+                    if (data->DisallowStrippedImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Images with stripped relocation data are disallowed.\r\n"));
                     *LongDescription = PhFinalStringBuilderString(&sb);
                 }
 
@@ -301,14 +301,14 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (ShortDescription)
                 {
                     PhInitializeStringBuilder(&sb, 50);
-                    if (data->StrictMode) PhAppendStringBuilder2(&sb, L"Strict ");
+                    if (data->StrictMode) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Strict "));
 
 #if !defined(NTDDI_WIN10_CO) || (NTDDI_VERSION < NTDDI_WIN10_CO)
                     if (_bittest((const PLONG)&data->Flags, 4))
 #else
                     if (data->EnableXfgAuditMode)
 #endif
-                        PhAppendStringBuilder2(&sb, L"Audit ");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Audit "));
 
                 #if !defined(NTDDI_WIN10_CO) || (NTDDI_VERSION < NTDDI_WIN10_CO)
                     PhAppendStringBuilder2(&sb, _bittest((const PLONG)&data->Flags, 3) ? L"XF Guard" : L"CF Guard");
@@ -329,18 +329,18 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                     if (data->EnableXfg)
                 #endif
                     {
-                        PhAppendStringBuilder2(&sb, L"Extended Control Flow Guard (XFG) is enabled for the process.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Extended Control Flow Guard (XFG) is enabled for the process.\r\n"));
 
-                        if (data->EnableXfgAuditMode) PhAppendStringBuilder2(&sb, L"Audit XFG : XFG is running in audit mode.\r\n");
-                        if (data->StrictMode) PhAppendStringBuilder2(&sb, L"Strict XFG : only XFG modules can be loaded.\r\n");
-                        if (data->EnableExportSuppression) PhAppendStringBuilder2(&sb, L"Dll Exports can be marked as XFG invalid targets.\r\n");
+                        if (data->EnableXfgAuditMode) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Audit XFG : XFG is running in audit mode.\r\n"));
+                        if (data->StrictMode) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Strict XFG : only XFG modules can be loaded.\r\n"));
+                        if (data->EnableExportSuppression) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Dll Exports can be marked as XFG invalid targets.\r\n"));
                     }
                     else
                     {
-                        PhAppendStringBuilder2(&sb, L"Control Flow Guard (CFG) is enabled for the process.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Control Flow Guard (CFG) is enabled for the process.\r\n"));
 
-                        if (data->StrictMode) PhAppendStringBuilder2(&sb, L"Strict CFG : only CFG modules can be loaded.\r\n");
-                        if (data->EnableExportSuppression) PhAppendStringBuilder2(&sb, L"Dll Exports can be marked as CFG invalid targets.\r\n");
+                        if (data->StrictMode) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Strict CFG : only CFG modules can be loaded.\r\n"));
+                        if (data->EnableExportSuppression) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Dll Exports can be marked as CFG invalid targets.\r\n"));
                     }
 
                     *LongDescription = PhFinalStringBuilderString(&sb);
@@ -359,9 +359,9 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (ShortDescription)
                 {
                     PhInitializeStringBuilder(&sb, 50);
-                    PhAppendStringBuilder2(&sb, L"Signatures restricted (");
-                    if (data->MicrosoftSignedOnly) PhAppendStringBuilder2(&sb, L"Microsoft only, ");
-                    if (data->StoreSignedOnly) PhAppendStringBuilder2(&sb, L"Store only, ");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"Signatures restricted ("));
+                    if (data->MicrosoftSignedOnly) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Microsoft only, "));
+                    if (data->StoreSignedOnly) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Store only, "));
                     if (PhEndsWithStringRef2(&sb.String->sr, L", ", FALSE)) PhRemoveEndStringBuilder(&sb, 2);
                     PhAppendCharStringBuilder(&sb, L')');
 
@@ -371,10 +371,10 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (LongDescription)
                 {
                     PhInitializeStringBuilder(&sb, 100);
-                    PhAppendStringBuilder2(&sb, L"Image signature restrictions are enabled for this process.\r\n");
-                    if (data->MicrosoftSignedOnly) PhAppendStringBuilder2(&sb, L"Only Microsoft signatures are allowed.\r\n");
-                    if (data->StoreSignedOnly) PhAppendStringBuilder2(&sb, L"Only Windows Store signatures are allowed.\r\n");
-                    if (data->MitigationOptIn) PhAppendStringBuilder2(&sb, L"This is an opt-in restriction.\r\n");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"Image signature restrictions are enabled for this process.\r\n"));
+                    if (data->MicrosoftSignedOnly) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Only Microsoft signatures are allowed.\r\n"));
+                    if (data->StoreSignedOnly) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Only Windows Store signatures are allowed.\r\n"));
+                    if (data->MitigationOptIn) PhAppendStringBuilder2(&sb, PhLocalizeString(L"This is an opt-in restriction.\r\n"));
                     *LongDescription = PhFinalStringBuilderString(&sb);
                 }
 
@@ -394,8 +394,8 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (LongDescription)
                 {
                     PhInitializeStringBuilder(&sb, 100);
-                    PhAppendStringBuilder2(&sb, L"Non-system fonts cannot be used in this process.\r\n");
-                    if (data->AuditNonSystemFontLoading) PhAppendStringBuilder2(&sb, L"Loading a non-system font in this process will trigger an ETW event.\r\n");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"Non-system fonts cannot be used in this process.\r\n"));
+                    if (data->AuditNonSystemFontLoading) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Loading a non-system font in this process will trigger an ETW event.\r\n"));
                     *LongDescription = PhFinalStringBuilderString(&sb);
                 }
 
@@ -412,9 +412,9 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (ShortDescription)
                 {
                     PhInitializeStringBuilder(&sb, 50);
-                    PhAppendStringBuilder2(&sb, L"Images restricted (");
-                    if (data->NoRemoteImages) PhAppendStringBuilder2(&sb, L"remote images, ");
-                    if (data->NoLowMandatoryLabelImages) PhAppendStringBuilder2(&sb, L"low mandatory label images, ");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"Images restricted ("));
+                    if (data->NoRemoteImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"remote images, "));
+                    if (data->NoLowMandatoryLabelImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"low mandatory label images, "));
                     if (PhEndsWithStringRef2(&sb.String->sr, L", ", FALSE)) PhRemoveEndStringBuilder(&sb, 2);
                     PhAppendCharStringBuilder(&sb, L')');
 
@@ -424,8 +424,8 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (LongDescription)
                 {
                     PhInitializeStringBuilder(&sb, 50);
-                    if (data->NoRemoteImages) PhAppendStringBuilder2(&sb, L"Remotely located images cannot be loaded into the process.\r\n");
-                    if (data->NoLowMandatoryLabelImages) PhAppendStringBuilder2(&sb, L"Images with a Low mandatory label cannot be loaded into the process.\r\n");
+                    if (data->NoRemoteImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Remotely located images cannot be loaded into the process.\r\n"));
+                    if (data->NoLowMandatoryLabelImages) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Images with a Low mandatory label cannot be loaded into the process.\r\n"));
 
                     *LongDescription = PhFinalStringBuilderString(&sb);
                 }
@@ -475,13 +475,13 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 if (LongDescription)
                 {
                     PhInitializeStringBuilder(&sb, 100);
-                    PhAppendStringBuilder2(&sb, L"Payload restrictions are enabled for this process.\r\n");
-                    if (data->EnableExportAddressFilter) PhAppendStringBuilder2(&sb, L"Export Address Filtering is enabled.\r\n");
-                    if (data->EnableExportAddressFilterPlus) PhAppendStringBuilder2(&sb, L"Export Address Filtering (Plus) is enabled.\r\n");
-                    if (data->EnableImportAddressFilter) PhAppendStringBuilder2(&sb, L"Import Address Filtering is enabled.\r\n");
-                    if (data->EnableRopStackPivot) PhAppendStringBuilder2(&sb, L"StackPivot is enabled.\r\n");
-                    if (data->EnableRopCallerCheck) PhAppendStringBuilder2(&sb, L"CallerCheck is enabled.\r\n");
-                    if (data->EnableRopSimExec) PhAppendStringBuilder2(&sb, L"SimExec is enabled.\r\n");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"Payload restrictions are enabled for this process.\r\n"));
+                    if (data->EnableExportAddressFilter) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Export Address Filtering is enabled.\r\n"));
+                    if (data->EnableExportAddressFilterPlus) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Export Address Filtering (Plus) is enabled.\r\n"));
+                    if (data->EnableImportAddressFilter) PhAppendStringBuilder2(&sb, PhLocalizeString(L"Import Address Filtering is enabled.\r\n"));
+                    if (data->EnableRopStackPivot) PhAppendStringBuilder2(&sb, PhLocalizeString(L"StackPivot is enabled.\r\n"));
+                    if (data->EnableRopCallerCheck) PhAppendStringBuilder2(&sb, PhLocalizeString(L"CallerCheck is enabled.\r\n"));
+                    if (data->EnableRopSimExec) PhAppendStringBuilder2(&sb, PhLocalizeString(L"SimExec is enabled.\r\n"));
                     *LongDescription = PhFinalStringBuilderString(&sb);
                 }
 
@@ -565,12 +565,12 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                     PhInitializeStringBuilder(&sb, 50);
 
                     if (data->AuditUserShadowStack)
-                        PhAppendStringBuilder2(&sb, L"Audit ");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Audit "));
 
                     if (data->EnableUserShadowStackStrictMode)
-                        PhAppendStringBuilder2(&sb, L"Strict ");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Strict "));
 
-                    PhAppendStringBuilder2(&sb, L"Stack protection");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"Stack protection"));
 
                     *ShortDescription = PhFinalStringBuilderString(&sb);
                 }
@@ -579,28 +579,28 @@ BOOLEAN PhDescribeProcessMitigationPolicy(
                 {
                     PhInitializeStringBuilder(&sb, 100);
 
-                    PhAppendStringBuilder2(&sb, L"The CPU verifies function return addresses at runtime by employing a hardware-enforced shadow stack.\r\n");
+                    PhAppendStringBuilder2(&sb, PhLocalizeString(L"The CPU verifies function return addresses at runtime by employing a hardware-enforced shadow stack.\r\n"));
 
                     if (data->AuditUserShadowStack)
-                        PhAppendStringBuilder2(&sb, L"Audit Stack protection : log ROP failures to event log.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Audit Stack protection : log ROP failures to event log.\r\n"));
 
                     if (data->EnableUserShadowStackStrictMode)
-                        PhAppendStringBuilder2(&sb, L"Strict Stack protection : any detected ROP will cause the process to terminate.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Strict Stack protection : any detected ROP will cause the process to terminate.\r\n"));
 
                     if (data->AuditSetContextIpValidation)
-                        PhAppendStringBuilder2(&sb, L"Audit Set Context IP validation : log modifications of context IP to event log.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Audit Set Context IP validation : log modifications of context IP to event log.\r\n"));
 
                     if (data->SetContextIpValidation)
-                        PhAppendStringBuilder2(&sb, L"Set Context IP validation : any detected modification of context IP will cause the process to terminate.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Set Context IP validation : any detected modification of context IP will cause the process to terminate.\r\n"));
 
                     if (data->AuditBlockNonCetBinaries)
-                        PhAppendStringBuilder2(&sb, L"Audit Block non CET binaries : log attempts to load binaries without CET support.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Audit Block non CET binaries : log attempts to load binaries without CET support.\r\n"));
 
                     if (data->BlockNonCetBinaries)
-                        PhAppendStringBuilder2(&sb, L"Block binaries without CET support\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Block binaries without CET support\r\n"));
 
                     if (data->BlockNonCetBinariesNonEhcont)
-                        PhAppendStringBuilder2(&sb, L"Block binaries without CET support or without EH continuation metadata.\r\n");
+                        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Block binaries without CET support or without EH continuation metadata.\r\n"));
 
                     *LongDescription = PhFinalStringBuilderString(&sb);
                 }

@@ -40,33 +40,33 @@ PPH_STRING PvpGetPeGuardFlagsText(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (GuardFlags & IMAGE_GUARD_CF_INSTRUMENTED)
-        PhAppendStringBuilder2(&stringBuilder, L"Instrumented, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Instrumented, "));
     if (GuardFlags & IMAGE_GUARD_CFW_INSTRUMENTED)
-        PhAppendStringBuilder2(&stringBuilder, L"Instrumented (Write), ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Instrumented (Write), "));
     if (GuardFlags & IMAGE_GUARD_CF_FUNCTION_TABLE_PRESENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Function table, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Function table, "));
     if (GuardFlags & IMAGE_GUARD_SECURITY_COOKIE_UNUSED)
-        PhAppendStringBuilder2(&stringBuilder, L"Unused security cookie, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Unused security cookie, "));
     if (GuardFlags & IMAGE_GUARD_PROTECT_DELAYLOAD_IAT)
-        PhAppendStringBuilder2(&stringBuilder, L"Delay-load IAT protected, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Delay-load IAT protected, "));
     if (GuardFlags & IMAGE_GUARD_DELAYLOAD_IAT_IN_ITS_OWN_SECTION)
-        PhAppendStringBuilder2(&stringBuilder, L"Delay-load private section, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Delay-load private section, "));
     if (GuardFlags & IMAGE_GUARD_CF_ENABLE_EXPORT_SUPPRESSION)
-        PhAppendStringBuilder2(&stringBuilder, L"Export suppression, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Export suppression, "));
     if (GuardFlags & IMAGE_GUARD_CF_EXPORT_SUPPRESSION_INFO_PRESENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Export information suppression, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Export information suppression, "));
     if (GuardFlags & IMAGE_GUARD_CF_LONGJUMP_TABLE_PRESENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Longjump table, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Longjump table, "));
     if (GuardFlags & IMAGE_GUARD_RETPOLINE_PRESENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Retpoline present, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Retpoline present, "));
     if (GuardFlags & IMAGE_GUARD_EH_CONTINUATION_TABLE_PRESENT_V1 || GuardFlags & IMAGE_GUARD_EH_CONTINUATION_TABLE_PRESENT_V2)
-        PhAppendStringBuilder2(&stringBuilder, L"EH continuation table, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"EH continuation table, "));
     if (GuardFlags & IMAGE_GUARD_XFG_ENABLED)
         PhAppendStringBuilder2(&stringBuilder, L"XFG, ");
     if (GuardFlags & IMAGE_GUARD_CASTGUARD_PRESENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Cast guard, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Cast guard, "));
     if (GuardFlags & IMAGE_GUARD_MEMCPY_PRESENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Guarded memcpy, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Guarded memcpy, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -90,37 +90,37 @@ PPH_STRING PvpGetPeDependentLoadFlagsText(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (DependentLoadFlags & DONT_RESOLVE_DLL_REFERENCES)
-        PhAppendStringBuilder2(&stringBuilder, L"Ignore dll references, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Ignore dll references, "));
     if (DependentLoadFlags & LOAD_LIBRARY_AS_DATAFILE)
-        PhAppendStringBuilder2(&stringBuilder, L"Datafile, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Datafile, "));
     if (DependentLoadFlags & 0x00000004) // LOAD_PACKAGED_LIBRARY
-        PhAppendStringBuilder2(&stringBuilder, L"Packaged_library, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Packaged_library, "));
     if (DependentLoadFlags & LOAD_WITH_ALTERED_SEARCH_PATH)
-        PhAppendStringBuilder2(&stringBuilder, L"Altered search path, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Altered search path, "));
     if (DependentLoadFlags & LOAD_IGNORE_CODE_AUTHZ_LEVEL)
-        PhAppendStringBuilder2(&stringBuilder, L"Ignore authz level, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Ignore authz level, "));
     if (DependentLoadFlags & LOAD_LIBRARY_AS_IMAGE_RESOURCE)
-        PhAppendStringBuilder2(&stringBuilder, L"Image resource, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Image resource, "));
     if (DependentLoadFlags & LOAD_LIBRARY_AS_DATAFILE_EXCLUSIVE)
-        PhAppendStringBuilder2(&stringBuilder, L"Datafile (Exclusive), ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Datafile (Exclusive), "));
     if (DependentLoadFlags & LOAD_LIBRARY_REQUIRE_SIGNED_TARGET)
-        PhAppendStringBuilder2(&stringBuilder, L"Signed target required, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Signed target required, "));
     if (DependentLoadFlags & LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR)
-        PhAppendStringBuilder2(&stringBuilder, L"Search DLL load directory, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Search DLL load directory, "));
     if (DependentLoadFlags & LOAD_LIBRARY_SEARCH_APPLICATION_DIR)
-        PhAppendStringBuilder2(&stringBuilder, L"Search application directory, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Search application directory, "));
     if (DependentLoadFlags & LOAD_LIBRARY_SEARCH_USER_DIRS)
-        PhAppendStringBuilder2(&stringBuilder, L"Search user directory, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Search user directory, "));
     if (DependentLoadFlags & LOAD_LIBRARY_SEARCH_SYSTEM32)
-        PhAppendStringBuilder2(&stringBuilder, L"Search system32, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Search system32, "));
     if (DependentLoadFlags & LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)
-        PhAppendStringBuilder2(&stringBuilder, L"Search default directory, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Search default directory, "));
     if (DependentLoadFlags & LOAD_LIBRARY_SAFE_CURRENT_DIRS)
-        PhAppendStringBuilder2(&stringBuilder, L"Search safe current directory, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Search safe current directory, "));
     if (DependentLoadFlags & LOAD_LIBRARY_SEARCH_SYSTEM32_NO_FORWARDER)
-        PhAppendStringBuilder2(&stringBuilder, L"Search system32 (No forwarders), ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Search system32 (No forwarders), "));
     if (DependentLoadFlags & LOAD_LIBRARY_OS_INTEGRITY_CONTINUITY)
-        PhAppendStringBuilder2(&stringBuilder, L"OS integrity continuity, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"OS integrity continuity, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -213,7 +213,7 @@ VOID PvpAddPeLockPrefixTable(
     for (i = 0; i < lockPrefix.NumberOfEntries; i++)
     {
         ADD_VALUE(
-            PhaFormatString(L"Lock prefix %lu", i)->Buffer,
+            PhaFormatString(PhLocalizeString(L"Lock prefix %lu"), i)->Buffer,
             PhaFormatString(L"0x%I64x", lockPrefix.Entries[i])->Buffer
             );
     }
@@ -264,8 +264,8 @@ INT_PTR CALLBACK PvPeLoadConfigDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PvConfigListViewFont(hwndDlg, context->ListViewHandle);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 220, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 170, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 220, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 170, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(L"ImageLoadCfgListViewColumns", context->ListViewHandle);
             PvConfigTreeBorders(context->ListViewHandle);

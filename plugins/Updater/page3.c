@@ -81,35 +81,35 @@ VOID ShowAvailableDialog(
     config.lpCallbackData = (LONG_PTR)Context;
     config.pfCallback = ShowAvailableCallbackProc;
 
-    config.pszWindowTitle = L"System Informer - Updater";
+    config.pszWindowTitle = PhLocalizeString(L"System Informer - Updater");
     if (Context->SwitchingChannel)
     {
         switch (Context->Channel)
         {
         case PhReleaseChannel:
-            config.pszMainInstruction = L"Would you like to download the Release build?";
+            config.pszMainInstruction = PhLocalizeString(L"Would you like to download the Release build?");
             break;
         //case PhPreviewChannel:
         //    config.pszMainInstruction = L"Would you like to download the Preview build?";
         //    break;
         case PhCanaryChannel:
-            config.pszMainInstruction = L"Would you like to download the Canary build?";
+            config.pszMainInstruction = PhLocalizeString(L"Would you like to download the Canary build?");
             break;
         //case PhDeveloperChannel:
         //    config.pszMainInstruction = L"Would you like to download the Developer build?";
         //    break;
         default:
-            config.pszMainInstruction = L"Would you like to download the update?";
+            config.pszMainInstruction = PhLocalizeString(L"Would you like to download the update?");
             break;
         }
     }
     else
     {
-        config.pszMainInstruction = L"A newer build of System Informer is available.";
+        config.pszMainInstruction = PhLocalizeString(L"A newer build of System Informer is available.");
     }
 
     config.pszContent = PhaFormatString(
-        L"Version: %s\r\nDownload size: %s\r\n\r\n<A HREF=\"changelog.txt\">View the changelog</A>",
+        PhLocalizeString(L"Version: %s\r\nDownload size: %s\r\n\r\n<A HREF=\"changelog.txt\">View the changelog</A>"),
         PhGetStringOrEmpty(Context->Version),
         PhGetStringOrEmpty(Context->SetupFileLength)
         )->Buffer;

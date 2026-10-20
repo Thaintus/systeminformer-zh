@@ -129,18 +129,27 @@ VOID PvLoadGeneralPage(
     _In_ PPVP_PE_OPTIONS_CONTEXT Context
     )
 {
+    {
+        HWND languageCombo = GetDlgItem(Context->WindowHandle, IDC_INTERFACE_LANGUAGE);
+
+        ComboBox_AddString(languageCombo, L"English");
+        ComboBox_AddString(languageCombo, L"\x7b80\x4f53\x4e2d\x6587");
+        ComboBox_SetCurSel(languageCombo,
+            PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE) == PH_LANGUAGE_CHINESE_SIMPLIFIED ? 1 : 0);
+    }
+
     PhSetDialogItemText(Context->WindowHandle, IDC_DBGHELPSEARCHPATH, PhaGetStringSetting(L"DbgHelpSearchPath")->Buffer);
 
     //PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_WARNINGS, L"Enable warnings", NULL);
     //PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_PLUGINS, L"Enable plugins", NULL);
     //PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS, L"Enable undecorated symbols", NULL);
-    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, L"Enable theme support", NULL);
+    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, PhLocalizeString(L"Enable theme support"), NULL);
     //PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, L"Enable start as admin", NULL);
     //PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, L"Show advanced options", NULL);
-    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_LEGACY_TABS, L"Enable legacy properties window", NULL);
-    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_BORDER, L"Enable view borders", NULL);
-    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, L"Remember last selected window", NULL);
-    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_HIDE_INVALID_EXPORTS, L"Hide exports with invalid RVA", NULL);
+    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_LEGACY_TABS, PhLocalizeString(L"Enable legacy properties window"), NULL);
+    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_BORDER, PhLocalizeString(L"Enable view borders"), NULL);
+    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, PhLocalizeString(L"Remember last selected window"), NULL);
+    PhAddListViewItem(Context->ListViewHandle, PHP_OPTIONS_INDEX_HIDE_INVALID_EXPORTS, PhLocalizeString(L"Hide exports with invalid RVA"), NULL);
 
     //SetLvItemCheckForSetting(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_WARNINGS, L"EnableWarnings");
     //SetLvItemCheckForSetting(Context->ListViewHandle, PHP_OPTIONS_INDEX_ENABLE_PLUGINS, L"EnablePlugins");
@@ -157,6 +166,17 @@ VOID PvGeneralPageSave(
     _In_ PPVP_PE_OPTIONS_CONTEXT Context
     )
 {
+    {
+        LONG index = ComboBox_GetCurSel(GetDlgItem(Context->WindowHandle, IDC_INTERFACE_LANGUAGE));
+        ULONG language = index == 1 ? PH_LANGUAGE_CHINESE_SIMPLIFIED : PH_LANGUAGE_ENGLISH;
+
+        if (index != CB_ERR && language != PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE))
+        {
+            PhSetIntegerSetting(SETTING_INTERFACE_LANGUAGE, language);
+            RestartRequired = TRUE;
+        }
+    }
+
     //PhSetStringSetting2(L"SearchEngine", &PhaGetDlgItemText(WindowHandle, IDC_SEARCHENGINE)->sr);
 
     if (ComboBox_GetCurSel(GetDlgItem(Context->WindowHandle, IDC_MAXSIZEUNIT)) != PhGetIntegerSetting(L"MaxSizeUnit"))
@@ -195,8 +215,8 @@ VOID PvGeneralPageSave(
             Context->WindowHandle,
             TD_YES_BUTTON | TD_NO_BUTTON,
             TD_INFORMATION_ICON,
-            L"One or more options you have changed requires a restart of PE Viewer.",
-            L"Do you want to restart PE Viewer now?"
+            PhLocalizeString(L"One or more options you have changed requires a restart of PE Viewer."),
+            PhLocalizeString(L"Do you want to restart PE Viewer now?")
             ) == IDYES)
         {
             if (PvShellExecuteRestart(Context->WindowHandle))
@@ -248,6 +268,7 @@ INT_PTR CALLBACK PvOptionsWndProc(
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(hwndDlg, IDC_DBGHELPSEARCHPATH), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&context->LayoutManager, GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(hwndDlg, IDRETRY), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_BOTTOM);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(hwndDlg, IDYES), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_BOTTOM);
@@ -303,7 +324,7 @@ INT_PTR CALLBACK PvOptionsWndProc(
                         hwndDlg,
                         TD_YES_BUTTON | TD_NO_BUTTON,
                         TD_WARNING_ICON,
-                        L"Do you want to reset all settings and restart PE Viewer?",
+                        PhLocalizeString(L"Do you want to reset all settings and restart PE Viewer?"),
                         L""
                         ) == IDYES)
                     {
@@ -324,7 +345,7 @@ INT_PTR CALLBACK PvOptionsWndProc(
                         hwndDlg,
                         TD_YES_BUTTON | TD_NO_BUTTON,
                         TD_INFORMATION_ICON,
-                        L"Do you want to clean up unused settings?",
+                        PhLocalizeString(L"Do you want to clean up unused settings?"),
                         L""
                         ) == IDYES)
                     {

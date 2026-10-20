@@ -457,7 +457,7 @@ VOID FindDiskDrives(
                     PH_FORMAT format[7];
 
                     // Disk %lu (%s) [%s]
-                    PhInitFormatS(&format[0], L"Disk ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Disk "));
                     PhInitFormatU(&format[1], diskIndex);
                     PhInitFormatS(&format[2], L" (");
                     PhInitFormatSR(&format[3], diskMountPoints->sr);
@@ -472,7 +472,7 @@ VOID FindDiskDrives(
                     PH_FORMAT format[5];
 
                     // Disk %lu (%s)
-                    PhInitFormatS(&format[0], L"Disk ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Disk "));
                     PhInitFormatU(&format[1], diskIndex);
                     PhInitFormatS(&format[2], L" [");
                     PhInitFormatSR(&format[3], deviceDescription->sr);
@@ -753,13 +753,13 @@ INT_PTR CALLBACK DiskDriveOptionsDlgProc(
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             ListView_SetExtendedListViewStyleEx(context->ListViewHandle, LVS_EX_CHECKBOXES, LVS_EX_CHECKBOXES);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 350, L"Disk Drives");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 350, PhLocalizeString(L"Disk Drives"));
             PhSetExtendedListView(context->ListViewHandle);
             LoadDiskDriveImages(context);
 
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
-            PhAddListViewGroup(context->ListViewHandle, 0, L"Connected");
-            PhAddListViewGroup(context->ListViewHandle, 1, L"Disconnected");
+            PhAddListViewGroup(context->ListViewHandle, 0, PhLocalizeString(L"Connected"));
+            PhAddListViewGroup(context->ListViewHandle, 1, PhLocalizeString(L"Disconnected"));
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);

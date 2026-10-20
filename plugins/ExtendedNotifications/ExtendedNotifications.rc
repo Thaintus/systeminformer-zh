@@ -178,3 +178,6 @@ END
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
+#ifndef APSTUDIO_INVOKED
+#include "ExtendedNotifications.zh-CN.rcinc"
+#endif

@@ -120,11 +120,11 @@ INT WINAPI wWinMain(
         PvInitializeSuperclassControls();
         PhShowWarning2(
             NULL,
-            L"Warning.",
+            PhLocalizeString(L"Warning."),
             L"%s",
-            L"You are attempting to run the 32-bit version of PE Viewer on 64-bit Windows. "
+            PhLocalizeString(L"You are attempting to run the 32-bit version of PE Viewer on 64-bit Windows. "
             L"Most features will not work correctly.\n\n"
-            L"Please run the 64-bit version of PE Viewer instead."
+            L"Please run the 64-bit version of PE Viewer instead.")
             );
         PhExitApplication(STATUS_IMAGE_SUBSYSTEM_NOT_PRESENT);
     }
@@ -312,9 +312,9 @@ INT WINAPI wWinMain(
         {
             PvStartPageFinishLoading();
             if (status == STATUS_IMAGE_SUBSYSTEM_NOT_PRESENT)
-                PhShowError2(NULL, L"Unable to load the file.", L"%s", L"PE Viewer does not support this image type.");
+                PhShowError2(NULL, PhLocalizeString(L"Unable to load the file."), L"%s", PhLocalizeString(L"PE Viewer does not support this image type."));
             else
-                PhShowStatus(NULL, L"Unable to load the file.", status, 0);
+                PhShowStatus(NULL, PhLocalizeString(L"Unable to load the file."), status, 0);
         }
     }
 
@@ -346,7 +346,7 @@ ULONG CALLBACK PvUnhandledExceptionCallback(
     PhShowMessage(
         NULL,
         MB_OK | MB_ICONWARNING,
-        L"PE Viewer has crashed :(\r\n\r\n%s",
+        PhLocalizeString(L"PE Viewer has crashed :(\r\n\r\n%s"),
         PhGetStringOrEmpty(message)
         );
 

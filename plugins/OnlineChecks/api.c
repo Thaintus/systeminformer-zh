@@ -65,12 +65,12 @@ PPH_STRING VirusTotalRelativeTimeString(
 
     time = *Time;
     PhQuerySystemTime(&currentTime);
-    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - time.QuadPart));
+    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - time.QuadPart));
 
     PhLargeIntegerToLocalSystemTime(&timeFields, &time);
     timeString = PhaFormatDateTime(&timeFields);
 
-    return PhFormatString(L"%s ago (%s)", timeRelativeString->Buffer, timeString->Buffer);
+    return PhFormatString(PhLocalizeString(L"%s ago (%s)"), timeRelativeString->Buffer, timeString->Buffer);
 }
 
 PPH_STRING VirusTotalDateToTime(

@@ -124,3 +124,7 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
+
+#ifndef APSTUDIO_INVOKED
+#include "AgentTools.zh-CN.rcinc"
+#endif

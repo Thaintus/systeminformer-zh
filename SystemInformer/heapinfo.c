@@ -317,31 +317,31 @@ PPH_STRING PhGetProcessHeapFlagsText(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (Flags & HEAP_NO_SERIALIZE)
-        PhAppendStringBuilder2(&stringBuilder, L"No serialize, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"No serialize, "));
     if (Flags & HEAP_GROWABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"Growable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Growable, "));
     if (Flags & HEAP_GENERATE_EXCEPTIONS)
-        PhAppendStringBuilder2(&stringBuilder, L"Generate exceptions, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Generate exceptions, "));
     if (Flags & HEAP_ZERO_MEMORY)
-        PhAppendStringBuilder2(&stringBuilder, L"Zero memory, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Zero memory, "));
     if (Flags & HEAP_REALLOC_IN_PLACE_ONLY)
-        PhAppendStringBuilder2(&stringBuilder, L"Realloc in-place, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Realloc in-place, "));
     if (Flags & HEAP_TAIL_CHECKING_ENABLED)
-        PhAppendStringBuilder2(&stringBuilder, L"Tail checking, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Tail checking, "));
     if (Flags & HEAP_FREE_CHECKING_ENABLED)
-        PhAppendStringBuilder2(&stringBuilder, L"Free checking, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Free checking, "));
     if (Flags & HEAP_DISABLE_COALESCE_ON_FREE)
-        PhAppendStringBuilder2(&stringBuilder, L"Coalesce on free, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Coalesce on free, "));
     if (Flags & HEAP_CREATE_ALIGN_16)
-        PhAppendStringBuilder2(&stringBuilder, L"Align 16, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Align 16, "));
     if (Flags & HEAP_CREATE_ENABLE_TRACING)
-        PhAppendStringBuilder2(&stringBuilder, L"Traceable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Traceable, "));
     if (Flags & HEAP_CREATE_ENABLE_EXECUTE)
-        PhAppendStringBuilder2(&stringBuilder, L"Executable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Executable, "));
     if (Flags & HEAP_CREATE_SEGMENT_HEAP)
-        PhAppendStringBuilder2(&stringBuilder, L"Segment heap, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Segment heap, "));
     if (Flags & HEAP_CREATE_HARDENED)
-        PhAppendStringBuilder2(&stringBuilder, L"Segment hardened, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Segment hardened, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -471,7 +471,7 @@ VOID PhpEnumerateProcessHeaps(
             {
                 PhUiDisconnectFromPhSvc();
 
-                PhShowStatus(Context->WindowHandle, L"Unable to query heap information.", status, 0);
+                PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to query heap information."), status, 0);
                 goto CleanupExit;
             }
 
@@ -507,7 +507,7 @@ VOID PhpEnumerateProcessHeaps(
                 PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 3, PhaFormatSize(entry->BytesCommitted, sizesInBytes ? 0 : ULONG_MAX)->Buffer);
                 PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 4, PhaFormatUInt64(entry->NumberOfEntries, TRUE)->Buffer);
                 PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 5, PH_AUTO_T(PH_STRING, PhGetProcessHeapFlagsText(entry->Flags & ~HEAP_CLASS_MASK))->Buffer);
-                PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 6, PhGetProcessHeapClassText(entry->Flags & HEAP_CLASS_MASK));
+                PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 6, PhLocalizeString(PhGetProcessHeapClassText(entry->Flags & HEAP_CLASS_MASK)));
 
                 switch (entry->Signature)
                 {
@@ -516,13 +516,13 @@ VOID PhpEnumerateProcessHeaps(
                         switch (entry->HeapFrontEndType)
                         {
                         case 1:
-                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"NT Heap (Lookaside)");
+                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"NT Heap (Lookaside)"));
                             break;
                         case 2:
-                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"NT Heap (LFH)");
+                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"NT Heap (LFH)"));
                             break;
                         default:
-                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"NT Heap");
+                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"NT Heap"));
                             break;
                         }
                     }
@@ -532,13 +532,13 @@ VOID PhpEnumerateProcessHeaps(
                         switch (entry->HeapFrontEndType)
                         {
                         case 1:
-                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"Segment Heap (Lookaside)");
+                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"Segment Heap (Lookaside)"));
                             break;
                         case 2:
-                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"Segment Heap (LFH)");
+                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"Segment Heap (LFH)"));
                             break;
                         default:
-                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"Segment Heap");
+                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"Segment Heap"));
                             break;
                         }
                     }
@@ -552,9 +552,9 @@ VOID PhpEnumerateProcessHeaps(
         {
             PhShowError2(
                 Context->WindowHandle,
-                L"Unable to query 32bit heap information.",
+                PhLocalizeString(L"Unable to query 32bit heap information."),
                 L"%s",
-                L"The 32-bit version of System Informer could not be located."
+                PhLocalizeString(L"The 32-bit version of System Informer could not be located.")
                 );
             goto CleanupExit;
         }
@@ -571,7 +571,7 @@ VOID PhpEnumerateProcessHeaps(
 
         if (!NT_SUCCESS(status))
         {
-            PhShowStatus(Context->WindowHandle, L"Unable to query heap information.", status, 0);
+            PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to query heap information."), status, 0);
             goto CleanupExit;
         }
 
@@ -592,7 +592,7 @@ VOID PhpEnumerateProcessHeaps(
             PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 3, PhaFormatSize(entry->BytesCommitted, sizesInBytes ? 0 : ULONG_MAX)->Buffer);
             PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 4, PhaFormatUInt64(entry->NumberOfEntries, TRUE)->Buffer);
             PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 5, PH_AUTO_T(PH_STRING, PhGetProcessHeapFlagsText(entry->Flags & ~HEAP_CLASS_MASK))->Buffer);
-            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 6, PhGetProcessHeapClassText(entry->Flags & HEAP_CLASS_MASK));
+            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 6, PhLocalizeString(PhGetProcessHeapClassText(entry->Flags & HEAP_CLASS_MASK)));
 
             switch (entry->Signature)
             {
@@ -601,13 +601,13 @@ VOID PhpEnumerateProcessHeaps(
                     switch (entry->HeapFrontEndType)
                     {
                     case 1:
-                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"NT Heap (Lookaside)");
+                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"NT Heap (Lookaside)"));
                         break;
                     case 2:
-                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"NT Heap (LFH)");
+                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"NT Heap (LFH)"));
                         break;
                     default:
-                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"NT Heap");
+                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"NT Heap"));
                         break;
                     }
                 }
@@ -617,13 +617,13 @@ VOID PhpEnumerateProcessHeaps(
                     switch (entry->HeapFrontEndType)
                     {
                     case 1:
-                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"Segment Heap (Lookaside)");
+                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"Segment Heap (Lookaside)"));
                         break;
                     case 2:
-                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"Segment Heap (LFH)");
+                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"Segment Heap (LFH)"));
                         break;
                     default:
-                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, L"Segment Heap");
+                        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 7, PhLocalizeString(L"Segment Heap"));
                         break;
                     }
                 }
@@ -711,13 +711,13 @@ INT_PTR CALLBACK PhpProcessHeapsDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"Address");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 120, L"Used");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 120, L"Committed");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 80, L"Entries");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 80, L"Flags");
-            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 80, L"Class");
-            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 80, L"Type");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Address"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 120, PhLocalizeString(L"Used"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 120, PhLocalizeString(L"Committed"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 80, PhLocalizeString(L"Entries"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 80, PhLocalizeString(L"Flags"));
+            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 80, PhLocalizeString(L"Class"));
+            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 80, PhLocalizeString(L"Type"));
             PhSetExtendedListView(context->ListViewHandle);
 
             ExtendedListView_SetContext(context->ListViewHandle, context);
@@ -897,7 +897,7 @@ INT_PTR CALLBACK PhpProcessHeapsDlgProc(
                     menu = PhCreateEMenu();
                     //PhInsertEMenuItem(menu, PhCreateEMenuItem(selectedCount != 1 ? PH_EMENU_DISABLED : 0, 1, L"Destroy", NULL, NULL), ULONG_MAX);
                     //PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, USHRT_MAX, context->ListViewHandle);
 
                     menuItem = PhShowEMenu(
@@ -1397,7 +1397,7 @@ NTSTATUS NTAPI PhEnumProcessLocksCallback(
         PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 2, value);
         PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 3, PhGetStringOrEmpty(fileName));
         PhClearReference(&fileName);
-        PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 4, entry->OwningThread ? PH_AUTO_T(PH_STRING, PhGetClientIdName(&clientId))->Buffer : L"");
+        PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 4, entry->OwningThread ? PH_AUTO_T(PH_STRING, PhGetClientIdNameForDisplay(&clientId))->Buffer : L"");
         PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 5, entry->LockCount != ULONG_MAX ? PhaFormatUInt64(entry->LockCount, TRUE)->Buffer : L"");
         PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 6, PhaFormatUInt64(entry->ContentionCount, TRUE)->Buffer);
         PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 7, PhaFormatUInt64(entry->EntryCount, TRUE)->Buffer);
@@ -1408,10 +1408,10 @@ NTSTATUS NTAPI PhEnumProcessLocksCallback(
         switch (entry->Type)
         {
         case RTL_CRITSECT_TYPE:
-            PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 1, L"Critical section");
+            PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 1, PhLocalizeString(L"Critical section"));
             break;
         case RTL_RESOURCE_TYPE:
-            PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 1, L"Resource");
+            PhSetListViewSubItem(context->ListViewHandle, lvItemIndex, 1, PhLocalizeString(L"Resource"));
             break;
         }
 
@@ -1440,7 +1440,7 @@ VOID PhEnumerateProcessLocks(
     if (!NT_SUCCESS(status))
     {
         ExtendedListView_SetRedraw(Context->ListViewHandle, TRUE);
-        PhShowStatus(Context->WindowHandle, L"Unable to query lock information.", status, 0);
+        PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to query lock information."), status, 0);
         return;
     }
 
@@ -1484,16 +1484,16 @@ INT_PTR CALLBACK PhProcessLocksDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, L"Type");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"Address");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 120, L"Filename");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, L"Thread");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 80, L"Lock count");
-            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 80, L"Contention count");
-            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 80, L"Entry count");
-            PhAddListViewColumn(context->ListViewHandle, 8, 8, 8, LVCFMT_LEFT, 80, L"Recursion count");
-            PhAddListViewColumn(context->ListViewHandle, 9, 9, 9, LVCFMT_LEFT, 80, L"Waiting shared count");
-            PhAddListViewColumn(context->ListViewHandle, 10, 10, 10, LVCFMT_LEFT, 80, L"Waiting exclusive count");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 50, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"Address"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 120, PhLocalizeString(L"Filename"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, PhLocalizeString(L"Thread"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 80, PhLocalizeString(L"Lock count"));
+            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 80, PhLocalizeString(L"Contention count"));
+            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 80, PhLocalizeString(L"Entry count"));
+            PhAddListViewColumn(context->ListViewHandle, 8, 8, 8, LVCFMT_LEFT, 80, PhLocalizeString(L"Recursion count"));
+            PhAddListViewColumn(context->ListViewHandle, 9, 9, 9, LVCFMT_LEFT, 80, PhLocalizeString(L"Waiting shared count"));
+            PhAddListViewColumn(context->ListViewHandle, 10, 10, 10, LVCFMT_LEFT, 80, PhLocalizeString(L"Waiting exclusive count"));
             PhSetExtendedListView(context->ListViewHandle);
 
             ExtendedListView_SetContext(context->ListViewHandle, context);
@@ -1674,7 +1674,7 @@ INT_PTR CALLBACK PhProcessLocksDlgProc(
                 if (selectedCount != 0)
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, USHRT_MAX, context->ListViewHandle);
 
                     menuItem = PhShowEMenu(

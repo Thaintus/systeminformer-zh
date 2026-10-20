@@ -916,7 +916,7 @@ VOID PhpSearchMemoryStrings(
     PhInitializeTreeNewFilterSupport(&Context->FilterSupport, Context->TreeNewHandle, Context->NodeList);
     PhAddTreeNewFilter(&Context->FilterSupport, PhpMemoryStringsTreeFilterCallback, Context);
 
-    TreeNew_SetEmptyText(Context->TreeNewHandle, &LoadingStringsText, 0);
+    TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &LoadingStringsText, 0);
     TreeNew_NodesStructured(Context->TreeNewHandle);
     TreeNew_SetRedraw(Context->TreeNewHandle, TRUE);
 
@@ -929,7 +929,7 @@ VOID PhpSearchMemoryStrings(
             Context->ProcessItem->ProcessId
             )))
         {
-            PhShowStatus(Context->WindowHandle, L"Unable to clone the process", status, 0);
+            PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to clone the process"), status, 0);
             return;
         }
     }
@@ -1134,7 +1134,7 @@ BOOLEAN NTAPI PhpMemoryStringsTreeNewCallback(
                 getCellText->Text = node->ProtectionText->sr;
                 break;
             case PH_MEMSTRINGS_TREE_COLUMN_ITEM_MEMORY_TYPE:
-                getCellText->Text = *PhGetMemoryTypeString(node->MemoryType);
+                getCellText->Text = PhLocalizeStringRefContext(L"typed-value", PhGetMemoryTypeString(node->MemoryType));
                 break;
             case PH_MEMSTRINGS_TREE_COLUMN_ITEM_TYPE:
                 PhInitializeStringRef(&getCellText->Text, node->Unicode ? L"Unicode" : L"ANSI");
@@ -1259,13 +1259,13 @@ VOID PhpInitializeMemoryStringsTree(
     TreeNew_SetRedraw(TreeNewHandle, FALSE);
 
     PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_INDEX, TRUE, L"#", 40, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_INDEX, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_BASE_ADDRESS, TRUE, L"Base address", 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), PH_MEMSTRINGS_TREE_COLUMN_ITEM_BASE_ADDRESS, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_ADDRESS, TRUE, L"Address", 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), PH_MEMSTRINGS_TREE_COLUMN_ITEM_ADDRESS, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_TYPE, TRUE, L"Type", 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_TYPE, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_LENGTH, TRUE, L"Length", 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_LENGTH, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_STRING, TRUE, L"String", 600, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_STRING, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_PROTECTION, FALSE, L"Protection", 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_PROTECTION, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_MEMORY_TYPE, FALSE, L"Memory type", 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_MEMORY_TYPE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_BASE_ADDRESS, TRUE, PhLocalizeString(L"Base address"), 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), PH_MEMSTRINGS_TREE_COLUMN_ITEM_BASE_ADDRESS, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_ADDRESS, TRUE, PhLocalizeString(L"Address"), 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), PH_MEMSTRINGS_TREE_COLUMN_ITEM_ADDRESS, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_TYPE, TRUE, PhLocalizeString(L"Type"), 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_TYPE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_LENGTH, TRUE, PhLocalizeString(L"Length"), 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_LENGTH, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_STRING, TRUE, PhLocalizeString(L"String"), 600, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_STRING, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_PROTECTION, FALSE, PhLocalizeString(L"Protection"), 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_PROTECTION, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_MEMORY_TYPE, FALSE, PhLocalizeString(L"Memory type"), 80, PH_ALIGN_LEFT, PH_MEMSTRINGS_TREE_COLUMN_ITEM_MEMORY_TYPE, 0, 0);
 
     TreeNew_SetRedraw(TreeNewHandle, TRUE);
     TreeNew_SetSort(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_INDEX, AscendingSortOrder);
@@ -1335,7 +1335,7 @@ INT_PTR CALLBACK PhpMemoryStringsMinimumLengthDlgProc(
 
                     if (!minimumLength || minimumLength > MAXULONG32)
                     {
-                        PhShowError2(hwndDlg, L"Unable to update the length.", L"%s", L"The minimum length is invalid.");
+                        PhShowError2(hwndDlg, PhLocalizeString(L"Unable to update the length."), L"%s", PhLocalizeString(L"The minimum length is invalid."));
                         break;
                     }
 
@@ -1385,7 +1385,7 @@ INT_PTR CALLBACK PhpMemoryStringsThreadCountDlgProc(
         {
             WCHAR countString[PH_INT32_STR_LEN_1];
             PhCenterWindow(hwndDlg, GetParent(hwndDlg));
-            SetWindowText(hwndDlg, L"Value (0 = auto / unlimited)");
+            SetWindowText(hwndDlg, PhLocalizeString(L"Value (0 = auto / unlimited)"));
             PhPrintUInt32(countString, *threadCount);
             PhSetDialogItemText(hwndDlg, IDC_MINIMUMLENGTH, countString);
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
@@ -1406,7 +1406,7 @@ INT_PTR CALLBACK PhpMemoryStringsThreadCountDlgProc(
                 PhStringToInteger64(&PhaGetDlgItemText(hwndDlg, IDC_MINIMUMLENGTH)->sr, 0, &count);
                 if (count > 64)
                 {
-                    PhShowError2(hwndDlg, L"Invalid value.", L"%s", L"Enter a value between 0 and 64.");
+                    PhShowError2(hwndDlg, PhLocalizeString(L"Invalid value."), L"%s", PhLocalizeString(L"Enter a value between 0 and 64."));
                     break;
                 }
                 *threadCount = (ULONG)count;
@@ -1478,7 +1478,7 @@ VOID PhpMemoryStringsSetWindowTitle(
 
     clientId.UniqueProcess = Context->ProcessItem->ProcessId;
     clientId.UniqueThread = NULL;
-    title = PhaConcatStrings2(PhGetStringOrEmpty(PH_AUTO(PhGetClientIdName(&clientId))), L" Strings");
+    title = PhaConcatStrings2(PhGetStringOrEmpty(PH_AUTO(PhGetClientIdNameForDisplay(&clientId))), PhLocalizeString(L" Strings"));
     SetWindowTextW(Context->WindowHandle, title->Buffer);
 }
 
@@ -1519,7 +1519,7 @@ VOID PhpShowMemoryEditor(
     }
     else
     {
-        PhShowStatus(context->WindowHandle, L"Unable to edit memory", status, 0);
+        PhShowStatus(context->WindowHandle, PhLocalizeString(L"Unable to edit memory"), status, 0);
     }
 }
 
@@ -1561,7 +1561,7 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchHandle,
-                L"Search Strings (Ctrl+K)",
+                PhLocalizeString(L"Search Strings (Ctrl+K)"),
                 SETTING_SEARCH_MEMORY_STRINGS_REGEX,
                 SETTING_SEARCH_MEMORY_STRINGS_CASE_SENSITIVE,
                 PvpStringsSearchControlCallback,
@@ -1660,7 +1660,7 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
 
             context->State = PH_MEMSEARCH_STATE_FINISHED;
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &EmptyStringsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &EmptyStringsText, 0);
             TreeNew_NodesStructured(context->TreeNewHandle);
         }
         break;
@@ -1675,10 +1675,10 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
                 PhpAddPendingMemoryStringsNodes(context);
 
                 if (context->State == PH_MEMSEARCH_STATE_SEARCHING)
-                    PhInitFormatS(&format[count++], L"Searching... ");
+                    PhInitFormatS(&format[count++], PhLocalizeString(L"Searching... "));
 
                 PhInitFormatU(&format[count++], context->StringsCount);
-                PhInitFormatS(&format[count++], L" strings");
+                PhInitFormatS(&format[count++], PhLocalizeString(L" strings"));
 
                 if (context->State == PH_MEMSEARCH_STATE_FINISHED)
                 {
@@ -1724,11 +1724,11 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
 
                 menu = PhCreateEMenu();
 
-                readWrite = PhCreateEMenuItem(0, IDC_SHOW, L"Read/Write memory", NULL, NULL);
+                readWrite = PhCreateEMenuItem(0, IDC_SHOW, PhLocalizeString(L"Read/Write memory"), NULL, NULL);
                 readWrite->Flags |= PH_EMENU_DEFAULT;
                 PhInsertEMenuItem(menu, readWrite, ULONG_MAX);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, IDC_COPY, context->TreeNewHandle, contextMenuEvent->Column);
 
                 if (numberOfNodes != 1)
@@ -1800,17 +1800,17 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
 
                     ansi = PhCreateEMenuItem(0, 1, L"ANSI", NULL, NULL);
                     unicode = PhCreateEMenuItem(0, 2, L"Unicode", NULL, NULL);
-                    extendedUnicode = PhCreateEMenuItem(0, 3, L"Extended character set", NULL, NULL);
-                    private = PhCreateEMenuItem(0, 4, L"Private", NULL, NULL);
-                    image = PhCreateEMenuItem(0, 5, L"Image", NULL, NULL);
-                    mapped = PhCreateEMenuItem(0, 6, L"Mapped", NULL, NULL);
-                    minimumLength = PhCreateEMenuItem(0, 7, L"Minimum length...", NULL, NULL);
-                    zeroPad = PhCreateEMenuItem(0, 8, L"Zero pad addresses", NULL, NULL);
-                    refresh = PhCreateEMenuItem(0, 9, L"Refresh\bF5", NULL, NULL);
+                    extendedUnicode = PhCreateEMenuItem(0, 3, PhLocalizeString(L"Extended character set"), NULL, NULL);
+                    private = PhCreateEMenuItem(0, 4, PhLocalizeString(L"Private"), NULL, NULL);
+                    image = PhCreateEMenuItem(0, 5, PhLocalizeString(L"Image"), NULL, NULL);
+                    mapped = PhCreateEMenuItem(0, 6, PhLocalizeString(L"Mapped"), NULL, NULL);
+                    minimumLength = PhCreateEMenuItem(0, 7, PhLocalizeString(L"Minimum length..."), NULL, NULL);
+                    zeroPad = PhCreateEMenuItem(0, 8, PhLocalizeString(L"Zero pad addresses"), NULL, NULL);
+                    refresh = PhCreateEMenuItem(0, 9, PhLocalizeString(L"Refresh\bF5"), NULL, NULL);
                     if (context->ThreadCount == 0)
-                        swprintf_s(threadCountLabel, RTL_NUMBER_OF(threadCountLabel), L"Thread count... (auto)");
+                        swprintf_s(threadCountLabel, RTL_NUMBER_OF(threadCountLabel), PhLocalizeString(L"Thread count... (auto)"));
                     else
-                        swprintf_s(threadCountLabel, RTL_NUMBER_OF(threadCountLabel), L"Thread count... (%lu)", context->ThreadCount);
+                        swprintf_s(threadCountLabel, RTL_NUMBER_OF(threadCountLabel), PhLocalizeString(L"Thread count... (%lu)"), context->ThreadCount);
                     threadCount = PhCreateEMenuItem(0, 10, threadCountLabel, NULL, NULL);
 
                     menu = PhCreateEMenu();
@@ -2025,7 +2025,7 @@ BOOLEAN PhpShowMemoryStringTreeDialog(
         ProcessItem->ProcessId
         )))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to open the process", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to open the process"), status, 0);
         return FALSE;
     }
 
@@ -2041,7 +2041,7 @@ BOOLEAN PhpShowMemoryStringTreeDialog(
         NtClose(context->ProcessHandle);
         PhFree(context);
 
-        PhShowStatus(ParentWindowHandle, L"Unable to create the window.", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), status, 0);
         return FALSE;
     }
 

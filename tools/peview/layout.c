@@ -93,8 +93,8 @@ VOID PvInitializeLayoutTree(
     PhSetControlTheme(Context->TreeNewHandle, L"explorer");
     TreeNew_SetCallback(Context->TreeNewHandle, PvLayoutTreeNewCallback, Context);
 
-    PhAddTreeNewColumn(Context->TreeNewHandle, PV_LAYOUT_TREE_COLUMN_NAME_NAME, TRUE, L"Name", 200, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PV_LAYOUT_TREE_COLUMN_NAME_VALUE, TRUE, L"Value", 800, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PV_LAYOUT_TREE_COLUMN_NAME_NAME, TRUE, PhLocalizeString(L"Name"), 200, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PV_LAYOUT_TREE_COLUMN_NAME_VALUE, TRUE, PhLocalizeString(L"Value"), 800, PH_ALIGN_LEFT, 1, 0);
 
     //TreeNew_SetTriState(Context->TreeNewHandle, TRUE);
     //TreeNew_SetSort(Context->TreeNewHandle, PV_LAYOUT_TREE_COLUMN_NAME_NAME, NoSortOrder);
@@ -338,7 +338,7 @@ BOOLEAN NTAPI PvLayoutTreeNewCallback(
             {
             case PV_LAYOUT_TREE_COLUMN_NAME_NAME:
                 {
-                    getCellText->Text = PhGetStringRef(node->Name);
+                    getCellText->Text = PhLocalizeStringRefContextValue(L"typed-value", PhGetStringRef(node->Name));
                 }
                 break;
             case PV_LAYOUT_TREE_COLUMN_NAME_VALUE:
@@ -585,12 +585,12 @@ PPH_STRING PvLayoutGetRelativeTimeString(
 
     time.QuadPart = *Time;
     PhQuerySystemTime(&currentTime);
-    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - time.QuadPart));
+    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - time.QuadPart));
 
     PhLargeIntegerToLocalSystemTime(&timeFields, &time);
     timeString = PH_AUTO(PvLayoutPeFormatDateTime(&timeFields));
 
-    return PhFormatString(L"%s (%s ago)", timeString->Buffer, timeRelativeString->Buffer);
+    return PhFormatString(PhLocalizeString(L"%s (%s ago)"), timeString->Buffer, timeRelativeString->Buffer);
 }
 
 PWSTR PvLayoutNameFlagsToString(
@@ -625,15 +625,15 @@ PPH_STRING PvLayoutSteamFlagsToString(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (Flags & STREAM_LAYOUT_ENTRY_IMMOVABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"Immovable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Immovable, "));
     if (Flags & STREAM_LAYOUT_ENTRY_PINNED)
-        PhAppendStringBuilder2(&stringBuilder, L"Pinned, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Pinned, "));
     if (Flags & STREAM_LAYOUT_ENTRY_RESIDENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Resident, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Resident, "));
     if (Flags & STREAM_LAYOUT_ENTRY_NO_CLUSTERS_ALLOCATED)
-        PhAppendStringBuilder2(&stringBuilder, L"No clusters allocated, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"No clusters allocated, "));
     if (Flags & STREAM_LAYOUT_ENTRY_HAS_INFORMATION)
-        PhAppendStringBuilder2(&stringBuilder, L"Has parsed information, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Has parsed information, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -684,10 +684,10 @@ VOID PvLayoutSetStatusMessage(
 
     statusMessage = PhGetStatusMessage(Status, 0);
     PhMoveReference(&Context->StatusMessage, PhConcatStrings2(
-        L"Unable to query file layout information:\n",
-        PhGetStringOrDefault(statusMessage, L"Unknown error.")
+        PhLocalizeString(L"Unable to query file layout information:\n"),
+        PhGetStringOrDefault(statusMessage, PhLocalizeString(L"Unknown error."))
         ));
-    TreeNew_SetEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
+    TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &Context->StatusMessage->sr, 0);
     PhClearReference(&statusMessage);
 }
 
@@ -1384,7 +1384,7 @@ INT_PTR CALLBACK PvpPeLayoutDlgProc(
                     if (numberOfNodes != 0)
                     {
                         menu = PhCreateEMenu();
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"Copy", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                         PhInsertCopyCellEMenuItem(menu, USHRT_MAX, context->TreeNewHandle, contextMenuEvent->Column);
 
                         selectedItem = PhShowEMenu(

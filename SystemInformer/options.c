@@ -222,7 +222,7 @@ static HTREEITEM PhpTreeViewInsertItem(
     insert.hParent = TVI_ROOT;
     insert.hInsertAfter = HandleInsertAfter;
     insert.item.mask = TVIF_TEXT | TVIF_PARAM;
-    insert.item.pszText = (PWSTR)Text;
+    insert.item.pszText = (PWSTR)PhLocalizeStringContext(L"options-section", Text);
     insert.item.lParam = (LPARAM)Context;
 
     return TreeView_InsertItem(OptionsTreeControl, &insert);
@@ -560,7 +560,7 @@ INT_PTR CALLBACK PhOptionsDialogProc(
                         hwndDlg,
                         TD_YES_BUTTON | TD_NO_BUTTON,
                         TD_WARNING_ICON,
-                        L"Do you want to reset all settings and restart System Informer?",
+                        PhLocalizeString(L"Do you want to reset all settings and restart System Informer?"),
                         L""
                         ) == IDYES)
                     {
@@ -594,7 +594,7 @@ INT_PTR CALLBACK PhOptionsDialogProc(
                         hwndDlg,
                         TD_YES_BUTTON | TD_NO_BUTTON,
                         TD_INFORMATION_ICON,
-                        L"Do you want to clean up unused settings?",
+                        PhLocalizeString(L"Do you want to clean up unused settings?"),
                         L""
                         ) == IDYES)
                     {
@@ -1210,7 +1210,7 @@ VOID PhpSetDefaultTaskManager(
         }
 
         if (!NT_SUCCESS(status))
-            PhShowStatus(ParentWindowHandle, L"Unable to replace Task Manager", status, 0);
+            PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to replace Task Manager"), status, 0);
 
         //PhSaveSettings2(PhSettingsFileName);
     }
@@ -1538,13 +1538,13 @@ VOID PhpRefreshTaskManagerState(
 
     if (PhpIsDefaultTaskManager())
     {
-        PhSetWindowText(GetDlgItem(WindowHandle, IDC_DEFSTATE), L"System Informer is the default Task Manager:");
-        PhSetWindowText(GetDlgItem(WindowHandle, IDC_REPLACETASKMANAGER), L"Restore default...");
+        PhSetWindowText(GetDlgItem(WindowHandle, IDC_DEFSTATE), PhLocalizeString(L"System Informer is the default Task Manager:"));
+        PhSetWindowText(GetDlgItem(WindowHandle, IDC_REPLACETASKMANAGER), PhLocalizeString(L"Restore default..."));
     }
     else
     {
-        PhSetWindowText(GetDlgItem(WindowHandle, IDC_DEFSTATE), L"System Informer is not the default Task Manager:");
-        PhSetWindowText(GetDlgItem(WindowHandle, IDC_REPLACETASKMANAGER), L"Make default...");
+        PhSetWindowText(GetDlgItem(WindowHandle, IDC_DEFSTATE), PhLocalizeString(L"System Informer is not the default Task Manager:"));
+        PhSetWindowText(GetDlgItem(WindowHandle, IDC_REPLACETASKMANAGER), PhLocalizeString(L"Make default..."));
     }
 }
 
@@ -1593,6 +1593,9 @@ static VOID PhpAdvancedPageLoad(
 
     listViewHandle = GetDlgItem(hwndDlg, IDC_SETTINGS);
 
+    ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE),
+        PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE) == PH_LANGUAGE_CHINESE_SIMPLIFIED ? 1 : 0);
+
     PhSetDialogItemValue(hwndDlg, IDC_SAMPLECOUNT, PhGetIntegerSetting(SETTING_SAMPLE_COUNT), FALSE);
     SetDlgItemCheckForSetting(hwndDlg, IDC_SAMPLECOUNTAUTOMATIC, SETTING_SAMPLE_COUNT_AUTOMATIC);
 
@@ -1601,40 +1604,40 @@ static VOID PhpAdvancedPageLoad(
 
     if (!ReloadOnly)
     {
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_SINGLE_INSTANCE, L"Allow only one instance", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENCLOSED, L"Hide when closed", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED, L"Hide when minimized", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_START_ATLOGON, L"Start when I log on", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_START_HIDDEN, L"Start hidden", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_WARNINGS, L"Enable warnings", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_DRIVER, L"Enable kernel-mode driver", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MONOSPACE, L"Enable monospace fonts", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_PLUGINS, L"Enable plugins", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS, L"Enable undecorated symbols", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS, L"Enable AVX extensions (experimental)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS, L"Enable column header totals (experimental)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE, L"Enable cycle-based CPU usage", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE, L"Enable low-latency mode (experimental)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING, L"Enable fixed graph scaling (experimental)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW, L"Enable tray information window", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE, L"Enable new memory strings dialog", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, L"Remember last selected window", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, L"Enable theme support (experimental)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, L"Enable start as admin (experimental)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE, L"Enable streamer mode (disable window capture) (experimental)", NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_SINGLE_INSTANCE, PhLocalizeString(L"Allow only one instance"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENCLOSED, PhLocalizeString(L"Hide when closed"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED, PhLocalizeString(L"Hide when minimized"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_START_ATLOGON, PhLocalizeString(L"Start when I log on"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_START_HIDDEN, PhLocalizeString(L"Start hidden"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_WARNINGS, PhLocalizeString(L"Enable warnings"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_DRIVER, PhLocalizeString(L"Enable kernel-mode driver"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MONOSPACE, PhLocalizeString(L"Enable monospace fonts"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_PLUGINS, PhLocalizeString(L"Enable plugins"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS, PhLocalizeString(L"Enable undecorated symbols"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS, PhLocalizeString(L"Enable AVX extensions (experimental)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS, PhLocalizeString(L"Enable column header totals (experimental)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE, PhLocalizeString(L"Enable cycle-based CPU usage"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE, PhLocalizeString(L"Enable low-latency mode (experimental)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING, PhLocalizeString(L"Enable fixed graph scaling (experimental)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW, PhLocalizeString(L"Enable tray information window"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE, PhLocalizeString(L"Enable new memory strings dialog"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, PhLocalizeString(L"Remember last selected window"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, PhLocalizeString(L"Enable theme support (experimental)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, PhLocalizeString(L"Enable start as admin (experimental)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE, PhLocalizeString(L"Enable streamer mode (disable window capture) (experimental)"), NULL);
         //PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LINUX_SUPPORT, L"Enable Windows subsystem for Linux support", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE, L"Resolve network addresses", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH, L"Resolve DNS over HTTPS (DoH)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS, L"Show tooltips instantly", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY, L"Check images for coherency", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STAGE2, L"Check images for digital signatures", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2, L"Check services for digital signatures", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ICON_SINGLE_CLICK, L"Single-click tray icons", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ICON_TOGGLE_VISIBILITY, L"Icon click toggles visibility", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE, L"Include usage of collapsed processes", NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE, PhLocalizeString(L"Resolve network addresses"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH, PhLocalizeString(L"Resolve DNS over HTTPS (DoH)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS, PhLocalizeString(L"Show tooltips instantly"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY, PhLocalizeString(L"Check images for coherency"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STAGE2, PhLocalizeString(L"Check images for digital signatures"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2, PhLocalizeString(L"Check services for digital signatures"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ICON_SINGLE_CLICK, PhLocalizeString(L"Single-click tray icons"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ICON_TOGGLE_VISIBILITY, PhLocalizeString(L"Icon click toggles visibility"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE, PhLocalizeString(L"Include usage of collapsed processes"), NULL);
         if (WindowsVersion >= WINDOWS_10)
-            PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_PROCESS_MONITOR, L"Enable process monitor (experimental)", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, L"Show advanced options", NULL);
+            PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_PROCESS_MONITOR, PhLocalizeString(L"Enable process monitor (experimental)"), NULL);
+        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, PhLocalizeString(L"Show advanced options"), NULL);
     }
 
     SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_SINGLE_INSTANCE, SETTING_ALLOW_ONLY_ONE_INSTANCE);
@@ -1697,8 +1700,8 @@ static VOID PhpOptionsNotifyChangeCallback(
             PhMainWndHandle,
             TD_YES_BUTTON | TD_NO_BUTTON,
             TD_INFORMATION_ICON,
-            L"One or more options you have changed requires a restart of System Informer.",
-            L"Do you want to restart System Informer now?"
+            PhLocalizeString(L"One or more options you have changed requires a restart of System Informer."),
+            PhLocalizeString(L"Do you want to restart System Informer now?")
             ) == IDYES)
         {
             SystemInformer_PrepareForEarlyShutdown();
@@ -1735,8 +1738,8 @@ VOID PhShowOptionsRestartRequired(
         ownerWindowHandle,
         TD_YES_BUTTON | TD_NO_BUTTON,
         TD_INFORMATION_ICON,
-        L"One or more options you have changed requires a restart of System Informer.",
-        L"Do you want to restart System Informer now?"
+        PhLocalizeString(L"One or more options you have changed requires a restart of System Informer."),
+        PhLocalizeString(L"Do you want to restart System Informer now?")
         ) == IDYES)
     {
         SystemInformer_PrepareForEarlyShutdown();
@@ -1783,8 +1786,8 @@ BOOLEAN PhShowOptionsDefaultInstallLocation(
                         ParentWindowHandle,
                         TD_YES_BUTTON | TD_NO_BUTTON,
                         TD_WARNING_ICON,
-                        L"WARNING: You have not installed System Informer into a secure location.",
-                        L"%s is not recommended when running System Informer from outside a secure location (e.g. Program Files).\r\n\r\nAre you sure you want to continue?",
+                        PhLocalizeString(L"WARNING: You have not installed System Informer into a secure location."),
+                        PhLocalizeString(L"%s is not recommended when running System Informer from outside a secure location (e.g. Program Files).\r\n\r\nAre you sure you want to continue?"),
                         Message
                         ) == IDNO)
                     {
@@ -1814,6 +1817,21 @@ static VOID PhpAdvancedPageSave(
 
     if (!hwndDlg)
         return;
+
+    {
+        LONG languageIndex = ComboBox_GetCurSel(GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE));
+
+        if (languageIndex != CB_ERR)
+        {
+            ULONG language = languageIndex == 1 ? PH_LANGUAGE_CHINESE_SIMPLIFIED : PH_LANGUAGE_ENGLISH;
+
+            if (language != PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE))
+            {
+                PhSetIntegerSetting(SETTING_INTERFACE_LANGUAGE, language);
+                RestartRequired = TRUE;
+            }
+        }
+    }
 
     themeSupportWasEnabled = !!PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT);
 
@@ -1969,6 +1987,15 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
             ULONG i;
             LOGFONT font;
 
+            {
+                HWND languageCombo = GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE);
+                ULONG language = PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE);
+
+                ComboBox_AddString(languageCombo, L"English");
+                ComboBox_AddString(languageCombo, L"\x7b80\x4f53\x4e2d\x6587");
+                ComboBox_SetCurSel(languageCombo, language == PH_LANGUAGE_CHINESE_SIMPLIFIED ? 1 : 0);
+            }
+
             comboBoxHandle = GetDlgItem(hwndDlg, IDC_MAXSIZEUNIT);
             ListViewHandle = GetDlgItem(hwndDlg, IDC_SETTINGS);
 
@@ -1977,13 +2004,14 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
             PhInitializeLayoutManager(&LayoutManager, hwndDlg);
             PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_SEARCHENGINE), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_PEVIEWER), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&LayoutManager, ListViewHandle, NULL, PH_ANCHOR_ALL);
             PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_DBGHELPSEARCHPATH), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
 
             PhSetListViewStyle(ListViewHandle, FALSE, TRUE);
             ListView_SetExtendedListViewStyleEx(ListViewHandle, LVS_EX_CHECKBOXES, LVS_EX_CHECKBOXES);
             PhSetControlTheme(ListViewHandle, L"explorer");
-            PhAddListViewColumn(ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 250, L"Name");
+            PhAddListViewColumn(ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 250, PhLocalizeString(L"Name"));
             PhSetExtendedListView(ListViewHandle);
 
             for (i = 0; i < RTL_NUMBER_OF(PhSizeUnitNames); i++)
@@ -2255,9 +2283,9 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                                         {
                                             PhShowInformation2(
                                                 PhOptionsWindowHandle,
-                                                L"Unable to configure this option.",
+                                                PhLocalizeString(L"Unable to configure this option."),
                                                 L"%s",
-                                                L"You need to enable at minimum one tray icon (View menu > Tray Icons) before enabling the hide option."
+                                                PhLocalizeString(L"You need to enable at minimum one tray icon (View menu > Tray Icons) before enabling the hide option.")
                                                 );
                                             SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
                                             return TRUE;
@@ -2272,9 +2300,9 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                                         {
                                             PhShowInformation2(
                                                 PhOptionsWindowHandle,
-                                                L"Unable to enable option start as admin.",
+                                                PhLocalizeString(L"Unable to enable option start as admin."),
                                                 L"%s",
-                                                L"You need to enable this option with administrative privileges."
+                                                PhLocalizeString(L"You need to enable this option with administrative privileges.")
                                                 );
 
                                             SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
@@ -2308,7 +2336,7 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                                             {
                                                 PhShowStatus(
                                                     PhOptionsWindowHandle,
-                                                    L"Unable to enable start as admin.",
+                                                    PhLocalizeString(L"Unable to enable start as admin."),
                                                     0,
                                                     HRESULT_CODE(status)
                                                     );
@@ -2454,7 +2482,7 @@ static INT_PTR CALLBACK PhpOptionsAdvancedEditDlgProc(
 
             PhSetApplicationWindowIcon(hwndDlg);
 
-            PhSetWindowText(hwndDlg, L"Setting Editor");
+            PhSetWindowText(hwndDlg, PhLocalizeString(L"Setting Editor"));
             PhCenterWindow(hwndDlg, GetParent(hwndDlg));
 
             PhSetWindowContext(hwndDlg, PH_WINDOW_CONTEXT_DEFAULT, editContext);
@@ -2493,7 +2521,7 @@ static INT_PTR CALLBACK PhpOptionsAdvancedEditDlgProc(
             }
             else
             {
-                PhSetDialogItemText(hwndDlg, IDC_DESCRIPTION, L"No schema description available.");
+                PhSetDialogItemText(hwndDlg, IDC_DESCRIPTION, PhLocalizeString(L"No schema description available."));
             }
 
             if (editContext->SettingSchema)
@@ -2550,8 +2578,8 @@ static INT_PTR CALLBACK PhpOptionsAdvancedEditDlgProc(
                         {
                             PhShowWarning2(
                                 hwndDlg,
-                                L"The value is outside the schema's supported values.",
-                                L"\"%s\" is not one of the supported values (%s).\r\nThe value was applied anyway.",
+                                PhLocalizeString(L"The value is outside the schema's supported values."),
+                                PhLocalizeString(L"\"%s\" is not one of the supported values (%s).\r\nThe value was applied anyway."),
                                 settingValue->Buffer,
                                 PhGetString(warning)
                                 );
@@ -2628,6 +2656,8 @@ typedef struct _PH_OPTIONS_ADVANCED_CONTEXT
 
     PVOID SchemaObject;     // Root settings.schema.json object (owns the tree, freed on delete).
     PVOID SchemaProperties; // The "properties" object inside SchemaObject (not owned).
+    PVOID LocalizedSchemaObject; // Optional translated annotations; constraints prefer the English schema.
+    PVOID LocalizedSchemaProperties;
 } PH_OPTIONS_ADVANCED_CONTEXT, *PPH_OPTIONS_ADVANCED_CONTEXT;
 
 typedef enum _PH_OPTIONS_ADVANCED_TREE_ITEM_MENU
@@ -2658,7 +2688,7 @@ typedef struct _PH_OPTIONS_ADVANCED_ROOT_NODE
     PPH_STRING ValueString;
     PPH_STRING DefaultString;
     PPH_STRING Description;     // Schema description, or NULL when no schema is loaded.
-    PVOID SettingSchema;       // Per-setting schema object (owned by Context->SchemaObject).
+    PVOID SettingSchema;       // Borrowed from one of Context's owned schema roots.
 
     PH_STRINGREF TextCache[PH_OPTIONS_ADVANCED_COLUMN_ITEM_MAXIMUM];
 } PH_OPTIONS_ADVANCED_ROOT_NODE, *PPH_OPTIONS_ADVANCED_ROOT_NODE;
@@ -2715,22 +2745,58 @@ END_SORT_FUNCTION
 // settings.schema.json support: load the schema describing every setting and use it to surface
 // descriptions, supported values and value validation in the advanced options editor.
 
-static VOID OptionsAdvancedLoadSchema(
-    _Inout_ PPH_OPTIONS_ADVANCED_CONTEXT Context
+static BOOLEAN OptionsAdvancedTryLoadSchema(
+    _In_ PCWSTR RelativePath,
+    _Out_ PVOID* Root,
+    _Out_ PVOID* Properties
     )
 {
     PPH_STRING fileName;
     PVOID object;
+    BOOLEAN result = FALSE;
 
-    if (fileName = PhGetApplicationDirectoryFileNameZ(L"resources\\settings.schema.json", TRUE))
+    *Root = NULL;
+    *Properties = NULL;
+
+    if (fileName = PhGetApplicationDirectoryFileNameZ(RelativePath, TRUE))
     {
         if (NT_SUCCESS(PhLoadJsonObjectFromFile(&object, &fileName->sr)))
         {
-            Context->SchemaObject = object;
-            Context->SchemaProperties = PhGetJsonObject(object, "properties");
+            PVOID properties = NULL;
+
+            if (PhGetJsonObjectType(object) == PH_JSON_OBJECT_TYPE_OBJECT)
+                properties = PhGetJsonObject(object, "properties");
+
+            if (properties && PhGetJsonObjectType(properties) == PH_JSON_OBJECT_TYPE_OBJECT)
+            {
+                *Root = object;
+                *Properties = properties;
+                result = TRUE;
+            }
+            else
+            {
+                PhFreeJsonObject(object);
+            }
         }
 
         PhDereferenceObject(fileName);
+    }
+
+    return result;
+}
+
+static VOID OptionsAdvancedLoadSchema(
+    _Inout_ PPH_OPTIONS_ADVANCED_CONTEXT Context
+    )
+{
+    // Accept both legacy resources/ placement and the build tool's root copy.
+    if (!OptionsAdvancedTryLoadSchema(L"resources\\settings.schema.json", &Context->SchemaObject, &Context->SchemaProperties))
+        OptionsAdvancedTryLoadSchema(L"settings.schema.json", &Context->SchemaObject, &Context->SchemaProperties);
+
+    if (PhGetCurrentLanguage() == PH_LANGUAGE_CHINESE_SIMPLIFIED)
+    {
+        if (!OptionsAdvancedTryLoadSchema(L"resources\\settings.schema.zh-CN.json", &Context->LocalizedSchemaObject, &Context->LocalizedSchemaProperties))
+            OptionsAdvancedTryLoadSchema(L"settings.schema.zh-CN.json", &Context->LocalizedSchemaObject, &Context->LocalizedSchemaProperties);
     }
 }
 
@@ -2744,6 +2810,12 @@ static VOID OptionsAdvancedFreeSchema(
         Context->SchemaObject = NULL;
         Context->SchemaProperties = NULL;
     }
+    if (Context->LocalizedSchemaObject)
+    {
+        PhFreeJsonObject(Context->LocalizedSchemaObject);
+        Context->LocalizedSchemaObject = NULL;
+        Context->LocalizedSchemaProperties = NULL;
+    }
 }
 
 // Returns the per-setting schema object (owned by Context->SchemaObject), or NULL.
@@ -2755,14 +2827,50 @@ static PVOID OptionsAdvancedGetSettingSchema(
     PVOID object;
     PPH_BYTES name;
 
-    if (!Context->SchemaProperties)
+    if (!Context->SchemaProperties && !Context->LocalizedSchemaProperties)
         return NULL;
 
     name = PhConvertUtf16ToUtf8Ex(Name->Buffer, Name->Length);
-    object = PhGetJsonObject(Context->SchemaProperties, name->Buffer);
+    object = Context->SchemaProperties ? PhGetJsonObject(Context->SchemaProperties, name->Buffer) : NULL;
+    if (object && PhGetJsonObjectType(object) != PH_JSON_OBJECT_TYPE_OBJECT)
+        object = NULL;
+    if (!object && Context->LocalizedSchemaProperties)
+    {
+        object = PhGetJsonObject(Context->LocalizedSchemaProperties, name->Buffer);
+        if (object && PhGetJsonObjectType(object) != PH_JSON_OBJECT_TYPE_OBJECT)
+            object = NULL;
+    }
     PhDereferenceObject(name);
 
     return object;
+}
+
+static PPH_STRING OptionsAdvancedGetSettingDescription(
+    _In_ PPH_OPTIONS_ADVANCED_CONTEXT Context,
+    _In_ PCPH_STRINGREF Name,
+    _In_opt_ PVOID SettingSchema
+    )
+{
+    PPH_STRING description = NULL;
+
+    if (Context->LocalizedSchemaProperties)
+    {
+        PPH_BYTES name = PhConvertUtf16ToUtf8Ex(Name->Buffer, Name->Length);
+        PVOID object = PhGetJsonObject(Context->LocalizedSchemaProperties, name->Buffer);
+
+        if (object && PhGetJsonObjectType(object) == PH_JSON_OBJECT_TYPE_OBJECT)
+            description = PhGetJsonValueAsString(object, "description");
+
+        PhDereferenceObject(name);
+
+        if (PhIsNullOrEmptyString(description))
+            PhClearReference(&description);
+    }
+
+    if (!description && SettingSchema)
+        description = PhGetJsonValueAsString(SettingSchema, "description");
+
+    return description;
 }
 
 // Finds a constraint node (e.g. "enum", "minimum", "maximum") either at the top level of the
@@ -2794,8 +2902,8 @@ static PVOID OptionsAdvancedFindSchemaNode(
     return NULL;
 }
 
-// Builds a human-readable supported-values hint. Schema constraints are expressed in decimal;
-// integer settings are entered/displayed in hexadecimal, so integer constraints are converted.
+// Builds a human-readable supported-values hint. Numeric schema constraints are
+// decimal; string enum members already use the settings file's hexadecimal form.
 static PPH_STRING OptionsAdvancedFormatSupportedValues(
     _In_ PVOID SettingSchema,
     _In_ PH_SETTING_TYPE Type
@@ -2818,7 +2926,7 @@ static PPH_STRING OptionsAdvancedFormatSupportedValues(
         BOOLEAN first = TRUE;
 
         if (Type == IntegerSettingType)
-            PhAppendStringBuilder2(&stringBuilder, L"(hex) ");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"(hex) "));
 
         for (ULONG i = 0; i < count; i++)
         {
@@ -2838,7 +2946,9 @@ static PPH_STRING OptionsAdvancedFormatSupportedValues(
             {
                 ULONG64 integer;
 
-                if (PhStringToInteger64(&value->sr, 10, &integer))
+                ULONG radix = PhGetJsonObjectType(element) == PH_JSON_OBJECT_TYPE_STRING ? 16 : 10;
+
+                if (PhStringToInteger64(&value->sr, radix, &integer))
                     PhAppendFormatStringBuilder(&stringBuilder, L"%I64x", integer);
                 else
                     PhAppendStringBuilder(&stringBuilder, &value->sr);
@@ -2857,7 +2967,7 @@ static PPH_STRING OptionsAdvancedFormatSupportedValues(
         ULONG64 maximum = maximumNode ? (ULONG64)PhGetJsonInt64Object(maximumNode) : 0;
 
         if (Type == IntegerSettingType)
-            PhAppendFormatStringBuilder(&stringBuilder, L"(hex) %I64x - %I64x", minimum, maximum);
+            PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"(hex) %I64x - %I64x"), minimum, maximum);
         else
             PhAppendFormatStringBuilder(&stringBuilder, L"%I64u - %I64u", minimum, maximum);
     }
@@ -2866,10 +2976,10 @@ static PPH_STRING OptionsAdvancedFormatSupportedValues(
         switch (Type)
         {
         case StringSettingType:
-            PhAppendStringBuilder2(&stringBuilder, L"String");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"String"));
             break;
         case IntegerSettingType:
-            PhAppendStringBuilder2(&stringBuilder, L"Integer (hex)");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Integer (hex)"));
             break;
         case IntegerPairSettingType:
             PhAppendStringBuilder2(&stringBuilder, L"x,y");
@@ -2885,7 +2995,8 @@ static PPH_STRING OptionsAdvancedFormatSupportedValues(
 
 // Validates Value against the schema's enum/range constraints. Returns TRUE when the value is
 // acceptable (or unconstrained); on FALSE, Warning receives the supported-values hint. Comparisons
-// are numeric so that hexadecimal entry never clashes with the schema's decimal constraints.
+// are numeric, interpreting string enum members in the stored hexadecimal form
+// and JSON numeric members/range constraints as decimal.
 _Success_(return)
 static BOOLEAN OptionsAdvancedValidateAgainstSchema(
     _In_ PVOID SettingSchema,
@@ -2925,7 +3036,9 @@ static BOOLEAN OptionsAdvancedValidateAgainstSchema(
             {
                 ULONG64 member64;
 
-                if (PhStringToInteger64(&member->sr, 10, &member64) && member64 == value64)
+                ULONG radix = PhGetJsonObjectType(element) == PH_JSON_OBJECT_TYPE_STRING ? 16 : 10;
+
+                if (PhStringToInteger64(&member->sr, radix, &member64) && member64 == value64)
                     match = TRUE;
             }
             else if (PhEqualString(member, Value, FALSE))
@@ -3067,8 +3180,7 @@ PPH_OPTIONS_ADVANCED_ROOT_NODE AddOptionsAdvancedNode(
     node->DefaultString = PhCreateString2(&Setting->DefaultValue);
     node->SettingSchema = OptionsAdvancedGetSettingSchema(Context, &Setting->Name);
 
-    if (node->SettingSchema)
-        node->Description = PhGetJsonValueAsString(node->SettingSchema, "description");
+    node->Description = OptionsAdvancedGetSettingDescription(Context, &Setting->Name, node->SettingSchema);
 
     PhAddEntryHashtable(Context->NodeHashtable, &node);
     PhAddItemList(Context->NodeList, node);
@@ -3198,16 +3310,16 @@ BOOLEAN NTAPI OptionsAdvancedTreeNewCallback(
                     switch (node->Type)
                     {
                     case StringSettingType:
-                        PhInitializeStringRef(&getCellText->Text, L"String");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"String"));
                         break;
                     case IntegerSettingType:
-                        PhInitializeStringRef(&getCellText->Text, L"Integer");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Integer"));
                         break;
                     case IntegerPairSettingType:
-                        PhInitializeStringRef(&getCellText->Text, L"IntegerPair");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"IntegerPair"));
                         break;
                     case ScalableIntegerPairSettingType:
-                        PhInitializeStringRef(&getCellText->Text, L"ScalableIntegerPair");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"ScalableIntegerPair"));
                         break;
                     }
                 }
@@ -3420,11 +3532,11 @@ VOID InitializeOptionsAdvancedTree(
     TreeNew_SetRedraw(Context->TreeNewHandle, FALSE);
     TreeNew_SetCallback(Context->TreeNewHandle, OptionsAdvancedTreeNewCallback, Context);
 
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_NAME, TRUE, L"Name", 200, PH_ALIGN_LEFT, 0, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_TYPE, TRUE, L"Type", 100, PH_ALIGN_LEFT, 1, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_VALUE, TRUE, L"Value", 200, PH_ALIGN_LEFT, 2, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_DEFAULT, TRUE, L"Default", 200, PH_ALIGN_LEFT, 3, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_DESCRIPTION, TRUE, L"Description", 300, PH_ALIGN_LEFT, 4, 0, FALSE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_NAME, TRUE, PhLocalizeString(L"Name"), 200, PH_ALIGN_LEFT, 0, 0, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_TYPE, TRUE, PhLocalizeString(L"Type"), 100, PH_ALIGN_LEFT, 1, 0, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_VALUE, TRUE, PhLocalizeString(L"Value"), 200, PH_ALIGN_LEFT, 2, 0, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_DEFAULT, TRUE, PhLocalizeString(L"Default"), 200, PH_ALIGN_LEFT, 3, 0, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PH_OPTIONS_ADVANCED_COLUMN_ITEM_DESCRIPTION, TRUE, PhLocalizeString(L"Description"), 300, PH_ALIGN_LEFT, 4, 0, FALSE);
 
     OptionsAdvancedLoadSchema(Context);
 
@@ -3592,7 +3704,7 @@ INT_PTR CALLBACK PhpOptionsAdvancedDlgProc(
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchBoxHandle,
-                L"Search settings...",
+                PhLocalizeString(L"Search settings..."),
                 SETTING_SEARCH_OPTIONS_REGEX,
                 SETTING_SEARCH_OPTIONS_CASE_SENSITIVE,
                 PhpOptionsAdvancedSearchControlCallback,
@@ -3655,11 +3767,11 @@ INT_PTR CALLBACK PhpOptionsAdvancedDlgProc(
                         break;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, hidemodifiedMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIDE_MODIFIED, L"Hide modified", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, hidedefaultMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIDE_DEFAULT, L"Hide default", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, hidemodifiedMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIDE_MODIFIED, PhLocalizeString(L"Hide modified"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, hidedefaultMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIDE_DEFAULT, PhLocalizeString(L"Hide default"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, highlightmodifiedMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIGHLIGHT_MODIFIED, L"Highlight modified", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, highlightdefaultMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIGHLIGHT_DEFAULT, L"Highlight default", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, highlightmodifiedMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIGHLIGHT_MODIFIED, PhLocalizeString(L"Highlight modified"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, highlightdefaultMenuItem = PhCreateEMenuItem(0, PH_OPTIONS_ADVANCED_TREE_ITEM_MENU_HIGHLIGHT_DEFAULT, PhLocalizeString(L"Highlight default"), NULL, NULL), ULONG_MAX);
 
                     if (context->HideModified)
                         hidemodifiedMenuItem->Flags |= PH_EMENU_CHECKED;
@@ -3780,9 +3892,9 @@ INT_PTR CALLBACK PhpOptionsAdvancedDlgProc(
                     PPH_EMENU_ITEM item;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, L"&Reset", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, PhLocalizeString(L"&Reset"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyCellEMenuItem(menu, IDC_COPY, context->TreeNewHandle, contextMenuEvent->Column);
 
                     item = PhShowEMenu(
@@ -3990,27 +4102,27 @@ INT_PTR CALLBACK PhpOptionsHighlightingDlgProc(
             HighlightingListViewHandle = GetDlgItem(hwndDlg, IDC_LIST);
             PhSetListViewStyle(HighlightingListViewHandle, FALSE, TRUE);
             ListView_SetExtendedListViewStyleEx(HighlightingListViewHandle, LVS_EX_CHECKBOXES, LVS_EX_CHECKBOXES);
-            PhAddListViewColumn(HighlightingListViewHandle, 0, 0, 0, LVCFMT_LEFT, 240, L"Name");
+            PhAddListViewColumn(HighlightingListViewHandle, 0, 0, 0, LVCFMT_LEFT, 240, PhLocalizeString(L"Name"));
             PhSetExtendedListView(HighlightingListViewHandle);
             ExtendedListView_SetItemColorFunction(HighlightingListViewHandle, PhpColorItemColorFunction);
             ListView_EnableGroupView(HighlightingListViewHandle, TRUE);
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_PROCESSES_AND_THREADS, L"Processes");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_THREADS, L"Threads");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_NETWORK, L"Network");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_ENVIRONMENT, L"Environment");
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_PROCESSES_AND_THREADS, PhLocalizeString(L"Processes"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_THREADS, PhLocalizeString(L"Threads"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_NETWORK, PhLocalizeString(L"Network"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_ENVIRONMENT, PhLocalizeString(L"Environment"));
             PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_WMI, L"WMI");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_TOKEN, L"Token");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_MEMORY, L"Memory");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_MODULES, L"Modules");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_IMAGES, L"Images and DLLs");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_HANDLES, L"Handles");
-            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_SERVICES, L"Services");
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_TOKEN, PhLocalizeString(L"Token"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_MEMORY, PhLocalizeString(L"Memory"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_MODULES, PhLocalizeString(L"Modules"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_IMAGES, PhLocalizeString(L"Images and DLLs"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_HANDLES, PhLocalizeString(L"Handles"));
+            PhAddListViewGroup(HighlightingListViewHandle, PH_OPTIONS_HIGHLIGHTING_GROUP_SERVICES, PhLocalizeString(L"Services"));
 
             for (ULONG i = 0; i < RTL_NUMBER_OF(ColorItems); i++)
             {
                 INT lvItemIndex;
 
-                lvItemIndex = PhAddListViewGroupItem(HighlightingListViewHandle, ColorItems[i].GroupId, MAXINT, ColorItems[i].Name, &ColorItems[i]);
+                lvItemIndex = PhAddListViewGroupItem(HighlightingListViewHandle, ColorItems[i].GroupId, MAXINT, PhLocalizeString(ColorItems[i].Name), &ColorItems[i]);
                 ColorItems[i].CurrentColor = PhGetIntegerSetting(ColorItems[i].SettingName);
                 ColorItems[i].CurrentUse = !!PhGetIntegerSetting(ColorItems[i].UseSettingName);
                 ListView_SetCheckState(HighlightingListViewHandle, lvItemIndex, ColorItems[i].CurrentUse);
@@ -4140,7 +4252,7 @@ INT_PTR CALLBACK PhpOptionsHighlightingDlgProc(
 
                         if (PhGetListViewItemParam(HighlightingListViewHandle, getInfoTip->iItem, &colorItem))
                         {
-                            PhInitializeStringRefLongHint(&tip, colorItem->Description);
+                            PhInitializeStringRefLongHint(&tip, PhLocalizeString(colorItem->Description));
                             PhCopyListViewInfoTip(getInfoTip, &tip);
                         }
                     }
@@ -4169,7 +4281,7 @@ INT_PTR CALLBACK PhpOptionsHighlightingDlgProc(
                 if (ColorItem = PhGetSelectedListViewItemParam(HighlightingListViewHandle))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, L"&Reset", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, PhLocalizeString(L"&Reset"), NULL, NULL), ULONG_MAX);
 
                     item = PhShowEMenu(
                         menu,
@@ -4217,7 +4329,7 @@ INT_PTR CALLBACK PhpOptionsHighlightingDlgProc(
                 point.y = GET_Y_LPARAM(lParam);
 
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, L"&Reset", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, PhLocalizeString(L"&Reset"), NULL, NULL), ULONG_MAX);
 
                 item = PhShowEMenu(
                     menu,
@@ -4310,11 +4422,11 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
             IconListViewHandle = GetDlgItem(hwndDlg, IDC_TRAYICON_ICONLIST);
             PhSetListViewStyle(IconListViewHandle, FALSE, TRUE);
             ListView_SetExtendedListViewStyleEx(IconListViewHandle, LVS_EX_CHECKBOXES, LVS_EX_CHECKBOXES);
-            PhAddListViewColumn(IconListViewHandle, 0, 0, 0, LVCFMT_LEFT, 230, L"Name");
+            PhAddListViewColumn(IconListViewHandle, 0, 0, 0, LVCFMT_LEFT, 230, PhLocalizeString(L"Name"));
             PhSetExtendedListView(IconListViewHandle);
             ListView_EnableGroupView(IconListViewHandle, TRUE);
-            PhAddListViewGroup(IconListViewHandle, PH_OPTIONS_TRAY_ICON_GROUP_NOTIFICATIONS, L"Notifications");
-            PhAddListViewGroup(IconListViewHandle, PH_OPTIONS_TRAY_ICON_GROUP_TRAY_ICONS, L"Tray icons");
+            PhAddListViewGroup(IconListViewHandle, PH_OPTIONS_TRAY_ICON_GROUP_NOTIFICATIONS, PhLocalizeString(L"Notifications"));
+            PhAddListViewGroup(IconListViewHandle, PH_OPTIONS_TRAY_ICON_GROUP_TRAY_ICONS, PhLocalizeString(L"Tray icons"));
 
             for (ULONG i = 0; i < RTL_NUMBER_OF(TrayIconNotifyItems); i++)
             {
@@ -4330,7 +4442,7 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
                     IconListViewHandle,
                     PH_OPTIONS_TRAY_ICON_GROUP_NOTIFICATIONS,
                     MAXINT,
-                    TrayIconNotifyItems[i].Name,
+                    PhLocalizeString(TrayIconNotifyItems[i].Name),
                     &TrayIconNotifyItems[i]
                     );
                 ListView_SetCheckState(IconListViewHandle, lvItemIndex, !!(notifyMask & TrayIconNotifyItems[i].Bit));
@@ -4480,10 +4592,10 @@ INT_PTR CALLBACK PhpOptionsThemesDlgProc(
             SetDlgItemCheckForSetting(hwndDlg, IDC_ENABLETHEME, SETTING_ENABLE_THEME_SUPPORT);
 
             comboHandle = GetDlgItem(hwndDlg, IDC_THEMEMODE);
-            ComboBox_AddString(comboHandle, L"Automatic");
-            ComboBox_AddString(comboHandle, L"Light");
-            ComboBox_AddString(comboHandle, L"Dark");
-            ComboBox_AddString(comboHandle, L"Custom");
+            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Automatic"));
+            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Light"));
+            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Dark"));
+            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Custom"));
             ComboBox_SetCurSel(comboHandle, PhGetIntegerSetting(SETTING_THEME_MODE));
             EnableWindow(comboHandle, PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT) != 0);
         }
@@ -4546,13 +4658,13 @@ INT_PTR CALLBACK PhpOptionsGraphsDlgProc(
             // Highlighting
             PhpGraphListViewHandle = GetDlgItem(hwndDlg, IDC_LIST);
             PhSetListViewStyle(PhpGraphListViewHandle, FALSE, TRUE);
-            PhAddListViewColumn(PhpGraphListViewHandle, 0, 0, 0, LVCFMT_LEFT, 240, L"Name");
+            PhAddListViewColumn(PhpGraphListViewHandle, 0, 0, 0, LVCFMT_LEFT, 240, PhLocalizeString(L"Name"));
             PhSetExtendedListView(PhpGraphListViewHandle);
             ExtendedListView_SetItemColorFunction(PhpGraphListViewHandle, PhpColorItemColorFunction);
 
             for (ULONG i = 0; i < RTL_NUMBER_OF(PhpOptionsGraphColorItems); i++)
             {
-                INT lvItemIndex = PhAddListViewItem(PhpGraphListViewHandle, MAXINT, PhpOptionsGraphColorItems[i].Name, &PhpOptionsGraphColorItems[i]);
+                INT lvItemIndex = PhAddListViewItem(PhpGraphListViewHandle, MAXINT, PhLocalizeString(PhpOptionsGraphColorItems[i].Name), &PhpOptionsGraphColorItems[i]);
                 PhpOptionsGraphColorItems[i].CurrentColor = PhGetIntegerSetting(PhpOptionsGraphColorItems[i].SettingName);
             }
 
@@ -4690,7 +4802,7 @@ INT_PTR CALLBACK PhpOptionsGraphsDlgProc(
                 if (ColorItem = PhGetSelectedListViewItemParam(PhpGraphListViewHandle))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, L"&Reset", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_RESET, PhLocalizeString(L"&Reset"), NULL, NULL), ULONG_MAX);
 
                     item = PhShowEMenu(
                         menu,

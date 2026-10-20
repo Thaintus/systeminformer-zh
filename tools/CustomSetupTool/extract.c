@@ -252,7 +252,7 @@ NTSTATUS SetupExtractBuildCommitFiles(
             return status;
         }
 
-        PhInitFormatS(&format[0], L"Finalizing: ");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Finalizing: "));
         PhInitFormatS(&format[1], PhGetStringOrEmpty(baseName));
 
         if (PhFormatToBuffer(format, 2, string, sizeof(string), NULL))

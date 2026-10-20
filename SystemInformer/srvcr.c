@@ -41,13 +41,13 @@ INT_PTR CALLBACK PhpCreateServiceDlgProc(
 
             PhCenterWindow(hwndDlg, GetParent(hwndDlg));
 
-            PhAddComboBoxStringRefs(GetDlgItem(hwndDlg, IDC_TYPE), PhServiceTypeStrings, RTL_NUMBER_OF(PhServiceTypeStrings));
-            PhAddComboBoxStringRefs(GetDlgItem(hwndDlg, IDC_STARTTYPE), PhServiceStartTypeStrings, RTL_NUMBER_OF(PhServiceStartTypeStrings));
-            PhAddComboBoxStringRefs(GetDlgItem(hwndDlg, IDC_ERRORCONTROL), PhServiceErrorControlStrings, RTL_NUMBER_OF(PhServiceErrorControlStrings));
+            PhAddComboBoxStringRefsForDisplay(GetDlgItem(hwndDlg, IDC_TYPE), PhServiceTypeStrings, RTL_NUMBER_OF(PhServiceTypeStrings));
+            PhAddComboBoxStringRefsForDisplay(GetDlgItem(hwndDlg, IDC_STARTTYPE), PhServiceStartTypeStrings, RTL_NUMBER_OF(PhServiceStartTypeStrings));
+            PhAddComboBoxStringRefsForDisplay(GetDlgItem(hwndDlg, IDC_ERRORCONTROL), PhServiceErrorControlStrings, RTL_NUMBER_OF(PhServiceErrorControlStrings));
 
-            PhSelectComboBoxString(GetDlgItem(hwndDlg, IDC_TYPE), L"Own Process", FALSE);
-            PhSelectComboBoxString(GetDlgItem(hwndDlg, IDC_STARTTYPE), L"Demand Start", FALSE);
-            PhSelectComboBoxString(GetDlgItem(hwndDlg, IDC_ERRORCONTROL), L"Ignore", FALSE);
+            PhSelectComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_TYPE), L"Own Process");
+            PhSelectComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_STARTTYPE), L"Demand Start");
+            PhSelectComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_ERRORCONTROL), L"Ignore");
 
             if (!PhGetOwnTokenAttributes().Elevated)
             {
@@ -84,9 +84,9 @@ INT_PTR CALLBACK PhpCreateServiceDlgProc(
 
                     serviceName = PH_AUTO(PhGetWindowText(GetDlgItem(hwndDlg, IDC_NAME)));
                     serviceDisplayName = PH_AUTO(PhGetWindowText(GetDlgItem(hwndDlg, IDC_DISPLAYNAME)));
-                    serviceTypeString = PH_AUTO(PhGetWindowText(GetDlgItem(hwndDlg, IDC_TYPE)));
-                    serviceStartTypeString = PH_AUTO(PhGetWindowText(GetDlgItem(hwndDlg, IDC_STARTTYPE)));
-                    serviceErrorControlString = PH_AUTO(PhGetWindowText(GetDlgItem(hwndDlg, IDC_ERRORCONTROL)));
+                    serviceTypeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_TYPE)));
+                    serviceStartTypeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_STARTTYPE)));
+                    serviceErrorControlString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_ERRORCONTROL)));
                     serviceBinaryPath = PH_AUTO(PhGetWindowText(GetDlgItem(hwndDlg, IDC_BINARYPATH)));
 
                     serviceType = PhGetServiceTypeInteger(&serviceTypeString->sr);
@@ -95,7 +95,7 @@ INT_PTR CALLBACK PhpCreateServiceDlgProc(
 
                     if (PhIsNullOrEmptyString(serviceBinaryPath))
                     {
-                        PhShowError2(hwndDlg, L"Unable to create the service.", L"%s", L"The binary path is empty.");
+                        PhShowError2(hwndDlg, PhLocalizeString(L"Unable to create the service."), L"%s", PhLocalizeString(L"The binary path is empty."));
                         break;
                     }
 
@@ -162,7 +162,7 @@ INT_PTR CALLBACK PhpCreateServiceDlgProc(
                     }
 
                     if (!NT_SUCCESS(status))
-                        PhShowStatus(hwndDlg, L"Unable to create the service.", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the service."), status, 0);
                 }
                 break;
             case IDC_BROWSE:

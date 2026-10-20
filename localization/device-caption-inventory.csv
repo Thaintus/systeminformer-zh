@@ -1,0 +1,225 @@
+file,line,property_class,status,english,zh-CN
+plugins/HardwareDevices/devicetree.c,1170,PhDevicePropertyName,translated-caption,Name,名称
+plugins/HardwareDevices/devicetree.c,1171,PhDevicePropertyManufacturer,translated-caption,Manufacturer,制造商
+plugins/HardwareDevices/devicetree.c,1172,PhDevicePropertyService,translated-caption,Service,服务
+plugins/HardwareDevices/devicetree.c,1173,PhDevicePropertyClass,translated-caption,Class,类
+plugins/HardwareDevices/devicetree.c,1174,PhDevicePropertyEnumeratorName,translated-caption,Enumerator,枚举器
+plugins/HardwareDevices/devicetree.c,1175,PhDevicePropertyInstallDate,translated-caption,Installed,已安装
+plugins/HardwareDevices/devicetree.c,1177,PhDevicePropertyFirstInstallDate,translated-caption,First installed,首次安装时间
+plugins/HardwareDevices/devicetree.c,1178,PhDevicePropertyLastArrivalDate,translated-caption,Last arrival,上次连接时间
+plugins/HardwareDevices/devicetree.c,1179,PhDevicePropertyLastRemovalDate,translated-caption,Last removal,上次移除时间
+plugins/HardwareDevices/devicetree.c,1180,PhDevicePropertyDeviceDesc,translated-caption,Description,描述
+plugins/HardwareDevices/devicetree.c,1181,PhDevicePropertyFriendlyName,translated-caption,Friendly name,友好名称
+plugins/HardwareDevices/devicetree.c,1182,PhDevicePropertyInstanceId,translated-caption,Instance ID,实例 ID
+plugins/HardwareDevices/devicetree.c,1183,PhDevicePropertyParentInstanceId,translated-caption,Parent instance ID,父实例 ID
+plugins/HardwareDevices/devicetree.c,1184,PhDevicePropertyPDOName,translated-caption,PDO name,PDO 名称
+plugins/HardwareDevices/devicetree.c,1185,PhDevicePropertyLocationInfo,translated-caption,Location info,位置信息
+plugins/HardwareDevices/devicetree.c,1186,PhDevicePropertyClassGuid,translated-caption,Class GUID,类 GUID
+plugins/HardwareDevices/devicetree.c,1187,PhDevicePropertyDriver,translated-caption,Driver,驱动程序
+plugins/HardwareDevices/devicetree.c,1188,PhDevicePropertyDriverVersion,translated-caption,Driver version,驱动版本
+plugins/HardwareDevices/devicetree.c,1189,PhDevicePropertyDriverDate,translated-caption,Driver date,驱动日期
+plugins/HardwareDevices/devicetree.c,1190,PhDevicePropertyFirmwareDate,translated-caption,Firmware date,固件日期
+plugins/HardwareDevices/devicetree.c,1191,PhDevicePropertyFirmwareVersion,translated-caption,Firmware version,固件版本
+plugins/HardwareDevices/devicetree.c,1192,PhDevicePropertyFirmwareRevision,translated-caption,Firmware revision,固件修订版本
+plugins/HardwareDevices/devicetree.c,1193,PhDevicePropertyHasProblem,translated-caption,Has problem,存在问题
+plugins/HardwareDevices/devicetree.c,1194,PhDevicePropertyProblemCode,translated-caption,Problem code,问题代码
+plugins/HardwareDevices/devicetree.c,1195,PhDevicePropertyProblemStatus,translated-caption,Problem status,问题状态
+plugins/HardwareDevices/devicetree.c,1196,PhDevicePropertyDevNodeStatus,translated-caption,Node status flags,节点状态标志
+plugins/HardwareDevices/devicetree.c,1197,PhDevicePropertyDevCapabilities,translated-caption,Capabilities,能力
+plugins/HardwareDevices/devicetree.c,1198,PhDevicePropertyUpperFilters,translated-caption,Upper filters,上层筛选器
+plugins/HardwareDevices/devicetree.c,1199,PhDevicePropertyLowerFilters,translated-caption,Lower filters,下层筛选器
+plugins/HardwareDevices/devicetree.c,1200,PhDevicePropertyHardwareIds,translated-caption,Hardware IDs ,硬件 ID 
+plugins/HardwareDevices/devicetree.c,1201,PhDevicePropertyCompatibleIds,translated-caption,Compatible IDs,兼容 ID
+plugins/HardwareDevices/devicetree.c,1202,PhDevicePropertyConfigFlags,translated-caption,Configuration flags,配置标志
+plugins/HardwareDevices/devicetree.c,1203,PhDevicePropertyUINumber,translated-caption,Number,编号
+plugins/HardwareDevices/devicetree.c,1204,PhDevicePropertyBusTypeGuid,translated-caption,Bus type GUID,总线类型 GUID
+plugins/HardwareDevices/devicetree.c,1205,PhDevicePropertyLegacyBusType,translated-caption,Legacy bus type,旧式总线类型
+plugins/HardwareDevices/devicetree.c,1206,PhDevicePropertyBusNumber,translated-caption,Bus number,总线号
+plugins/HardwareDevices/devicetree.c,1207,PhDevicePropertySecurity,translated-caption,Security descriptor (binary),安全描述符（二进制）
+plugins/HardwareDevices/devicetree.c,1208,PhDevicePropertySecuritySDS,translated-caption,Security descriptor,安全描述符
+plugins/HardwareDevices/devicetree.c,1209,PhDevicePropertyDevType,translated-caption,Type,类型
+plugins/HardwareDevices/devicetree.c,1210,PhDevicePropertyExclusive,translated-caption,Exclusive,独占
+plugins/HardwareDevices/devicetree.c,1211,PhDevicePropertyCharacteristics,translated-caption,Characteristics,特征
+plugins/HardwareDevices/devicetree.c,1212,PhDevicePropertyAddress,translated-caption,Address,地址
+plugins/HardwareDevices/devicetree.c,1213,PhDevicePropertyPowerData,translated-caption,Power data,电源数据
+plugins/HardwareDevices/devicetree.c,1214,PhDevicePropertyRemovalPolicy,translated-caption,Removal policy,移除策略
+plugins/HardwareDevices/devicetree.c,1215,PhDevicePropertyRemovalPolicyDefault,translated-caption,Removal policy default,默认移除策略
+plugins/HardwareDevices/devicetree.c,1216,PhDevicePropertyRemovalPolicyOverride,translated-caption,Removal policy override,移除策略覆盖值
+plugins/HardwareDevices/devicetree.c,1217,PhDevicePropertyInstallState,translated-caption,Install state,安装状态
+plugins/HardwareDevices/devicetree.c,1218,PhDevicePropertyLocationPaths,translated-caption,Location paths,位置路径
+plugins/HardwareDevices/devicetree.c,1219,PhDevicePropertyBaseContainerId,translated-caption,Base container ID,基本容器 ID
+plugins/HardwareDevices/devicetree.c,1220,PhDevicePropertyEjectionRelations,translated-caption,Ejection relations,弹出关系
+plugins/HardwareDevices/devicetree.c,1221,PhDevicePropertyRemovalRelations,translated-caption,Removal relations,移除关系
+plugins/HardwareDevices/devicetree.c,1222,PhDevicePropertyPowerRelations,translated-caption,Power relations,电源关系
+plugins/HardwareDevices/devicetree.c,1223,PhDevicePropertyBusRelations,translated-caption,Bus relations,总线关系
+plugins/HardwareDevices/devicetree.c,1224,PhDevicePropertyChildren,translated-caption,Children,子级
+plugins/HardwareDevices/devicetree.c,1225,PhDevicePropertySiblings,translated-caption,Siblings,同级
+plugins/HardwareDevices/devicetree.c,1226,PhDevicePropertyTransportRelations,translated-caption,Transport relations,传输关系
+plugins/HardwareDevices/devicetree.c,1227,PhDevicePropertyReported,translated-caption,Reported,已报告
+plugins/HardwareDevices/devicetree.c,1228,PhDevicePropertyLegacy,translated-caption,Legacy,旧式
+plugins/HardwareDevices/devicetree.c,1229,PhDevicePropertyContainerId,translated-caption,Container ID,容器 ID
+plugins/HardwareDevices/devicetree.c,1230,PhDevicePropertyInLocalMachineContainer,translated-caption,Local machine container,本机容器
+plugins/HardwareDevices/devicetree.c,1231,PhDevicePropertyModel,translated-caption,Model,型号
+plugins/HardwareDevices/devicetree.c,1232,PhDevicePropertyModelId,translated-caption,Model ID,型号 ID
+plugins/HardwareDevices/devicetree.c,1233,PhDevicePropertyFriendlyNameAttributes,translated-caption,Friendly name attributes,友好名称属性
+plugins/HardwareDevices/devicetree.c,1234,PhDevicePropertyManufacturerAttributes,translated-caption,Manufacture attributes,制造商属性
+plugins/HardwareDevices/devicetree.c,1235,PhDevicePropertyPresenceNotForDevice,translated-caption,Presence not for device,存在状态不适用于设备
+plugins/HardwareDevices/devicetree.c,1236,PhDevicePropertySignalStrength,translated-caption,Signal strength,信号强度
+plugins/HardwareDevices/devicetree.c,1237,PhDevicePropertyIsAssociateableByUserAction,translated-caption,Associateable by user action,可通过用户操作关联
+plugins/HardwareDevices/devicetree.c,1238,PhDevicePropertyShowInUninstallUI,translated-caption,Show uninstall UI,显示卸载界面
+plugins/HardwareDevices/devicetree.c,1239,PhDevicePropertyNumaProximityDomain,translated-caption,Numa proximity default,NUMA 邻近域
+plugins/HardwareDevices/devicetree.c,1240,PhDevicePropertyDHPRebalancePolicy,translated-caption,DHP rebalance policy,DHP 重新平衡策略
+plugins/HardwareDevices/devicetree.c,1241,PhDevicePropertyNumaNode,translated-caption,Numa Node,NUMA 节点
+plugins/HardwareDevices/devicetree.c,1242,PhDevicePropertyBusReportedDeviceDesc,translated-caption,Bus reported description,总线报告的描述
+plugins/HardwareDevices/devicetree.c,1243,PhDevicePropertyIsPresent,translated-caption,Present,存在
+plugins/HardwareDevices/devicetree.c,1244,PhDevicePropertyConfigurationId,translated-caption,Configuration ID,配置 ID
+plugins/HardwareDevices/devicetree.c,1245,PhDevicePropertyReportedDeviceIdsHash,translated-caption,Reported IDs hash,报告 ID 的哈希
+plugins/HardwareDevices/devicetree.c,1246,PhDevicePropertyPhysicalDeviceLocation,translated-caption,Physical location,物理位置
+plugins/HardwareDevices/devicetree.c,1247,PhDevicePropertyBiosDeviceName,translated-caption,BIOS name,BIOS 名称
+plugins/HardwareDevices/devicetree.c,1248,PhDevicePropertyDriverProblemDesc,translated-caption,Problem description,问题描述
+plugins/HardwareDevices/devicetree.c,1249,PhDevicePropertyDebuggerSafe,translated-caption,Debugger safe,可供调试器安全访问
+plugins/HardwareDevices/devicetree.c,1250,PhDevicePropertyPostInstallInProgress,translated-caption,Post install in progress,正在执行安装后操作
+plugins/HardwareDevices/devicetree.c,1251,PhDevicePropertyStack,translated-caption,Stack,堆栈
+plugins/HardwareDevices/devicetree.c,1252,PhDevicePropertyExtendedConfigurationIds,translated-caption,Extended configuration IDs,扩展配置 ID
+plugins/HardwareDevices/devicetree.c,1253,PhDevicePropertyIsRebootRequired,translated-caption,Reboot required,需要重启
+plugins/HardwareDevices/devicetree.c,1254,PhDevicePropertyDependencyProviders,translated-caption,Dependency providers,依赖项提供者
+plugins/HardwareDevices/devicetree.c,1255,PhDevicePropertyDependencyDependents,translated-caption,Dependency dependents,依赖此设备的设备
+plugins/HardwareDevices/devicetree.c,1256,PhDevicePropertySoftRestartSupported,translated-caption,Soft restart supported,支持软重启
+plugins/HardwareDevices/devicetree.c,1257,PhDevicePropertyExtendedAddress,translated-caption,Extended address,扩展地址
+plugins/HardwareDevices/devicetree.c,1258,PhDevicePropertyAssignedToGuest,translated-caption,Assigned to guest,已分配给来宾
+plugins/HardwareDevices/devicetree.c,1259,PhDevicePropertyCreatorProcessId,translated-caption,Creator process ID,创建者进程 ID
+plugins/HardwareDevices/devicetree.c,1260,PhDevicePropertyFirmwareVendor,translated-caption,Firmware vendor,固件供应商
+plugins/HardwareDevices/devicetree.c,1261,PhDevicePropertySessionId,translated-caption,Session ID,会话 ID
+plugins/HardwareDevices/devicetree.c,1262,PhDevicePropertyDriverDesc,translated-caption,Driver description,驱动描述
+plugins/HardwareDevices/devicetree.c,1263,PhDevicePropertyDriverInfPath,translated-caption,Driver INF path,驱动程序 INF 路径
+plugins/HardwareDevices/devicetree.c,1264,PhDevicePropertyDriverInfSection,translated-caption,Driver INF section,驱动 INF 节
+plugins/HardwareDevices/devicetree.c,1265,PhDevicePropertyDriverInfSectionExt,translated-caption,Driver INF section extended,驱动程序 INF 扩展节
+plugins/HardwareDevices/devicetree.c,1266,PhDevicePropertyMatchingDeviceId,translated-caption,Matching ID,匹配 ID
+plugins/HardwareDevices/devicetree.c,1267,PhDevicePropertyDriverProvider,translated-caption,Driver provider,驱动提供商
+plugins/HardwareDevices/devicetree.c,1268,PhDevicePropertyDriverPropPageProvider,translated-caption,Driver property page provider,驱动程序属性页提供者
+plugins/HardwareDevices/devicetree.c,1269,PhDevicePropertyDriverCoInstallers,translated-caption,Driver co-installers,驱动程序协同安装程序
+plugins/HardwareDevices/devicetree.c,1270,PhDevicePropertyResourcePickerTags,translated-caption,Resource picker tags,资源选择器标记
+plugins/HardwareDevices/devicetree.c,1271,PhDevicePropertyResourcePickerExceptions,translated-caption,Resource picker exceptions,资源选择器例外
+plugins/HardwareDevices/devicetree.c,1272,PhDevicePropertyDriverRank,translated-caption,Driver rank,驱动程序排名
+plugins/HardwareDevices/devicetree.c,1273,PhDevicePropertyDriverLogoLevel,translated-caption,Driver LOGO level,驱动程序 LOGO 级别
+plugins/HardwareDevices/devicetree.c,1274,PhDevicePropertyNoConnectSound,translated-caption,No connect sound,不播放连接声音
+plugins/HardwareDevices/devicetree.c,1275,PhDevicePropertyGenericDriverInstalled,translated-caption,Generic driver installed,已安装通用驱动程序
+plugins/HardwareDevices/devicetree.c,1276,PhDevicePropertyAdditionalSoftwareRequested,translated-caption,Additional software requested,已请求附加软件
+plugins/HardwareDevices/devicetree.c,1277,PhDevicePropertySafeRemovalRequired,translated-caption,Safe removal required,要求安全移除
+plugins/HardwareDevices/devicetree.c,1278,PhDevicePropertySafeRemovalRequiredOverride,translated-caption,Save removal required override,安全移除要求覆盖值
+plugins/HardwareDevices/devicetree.c,1280,PhDevicePropertyPkgModel,translated-caption,Package model,程序包型号
+plugins/HardwareDevices/devicetree.c,1281,PhDevicePropertyPkgVendorWebSite,translated-caption,Package vendor website,程序包供应商网站
+plugins/HardwareDevices/devicetree.c,1282,PhDevicePropertyPkgDetailedDescription,translated-caption,Package description,程序包描述
+plugins/HardwareDevices/devicetree.c,1283,PhDevicePropertyPkgDocumentationLink,translated-caption,Package documentation,程序包文档
+plugins/HardwareDevices/devicetree.c,1284,PhDevicePropertyPkgIcon,translated-caption,Package icon,程序包图标
+plugins/HardwareDevices/devicetree.c,1285,PhDevicePropertyPkgBrandingIcon,translated-caption,Package branding icon,程序包品牌图标
+plugins/HardwareDevices/devicetree.c,1287,PhDevicePropertyClassUpperFilters,translated-caption,Class upper filters,类上层筛选器
+plugins/HardwareDevices/devicetree.c,1288,PhDevicePropertyClassLowerFilters,translated-caption,Class lower filters,类下层筛选器
+plugins/HardwareDevices/devicetree.c,1289,PhDevicePropertyClassSecurity,translated-caption,Class security descriptor (binary),类安全描述符（二进制）
+plugins/HardwareDevices/devicetree.c,1290,PhDevicePropertyClassSecuritySDS,translated-caption,Class security descriptor,类安全描述符
+plugins/HardwareDevices/devicetree.c,1291,PhDevicePropertyClassDevType,translated-caption,Class type,类类型
+plugins/HardwareDevices/devicetree.c,1292,PhDevicePropertyClassExclusive,translated-caption,Class exclusive,类独占
+plugins/HardwareDevices/devicetree.c,1293,PhDevicePropertyClassCharacteristics,translated-caption,Class characteristics,类特征
+plugins/HardwareDevices/devicetree.c,1294,PhDevicePropertyClassName,translated-caption,Class device name,类设备名称
+plugins/HardwareDevices/devicetree.c,1295,PhDevicePropertyClassClassName,translated-caption,Class name,类名
+plugins/HardwareDevices/devicetree.c,1296,PhDevicePropertyClassIcon,translated-caption,Class icon,类图标
+plugins/HardwareDevices/devicetree.c,1297,PhDevicePropertyClassClassInstaller,translated-caption,Class installer,类安装程序
+plugins/HardwareDevices/devicetree.c,1298,PhDevicePropertyClassPropPageProvider,translated-caption,Class property page provider,类属性页提供者
+plugins/HardwareDevices/devicetree.c,1299,PhDevicePropertyClassNoInstallClass,translated-caption,Class no install,类禁止安装
+plugins/HardwareDevices/devicetree.c,1300,PhDevicePropertyClassNoDisplayClass,translated-caption,Class no display,类不显示
+plugins/HardwareDevices/devicetree.c,1301,PhDevicePropertyClassSilentInstall,translated-caption,Class silent install,类静默安装
+plugins/HardwareDevices/devicetree.c,1302,PhDevicePropertyClassNoUseClass,translated-caption,Class no use class,不使用此类
+plugins/HardwareDevices/devicetree.c,1303,PhDevicePropertyClassDefaultService,translated-caption,Class default service,类默认服务
+plugins/HardwareDevices/devicetree.c,1304,PhDevicePropertyClassIconPath,translated-caption,Class icon path,类图标路径
+plugins/HardwareDevices/devicetree.c,1305,PhDevicePropertyClassDHPRebalanceOptOut,translated-caption,Class DHP rebalance opt-out,类退出 DHP 重新平衡
+plugins/HardwareDevices/devicetree.c,1306,PhDevicePropertyClassClassCoInstallers,translated-caption,Class co-installers,类协同安装程序
+plugins/HardwareDevices/devicetree.c,1308,PhDevicePropertyInterfaceFriendlyName,translated-caption,Interface friendly name,接口友好名称
+plugins/HardwareDevices/devicetree.c,1309,PhDevicePropertyInterfaceEnabled,translated-caption,Interface enabled,接口已启用
+plugins/HardwareDevices/devicetree.c,1310,PhDevicePropertyInterfaceClassGuid,translated-caption,Interface class GUID,接口类 GUID
+plugins/HardwareDevices/devicetree.c,1311,PhDevicePropertyInterfaceReferenceString,translated-caption,Interface reference,接口引用
+plugins/HardwareDevices/devicetree.c,1312,PhDevicePropertyInterfaceRestricted,translated-caption,Interface restricted,接口受限
+plugins/HardwareDevices/devicetree.c,1313,PhDevicePropertyInterfaceUnrestrictedAppCapabilities,translated-caption,Interface unrestricted application capabilities,接口不受限应用功能
+plugins/HardwareDevices/devicetree.c,1314,PhDevicePropertyInterfaceSchematicName,translated-caption,Interface schematic name,接口示意名称
+plugins/HardwareDevices/devicetree.c,1316,PhDevicePropertyInterfaceClassDefaultInterface,translated-caption,Interface class default interface,接口类默认接口
+plugins/HardwareDevices/devicetree.c,1317,PhDevicePropertyInterfaceClassName,translated-caption,Interface class name,接口类名称
+plugins/HardwareDevices/devicetree.c,1319,PhDevicePropertyContainerAddress,translated-caption,Container address,容器地址
+plugins/HardwareDevices/devicetree.c,1320,PhDevicePropertyContainerDiscoveryMethod,translated-caption,Container discovery method,容器发现方式
+plugins/HardwareDevices/devicetree.c,1321,PhDevicePropertyContainerIsEncrypted,translated-caption,Container encrypted,容器已加密
+plugins/HardwareDevices/devicetree.c,1322,PhDevicePropertyContainerIsAuthenticated,translated-caption,Container authenticated,容器已通过身份验证
+plugins/HardwareDevices/devicetree.c,1323,PhDevicePropertyContainerIsConnected,translated-caption,Container connected,容器已连接
+plugins/HardwareDevices/devicetree.c,1324,PhDevicePropertyContainerIsPaired,translated-caption,Container paired,容器已配对
+plugins/HardwareDevices/devicetree.c,1325,PhDevicePropertyContainerIcon,translated-caption,Container icon,容器图标
+plugins/HardwareDevices/devicetree.c,1326,PhDevicePropertyContainerVersion,translated-caption,Container version,容器版本
+plugins/HardwareDevices/devicetree.c,1327,PhDevicePropertyContainerLastSeen,translated-caption,Container last seen,容器最后发现时间
+plugins/HardwareDevices/devicetree.c,1328,PhDevicePropertyContainerLastConnected,translated-caption,Container last connected,容器最后连接时间
+plugins/HardwareDevices/devicetree.c,1329,PhDevicePropertyContainerIsShowInDisconnectedState,translated-caption,Container show in disconnected state,容器在断开状态下显示
+plugins/HardwareDevices/devicetree.c,1330,PhDevicePropertyContainerIsLocalMachine,translated-caption,Container local machine,容器属于本机
+plugins/HardwareDevices/devicetree.c,1331,PhDevicePropertyContainerMetadataPath,translated-caption,Container metadata path,容器元数据路径
+plugins/HardwareDevices/devicetree.c,1332,PhDevicePropertyContainerIsMetadataSearchInProgress,translated-caption,Container metadata search in progress,正在搜索容器元数据
+plugins/HardwareDevices/devicetree.c,1333,PhDevicePropertyContainerIsMetadataChecksum,translated-caption,Metadata checksum,元数据校验和
+plugins/HardwareDevices/devicetree.c,1334,PhDevicePropertyContainerIsNotInterestingForDisplay,translated-caption,Container not interesting for display,容器无需显示
+plugins/HardwareDevices/devicetree.c,1335,PhDevicePropertyContainerLaunchDeviceStageOnDeviceConnect,translated-caption,Container launch on connect,连接容器时启动
+plugins/HardwareDevices/devicetree.c,1336,PhDevicePropertyContainerLaunchDeviceStageFromExplorer,translated-caption,Container launch from explorer,从资源管理器启动容器
+plugins/HardwareDevices/devicetree.c,1337,PhDevicePropertyContainerBaselineExperienceId,translated-caption,Container baseline experience ID,容器基准体验 ID
+plugins/HardwareDevices/devicetree.c,1338,PhDevicePropertyContainerIsDeviceUniquelyIdentifiable,translated-caption,Container uniquely identifiable,容器可唯一识别
+plugins/HardwareDevices/devicetree.c,1339,PhDevicePropertyContainerAssociationArray,translated-caption,Container association,容器关联
+plugins/HardwareDevices/devicetree.c,1340,PhDevicePropertyContainerDeviceDescription1,translated-caption,Container description,容器描述
+plugins/HardwareDevices/devicetree.c,1341,PhDevicePropertyContainerDeviceDescription2,translated-caption,Container description other,容器其他描述
+plugins/HardwareDevices/devicetree.c,1342,PhDevicePropertyContainerHasProblem,translated-caption,Container has problem,容器存在问题
+plugins/HardwareDevices/devicetree.c,1343,PhDevicePropertyContainerIsSharedDevice,translated-caption,Container shared device,容器为共享设备
+plugins/HardwareDevices/devicetree.c,1344,PhDevicePropertyContainerIsNetworkDevice,translated-caption,Container network device,容器为网络设备
+plugins/HardwareDevices/devicetree.c,1345,PhDevicePropertyContainerIsDefaultDevice,translated-caption,Container default device,容器为默认设备
+plugins/HardwareDevices/devicetree.c,1346,PhDevicePropertyContainerMetadataCabinet,translated-caption,Container metadata cabinet,容器元数据 CAB 包
+plugins/HardwareDevices/devicetree.c,1347,PhDevicePropertyContainerRequiresPairingElevation,translated-caption,Container requires pairing elevation,容器配对需要提升权限
+plugins/HardwareDevices/devicetree.c,1348,PhDevicePropertyContainerExperienceId,translated-caption,Container experience ID,容器体验 ID
+plugins/HardwareDevices/devicetree.c,1349,PhDevicePropertyContainerCategory,translated-caption,Container category,容器类别
+plugins/HardwareDevices/devicetree.c,1350,PhDevicePropertyContainerCategoryDescSingular,translated-caption,Container category description,容器类别描述
+plugins/HardwareDevices/devicetree.c,1351,PhDevicePropertyContainerCategoryDescPlural,translated-caption,Container category description plural,容器类别复数描述
+plugins/HardwareDevices/devicetree.c,1352,PhDevicePropertyContainerCategoryIcon,translated-caption,Container category icon,容器类别图标
+plugins/HardwareDevices/devicetree.c,1353,PhDevicePropertyContainerCategoryGroupDesc,translated-caption,Container category group description,容器类别组描述
+plugins/HardwareDevices/devicetree.c,1354,PhDevicePropertyContainerCategoryGroupIcon,translated-caption,Container category group icon,容器类别组图标
+plugins/HardwareDevices/devicetree.c,1355,PhDevicePropertyContainerPrimaryCategory,translated-caption,Container primary category,容器主要类别
+plugins/HardwareDevices/devicetree.c,1356,PhDevicePropertyContainerUnpairUninstall,translated-caption,Container unpair uninstall,取消配对时卸载容器
+plugins/HardwareDevices/devicetree.c,1357,PhDevicePropertyContainerRequiresUninstallElevation,translated-caption,Container requires uninstall elevation,卸载容器需要提升权限
+plugins/HardwareDevices/devicetree.c,1358,PhDevicePropertyContainerDeviceFunctionSubRank,translated-caption,Container function sub-rank,容器功能子排名
+plugins/HardwareDevices/devicetree.c,1359,PhDevicePropertyContainerAlwaysShowDeviceAsConnected,translated-caption,Container always show connected,容器始终显示为已连接
+plugins/HardwareDevices/devicetree.c,1360,PhDevicePropertyContainerConfigFlags,translated-caption,Container control flags,容器控制标志
+plugins/HardwareDevices/devicetree.c,1361,PhDevicePropertyContainerPrivilegedPackageFamilyNames,translated-caption,Container privileged package family names,容器特权程序包系列名称
+plugins/HardwareDevices/devicetree.c,1362,PhDevicePropertyContainerCustomPrivilegedPackageFamilyNames,translated-caption,Container custom privileged package family names,容器自定义特权程序包系列名称
+plugins/HardwareDevices/devicetree.c,1363,PhDevicePropertyContainerIsRebootRequired,translated-caption,Container reboot required,容器需要重启
+plugins/HardwareDevices/devicetree.c,1364,PhDevicePropertyContainerFriendlyName,translated-caption,Container friendly name,容器友好名称
+plugins/HardwareDevices/devicetree.c,1365,PhDevicePropertyContainerManufacturer,translated-caption,Container manufacture,容器制造商
+plugins/HardwareDevices/devicetree.c,1366,PhDevicePropertyContainerModelName,translated-caption,Container model name,容器型号名称
+plugins/HardwareDevices/devicetree.c,1367,PhDevicePropertyContainerModelNumber,translated-caption,Container model number,容器型号编号
+plugins/HardwareDevices/devicetree.c,1368,PhDevicePropertyContainerInstallInProgress,translated-caption,Container install in progress,正在安装容器
+plugins/HardwareDevices/devicetree.c,1370,PhDevicePropertyObjectType,translated-caption,Object type,对象类型
+plugins/HardwareDevices/devicetree.c,1372,PhDevicePropertyPciDeviceType,translated-caption,PCI device type,PCI 设备类型
+plugins/HardwareDevices/devicetree.c,1373,PhDevicePropertyPciCurrentSpeedAndMode,translated-caption,PCI current speed and mode,PCI 当前速度和模式
+plugins/HardwareDevices/devicetree.c,1374,PhDevicePropertyPciBaseClass,translated-caption,PCI base class,PCI 基类
+plugins/HardwareDevices/devicetree.c,1375,PhDevicePropertyPciSubClass,translated-caption,PCI sub class,PCI 子类
+plugins/HardwareDevices/devicetree.c,1376,PhDevicePropertyPciProgIf,translated-caption,PCI programming interface,PCI 编程接口
+plugins/HardwareDevices/devicetree.c,1377,PhDevicePropertyPciCurrentPayloadSize,translated-caption,PCI current payload size,PCI 当前负载大小
+plugins/HardwareDevices/devicetree.c,1378,PhDevicePropertyPciMaxPayloadSize,translated-caption,PCI max payload size,PCI 最大负载大小
+plugins/HardwareDevices/devicetree.c,1379,PhDevicePropertyPciMaxReadRequestSize,translated-caption,PCI max read request size,PCI 最大读取请求大小
+plugins/HardwareDevices/devicetree.c,1380,PhDevicePropertyPciCurrentLinkSpeed,translated-caption,PCI current link speed,PCI 当前链路速度
+plugins/HardwareDevices/devicetree.c,1381,PhDevicePropertyPciCurrentLinkWidth,translated-caption,PCI current link width,PCI 当前链路宽度
+plugins/HardwareDevices/devicetree.c,1382,PhDevicePropertyPciMaxLinkSpeed,translated-caption,PCI max link speed,PCI 最大链路速度
+plugins/HardwareDevices/devicetree.c,1383,PhDevicePropertyPciMaxLinkWidth,translated-caption,PCI max link width,PCI 最大链路宽度
+plugins/HardwareDevices/devicetree.c,1384,PhDevicePropertyPciExpressSpecVersion,translated-caption,PCI express spec version,PCI Express 规范版本
+plugins/HardwareDevices/devicetree.c,1385,PhDevicePropertyPciInterruptSupport,translated-caption,PCI interrupt support,PCI 中断支持
+plugins/HardwareDevices/devicetree.c,1386,PhDevicePropertyPciInterruptMessageMaximum,translated-caption,PCI interrupt message maximum,PCI 最大中断消息数
+plugins/HardwareDevices/devicetree.c,1387,PhDevicePropertyPciBarTypes,translated-caption,PCI BAR types,PCI BAR 类型
+plugins/HardwareDevices/devicetree.c,1388,PhDevicePropertyPciSriovSupport,translated-caption,PCI SR-IOV support,PCI SR-IOV 支持
+plugins/HardwareDevices/devicetree.c,1389,PhDevicePropertyPciLabel_Id,translated-caption,PCI label ID,PCI 标签 ID
+plugins/HardwareDevices/devicetree.c,1390,PhDevicePropertyPciLabel_String,translated-caption,PCI label string,PCI 标签字符串
+plugins/HardwareDevices/devicetree.c,1391,PhDevicePropertyPciSerialNumber,translated-caption,PCI serial number,PCI 序列号
+plugins/HardwareDevices/devicetree.c,1393,PhDevicePropertyPciExpressCapabilityControl,translated-caption,PCI express capability control,PCI Express 功能控制
+plugins/HardwareDevices/devicetree.c,1394,PhDevicePropertyPciNativeExpressControl,translated-caption,PCI native express control,PCI 原生 Express 控制
+plugins/HardwareDevices/devicetree.c,1395,PhDevicePropertyPciSystemMsiSupport,translated-caption,PCI system MSI support,PCI 系统 MSI 支持
+plugins/HardwareDevices/devicetree.c,1397,PhDevicePropertyStoragePortable,translated-caption,Storage portable,便携存储
+plugins/HardwareDevices/devicetree.c,1398,PhDevicePropertyStorageRemovableMedia,translated-caption,Storage removable media,存储介质可移动
+plugins/HardwareDevices/devicetree.c,1399,PhDevicePropertyStorageSystemCritical,translated-caption,Storage system critical,系统关键存储
+plugins/HardwareDevices/devicetree.c,1400,PhDevicePropertyStorageDiskNumber,translated-caption,Storage disk number,存储磁盘编号
+plugins/HardwareDevices/devicetree.c,1401,PhDevicePropertyStoragePartitionNumber,translated-caption,Storage disk partition number,存储磁盘分区编号
+plugins/HardwareDevices/devicetree.c,1403,PhDevicePropertyGpuLuid,technical-caption-preserved,GPU LUID,GPU LUID
+plugins/HardwareDevices/devicetree.c,1404,PhDevicePropertyGpuPhysicalAdapterIndex,translated-caption,GPU physical adapter index,GPU 物理适配器索引

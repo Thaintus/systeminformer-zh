@@ -90,31 +90,31 @@ static PPH_STRING PhpSessionNltestFormatAccess(
     PH_STRING_BUILDER sb;
 
     if ((AccessMask & USER_ALL_ACCESS) == USER_ALL_ACCESS)
-        return PhFormatString(L"Full Control (0x%lx)", AccessMask);
+        return PhFormatString(PhLocalizeString(L"Full Control (0x%lx)"), AccessMask);
 
     PhInitializeStringBuilder(&sb, 64);
 
     if ((AccessMask & USER_READ) == USER_READ)
-        PhAppendStringBuilder2(&sb, L"Read/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Read/"));
     if ((AccessMask & USER_WRITE) == USER_WRITE)
-        PhAppendStringBuilder2(&sb, L"Write/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Write/"));
     if ((AccessMask & USER_EXECUTE) == USER_EXECUTE)
-        PhAppendStringBuilder2(&sb, L"Execute/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Execute/"));
     if (AccessMask & USER_LIST_GROUPS)
-        PhAppendStringBuilder2(&sb, L"List Groups/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"List Groups/"));
     if (AccessMask & DELETE)
-        PhAppendStringBuilder2(&sb, L"Delete/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Delete/"));
     if (AccessMask & READ_CONTROL)
-        PhAppendStringBuilder2(&sb, L"Read Control/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Read Control/"));
     if (AccessMask & WRITE_DAC)
-        PhAppendStringBuilder2(&sb, L"Write DAC/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Write DAC/"));
     if (AccessMask & WRITE_OWNER)
-        PhAppendStringBuilder2(&sb, L"Write Owner/");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Write Owner/"));
 
     if (sb.String->Length != 0)
         PhRemoveEndStringBuilder(&sb, 1);
     else
-        PhAppendStringBuilder2(&sb, L"Special");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Special"));
 
     PhAppendFormatStringBuilder(&sb, L" (0x%lx)", AccessMask);
 
@@ -142,20 +142,20 @@ static VOID PhpSessionNltestAddAcl(
         switch (ace->AceType)
         {
         case ACCESS_ALLOWED_ACE_TYPE:
-            typeName = L"Allow";
+            typeName = PhLocalizeString(L"Allow");
             break;
         case ACCESS_DENIED_ACE_TYPE:
-            typeName = L"Deny";
+            typeName = PhLocalizeString(L"Deny");
             break;
         case SYSTEM_AUDIT_ACE_TYPE:
-            typeName = L"Audit";
+            typeName = PhLocalizeString(L"Audit");
             break;
         case SYSTEM_MANDATORY_LABEL_ACE_TYPE:
-            typeName = L"Label";
+            typeName = PhLocalizeString(L"Label");
             break;
         default:
-            PhAddItemList(List, PhCreateString(Sacl ? L"Audit" : L"Allow"));
-            PhAddItemList(List, PhFormatString(L"Unsupported ACE type %u", ace->AceType));
+            PhAddItemList(List, PhCreateString(Sacl ? PhLocalizeString(L"Audit") : PhLocalizeString(L"Allow")));
+            PhAddItemList(List, PhFormatString(PhLocalizeString(L"Unsupported ACE type %u"), ace->AceType));
             continue;
         }
 
@@ -173,8 +173,8 @@ static VOID PhpSessionNltestAddAcl(
                 L"%s: %s%s%s",
                 PhGetStringOrDefault(sidName, L"Unknown"),
                 PhGetString(accessString),
-                (ace->AceFlags & SUCCESSFUL_ACCESS_ACE_FLAG) ? L", Success" : L"",
-                (ace->AceFlags & FAILED_ACCESS_ACE_FLAG) ? L", Failure" : L""
+                (ace->AceFlags & SUCCESSFUL_ACCESS_ACE_FLAG) ? PhLocalizeString(L", Success") : L"",
+                (ace->AceFlags & FAILED_ACCESS_ACE_FLAG) ? PhLocalizeString(L", Failure") : L""
                 ));
         }
         else
@@ -258,7 +258,7 @@ static BOOLEAN PhpSessionNltestAddSecurityDescriptor(
         }
         else
         {
-            PhAddItemList(List, PhCreateString(L"Allow"));
+            PhAddItemList(List, PhCreateString(PhLocalizeString(L"Allow")));
             PhAddItemList(List, PhCreateString(L"NULL DACL (Everyone: Full Control)"));
         }
     }
@@ -644,23 +644,23 @@ INT_PTR CALLBACK PhpSessionPropertiesDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 150, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 250, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 150, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 250, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
-            PhAddListViewGroup(context->ListViewHandle, 0, L"User");
+            PhAddListViewGroup(context->ListViewHandle, 0, PhLocalizeString(L"User"));
 
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 0, L"User name", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 1, L"Session ID", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 2, L"State", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 3, L"Logon time", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 4, L"Connect time", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 5, L"Disconnect time", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 6, L"Last input time", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 7, L"Client name", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 8, L"Client address", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, 9, L"Client display", NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 0, PhLocalizeString(L"User name"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 1, PhLocalizeString(L"Session ID"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 2, PhLocalizeString(L"State"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 3, PhLocalizeString(L"Logon time"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 4, PhLocalizeString(L"Connect time"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 5, PhLocalizeString(L"Disconnect time"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 6, PhLocalizeString(L"Last input time"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 7, PhLocalizeString(L"Client name"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 8, PhLocalizeString(L"Client address"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, 9, PhLocalizeString(L"Client display"), NULL);
 
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
@@ -722,7 +722,7 @@ INT_PTR CALLBACK PhpSessionPropertiesDlgProc(
             if (list->Count != 0)
             {
                 ExtendedListView_SetRedraw(context->ListViewHandle, FALSE);
-                PhAddListViewGroup(context->ListViewHandle, 1, L"Account (nltest)");
+                PhAddListViewGroup(context->ListViewHandle, 1, PhLocalizeString(L"Account (nltest)"));
 
                 for (ULONG i = 0; i + 1 < list->Count; i += 2)
                 {
@@ -790,7 +790,7 @@ INT_PTR CALLBACK PhpSessionPropertiesDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

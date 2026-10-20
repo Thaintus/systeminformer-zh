@@ -290,8 +290,8 @@ static VOID PhpSymbolProviderEventCallback(
                 PH_FORMAT format[3];
 
                 // Loading symbols for %s...
-                PhInitFormatS(&format[0], L"Loading symbols for ");
-                PhInitFormatS(&format[1], PhGetStringOrDefault(baseName, L"image"));
+                PhInitFormatS(&format[0], PhLocalizeString(L"Loading symbols for "));
+                PhInitFormatS(&format[1], PhGetStringOrDefault(baseName, PhLocalizeString(L"image")));
                 PhInitFormatS(&format[2], L"...");
                 PhMoveReference(&PhSymbolProviderEventMessageText, PhFormat(format, RTL_NUMBER_OF(format), 0));
 
@@ -305,8 +305,8 @@ static VOID PhpSymbolProviderEventCallback(
                 PH_FORMAT format[3];
 
                 // Loading symbols for %s...
-                PhInitFormatS(&format[0], L"Loading symbols for ");
-                PhInitFormatS(&format[1], L"image");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Loading symbols for "));
+                PhInitFormatS(&format[1], PhLocalizeString(L"image"));
                 PhInitFormatS(&format[2], L"...");
 
                 PhMoveReference(&PhSymbolProviderEventMessageText, PhFormat(format, RTL_NUMBER_OF(format), 0));
@@ -3910,8 +3910,17 @@ PPH_STRING PhGetDiaSymbolLineInformation(
  * \param Symbol The DIA symbol.
  * \return A string containing additional symbol attributes.
  */
-PPH_STRING PhGetDiaSymbolExtraInformation(
-    _In_ IDiaSymbol* Symbol
+static PCWSTR PhpDiaDisplayText(
+    _In_ PCWSTR English,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    return ForDisplay ? PhLocalizeString(English) : English;
+}
+
+static PPH_STRING PhpGetDiaSymbolExtraInformation(
+    _In_ IDiaSymbol* Symbol,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PH_STRING_BUILDER stringBuilder;
@@ -3922,62 +3931,62 @@ PPH_STRING PhGetDiaSymbolExtraInformation(
 
     if (IDiaSymbol_get_isStripped(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Stripped, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Stripped, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_isStatic(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Static, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Static, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_inlSpec(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Inline, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Inline, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_isHotpatchable(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Hotpatchable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Hotpatchable, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_hasAlloca(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Has Alloca, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Has Alloca, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_hasInlAsm(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Has Inline ASM, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Has Inline ASM, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_hasSetJump(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Has SetJump, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Has SetJump, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_hasLongJump(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Has LongJump, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Has LongJump, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_hasSEH(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Has SEH, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Has SEH, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_hasSecurityChecks(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Has SecurityChecks, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Has SecurityChecks, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_hasControlFlowCheck(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Has CFG, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"Has CFG, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_isOptimizedForSpeed(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"OptimizedForSpeed, ");
+        PhAppendStringBuilder2(&stringBuilder, PhpDiaDisplayText(L"OptimizedForSpeed, ", ForDisplay));
     }
 
     if (IDiaSymbol_get_isPGO(Symbol, &symbolBoolean) == S_OK && symbolBoolean)
@@ -3987,7 +3996,7 @@ PPH_STRING PhGetDiaSymbolExtraInformation(
 
     if (IDiaSymbol_get_exceptionHandlerVirtualAddress(Symbol, &symbolValue) == S_OK && symbolValue)
     {
-        PhAppendFormatStringBuilder(&stringBuilder, L"Has exception handler (0x%p), ", (PVOID)symbolValue);
+        PhAppendFormatStringBuilder(&stringBuilder, PhpDiaDisplayText(L"Has exception handler (0x%p), ", ForDisplay), (PVOID)symbolValue);
     }
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
@@ -4005,10 +4014,11 @@ PPH_STRING PhGetDiaSymbolExtraInformation(
  * \return TRUE on success, FALSE otherwise.
  */
 _Success_(return)
-BOOLEAN PhGetDiaSymbolInformation(
+static BOOLEAN PhpGetDiaSymbolInformation(
     _In_ PPH_SYMBOL_PROVIDER SymbolProvider,
     _In_ PVOID Address,
-    _Out_ PPH_DIA_SYMBOL_INFORMATION SymbolInformation
+    _Out_ PPH_DIA_SYMBOL_INFORMATION SymbolInformation,
+    _In_ BOOLEAN ForDisplay
     )
 {
     PH_DIA_SYMBOL_INFORMATION symbolInfo = { 0 };
@@ -4046,7 +4056,7 @@ BOOLEAN PhGetDiaSymbolInformation(
             PhSymbolProviderFreeDiaString(symbolUndecoratedName);
         }
 
-        symbolInfo.SymbolInformation = PhGetDiaSymbolExtraInformation(symbol);
+        symbolInfo.SymbolInformation = PhpGetDiaSymbolExtraInformation(symbol, ForDisplay);
     }
 
     IDiaSession_Release(datasession);
@@ -4054,6 +4064,33 @@ BOOLEAN PhGetDiaSymbolInformation(
     memcpy(SymbolInformation, &symbolInfo, sizeof(PH_DIA_SYMBOL_INFORMATION));
 
     return TRUE;
+}
+
+PPH_STRING PhGetDiaSymbolExtraInformation(
+    _In_ IDiaSymbol* Symbol
+    )
+{
+    return PhpGetDiaSymbolExtraInformation(Symbol, FALSE);
+}
+
+_Success_(return)
+BOOLEAN PhGetDiaSymbolInformation(
+    _In_ PPH_SYMBOL_PROVIDER SymbolProvider,
+    _In_ PVOID Address,
+    _Out_ PPH_DIA_SYMBOL_INFORMATION SymbolInformation
+    )
+{
+    return PhpGetDiaSymbolInformation(SymbolProvider, Address, SymbolInformation, FALSE);
+}
+
+_Success_(return)
+BOOLEAN PhGetDiaSymbolInformationForDisplay(
+    _In_ PPH_SYMBOL_PROVIDER SymbolProvider,
+    _In_ PVOID Address,
+    _Out_ PPH_DIA_SYMBOL_INFORMATION SymbolInformation
+    )
+{
+    return PhpGetDiaSymbolInformation(SymbolProvider, Address, SymbolInformation, TRUE);
 }
 
 static CONST GUID PhpIID_IDiaSymbol10 = { 0x9034a70b, 0xb0b7, 0x4605, { 0x8a, 0x97, 0x33, 0x77, 0x2f, 0x3a, 0x7b, 0x8c } };

@@ -2061,6 +2061,138 @@ PhSelectComboBoxString(
     _In_ BOOLEAN Partial
     );
 
+// Display-only labels with an independent, original string identity. These
+// helpers own the control's item data. Original strings must outlive the control
+// (literal/static tables); do not use them for external data or numeric item data.
+FORCEINLINE LONG PhAddComboBoxStringForDisplay(
+    _In_ HWND WindowHandle,
+    _In_ PCWSTR OriginalString
+    )
+{
+    LONG index;
+
+    index = ComboBox_AddString(WindowHandle, PhLocalizeString(OriginalString));
+
+    if (index != CB_ERR && index != CB_ERRSPACE &&
+        ComboBox_SetItemData(WindowHandle, index, (LPARAM)OriginalString) == CB_ERR)
+    {
+        ComboBox_DeleteString(WindowHandle, index);
+        return CB_ERR;
+    }
+
+    return index;
+}
+
+FORCEINLINE VOID PhAddComboBoxStringsForDisplay(
+    _In_ HWND WindowHandle,
+    _In_ PCWSTR* Strings,
+    _In_ ULONG NumberOfStrings
+    )
+{
+    for (ULONG i = 0; i < NumberOfStrings; i++)
+        PhAddComboBoxStringForDisplay(WindowHandle, Strings[i]);
+}
+
+FORCEINLINE VOID PhAddComboBoxStringRefsForDisplay(
+    _In_ HWND WindowHandle,
+    _In_ CONST PCPH_STRINGREF* Strings,
+    _In_ ULONG NumberOfStrings
+    )
+{
+    for (ULONG i = 0; i < NumberOfStrings; i++)
+        PhAddComboBoxStringForDisplay(WindowHandle, Strings[i]->Buffer);
+}
+
+FORCEINLINE PPH_STRING PhGetComboBoxOriginalString(
+    _In_ HWND WindowHandle
+    )
+{
+    LONG index = ComboBox_GetCurSel(WindowHandle);
+    PCWSTR original;
+
+    if (index != CB_ERR)
+    {
+        original = (PCWSTR)ComboBox_GetItemData(WindowHandle, index);
+
+        if (original && original != (PCWSTR)(LONG_PTR)CB_ERR)
+            return PhCreateString(original);
+    }
+
+    // Editable controls retain unselected user input exactly as before.
+    return PhGetWindowText(WindowHandle);
+}
+
+FORCEINLINE LONG PhSelectComboBoxOriginalString(
+    _In_ HWND WindowHandle,
+    _In_ PCWSTR OriginalString
+    )
+{
+    LONG count = ComboBox_GetCount(WindowHandle);
+
+    for (LONG i = 0; i < count; i++)
+    {
+        PCWSTR original = (PCWSTR)ComboBox_GetItemData(WindowHandle, i);
+
+        if (original && original != (PCWSTR)(LONG_PTR)CB_ERR && PhEqualStringZ(original, OriginalString, TRUE))
+        {
+            ComboBox_SetCurSel(WindowHandle, i);
+            InvalidateRect(WindowHandle, NULL, FALSE);
+            return i;
+        }
+    }
+
+    return CB_ERR;
+}
+
+// Native tabs have no text-length query. Retry a full buffer rather than
+// assuming that translated/plugin captions fit in MAX_PATH characters.
+FORCEINLINE PPH_STRING PhGetTabControlItemText(
+    _In_ HWND WindowHandle,
+    _In_ LONG Index
+    )
+{
+    ULONG capacity = 128;
+
+    while (capacity < INT_MAX / 2)
+    {
+        PPH_STRING text = PhCreateStringEx(NULL, (SIZE_T)capacity * sizeof(WCHAR));
+        TCITEM item = { 0 };
+        SIZE_T length;
+
+        item.mask = TCIF_TEXT;
+        item.cchTextMax = capacity + 1;
+        item.pszText = text->Buffer;
+
+        if (!TabCtrl_GetItem(WindowHandle, Index, &item))
+        {
+            PhDereferenceObject(text);
+            return NULL;
+        }
+
+        if (item.pszText != text->Buffer)
+        {
+            PPH_STRING result = item.pszText && item.pszText != LPSTR_TEXTCALLBACKW ?
+                PhCreateString(item.pszText) : NULL;
+
+            PhDereferenceObject(text);
+            return result;
+        }
+
+        length = PhCountStringZ(text->Buffer);
+
+        if (length < capacity)
+        {
+            text->Length = length * sizeof(WCHAR);
+            return text;
+        }
+
+        PhDereferenceObject(text);
+        capacity *= 2;
+    }
+
+    return NULL;
+}
+
 PHLIBAPI
 VOID
 NTAPI

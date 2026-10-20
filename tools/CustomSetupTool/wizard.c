@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2022 Winsider Seminars & Solutions, Inc.  All rights reserved.
  *
  * This file is part of System Informer.
@@ -1215,7 +1215,7 @@ VOID SetupSetWizardButtonText(
 
     if (buttonHandle = GetDlgItem(ParentWindowHandle, ControlId))
     {
-        SetWindowText(buttonHandle, Text);
+        SetWindowText(buttonHandle, PhLocalizeString(Text));
     }
 }
 
@@ -1231,8 +1231,8 @@ BOOLEAN SetupCancelWizard(
         Context->ParentWindowHandle,
         TD_YES_BUTTON | TD_NO_BUTTON,
         TD_WARNING_ICON,
-        L"Cancel Setup?",
-        L"Setup is currently in progress. Cancelling now may leave System Informer partially installed or updated.\r\n\r\nAre you sure you want to cancel?"
+        PhLocalizeString(L"Cancel Setup?"),
+        PhLocalizeString(L"Setup is currently in progress. Cancelling now may leave System Informer partially installed or updated.\r\n\r\nAre you sure you want to cancel?")
         ) == IDYES)
     {
         return TRUE;
@@ -1262,8 +1262,10 @@ VOID SetupSetWizardButtons(
 
     parentWindowHandle = GetParent(WindowHandle);
     PropSheet_SetWizButtons(parentWindowHandle, Buttons);
-    SetupSetWizardButtonText(parentWindowHandle, IDC_PROPSHEET_BACK, L"< &Back");
-    SetupSetWizardButtonText(parentWindowHandle, IDC_PROPSHEET_NEXT, L"&Next >");
+    SetupSetWizardButtonText(parentWindowHandle, IDC_PROPSHEET_BACK, PhLocalizeString(L"< &Back"));
+    SetupSetWizardButtonText(parentWindowHandle, IDC_PROPSHEET_NEXT, PhLocalizeString(L"&Next >"));
+    SetupSetWizardButtonText(parentWindowHandle, IDC_PROPSHEET_FINISH, PhLocalizeString(L"&Finish"));
+    SetupSetWizardButtonText(parentWindowHandle, IDC_PROPSHEET_CANCEL, PhLocalizeString(L"&Cancel"));
     SetupEnableWizardButton(parentWindowHandle, IDC_PROPSHEET_CANCEL, ShowCancel);
     SetupShowWizardButton(parentWindowHandle, IDC_PROPSHEET_FINISH, ShowFinish);
     SetupShowWizardButton(parentWindowHandle, IDC_PROPSHEET_CANCEL, ShowCancel);
@@ -1400,7 +1402,7 @@ INT_PTR CALLBACK SetupWelcomePageDlgProc(
                                 }
                                 else if (status != STATUS_CANCELLED)
                                 {
-                                    PhShowStatus(WindowHandle, L"Unable to restart the application.", status, 0);
+                                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the application."), status, 0);
                                 }
 
                                 PhDereferenceObject(applicationFileName);
@@ -1599,14 +1601,14 @@ static BOOLEAN SetupValidateInstallPath(
 
     if (pathType != RtlPathTypeDriveAbsolute && pathType != RtlPathTypeUncAbsolute)
     {
-        PhShowError2(WindowHandle, L"Invalid install location.", L"%s", L"Enter a full path, for example C:\\Program Files\\SystemInformer.");
+        PhShowError2(WindowHandle, PhLocalizeString(L"Invalid install location."), L"%s", PhLocalizeString(L"Enter a full path, for example C:\\Program Files\\SystemInformer."));
         PhDereferenceObject(inputString);
         return FALSE;
     }
 
     if (!NT_SUCCESS(PhGetFullPath(PhGetString(inputString), &fullPath, NULL)))
     {
-        PhShowError2(WindowHandle, L"Invalid install location.", L"%s", PhGetString(inputString));
+        PhShowError2(WindowHandle, PhLocalizeString(L"Invalid install location."), L"%s", PhGetString(inputString));
         PhDereferenceObject(inputString);
         return FALSE;
     }
@@ -1623,8 +1625,8 @@ static BOOLEAN SetupValidateInstallPath(
     {
         PhShowError2(
             WindowHandle,
-            L"This location can't be used.",
-            L"%s\r\n\r\nUninstalling removes the entire install folder. Choose a dedicated folder, for example C:\\Program Files\\SystemInformer.",
+            PhLocalizeString(L"This location can't be used."),
+            PhLocalizeString(L"%s\r\n\r\nUninstalling removes the entire install folder. Choose a dedicated folder, for example C:\\Program Files\\SystemInformer."),
             PhGetString(fullPath)
             );
         PhDereferenceObject(fullPath);
@@ -1638,7 +1640,7 @@ static BOOLEAN SetupValidateInstallPath(
         // Resolve junctions/symlinks; uninstall deletes the real target directory.
         if (!(realPath = SetupResolveInstallPath(fullPath)))
         {
-            PhShowError2(WindowHandle, L"This location can't be used.", L"%s\r\n\r\nThe folder could not be resolved, or it points to the root of a drive.", PhGetString(fullPath));
+            PhShowError2(WindowHandle, PhLocalizeString(L"This location can't be used."), PhLocalizeString(L"%s\r\n\r\nThe folder could not be resolved, or it points to the root of a drive."), PhGetString(fullPath));
             PhDereferenceObject(fullPath);
             return FALSE;
         }
@@ -1647,7 +1649,7 @@ static BOOLEAN SetupValidateInstallPath(
         {
             if (SetupIsProtectedInstallPath(realPath))
             {
-                PhShowError2(WindowHandle, L"This location can't be used.", L"%s\r\n\r\nThis folder is a link to %s, which is a protected folder.", PhGetString(fullPath), PhGetString(realPath));
+                PhShowError2(WindowHandle, PhLocalizeString(L"This location can't be used."), PhLocalizeString(L"%s\r\n\r\nThis folder is a link to %s, which is a protected folder."), PhGetString(fullPath), PhGetString(realPath));
                 PhDereferenceObject(realPath);
                 PhDereferenceObject(fullPath);
                 return FALSE;
@@ -1657,8 +1659,8 @@ static BOOLEAN SetupValidateInstallPath(
                 WindowHandle,
                 TD_YES_BUTTON | TD_NO_BUTTON,
                 TD_WARNING_ICON,
-                L"The install folder is a link.",
-                L"%s\r\n\r\npoints to\r\n\r\n%s\r\n\r\nSystem Informer will be installed into the target folder, and uninstalling will delete the target folder and everything in it. Continue?",
+                PhLocalizeString(L"The install folder is a link."),
+                PhLocalizeString(L"%s\r\n\r\npoints to\r\n\r\n%s\r\n\r\nSystem Informer will be installed into the target folder, and uninstalling will delete the target folder and everything in it. Continue?"),
                 PhGetString(fullPath),
                 PhGetString(realPath)
                 ) != IDYES)
@@ -1681,8 +1683,8 @@ static BOOLEAN SetupValidateInstallPath(
                 WindowHandle,
                 TD_YES_BUTTON | TD_NO_BUTTON,
                 TD_WARNING_ICON,
-                L"The install folder is not empty.",
-                L"%s\r\n\r\nUninstalling System Informer will delete this folder and everything in it, including files that were not installed by setup. Continue?",
+                PhLocalizeString(L"The install folder is not empty."),
+                PhLocalizeString(L"%s\r\n\r\nUninstalling System Informer will delete this folder and everything in it, including files that were not installed by setup. Continue?"),
                 PhGetString(realPath)
                 ) != IDYES)
             {
@@ -2037,8 +2039,8 @@ INT_PTR CALLBACK SetupShortcutsPageDlgProc(
                             WindowHandle,
                             TD_OK_BUTTON,
                             TD_WARNING_ICON,
-                            L"Invalid Start Menu folder",
-                            L"Enter a valid Start Menu folder name."
+                            PhLocalizeString(L"Invalid Start Menu folder"),
+                            PhLocalizeString(L"Enter a valid Start Menu folder name.")
                             );
                         SetWindowLongPtr(WindowHandle, DWLP_MSGRESULT, -1);
                         return TRUE;
@@ -2141,7 +2143,7 @@ INT_PTR CALLBACK SetupUninstallPageDlgProc(
             case PSN_SETACTIVE:
                 {
                     SetupSetWizardButtons(WindowHandle, PSWIZB_BACK | PSWIZB_NEXT, FALSE, TRUE);
-                    SetupSetWizardButtonText(context->ParentWindowHandle, IDC_PROPSHEET_NEXT, L"&Uninstall");
+                    SetupSetWizardButtonText(context->ParentWindowHandle, IDC_PROPSHEET_NEXT, PhLocalizeString(L"&Uninstall"));
 
                     if (!PhGetOwnTokenAttributes().Elevated)
                     {
@@ -2188,7 +2190,7 @@ INT_PTR CALLBACK SetupUninstallPageDlgProc(
                                 }
                                 else
                                 {
-                                    PhShowStatus(NULL, L"Unable to restart the application.", status, 0);
+                                    PhShowStatus(NULL, PhLocalizeString(L"Unable to restart the application."), status, 0);
                                 }
 
                                 PhDereferenceObject(applicationFileName);
@@ -2308,8 +2310,8 @@ INT_PTR CALLBACK SetupInstallPageDlgProc(
 
         if (context->SetupMode == SetupCommandUninstall)
         {
-            PhSetDialogItemText(WindowHandle, IDC_TITLE, L"Uninstalling");
-            PhSetDialogItemText(WindowHandle, IDC_SUBTITLE, L"Please wait while Setup removes System Informer from your computer.");
+            PhSetDialogItemText(WindowHandle, IDC_TITLE, PhLocalizeString(L"Uninstalling"));
+            PhSetDialogItemText(WindowHandle, IDC_SUBTITLE, PhLocalizeString(L"Please wait while Setup removes System Informer from your computer."));
         }
 
         if (context->SetupMode == SetupCommandUpdate)
@@ -2574,11 +2576,11 @@ INT_PTR CALLBACK SetupErrorPageDlgProc(
                     }
                     else
                     {
-                        PhSetDialogItemText(WindowHandle, IDC_STATUS, L"An unknown error occurred.");
+                        PhSetDialogItemText(WindowHandle, IDC_STATUS, PhLocalizeString(L"An unknown error occurred."));
                     }
 
                     SetupSetWizardButtons(WindowHandle, PSWIZB_BACK, FALSE, TRUE);
-                    SetupSetWizardButtonText(context->ParentWindowHandle, IDC_PROPSHEET_BACK, L"Retry");
+                    SetupSetWizardButtonText(context->ParentWindowHandle, IDC_PROPSHEET_BACK, PhLocalizeString(L"Retry"));
                 }
                 break;
             case PSN_QUERYCANCEL:

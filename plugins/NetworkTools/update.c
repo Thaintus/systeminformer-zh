@@ -434,13 +434,13 @@ BOOLEAN GeoLiteDownloadUpdateToFile(
                 WCHAR string[MAX_PATH];
 
                 // L"Downloaded: %s of %s (%.0f%%)\r\nSpeed: %s/s"
-                PhInitFormatS(&format[0], L"Downloaded: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Downloaded: "));
                 PhInitFormatSize(&format[1], bytesTotalDownloaded);
-                PhInitFormatS(&format[2], L" of ");
+                PhInitFormatS(&format[2], PhLocalizeString(L" of "));
                 PhInitFormatSize(&format[3], httpContentLength);
                 PhInitFormatS(&format[4], L" (");
                 PhInitFormatU(&format[5], percent);
-                PhInitFormatS(&format[6], L"%)\r\nSpeed: ");
+                PhInitFormatS(&format[6], PhLocalizeString(L"%)\r\nSpeed: "));
                 PhInitFormatSize(&format[7], timeBitsPerSecond);
                 PhInitFormatS(&format[8], L"/s");
 
@@ -747,7 +747,7 @@ NTSTATUS GeoLiteUpdateTaskDialogThread(
     context->ParentWindowHandle = Parameter;
 
     config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED;
-    config.pszContent = L"Initializing...";
+    config.pszContent = PhLocalizeString(L"Initializing...");
     config.lpCallbackData = (LONG_PTR)context;
     config.pfCallback = GeoLiteDialogBootstrapCallback;
 
@@ -838,7 +838,7 @@ VOID ShowGeoLiteUpdateDialog(
 {
     if (!GeoLiteCheckUpdatePlatformSupported())
     {
-        PhShowError2(ParentWindowHandle, L"The GeoLite updater doesn't support legacy versions of Windows.", L"%s", L"");
+        PhShowError2(ParentWindowHandle, PhLocalizeString(L"The GeoLite updater doesn't support legacy versions of Windows."), L"%s", L"");
         return;
     }
 
@@ -858,13 +858,13 @@ VOID ShowGeoLiteUpdateDialog(
         config.pfCallback = GeoLiteMissingKeyTaskDialogCallbackProc;
         config.cxWidth = 200;
 
-        config.pszWindowTitle = L"Network Tools - GeoLite Updater";
-        config.pszMainInstruction = L"Unable to download GeoLite database updates.";
+        config.pszWindowTitle = PhLocalizeString(L"Network Tools - GeoLite Updater");
+        config.pszMainInstruction = PhLocalizeString(L"Unable to download GeoLite database updates.");
         config.pszContent =
-            L"A license key and account number are required to download GeoLite database updates and either the key or number are not configured.\n\n"
+            PhLocalizeString(L"A license key and account number are required to download GeoLite database updates and either the key or number are not configured.\n\n"
             L"GeoLite license keys and accounts are free. If you're unsure how to create keys then please review the documentation here: <a href=\"https://support.maxmind.com/hc/en-us/articles/4407111582235-Generate-a-License-Key\">Generate-a-License-Key</a>\n\n"
             L"Once you've created the key you can copy/paste the text into the Options window > NetworkTools settings and System Informer can start downloading GeoLite database updates.\n\n"
-            L"Special thanks to MaxMind (<a href=\"https://www.maxmind.com\">https://www.maxmind.com</a>) for continuing free GeoLite services <3";
+            L"Special thanks to MaxMind (<a href=\"https://www.maxmind.com\">https://www.maxmind.com</a>) for continuing free GeoLite services <3");
 
         PhShowTaskDialog(&config, NULL, NULL, NULL);
     }
@@ -877,7 +877,7 @@ VOID ShowGeoLiteUpdateDialog(
         {
             if (!NT_SUCCESS(PhCreateThreadEx(&UpdateDialogThreadHandle, GeoLiteUpdateTaskDialogThread, ParentWindowHandle)))
             {
-                PhShowError2(ParentWindowHandle, L"Unable to create the window.", L"%s", L"");
+                PhShowError2(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), L"%s", L"");
                 return;
             }
 

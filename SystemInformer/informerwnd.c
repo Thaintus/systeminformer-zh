@@ -292,7 +292,7 @@ PPH_STRING PhpInformerGetTimeText(
     PhInitFormatI64UWithWidth(&format[4], systemTime.wSecond, 2);
     PhInitFormatC(&format[5], L'.');
     PhInitFormatI64UWithWidth(&format[6], subSecondTicks, 7);
-    PhInitFormatS(&format[7], systemTime.wHour >= 12 ? L" PM" : L" AM");
+    PhInitFormatS(&format[7], systemTime.wHour >= 12 ? PhLocalizeString(L" PM") : PhLocalizeString(L" AM"));
 
     return PhFormat(format, RTL_NUMBER_OF(format), 24);
 }
@@ -1184,7 +1184,7 @@ PPH_STRING PhpInformerFormatAccessMask(
 
     if (PhGetAccessEntries(TypeName, &accessEntries, &numberOfAccessEntries))
     {
-        PPH_STRING symbolic = PhGetAccessString(Access, accessEntries, numberOfAccessEntries);
+        PPH_STRING symbolic = PhGetAccessStringForDisplay(Access, accessEntries, numberOfAccessEntries);
 
         PhFree(accessEntries);
 
@@ -1348,9 +1348,9 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
     if (hasContent)
         PhAppendStringBuilder(&sb, &separator);
     if (File->RequestorMode == 0)
-        PhAppendStringBuilder2(&sb, L"Mode: Kernel");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Mode: Kernel"));
     else
-        PhAppendStringBuilder2(&sb, L"Mode: User");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Mode: User"));
     hasContent = TRUE;
 
     //
@@ -1364,7 +1364,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
 
-        PhInitFormatS(&format[0], L"MinorFunction: 0x");
+        PhInitFormatS(&format[0], PhLocalizeString(L"MinorFunction: 0x"));
         PhInitFormatI64XWithWidth(&format[1], (ULONG64)File->MinorFunction, 2);
         {
             PPH_STRING val = PhFormat(format, 2, 12);
@@ -1385,7 +1385,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
 
-        PhInitFormatS(&format[0], L"OpFlags: 0x");
+        PhInitFormatS(&format[0], PhLocalizeString(L"OpFlags: 0x"));
         PhInitFormatI64XWithWidth(&format[1], (ULONG64)File->OperationFlags, 2);
         {
             PPH_STRING val = PhFormat(format, 2, 16);
@@ -1407,7 +1407,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
 
-        PhAppendStringBuilder2(&sb, L"IrpFlags: ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"IrpFlags: "));
         flags = PhGetAccessString(File->IrpFlags, (PPH_ACCESS_ENTRY)irpFlagEntries, RTL_NUMBER_OF(irpFlagEntries));
 
         PhInitFormatSR(&hexFmt[0], flags->sr);
@@ -1434,11 +1434,11 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
             if (hasContent)
                 PhAppendStringBuilder(&sb, &separator);
 
-            PhAppendStringBuilder2(&sb, L"FileObject: ");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"FileObject: "));
 
             if (File->DeletePending)
             {
-                PhAppendStringBuilder2(&sb, L"DeletePending");
+                PhAppendStringBuilder2(&sb, PhLocalizeString(L"DeletePending"));
                 foHasContent = TRUE;
             }
 
@@ -1446,7 +1446,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
             {
                 if (foHasContent)
                     PhAppendStringBuilder2(&sb, L", ");
-                PhAppendStringBuilder2(&sb, L"Busy");
+                PhAppendStringBuilder2(&sb, PhLocalizeString(L"Busy"));
                 foHasContent = TRUE;
             }
 
@@ -1454,7 +1454,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
             {
                 if (foHasContent)
                     PhAppendStringBuilder2(&sb, L", ");
-                PhAppendStringBuilder2(&sb, L"LockOperation");
+                PhAppendStringBuilder2(&sb, PhLocalizeString(L"LockOperation"));
             }
 
             hasContent = TRUE;
@@ -1471,9 +1471,9 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
             PhAppendStringBuilder(&sb, &separator);
 
         if (File->IsSystemPagingFile)
-            PhAppendStringBuilder2(&sb, L"PagingFile: System");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"PagingFile: System"));
         else
-            PhAppendStringBuilder2(&sb, L"PagingFile: Yes");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"PagingFile: Yes"));
 
         hasContent = TRUE;
     }
@@ -1482,7 +1482,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
     {
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
-        PhAppendStringBuilder2(&sb, L"RemoteOrigin: Yes");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"RemoteOrigin: Yes"));
         hasContent = TRUE;
     }
 
@@ -1490,7 +1490,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
     {
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
-        PhAppendStringBuilder2(&sb, L"IgnoringSharing: Yes");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"IgnoringSharing: Yes"));
         hasContent = TRUE;
     }
 
@@ -1498,7 +1498,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
     {
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
-        PhAppendStringBuilder2(&sb, L"InStackFileObject: Yes");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"InStackFileObject: Yes"));
         hasContent = TRUE;
     }
 
@@ -1513,11 +1513,11 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
 
-        PhAppendStringBuilder2(&sb, L"SectionObjects: ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"SectionObjects: "));
 
         if (File->DataSectionObject)
         {
-            PhAppendStringBuilder2(&sb, L"Data");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Data"));
             sectHasContent = TRUE;
         }
 
@@ -1525,7 +1525,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
         {
             if (sectHasContent)
                 PhAppendStringBuilder2(&sb, L", ");
-            PhAppendStringBuilder2(&sb, L"Image");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Image"));
         }
 
         hasContent = TRUE;
@@ -1539,7 +1539,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
     {
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
-        PhAppendStringBuilder2(&sb, L"Transaction: Yes");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Transaction: Yes"));
         hasContent = TRUE;
     }
 
@@ -1554,11 +1554,11 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
         if (hasContent)
             PhAppendStringBuilder(&sb, &separator);
 
-        PhAppendStringBuilder2(&sb, L"OpenedAsCopy: ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"OpenedAsCopy: "));
 
         if (File->OpenedAsCopySource)
         {
-            PhAppendStringBuilder2(&sb, L"Source");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Source"));
             copyHasContent = TRUE;
         }
 
@@ -1566,7 +1566,7 @@ PPH_STRING PhpInformerAppendFileCommonDetails(
         {
             if (copyHasContent)
                 PhAppendStringBuilder2(&sb, L", ");
-            PhAppendStringBuilder2(&sb, L"Destination");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Destination"));
         }
 
         hasContent = TRUE;
@@ -1606,7 +1606,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             if (NT_SUCCESS(KphMsgDynGetUnicodeString(Message, KphMsgFieldCommandLine, &str)) && str.Length > 0)
                 cmdLine = PhCreateStringFromUnicodeString(&str);
 
-            PhInitFormatS(&format[count++], L"Target PID: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Target PID: "));
             PhInitFormatU(&format[count++], HandleToUlong(targetPid));
 
             if (cmdLine)
@@ -1628,7 +1628,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             ULONG count = 0;
             PPH_STRING result;
 
-            PhInitFormatS(&format[count++], L"Exit: 0x");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Exit: 0x"));
             PhInitFormatI64XWithWidth(&format[count++], (ULONG64)(ULONG)exitStatus, 8);
 
             if (statusMsg)
@@ -1656,7 +1656,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             ULONG count = 0;
             PPH_STRING result;
 
-            PhInitFormatS(&format[count++], L"Target: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Target: "));
 
             if (targetName)
             {
@@ -1665,7 +1665,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             }
             else
             {
-                PhInitFormatS(&format[count++], L"Non-existent process (");
+                PhInitFormatS(&format[count++], PhLocalizeString(L"Non-existent process ("));
             }
 
             PhInitFormatU(&format[count++], HandleToUlong(targetPid));
@@ -1686,7 +1686,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             ULONG count = 0;
             PPH_STRING result;
 
-            PhInitFormatS(&format[count++], L"Exit: 0x");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Exit: 0x"));
             PhInitFormatI64XWithWidth(&format[count++], (ULONG64)(ULONG)exitStatus, 8);
 
             if (statusMsg)
@@ -1709,7 +1709,7 @@ PPH_STRING PhpInformerFormatDetailsText(
         {
             PH_FORMAT format[2];
 
-            PhInitFormatS(&format[0], L"Base: 0x");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Base: 0x"));
             PhInitFormatIXPadZeros(&format[1], (ULONG_PTR)Message->Kernel.ImageLoad.ImageBase);
 
             return PhFormat(format, 2, 30);
@@ -1719,9 +1719,9 @@ PPH_STRING PhpInformerFormatDetailsText(
         {
             PH_FORMAT format[4];
 
-            PhInitFormatS(&format[0], L"Type: ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Type: "));
             PhInitFormatSR(&format[1], *PhpInformerGetImageTypeName(Message->Kernel.ImageVerify.ImageType));
-            PhInitFormatS(&format[2], L", Classification: ");
+            PhInitFormatS(&format[2], PhLocalizeString(L", Classification: "));
             PhInitFormatSR(&format[3], *PhpInformerGetClassificationName(Message->Kernel.ImageVerify.Classification));
 
             return PhFormat(format, 4, 60);
@@ -1735,9 +1735,9 @@ PPH_STRING PhpInformerFormatDetailsText(
         {
             PH_FORMAT format[4];
 
-            PhInitFormatS(&format[0], L"Type: ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Type: "));
             PhInitFormatSR(&format[1], *PhpInformerGetRegTypeName(Message->Kernel.Reg.Parameters.SetValueKey.Type));
-            PhInitFormatS(&format[2], L", Size: ");
+            PhInitFormatS(&format[2], PhLocalizeString(L", Size: "));
             PhInitFormatU(&format[3], Message->Kernel.Reg.Parameters.SetValueKey.DataSize);
 
             return PhFormat(format, 4, 40);
@@ -1747,7 +1747,7 @@ PPH_STRING PhpInformerFormatDetailsText(
         {
             PH_FORMAT format[2];
 
-            PhInitFormatS(&format[0], L"Index: ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Index: "));
             PhInitFormatU(&format[1], Message->Kernel.Reg.Parameters.EnumerateKey.Index);
 
             return PhFormat(format, 2, 20);
@@ -1757,7 +1757,7 @@ PPH_STRING PhpInformerFormatDetailsText(
         {
             PH_FORMAT format[2];
 
-            PhInitFormatS(&format[0], L"Index: ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Index: "));
             PhInitFormatU(&format[1], Message->Kernel.Reg.Parameters.EnumerateValueKey.Index);
 
             return PhFormat(format, 2, 20);
@@ -1772,9 +1772,9 @@ PPH_STRING PhpInformerFormatDetailsText(
         {
             PH_FORMAT format[4];
 
-            PhInitFormatS(&format[0], L"Query: ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Query: "));
             PhInitFormatSR(&format[1], *PhpInformerGetKeyInfoClassName(Message->Kernel.Reg.Parameters.QueryKey.KeyInformationClass));
-            PhInitFormatS(&format[2], L", Length: ");
+            PhInitFormatS(&format[2], PhLocalizeString(L", Length: "));
             PhInitFormatU(&format[3], Message->Kernel.Reg.Parameters.QueryKey.Length);
 
             return PhFormat(format, 4, 60);
@@ -1784,9 +1784,9 @@ PPH_STRING PhpInformerFormatDetailsText(
         {
             PH_FORMAT format[4];
 
-            PhInitFormatS(&format[0], L"Query: ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Query: "));
             PhInitFormatSR(&format[1], *PhpInformerGetKeyValueInfoClassName(Message->Kernel.Reg.Parameters.QueryValueKey.KeyValueInformationClass));
-            PhInitFormatS(&format[2], L", Length: ");
+            PhInitFormatS(&format[2], PhLocalizeString(L", Length: "));
             PhInitFormatU(&format[3], Message->Kernel.Reg.Parameters.QueryValueKey.Length);
 
             return PhFormat(format, 4, 60);
@@ -1813,13 +1813,13 @@ PPH_STRING PhpInformerFormatDetailsText(
             }
 
             accessStr = PhpInformerFormatAccessMask(L"Key", desiredAccess);
-            PhInitFormatS(&format[count++], L"Access: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Access: "));
             PhInitFormatSR(&format[count++], accessStr->sr);
 
             if (FlagOn(attributes, OBJ_KERNEL_HANDLE) ||
                 (Message->Kernel.Reg.Context.ClientId.UniqueProcess == SYSTEM_PROCESS_ID))
             {
-                PhInitFormatS(&format[count++], L", Kernel handle: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", Kernel handle: Yes"));
             }
 
             return PhFormat(format, count, 20);
@@ -1839,7 +1839,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             ULONG count = 0;
             PPH_STRING result;
 
-            PhInitFormatS(&format[count++], L"Target: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Target: "));
 
             if (targetName)
             {
@@ -1848,15 +1848,15 @@ PPH_STRING PhpInformerFormatDetailsText(
             }
             else
             {
-                PhInitFormatS(&format[count++], L"Non-existent process (");
+                PhInitFormatS(&format[count++], PhLocalizeString(L"Non-existent process ("));
             }
 
             PhInitFormatU(&format[count++], HandleToUlong(targetPid));
-            PhInitFormatS(&format[count++], L"), Access: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"), Access: "));
             PhInitFormatSR(&format[count++], accessStr->sr);
 
             if (Message->Kernel.Handle.KernelHandle)
-                PhInitFormatS(&format[count++], L", Kernel handle: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", Kernel handle: Yes"));
 
             result = PhFormat(format, count, 100);
             PhClearReference(&targetName);
@@ -1876,7 +1876,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             ULONG count = 0;
             PPH_STRING result;
 
-            PhInitFormatS(&format[count++], L"Target: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Target: "));
 
             if (targetName)
             {
@@ -1885,19 +1885,19 @@ PPH_STRING PhpInformerFormatDetailsText(
             }
             else
             {
-                PhInitFormatS(&format[count++], L"Non-existent process (");
+                PhInitFormatS(&format[count++], PhLocalizeString(L"Non-existent process ("));
             }
 
             PhInitFormatU(&format[count++], HandleToUlong(targetPid));
-            PhInitFormatS(&format[count++], L"), Source PID: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"), Source PID: "));
             PhInitFormatU(&format[count++], HandleToUlong(sourcePid));
-            PhInitFormatS(&format[count++], L", Dest PID: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L", Dest PID: "));
             PhInitFormatU(&format[count++], HandleToUlong(destPid));
-            PhInitFormatS(&format[count++], L", Access: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L", Access: "));
             PhInitFormatSR(&format[count++], accessStr->sr);
 
             if (Message->Kernel.Handle.KernelHandle)
-                PhInitFormatS(&format[count++], L", Kernel handle: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", Kernel handle: Yes"));
 
             result = PhFormat(format, count, 120);
             PhClearReference(&targetName);
@@ -1919,7 +1919,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             ULONG count = 0;
             PPH_STRING result;
 
-            PhInitFormatS(&format[count++], L"Target: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Target: "));
 
             if (targetName)
             {
@@ -1928,17 +1928,17 @@ PPH_STRING PhpInformerFormatDetailsText(
             }
             else
             {
-                PhInitFormatS(&format[count++], L"Non-existent process (");
+                PhInitFormatS(&format[count++], PhLocalizeString(L"Non-existent process ("));
             }
 
             PhInitFormatU(&format[count++], HandleToUlong(targetCid.UniqueProcess));
             PhInitFormatC(&format[count++], L'.');
             PhInitFormatU(&format[count++], HandleToUlong(targetCid.UniqueThread));
-            PhInitFormatS(&format[count++], L"), Access: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"), Access: "));
             PhInitFormatSR(&format[count++], accessStr->sr);
 
             if (Message->Kernel.Handle.KernelHandle)
-                PhInitFormatS(&format[count++], L", Kernel handle: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", Kernel handle: Yes"));
 
             result = PhFormat(format, count, 100);
             PhClearReference(&targetName);
@@ -1958,7 +1958,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             ULONG count = 0;
             PPH_STRING result;
 
-            PhInitFormatS(&format[count++], L"Target: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Target: "));
 
             if (targetName)
             {
@@ -1967,21 +1967,21 @@ PPH_STRING PhpInformerFormatDetailsText(
             }
             else
             {
-                PhInitFormatS(&format[count++], L"Non-existent process (");
+                PhInitFormatS(&format[count++], PhLocalizeString(L"Non-existent process ("));
             }
 
             PhInitFormatU(&format[count++], HandleToUlong(targetCid.UniqueProcess));
             PhInitFormatC(&format[count++], L'.');
             PhInitFormatU(&format[count++], HandleToUlong(targetCid.UniqueThread));
-            PhInitFormatS(&format[count++], L"), Source PID: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"), Source PID: "));
             PhInitFormatU(&format[count++], HandleToUlong(sourcePid));
-            PhInitFormatS(&format[count++], L", Dest PID: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L", Dest PID: "));
             PhInitFormatU(&format[count++], HandleToUlong(destPid));
-            PhInitFormatS(&format[count++], L", Access: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L", Access: "));
             PhInitFormatSR(&format[count++], accessStr->sr);
 
             if (Message->Kernel.Handle.KernelHandle)
-                PhInitFormatS(&format[count++], L", Kernel handle: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", Kernel handle: Yes"));
 
             result = PhFormat(format, count, 140);
             PhClearReference(&targetName);
@@ -2011,11 +2011,11 @@ PPH_STRING PhpInformerFormatDetailsText(
                 PhInitFormatS(&format[count++], L", ");
             }
 
-            PhInitFormatS(&format[count++], L"Access: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Access: "));
             PhInitFormatSR(&format[count++], accessStr->sr);
 
             if (Message->Kernel.Handle.KernelHandle)
-                PhInitFormatS(&format[count++], L", Kernel handle: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", Kernel handle: Yes"));
 
             result = PhFormat(format, count, 80);
             PhClearReference(&objectName);
@@ -2043,15 +2043,15 @@ PPH_STRING PhpInformerFormatDetailsText(
                 PhInitFormatS(&format[count++], L", ");
             }
 
-            PhInitFormatS(&format[count++], L"Source PID: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Source PID: "));
             PhInitFormatU(&format[count++], HandleToUlong(sourcePid));
-            PhInitFormatS(&format[count++], L", Dest PID: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L", Dest PID: "));
             PhInitFormatU(&format[count++], HandleToUlong(destPid));
-            PhInitFormatS(&format[count++], L", Access: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L", Access: "));
             PhInitFormatSR(&format[count++], accessStr->sr);
 
             if (Message->Kernel.Handle.KernelHandle)
-                PhInitFormatS(&format[count++], L", Kernel handle: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", Kernel handle: Yes"));
 
             result = PhFormat(format, count, 100);
             PhClearReference(&objectName);
@@ -2088,59 +2088,59 @@ PPH_STRING PhpInformerFormatDetailsText(
             }
 
             containerId = PhFormatGuid(&siloInfo->ContainerId);
-            PhInitFormatS(&format[count++], L"ContainerId: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"ContainerId: "));
             PhInitFormatSR(&format[count++], containerId->sr);
 
             if (siloInfo->IsHostSilo)
-                PhInitFormatS(&format[count++], L", HostSilo: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", HostSilo: Yes"));
 
             if (siloInfo->SiloIdentifier)
             {
-                PhInitFormatS(&format[count++], L", SiloIdentifier: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", SiloIdentifier: "));
                 PhInitFormatU(&format[count++], siloInfo->SiloIdentifier);
             }
 
             if (siloInfo->ServiceSessionId)
             {
-                PhInitFormatS(&format[count++], L", ServiceSessionId: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", ServiceSessionId: "));
                 PhInitFormatU(&format[count++], siloInfo->ServiceSessionId);
             }
 
             if (siloInfo->ActiveConsoleId)
             {
-                PhInitFormatS(&format[count++], L", ActiveConsoleId: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", ActiveConsoleId: "));
                 PhInitFormatU(&format[count++], siloInfo->ActiveConsoleId);
             }
 
             serverContainerId = PhFormatGuid(&serverInfo->ContainerId);
-            PhInitFormatS(&format[count++], L", ServerContainerId: ");
+            PhInitFormatS(&format[count++], PhLocalizeString(L", ServerContainerId: "));
             PhInitFormatSR(&format[count++], serverContainerId->sr);
 
             if (serverInfo->IsHostSilo)
-                PhInitFormatS(&format[count++], L", ServerHostSilo: Yes");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", ServerHostSilo: Yes"));
 
             if (serverInfo->SiloIdentifier)
             {
-                PhInitFormatS(&format[count++], L", ServerSiloIdentifier: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", ServerSiloIdentifier: "));
                 PhInitFormatU(&format[count++], serverInfo->SiloIdentifier);
             }
 
             if (serverInfo->ServiceSessionId)
             {
-                PhInitFormatS(&format[count++], L", ServerServiceSessionId: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", ServerServiceSessionId: "));
                 PhInitFormatU(&format[count++], serverInfo->ServiceSessionId);
             }
 
             if (serverInfo->ActiveConsoleId)
             {
-                PhInitFormatS(&format[count++], L", ServerActiveConsoleId: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", ServerActiveConsoleId: "));
                 PhInitFormatU(&format[count++], siloInfo->ActiveConsoleId);
             }
 
             if (NT_SUCCESS(KphMsgDynGetUnicodeString(Message, KphMsgFieldOtherObjectName, &serverName)) && serverName.Length > 0)
             {
                 PhUnicodeStringToStringRef(&serverName, &serverNameRef);
-                PhInitFormatS(&format[count++], L", ServerSiloName: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L", ServerSiloName: "));
                 PhInitFormatSR(&format[count++], serverNameRef);
             }
 
@@ -2264,7 +2264,7 @@ PPH_STRING PhpInformerFormatDetailsText(
                 // Disposition
                 //
 
-                PhAppendStringBuilder2(&createSb, L"Disposition: ");
+                PhAppendStringBuilder2(&createSb, PhLocalizeString(L"Disposition: "));
                 PhAppendStringBuilder(&createSb, PhpInformerGetDispositionName(disposition));
 
                 //
@@ -2351,9 +2351,9 @@ PPH_STRING PhpInformerFormatDetailsText(
             {
                 PH_FORMAT format[4];
 
-                PhInitFormatS(&format[0], L"Offset: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Offset: "));
                 PhInitFormatI64D(&format[1], Message->Kernel.File.Parameters.Read.ByteOffset.QuadPart);
-                PhInitFormatS(&format[2], L", Length: ");
+                PhInitFormatS(&format[2], PhLocalizeString(L", Length: "));
                 PhInitFormatU(&format[3], Message->Kernel.File.Parameters.Read.Length);
 
                 perOpDetails = PhFormat(format, 4, 40);
@@ -2364,9 +2364,9 @@ PPH_STRING PhpInformerFormatDetailsText(
             {
                 PH_FORMAT format[4];
 
-                PhInitFormatS(&format[0], L"Offset: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Offset: "));
                 PhInitFormatI64D(&format[1], Message->Kernel.File.Parameters.Write.ByteOffset.QuadPart);
-                PhInitFormatS(&format[2], L", Length: ");
+                PhInitFormatS(&format[2], PhLocalizeString(L", Length: "));
                 PhInitFormatU(&format[3], Message->Kernel.File.Parameters.Write.Length);
 
                 perOpDetails = PhFormat(format, 4, 40);
@@ -2379,7 +2379,7 @@ PPH_STRING PhpInformerFormatDetailsText(
                 PCPH_STRINGREF className = PhpInformerGetFileInfoClassName(fileInfoClass);
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"Class: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Class: "));
 
                 if (className)
                     PhInitFormatSR(&format[1], *className);
@@ -2405,7 +2405,7 @@ PPH_STRING PhpInformerFormatDetailsText(
                 if (NT_SUCCESS(KphMsgDynGetUnicodeString(Message, KphMsgFieldDestinationFileName, &str)) && str.Length > 0)
                     destName = PhCreateStringFromUnicodeString(&str);
 
-                PhInitFormatS(&format[count++], L"Class: ");
+                PhInitFormatS(&format[count++], PhLocalizeString(L"Class: "));
 
                 if (className)
                     PhInitFormatSR(&format[count++], *className);
@@ -2414,7 +2414,7 @@ PPH_STRING PhpInformerFormatDetailsText(
 
                 if (destName)
                 {
-                    PhInitFormatS(&format[count++], L", Dest: ");
+                    PhInitFormatS(&format[count++], PhLocalizeString(L", Dest: "));
                     PhInitFormatSR(&format[count++], destName->sr);
                 }
 
@@ -2429,7 +2429,7 @@ PPH_STRING PhpInformerFormatDetailsText(
                 PCPH_STRINGREF className = PhpInformerGetFsInfoClassName(fsInfoClass);
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"Class: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Class: "));
 
                 if (className)
                     PhInitFormatSR(&format[1], *className);
@@ -2446,7 +2446,7 @@ PPH_STRING PhpInformerFormatDetailsText(
                 PCPH_STRINGREF className = PhpInformerGetFsInfoClassName(fsInfoClass);
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"Class: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Class: "));
 
                 if (className)
                     PhInitFormatSR(&format[1], *className);
@@ -2463,7 +2463,7 @@ PPH_STRING PhpInformerFormatDetailsText(
                 PCPH_STRINGREF className = PhpInformerGetFileInfoClassName(dirInfoClass);
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"Class: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Class: "));
 
                 if (className)
                     PhInitFormatSR(&format[1], *className);
@@ -2478,7 +2478,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             {
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"FsControlCode: 0x");
+                PhInitFormatS(&format[0], PhLocalizeString(L"FsControlCode: 0x"));
                 PhInitFormatI64XWithWidth(&format[1], (ULONG64)Message->Kernel.File.Parameters.FileSystemControl.Common.FsControlCode, 8);
 
                 perOpDetails = PhFormat(format, 2, 30);
@@ -2489,7 +2489,7 @@ PPH_STRING PhpInformerFormatDetailsText(
             {
                 PH_FORMAT format[2];
 
-                PhInitFormatS(&format[0], L"IoControlCode: 0x");
+                PhInitFormatS(&format[0], PhLocalizeString(L"IoControlCode: 0x"));
                 PhInitFormatI64XWithWidth(&format[1], (ULONG64)Message->Kernel.File.Parameters.DeviceControl.Common.IoControlCode, 8);
 
                 perOpDetails = PhFormat(format, 2, 30);
@@ -2500,12 +2500,12 @@ PPH_STRING PhpInformerFormatDetailsText(
             {
                 PH_FORMAT format[6];
 
-                PhInitFormatS(&format[0], L"Offset: ");
+                PhInitFormatS(&format[0], PhLocalizeString(L"Offset: "));
                 PhInitFormatI64D(&format[1], Message->Kernel.File.Parameters.LockControl.ByteOffset.QuadPart);
-                PhInitFormatS(&format[2], L", Length: ");
+                PhInitFormatS(&format[2], PhLocalizeString(L", Length: "));
                 PhInitFormatI64D(&format[3], Message->Kernel.File.Pre.LockControl.Length.QuadPart);
-                PhInitFormatS(&format[4], L", Exclusive: ");
-                PhInitFormatS(&format[5], Message->Kernel.File.Parameters.LockControl.ExclusiveLock ? L"Yes" : L"No");
+                PhInitFormatS(&format[4], PhLocalizeString(L", Exclusive: "));
+                PhInitFormatS(&format[5], Message->Kernel.File.Parameters.LockControl.ExclusiveLock ? PhLocalizeString(L"Yes") : PhLocalizeString(L"No"));
 
                 perOpDetails = PhFormat(format, 6, 60);
             }
@@ -2602,7 +2602,7 @@ PPH_STRING PhpInformerResolveProcessText(
     {
         PH_FORMAT format[3];
 
-        PhInitFormatS(&format[0], L"Non-existent process (");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Non-existent process ("));
         PhInitFormatU(&format[1], HandleToUlong(ProcessId));
         PhInitFormatC(&format[2], L')');
 
@@ -2982,7 +2982,7 @@ BOOLEAN NTAPI PhpInformerTreeNewCallback(
             NT_ASSERT(context);
 
             menu = PhCreateEMenu();
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
             PhInsertCopyCellEMenuItem(menu, IDC_COPY, context->TreeNewHandle, contextMenu->Column);
 
             selectedItem = PhShowEMenu(
@@ -3046,20 +3046,20 @@ VOID PhpInformerInitializeColumns(
 
     TreeNew_SetSort(tn, PHIC_TIME, NoSortOrder);
 
-    PhAddTreeNewColumn(tn, PHIC_TIME, TRUE, L"Time", 140, PH_ALIGN_RIGHT, 0, DT_RIGHT);
-    PhAddTreeNewColumn(tn, PHIC_DURATION, FALSE, L"Duration", 70, PH_ALIGN_RIGHT, 1, DT_RIGHT);
-    PhAddTreeNewColumn(tn, PHIC_PROCESS,TRUE, L"Process", 120, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(tn, PHIC_TIME, TRUE, PhLocalizeString(L"Time"), 140, PH_ALIGN_RIGHT, 0, DT_RIGHT);
+    PhAddTreeNewColumn(tn, PHIC_DURATION, FALSE, PhLocalizeString(L"Duration"), 70, PH_ALIGN_RIGHT, 1, DT_RIGHT);
+    PhAddTreeNewColumn(tn, PHIC_PROCESS,TRUE, PhLocalizeString(L"Process"), 120, PH_ALIGN_LEFT, 2, 0);
     PhAddTreeNewColumn(tn, PHIC_PID, TRUE, L"PID", 50, PH_ALIGN_RIGHT, 3, DT_RIGHT);
     PhAddTreeNewColumn(tn, PHIC_TID, TRUE, L"TID", 50, PH_ALIGN_RIGHT, 4, DT_RIGHT);
-    PhAddTreeNewColumn(tn, PHIC_START_KEY, FALSE, L"Start key", 140, PH_ALIGN_LEFT, 5, 0);
-    PhAddTreeNewColumn(tn, PHIC_ATTACHED_PROCESS, FALSE, L"Attached process", 120, PH_ALIGN_LEFT, 6, 0);
-    PhAddTreeNewColumn(tn, PHIC_ATTACHED_PID, FALSE, L"Attached PID", 60, PH_ALIGN_RIGHT, 7, DT_RIGHT);
-    PhAddTreeNewColumn(tn, PHIC_ATTACHED_START_KEY, FALSE, L"Attached start key", 140, PH_ALIGN_LEFT, 8, 0);
-    PhAddTreeNewColumn(tn, PHIC_CATEGORY, TRUE, L"Category", 60, PH_ALIGN_LEFT, 9, 0);
-    PhAddTreeNewColumn(tn, PHIC_EVENT, TRUE, L"Event", 100, PH_ALIGN_LEFT, 10, 0);
-    PhAddTreeNewColumn(tn, PHIC_PATH, TRUE, L"Path", 200, PH_ALIGN_LEFT, 11, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumn(tn, PHIC_RESULT, TRUE, L"Result", 60, PH_ALIGN_LEFT, 12, 0);
-    PhAddTreeNewColumn(tn, PHIC_DETAILS, TRUE, L"Details", 200, PH_ALIGN_LEFT, 13, 0);
+    PhAddTreeNewColumn(tn, PHIC_START_KEY, FALSE, PhLocalizeString(L"Start key"), 140, PH_ALIGN_LEFT, 5, 0);
+    PhAddTreeNewColumn(tn, PHIC_ATTACHED_PROCESS, FALSE, PhLocalizeString(L"Attached process"), 120, PH_ALIGN_LEFT, 6, 0);
+    PhAddTreeNewColumn(tn, PHIC_ATTACHED_PID, FALSE, PhLocalizeString(L"Attached PID"), 60, PH_ALIGN_RIGHT, 7, DT_RIGHT);
+    PhAddTreeNewColumn(tn, PHIC_ATTACHED_START_KEY, FALSE, PhLocalizeString(L"Attached start key"), 140, PH_ALIGN_LEFT, 8, 0);
+    PhAddTreeNewColumn(tn, PHIC_CATEGORY, TRUE, PhLocalizeString(L"Category"), 60, PH_ALIGN_LEFT, 9, 0);
+    PhAddTreeNewColumn(tn, PHIC_EVENT, TRUE, PhLocalizeString(L"Event"), 100, PH_ALIGN_LEFT, 10, 0);
+    PhAddTreeNewColumn(tn, PHIC_PATH, TRUE, PhLocalizeString(L"Path"), 200, PH_ALIGN_LEFT, 11, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumn(tn, PHIC_RESULT, TRUE, PhLocalizeString(L"Result"), 60, PH_ALIGN_LEFT, 12, 0);
+    PhAddTreeNewColumn(tn, PHIC_DETAILS, TRUE, PhLocalizeString(L"Details"), 200, PH_ALIGN_LEFT, 13, 0);
 
     PhCmInitializeManager(&Context->Cm, tn, PHIC_MAXIMUM, PhpInformerPostSortFunction);
 
@@ -3497,7 +3497,10 @@ VOID PhpInformerAddMessage(
     node->Message = Message; // takes ownership of the reference
     node->Category = category;
 
-    node->CategoryText = *PhpInformerGetCategoryName(node->Category);
+    // The private category-name table contains NUL-terminated UI literals.
+    // Preserve the numeric category and event identifiers used by KPH.
+    PhInitializeStringRefLongHint(&node->CategoryText,
+        PhLocalizeString(PhpInformerGetCategoryName(node->Category)->Buffer));
     PhpInformerPopulateEventName(Message, node);
     PhpInformerPopulateNodePath(Message, node);
 
@@ -3638,11 +3641,11 @@ VOID PhpInformerInitializeDialog(
     Context->CaptureHandle = GetDlgItem(WindowHandle, IDC_CAPTURE);
     Context->FilterHandle = GetDlgItem(WindowHandle, IDC_FILTER);
 
-    Button_SetText(Context->CaptureHandle, L"Pause");
+    Button_SetText(Context->CaptureHandle, PhLocalizeString(L"Pause"));
 
     PhSetControlTheme(Context->TreeNewHandle, L"explorer");
     TreeNew_SetCallback(Context->TreeNewHandle, PhpInformerTreeNewCallback, Context);
-    TreeNew_SetEmptyText(Context->TreeNewHandle, &PhpInformerEmptyText, 0);
+    TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &PhpInformerEmptyText, 0);
     TreeNew_SetExtendedFlags(Context->TreeNewHandle, TN_FLAG_ITEM_DRAG_SELECT, TN_FLAG_ITEM_DRAG_SELECT);
 
     PhpInformerInitializeColumns(Context, ColumnSettingName);
@@ -3650,7 +3653,7 @@ VOID PhpInformerInitializeDialog(
     PhCreateSearchControl2(
         WindowHandle,
         Context->SearchboxHandle,
-        L"Search Monitor (Ctrl+K)",
+        PhLocalizeString(L"Search (Ctrl+K)"),
         SETTING_SEARCH_MONITOR_REGEX,
         SETTING_SEARCH_MONITOR_CASE_SENSITIVE,
         PhpInformerSearchCallback,
@@ -3820,7 +3823,7 @@ VOID PhpInformerShowFilterMenu(
     {
         PPH_EMENU_ITEM menuItem;
 
-        menuItem = PhCreateEMenuItem(0, categories[i].Id, categories[i].Text, NULL, NULL);
+        menuItem = PhCreateEMenuItem(0, categories[i].Id, PhLocalizeString(categories[i].Text), NULL, NULL);
 
         if (Context->CategoryFilter & categories[i].Id)
             menuItem->Flags |= PH_EMENU_CHECKED;
@@ -3889,7 +3892,7 @@ INT_PTR PhpInformerHandleMessage(
             case IDC_CAPTURE:
                 {
                     Context->Capturing = !Context->Capturing;
-                    Button_SetText(Context->CaptureHandle, Context->Capturing ? L"Pause" : L"Resume");
+                    Button_SetText(Context->CaptureHandle, Context->Capturing ? PhLocalizeString(L"Pause") : PhLocalizeString(L"Resume"));
                 }
                 break;
 
@@ -4098,7 +4101,7 @@ INT_PTR CALLBACK PhpProcessInformerDlgProc(
                 // "global" value of 0.
                 //
                 processStartKey = ULONG64_MAX;
-                PhShowStatus(hwndDlg, L"Failed to get process start key.", status, 0);
+                PhShowStatus(hwndDlg, PhLocalizeString(L"Failed to get process start key."), status, 0);
             }
 
             context = PhpCreateInformerContext(processStartKey);

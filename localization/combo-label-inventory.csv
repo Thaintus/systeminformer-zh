@@ -1,0 +1,100 @@
+file,line,producer,status,english,zh-CN
+phlib/svcsup.c,68,PhServiceTypeStrings,translated-display-identity-preserved,Driver,驱动程序
+phlib/svcsup.c,69,PhServiceTypeStrings,translated-display-identity-preserved,FS driver,文件系统驱动
+phlib/svcsup.c,70,PhServiceTypeStrings,translated-display-identity-preserved,Own process,独立进程
+phlib/svcsup.c,71,PhServiceTypeStrings,translated-display-identity-preserved,Share process,共享进程
+phlib/svcsup.c,72,PhServiceTypeStrings,translated-display-identity-preserved,Own interactive process,独立交互进程
+phlib/svcsup.c,73,PhServiceTypeStrings,translated-display-identity-preserved,Share interactive process,共享交互进程
+phlib/svcsup.c,74,PhServiceTypeStrings,translated-display-identity-preserved,User own process,用户独立进程
+phlib/svcsup.c,75,PhServiceTypeStrings,translated-display-identity-preserved,User own process (instance),用户独立进程（实例）
+phlib/svcsup.c,76,PhServiceTypeStrings,translated-display-identity-preserved,User share process,用户共享进程
+phlib/svcsup.c,77,PhServiceTypeStrings,translated-display-identity-preserved,User share process (instance),用户共享进程（实例）
+phlib/svcsup.c,78,PhServiceTypeStrings,translated-display-identity-preserved,Package own process,软件包独立进程
+phlib/svcsup.c,79,PhServiceTypeStrings,translated-display-identity-preserved,Package share process,软件包共享进程
+phlib/svcsup.c,84,PhServiceStartTypeStrings,translated-display-identity-preserved,Disabled,已禁用
+phlib/svcsup.c,85,PhServiceStartTypeStrings,translated-display-identity-preserved,Boot start,引导启动
+phlib/svcsup.c,86,PhServiceStartTypeStrings,translated-display-identity-preserved,System start,系统启动
+phlib/svcsup.c,87,PhServiceStartTypeStrings,translated-display-identity-preserved,Auto start,自动启动
+phlib/svcsup.c,88,PhServiceStartTypeStrings,translated-display-identity-preserved,Demand start,按需启动
+phlib/svcsup.c,93,PhServiceErrorControlStrings,translated-display-identity-preserved,Ignore,忽略
+phlib/svcsup.c,94,PhServiceErrorControlStrings,translated-display-identity-preserved,Normal,正常
+phlib/svcsup.c,95,PhServiceErrorControlStrings,translated-display-identity-preserved,Severe,严重
+phlib/svcsup.c,96,PhServiceErrorControlStrings,translated-display-identity-preserved,Critical,关键
+plugins/ExtendedServices/other.c,52,EspServiceSidTypeStrings,translated-display-identity-preserved,None,无
+plugins/ExtendedServices/other.c,52,EspServiceSidTypeStrings,translated-display-identity-preserved,Restricted,受限
+plugins/ExtendedServices/other.c,52,EspServiceSidTypeStrings,translated-display-identity-preserved,Unrestricted,不受限制
+plugins/ExtendedServices/other.c,53,EspServiceLaunchProtectedStrings,translated-display-identity-preserved,None,无
+plugins/ExtendedServices/other.c,53,EspServiceLaunchProtectedStrings,translated-display-identity-preserved,Full (Windows),完全保护（Windows）
+plugins/ExtendedServices/other.c,53,EspServiceLaunchProtectedStrings,translated-display-identity-preserved,Light (Windows),轻量保护（Windows）
+plugins/ExtendedServices/other.c,53,EspServiceLaunchProtectedStrings,translated-display-identity-preserved,Light (Antimalware),轻量保护（反恶意软件）
+plugins/ExtendedServices/recovery.c,30,ServiceActionPairs,translated-display-identity-preserved,Take no action,不执行操作
+plugins/ExtendedServices/recovery.c,31,ServiceActionPairs,translated-display-identity-preserved,Restart the service,重新启动服务
+plugins/ExtendedServices/recovery.c,32,ServiceActionPairs,translated-display-identity-preserved,Restart the computer,重新启动计算机
+plugins/ExtendedServices/recovery.c,33,ServiceActionPairs,translated-display-identity-preserved,Run a program,运行程序
+plugins/ExtendedServices/recovery.c,34,ServiceActionPairs,translated-display-identity-preserved,Own restart,服务自行重启
+plugins/ExtendedServices/trigger.c,79,TypeEntries,translated-display-identity-preserved,Device interface arrival,设备接口到达
+plugins/ExtendedServices/trigger.c,80,TypeEntries,translated-display-identity-preserved,IP address availability,IP 地址可用性
+plugins/ExtendedServices/trigger.c,81,TypeEntries,translated-display-identity-preserved,Domain join,域加入
+plugins/ExtendedServices/trigger.c,82,TypeEntries,translated-display-identity-preserved,Firewall port event,防火墙端口事件
+plugins/ExtendedServices/trigger.c,83,TypeEntries,translated-display-identity-preserved,Group policy,组策略
+plugins/ExtendedServices/trigger.c,84,TypeEntries,translated-display-identity-preserved,Network endpoint,网络端点
+plugins/ExtendedServices/trigger.c,85,TypeEntries,translated-display-identity-preserved,Custom system state change,自定义系统状态变化
+plugins/ExtendedServices/trigger.c,86,TypeEntries,translated-display-identity-preserved,Custom,自定义
+plugins/ExtendedServices/trigger.c,91,SubTypeEntries,translated-display-identity-preserved,IP address,IP 地址
+plugins/ExtendedServices/trigger.c,92,SubTypeEntries,translated-display-identity-preserved,IP address: First arrival,IP 地址：首次出现
+plugins/ExtendedServices/trigger.c,93,SubTypeEntries,translated-display-identity-preserved,IP address: Last removal,IP 地址：最后一个移除
+plugins/ExtendedServices/trigger.c,94,SubTypeEntries,translated-display-identity-preserved,IP address: Unknown,IP 地址：未知
+plugins/ExtendedServices/trigger.c,95,SubTypeEntries,translated-display-identity-preserved,Domain,域
+plugins/ExtendedServices/trigger.c,96,SubTypeEntries,translated-display-identity-preserved,Domain: Join,域：加入
+plugins/ExtendedServices/trigger.c,97,SubTypeEntries,translated-display-identity-preserved,Domain: Leave,域：离开
+plugins/ExtendedServices/trigger.c,98,SubTypeEntries,translated-display-identity-preserved,Domain: Unknown,域：未知
+plugins/ExtendedServices/trigger.c,99,SubTypeEntries,translated-display-identity-preserved,Firewall port,防火墙端口
+plugins/ExtendedServices/trigger.c,100,SubTypeEntries,translated-display-identity-preserved,Firewall port: Open,防火墙端口：打开
+plugins/ExtendedServices/trigger.c,101,SubTypeEntries,translated-display-identity-preserved,Firewall port: Close,防火墙端口：关闭
+plugins/ExtendedServices/trigger.c,102,SubTypeEntries,translated-display-identity-preserved,Firewall port: Unknown,防火墙端口：未知
+plugins/ExtendedServices/trigger.c,103,SubTypeEntries,translated-display-identity-preserved,Group policy change,组策略变化
+plugins/ExtendedServices/trigger.c,104,SubTypeEntries,translated-display-identity-preserved,Group policy change: Machine,组策略变化：计算机
+plugins/ExtendedServices/trigger.c,105,SubTypeEntries,translated-display-identity-preserved,Group policy change: User,组策略变化：用户
+plugins/ExtendedServices/trigger.c,106,SubTypeEntries,translated-display-identity-preserved,Group policy change: Unknown,组策略变化：未知
+plugins/ExtendedServices/trigger.c,107,SubTypeEntries,translated-display-identity-preserved,Network endpoint,网络端点
+plugins/ExtendedServices/trigger.c,108,SubTypeEntries,translated-display-identity-preserved,Network endpoint: RPC interface,网络端点：RPC 接口
+plugins/ExtendedServices/trigger.c,109,SubTypeEntries,translated-display-identity-preserved,Network endpoint: Named pipe,网络端点：命名管道
+plugins/ExtendedServices/trigger.c,110,SubTypeEntries,translated-display-identity-preserved,Network endpoint: Unknown,网络端点：未知
+plugins/ToolStatus/customizetb.c,17,CustomizeTextOptionsStrings,translated-display-identity-preserved,No text labels,无文字标签
+plugins/ToolStatus/customizetb.c,18,CustomizeTextOptionsStrings,translated-display-identity-preserved,Selective text,选择性显示文字
+plugins/ToolStatus/customizetb.c,19,CustomizeTextOptionsStrings,translated-display-identity-preserved,Show text labels,显示文字标签
+plugins/ToolStatus/customizetb.c,24,CustomizeSearchDisplayStrings,translated-display-identity-preserved,Always show,始终显示
+plugins/ToolStatus/customizetb.c,25,CustomizeSearchDisplayStrings,translated-display-identity-preserved,Hide when inactive (Ctrl+K),非活动时隐藏 (Ctrl+K)
+plugins/ToolStatus/options.c,27,GraphTypeStrings,translated-display-identity-preserved,None,无
+plugins/ToolStatus/options.c,28,GraphTypeStrings,translated-display-identity-preserved,CPU usage,CPU 使用率
+plugins/ToolStatus/options.c,29,GraphTypeStrings,translated-display-identity-preserved,CPU history,CPU 历史
+plugins/ToolStatus/options.c,30,GraphTypeStrings,translated-display-identity-preserved,I/O history,I/O 历史
+plugins/ToolStatus/options.c,31,GraphTypeStrings,translated-display-identity-preserved,Commit charge history,提交用量历史
+plugins/ToolStatus/options.c,32,GraphTypeStrings,translated-display-identity-preserved,Physical memory history,物理内存历史
+plugins/NetworkTools/options.c,17,OptionsGeoLiteEdition,translated-display-identity-preserved,GeoLite Country (Small),GeoLite 国家（较小）
+plugins/NetworkTools/options.c,18,OptionsGeoLiteEdition,translated-display-identity-preserved,GeoLite City (Large),GeoLite 城市（较大）
+plugins/ExtendedTools/options.c,31,TemperatureUnitStrings,translated-display-identity-preserved,Auto,自动
+plugins/ExtendedTools/options.c,31,TemperatureUnitStrings,translated-display-identity-preserved,Celsius,摄氏度
+plugins/ExtendedTools/options.c,31,TemperatureUnitStrings,translated-display-identity-preserved,Fahrenheit,华氏度
+plugins/ExtendedServices/trigger.c,955,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Custom,自定义
+plugins/ExtendedServices/trigger.c,960,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Custom,自定义
+plugins/ExtendedServices/trigger.c,968,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Custom,自定义
+plugins/ExtendedServices/trigger.c,1195,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Start,启动
+plugins/ExtendedServices/trigger.c,1196,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Stop,停止
+SystemInformer/findobj.c,704,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Everything,全部类型
+SystemInformer/hidnproc.c,229,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Brute force,穷举扫描
+SystemInformer/hidnproc.c,230,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,CSR handles,CSR 句柄
+SystemInformer/hidnproc.c,231,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,ETW handles,ETW 句柄
+SystemInformer/hidnproc.c,232,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Process handles,进程句柄
+SystemInformer/hidnproc.c,233,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Registry handles,注册表句柄
+SystemInformer/hidnproc.c,234,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Ntdll handles,Ntdll 句柄
+SystemInformer/runas.c,1516,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Batch,批处理
+SystemInformer/runas.c,1517,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Interactive,交互式
+SystemInformer/runas.c,1518,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Network,网络
+SystemInformer/runas.c,1519,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,New credentials,新凭据
+SystemInformer/runas.c,1520,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Service,服务
+SystemInformer/sessmsg.c,45,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,None,无
+SystemInformer/sessmsg.c,46,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Information,信息
+SystemInformer/sessmsg.c,47,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Warning,警告
+SystemInformer/sessmsg.c,48,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Error,错误
+SystemInformer/sessmsg.c,49,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Question,询问

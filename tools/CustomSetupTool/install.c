@@ -38,6 +38,7 @@ NTSTATUS CALLBACK SetupProgressThread(
     PPH_STRING desktopShortcutPath;
 
     context->SetupProgressActive = TRUE;
+    context->LastStatus = STATUS_SUCCESS;
 
     //
     // Roll back an interrupted update before touching the install directory.
@@ -163,6 +164,19 @@ NTSTATUS CALLBACK SetupProgressThread(
         goto CleanupExit;
     }
 
+#endif
+
+    // Extract the program before its version is read for uninstall registration
+    SetupSetProgressText(context, L"Extracting files...", NULL);
+
+    if (!NT_SUCCESS(status = SetupExtractBuild(Context)))
+    {
+        context->LastStatus = status;
+        goto CleanupExit;
+    }
+
+#ifndef FORCE_TEST_UPDATE_LOCAL_INSTALL
+
     //
     // Create the ARP uninstall entries.
     //
@@ -220,17 +234,6 @@ NTSTATUS CALLBACK SetupProgressThread(
     //SetupCreateImageFileExecutionOptions();
 
 #endif
-
-    //
-    // Extract the updated files.
-    //
-    SetupSetProgressText(context, L"Extracting files...", NULL);
-
-    if (!NT_SUCCESS(status = SetupExtractBuild(Context)))
-    {
-        context->LastStatus = status;
-        goto CleanupExit;
-    }
 
     SetupSetProgressText(context, L"Installation complete.", NULL);
     SetupSetProgressValue(context, 100);

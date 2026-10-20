@@ -175,7 +175,7 @@ BOOLEAN EtwDiskGraphMessageCallback(
                     PH_FORMAT format[2];
 
                     // R: %s, W: %s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
                     PhInitFormatSize(&format[1], context->Block->CurrentDiskRead);
 
                     PhMoveReference(&context->DiskReadGraphState.Text, PhFormat(format, RTL_NUMBER_OF(format), 0));
@@ -242,7 +242,7 @@ BOOLEAN EtwDiskGraphMessageCallback(
                     PH_FORMAT format[2];
 
                     // R: %s, W: %s
-                    PhInitFormatS(&format[0], L"W: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"W: "));
                     PhInitFormatSize(&format[1], context->Block->CurrentDiskWrite);
 
                     PhMoveReference(&context->DiskWriteGraphState.Text, PhFormat(format, RTL_NUMBER_OF(format), 0));
@@ -283,7 +283,7 @@ BOOLEAN EtwDiskGraphMessageCallback(
                             );
 
                         // R: %s\nW: %s\n%s
-                        PhInitFormatS(&format[0], L"R: ");
+                        PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
                         PhInitFormatSize(&format[1], diskRead);
                         PhInitFormatC(&format[2], L'\n');
                         PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -306,7 +306,7 @@ BOOLEAN EtwDiskGraphMessageCallback(
                             );
 
                         // R: %s\nW: %s\n%s
-                        PhInitFormatS(&format[0], L"W: ");
+                        PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"W: "));
                         PhInitFormatSize(&format[1], diskWrite);
                         PhInitFormatC(&format[2], L'\n');
                         PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -432,7 +432,7 @@ BOOLEAN EtwNetworkGraphMessageCallback(
                     PH_FORMAT format[2];
 
                     // R: %s, W: %s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
                     PhInitFormatSize(&format[1], context->Block->CurrentNetworkReceive);
 
                     PhMoveReference(&context->NetworkReceiveGraphState.Text, PhFormat(format, RTL_NUMBER_OF(format), 0));
@@ -499,7 +499,7 @@ BOOLEAN EtwNetworkGraphMessageCallback(
                     PH_FORMAT format[2];
 
                     // R: %s, S: %s
-                    PhInitFormatS(&format[0], L"S: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"S: "));
                     PhInitFormatSize(&format[1], context->Block->CurrentNetworkSend);
 
                     PhMoveReference(&context->NetworkSendGraphState.Text, PhFormat(format, RTL_NUMBER_OF(format), 0));
@@ -540,7 +540,7 @@ BOOLEAN EtwNetworkGraphMessageCallback(
                             );
 
                         // R: %s\nS: %s\n%s
-                        PhInitFormatS(&format[0], L"R: ");
+                        PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
                         PhInitFormatSize(&format[1], networkReceive);
                         PhInitFormatC(&format[2], L'\n');
                         PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -563,7 +563,7 @@ BOOLEAN EtwNetworkGraphMessageCallback(
                             );
 
                         // R: %s\nS: %s\n%s
-                        PhInitFormatS(&format[0], L"S: ");
+                        PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"S: "));
                         PhInitFormatSize(&format[1], networkSend);
                         PhInitFormatC(&format[2], L'\n');
                         PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);

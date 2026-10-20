@@ -399,8 +399,17 @@ static PPH_STRING PhpFormatLogEntryExtra(
  * \param Entry A pointer to the log entry to format.
  * \return PPH_STRING A formatted string describing the log event.
  */
-PPH_STRING PhFormatLogEntry(
-    _In_ PPH_LOG_ENTRY Entry
+static PCWSTR PhpLogDisplayText(
+    _In_ PCWSTR English,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    return ForDisplay ? PhLocalizeString(English) : English;
+}
+
+static PPH_STRING PhpFormatLogEntry(
+    _In_ PPH_LOG_ENTRY Entry,
+    _In_ BOOLEAN ForDisplay
     )
 {
     switch (Entry->Type)
@@ -414,11 +423,11 @@ PPH_STRING PhFormatLogEntry(
             PhInitFormatSR(&format[0], Entry->Process.Name->sr);
             PhInitFormatS(&format[1], L" (");
             PhInitFormatU(&format[2], HandleToUlong(Entry->Process.ProcessId));
-            PhInitFormatS(&format[3], L") started by ");
+            PhInitFormatS(&format[3], PhpLogDisplayText(L") started by ", ForDisplay));
             if (Entry->Process.ParentName)
                 PhInitFormatSR(&format[4], Entry->Process.ParentName->sr);
             else
-                PhInitFormatS(&format[4], L"Unknown process");
+                PhInitFormatS(&format[4], PhpLogDisplayText(L"Unknown process", ForDisplay));
             PhInitFormatS(&format[5], L" (");
             PhInitFormatU(&format[6], HandleToUlong(Entry->Process.ParentProcessId));
             PhInitFormatC(&format[7], L')');
@@ -441,7 +450,7 @@ PPH_STRING PhFormatLogEntry(
             PhInitFormatSR(&format[0], Entry->Process.Name->sr);
             PhInitFormatS(&format[1], L" (");
             PhInitFormatU(&format[2], HandleToUlong(Entry->Process.ProcessId));
-            PhInitFormatS(&format[3], L"); exit status ");
+            PhInitFormatS(&format[3], PhpLogDisplayText(L"); exit status ", ForDisplay));
             PhInitFormatX(&format[4], Entry->Process.ExitStatus);
 
             //return PhFormatString(
@@ -612,7 +621,7 @@ PPH_STRING PhFormatLogEntry(
                 return Entry->Message;
 
             extraString = PH_AUTO_T(PH_STRING, PhpFormatLogEntryExtra(Entry));
-            return PhaFormatString(L"%s [Extra: %s]", Entry->Message->Buffer, extraString->Buffer);
+            return PhaFormatString(PhpLogDisplayText(L"%s [Extra: %s]", ForDisplay), Entry->Message->Buffer, extraString->Buffer);
         }
     default:
         {
@@ -622,9 +631,24 @@ PPH_STRING PhFormatLogEntry(
                 return PhReferenceEmptyString();
 
             extraString = PH_AUTO_T(PH_STRING, PhpFormatLogEntryExtra(Entry));
-            return PhaFormatString(L"[Extra: %s]", extraString->Buffer);
+            return PhaFormatString(PhpLogDisplayText(L"[Extra: %s]", ForDisplay), extraString->Buffer);
         }
     }
+}
+
+// Preserve the existing SDK formatter for consumers of English log text.
+PPH_STRING NTAPI PhFormatLogEntry(
+    _In_ PPH_LOG_ENTRY Entry
+    )
+{
+    return PhpFormatLogEntry(Entry, FALSE);
+}
+
+PPH_STRING NTAPI PhFormatLogEntryForDisplay(
+    _In_ PPH_LOG_ENTRY Entry
+    )
+{
+    return PhpFormatLogEntry(Entry, TRUE);
 }
 
 // Entries below PH_LOG_ENTRY_MESSAGE must stay dense and ordered by type: PhIndexStringRefSiKeyValuePairs

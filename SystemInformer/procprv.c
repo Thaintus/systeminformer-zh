@@ -341,9 +341,11 @@ PPH_STRING PhGetClientIdName(
     return PhGetClientIdNameEx(ClientId, NULL);
 }
 
-PPH_STRING PhGetClientIdNameEx(
+static PPH_STRING PhpGetClientIdNameEx(
     _In_ PCLIENT_ID ClientId,
-    _In_opt_ PPH_STRING ProcessName
+    _In_opt_ PPH_STRING ProcessName,
+    _In_ BOOLEAN ForDisplay,
+    _Out_opt_ PPH_STRING *DisplayName
     )
 {
     PPH_STRING name;
@@ -358,12 +360,43 @@ PPH_STRING PhGetClientIdNameEx(
             ProcessName = processItem->ProcessName;
     }
 
-    name = PhStdGetClientIdNameEx(ClientId, ProcessName);
+    name = DisplayName ? PhStdGetClientIdNameExWithDisplay(ClientId, ProcessName, DisplayName) :
+        (ForDisplay ? PhStdGetClientIdNameExForDisplay(ClientId, ProcessName) : PhStdGetClientIdNameEx(ClientId, ProcessName));
 
     if (processItem)
         PhDereferenceObject(processItem);
 
     return name;
+}
+
+PPH_STRING PhGetClientIdNameEx(
+    _In_ PCLIENT_ID ClientId,
+    _In_opt_ PPH_STRING ProcessName
+    )
+{
+    return PhpGetClientIdNameEx(ClientId, ProcessName, FALSE, NULL);
+}
+
+PPH_STRING PhGetClientIdNameExForDisplay(
+    _In_ PCLIENT_ID ClientId,
+    _In_opt_ PPH_STRING ProcessName
+    )
+{
+    return PhpGetClientIdNameEx(ClientId, ProcessName, TRUE, NULL);
+}
+
+PPH_STRING PhGetClientIdNameForDisplay(
+    _In_ PCLIENT_ID ClientId
+    )
+{
+    return PhpGetClientIdNameEx(ClientId, NULL, TRUE, NULL);
+}
+
+
+PPH_STRING NTAPI PhGetClientIdNameWithDisplay(
+    _In_ PCLIENT_ID ClientId, _Out_ PPH_STRING *DisplayName)
+{
+    return PhpGetClientIdNameEx(ClientId, NULL, FALSE, DisplayName);
 }
 
 /**

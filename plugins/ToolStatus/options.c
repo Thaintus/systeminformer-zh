@@ -94,8 +94,8 @@ INT_PTR CALLBACK OptionsDlgProc(
             Button_SetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_LARGETOOLBARICON), ToolStatusConfig.ToolBarLargeIcons ? BST_CHECKED : BST_UNCHECKED);
 
             graphTypeHandle = GetDlgItem(WindowHandle, IDC_CURRENT);
-            PhAddComboBoxStrings(graphTypeHandle, (PCWSTR*)GraphTypeStrings, RTL_NUMBER_OF(GraphTypeStrings));
-            PhSelectComboBoxString(graphTypeHandle, GraphTypeGetTypeString(PhGetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE)), FALSE);
+            PhAddComboBoxStringsForDisplay(graphTypeHandle, (PCWSTR*)GraphTypeStrings, RTL_NUMBER_OF(GraphTypeStrings));
+            PhSelectComboBoxOriginalString(graphTypeHandle, GraphTypeGetTypeString(PhGetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE)));
         }
         break;
     case WM_DESTROY:
@@ -130,7 +130,7 @@ INT_PTR CALLBACK OptionsDlgProc(
             ToolbarCreateControls();
             ReBarSaveLayoutSettings();
 
-            graphTypeString = PH_AUTO(PhGetWindowText(GetDlgItem(WindowHandle, IDC_CURRENT)));
+            graphTypeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_CURRENT)));
             PhSetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE, GraphTypeGetTypeInteger(graphTypeString->Buffer));
             TaskbarListIconType = PhGetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE);
             TaskbarIsDirty = TRUE;

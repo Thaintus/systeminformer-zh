@@ -178,6 +178,10 @@ PhGetMemoryRegionUseText(
     );
 // end_phapppub
 
+PPH_STRING PhGetMemoryRegionUseTextForDisplay(
+    _In_ PPH_MEMORY_ITEM MemoryItem
+    );
+
 PPH_MEMORY_NODE PhGetSelectedMemoryNode(
     _In_ PPH_MEMORY_LIST_CONTEXT Context
     );

@@ -155,7 +155,7 @@ BOOLEAN EtpGpuMemoryListSectionCallback(
             FLOAT memUsagePercent = EtGpuDedicatedLimit ? ((FLOAT)EtGpuDedicatedUsage / (FLOAT)EtGpuDedicatedLimit * 100.0f) : 0.0f;
 
             // GPU Memory    XX.X%  X.XX GB / Y.YY GB
-            PhInitFormatS(&format[0], L"GPU Memory    ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"GPU Memory    "));
             PhInitFormatF(&format[1], memUsagePercent, 1);
             PhInitFormatC(&format[2], L'%');
             PhInitFormatS(&format[3], L"  ");

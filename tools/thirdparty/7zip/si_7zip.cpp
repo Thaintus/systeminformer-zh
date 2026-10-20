@@ -1,6 +1,7 @@
 // IIDs for every 7-Zip interface are instantiated in this translation unit
 // (MyInitGuid.h must precede the first interface declaration).
 #include "CPP/Common/MyInitGuid.h"
+#include "C/7zCrc.h"
 
 #include "CPP/7zip/ICoder.h"
 #include "CPP/7zip/IPassword.h"
@@ -320,6 +321,10 @@ static const CCodecInfo Si7zDecoders[] =
 
 static bool Si7zRegisterDecoders()
 {
+    // Static-library linking can discard the CRC table's constructor-only
+    // translation unit. Initialize it explicitly before any archive reader.
+    CrcGenerateTable();
+
     for (size_t i = 0; i < Z7_ARRAY_SIZE(Si7zDecoders); i++)
     {
         bool registered = false;

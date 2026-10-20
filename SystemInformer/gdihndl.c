@@ -127,7 +127,7 @@ PPH_STRING PhpGetGdiHandleInformation(
                 bitmapSize = (SIZE_T)bitmap.bmWidthBytes * (SIZE_T)bitmap.bmHeight;
 
                 return PhFormatString(
-                    L"Width: %u, Height: %u, Depth: %u, Size: %s",
+                    PhLocalizeString(L"Width: %u, Height: %u, Depth: %u, Size: %s"),
                     bitmap.bmWidth,
                     bitmap.bmHeight,
                     bitmap.bmBitsPixel,
@@ -143,7 +143,7 @@ PPH_STRING PhpGetGdiHandleInformation(
             if (GetObject(handle, sizeof(LOGBRUSH), &brush))
             {
                 return PhFormatString(
-                    L"Style: %u, Color: 0x%08x, Hatch: 0x%Ix",
+                    PhLocalizeString(L"Style: %u, Color: 0x%08x, Hatch: 0x%Ix"),
                     brush.lbStyle,
                     _byteswap_ulong(brush.lbColor),
                     brush.lbHatch
@@ -158,7 +158,7 @@ PPH_STRING PhpGetGdiHandleInformation(
             if (GetObject(handle, sizeof(EXTLOGPEN), &pen))
             {
                 return PhFormatString(
-                    L"Style: 0x%x, Width: %u, Color: 0x%08x",
+                    PhLocalizeString(L"Style: 0x%x, Width: %u, Color: 0x%08x"),
                     pen.elpPenStyle,
                     pen.elpWidth,
                     _byteswap_ulong(pen.elpColor)
@@ -173,7 +173,7 @@ PPH_STRING PhpGetGdiHandleInformation(
             if (GetObject(handle, sizeof(LOGFONT), &font))
             {
                 return PhFormatString(
-                    L"Face: %s, Height: %d",
+                    PhLocalizeString(L"Face: %s, Height: %d"),
                     font.lfFaceName,
                     font.lfHeight
                     );
@@ -190,7 +190,7 @@ PPH_STRING PhpGetGdiHandleInformation(
                 paletteSize = (SIZE_T)count * sizeof(PALETTEENTRY);
 
                 return PhFormatString(
-                    L"Entries: %u, Size: %s",
+                    PhLocalizeString(L"Entries: %u, Size: %s"),
                     (ULONG)count,
                     PhaFormatSize(paletteSize, ULONG_MAX)->Buffer
                     );
@@ -204,7 +204,7 @@ PPH_STRING PhpGetGdiHandleInformation(
             if (GetObject(handle, sizeof(LOGPEN), &pen))
             {
                 return PhFormatString(
-                    L"Style: %u, Width: %u, Color: 0x%08x",
+                    PhLocalizeString(L"Style: %u, Width: %u, Color: 0x%08x"),
                     pen.lopnStyle,
                     pen.lopnWidth.x,
                     _byteswap_ulong(pen.lopnColor)
@@ -221,7 +221,7 @@ PPH_STRING PhpGetGdiHandleInformation(
             if (regionSize)
             {
                 return PhFormatString(
-                    L"Size: %s",
+                    PhLocalizeString(L"Size: %s"),
                     PhaFormatSize(regionSize, ULONG_MAX)->Buffer
                     );
             }
@@ -269,7 +269,7 @@ PPH_STRING PhpGetGdiHandleInformation(
             }
 
             return PhFormatString(
-                L"Type: %d, HWND: 0x%Ix, Tech: %d, Res: %dx%d, BPP: %dx%d, Org: (%ld,%ld), Clip: %d [%ld,%ld,%ld,%ld], Bitmap: 0x%Ix, Size: %s",
+                PhLocalizeString(L"Type: %d, HWND: 0x%Ix, Tech: %d, Res: %dx%d, BPP: %dx%d, Org: (%ld,%ld), Clip: %d [%ld,%ld,%ld,%ld], Bitmap: 0x%Ix, Size: %s"),
                 objectType,
                 (ULONG_PTR)windowHandle,
                 technology,
@@ -443,10 +443,10 @@ INT_PTR CALLBACK PhpGdiHandlesDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 100, L"Type");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 80, L"Handle");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 102, L"Object");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 200, L"Information");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 100, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 80, PhLocalizeString(L"Handle"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 102, PhLocalizeString(L"Object"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 200, PhLocalizeString(L"Information"));
 
             PhSetExtendedListView(context->ListViewHandle);
             ExtendedListView_SetCompareFunction(context->ListViewHandle, 1, PhpGdiHandleHandleCompareFunction);
@@ -554,7 +554,7 @@ INT_PTR CALLBACK PhpGdiHandlesDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

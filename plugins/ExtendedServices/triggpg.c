@@ -93,9 +93,9 @@ INT_PTR CALLBACK EspServiceTriggersDlgProc(
 
                 PhShowWarning2(
                     WindowHandle,
-                    L"Unable to query service trigger information.",
+                    PhLocalizeString(L"Unable to query service trigger information."),
                     L"%s",
-                    PhGetStringOrDefault(errorMessage, L"Unknown error.")
+                    PhGetStringOrDefault(errorMessage, PhLocalizeString(L"Unknown error."))
                     );
 
                 PhClearReference(&errorMessage);
@@ -166,7 +166,7 @@ INT_PTR CALLBACK EspServiceTriggersDlgProc(
                         {
                             if (PhShowContinueStatus(
                                 WindowHandle,
-                                L"Unable to change service trigger information.",
+                                PhLocalizeString(L"Unable to change service trigger information."),
                                 status,
                                 0))
                             {

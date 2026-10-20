@@ -693,11 +693,11 @@ VOID ShowUninstallCompletedPageDialog(
 
     config.cxWidth = 200;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"System Informer has been uninstalled.";
+    config.pszMainInstruction = PhLocalizeString(L"System Informer has been uninstalled.");
     if (Context->NeedsReboot)
-        config.pszContent = L"A reboot is required to complete the uninstall.";
+        config.pszContent = PhLocalizeString(L"A reboot is required to complete the uninstall.");
     else
-        config.pszContent = L"Click close to exit setup.";
+        config.pszContent = PhLocalizeString(L"Click close to exit setup.");
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
 }
@@ -723,7 +723,7 @@ VOID ShowUninstallingPageDialog(
 
     config.cxWidth = 200;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Uninstalling System Informer...";
+    config.pszMainInstruction = PhLocalizeString(L"Uninstalling System Informer...");
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
 }
@@ -756,8 +756,8 @@ VOID ShowUninstallErrorPageDialog(
     if (statusMessage)
         config.pszMainInstruction = statusMessage->Buffer;
     else
-        config.pszMainInstruction = L"Uninstall failed with an error.";
-    config.pszContent = L"Click retry to try again or close to exit setup.";
+        config.pszMainInstruction = PhLocalizeString(L"Uninstall failed with an error.");
+    config.pszContent = PhLocalizeString(L"Click retry to try again or close to exit setup.");
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
 }
@@ -789,9 +789,9 @@ VOID ShowUninstallPageDialog(
     config.cxWidth = 200;
     config.pszWindowTitle = PhApplicationName;
     config.pszMainInstruction = PhApplicationName;
-    config.pszContent = L"Are you sure you want to uninstall System Informer?";
+    config.pszContent = PhLocalizeString(L"Are you sure you want to uninstall System Informer?");
     if (PhGetOwnTokenAttributes().Elevated)
-        config.pszVerificationText = L"Remove application settings";
+        config.pszVerificationText = PhLocalizeString(L"Remove application settings");
     config.dwCommonButtons = TDCBF_CANCEL_BUTTON;
     config.nDefaultButton = IDCANCEL;
 

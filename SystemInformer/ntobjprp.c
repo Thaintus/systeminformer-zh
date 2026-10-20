@@ -255,7 +255,7 @@ INT_PTR CALLBACK PhpEventPageProc(
                     PhpRefreshEventPageInfo(hwndDlg, pageContext);
 
                     if (!NT_SUCCESS(status))
-                        PhShowStatus(hwndDlg, L"Unable to open the event", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the event"), status, 0);
                 }
                 break;
             }
@@ -332,7 +332,7 @@ INT_PTR CALLBACK PhpEventPairPageProc(
                     }
 
                     if (!NT_SUCCESS(status))
-                        PhShowStatus(hwndDlg, L"Unable to open the event pair", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the event pair"), status, 0);
                 }
                 break;
             }
@@ -380,8 +380,8 @@ static VOID PhpRefreshSemaphorePageInfo(
         }
         else
         {
-            PhSetDialogItemText(hwndDlg, IDC_CURRENTCOUNT, L"Unknown");
-            PhSetDialogItemText(hwndDlg, IDC_MAXIMUMCOUNT, L"Unknown");
+            PhSetDialogItemText(hwndDlg, IDC_CURRENTCOUNT, PhLocalizeString(L"Unknown"));
+            PhSetDialogItemText(hwndDlg, IDC_MAXIMUMCOUNT, PhLocalizeString(L"Unknown"));
         }
 
         NtClose(semaphoreHandle);
@@ -447,7 +447,7 @@ INT_PTR CALLBACK PhpSemaphorePageProc(
                     PhpRefreshSemaphorePageInfo(hwndDlg, pageContext);
 
                     if (!NT_SUCCESS(status))
-                        PhShowStatus(hwndDlg, L"Unable to open the semaphore", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the semaphore"), status, 0);
                 }
                 break;
             }
@@ -494,7 +494,7 @@ static VOID PhpRefreshTimerPageInfo(
         }
         else
         {
-            PhSetDialogItemText(hwndDlg, IDC_SIGNALED, L"Unknown");
+            PhSetDialogItemText(hwndDlg, IDC_SIGNALED, PhLocalizeString(L"Unknown"));
         }
 
         NtClose(timerHandle);
@@ -551,7 +551,7 @@ INT_PTR CALLBACK PhpTimerPageProc(
                     PhpRefreshTimerPageInfo(hwndDlg, pageContext);
 
                     if (!NT_SUCCESS(status))
-                        PhShowStatus(hwndDlg, L"Unable to open the timer", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the timer"), status, 0);
                 }
                 break;
             }
@@ -591,7 +591,7 @@ VOID PhpEnumerateMappingsEntries(
         ShowWindow(statusWindow, SW_SHOW);
 
         statusText = PhGetKsiNotConnectedString(
-            L"Viewing active mappings requires a connection to the kernel driver."
+            PhLocalizeString(L"Viewing active mappings requires a connection to the kernel driver.")
             );
         PhSetWindowText(statusWindow, PhGetString(statusText));
         //SendMessage(statusWindow, EM_SETSEL, (WPARAM)-1, (LPARAM)-1);
@@ -639,15 +639,15 @@ VOID PhpEnumerateMappingsEntries(
         }
         else if (info->ViewMapType == VIEW_MAP_TYPE_SESSION)
         {
-            lvItemIndex = PhAddListViewItem(Context->ListViewHandle, MAXINT, L"Session", info);
+            lvItemIndex = PhAddListViewItem(Context->ListViewHandle, MAXINT, PhLocalizeString(L"Session"), info);
         }
         else if (info->ViewMapType == VIEW_MAP_TYPE_SYSTEM_CACHE)
         {
-            lvItemIndex = PhAddListViewItem(Context->ListViewHandle, MAXINT, L"System", info);
+            lvItemIndex = PhAddListViewItem(Context->ListViewHandle, MAXINT, PhLocalizeString(L"System"), info);
         }
         else
         {
-            lvItemIndex = PhAddListViewItem(Context->ListViewHandle, MAXINT, L"Unknown", info);
+            lvItemIndex = PhAddListViewItem(Context->ListViewHandle, MAXINT, PhLocalizeString(L"Unknown"), info);
         }
 
         PhPrintPointer(value, info->StartVa);
@@ -679,7 +679,7 @@ VOID PhpShowProcessForMapping(
     }
     else
     {
-        PhShowStatus(hwndDlg, L"The process does not exist.", STATUS_INVALID_CID, 0);
+        PhShowStatus(hwndDlg, PhLocalizeString(L"The process does not exist."), STATUS_INVALID_CID, 0);
     }
 }
 
@@ -706,10 +706,10 @@ INT_PTR CALLBACK PhpMappingsPageProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 140, L"View");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"Start");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"End");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_RIGHT, 60, L"Size");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 140, PhLocalizeString(L"View"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Start"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"End"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_RIGHT, 60, PhLocalizeString(L"Size"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhpEnumerateMappingsEntries(context);
@@ -745,10 +745,10 @@ INT_PTR CALLBACK PhpMappingsPageProc(
             menu = PhCreateEMenu();
             if (info && info->ViewMapType == VIEW_MAP_TYPE_PROCESS)
             {
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"&Go to process", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"&Go to process"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
             }
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
             PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
             item = PhShowEMenu(
@@ -988,6 +988,44 @@ VOID PhAddSocketListViewItem(
     PhListView_AddGroupItem(Context->ListViewContext, GroupId, Index, Text, UlongToPtr(Index));
 }
 
+// Consumes the owned SDK string. Only enum formatter results enter this
+// adapter; names, addresses and interface identifiers never pass through it.
+static PPH_STRING PhpSocketDisplayEnum(
+    _In_ PPH_STRING English,
+    _In_ PCWSTR UnknownFormat,
+    _In_ LONG Value
+    )
+{
+    PCWSTR translated;
+    PPH_STRING fallback;
+    PPH_STRING display;
+
+    if (!English || PhGetCurrentLanguage() != PH_LANGUAGE_CHINESE_SIMPLIFIED)
+        return English;
+
+    translated = PhLocalizeStringContext(L"socket-value", English->Buffer);
+    if (translated != English->Buffer)
+    {
+        display = PhCreateString(translated);
+        PhDereferenceObject(English);
+        return display;
+    }
+
+    // Unknown values use the same numeric argument and exact English format
+    // as the SDK getter; this avoids parsing or rewriting arbitrary strings.
+    fallback = PhFormatString(UnknownFormat, Value);
+    if (PhEqualString(English, fallback, FALSE))
+    {
+        display = PhFormatString(PhLocalizeStringContext(L"socket-value", UnknownFormat), Value);
+        PhDereferenceObject(fallback);
+        PhDereferenceObject(English);
+        return display;
+    }
+
+    PhDereferenceObject(fallback);
+    return English;
+}
+
 VOID PhSetSocketListViewItem(
     _In_ PPHP_AFD_SOCKET_PAGE_CONTEXT Context,
     _In_ LONG Index,
@@ -1047,11 +1085,11 @@ VOID PhSetSocketListViewItemTimeSpan(
 
     if (TimeSpan == 0)
     {
-        PhSetSocketListViewItem(Context, Index, L"None");
+        PhSetSocketListViewItem(Context, Index, PhLocalizeString(L"None"));
         return;
     }
 
-    itemString = PhFormatTimeSpanRelative(TimeSpan);
+    itemString = PhFormatTimeSpanRelativeForDisplay(TimeSpan);
     PhSetSocketListViewItem(Context, Index, PhGetString(itemString));
     PhDereferenceObject(itemString);
 }
@@ -1072,9 +1110,9 @@ VOID PhSetSocketListViewItemTimeAgo(
     absoluteTime.QuadPart -= Duration;
     PhLargeIntegerToLocalSystemTime(&absoluteTimeFields, &absoluteTime);
 
-    relativeTimeString = PhFormatTimeSpanRelative(Duration);
+    relativeTimeString = PhFormatTimeSpanRelativeForDisplay(Duration);
     absoluteTimeString = PhFormatDateTime(&absoluteTimeFields);
-    itemString = PhFormatString(L"%s ago (%s)", PhGetString(relativeTimeString), PhGetString(absoluteTimeString));
+    itemString = PhFormatString(PhLocalizeString(L"%s ago (%s)"), PhGetString(relativeTimeString), PhGetString(absoluteTimeString));
     PhDereferenceObject(relativeTimeString);
     PhDereferenceObject(absoluteTimeString);
 
@@ -1197,22 +1235,22 @@ static VOID PhpRefreshAfdSocketPageInfo(
         sharedInfo = addressInfo.SharedInfo;
 
         // State
-        itemString = PhAfdFormatSocketState(sharedInfo.State);
+        itemString = PhpSocketDisplayEnum(PhAfdFormatSocketState(sharedInfo.State), L"Invalid state (%d)", (LONG)sharedInfo.State);
         PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_STATE, PhGetString(itemString));
         PhDereferenceObject(itemString);
 
         // Type
-        itemString = PhAfdFormatSocketType(sharedInfo.SocketType);
+        itemString = PhpSocketDisplayEnum(PhAfdFormatSocketType(sharedInfo.SocketType), L"Unknown (%d)", (LONG)sharedInfo.SocketType);
         PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_TYPE, PhGetString(itemString));
         PhDereferenceObject(itemString);
 
         // Address family
-        itemString = PhAfdFormatAddressFamily(sharedInfo.AddressFamily);
+        itemString = PhpSocketDisplayEnum(PhAfdFormatAddressFamily(sharedInfo.AddressFamily), L"Unrecognized address family %d", (LONG)sharedInfo.AddressFamily);
         PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_ADDRESS_FAMILY, PhGetString(itemString));
         PhDereferenceObject(itemString);
 
         // Protocol
-        itemString = PhAfdFormatProtocol(sharedInfo.AddressFamily, sharedInfo.Protocol);
+        itemString = PhpSocketDisplayEnum(PhAfdFormatProtocol(sharedInfo.AddressFamily, sharedInfo.Protocol), L"Unrecognized protocol %d", (LONG)sharedInfo.Protocol);
         PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_PROTOCOL, PhGetString(itemString));
         PhDereferenceObject(itemString);
 
@@ -1238,7 +1276,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         switch (sharedInfo.SendTimeout)
         {
         case 0:
-            PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_SEND_TIMEOUT, L"Unlimited");
+            PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_SEND_TIMEOUT, PhLocalizeString(L"Unlimited"));
             break;
         default:
             PhSetSocketListViewItemTimeSpan(Context, PH_AFD_SOCKET_ITEM_SEND_TIMEOUT, PH_TICKS_PER_MS * sharedInfo.SendTimeout);
@@ -1248,7 +1286,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         switch (sharedInfo.ReceiveTimeout)
         {
         case 0:
-            PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_RECEIVE_TIMEOUT, L"Unlimited");
+            PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_RECEIVE_TIMEOUT, PhLocalizeString(L"Unlimited"));
             break;
         default:
             PhSetSocketListViewItemTimeSpan(Context, PH_AFD_SOCKET_ITEM_RECEIVE_TIMEOUT, PH_TICKS_PER_MS * sharedInfo.ReceiveTimeout);
@@ -1266,7 +1304,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         PhDereferenceObject(itemString);
 
         // Flags
-        itemString = PhAfdFormatSharedInfoFlags(&sharedInfo);
+        itemString = PhAfdFormatSharedInfoFlagsForDisplay(&sharedInfo);
         PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_FLAGS, PhGetString(itemString));
         PhDereferenceObject(itemString);
     }
@@ -1301,7 +1339,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         switch (simpleInfo.Information.Ulong)
         {
         case ULONG_MAX:
-            PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_CONNECT_TIME, L"N/A (not connected)");
+            PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_CONNECT_TIME, PhLocalizeString(L"N/A (not connected)"));
             break;
         default:
             PhSetSocketListViewItemTimeAgo(Context, PH_AFD_SOCKET_ITEM_CONNECT_TIME, PH_TICKS_PER_SEC * simpleInfo.Information.Ulong);
@@ -1347,7 +1385,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         PhSetSocketListViewItemDecimal(Context, PH_AFD_SOCKET_ITEM_GROUP_ID, simpleInfo.Information.GroupInfo.GroupID);
 
         // Group type
-        itemString = PhAfdFormatGroupType(simpleInfo.Information.GroupInfo.GroupType);
+        itemString = PhpSocketDisplayEnum(PhAfdFormatGroupType(simpleInfo.Information.GroupInfo.GroupType), L"Unrecognized type (%d)", (LONG)simpleInfo.Information.GroupInfo.GroupType);
         PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_GROUP_TYPE, PhGetString(itemString));
         PhDereferenceObject(itemString);
     }
@@ -1493,7 +1531,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         if (NT_SUCCESS(PhCallPhAfdQueryOptionWithTimeout(socketHandle, IPPROTO_IP, IP_MULTICAST_IF, &optionValue)) ||
             NT_SUCCESS(PhCallPhAfdQueryOptionWithTimeout(socketHandle, IPPROTO_IPV6, IPV6_MULTICAST_IF, &optionValue)))
         {
-            itemString = PhAfdFormatInterfaceOption(optionValue);
+            itemString = PhAfdFormatInterfaceOptionForDisplay(optionValue);
             PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_IP_MULTICAST_IF, PhGetString(itemString));
             PhDereferenceObject(itemString);
         }
@@ -1542,7 +1580,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         // IPv6 protection level
         if (NT_SUCCESS(PhCallPhAfdQueryOptionWithTimeout(socketHandle, IPPROTO_IPV6, IPV6_PROTECTION_LEVEL, &optionValue)))
         {
-            itemString = PhAfdFormatProtectionLevel(optionValue);
+            itemString = PhpSocketDisplayEnum(PhAfdFormatProtectionLevel(optionValue), L"Unrecognized value (%d)", (LONG)optionValue);
             PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_IP_PROTECTION_LEVEL, PhGetString(itemString));
             PhDereferenceObject(itemString);
         }
@@ -1578,7 +1616,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         if (NT_SUCCESS(PhCallPhAfdQueryOptionWithTimeout(socketHandle, IPPROTO_IP, IP_UNICAST_IF, &optionValue)) ||
             NT_SUCCESS(PhCallPhAfdQueryOptionWithTimeout(socketHandle, IPPROTO_IPV6, IPV6_UNICAST_IF, &optionValue)))
         {
-            itemString = PhAfdFormatInterfaceOption(optionValue);
+            itemString = PhAfdFormatInterfaceOptionForDisplay(optionValue);
             PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_IP_UNICAST_IF, PhGetString(itemString));
             PhDereferenceObject(itemString);
         }
@@ -1635,7 +1673,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         if (NT_SUCCESS(PhCallPhAfdQueryOptionWithTimeout(socketHandle, IPPROTO_IP, IP_MTU_DISCOVER, &optionValue)) ||
             NT_SUCCESS(PhCallPhAfdQueryOptionWithTimeout(socketHandle, IPPROTO_IPV6, IPV6_MTU_DISCOVER, &optionValue)))
         {
-            itemString = PhAfdFormatMtuDiscoveryMode(optionValue);
+            itemString = PhpSocketDisplayEnum(PhAfdFormatMtuDiscoveryMode(optionValue), L"Unrecognized value (%d)", (LONG)optionValue);
             PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_IP_MTU_DISCOVER, PhGetString(itemString));
             PhDereferenceObject(itemString);
         }
@@ -1695,7 +1733,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
             switch (optionValue)
             {
             case ULONG_MAX:
-                PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_TCP_MAXRT, L"Unlimited");
+                PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_TCP_MAXRT, PhLocalizeString(L"Unlimited"));
                 break;
             default:
                 PhSetSocketListViewItemTimeSpan(Context, PH_AFD_SOCKET_ITEM_TCP_MAXRT, PH_TICKS_PER_SEC * optionValue);
@@ -1750,7 +1788,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
             switch (optionValue)
             {
             case ULONG_MAX:
-                PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_TCP_MAXRTMS, L"Unlimited");
+                PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_TCP_MAXRTMS, PhLocalizeString(L"Unlimited"));
                 break;
             default:
                 PhSetSocketListViewItemTimeSpan(Context, PH_AFD_SOCKET_ITEM_TCP_MAXRTMS, PH_TICKS_PER_MS * optionValue);
@@ -1788,7 +1826,7 @@ static VOID PhpRefreshAfdSocketPageInfo(
         if (NT_SUCCESS(PhCallPhAfdQueryTcpInfoWithTimeout(socketHandle, &tcpInfo, &tcpInfoVersion)))
         {
             // TCP state
-            itemString = PhAfdFormatTcpState(tcpInfo.State);
+            itemString = PhpSocketDisplayEnum(PhAfdFormatTcpState(tcpInfo.State), L"Unrecognized state (%d)", (LONG)tcpInfo.State);
             PhSetSocketListViewItem(Context, PH_AFD_SOCKET_ITEM_TCP_INFO_STATE, PhGetString(itemString));
             PhDereferenceObject(itemString);
 
@@ -1970,11 +2008,11 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhSetExtendedListView(context->ListViewHandle);
-            PhListView_AddColumn(context->ListViewContext, 0, 0, 0, LVCFMT_LEFT, 145, L"Name");
-            PhListView_AddColumn(context->ListViewContext, 1, 1, 1, LVCFMT_LEFT, 225, L"Value");
+            PhListView_AddColumn(context->ListViewContext, 0, 0, 0, LVCFMT_LEFT, 145, PhLocalizeString(L"Name"));
+            PhListView_AddColumn(context->ListViewContext, 1, 1, 1, LVCFMT_LEFT, 225, PhLocalizeString(L"Value"));
             PhListView_EnableGroupView(context->ListViewContext, TRUE);
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_SHARED, L"Shared Winsock context");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_SHARED, PhLocalizeString(L"Shared Winsock context"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SHARED, PH_AFD_SOCKET_ITEM_STATE, L"Socket state");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SHARED, PH_AFD_SOCKET_ITEM_TYPE, L"Socket type");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SHARED, PH_AFD_SOCKET_ITEM_ADDRESS_FAMILY, L"Address family");
@@ -1990,11 +2028,11 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SHARED, PH_AFD_SOCKET_ITEM_CREATION_FLAGS, L"Creation flags");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SHARED, PH_AFD_SOCKET_ITEM_FLAGS, L"Flags");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_ADDRESSES, L"Addresses");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_ADDRESSES, PhLocalizeString(L"Addresses"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_ADDRESSES, PH_AFD_SOCKET_ITEM_ADDRESS, L"Local address");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_ADDRESSES, PH_AFD_SOCKET_ITEM_REMOTE_ADDRESS, L"Remote address");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_INFOCLASS, L"AFD info classes");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_INFOCLASS, PhLocalizeString(L"AFD info classes"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_INFOCLASS, PH_AFD_SOCKET_ITEM_CONNECT_TIME, L"Connect time");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_INFOCLASS, PH_AFD_SOCKET_ITEM_DELIVERY_AVAILABLE, L"Delivery available");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_INFOCLASS, PH_AFD_SOCKET_ITEM_PENDED_RECEIVE_REQUESTS, L"Pending receive requests");
@@ -2005,11 +2043,11 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_INFOCLASS, PH_AFD_SOCKET_ITEM_GROUP_ID, L"Group ID");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_INFOCLASS, PH_AFD_SOCKET_ITEM_GROUP_TYPE, L"Group type");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_TDI, L"TDI devices");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_TDI, PhLocalizeString(L"TDI devices"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TDI, PH_AFD_SOCKET_ITEM_TDI_ADDRESS_DEVICE, L"TDI address device");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TDI, PH_AFD_SOCKET_ITEM_TDI_CONNECTION_DEVICE, L"TDI connection device");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_SO, L"Socket-level options");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_SO, PhLocalizeString(L"Socket-level options"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SO, PH_AFD_SOCKET_ITEM_SO_REUSEADDR, L"Reuse address");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SO, PH_AFD_SOCKET_ITEM_SO_KEEPALIVE, L"Keep alive");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SO, PH_AFD_SOCKET_ITEM_SO_DONTROUTE, L"Don't route");
@@ -2024,7 +2062,7 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SO, PH_AFD_SOCKET_ITEM_SO_REUSE_UNICASTPORT, L"Reuse unicast port");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_SO, PH_AFD_SOCKET_ITEM_SO_EXCLUSIVEADDRUSE, L"Exclusive address use");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_IP, L"IP-level options");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_IP, PhLocalizeString(L"IP-level options"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_IP, PH_AFD_SOCKET_ITEM_IP_HDRINCL, L"Header included");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_IP, PH_AFD_SOCKET_ITEM_IP_TOS, L"Type-of-service");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_IP, PH_AFD_SOCKET_ITEM_IP_TTL, L"Unicast TTL");
@@ -2053,7 +2091,7 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_IP, PH_AFD_SOCKET_ITEM_IP_RECVERR, L"Receive ICMP errors");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_IP, PH_AFD_SOCKET_ITEM_IP_USER_MTU, L"Upper MTU bound");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_TCP, L"TCP-level options");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_TCP, PhLocalizeString(L"TCP-level options"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP, PH_AFD_SOCKET_ITEM_TCP_NODELAY, L"No delay");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP, PH_AFD_SOCKET_ITEM_TCP_EXPEDITED, L"Expedited data");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP, PH_AFD_SOCKET_ITEM_TCP_KEEPALIVE, L"Keep alive");
@@ -2072,7 +2110,7 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP, PH_AFD_SOCKET_ITEM_TCP_KEEPINTVL, L"Keep alive interval");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP, PH_AFD_SOCKET_ITEM_TCP_FAIL_CONNECT_ON_ICMP_ERROR, L"Fail on ICMP error");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_TCP_INFO, L"TCP information");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_TCP_INFO, PhLocalizeString(L"TCP information"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP_INFO, PH_AFD_SOCKET_ITEM_TCP_INFO_STATE, L"TCP state");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP_INFO, PH_AFD_SOCKET_ITEM_TCP_INFO_MSS, L"Maximum segment size");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP_INFO, PH_AFD_SOCKET_ITEM_TCP_INFO_CONNECTION_TIME, L"Connection time");
@@ -2106,12 +2144,12 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP_INFO, PH_AFD_SOCKET_ITEM_TCP_INFO_ECE_ACKS_IN, L"ECE ACKs");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_TCP_INFO, PH_AFD_SOCKET_ITEM_TCP_INFO_PTO_EPISODES, L"Probe timeout episodes");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_UDP, L"UDP-level options");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_UDP, PhLocalizeString(L"UDP-level options"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_UDP, PH_AFD_SOCKET_ITEM_UDP_NOCHECKSUM, L"No checksum");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_UDP, PH_AFD_SOCKET_ITEM_UDP_SEND_MSG_SIZE, L"Maximum message size");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_UDP, PH_AFD_SOCKET_ITEM_UDP_RECV_MAX_COALESCED_SIZE, L"Maximum coalesced size");
 
-            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_HVSOCKET, L"Hyper-V-level options");
+            PhListView_AddGroup(context->ListViewContext, PH_AFD_SOCKET_GROUP_HVSOCKET, PhLocalizeString(L"Hyper-V-level options"));
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_HVSOCKET, PH_AFD_SOCKET_ITEM_HVSOCKET_CONNECT_TIMEOUT, L"Connect timeout");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_HVSOCKET, PH_AFD_SOCKET_ITEM_HVSOCKET_CONTAINER_PASSTHRU, L"Container passthru");
             PhAddSocketListViewItem(context, PH_AFD_SOCKET_GROUP_HVSOCKET, PH_AFD_SOCKET_ITEM_HVSOCKET_CONNECTED_SUSPEND, L"Connected suspend");
@@ -2163,7 +2201,7 @@ INT_PTR CALLBACK PhpAfdSocketPageProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

@@ -546,6 +546,15 @@ BOOLEAN PhGetDiaSymbolInformation(
     _Out_ PPH_DIA_SYMBOL_INFORMATION SymbolInformation
     );
 
+// Human-readable attributes use current-language resources; the existing SDK
+// query continues to return original English descriptors and raw symbol names.
+_Success_(return)
+BOOLEAN PhGetDiaSymbolInformationForDisplay(
+    _In_ PPH_SYMBOL_PROVIDER SymbolProvider,
+    _In_ PVOID Address,
+    _Out_ PPH_DIA_SYMBOL_INFORMATION SymbolInformation
+    );
+
 _Success_(return)
 BOOLEAN PhGetSymbolProviderSourceLink(
     _In_ PPH_SYMBOL_PROVIDER SymbolProvider,

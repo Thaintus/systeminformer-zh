@@ -182,7 +182,7 @@ VOID EtAddSMBIOSString(
     }
     else
     {
-        EtAddSMBIOSItem(Context, Group, Name, L"INVALID STRING INDEX");
+        EtAddSMBIOSItem(Context, Group, Name, PhLocalizeString(L"INVALID STRING INDEX"));
     }
 }
 
@@ -231,8 +231,22 @@ VOID EtAddSMBIOSFlags(
     {
         PH_FORMAT format[4];
         PPH_STRING string;
+        PPH_ACCESS_ENTRY localizedEntries = NULL;
 
-        string = PhGetAccessString(Value, (PPH_ACCESS_ENTRY)Entries, Count);
+        if (Entries && Count && PhGetCurrentLanguage() == PH_LANGUAGE_CHINESE_SIMPLIFIED)
+        {
+            localizedEntries = PhAllocateCopy((PVOID)Entries, Count * sizeof(PH_ACCESS_ENTRY));
+
+            // ShortName is the explanatory UI text. Name retains the original
+            // symbol produced by TEXT(#x); never modify the constant table.
+            for (ULONG i = 0; i < Count; i++)
+                localizedEntries[i].ShortName = PhLocalizeString(Entries[i].ShortName);
+        }
+
+        string = PhGetAccessString(Value, localizedEntries ? localizedEntries : (PPH_ACCESS_ENTRY)Entries, Count);
+
+        if (localizedEntries)
+            PhFree(localizedEntries);
 
         PhInitFormatSR(&format[0], string->sr);
         PhInitFormatS(&format[1], L" (0x");
@@ -242,6 +256,7 @@ VOID EtAddSMBIOSFlags(
         PhMoveReference(&string, PhFormat(format, 4, 10));
 
         EtAddSMBIOSItem(Context, Group, Name, PhGetString(string));
+        PhDereferenceObject(string);
     }
     else
     {
@@ -261,9 +276,9 @@ VOID EtAddSMBIOSEnum(
     PCWSTR string;
 
     if (PhFindStringSiKeyValuePairs(Values, SizeOfValues, Value, &string))
-        EtAddSMBIOSItem(Context, Group, Name, string);
+        EtAddSMBIOSItem(Context, Group, Name, PhLocalizeString(string));
     else
-        EtAddSMBIOSItem(Context, Group, Name, L"Undefined");
+        EtAddSMBIOSItem(Context, Group, Name, PhLocalizeString(L"Undefined"));
 }
 
 #define ET_SMBIOS_GROUP(n)              ULONG group = EtAddSMBIOSGroup(Context, n)
@@ -350,24 +365,24 @@ VOID EtSMBIOSFirmware(
         ET_SMBIOS_FLAG(SMBIOS_FIRMWARE_FLAG_2_MANUFACTURING_MODE_ENABLED, L"Manufacturing mode"),
     };
 
-    ET_SMBIOS_GROUP(L"Firmware");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Firmware"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Firmware, Vendor))
-        ET_SMBIOS_STRING(L"Vendor", Entry->Firmware.Vendor);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Vendor"), Entry->Firmware.Vendor);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Firmware, Version))
-        ET_SMBIOS_STRING(L"Version", Entry->Firmware.Version);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Version"), Entry->Firmware.Version);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, StartingAddressSegment) &&
         Entry->Firmware.StartingAddressSegment != 0)
     {
-        ET_SMBIOS_UINT32IX(L"Starting address segment", Entry->Firmware.StartingAddressSegment);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Starting address segment"), Entry->Firmware.StartingAddressSegment);
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Firmware, ReleaseDate))
-        ET_SMBIOS_STRING(L"Release date", Entry->Firmware.ReleaseDate);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Release date"), Entry->Firmware.ReleaseDate);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, RomSize))
     {
@@ -376,39 +391,39 @@ VOID EtSMBIOSFirmware(
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, RomSize2))
             {
                 if (Entry->Firmware.RomSize2.Unit == SMBIOS_FIRMWARE_ROM_UNIT_MB)
-                    ET_SMBIOS_SIZE(L"ROM size", (ULONG64)Entry->Firmware.RomSize * 0x100000);
+                    ET_SMBIOS_SIZE(PhLocalizeString(L"ROM size"), (ULONG64)Entry->Firmware.RomSize * 0x100000);
                 else if (Entry->Firmware.RomSize2.Unit == SMBIOS_FIRMWARE_ROM_UNIT_GB)
-                    ET_SMBIOS_SIZE(L"ROM size", (ULONG64)Entry->Firmware.RomSize * 0x40000000);
+                    ET_SMBIOS_SIZE(PhLocalizeString(L"ROM size"), (ULONG64)Entry->Firmware.RomSize * 0x40000000);
             }
         }
         else
         {
-            ET_SMBIOS_SIZE(L"ROM size", (ULONG64)(Entry->Firmware.RomSize + 1) * 0x10000);
+            ET_SMBIOS_SIZE(PhLocalizeString(L"ROM size"), (ULONG64)(Entry->Firmware.RomSize + 1) * 0x10000);
         }
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, Characteristics))
-        ET_SMBIOS_FLAGS(L"Characteristics", (ULONG)Entry->Firmware.Characteristics, characteristics);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Characteristics"), (ULONG)Entry->Firmware.Characteristics, characteristics);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, Characteristics2))
-        ET_SMBIOS_FLAGS(L"Characteristics extended", Entry->Firmware.Characteristics2, characteristics2);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Characteristics extended"), Entry->Firmware.Characteristics2, characteristics2);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, MajorRelease))
-        ET_SMBIOS_UINT32(L"Major release", Entry->Firmware.MajorRelease);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Major release"), Entry->Firmware.MajorRelease);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, MinorRelease))
-        ET_SMBIOS_UINT32(L"Minor release", Entry->Firmware.MinorRelease);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Minor release"), Entry->Firmware.MinorRelease);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, ControllerMajorRelease) &&
         Entry->Firmware.ControllerMajorRelease != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32(L"Controller major release", Entry->Firmware.ControllerMajorRelease);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Controller major release"), Entry->Firmware.ControllerMajorRelease);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Firmware, ControllerMinorRelease) &&
         Entry->Firmware.ControllerMinorRelease != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32(L"Controller major release", Entry->Firmware.ControllerMinorRelease);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Controller major release"), Entry->Firmware.ControllerMinorRelease);
     }
 
 }
@@ -432,21 +447,21 @@ VOID EtSMBIOSSystem(
         SIP(L"AC power restored", SMBIOS_SYSTEM_WAKE_UP_AC_POWER_RESTORED),
     };
 
-    ET_SMBIOS_GROUP(L"System");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, System, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->System.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->System.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, System, ProductName))
-        ET_SMBIOS_STRING(L"Product name", Entry->System.ProductName);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Product name"), Entry->System.ProductName);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, System, Version))
-        ET_SMBIOS_STRING(L"Version", Entry->System.Version);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Version"), Entry->System.Version);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, System, SerialNumber))
-        ET_SMBIOS_STRING(L"Serial number", Entry->System.SerialNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Serial number"), Entry->System.SerialNumber);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, System, UniqueID))
     {
@@ -458,13 +473,13 @@ VOID EtSMBIOSSystem(
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, System, WakeUpType))
-        ET_SMBIOS_ENUM(L"Wake-up type", Entry->System.WakeUpType, wakeUpTimes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Wake-up type"), Entry->System.WakeUpType, wakeUpTimes);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, System, SKUNumber))
-        ET_SMBIOS_STRING(L"SKU number", Entry->System.SKUNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"SKU number"), Entry->System.SKUNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, System, Family))
-        ET_SMBIOS_STRING(L"Family", Entry->System.Family);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Family"), Entry->System.Family);
 
 }
 
@@ -500,36 +515,36 @@ VOID EtSMBIOSBaseboard(
         SIP(L"Interconnect", SMBIOS_BASEBOARD_TYPE_INTERCONNECT),
     };
 
-    ET_SMBIOS_GROUP(L"Baseboard");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Baseboard"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Baseboard, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->Baseboard.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->Baseboard.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Baseboard, Product))
-        ET_SMBIOS_STRING(L"Product", Entry->Baseboard.Product);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Product"), Entry->Baseboard.Product);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Baseboard, Version))
-        ET_SMBIOS_STRING(L"Version", Entry->Baseboard.Version);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Version"), Entry->Baseboard.Version);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Baseboard, SerialNumber))
-        ET_SMBIOS_STRING(L"Serial number", Entry->Baseboard.SerialNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Serial number"), Entry->Baseboard.SerialNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Baseboard, AssetTag))
-        ET_SMBIOS_STRING(L"Asset tag", Entry->Baseboard.AssetTag);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Asset tag"), Entry->Baseboard.AssetTag);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Baseboard, Features))
-        ET_SMBIOS_FLAGS(L"Features", Entry->Baseboard.Features, features);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Features"), Entry->Baseboard.Features, features);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Baseboard, Location))
-        ET_SMBIOS_STRING(L"Location", Entry->Baseboard.Location);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Location"), Entry->Baseboard.Location);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Baseboard, ChassisHandle))
-        ET_SMBIOS_UINT32IX(L"Chassis handle", Entry->Baseboard.ChassisHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Chassis handle"), Entry->Baseboard.ChassisHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Baseboard, BoardType))
-        ET_SMBIOS_ENUM(L"Board type", Entry->Baseboard.BoardType, boardTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Board type"), Entry->Baseboard.BoardType, boardTypes);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Baseboard, NumberOfHandles) &&
         Entry->Baseboard.NumberOfHandles > 0)
@@ -559,7 +574,7 @@ VOID EtSMBIOSBaseboard(
 
         string = PhFinalStringBuilderString(&sb);
 
-        EtAddSMBIOSItem(Context, group, L"Handles", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Handles"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -630,56 +645,56 @@ VOID EtSMBIOSChassis(
         SIP(L"Enabled", SMBIOS_CHASSIS_SECURITY_STATE_ENABLED),
     };
 
-    ET_SMBIOS_GROUP(L"Chassis");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Chassis"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Chassis, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->Chassis.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->Chassis.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, Chassis))
     {
-        ET_SMBIOS_ENUM(L"Type", Entry->Chassis.Chassis.Type, chassisTypes);
-        ET_SMBIOS_BOOLEAN(L"Locked", !!Entry->Chassis.Chassis.Locked);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->Chassis.Chassis.Type, chassisTypes);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Locked"), !!Entry->Chassis.Chassis.Locked);
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Chassis, Version))
-        ET_SMBIOS_STRING(L"Version", Entry->Chassis.Version);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Version"), Entry->Chassis.Version);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Chassis, SerialNumber))
-        ET_SMBIOS_STRING(L"Serial number", Entry->Chassis.SerialNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Serial number"), Entry->Chassis.SerialNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Chassis, AssetTag))
-        ET_SMBIOS_STRING(L"Asset tag", Entry->Chassis.AssetTag);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Asset tag"), Entry->Chassis.AssetTag);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, BootUpState))
-        ET_SMBIOS_ENUM(L"Boot-up state", Entry->Chassis.BootUpState, chassisStates);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Boot-up state"), Entry->Chassis.BootUpState, chassisStates);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, PowerSupplyState))
-        ET_SMBIOS_ENUM(L"Power supply state", Entry->Chassis.PowerSupplyState, chassisStates);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Power supply state"), Entry->Chassis.PowerSupplyState, chassisStates);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, ThermalState))
-        ET_SMBIOS_ENUM(L"Thermal state", Entry->Chassis.ThermalState, chassisStates);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Thermal state"), Entry->Chassis.ThermalState, chassisStates);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, SecurityState))
-        ET_SMBIOS_ENUM(L"Security state", Entry->Chassis.SecurityState, securityStates);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Security state"), Entry->Chassis.SecurityState, securityStates);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, OEMDefined) &&
         Entry->Chassis.OEMDefined != 0)
     {
-        ET_SMBIOS_UINT32IX(L"OEM defined", Entry->Chassis.OEMDefined);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"OEM defined"), Entry->Chassis.OEMDefined);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, Height) &&
         Entry->Chassis.Height != 0)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Height", Entry->Chassis.Height, L"U");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Height"), Entry->Chassis.Height, L"U");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Chassis, NumberOfPowerCords) &&
         Entry->Chassis.NumberOfPowerCords != 0)
     {
-        ET_SMBIOS_UINT32(L"Number of power cords", Entry->Chassis.NumberOfPowerCords);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Number of power cords"), Entry->Chassis.NumberOfPowerCords);
     }
 
     // TODO contained elements - SMBIOS_CHASSIS_CONTAINED_ELEMENT
@@ -701,7 +716,7 @@ VOID EtSMBIOSChassis(
     extended = PTR_ADD_OFFSET(Entry, length);
 
     if (Entry->Header.Length >= (length + RTL_SIZEOF_THROUGH_FIELD(SMBIOS_CHASSIS_INFORMATION_EX, SKUNumber)))
-        ET_SMBIOS_STRING(L"SKU number", extended->SKUNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"SKU number"), extended->SKUNumber);
 }
 
 VOID EtSMBIOSProcessor(
@@ -743,28 +758,28 @@ VOID EtSMBIOSProcessor(
         ET_SMBIOS_FLAG(SMBIOS_PROCESSOR_FLAG_ARM64_SOC, L"ARM64 SOC"),
     };
 
-    ET_SMBIOS_GROUP(L"Processor");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Processor"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, SocketDesignation))
-        ET_SMBIOS_STRING(L"Socket designation", Entry->Processor.SocketDesignation);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Socket designation"), Entry->Processor.SocketDesignation);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, Type))
-        ET_SMBIOS_ENUM(L"Type", Entry->Processor.Type, processorTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->Processor.Type, processorTypes);
 
     //if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, Family)
     //    ET_SMBIOS_ENUM(L"Family", Entry->Processor.Family, processorFamilies);
     //    ET_SMBIOS_ENUM(L"Family", Entry->Processor.Family2, processorFamilies);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->Processor.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->Processor.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, Identifier))
-        ET_SMBIOS_UINT64IX(L"Identifier", Entry->Processor.Identifier);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"Identifier"), Entry->Processor.Identifier);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, Version))
-        ET_SMBIOS_STRING(L"Version", Entry->Processor.Version);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Version"), Entry->Processor.Version);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, Voltage))
     {
@@ -780,7 +795,7 @@ VOID EtSMBIOSProcessor(
         if (Entry->Processor.Voltage.Capable5000mV)
             PhAppendStringBuilder2(&sb, L"5V, ");
         if (!Entry->Processor.Voltage.Mode)
-            PhAppendStringBuilder2(&sb, L"legacy");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"legacy"));
 
         if (PhEndsWithString2(sb.String, L", ", FALSE))
             PhRemoveEndStringBuilder(&sb, 2);
@@ -788,7 +803,7 @@ VOID EtSMBIOSProcessor(
         string = PhFinalStringBuilderString(&sb);
 
         if (string->Length)
-            EtAddSMBIOSItem(Context, group, L"Voltage", PhGetString(string));
+            EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Voltage"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -796,51 +811,51 @@ VOID EtSMBIOSProcessor(
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, ExternalClock) &&
         Entry->Processor.ExternalClock != 0)
     {
-        ET_SMBIOS_UINT32_UNITS(L"External clock", Entry->Processor.ExternalClock, L" MHz");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"External clock"), Entry->Processor.ExternalClock, L" MHz");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, MaxSpeed) &&
         Entry->Processor.MaxSpeed != 0)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Max speed", Entry->Processor.MaxSpeed, L" MHz");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Max speed"), Entry->Processor.MaxSpeed, L" MHz");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, CurrentSpeed) &&
         Entry->Processor.CurrentSpeed != 0)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Current speed", Entry->Processor.CurrentSpeed, L" MHz");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Current speed"), Entry->Processor.CurrentSpeed, L" MHz");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, Status))
     {
-        ET_SMBIOS_BOOLEAN(L"Populated", !!Entry->Processor.Status.Populated);
-        ET_SMBIOS_ENUM(L"Status", Entry->Processor.Status.Status, processorStatus);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Populated"), !!Entry->Processor.Status.Populated);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Status"), Entry->Processor.Status.Status, processorStatus);
     }
 
     //if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, Upgrade))
     //    ET_SMBIOS_ENUM(L"Upgrade", Entry->Processor.Upgrade, processorUpgrade);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, L1CacheHandle))
-        ET_SMBIOS_UINT32IX(L"L1 cache handle", Entry->Processor.L1CacheHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"L1 cache handle"), Entry->Processor.L1CacheHandle);
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, L2CacheHandle))
-        ET_SMBIOS_UINT32IX(L"L2 cache handle", Entry->Processor.L2CacheHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"L2 cache handle"), Entry->Processor.L2CacheHandle);
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, L3CacheHandle))
-        ET_SMBIOS_UINT32IX(L"L3 cache handle", Entry->Processor.L3CacheHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"L3 cache handle"), Entry->Processor.L3CacheHandle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, SerialNumber))
-        ET_SMBIOS_STRING(L"Serial number", Entry->Processor.SerialNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Serial number"), Entry->Processor.SerialNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, AssetTag))
-        ET_SMBIOS_STRING(L"Asset tag", Entry->Processor.AssetTag);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Asset tag"), Entry->Processor.AssetTag);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, PartNumber))
-        ET_SMBIOS_STRING(L"Part number", Entry->Processor.PartNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Part number"), Entry->Processor.PartNumber);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, Characteristics))
-        ET_SMBIOS_FLAGS(L"Characteristics", Entry->Processor.Characteristics, characteristics);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Characteristics"), Entry->Processor.Characteristics, characteristics);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, SocketType))
-        ET_SMBIOS_STRING(L"Socket type", Entry->Processor.SocketType);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Socket type"), Entry->Processor.SocketType);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, CoreCount))
     {
@@ -851,11 +866,11 @@ VOID EtSMBIOSProcessor(
         else if (Entry->Processor.CoreCount == UCHAR_MAX)
         {
             if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, CoreCount2))
-                ET_SMBIOS_UINT32(L"Core count", Entry->Processor.CoreCount2);
+                ET_SMBIOS_UINT32(PhLocalizeString(L"Core count"), Entry->Processor.CoreCount2);
         }
         else
         {
-            ET_SMBIOS_UINT32(L"Core count", Entry->Processor.CoreCount);
+            ET_SMBIOS_UINT32(PhLocalizeString(L"Core count"), Entry->Processor.CoreCount);
         }
     }
 
@@ -868,11 +883,11 @@ VOID EtSMBIOSProcessor(
         else if (Entry->Processor.CoresEnabled == UCHAR_MAX)
         {
             if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, CoresEnabled2))
-                ET_SMBIOS_UINT32(L"Cores enabled", Entry->Processor.CoresEnabled2);
+                ET_SMBIOS_UINT32(PhLocalizeString(L"Cores enabled"), Entry->Processor.CoresEnabled2);
         }
         else
         {
-            ET_SMBIOS_UINT32(L"Cores enabled", Entry->Processor.CoresEnabled);
+            ET_SMBIOS_UINT32(PhLocalizeString(L"Cores enabled"), Entry->Processor.CoresEnabled);
         }
     }
 
@@ -885,16 +900,16 @@ VOID EtSMBIOSProcessor(
         else if (Entry->Processor.ThreadCount == UCHAR_MAX)
         {
             if (PH_SMBIOS_CONTAINS_STRING(Entry, Processor, ThreadCount2))
-                ET_SMBIOS_UINT32(L"Thread count", Entry->Processor.ThreadCount2);
+                ET_SMBIOS_UINT32(PhLocalizeString(L"Thread count"), Entry->Processor.ThreadCount2);
         }
         else
         {
-            ET_SMBIOS_UINT32(L"Thread count", Entry->Processor.ThreadCount2);
+            ET_SMBIOS_UINT32(PhLocalizeString(L"Thread count"), Entry->Processor.ThreadCount2);
         }
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Processor, ThreadsEnabled))
-        ET_SMBIOS_UINT32(L"Threads enabled", Entry->Processor.ThreadsEnabled);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Threads enabled"), Entry->Processor.ThreadsEnabled);
 }
 
 VOID EtSMBIOSMemoryController(
@@ -959,27 +974,27 @@ VOID EtSMBIOSMemoryController(
         ET_SMBIOS_FLAG(SMBIOS_MEMORY_MODULE_TYPE_SDRAM, L"SDRAM"),
     };
 
-    ET_SMBIOS_GROUP(L"Memory controller");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Memory controller"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryController, ErrorDetectionMethod))
-        ET_SMBIOS_ENUM(L"Error detection method", Entry->MemoryController.ErrorDetectionMethod, errorDetections);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Error detection method"), Entry->MemoryController.ErrorDetectionMethod, errorDetections);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryController, ErrorCorrectionCapabilities))
-        ET_SMBIOS_ENUM(L"Error correction capabilities", Entry->MemoryController.ErrorCorrectionCapabilities, errorCorrections);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Error correction capabilities"), Entry->MemoryController.ErrorCorrectionCapabilities, errorCorrections);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryController, SupportedInterleave))
-        ET_SMBIOS_ENUM(L"Supported interleave", Entry->MemoryController.SupportedInterleave, interleave);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Supported interleave"), Entry->MemoryController.SupportedInterleave, interleave);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryController, MaximumModuleSize))
-        ET_SMBIOS_SIZE(L"Maximum module size", 1ULL < Entry->MemoryController.MaximumModuleSize);
+        ET_SMBIOS_SIZE(PhLocalizeString(L"Maximum module size"), 1ULL < Entry->MemoryController.MaximumModuleSize);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryController, SupportedSpeeds))
-        ET_SMBIOS_FLAGS(L"Supported speeds", Entry->MemoryController.SupportedSpeeds, speeds);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Supported speeds"), Entry->MemoryController.SupportedSpeeds, speeds);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryController, SupportedTypes))
-        ET_SMBIOS_FLAGS(L"Supported types", Entry->MemoryController.SupportedTypes, supportedTypes);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Supported types"), Entry->MemoryController.SupportedTypes, supportedTypes);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryController, ModuleVoltage))
     {
@@ -1001,7 +1016,7 @@ VOID EtSMBIOSMemoryController(
         string = PhFinalStringBuilderString(&sb);
 
         if (string->Length)
-            EtAddSMBIOSItem(Context, group, L"Module voltage", PhGetString(string));
+            EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Module voltage"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -1034,7 +1049,7 @@ VOID EtSMBIOSMemoryController(
 
         string = PhFinalStringBuilderString(&sb);
 
-        EtAddSMBIOSItem(Context, group, L"Handles", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Handles"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -1056,7 +1071,7 @@ VOID EtSMBIOSMemoryController(
     extended = PTR_ADD_OFFSET(Entry, length);
 
     if (Entry->Header.Length >= (length + RTL_SIZEOF_THROUGH_FIELD(SMBIOS_MEMORY_CONTROLLER_INFORMATION_EX, EnabledErrorCorrectionCapabilities)))
-        ET_SMBIOS_ENUM(L"Enabled error correction capabilities", extended->EnabledErrorCorrectionCapabilities, errorCorrections);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Enabled error correction capabilities"), extended->EnabledErrorCorrectionCapabilities, errorCorrections);
 }
 
 VOID EtSMBIOSMemoryModule(
@@ -1080,21 +1095,21 @@ VOID EtSMBIOSMemoryModule(
         ET_SMBIOS_FLAG(SMBIOS_MEMORY_MODULE_TYPE_SDRAM, L"SDRAM"),
     };
 
-    ET_SMBIOS_GROUP(L"Memory module");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Memory module"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryModule, SocketDesignation))
-        ET_SMBIOS_STRING(L"Socket designation", Entry->MemoryModule.SocketDesignation);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Socket designation"), Entry->MemoryModule.SocketDesignation);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryModule, BankConnections))
-        ET_SMBIOS_UINT32IX(L"Bank connections", Entry->MemoryModule.BankConnections);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Bank connections"), Entry->MemoryModule.BankConnections);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryModule, CurrentSpeed))
-        ET_SMBIOS_UINT32_UNITS(L"Current speed", Entry->MemoryModule.CurrentSpeed, L" ns");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Current speed"), Entry->MemoryModule.CurrentSpeed, L" ns");
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryModule, MemoryType))
-        ET_SMBIOS_FLAGS(L"Memory type", Entry->MemoryModule.MemoryType, types);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Memory type"), Entry->MemoryModule.MemoryType, types);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryModule, InstalledSize))
     {
@@ -1112,7 +1127,7 @@ VOID EtSMBIOSMemoryModule(
         if (Entry->MemoryModule.InstalledSize.DoubleBank)
             PhMoveReference(&string, PhConcatStringRefZ(&string->sr, L", double-bank"));
 
-        EtAddSMBIOSItem(Context, group, L"Installed size", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Installed size"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -1133,7 +1148,7 @@ VOID EtSMBIOSMemoryModule(
         if (Entry->MemoryModule.EnabledSize.DoubleBank)
             PhMoveReference(&string, PhConcatStringRefZ(&string->sr, L", double-bank"));
 
-        EtAddSMBIOSItem(Context, group, L"Enabled size", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Enabled size"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -1147,18 +1162,18 @@ VOID EtSMBIOSMemoryModule(
         PhInitializeStringBuilder(&sb, 10);
 
         if (Entry->MemoryModule.ErrorStatus.UncorrectableErrors)
-            PhAppendStringBuilder2(&sb, L"Uncorrectable errors");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Uncorrectable errors"));
         if (Entry->MemoryModule.ErrorStatus.CorrectableErrors)
-            PhAppendStringBuilder2(&sb, L"Correctable errors");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Correctable errors"));
         if (Entry->MemoryModule.ErrorStatus.SeeEventLog)
-            PhAppendStringBuilder2(&sb, L"See event log");
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"See event log"));
 
         if (PhEndsWithString2(sb.String, L", ", FALSE))
             PhRemoveEndStringBuilder(&sb, 2);
 
         string = PhFinalStringBuilderString(&sb);
 
-        EtAddSMBIOSItem(Context, group, L"Error status", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Error status"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -1234,12 +1249,12 @@ VOID EtSMBIOSCache(
         SIP(L"20-way", SMBIOS_CACHE_ASSOCIATIVITY_20_WAY),
     };
 
-    ET_SMBIOS_GROUP(L"Cache");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Cache"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, Cache, SocketDesignation))
-        ET_SMBIOS_STRING(L"Socket designation", Entry->Cache.SocketDesignation);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Socket designation"), Entry->Cache.SocketDesignation);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, Configuration))
     {
@@ -1250,13 +1265,13 @@ VOID EtSMBIOSCache(
         PhInitFormatU(&format[1], Entry->Cache.Configuration.Level + 1);
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Level", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Level"), PhGetString(string));
         PhDereferenceObject(string);
 
-        ET_SMBIOS_BOOLEAN(L"Socketed", !!Entry->Cache.Configuration.Socketed);
-        ET_SMBIOS_ENUM(L"Location", Entry->Cache.Configuration.Location, locations);
-        ET_SMBIOS_BOOLEAN(L"Enabled", !!Entry->Cache.Configuration.Enabled);
-        ET_SMBIOS_ENUM(L"Mode", Entry->Cache.Configuration.Mode, modes);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Socketed"), !!Entry->Cache.Configuration.Socketed);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Location"), Entry->Cache.Configuration.Location, locations);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Enabled"), !!Entry->Cache.Configuration.Enabled);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Mode"), Entry->Cache.Configuration.Mode, modes);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, MaximumSize))
@@ -1279,7 +1294,7 @@ VOID EtSMBIOSCache(
                 size = (ULONG64)Entry->Cache.MaximumSize.Size * 0x400;
         }
 
-        ET_SMBIOS_SIZE(L"Maximum size", size);
+        ET_SMBIOS_SIZE(PhLocalizeString(L"Maximum size"), size);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, InstalledSize))
@@ -1302,29 +1317,29 @@ VOID EtSMBIOSCache(
                 size = (ULONG64)Entry->Cache.InstalledSize.Size * 0x400;
         }
 
-        ET_SMBIOS_SIZE(L"Installed size", size);
+        ET_SMBIOS_SIZE(PhLocalizeString(L"Installed size"), size);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, SupportedSRAM))
-        ET_SMBIOS_FLAGS(L"Supported SRAM", Entry->Cache.SupportedSRAM, supportSRAM);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Supported SRAM"), Entry->Cache.SupportedSRAM, supportSRAM);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, CurrentSRAM))
-        ET_SMBIOS_FLAGS(L"Current SRAM", Entry->Cache.CurrentSRAM, supportSRAM);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Current SRAM"), Entry->Cache.CurrentSRAM, supportSRAM);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, Speed) &&
         Entry->Cache.Speed != 0)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Speed", Entry->Cache.Speed, L" ns");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Speed"), Entry->Cache.Speed, L" ns");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, ErrorCorrectionType))
-        ET_SMBIOS_ENUM(L"Error correction type", Entry->Cache.ErrorCorrectionType, errorCorrection);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Error correction type"), Entry->Cache.ErrorCorrectionType, errorCorrection);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, SystemCacheType))
-        ET_SMBIOS_ENUM(L"System cache type", Entry->Cache.SystemCacheType, systemCache);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"System cache type"), Entry->Cache.SystemCacheType, systemCache);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, Cache, Associativity))
-        ET_SMBIOS_ENUM(L"Associativity", Entry->Cache.Associativity, associativity);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Associativity"), Entry->Cache.Associativity, associativity);
 }
 
 VOID EtSMBIOSPortConnector(
@@ -1422,24 +1437,24 @@ VOID EtSMBIOSPortConnector(
         SIP(L"Other", SMBIOS_PORT_CONNECTOR_PORT_TYPE_8251_OTHER),
     };
 
-    ET_SMBIOS_GROUP(L"Port connector");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Port connector"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortConnector, InternalReferenceDesignator))
-        ET_SMBIOS_STRING(L"Internal reference designator", Entry->PortConnector.InternalReferenceDesignator);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Internal reference designator"), Entry->PortConnector.InternalReferenceDesignator);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortConnector, InternalConnectorType))
-        ET_SMBIOS_ENUM(L"Internal connector type", Entry->PortConnector.InternalConnectorType, types);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Internal connector type"), Entry->PortConnector.InternalConnectorType, types);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortConnector, ExternalReferenceDesignator))
-        ET_SMBIOS_STRING(L"External reference designator", Entry->PortConnector.ExternalReferenceDesignator);
+        ET_SMBIOS_STRING(PhLocalizeString(L"External reference designator"), Entry->PortConnector.ExternalReferenceDesignator);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortConnector, ExternalConnectorType))
-        ET_SMBIOS_ENUM(L"External reference type", Entry->PortConnector.ExternalConnectorType, types);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"External reference type"), Entry->PortConnector.ExternalConnectorType, types);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortConnector, PortType))
-        ET_SMBIOS_ENUM(L"Port type", Entry->PortConnector.PortType, portTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Port type"), Entry->PortConnector.PortType, portTypes);
 }
 
 VOID EtSMBIOSSystemSlot(
@@ -1601,45 +1616,45 @@ VOID EtSMBIOSSystemSlot(
         SIP(L"Low profile", SMBIOS_SYSTEM_SLOT_HEIGHT_LOW_PROFILE),
     };
 
-    ET_SMBIOS_GROUP(L"System slot");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System slot"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemSlot, SocketDesignation))
-        ET_SMBIOS_STRING(L"Slot designation", Entry->SystemSlot.SocketDesignation);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Slot designation"), Entry->SystemSlot.SocketDesignation);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, Type))
-        ET_SMBIOS_ENUM(L"Type", Entry->SystemSlot.Type, slotTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->SystemSlot.Type, slotTypes);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, BusWidth))
-        ET_SMBIOS_ENUM(L"Bus width", Entry->SystemSlot.BusWidth, busWidths);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Bus width"), Entry->SystemSlot.BusWidth, busWidths);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, CurrentUsage))
-        ET_SMBIOS_ENUM(L"Current usage", Entry->SystemSlot.CurrentUsage, slotUsages);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Current usage"), Entry->SystemSlot.CurrentUsage, slotUsages);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, Length))
-        ET_SMBIOS_ENUM(L"Length", Entry->SystemSlot.Length, slotLengths);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Length"), Entry->SystemSlot.Length, slotLengths);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, Identifier))
-        ET_SMBIOS_UINT32IX(L"Identifier", Entry->SystemSlot.Identifier);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Identifier"), Entry->SystemSlot.Identifier);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, Characteristics))
-        ET_SMBIOS_FLAGS(L"Characteristics", Entry->SystemSlot.Characteristics, slotFlags);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Characteristics"), Entry->SystemSlot.Characteristics, slotFlags);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, Characteristics2))
-        ET_SMBIOS_FLAGS(L"Characteristics 2", Entry->SystemSlot.Characteristics2, slotFlags2);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Characteristics 2"), Entry->SystemSlot.Characteristics2, slotFlags2);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, SegmentGroup))
-        ET_SMBIOS_UINT32(L"Segment group", Entry->SystemSlot.SegmentGroup);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Segment group"), Entry->SystemSlot.SegmentGroup);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, DeviceFunctionNumber))
     {
-        ET_SMBIOS_UINT32(L"Device number", Entry->SystemSlot.DeviceFunctionNumber.DeviceNumber);
-        ET_SMBIOS_UINT32(L"Function number", Entry->SystemSlot.DeviceFunctionNumber.FunctionNumber);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Device number"), Entry->SystemSlot.DeviceFunctionNumber.DeviceNumber);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Function number"), Entry->SystemSlot.DeviceFunctionNumber.FunctionNumber);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, BusWidthBase))
-        ET_SMBIOS_UINT32(L"Bus width base", Entry->SystemSlot.BusWidthBase);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Bus width base"), Entry->SystemSlot.BusWidthBase);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemSlot, PeerGroupingCount) &&
         Entry->SystemSlot.PeerGroupingCount > 0)
@@ -1663,7 +1678,7 @@ VOID EtSMBIOSSystemSlot(
 
         string = PhFinalStringBuilderString(&sb);
 
-        EtAddSMBIOSItem(Context, group, L"Peer groups", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Peer groups"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -1685,16 +1700,16 @@ VOID EtSMBIOSSystemSlot(
     extended = PTR_ADD_OFFSET(Entry, length);
 
     if (Entry->Header.Length >= (length + RTL_SIZEOF_THROUGH_FIELD(SMBIOS_SYSTEM_SLOT_INFORMATION_EX, Information)))
-        ET_SMBIOS_UINT32(L"Information", extended->Information);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Information"), extended->Information);
 
     if (Entry->Header.Length >= (length + RTL_SIZEOF_THROUGH_FIELD(SMBIOS_SYSTEM_SLOT_INFORMATION_EX, PhysicalWidth)))
-        ET_SMBIOS_UINT32(L"Physical width", extended->PhysicalWidth);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Physical width"), extended->PhysicalWidth);
 
     if (Entry->Header.Length >= (length + RTL_SIZEOF_THROUGH_FIELD(SMBIOS_SYSTEM_SLOT_INFORMATION_EX, Pitch)))
-        ET_SMBIOS_UINT32(L"Physical width", extended->Pitch);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Physical width"), extended->Pitch);
 
     if (Entry->Header.Length >= (length + RTL_SIZEOF_THROUGH_FIELD(SMBIOS_SYSTEM_SLOT_INFORMATION_EX, Height)))
-        ET_SMBIOS_ENUM(L"Height", extended->Height, slotHeights);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Height"), extended->Height, slotHeights);
 }
 
 VOID EtSMBIOSOnBoardDevice(
@@ -1723,12 +1738,12 @@ VOID EtSMBIOSOnBoardDevice(
     ULONG count = (Entry->Header.Length - sizeof(SMBIOS_HEADER)) / 2;
     for (ULONG i = 0; i < count; i++)
     {
-        ET_SMBIOS_GROUP(L"On board device");
+        ET_SMBIOS_GROUP(PhLocalizeString(L"On board device"));
 
-        ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
-        ET_SMBIOS_STRING(L"Description", Entry->OnBoardDevice.Devices[i].Description);
-        ET_SMBIOS_ENUM(L"Type", Entry->OnBoardDevice.Devices[i].Device.Type, types);
-        ET_SMBIOS_BOOLEAN(L"Enabled", !!Entry->OnBoardDevice.Devices[i].Device.Enabled);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->OnBoardDevice.Devices[i].Description);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->OnBoardDevice.Devices[i].Device.Type, types);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Enabled"), !!Entry->OnBoardDevice.Devices[i].Device.Enabled);
     }
 }
 
@@ -1741,9 +1756,9 @@ VOID EtSMBIOSOemString(
     if (!PH_SMBIOS_CONTAINS_FIELD(Entry, OEMString, Count))
         return;
 
-    ET_SMBIOS_GROUP(L"OEM strings");
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
-    ET_SMBIOS_UINT32(L"Number of strings", Entry->OEMString.Count);
+    ET_SMBIOS_GROUP(PhLocalizeString(L"OEM strings"));
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
+    ET_SMBIOS_UINT32(PhLocalizeString(L"Number of strings"), Entry->OEMString.Count);
 
     for (UCHAR i = 0; i < Entry->OEMString.Count; i++)
     {
@@ -1754,7 +1769,7 @@ VOID EtSMBIOSOemString(
         if (!NT_SUCCESS(PhGetSMBIOSString(EnumHandle, i + 1, &string)))
             break;
 
-        PhInitFormatS(&format[0], L"String #");
+        PhInitFormatS(&format[0], PhLocalizeString(L"String #"));
         PhInitFormatU(&format[1], i + 1);
 
         name = PhFormat(format, 2, 10);
@@ -1775,9 +1790,9 @@ VOID EtSMBIOSSystemConfigurationOption(
     if (!PH_SMBIOS_CONTAINS_FIELD(Entry, SystemConfigurationOption, Count))
         return;
 
-    ET_SMBIOS_GROUP(L"System configuration options");
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
-    ET_SMBIOS_UINT32(L"Number of strings", Entry->SystemConfigurationOption.Count);
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System configuration options"));
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
+    ET_SMBIOS_UINT32(PhLocalizeString(L"Number of strings"), Entry->SystemConfigurationOption.Count);
 
     for (UCHAR i = 0; i < Entry->OEMString.Count; i++)
     {
@@ -1788,7 +1803,7 @@ VOID EtSMBIOSSystemConfigurationOption(
         if (!NT_SUCCESS(PhGetSMBIOSString(EnumHandle, i + 1, &string)))
             break;
 
-        PhInitFormatS(&format[0], L"String #");
+        PhInitFormatS(&format[0], PhLocalizeString(L"String #"));
         PhInitFormatU(&format[1], i + 1);
 
         name = PhFormat(format, 2, 10);
@@ -1806,18 +1821,18 @@ VOID EtSMBIOSFirmwareLanguage(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Firmware language");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Firmware language"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareLanguage, InstallableLanguages))
-        ET_SMBIOS_UINT32(L"Number of languages available", Entry->FirmwareLanguage.InstallableLanguages);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Number of languages available"), Entry->FirmwareLanguage.InstallableLanguages);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareLanguage, Flags))
-        ET_SMBIOS_BOOLEAN(L"Abbreviated format", !!Entry->FirmwareLanguage.Flags.AbbreviatedFormat);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Abbreviated format"), !!Entry->FirmwareLanguage.Flags.AbbreviatedFormat);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, FirmwareLanguage, CurrentLanguage))
-        ET_SMBIOS_STRING(L"Current language", Entry->FirmwareLanguage.CurrentLanguage);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Current language"), Entry->FirmwareLanguage.CurrentLanguage);
 }
 
 VOID EtSMBIOSGroupAssociation(
@@ -1826,18 +1841,18 @@ VOID EtSMBIOSGroupAssociation(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Group association");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Group association"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, GroupAssociation, Name))
-        ET_SMBIOS_STRING(L"Name", Entry->GroupAssociation.Name);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Name"), Entry->GroupAssociation.Name);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, GroupAssociation, ItemType))
-        ET_SMBIOS_UINT32(L"Item type", Entry->GroupAssociation.ItemType);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Item type"), Entry->GroupAssociation.ItemType);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, GroupAssociation, ItemHandle))
-        ET_SMBIOS_UINT32IX(L"Item handle", Entry->GroupAssociation.ItemHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Item handle"), Entry->GroupAssociation.ItemHandle);
 }
 
 VOID EtSMBIOSSystemEventLog(
@@ -1846,38 +1861,38 @@ VOID EtSMBIOSSystemEventLog(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"System event log");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System event log"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     // TODO parse the logs, just dumping the meta data for now
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, AreaLength))
-        ET_SMBIOS_UINT32(L"Area length", Entry->EventLog.AreaLength);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Area length"), Entry->EventLog.AreaLength);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, HeaderStartOffset))
-        ET_SMBIOS_UINT32IX(L"Header start offset", Entry->EventLog.HeaderStartOffset);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Header start offset"), Entry->EventLog.HeaderStartOffset);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, DataStartOffset))
-        ET_SMBIOS_UINT32IX(L"Data start off", Entry->EventLog.DataStartOffset);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Data start off"), Entry->EventLog.DataStartOffset);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, AccessMethod))
-        ET_SMBIOS_UINT32(L"Access method", Entry->EventLog.AccessMethod);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Access method"), Entry->EventLog.AccessMethod);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, Status))
     {
-        ET_SMBIOS_BOOLEAN(L"Full", !!Entry->EventLog.Status.Full);
-        ET_SMBIOS_BOOLEAN(L"Valid", !!Entry->EventLog.Status.Valid);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Full"), !!Entry->EventLog.Status.Full);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Valid"), !!Entry->EventLog.Status.Valid);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, ChangeToken))
-        ET_SMBIOS_UINT32(L"Change token", Entry->EventLog.ChangeToken);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Change token"), Entry->EventLog.ChangeToken);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, NumberOfDescriptors))
-        ET_SMBIOS_UINT32(L"Number of descriptors", Entry->EventLog.NumberOfDescriptors);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Number of descriptors"), Entry->EventLog.NumberOfDescriptors);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, EventLog, LengthOfDescriptors))
-        ET_SMBIOS_UINT32(L"Length of descriptors", Entry->EventLog.LengthOfDescriptors);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Length of descriptors"), Entry->EventLog.LengthOfDescriptors);
 }
 
 VOID EtSMBIOSPhysicalMemoryArray(
@@ -1927,37 +1942,37 @@ VOID EtSMBIOSPhysicalMemoryArray(
         SIP(L"CRC", SMBIOS_PHYSICAL_MEMORY_ARRAY_ERROR_CORRECTION_CRC),
     };
 
-    ET_SMBIOS_GROUP(L"Physical memory array");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Physical memory array"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PhysicalMemoryArray, Location))
-        ET_SMBIOS_ENUM(L"Location", Entry->PhysicalMemoryArray.Location, locations);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Location"), Entry->PhysicalMemoryArray.Location, locations);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PhysicalMemoryArray, Use))
-        ET_SMBIOS_ENUM(L"Use", Entry->PhysicalMemoryArray.Use, uses);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Use"), Entry->PhysicalMemoryArray.Use, uses);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PhysicalMemoryArray, ErrorCorrection))
-        ET_SMBIOS_ENUM(L"Error correction", Entry->PhysicalMemoryArray.ErrorCorrection, corrections);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Error correction"), Entry->PhysicalMemoryArray.ErrorCorrection, corrections);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PhysicalMemoryArray, MaximumCapacity))
     {
         if (Entry->PhysicalMemoryArray.MaximumCapacity == 0x80000000 &&
             PH_SMBIOS_CONTAINS_FIELD(Entry, PhysicalMemoryArray, ExtendedMaximumCapacity))
         {
-            ET_SMBIOS_SIZE(L"Maximum capacity", Entry->PhysicalMemoryArray.ExtendedMaximumCapacity);
+            ET_SMBIOS_SIZE(PhLocalizeString(L"Maximum capacity"), Entry->PhysicalMemoryArray.ExtendedMaximumCapacity);
         }
         else
         {
-            ET_SMBIOS_SIZE(L"Maximum capacity", (ULONG64)Entry->PhysicalMemoryArray.MaximumCapacity * 1024);
+            ET_SMBIOS_SIZE(PhLocalizeString(L"Maximum capacity"), (ULONG64)Entry->PhysicalMemoryArray.MaximumCapacity * 1024);
         }
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PhysicalMemoryArray, ErrorInformationHandle))
-        ET_SMBIOS_UINT32IX(L"Error information handle", Entry->PhysicalMemoryArray.ErrorInformationHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Error information handle"), Entry->PhysicalMemoryArray.ErrorInformationHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PhysicalMemoryArray, NumberOfMemoryDevices))
-        ET_SMBIOS_UINT32(L"Number of memory devices", Entry->PhysicalMemoryArray.NumberOfMemoryDevices);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Number of memory devices"), Entry->PhysicalMemoryArray.NumberOfMemoryDevices);
 }
 
 VOID EtSMBIOSMemoryDevice(
@@ -2066,26 +2081,26 @@ VOID EtSMBIOSMemoryDevice(
         ET_SMBIOS_FLAG(SMBIOS_MEMORY_DEVICE_MODE_BLOCK_ACCESSIBLE_PERSISTENT, L"Block-accessible persistent"),
     };
 
-    ET_SMBIOS_GROUP(L"Memory device");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Memory device"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, PhysicalArrayHandle))
-        ET_SMBIOS_UINT32IX(L"Physical array handle", Entry->MemoryDevice.PhysicalArrayHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Physical array handle"), Entry->MemoryDevice.PhysicalArrayHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, MemoryErrorInformationHandle))
-        ET_SMBIOS_UINT32IX(L"Memory error information handle", Entry->MemoryDevice.MemoryErrorInformationHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Memory error information handle"), Entry->MemoryDevice.MemoryErrorInformationHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, TotalWidth) &&
         Entry->MemoryDevice.TotalWidth != MAXUSHORT)
     {
-        ET_SMBIOS_UINT32(L"Total width", Entry->MemoryDevice.TotalWidth);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Total width"), Entry->MemoryDevice.TotalWidth);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, DataWidth) &&
         Entry->MemoryDevice.DataWidth != MAXUSHORT)
     {
-        ET_SMBIOS_UINT32(L"Data width", Entry->MemoryDevice.DataWidth);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Data width"), Entry->MemoryDevice.DataWidth);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, Size))
@@ -2098,45 +2113,45 @@ VOID EtSMBIOSMemoryDevice(
         {
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, ExtendedSize))
             {
-                ET_SMBIOS_SIZE(L"Size", (ULONG64)Entry->MemoryDevice.ExtendedSize * 1024 * 1024);
+                ET_SMBIOS_SIZE(PhLocalizeString(L"Size"), (ULONG64)Entry->MemoryDevice.ExtendedSize * 1024 * 1024);
             }
         }
         else
         {
             if (Entry->MemoryDevice.Size.Granularity) // kilobytes
             {
-                ET_SMBIOS_SIZE(L"Size", Entry->MemoryDevice.Size.Size * 1024);
+                ET_SMBIOS_SIZE(PhLocalizeString(L"Size"), Entry->MemoryDevice.Size.Size * 1024);
             }
             else // megabytes
             {
-                ET_SMBIOS_SIZE(L"Size", (ULONG64)Entry->MemoryDevice.Size.Size * 1024 * 1024);
+                ET_SMBIOS_SIZE(PhLocalizeString(L"Size"), (ULONG64)Entry->MemoryDevice.Size.Size * 1024 * 1024);
             }
         }
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, FormFactor))
-        ET_SMBIOS_ENUM(L"Form factor", Entry->MemoryDevice.FormFactor, formFactors);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Form factor"), Entry->MemoryDevice.FormFactor, formFactors);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, DeviceSet) &&
         Entry->MemoryDevice.DeviceSet != 0 &&
         Entry->MemoryDevice.DeviceSet != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32(L"Device set", Entry->MemoryDevice.DeviceSet);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Device set"), Entry->MemoryDevice.DeviceSet);
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryDevice, DeviceLocator))
-        ET_SMBIOS_STRING(L"Device locator", Entry->MemoryDevice.DeviceLocator);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Device locator"), Entry->MemoryDevice.DeviceLocator);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryDevice, BankLocator))
-        ET_SMBIOS_STRING(L"Bank locator", Entry->MemoryDevice.BankLocator);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Bank locator"), Entry->MemoryDevice.BankLocator);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, MemoryType))
-        ET_SMBIOS_ENUM(L"Memory type", Entry->MemoryDevice.MemoryType, types);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Memory type"), Entry->MemoryDevice.MemoryType, types);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, TypeDetail) &&
         Entry->MemoryDevice.TypeDetail != 0)
     {
-        ET_SMBIOS_FLAGS(L"Type detail", Entry->MemoryDevice.TypeDetail, typeDetails);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Type detail"), Entry->MemoryDevice.TypeDetail, typeDetails);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, Speed) &&
@@ -2146,12 +2161,12 @@ VOID EtSMBIOSMemoryDevice(
         {
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, ExtendedSpeed))
             {
-                ET_SMBIOS_UINT32_UNITS(L"Speed", Entry->MemoryDevice.ExtendedSpeed, L" MT/s");
+                ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Speed"), Entry->MemoryDevice.ExtendedSpeed, L" MT/s");
             }
         }
         else
         {
-            ET_SMBIOS_UINT32_UNITS(L"Speed", Entry->MemoryDevice.Speed, L" MT/s");
+            ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Speed"), Entry->MemoryDevice.Speed, L" MT/s");
         }
     }
 
@@ -2162,31 +2177,31 @@ VOID EtSMBIOSMemoryDevice(
         {
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, ExtendedConfiguredSpeed))
             {
-                ET_SMBIOS_UINT32_UNITS(L"Configured speed", Entry->MemoryDevice.ExtendedConfiguredSpeed, L" MT/s");
+                ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Configured speed"), Entry->MemoryDevice.ExtendedConfiguredSpeed, L" MT/s");
             }
         }
         else
         {
-            ET_SMBIOS_UINT32_UNITS(L"Configured speed", Entry->MemoryDevice.ConfiguredSpeed, L" MT/s");
+            ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Configured speed"), Entry->MemoryDevice.ConfiguredSpeed, L" MT/s");
         }
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryDevice, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->MemoryDevice.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->MemoryDevice.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryDevice, SerialNumber))
-        ET_SMBIOS_STRING(L"Serial number", Entry->MemoryDevice.SerialNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Serial number"), Entry->MemoryDevice.SerialNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryDevice, AssetTag))
-        ET_SMBIOS_STRING(L"Asset tag", Entry->MemoryDevice.AssetTag);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Asset tag"), Entry->MemoryDevice.AssetTag);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryDevice, PartNumber))
-        ET_SMBIOS_STRING(L"Part number", Entry->MemoryDevice.PartNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Part number"), Entry->MemoryDevice.PartNumber);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, Attributes))
     {
         if (Entry->MemoryDevice.Attributes.Rank != 0)
-            ET_SMBIOS_UINT32(L"Rank", Entry->MemoryDevice.Attributes.Rank);
+            ET_SMBIOS_UINT32(PhLocalizeString(L"Rank"), Entry->MemoryDevice.Attributes.Rank);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, MinimumVoltage) &&
@@ -2199,7 +2214,7 @@ VOID EtSMBIOSMemoryDevice(
         PhInitFormatS(&format[1], L" V");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Minimum voltage", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Minimum voltage"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2213,7 +2228,7 @@ VOID EtSMBIOSMemoryDevice(
         PhInitFormatS(&format[1], L" V");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Maximum voltage", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Maximum voltage"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2227,86 +2242,86 @@ VOID EtSMBIOSMemoryDevice(
         PhInitFormatS(&format[1], L" V");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Configured voltage", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Configured voltage"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, Technology))
-        ET_SMBIOS_ENUM(L"Technology", Entry->MemoryDevice.Technology, technologies);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Technology"), Entry->MemoryDevice.Technology, technologies);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, ModeCapabilities))
-        ET_SMBIOS_FLAGS(L"Mode capabilities", Entry->MemoryDevice.ModeCapabilities, deviceModes);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Mode capabilities"), Entry->MemoryDevice.ModeCapabilities, deviceModes);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, MemoryDevice, FirmwareVersion))
-        ET_SMBIOS_STRING(L"Firmware version", Entry->MemoryDevice.FirmwareVersion);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Firmware version"), Entry->MemoryDevice.FirmwareVersion);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, ModuleManufacturerID) &&
         Entry->MemoryDevice.ModuleManufacturerID != 0)
     {
-        ET_SMBIOS_UINT32IX(L"Module manufacturer ID", Entry->MemoryDevice.ModuleManufacturerID);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Module manufacturer ID"), Entry->MemoryDevice.ModuleManufacturerID);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, ModuleProductID) &&
         Entry->MemoryDevice.ModuleProductID != 0)
     {
-        ET_SMBIOS_UINT32IX(L"Module product ID", Entry->MemoryDevice.ModuleProductID);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Module product ID"), Entry->MemoryDevice.ModuleProductID);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, SubsystemControllerManufacturerID) &&
         Entry->MemoryDevice.SubsystemControllerManufacturerID != 0)
     {
-        ET_SMBIOS_UINT32IX(L"Subsystem controller manufacturer ID", Entry->MemoryDevice.SubsystemControllerManufacturerID);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Subsystem controller manufacturer ID"), Entry->MemoryDevice.SubsystemControllerManufacturerID);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, SubsystemControllerProductID) &&
         Entry->MemoryDevice.SubsystemControllerProductID != 0)
     {
-        ET_SMBIOS_UINT32IX(L"Subsystem controller product ID", Entry->MemoryDevice.SubsystemControllerProductID);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Subsystem controller product ID"), Entry->MemoryDevice.SubsystemControllerProductID);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, NonVolatileSize) &&
         Entry->MemoryDevice.NonVolatileSize != 0 &&
         Entry->MemoryDevice.NonVolatileSize != ULONG64_MAX)
     {
-        ET_SMBIOS_SIZE(L"Non-volatile size", Entry->MemoryDevice.NonVolatileSize);
+        ET_SMBIOS_SIZE(PhLocalizeString(L"Non-volatile size"), Entry->MemoryDevice.NonVolatileSize);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, VolatileSize) &&
         Entry->MemoryDevice.VolatileSize != 0 &&
         Entry->MemoryDevice.VolatileSize != ULONG64_MAX)
     {
-        ET_SMBIOS_SIZE(L"Volatile size", Entry->MemoryDevice.VolatileSize);
+        ET_SMBIOS_SIZE(PhLocalizeString(L"Volatile size"), Entry->MemoryDevice.VolatileSize);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, LogicalSize) &&
         Entry->MemoryDevice.LogicalSize != 0 &&
         Entry->MemoryDevice.LogicalSize != ULONG64_MAX)
     {
-        ET_SMBIOS_SIZE(L"Logical size", Entry->MemoryDevice.LogicalSize);
+        ET_SMBIOS_SIZE(PhLocalizeString(L"Logical size"), Entry->MemoryDevice.LogicalSize);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, PMIC0ManufacturerID) &&
         Entry->MemoryDevice.PMIC0ManufacturerID != 0)
     {
-        ET_SMBIOS_UINT32IX(L"PMIC0 manufacturer ID", Entry->MemoryDevice.PMIC0ManufacturerID);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"PMIC0 manufacturer ID"), Entry->MemoryDevice.PMIC0ManufacturerID);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, PMIC0Revision) &&
         Entry->MemoryDevice.PMIC0Revision != 0xFF00)
     {
-        ET_SMBIOS_UINT32IX(L"PMIC0 revision", Entry->MemoryDevice.PMIC0Revision);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"PMIC0 revision"), Entry->MemoryDevice.PMIC0Revision);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, RCDManufacturerID) &&
         Entry->MemoryDevice.RCDManufacturerID != 0)
     {
-        ET_SMBIOS_UINT32IX(L"RCD manufacturer ID", Entry->MemoryDevice.RCDManufacturerID);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"RCD manufacturer ID"), Entry->MemoryDevice.RCDManufacturerID);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDevice, RCDRevision) &&
         Entry->MemoryDevice.RCDRevision != 0xFF00)
     {
-        ET_SMBIOS_UINT32IX(L"RCD revision", Entry->MemoryDevice.RCDRevision);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"RCD revision"), Entry->MemoryDevice.RCDRevision);
     }
 }
 
@@ -2316,41 +2331,41 @@ VOID EtSMBIOS32BitMemoryError(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"32-bit memory error");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"32-bit memory error"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, Type))
-        ET_SMBIOS_ENUM(L"Type", Entry->MemoryError32.Type, EtSMBIOSMemoryErrorTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->MemoryError32.Type, EtSMBIOSMemoryErrorTypes);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, Granularity))
-        ET_SMBIOS_ENUM(L"Granularity", Entry->MemoryError32.Granularity, EtSMBIOSMemoryErrorGranularities);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Granularity"), Entry->MemoryError32.Granularity, EtSMBIOSMemoryErrorGranularities);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, Operation))
-        ET_SMBIOS_ENUM(L"Operation", Entry->MemoryError32.Operation, EtSMBIOSMemoryErrorOperations);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Operation"), Entry->MemoryError32.Operation, EtSMBIOSMemoryErrorOperations);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, VendorSyndrome) &&
         Entry->MemoryError32.VendorSyndrome != 0)
     {
-        ET_SMBIOS_UINT32IX(L"Vendor syndrome", Entry->MemoryError32.VendorSyndrome);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Vendor syndrome"), Entry->MemoryError32.VendorSyndrome);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, ArrayErrorAddress) &&
         Entry->MemoryError32.ArrayErrorAddress != 0x80000000)
     {
-        ET_SMBIOS_UINT32IX(L"Array error address", Entry->MemoryError32.ArrayErrorAddress);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Array error address"), Entry->MemoryError32.ArrayErrorAddress);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, DeviceErrorAddress) &&
         Entry->MemoryError32.DeviceErrorAddress != 0x80000000)
     {
-        ET_SMBIOS_UINT32IX(L"Device error address", Entry->MemoryError32.DeviceErrorAddress);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Device error address"), Entry->MemoryError32.DeviceErrorAddress);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, ErrorResolution) &&
         Entry->MemoryError32.ErrorResolution != 0x80000000)
     {
-        ET_SMBIOS_UINT32IX(L"Error resolution", Entry->MemoryError32.ErrorResolution);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Error resolution"), Entry->MemoryError32.ErrorResolution);
     }
 }
 
@@ -2360,9 +2375,9 @@ VOID EtSMBIOSMemoryArrayMappedAddress(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Memory array mapped address");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Memory array mapped address"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryArrayMappedAddress, StartingAddress))
     {
@@ -2370,12 +2385,12 @@ VOID EtSMBIOSMemoryArrayMappedAddress(
         {
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryArrayMappedAddress, ExtendedStartingAddress))
             {
-                ET_SMBIOS_UINT64IX(L"Starting address", Entry->MemoryArrayMappedAddress.ExtendedStartingAddress);
+                ET_SMBIOS_UINT64IX(PhLocalizeString(L"Starting address"), Entry->MemoryArrayMappedAddress.ExtendedStartingAddress);
             }
         }
         else
         {
-            ET_SMBIOS_UINT64IX(L"Starting address", (ULONG64)Entry->MemoryArrayMappedAddress.StartingAddress * 1024);
+            ET_SMBIOS_UINT64IX(PhLocalizeString(L"Starting address"), (ULONG64)Entry->MemoryArrayMappedAddress.StartingAddress * 1024);
         }
     }
 
@@ -2385,20 +2400,20 @@ VOID EtSMBIOSMemoryArrayMappedAddress(
         {
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryArrayMappedAddress, ExtendedEndingAddress))
             {
-                ET_SMBIOS_UINT64IX(L"Ending address", Entry->MemoryArrayMappedAddress.ExtendedEndingAddress);
+                ET_SMBIOS_UINT64IX(PhLocalizeString(L"Ending address"), Entry->MemoryArrayMappedAddress.ExtendedEndingAddress);
             }
         }
         else
         {
-            ET_SMBIOS_UINT64IX(L"Ending address", (ULONG64)Entry->MemoryArrayMappedAddress.EndingAddress * 1024);
+            ET_SMBIOS_UINT64IX(PhLocalizeString(L"Ending address"), (ULONG64)Entry->MemoryArrayMappedAddress.EndingAddress * 1024);
         }
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryArrayMappedAddress, ArrayHandle))
-        ET_SMBIOS_UINT32IX(L"Array handle", Entry->MemoryArrayMappedAddress.ArrayHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Array handle"), Entry->MemoryArrayMappedAddress.ArrayHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryArrayMappedAddress, PartitionWidth))
-        ET_SMBIOS_UINT32(L"Partition width", Entry->MemoryArrayMappedAddress.PartitionWidth);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Partition width"), Entry->MemoryArrayMappedAddress.PartitionWidth);
 }
 
 VOID EtSMBIOSMemoryDeviceMappedAddress(
@@ -2407,9 +2422,9 @@ VOID EtSMBIOSMemoryDeviceMappedAddress(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Memory device mapped address");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Memory device mapped address"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, StartingAddress))
     {
@@ -2417,12 +2432,12 @@ VOID EtSMBIOSMemoryDeviceMappedAddress(
         {
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, ExtendedStartingAddress))
             {
-                ET_SMBIOS_UINT64IX(L"Starting address", Entry->MemoryDeviceMappedAddress.ExtendedStartingAddress);
+                ET_SMBIOS_UINT64IX(PhLocalizeString(L"Starting address"), Entry->MemoryDeviceMappedAddress.ExtendedStartingAddress);
             }
         }
         else
         {
-            ET_SMBIOS_UINT64IX(L"Starting address", (ULONG64)Entry->MemoryDeviceMappedAddress.StartingAddress * 1024);
+            ET_SMBIOS_UINT64IX(PhLocalizeString(L"Starting address"), (ULONG64)Entry->MemoryDeviceMappedAddress.StartingAddress * 1024);
         }
     }
 
@@ -2432,40 +2447,40 @@ VOID EtSMBIOSMemoryDeviceMappedAddress(
         {
             if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, ExtendedEndingAddress))
             {
-                ET_SMBIOS_UINT64IX(L"Ending address", Entry->MemoryDeviceMappedAddress.ExtendedEndingAddress);
+                ET_SMBIOS_UINT64IX(PhLocalizeString(L"Ending address"), Entry->MemoryDeviceMappedAddress.ExtendedEndingAddress);
             }
         }
         else
         {
-            ET_SMBIOS_UINT64IX(L"Ending address", (ULONG64)Entry->MemoryDeviceMappedAddress.EndingAddress * 1024);
+            ET_SMBIOS_UINT64IX(PhLocalizeString(L"Ending address"), (ULONG64)Entry->MemoryDeviceMappedAddress.EndingAddress * 1024);
         }
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, DeviceHandle))
-        ET_SMBIOS_UINT32IX(L"Device handle", Entry->MemoryDeviceMappedAddress.DeviceHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Device handle"), Entry->MemoryDeviceMappedAddress.DeviceHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, ArrayMappedAddressHandle))
-        ET_SMBIOS_UINT32IX(L"Array mapped address handle", Entry->MemoryDeviceMappedAddress.ArrayMappedAddressHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Array mapped address handle"), Entry->MemoryDeviceMappedAddress.ArrayMappedAddressHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, PartitionRowPosition) &&
         Entry->MemoryDeviceMappedAddress.PartitionRowPosition != 0 &&
         Entry->MemoryDeviceMappedAddress.PartitionRowPosition != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32(L"Partition row position", Entry->MemoryDeviceMappedAddress.PartitionRowPosition);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Partition row position"), Entry->MemoryDeviceMappedAddress.PartitionRowPosition);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, InterleavePosition) &&
         Entry->MemoryDeviceMappedAddress.InterleavePosition != 0 &&
         Entry->MemoryDeviceMappedAddress.InterleavePosition != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32(L"Interleave position", Entry->MemoryDeviceMappedAddress.InterleavePosition);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Interleave position"), Entry->MemoryDeviceMappedAddress.InterleavePosition);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryDeviceMappedAddress, InterleavedDataDepth) &&
         Entry->MemoryDeviceMappedAddress.InterleavedDataDepth != 0 &&
         Entry->MemoryDeviceMappedAddress.InterleavedDataDepth != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32(L"Interleave data depth", Entry->MemoryDeviceMappedAddress.InterleavedDataDepth);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Interleave data depth"), Entry->MemoryDeviceMappedAddress.InterleavedDataDepth);
     }
 }
 
@@ -2505,18 +2520,18 @@ VOID EtSMBIOSBuiltInPointingDevice(
         SIP(L"SPI", SMBIOS_BUILT_IN_POINTING_DEVICE_INTERFACE_SPI),
     };
 
-    ET_SMBIOS_GROUP(L"Built-in pointing device");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Built-in pointing device"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, BuiltInPointingDevice, PointerType))
-        ET_SMBIOS_ENUM(L"Type", Entry->BuiltInPointingDevice.PointerType, types);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->BuiltInPointingDevice.PointerType, types);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, BuiltInPointingDevice, PointerInterface))
-        ET_SMBIOS_ENUM(L"Interface", Entry->BuiltInPointingDevice.PointerInterface, interfaces);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Interface"), Entry->BuiltInPointingDevice.PointerInterface, interfaces);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, BuiltInPointingDevice, PointerButtons))
-        ET_SMBIOS_UINT32(L"Number of buttons", Entry->BuiltInPointingDevice.PointerButtons);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Number of buttons"), Entry->BuiltInPointingDevice.PointerButtons);
 }
 
 VOID EtSMBIOSPortableBattery(
@@ -2537,27 +2552,27 @@ VOID EtSMBIOSPortableBattery(
         SIP(L"Lithium polymer", SMBIOS_PORTABLE_BATTERY_CHEMISTRY_LITHIUM_POLYMER),
     };
 
-    ET_SMBIOS_GROUP(L"Portable battery");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Portable battery"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, Location))
-        ET_SMBIOS_STRING(L"Location", Entry->PortableBattery.Location);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Location"), Entry->PortableBattery.Location);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->PortableBattery.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->PortableBattery.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, ManufactureDate))
-        ET_SMBIOS_STRING(L"Manufacture date", Entry->PortableBattery.ManufactureDate);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacture date"), Entry->PortableBattery.ManufactureDate);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, SerialNumber))
-        ET_SMBIOS_STRING(L"Serial number", Entry->PortableBattery.SerialNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Serial number"), Entry->PortableBattery.SerialNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, DeviceName))
-        ET_SMBIOS_STRING(L"Device name", Entry->PortableBattery.DeviceName);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Device name"), Entry->PortableBattery.DeviceName);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortableBattery, DeviceChemistry))
-        ET_SMBIOS_ENUM(L"Device chemistry", Entry->PortableBattery.DeviceChemistry, chemistry);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Device chemistry"), Entry->PortableBattery.DeviceChemistry, chemistry);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortableBattery, DesignCapacity) &&
         Entry->PortableBattery.DesignCapacity != 0)
@@ -2572,7 +2587,7 @@ VOID EtSMBIOSPortableBattery(
 
         capacity = (ULONG)Entry->PortableBattery.DesignCapacity * multiplier;
 
-        ET_SMBIOS_UINT32_UNITS(L"Design capacity", capacity, L" mWh");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Design capacity"), capacity, L" mWh");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortableBattery, DesignVoltage) &&
@@ -2584,23 +2599,23 @@ VOID EtSMBIOSPortableBattery(
         PhInitFormatF(&format[0], (FLOAT)Entry->PortableBattery.DesignVoltage / 1000, 2);
         PhInitFormatS(&format[1], L" V");
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Design voltage", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Design voltage"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, SBDSVersionNumber))
-        ET_SMBIOS_STRING(L"SBDS version number", Entry->PortableBattery.SBDSVersionNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"SBDS version number"), Entry->PortableBattery.SBDSVersionNumber);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortableBattery, MaximumError) &&
         Entry->PortableBattery.MaximumError != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Maximum error", Entry->PortableBattery.MaximumError, L"%");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Maximum error"), Entry->PortableBattery.MaximumError, L"%");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortableBattery, SBDSSerialNumber) &&
         !PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, SerialNumber))
     {
-        ET_SMBIOS_UINT32IX(L"SBDS serial number", Entry->PortableBattery.SBDSSerialNumber);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"SBDS serial number"), Entry->PortableBattery.SBDSSerialNumber);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, PortableBattery, SBDSManufactureDate) &&
@@ -2616,15 +2631,15 @@ VOID EtSMBIOSPortableBattery(
         PhInitFormatU(&format[4], Entry->PortableBattery.SBDSManufactureDate.Day);
 
         string = PhFormat(format, 5, 10);
-        EtAddSMBIOSItem(Context, group, L"SBDS Manufacture date", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"SBDS Manufacture date"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, SBDSDeviceChemistry))
-        ET_SMBIOS_STRING(L"SBDS device chemistry", Entry->PortableBattery.SBDSDeviceChemistry);
+        ET_SMBIOS_STRING(PhLocalizeString(L"SBDS device chemistry"), Entry->PortableBattery.SBDSDeviceChemistry);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, PortableBattery, OEMSpecific))
-        ET_SMBIOS_UINT32IX(L"OEM specific", Entry->PortableBattery.OEMSpecific);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"OEM specific"), Entry->PortableBattery.OEMSpecific);
 }
 
 VOID EtSMBIOSSystemReset(
@@ -2641,40 +2656,40 @@ VOID EtSMBIOSSystemReset(
         SIP(L"Do not reboot", SMBIOS_SYSTEM_RESET_WATCHDOG_DO_NOT_REBOOT),
     };
 
-    ET_SMBIOS_GROUP(L"System reset");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System reset"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemReset, Capabilities))
     {
-        ET_SMBIOS_BOOLEAN(L"User enabled", !!Entry->SystemReset.Capabilities.UserEnabled);
-        ET_SMBIOS_ENUM(L"Watchdog reset", Entry->SystemReset.Capabilities.WatchdogReset, watchdog);
-        ET_SMBIOS_ENUM(L"Watchdog action", Entry->SystemReset.Capabilities.WatchdogAction, watchdog);
-        ET_SMBIOS_BOOLEAN(L"Watchdog exists", !!Entry->SystemReset.Capabilities.WatchdogExists);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"User enabled"), !!Entry->SystemReset.Capabilities.UserEnabled);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Watchdog reset"), Entry->SystemReset.Capabilities.WatchdogReset, watchdog);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Watchdog action"), Entry->SystemReset.Capabilities.WatchdogAction, watchdog);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Watchdog exists"), !!Entry->SystemReset.Capabilities.WatchdogExists);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemReset, ResetCount) &&
         Entry->SystemReset.ResetCount != 0x0FFFF)
     {
-        ET_SMBIOS_UINT32(L"Reset count", Entry->SystemReset.ResetCount);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Reset count"), Entry->SystemReset.ResetCount);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemReset, ResetLimit) &&
         Entry->SystemReset.ResetLimit != 0x0FFFF)
     {
-        ET_SMBIOS_UINT32(L"Reset limit", Entry->SystemReset.ResetLimit);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Reset limit"), Entry->SystemReset.ResetLimit);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemReset, TimerInterval) &&
         Entry->SystemReset.TimerInterval != 0x0FFFF)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Timer interval", Entry->SystemReset.TimerInterval, L" minutes");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Timer interval"), Entry->SystemReset.TimerInterval, L" minutes");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemReset, Timeout) &&
         Entry->SystemReset.Timeout != 0x0FFFF)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Timeout", Entry->SystemReset.TimerInterval, L" minutes");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Timeout"), Entry->SystemReset.TimerInterval, L" minutes");
     }
 }
 
@@ -2692,16 +2707,16 @@ VOID EtSMBIOSHardwareSecurity(
         SIP(L"Unknown", SMBIOS_HARDWARE_SECURITY_SETTING_UNKNOWN),
     };
 
-    ET_SMBIOS_GROUP(L"Hardware security");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Hardware security"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, HardwareSecurity, HardwareSecuritySettings))
     {
-        ET_SMBIOS_ENUM(L"Front panel reset", Entry->HardwareSecurity.HardwareSecuritySettings.FrontPanelReset, settings);
-        ET_SMBIOS_ENUM(L"Administrator password", Entry->HardwareSecurity.HardwareSecuritySettings.AdministratorPassword, settings);
-        ET_SMBIOS_ENUM(L"Keyboard password", Entry->HardwareSecurity.HardwareSecuritySettings.KeyboardPassword, settings);
-        ET_SMBIOS_ENUM(L"Power-on password", Entry->HardwareSecurity.HardwareSecuritySettings.PowerOnPassword, settings);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Front panel reset"), Entry->HardwareSecurity.HardwareSecuritySettings.FrontPanelReset, settings);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Administrator password"), Entry->HardwareSecurity.HardwareSecuritySettings.AdministratorPassword, settings);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Keyboard password"), Entry->HardwareSecurity.HardwareSecuritySettings.KeyboardPassword, settings);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Power-on password"), Entry->HardwareSecurity.HardwareSecuritySettings.PowerOnPassword, settings);
     }
 }
 
@@ -2711,9 +2726,9 @@ VOID EtSMBIOSSystemPowerControls(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"System power controls");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System power controls"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (Entry->Header.Length >= sizeof(SMBIOS_SYSTEM_POWER_CONTROLS_INFORMATION))
     {
@@ -2731,7 +2746,7 @@ VOID EtSMBIOSSystemPowerControls(
         PhInitFormatU(&format[8], Entry->SystemPowerControls.Second);
 
         string = PhFormat(format, 9, 20);
-        EtAddSMBIOSItem(Context, group, L"Next scheduled power-on", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Next scheduled power-on"), PhGetString(string));
         PhDereferenceObject(string);
     }
 }
@@ -2757,17 +2772,17 @@ VOID EtSMBIOSVoltageProbe(
         SIP(L"Add-in card", SMBIOS_VOLTAGE_PROBE_LOCATION_ADD_IN_CARD),
     };
 
-    ET_SMBIOS_GROUP(L"Voltage probe");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Voltage probe"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, VoltageProbe, Description))
-        ET_SMBIOS_STRING(L"Description", Entry->VoltageProbe.Description);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->VoltageProbe.Description);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, VoltageProbe, LocationAndStatus))
     {
-        ET_SMBIOS_ENUM(L"Location", Entry->VoltageProbe.LocationAndStatus.Location, locations);
-        ET_SMBIOS_ENUM(L"Status", Entry->VoltageProbe.LocationAndStatus.Status, EtSMBIOSProbeStatus);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Location"), Entry->VoltageProbe.LocationAndStatus.Location, locations);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Status"), Entry->VoltageProbe.LocationAndStatus.Status, EtSMBIOSProbeStatus);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, VoltageProbe, MaximumValue) &&
@@ -2779,7 +2794,7 @@ VOID EtSMBIOSVoltageProbe(
         PhInitFormatF(&format[0], (FLOAT)Entry->VoltageProbe.MaximumValue / 1000, 2);
         PhInitFormatS(&format[1], L" V");
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Maximum value", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Maximum value"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2792,7 +2807,7 @@ VOID EtSMBIOSVoltageProbe(
         PhInitFormatF(&format[0], (FLOAT)Entry->VoltageProbe.MinimumValue / 1000, 2);
         PhInitFormatS(&format[1], L" V");
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Minimum value", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Minimum value"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2805,7 +2820,7 @@ VOID EtSMBIOSVoltageProbe(
         PhInitFormatF(&format[0], (FLOAT)Entry->VoltageProbe.Resolution / 10, 1);
         PhInitFormatS(&format[1], L" mV");
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Resolution", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Resolution"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2819,7 +2834,7 @@ VOID EtSMBIOSVoltageProbe(
         PhInitFormatF(&format[1], (FLOAT)Entry->VoltageProbe.Tolerance / 1000, 2);
         PhInitFormatS(&format[2], L" V");
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Tolerance", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Tolerance"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2833,12 +2848,12 @@ VOID EtSMBIOSVoltageProbe(
         PhInitFormatF(&format[1], (FLOAT)Entry->VoltageProbe.Accuracy / 100, 3);
         PhInitFormatS(&format[2], L"%");
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Accuracy", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Accuracy"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, VoltageProbe, OEMDefined))
-        ET_SMBIOS_UINT32IX(L"OEM defined", Entry->VoltageProbe.OEMDefined);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"OEM defined"), Entry->VoltageProbe.OEMDefined);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, VoltageProbe, NominalValue) &&
         Entry->VoltageProbe.NominalValue != 0x8000)
@@ -2849,7 +2864,7 @@ VOID EtSMBIOSVoltageProbe(
         PhInitFormatF(&format[0], (FLOAT)Entry->VoltageProbe.NominalValue / 1000, 2);
         PhInitFormatS(&format[1], L" V");
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Nominal value", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Nominal value"), PhGetString(string));
         PhDereferenceObject(string);
     }
 }
@@ -2885,36 +2900,36 @@ VOID EtSMBIOSCoolingDevice(
         SIP(L"Non-recoverable", SMBIOS_COOLING_DEVICE_STATUS_NON_RECOVERABLE),
     };
 
-    ET_SMBIOS_GROUP(L"Cooling device");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Cooling device"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, CoolingDevice, TemperatureProbeHandle))
-        ET_SMBIOS_UINT32IX(L"Temperature probe handle", Entry->CoolingDevice.TemperatureProbeHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Temperature probe handle"), Entry->CoolingDevice.TemperatureProbeHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, CoolingDevice, DeviceTypeAndStatus))
     {
-        ET_SMBIOS_ENUM(L"Type", Entry->CoolingDevice.DeviceTypeAndStatus.DeviceType, types);
-        ET_SMBIOS_ENUM(L"Status", Entry->CoolingDevice.DeviceTypeAndStatus.Status, deviceStatus);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->CoolingDevice.DeviceTypeAndStatus.DeviceType, types);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Status"), Entry->CoolingDevice.DeviceTypeAndStatus.Status, deviceStatus);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, CoolingDevice, CoolingUnitGroup) &&
         Entry->CoolingDevice.CoolingUnitGroup != 0)
     {
-        ET_SMBIOS_UINT32(L"Cooling unit group", Entry->CoolingDevice.CoolingUnitGroup);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Cooling unit group"), Entry->CoolingDevice.CoolingUnitGroup);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, CoolingDevice, OEMDefined))
-        ET_SMBIOS_UINT32IX(L"OEM defined", Entry->CoolingDevice.OEMDefined);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"OEM defined"), Entry->CoolingDevice.OEMDefined);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, CoolingDevice, NominalSpeed) &&
         Entry->CoolingDevice.NominalSpeed != 0x8000)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Nominal speed", Entry->CoolingDevice.NominalSpeed, L" rpm");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Nominal speed"), Entry->CoolingDevice.NominalSpeed, L" rpm");
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, CoolingDevice, Description))
-        ET_SMBIOS_STRING(L"Description", Entry->CoolingDevice.Description);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->CoolingDevice.Description);
 }
 
 VOID EtSMBIOSTemperatureProbe(
@@ -2942,17 +2957,17 @@ VOID EtSMBIOSTemperatureProbe(
         SIP(L"Drive back plane", SMBIOS_TEMPERATURE_PROBE_LOCATION_DRIVE_BACK_PLANE),
     };
 
-    ET_SMBIOS_GROUP(L"Temperature probe");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Temperature probe"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, TemperatureProbe, Description))
-        ET_SMBIOS_STRING(L"Description", Entry->TemperatureProbe.Description);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->TemperatureProbe.Description);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TemperatureProbe, LocationAndStatus))
     {
-        ET_SMBIOS_ENUM(L"Location", Entry->TemperatureProbe.LocationAndStatus.Location, locations);
-        ET_SMBIOS_ENUM(L"Status", Entry->TemperatureProbe.LocationAndStatus.Status, EtSMBIOSProbeStatus);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Location"), Entry->TemperatureProbe.LocationAndStatus.Location, locations);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Status"), Entry->TemperatureProbe.LocationAndStatus.Status, EtSMBIOSProbeStatus);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TemperatureProbe, MaximumValue) &&
@@ -2965,7 +2980,7 @@ VOID EtSMBIOSTemperatureProbe(
         PhInitFormatS(&format[1], L" C");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Maximum value", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Maximum value"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2979,7 +2994,7 @@ VOID EtSMBIOSTemperatureProbe(
         PhInitFormatS(&format[1], L" C");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Minimum value", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Minimum value"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -2993,7 +3008,7 @@ VOID EtSMBIOSTemperatureProbe(
         PhInitFormatS(&format[1], L" C");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Resolution", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Resolution"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -3008,7 +3023,7 @@ VOID EtSMBIOSTemperatureProbe(
         PhInitFormatS(&format[2], L" C");
 
         string = PhFormat(format, 3, 10);
-        EtAddSMBIOSItem(Context, group, L"Tolerance", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Tolerance"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -3023,12 +3038,12 @@ VOID EtSMBIOSTemperatureProbe(
         PhInitFormatS(&format[2], L"%");
 
         string = PhFormat(format, 3, 10);
-        EtAddSMBIOSItem(Context, group, L"Accuracy", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Accuracy"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TemperatureProbe, OEMDefined))
-        ET_SMBIOS_UINT32IX(L"OEM define", Entry->TemperatureProbe.OEMDefined);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"OEM define"), Entry->TemperatureProbe.OEMDefined);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TemperatureProbe, NominalValue) &&
         (USHORT)Entry->TemperatureProbe.NominalValue != 0x8000)
@@ -3040,7 +3055,7 @@ VOID EtSMBIOSTemperatureProbe(
         PhInitFormatS(&format[1], L" C");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Nominal value", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Nominal value"), PhGetString(string));
         PhDereferenceObject(string);
     }
 }
@@ -3066,29 +3081,29 @@ VOID EtSMBIOSElectricalCurrentProbe(
         SIP(L"Add-in card", SMBIOS_ELECTRICAL_CURRENT_PROBE_LOCATION_ADD_IN_CARD),
     };
 
-    ET_SMBIOS_GROUP(L"Electrical current probe");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Electrical current probe"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, ElectricalCurrentProbe, Description))
-        ET_SMBIOS_STRING(L"Description", Entry->ElectricalCurrentProbe.Description);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->ElectricalCurrentProbe.Description);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ElectricalCurrentProbe, LocationAndStatus))
     {
-        ET_SMBIOS_ENUM(L"Location", Entry->ElectricalCurrentProbe.LocationAndStatus.Location, locations);
-        ET_SMBIOS_ENUM(L"Status", Entry->ElectricalCurrentProbe.LocationAndStatus.Status, EtSMBIOSProbeStatus);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Location"), Entry->ElectricalCurrentProbe.LocationAndStatus.Location, locations);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Status"), Entry->ElectricalCurrentProbe.LocationAndStatus.Status, EtSMBIOSProbeStatus);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ElectricalCurrentProbe, MaximumValue) &&
         Entry->ElectricalCurrentProbe.MaximumValue != 0x8000)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Maximum value", Entry->ElectricalCurrentProbe.MaximumValue, L" mA");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Maximum value"), Entry->ElectricalCurrentProbe.MaximumValue, L" mA");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ElectricalCurrentProbe, MinimumValue) &&
         Entry->ElectricalCurrentProbe.MinimumValue != 0x8000)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Minimum value", Entry->ElectricalCurrentProbe.MinimumValue, L" mA");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Minimum value"), Entry->ElectricalCurrentProbe.MinimumValue, L" mA");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ElectricalCurrentProbe, Resolution) &&
@@ -3101,7 +3116,7 @@ VOID EtSMBIOSElectricalCurrentProbe(
         PhInitFormatS(&format[1], L" mA");
 
         string = PhFormat(format, 2, 10);
-        EtAddSMBIOSItem(Context, group, L"Resolution", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Resolution"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -3116,7 +3131,7 @@ VOID EtSMBIOSElectricalCurrentProbe(
         PhInitFormatS(&format[2], L" mA");
 
         string = PhFormat(format, 3, 10);
-        EtAddSMBIOSItem(Context, group, L"Resolution", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Resolution"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
@@ -3131,17 +3146,17 @@ VOID EtSMBIOSElectricalCurrentProbe(
         PhInitFormatS(&format[2], L"%");
 
         string = PhFormat(format, 3, 10);
-        EtAddSMBIOSItem(Context, group, L"Accuracy", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Accuracy"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ElectricalCurrentProbe, OEMDefined))
-        ET_SMBIOS_UINT64IX(L"OEM defined", Entry->ElectricalCurrentProbe.OEMDefined);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"OEM defined"), Entry->ElectricalCurrentProbe.OEMDefined);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ElectricalCurrentProbe, NominalValue) &&
         Entry->ElectricalCurrentProbe.NominalValue != 0x8000)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Nominal value", Entry->ElectricalCurrentProbe.NominalValue, L" mA");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Nominal value"), Entry->ElectricalCurrentProbe.NominalValue, L" mA");
     }
 }
 
@@ -3151,17 +3166,17 @@ VOID EtSMBIOSOutOfBandRemoteAccess(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Out-of-band remote access");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Out-of-band remote access"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, OutOfBandRemoteAccess, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->OutOfBandRemoteAccess.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->OutOfBandRemoteAccess.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, OutOfBandRemoteAccess, Connections))
     {
-        ET_SMBIOS_BOOLEAN(L"Inbound enabled", !!Entry->OutOfBandRemoteAccess.Connections.InboundEnabled);
-        ET_SMBIOS_BOOLEAN(L"Outbound enabled", !!Entry->OutOfBandRemoteAccess.Connections.InboundEnabled);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Inbound enabled"), !!Entry->OutOfBandRemoteAccess.Connections.InboundEnabled);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Outbound enabled"), !!Entry->OutOfBandRemoteAccess.Connections.InboundEnabled);
     }
 }
 
@@ -3184,12 +3199,12 @@ VOID EtSMBIOSSystemBoot(
         SIP(L"Watchdog expired", SMBIOS_SYSTEM_BOOT_STATUS_WATCHDOG_EXPIRED),
     };
 
-    ET_SMBIOS_GROUP(L"System boot");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System boot"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemBoot, BootStatus))
-        ET_SMBIOS_ENUM(L"Boot status", Entry->SystemBoot.BootStatus, bootStatus);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Boot status"), Entry->SystemBoot.BootStatus, bootStatus);
 }
 
 VOID EtSMBIOS64BitMemoryError(
@@ -3198,41 +3213,41 @@ VOID EtSMBIOS64BitMemoryError(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"64-bit memory error");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"64-bit memory error"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError64, Type))
-        ET_SMBIOS_ENUM(L"Type", Entry->MemoryError32.Type, EtSMBIOSMemoryErrorTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->MemoryError32.Type, EtSMBIOSMemoryErrorTypes);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError64, Granularity))
-        ET_SMBIOS_ENUM(L"Granularity", Entry->MemoryError64.Granularity, EtSMBIOSMemoryErrorGranularities);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Granularity"), Entry->MemoryError64.Granularity, EtSMBIOSMemoryErrorGranularities);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError64, Operation))
-        ET_SMBIOS_ENUM(L"Operation", Entry->MemoryError64.Operation, EtSMBIOSMemoryErrorOperations);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Operation"), Entry->MemoryError64.Operation, EtSMBIOSMemoryErrorOperations);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError32, VendorSyndrome) &&
         Entry->MemoryError64.VendorSyndrome != 0)
     {
-        ET_SMBIOS_UINT32IX(L"Vendor syndrome", Entry->MemoryError64.VendorSyndrome);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Vendor syndrome"), Entry->MemoryError64.VendorSyndrome);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError64, ArrayErrorAddress) &&
         Entry->MemoryError32.ArrayErrorAddress != 0x80000000)
     {
-        ET_SMBIOS_UINT64IX(L"Array error address", Entry->MemoryError64.ArrayErrorAddress);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"Array error address"), Entry->MemoryError64.ArrayErrorAddress);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError64, DeviceErrorAddress) &&
         Entry->MemoryError32.DeviceErrorAddress != 0x80000000)
     {
-        ET_SMBIOS_UINT64IX(L"Device error address", Entry->MemoryError64.DeviceErrorAddress);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"Device error address"), Entry->MemoryError64.DeviceErrorAddress);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryError64, ErrorResolution) &&
         Entry->MemoryError64.ErrorResolution != 0x80000000)
     {
-        ET_SMBIOS_UINT32IX(L"Error resolution", Entry->MemoryError64.ErrorResolution);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Error resolution"), Entry->MemoryError64.ErrorResolution);
     }
 
 }
@@ -3269,21 +3284,21 @@ VOID EtSMBIOSManagementDevice(
         SIP(L"SM bus", SMBIOS_MANAGEMENT_DEVICE_ADDRESS_TYPE_SMBUS),
     };
 
-    ET_SMBIOS_GROUP(L"Management device");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Management device"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, ManagementDevice, Description))
-        ET_SMBIOS_STRING(L"Description", Entry->ManagementDevice.Description);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->ManagementDevice.Description);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDevice, DeviceType))
-        ET_SMBIOS_ENUM(L"Device type", Entry->ManagementDevice.DeviceType, deviceTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Device type"), Entry->ManagementDevice.DeviceType, deviceTypes);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDevice, Address))
-        ET_SMBIOS_UINT32IX(L"Address", Entry->ManagementDevice.Address);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Address"), Entry->ManagementDevice.Address);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDevice, AddressType))
-        ET_SMBIOS_ENUM(L"Address type", Entry->ManagementDevice.AddressType, addressTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Address type"), Entry->ManagementDevice.AddressType, addressTypes);
 }
 
 VOID EtSMBIOSManagementDeviceComponent(
@@ -3292,21 +3307,21 @@ VOID EtSMBIOSManagementDeviceComponent(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Management device component");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Management device component"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, ManagementDeviceComponent, Description))
-        ET_SMBIOS_STRING(L"Description", Entry->ManagementDeviceComponent.Description);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->ManagementDeviceComponent.Description);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceComponent, ManagementDeviceHandle))
-        ET_SMBIOS_UINT32IX(L"Management device handle", Entry->ManagementDeviceComponent.ManagementDeviceHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Management device handle"), Entry->ManagementDeviceComponent.ManagementDeviceHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceComponent, ComponentHandle))
-        ET_SMBIOS_UINT32IX(L"Component handle", Entry->ManagementDeviceComponent.ComponentHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Component handle"), Entry->ManagementDeviceComponent.ComponentHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceComponent, ThresholdHandle))
-        ET_SMBIOS_UINT32IX(L"Threshold handle", Entry->ManagementDeviceComponent.ThresholdHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Threshold handle"), Entry->ManagementDeviceComponent.ThresholdHandle);
 }
 
 VOID EtSMBIOSManagementDeviceThreshold(
@@ -3315,27 +3330,27 @@ VOID EtSMBIOSManagementDeviceThreshold(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Management device threshold");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Management device threshold"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceThreshold, LowerThresholdNonCritical))
-        ET_SMBIOS_UINT32(L"Lower threshold non-critical", Entry->ManagementDeviceThreshold.LowerThresholdNonCritical);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Lower threshold non-critical"), Entry->ManagementDeviceThreshold.LowerThresholdNonCritical);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceThreshold, UpperThresholdNonCritical))
-        ET_SMBIOS_UINT32(L"Upper threshold non-critical", Entry->ManagementDeviceThreshold.UpperThresholdNonCritical);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Upper threshold non-critical"), Entry->ManagementDeviceThreshold.UpperThresholdNonCritical);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceThreshold, LowerThresholdCritical))
-        ET_SMBIOS_UINT32(L"Lower threshold critical", Entry->ManagementDeviceThreshold.LowerThresholdCritical);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Lower threshold critical"), Entry->ManagementDeviceThreshold.LowerThresholdCritical);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceThreshold, UpperThresholdCritical))
-        ET_SMBIOS_UINT32(L"Upper threshold critical", Entry->ManagementDeviceThreshold.UpperThresholdCritical);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Upper threshold critical"), Entry->ManagementDeviceThreshold.UpperThresholdCritical);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceThreshold, LowerThresholdNonRecoverable))
-        ET_SMBIOS_UINT32(L"Lower threshold non-recoverable", Entry->ManagementDeviceThreshold.LowerThresholdNonRecoverable);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Lower threshold non-recoverable"), Entry->ManagementDeviceThreshold.LowerThresholdNonRecoverable);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ManagementDeviceThreshold, UpperThresholdNonRecoverable))
-        ET_SMBIOS_UINT32(L"Upper threshold non-recoverable", Entry->ManagementDeviceThreshold.UpperThresholdNonRecoverable);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Upper threshold non-recoverable"), Entry->ManagementDeviceThreshold.UpperThresholdNonRecoverable);
 }
 
 VOID EtSMBIOSMemoryChannel(
@@ -3352,15 +3367,15 @@ VOID EtSMBIOSMemoryChannel(
         SIP(L"SyncLink", SMBIOS_MEMORY_CHANNEL_TYPE_SYNC_LINK),
     };
 
-    ET_SMBIOS_GROUP(L"Memory channel");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Memory channel"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryChannel, Type))
-        ET_SMBIOS_ENUM(L"Type", Entry->MemoryChannel.Type, types);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->MemoryChannel.Type, types);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryChannel, MaximumLoad))
-        ET_SMBIOS_UINT32(L"Maximum load", Entry->MemoryChannel.MaximumLoad);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Maximum load"), Entry->MemoryChannel.MaximumLoad);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MemoryChannel, Count))
     {
@@ -3369,15 +3384,15 @@ VOID EtSMBIOSMemoryChannel(
             PH_FORMAT format[3];
             PPH_STRING name;
 
-            PhInitFormatS(&format[0], L"Channel #");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Channel #"));
             PhInitFormatU(&format[1], i + 1);
-            PhInitFormatS(&format[2], L" handle");
+            PhInitFormatS(&format[2], PhLocalizeString(L" handle"));
 
             name = PhFormat(format, 3, 20);
             ET_SMBIOS_UINT32IX(PhGetString(name), Entry->MemoryChannel.Entries[i].Handle);
             PhDereferenceObject(name);
 
-            PhInitFormatS(&format[2], L" load");
+            PhInitFormatS(&format[2], PhLocalizeString(L" load"));
             name = PhFormat(format, 3, 20);
             ET_SMBIOS_UINT32(PhGetString(name), Entry->MemoryChannel.Entries[i].Load);
             PhDereferenceObject(name);
@@ -3407,12 +3422,12 @@ VOID EtSMBIOSIPMIDevice(
         SIP(L"16-bit", SMBIOS_IPMI_REGISTER_SPACING_16_BIT),
     };
 
-    ET_SMBIOS_GROUP(L"IPMI device");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"IPMI device"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, IPMIDevice, Type))
-        ET_SMBIOS_ENUM(L"Type", Entry->IPMIDevice.Type, types);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->IPMIDevice.Type, types);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, IPMIDevice, SpecificationRevision))
     {
@@ -3424,17 +3439,17 @@ VOID EtSMBIOSIPMIDevice(
         PhInitFormatU(&format[2], Entry->IPMIDevice.SpecificationRevision.Minor);
 
         string = PhFormat(format, 3, 10);
-        EtAddSMBIOSItem(Context, group, L"Specification revision", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Specification revision"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, IPMIDevice, I2CTargetAddress))
-        ET_SMBIOS_UINT32IX(L"I2C target address", Entry->IPMIDevice.I2CTargetAddress);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"I2C target address"), Entry->IPMIDevice.I2CTargetAddress);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, IPMIDevice, NVStorageDeviceAddress) &&
         Entry->IPMIDevice.NVStorageDeviceAddress != UCHAR_MAX)
     {
-        ET_SMBIOS_UINT32IX(L"NV storage address", Entry->IPMIDevice.NVStorageDeviceAddress);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"NV storage address"), Entry->IPMIDevice.NVStorageDeviceAddress);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, IPMIDevice, BaseAddress))
@@ -3444,26 +3459,26 @@ VOID EtSMBIOSIPMIDevice(
 
         PhInitFormatI64X(&format[0], Entry->IPMIDevice.BaseAddress & ~1ULL);
         if (Entry->IPMIDevice.BaseAddress & 1)
-            PhInitFormatS(&format[1], L", I/O space");
+            PhInitFormatS(&format[1], PhLocalizeString(L", I/O space"));
         else
-            PhInitFormatS(&format[1], L", memory-mapped");
+            PhInitFormatS(&format[1], PhLocalizeString(L", memory-mapped"));
 
         string = PhFormat(format, 2, 20);
-        EtAddSMBIOSItem(Context, group, L"Base address", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Base address"), PhGetString(string));
         PhDereferenceObject(string);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, IPMIDevice, Info))
     {
-        EtAddSMBIOSItem(Context, group, L"Trigger mode", Entry->IPMIDevice.Info.InterruptTriggerMode ? L"Level" : L"Edge");
-        EtAddSMBIOSItem(Context, group, L"Polarity", Entry->IPMIDevice.Info.InterruptPolarity ? L"Active high" : L"Active low");
-        EtAddSMBIOSItem(Context, group, L"Interrupt info", Entry->IPMIDevice.Info.InterruptInfo ? L"Specified" : L"Not specified");
-        EtAddSMBIOSItem(Context, group, L"LS-bit for address", Entry->IPMIDevice.Info.LSBAddress ? L"1" : L"0");
-        ET_SMBIOS_ENUM(L"Register spacing", Entry->IPMIDevice.Info.RegisterSpacing, spacings);
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Trigger mode"), Entry->IPMIDevice.Info.InterruptTriggerMode ? L"Level" : L"Edge");
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Polarity"), Entry->IPMIDevice.Info.InterruptPolarity ? L"Active high" : L"Active low");
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Interrupt info"), Entry->IPMIDevice.Info.InterruptInfo ? L"Specified" : L"Not specified");
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"LS-bit for address"), Entry->IPMIDevice.Info.LSBAddress ? L"1" : L"0");
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Register spacing"), Entry->IPMIDevice.Info.RegisterSpacing, spacings);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, IPMIDevice, InterruptNumber))
-        ET_SMBIOS_UINT32(L"Interrupt #", Entry->IPMIDevice.InterruptNumber);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Interrupt #"), Entry->IPMIDevice.InterruptNumber);
 }
 
 VOID EtSMBIOSSystemPowerSupply(
@@ -3503,60 +3518,60 @@ VOID EtSMBIOSSystemPowerSupply(
         SIP(L"Regulator", SMBIOS_POWER_SUPPLY_TYPE_REGULATOR),
     };
 
-    ET_SMBIOS_GROUP(L"System power supply");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"System power supply"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemPowerSupply, PowerUnitGroup) &&
         Entry->SystemPowerSupply.PowerUnitGroup != 0)
     {
-        ET_SMBIOS_UINT32(L"Power unit group", Entry->SystemPowerSupply.PowerUnitGroup);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Power unit group"), Entry->SystemPowerSupply.PowerUnitGroup);
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemPowerSupply, Location))
-        ET_SMBIOS_STRING(L"Location", Entry->SystemPowerSupply.Location);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Location"), Entry->SystemPowerSupply.Location);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemPowerSupply, DeviceName))
-        ET_SMBIOS_STRING(L"Device name", Entry->SystemPowerSupply.DeviceName);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Device name"), Entry->SystemPowerSupply.DeviceName);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemPowerSupply, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->SystemPowerSupply.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->SystemPowerSupply.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemPowerSupply, SerialNumber))
-        ET_SMBIOS_STRING(L"Serial number", Entry->SystemPowerSupply.SerialNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Serial number"), Entry->SystemPowerSupply.SerialNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemPowerSupply, AssetTag))
-        ET_SMBIOS_STRING(L"Asset tag", Entry->SystemPowerSupply.AssetTag);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Asset tag"), Entry->SystemPowerSupply.AssetTag);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemPowerSupply, ModelPartNumber))
-        ET_SMBIOS_STRING(L"Model part number", Entry->SystemPowerSupply.ModelPartNumber);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Model part number"), Entry->SystemPowerSupply.ModelPartNumber);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, SystemPowerSupply, Revision))
-        ET_SMBIOS_STRING(L"Revision", Entry->SystemPowerSupply.Revision);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Revision"), Entry->SystemPowerSupply.Revision);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemPowerSupply, MaxPowerCapacity) &&
         Entry->SystemPowerSupply.MaxPowerCapacity != 0x8000)
     {
-        ET_SMBIOS_UINT32_UNITS(L"Max power capacity", Entry->SystemPowerSupply.MaxPowerCapacity, L" W");
+        ET_SMBIOS_UINT32_UNITS(PhLocalizeString(L"Max power capacity"), Entry->SystemPowerSupply.MaxPowerCapacity, L" W");
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemPowerSupply, Characteristics))
     {
-        ET_SMBIOS_BOOLEAN(L"Hot-swappable", !!Entry->SystemPowerSupply.Characteristics.HostSwappable);
-        ET_SMBIOS_BOOLEAN(L"Present", !!Entry->SystemPowerSupply.Characteristics.Present);
-        ET_SMBIOS_ENUM(L"Range switching", Entry->SystemPowerSupply.Characteristics.RangeSwitching, rangeSwitching);
-        ET_SMBIOS_ENUM(L"Status", Entry->SystemPowerSupply.Characteristics.Status, powerSupplyStatus);
-        ET_SMBIOS_ENUM(L"Type", Entry->SystemPowerSupply.Characteristics.Type, types);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Hot-swappable"), !!Entry->SystemPowerSupply.Characteristics.HostSwappable);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Present"), !!Entry->SystemPowerSupply.Characteristics.Present);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Range switching"), Entry->SystemPowerSupply.Characteristics.RangeSwitching, rangeSwitching);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Status"), Entry->SystemPowerSupply.Characteristics.Status, powerSupplyStatus);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->SystemPowerSupply.Characteristics.Type, types);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemPowerSupply, InputVoltageProbeHandle))
-        ET_SMBIOS_UINT64IX(L"Input voltage probe handle", Entry->SystemPowerSupply.InputVoltageProbeHandle);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"Input voltage probe handle"), Entry->SystemPowerSupply.InputVoltageProbeHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemPowerSupply, CoolingDeviceHandle))
-        ET_SMBIOS_UINT64IX(L"Cooling device handle", Entry->SystemPowerSupply.CoolingDeviceHandle);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"Cooling device handle"), Entry->SystemPowerSupply.CoolingDeviceHandle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, SystemPowerSupply, InputCurrentProbeHandle))
-        ET_SMBIOS_UINT64IX(L"Input current handle", Entry->SystemPowerSupply.InputCurrentProbeHandle);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"Input current handle"), Entry->SystemPowerSupply.InputCurrentProbeHandle);
 }
 
 VOID EtSMBIOSAdditionalInformation(
@@ -3565,16 +3580,16 @@ VOID EtSMBIOSAdditionalInformation(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Additional information");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Additional information"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, AdditionalInformation, Count))
     {
         PVOID end;
         PSMBIOS_ADDITIONAL_ENTRY entry;
 
-        ET_SMBIOS_UINT32(L"Count", Entry->AdditionalInformation.Count);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Count"), Entry->AdditionalInformation.Count);
 
         end = PTR_ADD_OFFSET(Entry, Entry->Header.Length);
         entry = Entry->AdditionalInformation.Entries;
@@ -3597,14 +3612,14 @@ VOID EtSMBIOSAdditionalInformation(
             PhInitFormatC(&format[0], L'#');
             PhInitFormatU(&format[1], i + 1);
 
-            PhInitFormatS(&format[2], L" Referenced handle");
+            PhInitFormatS(&format[2], PhLocalizeString(L" Referenced handle"));
             name = PhFormat(format, 3, 20);
             ET_SMBIOS_UINT32IX(PhGetString(name), entry->ReferencedHandle);
             PhDereferenceObject(name);
 
             if (entry->String != SMBIOS_INVALID_STRING)
             {
-                PhInitFormatS(&format[2], L" String");
+                PhInitFormatS(&format[2], PhLocalizeString(L" String"));
                 name = PhFormat(format, 3, 20);
                 ET_SMBIOS_STRING(PhGetString(name), entry->String);
                 PhDereferenceObject(name);
@@ -3618,7 +3633,7 @@ VOID EtSMBIOSAdditionalInformation(
                 length = entry->Length - FIELD_OFFSET(SMBIOS_ADDITIONAL_ENTRY, Value);
                 value = PhBufferToHexString(entry->Value, length);
 
-                PhInitFormatS(&format[2], L" Value");
+                PhInitFormatS(&format[2], PhLocalizeString(L" Value"));
                 name = PhFormat(format, 3, 20);
                 EtAddSMBIOSItem(Context, group, PhGetString(name), PhGetString(value));
                 PhDereferenceObject(name);
@@ -3659,32 +3674,32 @@ VOID EtSMBIOSOnboardDevice(
         SIP(L"UFS", SMBIOS_ONBOARD_DEVICE_TYPE_UFS),
     };
 
-    ET_SMBIOS_GROUP(L"Onboard device");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Onboard device"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, OnboardDevice, ReferenceDesignation))
-        ET_SMBIOS_STRING(L"Reference designation", Entry->OnboardDevice.ReferenceDesignation);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Reference designation"), Entry->OnboardDevice.ReferenceDesignation);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, OnboardDevice, DeviceType))
     {
-        ET_SMBIOS_ENUM(L"Type", Entry->OnboardDevice.DeviceType.Type, types);
-        ET_SMBIOS_BOOLEAN(L"Enabled", !!Entry->OnboardDevice.DeviceType.Enabled);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->OnboardDevice.DeviceType.Type, types);
+        ET_SMBIOS_BOOLEAN(PhLocalizeString(L"Enabled"), !!Entry->OnboardDevice.DeviceType.Enabled);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, OnboardDevice, DeviceTypeInstance))
-        ET_SMBIOS_UINT32(L"Device type instance", Entry->OnboardDevice.DeviceTypeInstance);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Device type instance"), Entry->OnboardDevice.DeviceTypeInstance);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, OnboardDevice, SegmentGroupNumber))
-        ET_SMBIOS_UINT32(L"Segment group number", Entry->OnboardDevice.SegmentGroupNumber);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Segment group number"), Entry->OnboardDevice.SegmentGroupNumber);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, OnboardDevice, BusNumber))
-        ET_SMBIOS_UINT32(L"Bus number", Entry->OnboardDevice.BusNumber);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Bus number"), Entry->OnboardDevice.BusNumber);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, OnboardDevice, DeviceFunctionNumber))
     {
-        ET_SMBIOS_UINT32(L"Function number", Entry->OnboardDevice.DeviceFunctionNumber.FunctionNumber);
-        ET_SMBIOS_UINT32(L"Device number", Entry->OnboardDevice.DeviceFunctionNumber.DeviceNumber);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Function number"), Entry->OnboardDevice.DeviceFunctionNumber.FunctionNumber);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Device number"), Entry->OnboardDevice.DeviceFunctionNumber.DeviceNumber);
     }
 }
 
@@ -3710,19 +3725,19 @@ VOID EtSMBIOSMCHInterface(
         SIP(L"OEM defined", SMBIOS_MCHI_PROTOCOL_TYPE_OEM_DEFINED),
     };
 
-    ET_SMBIOS_GROUP(L"Management controller host interface");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Management controller host interface"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MCHInterface, Type))
-        ET_SMBIOS_ENUM(L"Type", Entry->MCHInterface.Type, interfaceTypes);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"Type"), Entry->MCHInterface.Type, interfaceTypes);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, MCHInterface, Length))
     {
         PPH_STRING data;
 
         data = PhBufferToHexString(Entry->MCHInterface.Data, Entry->MCHInterface.Length);
-        EtAddSMBIOSItem(Context, group, L"Data", PhGetString(data));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Data"), PhGetString(data));
         PhDereferenceObject(data);
     }
 
@@ -3762,7 +3777,7 @@ VOID EtSMBIOSMCHInterface(
         PhInitFormatC(&format[0], L'#');
         PhInitFormatU(&format[1], i + 1);
 
-        PhInitFormatS(&format[2], L" Protocol type");
+        PhInitFormatS(&format[2], PhLocalizeString(L" Protocol type"));
         name = PhFormat(format, 3, 20);
         ET_SMBIOS_ENUM(PhGetString(name), record->Type, protocolTypes);
         PhDereferenceObject(name);
@@ -3774,7 +3789,7 @@ VOID EtSMBIOSMCHInterface(
             // TODO format data by protocol type instead of hex buffer
             data = PhBufferToHexString(record->Data, record->Length);
 
-            PhInitFormatS(&format[2], L" Data");
+            PhInitFormatS(&format[2], PhLocalizeString(L" Data"));
             name = PhFormat(format, 3, 20);
             EtAddSMBIOSItem(Context, group, PhGetString(name), PhGetString(data));
             PhDereferenceObject(name);
@@ -3806,9 +3821,9 @@ VOID EtSMBIOSTPMDevice(
         ET_SMBIOS_FLAG((ULONG)SMBIOS_TPM_DEVICE_CONFIGURABLE_VIA_PROPRIETARY_UPDATE, L"Configurable via proprietary update"),
     };
 
-    ET_SMBIOS_GROUP(L"TPM device");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"TPM device"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TPMDevice, VendorID))
     {
@@ -3820,13 +3835,13 @@ VOID EtSMBIOSTPMDevice(
         vendor[3] = (WCHAR)Entry->TPMDevice.VendorID[3];
         vendor[4] = UNICODE_NULL;
 
-        EtAddSMBIOSItem(Context, group, L"Vendor ID", vendor);
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Vendor ID"), vendor);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TPMDevice, MajorSpecVersion))
     {
         major = Entry->TPMDevice.MajorSpecVersion;
-        ET_SMBIOS_UINT32(L"Major version", Entry->TPMDevice.MajorSpecVersion);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Major version"), Entry->TPMDevice.MajorSpecVersion);
     }
     else
     {
@@ -3834,7 +3849,7 @@ VOID EtSMBIOSTPMDevice(
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TPMDevice, MinorSpecVersion))
-        ET_SMBIOS_UINT32(L"Minor version", Entry->TPMDevice.MinorSpecVersion);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Minor version"), Entry->TPMDevice.MinorSpecVersion);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TPMDevice, FirmwareVersion1))
     {
@@ -3848,17 +3863,17 @@ VOID EtSMBIOSTPMDevice(
         if (PH_SMBIOS_CONTAINS_FIELD(Entry, TPMDevice, FirmwareVersion2))
             version |= Entry->TPMDevice.FirmwareVersion2;
 
-        ET_SMBIOS_UINT64IX(L"Firmware version", version);
+        ET_SMBIOS_UINT64IX(PhLocalizeString(L"Firmware version"), version);
     }
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, TPMDevice, Description))
-        ET_SMBIOS_STRING(L"Description", Entry->TPMDevice.Description);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Description"), Entry->TPMDevice.Description);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TPMDevice, Characteristics))
-        ET_SMBIOS_FLAGS(L"Characteristics", (ULONG)Entry->TPMDevice.Characteristics, characteristics);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Characteristics"), (ULONG)Entry->TPMDevice.Characteristics, characteristics);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, TPMDevice, OEMDefined))
-        ET_SMBIOS_UINT32IX(L"OEM defined", Entry->TPMDevice.OEMDefined);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"OEM defined"), Entry->TPMDevice.OEMDefined);
 }
 
 VOID EtSMBIOSProcessorAdditional(
@@ -3881,12 +3896,12 @@ VOID EtSMBIOSProcessorAdditional(
         SIP(L"LoongArch 64", SMBIOS_PROCESSOR_ARCHITECTURE_TYPE_LOONGARCH64),
     };
 
-    ET_SMBIOS_GROUP(L"Processor additional");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Processor additional"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ProcessorAdditional, Handle))
-        ET_SMBIOS_UINT32IX(L"Associated handle", Entry->ProcessorAdditional.Handle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Associated handle"), Entry->ProcessorAdditional.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, ProcessorAdditional, Blocks))
     {
@@ -3913,7 +3928,7 @@ VOID EtSMBIOSProcessorAdditional(
             PhInitFormatC(&format[0], L'#');
             PhInitFormatU(&format[1], ++count);
 
-            PhInitFormatS(&format[2], L" Type");
+            PhInitFormatS(&format[2], PhLocalizeString(L" Type"));
             name = PhFormat(format, 3, 20);
             ET_SMBIOS_ENUM(PhGetString(name), block->Type, types);
             PhDereferenceObject(name);
@@ -3925,7 +3940,7 @@ VOID EtSMBIOSProcessorAdditional(
                 // TODO format data by processor type instead of hex buffer
                 data = PhBufferToHexString(block->Data, block->Length);
 
-                PhInitFormatS(&format[2], L" Data");
+                PhInitFormatS(&format[2], PhLocalizeString(L" Data"));
                 name = PhFormat(format, 3, 20);
                 EtAddSMBIOSItem(Context, group, PhGetString(name), PhGetString(data));
                 PhDereferenceObject(name);
@@ -3963,45 +3978,45 @@ VOID EtSMBIOSFirmwareInventory(
         SIP(L"Offline", SMBIOS_FIRMWARE_INVENTORY_STATE_OFFLINE),
     };
 
-    ET_SMBIOS_GROUP(L"Firmware inventory");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Firmware inventory"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, FirmwareInventory, ComponentName))
-        ET_SMBIOS_STRING(L"Component name", Entry->FirmwareInventory.ComponentName);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Component name"), Entry->FirmwareInventory.ComponentName);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, FirmwareInventory, Version))
-        ET_SMBIOS_STRING(L"Version", Entry->FirmwareInventory.Version);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Version"), Entry->FirmwareInventory.Version);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareInventory, VersionFormat))
-        ET_SMBIOS_UINT32(L"Version format", Entry->FirmwareInventory.VersionFormat);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Version format"), Entry->FirmwareInventory.VersionFormat);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, FirmwareInventory, Identifier))
-        ET_SMBIOS_STRING(L"Identifier", Entry->FirmwareInventory.Identifier);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Identifier"), Entry->FirmwareInventory.Identifier);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareInventory, IdentifierFormat))
-        ET_SMBIOS_UINT32(L"Version format", Entry->FirmwareInventory.VersionFormat);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Version format"), Entry->FirmwareInventory.VersionFormat);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, FirmwareInventory, ReleaseDate))
-        ET_SMBIOS_STRING(L"Release date", Entry->FirmwareInventory.ReleaseDate);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Release date"), Entry->FirmwareInventory.ReleaseDate);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, FirmwareInventory, Manufacturer))
-        ET_SMBIOS_STRING(L"Manufacturer", Entry->FirmwareInventory.Manufacturer);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Manufacturer"), Entry->FirmwareInventory.Manufacturer);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, FirmwareInventory, LowestSupportedVersion))
-        ET_SMBIOS_STRING(L"Lowest supported version", Entry->FirmwareInventory.LowestSupportedVersion);
+        ET_SMBIOS_STRING(PhLocalizeString(L"Lowest supported version"), Entry->FirmwareInventory.LowestSupportedVersion);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareInventory, ImageSize) &&
         Entry->FirmwareInventory.ImageSize != ULONG64_MAX)
     {
-        ET_SMBIOS_SIZE(L"Image size", Entry->FirmwareInventory.ImageSize);
+        ET_SMBIOS_SIZE(PhLocalizeString(L"Image size"), Entry->FirmwareInventory.ImageSize);
     }
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareInventory, Characteristics))
-        ET_SMBIOS_FLAGS(L"Characteristics", Entry->FirmwareInventory.Characteristics, flags);
+        ET_SMBIOS_FLAGS(PhLocalizeString(L"Characteristics"), Entry->FirmwareInventory.Characteristics, flags);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareInventory, State))
-        ET_SMBIOS_ENUM(L"State", Entry->FirmwareInventory.State, states);
+        ET_SMBIOS_ENUM(PhLocalizeString(L"State"), Entry->FirmwareInventory.State, states);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, FirmwareInventory, AssociatedComponents) &&
         Entry->FirmwareInventory.AssociatedComponents > 0)
@@ -4031,7 +4046,7 @@ VOID EtSMBIOSFirmwareInventory(
 
         string = PhFinalStringBuilderString(&sb);
 
-        EtAddSMBIOSItem(Context, group, L"Associated component handles", PhGetString(string));
+        EtAddSMBIOSItem(Context, group, PhLocalizeString(L"Associated component handles"), PhGetString(string));
 
         PhDereferenceObject(string);
     }
@@ -4049,18 +4064,18 @@ VOID EtSMBIOSStringProperty(
         SIP(L"UEFI device path", SMBIOS_STRING_PROPERTY_ID_UEFI_DEVICE_PATH),
     };
 
-    ET_SMBIOS_GROUP(L"String property");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"String property"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, StringProperty, Identifier))
-        ET_SMBIOS_UINT32(L"Identifier", Entry->StringProperty.Identifier);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Identifier"), Entry->StringProperty.Identifier);
 
     if (PH_SMBIOS_CONTAINS_STRING(Entry, StringProperty, String))
-        ET_SMBIOS_STRING(L"String", Entry->StringProperty.String);
+        ET_SMBIOS_STRING(PhLocalizeString(L"String"), Entry->StringProperty.String);
 
     if (PH_SMBIOS_CONTAINS_FIELD(Entry, StringProperty, ParentHandle))
-        ET_SMBIOS_UINT32IX(L"Parent handle", Entry->StringProperty.ParentHandle);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Parent handle"), Entry->StringProperty.ParentHandle);
 }
 
 VOID EtSMBIOSInactive(
@@ -4069,9 +4084,9 @@ VOID EtSMBIOSInactive(
     _In_ PSMBIOS_WINDOW_CONTEXT Context
     )
 {
-    ET_SMBIOS_GROUP(L"Inactive");
+    ET_SMBIOS_GROUP(PhLocalizeString(L"Inactive"));
 
-    ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
+    ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
 }
 
 VOID EtSMBIOSUndefinedType(
@@ -4085,13 +4100,13 @@ VOID EtSMBIOSUndefinedType(
         PH_FORMAT format[2];
         PPH_STRING type;
 
-        PhInitFormatS(&format[0], L"Type ");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Type "));
         PhInitFormatU(&format[1], Entry->Header.Type);
         type = PhFormat(format, 2, 10);
 
         ET_SMBIOS_GROUP(PhGetString(type));
-        ET_SMBIOS_UINT32IX(L"Handle", Entry->Header.Handle);
-        ET_SMBIOS_UINT32(L"Length", Entry->Header.Length);
+        ET_SMBIOS_UINT32IX(PhLocalizeString(L"Handle"), Entry->Header.Handle);
+        ET_SMBIOS_UINT32(PhLocalizeString(L"Length"), Entry->Header.Length);
 
         PhDereferenceObject(type);
     }
@@ -4315,8 +4330,8 @@ INT_PTR CALLBACK EtSMBIOSDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 160, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 160, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
@@ -4388,7 +4403,7 @@ INT_PTR CALLBACK EtSMBIOSDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

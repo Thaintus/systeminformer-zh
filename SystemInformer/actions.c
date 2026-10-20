@@ -113,8 +113,8 @@ BOOLEAN PhpShowElevatePrompt(
     config.pszWindowTitle = PhApplicationName;
     config.pszMainIcon = TD_ERROR_ICON;
     config.pszMainInstruction = PhaConcatStrings2(Message, L".")->Buffer;
-    config.pszContent = L"You will need to provide administrator permission. "
-        L"Click Continue to complete this operation.";
+    config.pszContent = PhLocalizeString(L"You will need to provide administrator permission. "
+        L"Click Continue to complete this operation.");
     config.dwCommonButtons = TDCBF_CANCEL_BUTTON;
 
     config.cButtons = 1;
@@ -535,7 +535,7 @@ BOOLEAN PhUiLockComputer(
     if (LockWorkStation())
         return TRUE;
     else
-        PhShowStatus(WindowHandle, L"Unable to lock the computer.", 0, PhGetLastError());
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to lock the computer."), 0, PhGetLastError());
 
     return FALSE;
 }
@@ -553,7 +553,7 @@ BOOLEAN PhUiLogoffComputer(
     if (ExitWindowsEx(EWX_LOGOFF, 0))
         return TRUE;
     else
-        PhShowStatus(WindowHandle, L"Unable to log off the computer.", 0, PhGetLastError());
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to log off the computer."), 0, PhGetLastError());
 
     return FALSE;
 }
@@ -578,7 +578,7 @@ BOOLEAN PhUiSleepComputer(
         )))
         return TRUE;
     else
-        PhShowStatus(WindowHandle, L"Unable to sleep the computer.", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to sleep the computer."), status, 0);
 
     return FALSE;
 }
@@ -603,7 +603,7 @@ BOOLEAN PhUiHibernateComputer(
         )))
         return TRUE;
     else
-        PhShowStatus(WindowHandle, L"Unable to hibernate the computer.", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to hibernate the computer."), status, 0);
 
     return FALSE;
 }
@@ -628,8 +628,8 @@ BOOLEAN PhUiRestartComputer(
         {
             if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"restart",
-                L"the computer",
+                PhLocalizeString(L"restart"),
+                PhLocalizeString(L"the computer"),
                 NULL,
                 FALSE
                 ))
@@ -639,7 +639,7 @@ BOOLEAN PhUiRestartComputer(
                 if (status == ERROR_SUCCESS)
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to restart the computer.", 0, status);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), 0, status);
 
                 //if (ExitWindowsEx(EWX_REBOOT | EWX_BOOTOPTIONS, 0))
                 //    return TRUE;
@@ -653,15 +653,15 @@ BOOLEAN PhUiRestartComputer(
             PPH_STRING messageText;
 
             messageText = PhaFormatString(
-                L"This option %s %s in a disorderly manner and may cause file corruption or system instability.",
-                L"performs a hard",
-                L"restart");
+                PhLocalizeString(L"This option %s %s in a disorderly manner and may cause file corruption or system instability."),
+                PhLocalizeString(L"performs a hard"),
+                PhLocalizeString(L"restart"));
 
             // Ignore the EnableWarnings preference and always show the warning prompt. (dmex)
             if (PhShowConfirmMessage(
                 WindowHandle,
-                L"restart",
-                L"the computer",
+                PhLocalizeString(L"restart"),
+                PhLocalizeString(L"the computer"),
                 messageText->Buffer,
                 TRUE
                 ))
@@ -673,7 +673,7 @@ BOOLEAN PhUiRestartComputer(
                 if (NT_SUCCESS(status))
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to restart the computer.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), status, 0);
             }
         }
         break;
@@ -682,15 +682,15 @@ BOOLEAN PhUiRestartComputer(
             PPH_STRING messageText;
 
             messageText = PhaFormatString(
-                L"This option %s %s in an disorderly manner and may cause corrupted files or instability in the system.",
-                L"forces a critical",
-                L"restart");
+                PhLocalizeString(L"This option %s %s in an disorderly manner and may cause corrupted files or instability in the system."),
+                PhLocalizeString(L"forces a critical"),
+                PhLocalizeString(L"restart"));
 
             // Ignore the EnableWarnings preference and always show the warning prompt. (dmex)
             if (PhShowConfirmMessage(
                 WindowHandle,
-                L"restart",
-                L"the computer",
+                PhLocalizeString(L"restart"),
+                PhLocalizeString(L"the computer"),
                 messageText->Buffer,
                 TRUE
                 ))
@@ -712,7 +712,7 @@ BOOLEAN PhUiRestartComputer(
                 if (NT_SUCCESS(status))
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to restart the computer.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), status, 0);
             }
         }
         break;
@@ -720,8 +720,8 @@ BOOLEAN PhUiRestartComputer(
         {
             if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"restart",
-                L"the computer",
+                PhLocalizeString(L"restart"),
+                PhLocalizeString(L"the computer"),
                 NULL,
                 FALSE
                 ))
@@ -739,11 +739,11 @@ BOOLEAN PhUiRestartComputer(
                     if (status == ERROR_SUCCESS)
                         return TRUE;
 
-                    PhShowStatus(WindowHandle, L"Unable to configure the advanced boot options.", 0, status);
+                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to configure the advanced boot options."), 0, status);
                 }
                 else
                 {
-                    PhShowStatus(WindowHandle, L"Unable to configure the advanced boot options.", status, 0);
+                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to configure the advanced boot options."), status, 0);
                 }
             }
         }
@@ -756,8 +756,8 @@ BOOLEAN PhUiRestartComputer(
                     WindowHandle,
                     TD_OK_BUTTON,
                     TD_ERROR_ICON,
-                    L"Unable to restart to firmware options.",
-                    L"Make sure System Informer is running with administrative privileges."
+                    PhLocalizeString(L"Unable to restart to firmware options."),
+                    PhLocalizeString(L"Make sure System Informer is running with administrative privileges.")
                     );
                 break;
             }
@@ -768,8 +768,8 @@ BOOLEAN PhUiRestartComputer(
                     WindowHandle,
                     TD_OK_BUTTON,
                     TD_ERROR_ICON,
-                    L"Unable to restart to firmware options.",
-                    L"Make sure System Informer is running with administrative privileges."
+                    PhLocalizeString(L"Unable to restart to firmware options."),
+                    PhLocalizeString(L"Make sure System Informer is running with administrative privileges.")
                     );
                 break;
             }
@@ -780,16 +780,16 @@ BOOLEAN PhUiRestartComputer(
                     WindowHandle,
                     TD_OK_BUTTON,
                     TD_ERROR_ICON,
-                    L"Unable to restart to firmware options.",
-                    L"This machine does not have UEFI support."
+                    PhLocalizeString(L"Unable to restart to firmware options."),
+                    PhLocalizeString(L"This machine does not have UEFI support.")
                     );
                 break;
             }
 
             if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"restart",
-                L"the computer",
+                PhLocalizeString(L"restart"),
+                PhLocalizeString(L"the computer"),
                 NULL,
                 FALSE
                 ))
@@ -805,11 +805,11 @@ BOOLEAN PhUiRestartComputer(
                     if (status == ERROR_SUCCESS)
                         return TRUE;
 
-                    PhShowStatus(WindowHandle, L"Unable to restart the computer.", 0, status);
+                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), 0, status);
                 }
                 else
                 {
-                    PhShowStatus(WindowHandle, L"Unable to restart the computer.", status, 0);
+                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), status, 0);
                 }
             }
         }
@@ -818,8 +818,8 @@ BOOLEAN PhUiRestartComputer(
         {
             if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"update and restart",
-                L"the computer",
+                PhLocalizeString(L"update and restart"),
+                PhLocalizeString(L"the computer"),
                 NULL,
                 FALSE
                 ))
@@ -829,7 +829,7 @@ BOOLEAN PhUiRestartComputer(
                 if (status == ERROR_SUCCESS)
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to restart the computer.", 0, status);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), 0, status);
             }
         }
         break;
@@ -837,8 +837,8 @@ BOOLEAN PhUiRestartComputer(
         {
             if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"restart",
-                L"the computer for Windows Defender Offline Scan",
+                PhLocalizeString(L"restart"),
+                PhLocalizeString(L"the computer for Windows Defender Offline Scan"),
                 NULL,
                 FALSE
                 ))
@@ -850,11 +850,11 @@ BOOLEAN PhUiRestartComputer(
 
                 if (HRESULT_FACILITY(status) == FACILITY_WIN32 && HRESULT_SEVERITY(status) == SEVERITY_ERROR)
                 {
-                    PhShowStatus(WindowHandle, L"Unable to restart the computer.", 0, HRESULT_CODE(status));
+                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), 0, HRESULT_CODE(status));
                 }
                 else
                 {
-                    PhShowStatus(WindowHandle, L"Unable to restart the computer.", STATUS_UNSUCCESSFUL, 0);
+                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to restart the computer."), STATUS_UNSUCCESSFUL, 0);
                 }
             }
         }
@@ -884,8 +884,8 @@ BOOLEAN PhUiShutdownComputer(
         {
             if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"shut down",
-                L"the computer",
+                PhLocalizeString(L"shut down"),
+                PhLocalizeString(L"the computer"),
                 NULL,
                 FALSE
                 ))
@@ -895,7 +895,7 @@ BOOLEAN PhUiShutdownComputer(
                 if (status == ERROR_SUCCESS)
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to shut down the computer.", 0, status);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to shut down the computer."), 0, status);
 
                 //if (ExitWindowsEx(EWX_POWEROFF | EWX_HYBRID_SHUTDOWN, 0))
                 //    return TRUE;
@@ -911,15 +911,15 @@ BOOLEAN PhUiShutdownComputer(
             PPH_STRING messageText;
 
             messageText = PhaFormatString(
-                L"This option %s %s in an disorderly manner and may cause corrupted files or instability in the system.",
-                L"performs a hard",
-                L"shut down");
+                PhLocalizeString(L"This option %s %s in an disorderly manner and may cause corrupted files or instability in the system."),
+                PhLocalizeString(L"performs a hard"),
+                PhLocalizeString(L"shut down"));
 
             // Ignore the EnableWarnings preference and always show the warning prompt. (dmex)
             if (PhShowConfirmMessage(
                 WindowHandle,
-                L"shut down",
-                L"the computer",
+                PhLocalizeString(L"shut down"),
+                PhLocalizeString(L"the computer"),
                 messageText->Buffer,
                 TRUE
                 ))
@@ -931,7 +931,7 @@ BOOLEAN PhUiShutdownComputer(
                 if (NT_SUCCESS(status))
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to shut down the computer.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to shut down the computer."), status, 0);
             }
         }
         break;
@@ -940,15 +940,15 @@ BOOLEAN PhUiShutdownComputer(
             PPH_STRING messageText;
 
             messageText = PhaFormatString(
-                L"This option %s %s in an disorderly manner and may cause corrupted files or instability in the system.",
-                L"forces a critical",
-                L"shut down");
+                PhLocalizeString(L"This option %s %s in an disorderly manner and may cause corrupted files or instability in the system."),
+                PhLocalizeString(L"forces a critical"),
+                PhLocalizeString(L"shut down"));
 
             // Ignore the EnableWarnings preference and always show the warning prompt. (dmex)
             if (PhShowConfirmMessage(
                 WindowHandle,
-                L"shut down",
-                L"the computer",
+                PhLocalizeString(L"shut down"),
+                PhLocalizeString(L"the computer"),
                 messageText->Buffer,
                 TRUE
                 ))
@@ -970,7 +970,7 @@ BOOLEAN PhUiShutdownComputer(
                 if (NT_SUCCESS(status))
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to shut down the computer.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to shut down the computer."), status, 0);
             }
         }
         break;
@@ -978,8 +978,8 @@ BOOLEAN PhUiShutdownComputer(
         {
             if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"update and shutdown",
-                L"the computer",
+                PhLocalizeString(L"update and shutdown"),
+                PhLocalizeString(L"the computer"),
                 NULL,
                 FALSE
                 ))
@@ -989,7 +989,7 @@ BOOLEAN PhUiShutdownComputer(
                 if (status == ERROR_SUCCESS)
                     return TRUE;
 
-                PhShowStatus(WindowHandle, L"Unable to shut down the computer.", 0, status);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to shut down the computer."), 0, status);
             }
         }
         break;
@@ -1012,7 +1012,7 @@ PVOID PhUiCreateComputerBootDeviceMenu(
     PPH_EMENU_ITEM menuItem;
     PPH_LIST bootApplicationList;
 
-    menuItem = PhCreateEMenuItem(PH_EMENU_DISABLED, ID_COMPUTER_RESTARTBOOTDEVICE, L"Restart to boot application", NULL, NULL);
+    menuItem = PhCreateEMenuItem(PH_EMENU_DISABLED, ID_COMPUTER_RESTARTBOOTDEVICE, PhLocalizeString(L"Restart to boot application"), NULL, NULL);
 
     if (!PhGetOwnTokenAttributes().Elevated)
         return menuItem;
@@ -1063,7 +1063,7 @@ PVOID PhUiCreateComputerFirmwareDeviceMenu(
     PPH_EMENU_ITEM menuItem;
     PPH_LIST firmwareApplicationList;
 
-    menuItem = PhCreateEMenuItem(PH_EMENU_DISABLED, ID_COMPUTER_RESTARTFWDEVICE, L"Restart to firmware application", NULL, NULL);
+    menuItem = PhCreateEMenuItem(PH_EMENU_DISABLED, ID_COMPUTER_RESTARTFWDEVICE, PhLocalizeString(L"Restart to firmware application"), NULL, NULL);
 
     if (!PhGetOwnTokenAttributes().Elevated)
         return menuItem;
@@ -1117,8 +1117,8 @@ VOID PhUiHandleComputerBootApplicationMenu(
 
     if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
         WindowHandle,
-        L"restart",
-        L"the computer",
+        PhLocalizeString(L"restart"),
+        PhLocalizeString(L"the computer"),
         NULL,
         FALSE
         ))
@@ -1147,12 +1147,12 @@ VOID PhUiHandleComputerBootApplicationMenu(
 
         if (status != ERROR_SUCCESS)
         {
-            PhShowStatus(WindowHandle, L"Unable to configure the boot application.", 0, status);
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to configure the boot application."), 0, status);
         }
     }
     else
     {
-        PhShowStatus(WindowHandle, L"Unable to configure the boot application.", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to configure the boot application."), status, 0);
     }
 }
 
@@ -1173,8 +1173,8 @@ VOID PhUiHandleComputerFirmwareApplicationMenu(
 
     if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
         WindowHandle,
-        L"restart",
-        L"the computer",
+        PhLocalizeString(L"restart"),
+        PhLocalizeString(L"the computer"),
         NULL,
         FALSE
         ))
@@ -1200,12 +1200,12 @@ VOID PhUiHandleComputerFirmwareApplicationMenu(
 
         if (status != ERROR_SUCCESS)
         {
-            PhShowStatus(WindowHandle, L"Unable to configure the boot application.", 0, status);
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to configure the boot application."), 0, status);
         }
     }
     else
     {
-        PhShowStatus(WindowHandle, L"Unable to configure the boot application.", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to configure the boot application."), status, 0);
     }
 }
 
@@ -1329,13 +1329,13 @@ VOID PhUiCreateSessionMenu(
         PhDereferenceObject(escapedMenuText);
         PhDereferenceObject(entry->UserName);
 
-        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_CONNECT, L"&Connect", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_DISCONNECT, L"&Disconnect", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_LOGOFF, L"&Logoff", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_REMOTECONTROL, L"Rem&ote control", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_SENDMESSAGE, L"Send &message...", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_CONNECT, PhLocalizeString(L"&Connect"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_DISCONNECT, PhLocalizeString(L"&Disconnect"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_LOGOFF, PhLocalizeString(L"&Logoff"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_REMOTECONTROL, PhLocalizeString(L"Rem&ote control"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_SENDMESSAGE, PhLocalizeString(L"Send &message..."), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(userMenu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_PROPERTIES, L"P&roperties", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(userMenu, PhCreateEMenuItem(0, ID_USER_PROPERTIES, PhLocalizeString(L"P&roperties"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(UsersMenuItem, userMenu, ULONG_MAX);
     }
 
@@ -1366,8 +1366,8 @@ BOOLEAN PhUiConnectSession(
 
     while (PhaChoiceDialog(
         WindowHandle,
-        L"Connect to session",
-        L"Password:",
+        PhLocalizeString(L"Connect to session"),
+        PhLocalizeString(L"Password:"),
         NULL,
         0,
         NULL,
@@ -1392,7 +1392,7 @@ BOOLEAN PhUiConnectSession(
         }
         else
         {
-            if (!PhShowContinueStatus(WindowHandle, L"Unable to connect to the session", 0, GetLastError()))
+            if (!PhShowContinueStatus(WindowHandle, PhLocalizeString(L"Unable to connect to the session"), 0, GetLastError()))
                 break;
         }
     }
@@ -1421,7 +1421,7 @@ BOOLEAN PhUiDisconnectSession(
     if (WinStationDisconnect(WINSTATION_CURRENT_SERVER, SessionId, FALSE))
         return TRUE;
     else
-        PhShowStatus(WindowHandle, L"Unable to disconnect the session", 0, GetLastError());
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to disconnect the session"), 0, GetLastError());
 
     return FALSE;
 }
@@ -1440,8 +1440,8 @@ BOOLEAN PhUiLogoffSession(
 {
     if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
         WindowHandle,
-        L"logoff",
-        L"the user",
+        PhLocalizeString(L"logoff"),
+        PhLocalizeString(L"the user"),
         NULL,
         FALSE
         ))
@@ -1449,7 +1449,7 @@ BOOLEAN PhUiLogoffSession(
         if (WinStationReset(WINSTATION_CURRENT_SERVER, SessionId, FALSE))
             return TRUE;
         else
-            PhShowStatus(WindowHandle, L"Unable to logoff the session", 0, GetLastError());
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to logoff the session"), 0, GetLastError());
     }
 
     return FALSE;
@@ -1679,13 +1679,13 @@ static BOOLEAN PhpShowContinueMessageProcesses(
             object = PhaConcatStrings(
                 3,
                 Processes[0]->ProcessName->Buffer,
-                L" and ",
+                PhLocalizeString(L" and "),
                 Processes[1]->ProcessName->Buffer
                 )->Buffer;
         }
         else
         {
-            object = L"the selected processes";
+            object = (PWSTR)PhLocalizeString(L"the selected processes");
         }
 
         if (!dangerous)
@@ -1706,9 +1706,9 @@ static BOOLEAN PhpShowContinueMessageProcesses(
                 object,
                 PhaConcatStrings(
                 3,
-                L"You are about to ",
-                Verb,
-                L" one or more system processes."
+                PhLocalizeString(L"You are about to "),
+                PhLocalizeString(Verb),
+                PhLocalizeString(L" one or more system processes.")
                 )->Buffer,
                 TRUE
                 );
@@ -1721,18 +1721,18 @@ static BOOLEAN PhpShowContinueMessageProcesses(
             {
                 message = PhaConcatStrings(
                     3,
-                    L"You are about to ",
-                    Verb,
-                    L" one or more critical processes. This will shut down the operating system immediately."
+                    PhLocalizeString(L"You are about to "),
+                    PhLocalizeString(Verb),
+                    PhLocalizeString(L" one or more critical processes. This will shut down the operating system immediately.")
                     );
             }
             else
             {
                 message = PhaConcatStrings(
                     3,
-                    L"You are about to ",
-                    Verb,
-                    L" one or more critical processes."
+                    PhLocalizeString(L"You are about to "),
+                    PhLocalizeString(Verb),
+                    PhLocalizeString(L" one or more critical processes.")
                     );
             }
 
@@ -1784,8 +1784,8 @@ static BOOLEAN PhpShowErrorProcess(
         return PhShowContinueStatus(
             WindowHandle,
             PhaFormatString(
-            L"Unable to %s %s (PID %lu)",
-            Verb,
+            PhLocalizeString(L"Unable to %s %s (PID %lu)"),
+            PhLocalizeString(Verb),
             Process->ProcessName->Buffer,
             HandleToUlong(Process->ProcessId)
             )->Buffer,
@@ -1798,8 +1798,8 @@ static BOOLEAN PhpShowErrorProcess(
         return PhShowContinueStatus(
             WindowHandle,
             PhaFormatString(
-            L"Unable to %s %s",
-            Verb,
+            PhLocalizeString(L"Unable to %s %s"),
+            PhLocalizeString(Verb),
             Process->ProcessName->Buffer
             )->Buffer,
             Status,
@@ -1865,7 +1865,7 @@ BOOLEAN PhUiTerminateProcesses(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to terminate ", Processes[i]->ProcessName->Buffer)->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to terminate "), Processes[i]->ProcessName->Buffer)->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -2069,7 +2069,7 @@ static VOID PhpShowProcessTreeProgressDialog(
 
     if (!NT_SUCCESS(status = PhEnumProcesses(&processes)))
     {
-        PhShowStatus(WindowHandle, L"Unable to enumerate processes", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to enumerate processes"), status, 0);
         return;
     }
 
@@ -2206,9 +2206,9 @@ BOOLEAN PhUiTerminateTreeProcess(
     {
         cont = PhShowConfirmMessage(
             WindowHandle,
-            L"terminate",
-            PhaConcatStrings2(Process->ProcessName->Buffer, L" and its descendants")->Buffer,
-            L"Terminating a process tree will cause the process and its descendants to be terminated.",
+            PhLocalizeString(L"terminate"),
+            PhaConcatStrings2(Process->ProcessName->Buffer, PhLocalizeString(L" and its descendants"))->Buffer,
+            PhLocalizeString(L"Terminating a process tree will cause the process and its descendants to be terminated."),
             FALSE
             );
     }
@@ -2222,7 +2222,7 @@ BOOLEAN PhUiTerminateTreeProcess(
 
     if (!NT_SUCCESS(status = PhEnumProcesses(&processes)))
     {
-        PhShowStatus(WindowHandle, L"Unable to enumerate processes", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to enumerate processes"), status, 0);
         return FALSE;
     }
 
@@ -2283,7 +2283,7 @@ BOOLEAN PhUiSuspendProcesses(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to suspend ", Processes[i]->ProcessName->Buffer)->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to suspend "), Processes[i]->ProcessName->Buffer)->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -2441,9 +2441,9 @@ BOOLEAN PhUiSuspendTreeProcess(
     {
         result = PhShowConfirmMessage(
             WindowHandle,
-            L"suspend",
-            PhaConcatStrings2(Process->ProcessName->Buffer, L" and its descendants")->Buffer,
-            L"Suspending a process tree will cause the process and its descendants to be suspended.",
+            PhLocalizeString(L"suspend"),
+            PhaConcatStrings2(Process->ProcessName->Buffer, PhLocalizeString(L" and its descendants"))->Buffer,
+            PhLocalizeString(L"Suspending a process tree will cause the process and its descendants to be suspended."),
             FALSE
             );
     }
@@ -2457,7 +2457,7 @@ BOOLEAN PhUiSuspendTreeProcess(
 
     if (!NT_SUCCESS(status = PhEnumProcesses(&processes)))
     {
-        PhShowStatus(WindowHandle, L"Unable to enumerate processes", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to enumerate processes"), status, 0);
         return FALSE;
     }
 
@@ -2518,7 +2518,7 @@ BOOLEAN PhUiResumeProcesses(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to resume ", Processes[i]->ProcessName->Buffer)->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to resume "), Processes[i]->ProcessName->Buffer)->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -2676,9 +2676,9 @@ BOOLEAN PhUiResumeTreeProcess(
     {
         result = PhShowConfirmMessage(
             WindowHandle,
-            L"resume",
+            PhLocalizeString(L"resume"),
             PhConcatStringRefZ(&Process->ProcessName->sr, L" and its descendants")->Buffer,
-            L"Resuming a process tree will cause the process and its descendants to be resumed.",
+            PhLocalizeString(L"Resuming a process tree will cause the process and its descendants to be resumed."),
             FALSE
             );
     }
@@ -2692,7 +2692,7 @@ BOOLEAN PhUiResumeTreeProcess(
 
     if (!NT_SUCCESS(status = PhEnumProcesses(&processes)))
     {
-        PhShowStatus(WindowHandle, L"Unable to enumerate processes", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to enumerate processes"), status, 0);
         return FALSE;
     }
 
@@ -2725,9 +2725,9 @@ BOOLEAN PhUiFreezeTreeProcess(
     {
         result = PhShowConfirmMessage(
             WindowHandle,
-            L"freeze",
+            PhLocalizeString(L"freeze"),
             Process->ProcessName->Buffer,
-            L"Freezing does not persist after exiting System Informer.",
+            PhLocalizeString(L"Freezing does not persist after exiting System Informer."),
             FALSE
             );
     }
@@ -2831,10 +2831,10 @@ BOOLEAN PhUiRestartProcess(
     {
         result = PhShowConfirmMessage(
             WindowHandle,
-            L"restart",
+            PhLocalizeString(L"restart"),
             Process->ProcessName->Buffer,
-            L"The process will be restarted with the same command line, "
-            L"working directory and privileges.",
+            PhLocalizeString(L"The process will be restarted with the same command line, "
+            L"working directory and privileges."),
             FALSE
             );
     }
@@ -3410,8 +3410,8 @@ BOOLEAN PhUiDebugProcess(
         config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(WindowHandle));
         config.dwCommonButtons = TDCBF_CANCEL_BUTTON;
         config.pszWindowTitle = PhApplicationName;
-        config.pszMainInstruction = L"Select a system debugger to use for this process:";
-        config.pszContent = L"You can choose from the installed debugging tools below.";
+        config.pszMainInstruction = PhLocalizeString(L"Select a system debugger to use for this process:");
+        config.pszContent = PhLocalizeString(L"You can choose from the installed debugging tools below.");
         config.cButtons = buttonCount;
         config.pButtons = buttons;
 
@@ -3659,7 +3659,7 @@ BOOLEAN PhUiSetActivityModeration(
     config.dwFlags = TDF_USE_HICON_MAIN | TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED | TDF_POSITION_RELATIVE_TO_WINDOW;
     config.hMainIcon = PhGetApplicationIcon(FALSE, PhGetWindowDpi(WindowHandle));
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Select the process activity moderation throttling state.";
+    config.pszMainInstruction = PhLocalizeString(L"Select the process activity moderation throttling state.");
     config.nDefaultButton = IDCANCEL;
     config.pRadioButtons = TaskDialogRadioButtonArray;
     config.cRadioButtons = RTL_NUMBER_OF(TaskDialogRadioButtonArray);
@@ -3685,7 +3685,7 @@ BOOLEAN PhUiSetActivityModeration(
         if (activityModerationInfo.LastUpdatedTime.QuadPart < currentTime.QuadPart)
         {
             startTime = activityModerationInfo.LastUpdatedTime;
-            startTimeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - startTime.QuadPart));
+            startTimeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - startTime.QuadPart));
 
             PhLargeIntegerToLocalSystemTime(&startTimeFields, &startTime);
             startTimeString = PhaFormatDateTime(&startTimeFields);
@@ -3697,10 +3697,10 @@ BOOLEAN PhUiSetActivityModeration(
     }
 
     config.pszContent = PhaFormatString(
-        L"System-managed activity moderation settings are automatically removed by Windows when the executable is deleted or was last executed more than 7 days ago.\r\n\r\n"
-        L"Image: %s\r\nUpdated: %s",
+        PhLocalizeString(L"System-managed activity moderation settings are automatically removed by Windows when the executable is deleted or was last executed more than 7 days ago.\r\n\r\n"
+        L"Image: %s\r\nUpdated: %s"),
         PH_AUTO_T(PH_STRING, PhGetBaseName(Process->FileName))->Buffer,
-        (startTimeRelativeString && startTimeString) ? PhaFormatString(L"%s ago (%s)", PhGetString(startTimeRelativeString), PhGetString(startTimeString))->Buffer : L"N/A"
+        (startTimeRelativeString && startTimeString) ? PhaFormatString(PhLocalizeString(L"%s ago (%s)"), PhGetString(startTimeRelativeString), PhGetString(startTimeString))->Buffer : L"N/A"
         )->Buffer;
 
     if (PhShowTaskDialog(
@@ -3764,10 +3764,10 @@ BOOLEAN PhUiSetVirtualizationProcess(
     {
         cont = PhShowConfirmMessage(
             WindowHandle,
-            L"set",
-            L"virtualization for the process",
-            L"Enabling or disabling virtualization for a process may "
-            L"alter its functionality and produce undesirable effects.",
+            PhLocalizeString(L"set"),
+            PhLocalizeString(L"virtualization for the process"),
+            PhLocalizeString(L"Enabling or disabling virtualization for a process may "
+            L"alter its functionality and produce undesirable effects."),
             FALSE
             );
     }
@@ -3840,9 +3840,9 @@ BOOLEAN PhUiSetCriticalProcess(
         {
             if (!breakOnTermination && (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"enable",
-                L"critical status on the process",
-                L"If the process ends, the operating system will shut down immediately.",
+                PhLocalizeString(L"enable"),
+                PhLocalizeString(L"critical status on the process"),
+                PhLocalizeString(L"If the process ends, the operating system will shut down immediately."),
                 TRUE
                 )))
             {
@@ -3850,8 +3850,8 @@ BOOLEAN PhUiSetCriticalProcess(
             }
             else if (breakOnTermination && (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                 WindowHandle,
-                L"disable",
-                L"critical status on the process",
+                PhLocalizeString(L"disable"),
+                PhLocalizeString(L"critical status on the process"),
                 NULL,
                 FALSE
                 )))
@@ -3910,9 +3910,9 @@ BOOLEAN PhUiSetEcoModeProcess(
             {
                 if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) || PhShowConfirmMessage(
                     WindowHandle,
-                    L"enable",
-                    L"Eco mode for this process",
-                    L"Eco mode will lower process priority and improve power efficiency but may cause instability in some processes.",
+                    PhLocalizeString(L"enable"),
+                    PhLocalizeString(L"Eco mode for this process"),
+                    PhLocalizeString(L"Eco mode will lower process priority and improve power efficiency but may cause instability in some processes."),
                     FALSE
                     ))
                 {
@@ -3982,9 +3982,9 @@ BOOLEAN PhUiSetExecutionRequiredProcess(
     {
         if (!PhShowConfirmMessage(
             WindowHandle,
-            L"change the execution required state",
-            PhaConcatStrings2(L"of ", Process->ProcessName->Buffer)->Buffer,
-            L"The process continues to run instead of being suspended or terminated by process lifetime management (PLM).",
+            PhLocalizeString(L"change the execution required state"),
+            PhaConcatStrings2(PhLocalizeString(L"of "), Process->ProcessName->Buffer)->Buffer,
+            PhLocalizeString(L"The process continues to run instead of being suspended or terminated by process lifetime management (PLM)."),
             FALSE
             ))
         {
@@ -4054,7 +4054,7 @@ BOOLEAN PhUiDetachFromDebuggerProcess(
 
     if (status == STATUS_PORT_NOT_SET)
     {
-        PhShowInformation2(WindowHandle, L"Unable to detach the debugger.", L"%s", L"The process is not being debugged.");
+        PhShowInformation2(WindowHandle, PhLocalizeString(L"Unable to detach the debugger."), L"%s", PhLocalizeString(L"The process is not being debugged."));
         return FALSE;
     }
 
@@ -4198,7 +4198,7 @@ BOOLEAN PhUiSetIoPriorityProcesses(
             // The operation may have failed due to the lack of SeIncreaseBasePriorityPrivilege.
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to set the I/O priority of ", Processes[i]->ProcessName->Buffer)->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to set the I/O priority of "), Processes[i]->ProcessName->Buffer)->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -4331,7 +4331,7 @@ BOOLEAN PhUiSetPriorityClassProcesses(
             // The operation may have failed due to the lack of SeIncreaseBasePriorityPrivilege.
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to set the priority class of ", Processes[i]->ProcessName->Buffer)->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to set the priority class of "), Processes[i]->ProcessName->Buffer)->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -4549,12 +4549,12 @@ VOID PhpShowActionProgressInitializeText(
     )
 {
     if (Context->ItemList->Count == 1)
-        *Object = Context->Vtable->ObjectSingular;
+        *Object = PhLocalizeString(Context->Vtable->ObjectSingular);
     else
-        *Object = Context->Vtable->ObjectPlural;
+        *Object = PhLocalizeString(Context->Vtable->ObjectPlural);
 
     // Make sure the verb is all lowercase.
-    *Verb = PhaLowerString(PhaCreateString(Context->Verb));
+    *Verb = PhaLowerString(PhaCreateString(PhLocalizeString(Context->Verb)));
 
     // "terminate" -> "Terminate"
     *VerbCaps = PhaDuplicateString(*Verb);
@@ -4741,7 +4741,7 @@ static VOID PhpAppendActionProgressResultText(
 
     if (NT_SUCCESS(Result->Status))
     {
-        PhAppendStringBuilder2(StringBuilder, L"Completed");
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"Completed"));
     }
     else
     {
@@ -4885,15 +4885,15 @@ NTSTATUS PhpUiActionPendingStartCallback(
         if (InterlockedCompareExchange(&Context->RequireElevation, FALSE, FALSE))
         {
             PhAppendStringBuilder2(&stringBuilder, L"\r\n\r\n");
-            PhAppendStringBuilder2(&stringBuilder, L"You will need to provide administrator permission. "
-                L"Click Continue to complete this operation.");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"You will need to provide administrator permission. "
+                L"Click Continue to complete this operation."));
         }
 
         {
             PPH_STRING message;
             PPH_STRING content;
 
-            message = PhFormatString(L"Unable to %s one or more %s:", Context->Verb, Context->Vtable->ObjectCollection);
+            message = PhFormatString(PhLocalizeString(L"Unable to %s one or more %s:"), PhLocalizeString(Context->Verb), PhLocalizeString(Context->Vtable->ObjectCollection));
             content = PhFinalStringBuilderString(&stringBuilder);
 
             InterlockedExchangePointer(&Context->StatusMessage, message);
@@ -4984,7 +4984,7 @@ VOID PhShowActionProgressDialogStatusPage(
     config.dwCommonButtons = TDCBF_CANCEL_BUTTON;
     config.lpCallbackData = (LONG_PTR)Context;
     config.pfCallback = PhpUiActionProgressDialogCallbackProc;
-    config.pszMainInstruction = PhaConcatStrings(5, L"Attempting to ", PhGetString(verb), L" ", object, L"...")->Buffer;
+    config.pszMainInstruction = PhaConcatStrings(5, PhLocalizeString(L"Attempting to "), PhGetString(verb), L" ", object, L"...")->Buffer;
     config.cxWidth = 200;
 
     PhTaskDialogNavigatePage(Context->WindowHandle, &config);
@@ -5053,13 +5053,13 @@ VOID PhShowActionProgressDialogConfirmMessage(
     config.lpCallbackData = (LONG_PTR)Context;
     config.pfCallback = PhpUiActionConfirmDialogCallbackProc;
     config.pszMainIcon = Context->Warning ? TD_WARNING_ICON : TD_INFORMATION_ICON;
-    config.pszMainInstruction = PhaConcatStrings(3, L"Do you want to ", action->Buffer, L"?")->Buffer;
-    if (Context->Message) config.pszContent = PhaConcatStrings2(Context->Message, L" Are you sure you want to continue?")->Buffer;
+    config.pszMainInstruction = PhaConcatStrings(3, PhLocalizeString(L"Do you want to "), action->Buffer, L"?")->Buffer;
+    if (Context->Message) config.pszContent = PhaConcatStrings2(Context->Message, PhLocalizeString(L" Are you sure you want to continue?"))->Buffer;
 
     buttons[0].nButtonID = IDYES;
     buttons[0].pszButtonText = verbCaps->Buffer;
     buttons[1].nButtonID = IDNO;
-    buttons[1].pszButtonText = L"Cancel";
+    buttons[1].pszButtonText = PhLocalizeString(L"Cancel");
 
     config.cButtons = 2;
     config.pButtons = buttons;
@@ -5216,7 +5216,7 @@ NTSTATUS PhShowActionProgressDialogThread(
     config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED;
     config.pfCallback = PhpUiActionInitializeDialogCallbackProc;
     config.lpCallbackData = (LONG_PTR)Context;
-    config.pszContent = L"Initializing...";
+    config.pszContent = PhLocalizeString(L"Initializing...");
     config.cxWidth = 200;
 
     PhShowTaskDialog(&config, NULL, NULL, NULL);
@@ -5523,8 +5523,8 @@ static BOOLEAN PhpShowErrorService(
     return PhShowContinueStatus(
         WindowHandle,
         PhaFormatString(
-        L"Unable to %s %s.",
-        Verb,
+        PhLocalizeString(L"Unable to %s %s."),
+        PhLocalizeString(Verb),
         Service->Name->Buffer
         )->Buffer,
         Status,
@@ -5623,7 +5623,7 @@ BOOLEAN PhUiStartServices(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to start ", PhGetString(Services[i]->Name))->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to start "), PhGetString(Services[i]->Name))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -5716,7 +5716,7 @@ BOOLEAN PhUiStartService(
 
         if (PhpShowErrorAndConnectToPhSvc(
             WindowHandle,
-            PhaConcatStrings2(L"Unable to start ", PhGetString(Service->Name))->Buffer,
+            PhaConcatStrings2(PhLocalizeString(L"Unable to start "), PhGetString(Service->Name))->Buffer,
             status,
             &connected,
             &cancelled
@@ -5829,7 +5829,7 @@ BOOLEAN PhUiContinueServices(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to continue ", PhGetString(Services[i]->Name))->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to continue "), PhGetString(Services[i]->Name))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -5931,7 +5931,7 @@ BOOLEAN PhUiContinueService(
 
         if (PhpShowErrorAndConnectToPhSvc(
             WindowHandle,
-            PhaConcatStrings2(L"Unable to continue ", PhGetString(Service->Name))->Buffer,
+            PhaConcatStrings2(PhLocalizeString(L"Unable to continue "), PhGetString(Service->Name))->Buffer,
             status,
             &connected,
             &cancelled
@@ -6058,7 +6058,7 @@ BOOLEAN PhUiPauseServices(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to pause ", PhGetString(Services[i]->Name))->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to pause "), PhGetString(Services[i]->Name))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -6160,7 +6160,7 @@ BOOLEAN PhUiPauseService(
 
         if (PhpShowErrorAndConnectToPhSvc(
             WindowHandle,
-            PhaConcatStrings2(L"Unable to pause ", Service->Name->Buffer)->Buffer,
+            PhaConcatStrings2(PhLocalizeString(L"Unable to pause "), Service->Name->Buffer)->Buffer,
             status,
             &connected,
             &cancelled
@@ -6287,7 +6287,7 @@ BOOLEAN PhUiStopServices(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to stop ", PhGetString(Services[i]->Name))->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to stop "), PhGetString(Services[i]->Name))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -6389,7 +6389,7 @@ BOOLEAN PhUiStopService(
 
         if (PhpShowErrorAndConnectToPhSvc(
             WindowHandle,
-            PhaConcatStrings2(L"Unable to stop ", PhGetString(Service->Name))->Buffer,
+            PhaConcatStrings2(PhLocalizeString(L"Unable to stop "), PhGetString(Service->Name))->Buffer,
             status,
             &connected,
             &cancelled
@@ -6436,10 +6436,10 @@ BOOLEAN PhUiDeleteService(
     // Warnings cannot be disabled for service deletion.
     if (!PhShowConfirmMessage(
         WindowHandle,
-        L"delete",
+        PhLocalizeString(L"delete"),
         Service->Name->Buffer,
-        L"Deleting a service can prevent the system from starting "
-        L"or functioning properly.",
+        PhLocalizeString(L"Deleting a service can prevent the system from starting "
+        L"or functioning properly."),
         TRUE
         ))
         return FALSE;
@@ -6463,7 +6463,7 @@ BOOLEAN PhUiDeleteService(
 
         if (PhpShowErrorAndConnectToPhSvc(
             WindowHandle,
-            PhaConcatStrings2(L"Unable to delete ", PhGetString(Service->Name))->Buffer,
+            PhaConcatStrings2(PhLocalizeString(L"Unable to delete "), PhGetString(Service->Name))->Buffer,
             status,
             &connected,
             &cancelled
@@ -6642,7 +6642,7 @@ BOOLEAN PhUiRestartServices(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to restart ", PhGetString(Services[i]->Name))->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to restart "), PhGetString(Services[i]->Name))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -6704,7 +6704,7 @@ BOOLEAN PhUiCloseConnections(
 
     if (!SetTcpEntry_I)
     {
-        PhShowStatus(WindowHandle, L"Unable to close the TCP connection", STATUS_NOT_SUPPORTED, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to close the TCP connection"), STATUS_NOT_SUPPORTED, 0);
         return FALSE;
     }
 
@@ -6751,7 +6751,7 @@ BOOLEAN PhUiCloseConnections(
                     if (NT_SUCCESS(status = PhSvcCallSetTcpEntry(&tcpRow)))
                         success = TRUE;
                     else
-                        PhShowStatus(WindowHandle, L"Unable to close the TCP connection", status, 0);
+                        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to close the TCP connection"), status, 0);
 
                     PhUiDisconnectFromPhSvc();
                 }
@@ -6769,8 +6769,8 @@ BOOLEAN PhUiCloseConnections(
                     WindowHandle,
                     TD_OK_BUTTON,
                     TD_ERROR_ICON,
-                    L"Unable to close the TCP connection.",
-                    L"Make sure System Informer is running with administrative privileges."
+                    PhLocalizeString(L"Unable to close the TCP connection."),
+                    PhLocalizeString(L"Make sure System Informer is running with administrative privileges.")
                     ) != IDOK)
                     break;
             }
@@ -6833,7 +6833,7 @@ static BOOLEAN PhpShowErrorThread(
     return PhShowContinueStatus(
         WindowHandle,
         PhaFormatString(
-        L"Unable to %s thread %lu",
+        PhLocalizeString(L"Unable to %s thread %lu"),
         Verb,
         HandleToUlong(Thread->ThreadId)
         )->Buffer,
@@ -6897,7 +6897,7 @@ BOOLEAN PhUiTerminateThreads(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaFormatString(L"Unable to terminate thread %lu", HandleToUlong(Threads[i]->ThreadId))->Buffer,
+                PhaFormatString(PhLocalizeString(L"Unable to terminate thread %lu"), HandleToUlong(Threads[i]->ThreadId))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -6964,7 +6964,7 @@ BOOLEAN PhUiSuspendThreads(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaFormatString(L"Unable to suspend thread %lu", HandleToUlong(Threads[i]->ThreadId))->Buffer,
+                PhaFormatString(PhLocalizeString(L"Unable to suspend thread %lu"), HandleToUlong(Threads[i]->ThreadId))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -7031,7 +7031,7 @@ BOOLEAN PhUiResumeThreads(
 
             if (!cancelled && PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaFormatString(L"Unable to resume thread %lu", HandleToUlong(Threads[i]->ThreadId))->Buffer,
+                PhaFormatString(PhLocalizeString(L"Unable to resume thread %lu"), HandleToUlong(Threads[i]->ThreadId))->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -7309,7 +7309,7 @@ BOOLEAN PhUiSetIoPriorityThread(
         // The operation may have failed due to the lack of SeIncreaseBasePriorityPrivilege.
         if (PhpShowErrorAndConnectToPhSvc(
             WindowHandle,
-            PhaFormatString(L"Unable to set the I/O priority of thread %lu", HandleToUlong(Thread->ThreadId))->Buffer,
+            PhaFormatString(PhLocalizeString(L"Unable to set the I/O priority of thread %lu"), HandleToUlong(Thread->ThreadId))->Buffer,
             status,
             &connected,
             &cancelled
@@ -7480,7 +7480,7 @@ BOOLEAN PhUiUnloadModule(
 
             if (status == STATUS_DLL_NOT_FOUND)
             {
-                PhShowStatus(WindowHandle, L"Unable to unload the module", 0, ERROR_MOD_NOT_FOUND);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to unload the module"), 0, ERROR_MOD_NOT_FOUND);
                 return FALSE;
             }
 
@@ -7488,7 +7488,7 @@ BOOLEAN PhUiUnloadModule(
             {
                 PhShowStatus(
                     WindowHandle,
-                    PhaConcatStrings2(L"Unable to unload ", Module->Name->Buffer)->Buffer,
+                    PhaConcatStrings2(PhLocalizeString(L"Unable to unload "), Module->Name->Buffer)->Buffer,
                     status,
                     0
                     );
@@ -7508,7 +7508,7 @@ BOOLEAN PhUiUnloadModule(
 
             if (PhpShowErrorAndConnectToPhSvc(
                 WindowHandle,
-                PhaConcatStrings2(L"Unable to unload ", Module->Name->Buffer)->Buffer,
+                PhaConcatStrings2(PhLocalizeString(L"Unable to unload "), Module->Name->Buffer)->Buffer,
                 status,
                 &connected,
                 &cancelled
@@ -7519,7 +7519,7 @@ BOOLEAN PhUiUnloadModule(
                     if (NT_SUCCESS(status = PhSvcCallUnloadDriver(Module->BaseAddress, Module->Name->Buffer, Module->FileName->Buffer)))
                         success = TRUE;
                     else
-                        PhShowStatus(WindowHandle, PhaConcatStrings2(L"Unable to unload ", Module->Name->Buffer)->Buffer, status, 0);
+                        PhShowStatus(WindowHandle, PhaConcatStrings2(PhLocalizeString(L"Unable to unload "), Module->Name->Buffer)->Buffer, status, 0);
 
                     PhUiDisconnectFromPhSvc();
                 }
@@ -7533,10 +7533,10 @@ BOOLEAN PhUiUnloadModule(
                     WindowHandle,
                     PhaConcatStrings(
                     3,
-                    L"Unable to unload ",
+                    PhLocalizeString(L"Unable to unload "),
                     Module->Name->Buffer,
-                    L". Make sure System Informer is running with "
-                    L"administrative privileges."
+                    PhLocalizeString(L". Make sure System Informer is running with "
+                    L"administrative privileges.")
                     )->Buffer,
                     status,
                     0
@@ -7565,7 +7565,7 @@ BOOLEAN PhUiUnloadModule(
         {
             PhShowStatus(
                 WindowHandle,
-                PhaFormatString(L"Unable to unmap the section view at 0x%p", Module->BaseAddress)->Buffer,
+                PhaFormatString(PhLocalizeString(L"Unable to unmap the section view at 0x%p"), Module->BaseAddress)->Buffer,
                 status,
                 0
                 );
@@ -7619,7 +7619,7 @@ BOOLEAN PhUiFreeMemory(
         cont = PhShowConfirmMessage(
             WindowHandle,
             verb,
-            L"the memory region",
+            PhLocalizeString(L"the memory region"),
             message,
             TRUE
             );
@@ -7720,7 +7720,7 @@ BOOLEAN PhUiEmptyProcessMemoryWorkingSet(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(WindowHandle, L"Unable to empty the region working set.", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to empty the region working set."), status, 0);
         return FALSE;
     }
 
@@ -7745,11 +7745,11 @@ static BOOLEAN PhpShowErrorHandle(
         return PhShowContinueStatus(
             WindowHandle,
             PhaFormatString(
-            L"Unable to %s handle \"%s\" (%s)%s",
-            Verb,
+            PhLocalizeString(L"Unable to %s handle \"%s\" (%s)%s"),
+            PhLocalizeString(Verb),
             Handle->BestObjectName->Buffer,
             value,
-            Verb2
+            PhLocalizeString(Verb2)
             )->Buffer,
             Status,
             Win32Result
@@ -7760,10 +7760,10 @@ static BOOLEAN PhpShowErrorHandle(
         return PhShowContinueStatus(
             WindowHandle,
             PhaFormatString(
-            L"Unable to %s handle %s%s",
-            Verb,
+            PhLocalizeString(L"Unable to %s handle %s%s"),
+            PhLocalizeString(Verb),
             value,
-            Verb2
+            PhLocalizeString(Verb2)
             )->Buffer,
             Status,
             Win32Result
@@ -7791,9 +7791,9 @@ BOOLEAN PhUiCloseHandles(
     {
         result = PhShowConfirmMessage(
             WindowHandle,
-            L"close",
-            NumberOfHandles == 1 ? L"the selected handle" : L"the selected handles",
-            L"Closing handles may cause system instability and data corruption.",
+            PhLocalizeString(L"close"),
+            NumberOfHandles == 1 ? PhLocalizeString(L"the selected handle") : PhLocalizeString(L"the selected handles"),
+            PhLocalizeString(L"Closing handles may cause system instability and data corruption."),
             FALSE
             );
     }
@@ -7847,9 +7847,9 @@ BOOLEAN PhUiCloseHandles(
         {
             result = PhShowConfirmMessage(
                 WindowHandle,
-                L"close",
-                L"critical process handle(s)",
-                L"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.\r\n\r\n",
+                PhLocalizeString(L"close"),
+                PhLocalizeString(L"critical process handle(s)"),
+                PhLocalizeString(L"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.\r\n\r\n"),
                 TRUE
                 );
         }
@@ -7904,7 +7904,7 @@ BOOLEAN PhUiCloseHandles(
     }
     else
     {
-        PhShowStatus(WindowHandle, L"Unable to open the process", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to open the process"), status, 0);
         return FALSE;
     }
 
@@ -7954,7 +7954,7 @@ BOOLEAN PhUiSetAttributesHandle(
         }
         else
         {
-            PhShowStatus(WindowHandle, L"Setting handle attributes requires a connection to the kernel driver.", status, 0);
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Setting handle attributes requires a connection to the kernel driver."), status, 0);
             return FALSE;
         }
 

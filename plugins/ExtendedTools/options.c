@@ -32,7 +32,7 @@ INT_PTR CALLBACK OptionsDlgProc(
                 HWND temperatureUnitHandle = GetDlgItem(WindowHandle, IDC_TEMPERATUREUNIT);
                 ULONG temperatureUnit = PhGetIntegerSetting(SETTING_NAME_TEMPERATURE_UNIT);
 
-                PhAddComboBoxStrings(temperatureUnitHandle, TemperatureUnitStrings, RTL_NUMBER_OF(TemperatureUnitStrings));
+                PhAddComboBoxStringsForDisplay(temperatureUnitHandle, TemperatureUnitStrings, RTL_NUMBER_OF(TemperatureUnitStrings));
                 ComboBox_SetCurSel(temperatureUnitHandle, temperatureUnit < RTL_NUMBER_OF(TemperatureUnitStrings) ? temperatureUnit : 0);
             }
             Button_SetCheck(GetDlgItem(WindowHandle, IDC_ENABLEFPSMONITOR), PhGetIntegerSetting(SETTING_NAME_ENABLE_FPS_MONITOR) ? BST_CHECKED : BST_UNCHECKED);

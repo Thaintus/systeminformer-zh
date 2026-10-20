@@ -1266,7 +1266,7 @@ INT_PTR CALLBACK PvTabWindowDialogProc(
             PvTabContainerDefaultWindowProc = PhGetWindowProcedure(PvTabContainerControl);
             PhSetWindowProcedure(PvTabContainerControl, PvContainerWindowProc);
 
-            PhSetWindowText(hwndDlg, PhaFormatString(L"%s Properties", PhGetString(PvFileName))->Buffer);
+            PhSetWindowText(hwndDlg, PhaFormatString(PhLocalizeString(L"%s Properties"), PhGetString(PvFileName))->Buffer);
 
             // Without WS_CLIPCHILDREN the dialog erases its whole client area first
             // and the sidebar, splitter and container then paint over it, so every
@@ -1720,7 +1720,7 @@ HTREEITEM PvTreeViewInsertItem(
     insert.hParent = TVI_ROOT;
     insert.hInsertAfter = HandleInsertAfter;
     insert.item.mask = TVIF_TEXT | TVIF_PARAM | TVIF_IMAGE | TVIF_SELECTEDIMAGE;
-    insert.item.pszText = Text;
+    insert.item.pszText = (PWSTR)PhLocalizeString(Text);
     insert.item.lParam = (LPARAM)Context;
     insert.item.iImage = IconIndex;
     insert.item.iSelectedImage = IconIndex;

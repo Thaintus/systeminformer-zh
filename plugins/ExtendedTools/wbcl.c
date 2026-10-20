@@ -674,7 +674,7 @@ VOID EtWbclAppendUnlockFlags(
 
     if (Flags == FVEB_UNLOCK_FLAG_NONE)
     {
-        PhAppendStringBuilder2(StringBuilder, L"None");
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"None"));
         return;
     }
 
@@ -761,7 +761,7 @@ PPH_STRING EtWbclFormatSipaPayload(
             PhInitializeStringBuilder(&stringBuilder, 0x80);
             PhAppendStringBuilder2(&stringBuilder, L"\"");
             EtWbclAppendCountedString(&stringBuilder, policy->VarLengthData, policy->PolicyNameLength);
-            PhAppendFormatStringBuilder(&stringBuilder, L"\" version %I64u", policy->PolicyVersion);
+            PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"\" version %I64u"), policy->PolicyVersion);
             EtWbclAppendDigest(
                 &stringBuilder,
                 policy->HashAlgId,
@@ -803,7 +803,7 @@ PPH_STRING EtWbclFormatSipaPayload(
             EtWbclAppendCountedString(&stringBuilder, signer->VarLengthData, signer->PolicyNameLength);
             PhAppendFormatStringBuilder(
                 &stringBuilder,
-                L"\" root 0x%lx, %hu certificate(s), %hu EKU(s)",
+                PhLocalizeString(L"\" root 0x%lx, %hu certificate(s), %hu EKU(s)"),
                 signer->RootId,
                 signer->CertificatesCount,
                 signer->EkusCount
@@ -827,13 +827,13 @@ PPH_STRING EtWbclFormatSipaPayload(
                 if (length > remaining - header)
                     break;
 
-                PhAppendStringBuilder2(&stringBuilder, L"\r\n    publisher \"");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"\r\n    publisher \""));
                 EtWbclAppendCountedString(
                     &stringBuilder,
                     certificate->VarLengthData,
                     certificate->PublisherCommonNameLength
                     );
-                PhAppendStringBuilder2(&stringBuilder, L"\", issuer \"");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"\", issuer \""));
                 EtWbclAppendCountedString(
                     &stringBuilder,
                     certificate->VarLengthData + certificate->PublisherCommonNameLength,
@@ -873,7 +873,7 @@ PPH_STRING EtWbclFormatSipaPayload(
             PhInitializeStringBuilder(&stringBuilder, 0x80);
             PhAppendFormatStringBuilder(
                 &stringBuilder,
-                L"options 0x%08lx, %lu signer(s)",
+                PhLocalizeString(L"options 0x%08lx, %lu signer(s)"),
                 sbcp->Options,
                 sbcp->SignersCount
                 );
@@ -895,7 +895,7 @@ PPH_STRING EtWbclFormatSipaPayload(
                 break;
 
             return PhFormatString(
-                L"algorithm %lu, RSA %lu-bit (exponent %lu bytes, modulus %lu bytes)",
+                PhLocalizeString(L"algorithm %lu, RSA %lu-bit (exponent %lu bytes, modulus %lu bytes)"),
                 idk->KeyAlgId,
                 idk->KeyBitLength,
                 idk->PublicExpLengthBytes,
@@ -921,7 +921,7 @@ PPH_STRING EtWbclFormatSipaPayload(
             timeString = PhFormatDateTime(&systemTime);
 
             PhInitializeStringBuilder(&stringBuilder, 0x80);
-            PhAppendFormatStringBuilder(&stringBuilder, L"created %s", PhGetString(timeString));
+            PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"created %s"), PhGetString(timeString));
             EtWbclAppendDigest(&stringBuilder, list->HashAlgId, list->Digest, list->DigestLength);
             PhClearReference(&timeString);
             return PhFinalStringBuilderString(&stringBuilder);
@@ -937,7 +937,7 @@ PPH_STRING EtWbclFormatSipaPayload(
                 break;
 
             return PhFormatString(
-                L"algorithm %lu, %lu byte signature",
+                PhLocalizeString(L"algorithm %lu, %lu byte signature"),
                 signature->SignAlgId,
                 signature->SignatureLength
                 );
@@ -1114,7 +1114,7 @@ VOID EtWbclAppendSipaEvents(
 
     if (Depth >= ET_WBCL_SIPA_MAX_DEPTH)
     {
-        PhAppendStringBuilder2(StringBuilder, L"(nesting too deep)\r\n");
+        PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"(nesting too deep)\r\n"));
         return;
     }
 
@@ -1131,7 +1131,7 @@ VOID EtWbclAppendSipaEvents(
 
         if (*RecordBudget == 0 || StringBuilder->String->Length >= ET_WBCL_SIPA_MAX_OUTPUT)
         {
-            PhAppendStringBuilder2(StringBuilder, L"(truncated)\r\n");
+            PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L"(truncated)\r\n"));
             break;
         }
 
@@ -1149,7 +1149,7 @@ VOID EtWbclAppendSipaEvents(
 
         // A non-measured record is carried by the log but not extended into the PCR.
         if (BooleanFlagOn(sipaType, SIPAEVENTTYPE_NONMEASURED))
-            PhAppendStringBuilder2(StringBuilder, L" [non-measured]");
+            PhAppendStringBuilder2(StringBuilder, PhLocalizeString(L" [non-measured]"));
 
         // Container types wrap nested events. The category must be compared with the flag bits
         // masked off: containers carry SIPAEVENTTYPE_AGGREGATION, and the trust point container
@@ -1211,7 +1211,7 @@ PPH_STRING EtWbclFormatEventData(
                     nameString = PhCreateString(L"?");
 
                 result = PhFormatString(
-                    L"Variable: %s\r\nGUID: %s\r\nData length: %I64u",
+                    PhLocalizeString(L"Variable: %s\r\nGUID: %s\r\nData length: %I64u"),
                     nameString->Buffer,
                     guidString->Buffer,
                     variable->VariableDataLength
@@ -1232,7 +1232,7 @@ PPH_STRING EtWbclFormatEventData(
             if (EventSize >= RTL_SIZEOF_THROUGH_FIELD(ET_UEFI_IMAGE_LOAD_EVENT, LengthOfDevicePath))
             {
                 return PhFormatString(
-                    L"Image base: 0x%I64x\r\nImage length: 0x%I64x\r\nLink-time address: 0x%I64x\r\nDevice path length: %I64u bytes",
+                    PhLocalizeString(L"Image base: 0x%I64x\r\nImage length: 0x%I64x\r\nLink-time address: 0x%I64x\r\nDevice path length: %I64u bytes"),
                     image->ImageLocationInMemory,
                     image->ImageLengthInMemory,
                     image->ImageLinkTimeAddress,
@@ -1248,7 +1248,7 @@ PPH_STRING EtWbclFormatEventData(
             if (EventSize >= sizeof(ET_UEFI_PLATFORM_FIRMWARE_BLOB))
             {
                 return PhFormatString(
-                    L"Blob base: 0x%I64x\r\nBlob length: 0x%I64x",
+                    PhLocalizeString(L"Blob base: 0x%I64x\r\nBlob length: 0x%I64x"),
                     blob->BlobBase,
                     blob->BlobLength
                     );
@@ -2161,7 +2161,7 @@ VOID EtWbclLoadLiveLog(
     }
     else
     {
-        PhShowStatus(Context->WindowHandle, L"Unable to read the measured boot log", status, 0);
+        PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to read the measured boot log"), status, 0);
     }
 }
 
@@ -2200,7 +2200,7 @@ VOID EtWbclLoadFileLog(
         }
         else
         {
-            PhShowStatus(Context->WindowHandle, L"Unable to read the log file", status, 0);
+            PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to read the log file"), status, 0);
         }
     }
 
@@ -2220,10 +2220,10 @@ VOID EtWbclShowEntryDetails(
     PhInitializeStringBuilder(&stringBuilder, 0x200);
 
     typeName = EtWbclEventTypeToString(Entry->EventType);
-    PhAppendFormatStringBuilder(&stringBuilder, L"PCR index: %lu\r\n", Entry->PcrIndex);
-    PhAppendFormatStringBuilder(&stringBuilder, L"Event type: %s (0x%08lx)\r\n",
+    PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"PCR index: %lu\r\n"), Entry->PcrIndex);
+    PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"Event type: %s (0x%08lx)\r\n"),
         typeName ? typeName : L"Unknown", Entry->EventType);
-    PhAppendFormatStringBuilder(&stringBuilder, L"Digest (%s): ", EtWbclAlgorithmToString(Entry->FirstDigestAlg));
+    PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"Digest (%s): "), EtWbclAlgorithmToString(Entry->FirstDigestAlg));
 
     if (Entry->FirstDigestSize != 0)
     {
@@ -2232,25 +2232,25 @@ VOID EtWbclShowEntryDetails(
         PhDereferenceObject(hexString);
     }
 
-    PhAppendFormatStringBuilder(&stringBuilder, L"\r\nEvent size: %lu bytes\r\n\r\n", Entry->EventSize);
+    PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"\r\nEvent size: %lu bytes\r\n\r\n"), Entry->EventSize);
 
     if (Entry->Details)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Details:\r\n");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Details:\r\n"));
         PhAppendStringBuilder(&stringBuilder, &Entry->Details->sr);
         PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     }
 
     if (Entry->EventSize != 0)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"\r\nRaw event data:\r\n");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"\r\nRaw event data:\r\n"));
         hexString = PhBufferToHexString((PUCHAR)Entry->EventData, Entry->EventSize);
         PhAppendStringBuilder(&stringBuilder, &hexString->sr);
         PhDereferenceObject(hexString);
     }
 
     text = PhFinalStringBuilderString(&stringBuilder);
-    PhShowInformation2(Context->WindowHandle, L"Boot log entry", L"%s", text->Buffer);
+    PhShowInformation2(Context->WindowHandle, PhLocalizeString(L"Boot log entry"), L"%s", text->Buffer);
     PhDereferenceObject(text);
 }
 
@@ -2277,32 +2277,32 @@ static INT_PTR CALLBACK EtWbclGeneralDlgProc(
             listViewHandle = GetDlgItem(WindowHandle, IDC_WBCL_PROP_LIST);
 
             PhSetListViewStyle(listViewHandle, TRUE, TRUE);
-            PhAddListViewColumn(listViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, L"Property");
-            PhAddListViewColumn(listViewHandle, 1, 1, 1, LVCFMT_LEFT, 175, L"Value");
+            PhAddListViewColumn(listViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Property"));
+            PhAddListViewColumn(listViewHandle, 1, 1, 1, LVCFMT_LEFT, 175, PhLocalizeString(L"Value"));
             PhSetExtendedListView(listViewHandle);
 
-            PhAddListViewItem(listViewHandle, MAXINT, L"Index", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Index"), NULL);
             PhSetListViewSubItem(listViewHandle, 0, 1, PH_AUTO_T(PH_STRING, PhFormatUInt64(entry->Index, FALSE))->Buffer);
 
-            PhAddListViewItem(listViewHandle, MAXINT, L"PCR index", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"PCR index"), NULL);
             PhSetListViewSubItem(listViewHandle, 1, 1, PH_AUTO_T(PH_STRING, PhFormatUInt64(entry->PcrIndex, FALSE))->Buffer);
 
-            PhAddListViewItem(listViewHandle, MAXINT, L"Event type", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Event type"), NULL);
             PhSetListViewSubItem(listViewHandle, 2, 1, PH_AUTO_T(PH_STRING, PhFormatString(
                 L"%s (0x%08lx)",
                 EtWbclEventTypeToString(entry->EventType) ? EtWbclEventTypeToString(entry->EventType) : L"Unknown",
                 entry->EventType
                 ))->Buffer);
 
-            PhAddListViewItem(listViewHandle, MAXINT, L"Digest", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Digest"), NULL);
             PhSetListViewSubItem(listViewHandle, 3, 1, EtWbclAlgorithmToString(entry->FirstDigestAlg));
 
-            PhAddListViewItem(listViewHandle, MAXINT, L"Digest value", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Digest value"), NULL);
 
             if (entry->FirstDigestSize)
                 PhSetListViewSubItem(listViewHandle, 4, 1, PH_AUTO_T(PH_STRING, PhBufferToHexString((PUCHAR)entry->FirstDigest, entry->FirstDigestSize))->Buffer);
 
-            PhAddListViewItem(listViewHandle, MAXINT, L"Event size", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Event size"), NULL);
             PhSetListViewSubItem(listViewHandle, 5, 1, PH_AUTO_T(PH_STRING, PhFormatSize(entry->EventSize, ULONG_MAX))->Buffer);
         }
         return TRUE;
@@ -2327,7 +2327,7 @@ static INT_PTR CALLBACK EtWbclRawDlgProc(HWND hwndDlg, UINT uMsg, WPARAM wParam,
         PH_STRING_BUILDER sb;
         PhInitializeStringBuilder(&sb, 0x200);
         if (entry->Details) PhAppendStringBuilder(&sb, &entry->Details->sr);
-        PhAppendStringBuilder2(&sb, L"\r\n\r\nRaw event data:\r\n");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"\r\n\r\nRaw event data:\r\n"));
         if (entry->EventSize)
         {
             PPH_STRING hex = PhBufferToHexString((PUCHAR)entry->EventData, entry->EventSize);
@@ -2394,13 +2394,13 @@ INT_PTR CALLBACK EtWbclDlgProc(
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 50, L"#");
             PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 40, L"PCR");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 230, L"Event type");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 60, L"Digest");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 220, L"Digest value");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 60, L"Size");
-            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 400, L"Details");
-            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 260, L"PCR after event");
-            PhAddListViewColumn(context->ListViewHandle, 8, 8, 8, LVCFMT_LEFT, 110, L"PCR state");
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 230, PhLocalizeString(L"Event type"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 60, PhLocalizeString(L"Digest"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 220, PhLocalizeString(L"Digest value"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 60, PhLocalizeString(L"Size"));
+            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 400, PhLocalizeString(L"Details"));
+            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 260, PhLocalizeString(L"PCR after event"));
+            PhAddListViewColumn(context->ListViewHandle, 8, 8, 8, LVCFMT_LEFT, 110, PhLocalizeString(L"PCR state"));
     PhSetExtendedListView(context->ListViewHandle);
 
             ExtendedListView_SetCompareFunction(context->ListViewHandle, 0, EtWbclIndexCompareFunction);
@@ -2524,9 +2524,9 @@ INT_PTR CALLBACK EtWbclDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"&Properties", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"&Properties"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

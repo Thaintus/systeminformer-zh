@@ -102,7 +102,7 @@ VOID WeShowWindowsDialog(
         if (!NT_SUCCESS(PhCreateThreadEx(&WepWindowsDialogThreadHandle, WepShowWindowsDialogThread, context)))
         {
             PhDereferenceObject(context);
-            PhShowError2(ParentWindowHandle, L"Unable to create the window.", L"%s", L"");
+            PhShowError2(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), L"%s", L"");
             return;
         }
 
@@ -520,19 +520,19 @@ PPH_EMENU WepCreateWindowMenu(
 {
     PPH_EMENU_ITEM menuItem;
 
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_BRINGTOFRONT, L"Bring to front", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_RESTORE, L"Restore", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_MINIMIZE, L"Minimize", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_MAXIMIZE, L"Maximize", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_CLOSE, L"Close", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_DESTROY, L"Destroy", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_BRINGTOFRONT, PhLocalizeString(L"Bring to front"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_RESTORE, PhLocalizeString(L"Restore"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_MINIMIZE, PhLocalizeString(L"Minimize"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_MAXIMIZE, PhLocalizeString(L"Maximize"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_CLOSE, PhLocalizeString(L"Close"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_DESTROY, PhLocalizeString(L"Destroy"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(WindowMenu, PhCreateEMenuSeparator(), ULONG_MAX);
 
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_VISIBLE, L"Visible", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_ENABLED, L"Enabled", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_ALWAYSONTOP, L"Always on top", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_VISIBLE, PhLocalizeString(L"Visible"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_ENABLED, PhLocalizeString(L"Enabled"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_ALWAYSONTOP, PhLocalizeString(L"Always on top"), NULL, NULL), ULONG_MAX);
 
-    menuItem = PhCreateEMenuItem(0, 0, L"&Opacity", NULL, NULL);
+    menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Opacity"), NULL, NULL);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_10, L"&10%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_20, L"&20%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_30, L"&30%", NULL, NULL), ULONG_MAX);
@@ -542,25 +542,25 @@ PPH_EMENU WepCreateWindowMenu(
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_70, L"&70%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_80, L"&80%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_90, L"&90%", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_OPAQUE, L"&Opaque", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_OPAQUE, PhLocalizeString(L"&Opaque"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(WindowMenu, menuItem, ULONG_MAX);
 
     PhInsertEMenuItem(WindowMenu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_INSPECT, L"&Inspect", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_INSPECT, PhLocalizeString(L"&Inspect"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_SETDPI, L"DPI", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_OPENFILELOCATION, L"Open &file location", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_OPENFILELOCATION, PhLocalizeString(L"Open &file location"), NULL, NULL), ULONG_MAX);
 
     PhInsertEMenuItem(WindowMenu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_HIGHLIGHT, L"Highlight", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_GOTOPROCESS, L"Go to process...", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_GOTOTHREAD, L"Go to thread...", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_HIGHLIGHT, PhLocalizeString(L"Highlight"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_GOTOPROCESS, PhLocalizeString(L"Go to process..."), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_GOTOTHREAD, PhLocalizeString(L"Go to thread..."), NULL, NULL), ULONG_MAX);
     if (IncludeProperties)
-        PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_PROPERTIES, L"Properties", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_PROPERTIES, PhLocalizeString(L"Properties"), NULL, NULL), ULONG_MAX);
 
     if (IncludeCopy)
     {
         PhInsertEMenuItem(WindowMenu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_COPY, L"Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(WindowMenu, PhCreateEMenuItem(0, ID_WINDOW_COPY, PhLocalizeString(L"Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
     }
 
     return WindowMenu;
@@ -676,7 +676,7 @@ BOOLEAN WepExecuteWindowCommand(
             status = WeDestroyRemoteWindow(WindowHandle, clientId.UniqueProcess);
 
             if (!NT_SUCCESS(status))
-                PhShowStatus(ParentWindowHandle, L"Unable to destroy the window.", status, 0);
+                PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to destroy the window."), status, 0);
         }
         break;
     case ID_WINDOW_VISIBLE:
@@ -696,9 +696,9 @@ BOOLEAN WepExecuteWindowCommand(
                     {
                         showParents = MessageBoxW(
                             ParentWindowHandle,
-                            L"The parent window(s) of this window are currently invisible.\n\n"
-                            L"Do you want to make the parent window(s) visible along with this window?",
-                            L"Confirm Parent Visibility Change",
+                            PhLocalizeString(L"The parent window(s) of this window are currently invisible.\n\n"
+                            L"Do you want to make the parent window(s) visible along with this window?"),
+                            PhLocalizeString(L"Confirm Parent Visibility Change"),
                             MB_YESNO | MB_ICONQUESTION
                             ) == IDYES;
                         break;
@@ -784,7 +784,7 @@ BOOLEAN WepExecuteWindowCommand(
             }
             else
             {
-                PhShowError2(ParentWindowHandle, L"The process does not exist.", L"%s", L"");
+                PhShowError2(ParentWindowHandle, PhLocalizeString(L"The process does not exist."), L"%s", L"");
             }
         }
         break;
@@ -809,7 +809,7 @@ BOOLEAN WepExecuteWindowCommand(
             }
             else
             {
-                PhShowError2(ParentWindowHandle, L"The process does not exist.", L"%s", L"");
+                PhShowError2(ParentWindowHandle, PhLocalizeString(L"The process does not exist."), L"%s", L"");
             }
         }
         break;
@@ -852,8 +852,8 @@ BOOLEAN WepExecuteWindowCommand(
 
             while (PhaChoiceDialog(
                 ParentWindowHandle,
-                L"Enter new Window DPI:",
-                L"Enter new Window DPI:",
+                PhLocalizeString(L"Enter new Window DPI:"),
+                PhLocalizeString(L"Enter new Window DPI:"),
                 NULL,
                 0,
                 NULL,
@@ -1100,7 +1100,7 @@ INT_PTR CALLBACK WepWindowsDlgProc(
             WeInitializeWindowTree(WindowHandle, context->TreeNewHandle, &context->TreeContext);
             context->TreeContext.ColorNew = context->ColorNew;
             context->TreeContext.ColorRemoved = context->ColorRemoved;
-            TreeNew_SetEmptyText(context->TreeNewHandle, &WepEmptyWindowsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &WepEmptyWindowsText, 0);
             SetWindowFont(context->TreeNewHandle, context->TreeWindowFont, TRUE);
             WeInitializeWindowTreeImageList(&context->TreeContext, &context->Selector);
 
@@ -1110,13 +1110,13 @@ INT_PTR CALLBACK WepWindowsDlgProc(
             PhCreateSearchControl(
                 WindowHandle,
                 context->SearchBoxHandle,
-                L"Search Windows (Ctrl+K)",
+                PhLocalizeString(L"Search (Ctrl+K)"),
                 WepWindowsSearchControlCallback,
                 context
                 );
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
-            PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_SEARCHEDIT), NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_SEARCHEDIT), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_LIST), NULL, PH_ANCHOR_ALL);
 
             if (PhValidWindowPlacementFromSetting(SETTING_NAME_WINDOWS_WINDOW_POSITION))
@@ -1363,22 +1363,22 @@ INT_PTR CALLBACK WepWindowsDlgProc(
                     GetWindowRect(GetDlgItem(WindowHandle, IDC_OPTIONS), &rect);
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, enumMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_MESSAGEONLY, L"Enumerate message-only windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, enumNonVisibleItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_NONVISIBLE, L"Enumerate non-visible windows", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, enumMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_MESSAGEONLY, PhLocalizeString(L"Enumerate message-only windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, enumNonVisibleItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_NONVISIBLE, PhLocalizeString(L"Enumerate non-visible windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, highlightMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_MESSAGEONLY, L"Highlight message-only windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, highlightDefaultImeItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME, L"Highlight default IME windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME_COLOR, L"Default IME highlight color...", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, highlightMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_MESSAGEONLY, PhLocalizeString(L"Highlight message-only windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, highlightDefaultImeItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME, PhLocalizeString(L"Highlight default IME windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME_COLOR, PhLocalizeString(L"Default IME highlight color..."), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, iconsItem = PhCreateEMenuItem(0, 1, L"Enable icons", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, iconsItem = PhCreateEMenuItem(0, 1, PhLocalizeString(L"Enable icons"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, desktopItem = PhCreateEMenuItem(0, 3, L"Show desktop windows", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, desktopItem = PhCreateEMenuItem(0, 3, PhLocalizeString(L"Show desktop windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, findSnapshotItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_FIND_SNAPSHOT, L"Use snapshot window finder", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, findSnapshotItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_FIND_SNAPSHOT, PhLocalizeString(L"Use snapshot window finder"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, parentChildItem = PhCreateEMenuItem(0, ID_VIEW_MODE_PARENTCHILD, L"Enumerate windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, zOrderItem = PhCreateEMenuItem(0, ID_VIEW_MODE_ZORDER, L"Enumerate windows by z-order", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, ownerItem = PhCreateEMenuItem(0, ID_VIEW_MODE_OWNER, L"Enumerate windows by owner", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, parentChildItem = PhCreateEMenuItem(0, ID_VIEW_MODE_PARENTCHILD, PhLocalizeString(L"Enumerate windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, zOrderItem = PhCreateEMenuItem(0, ID_VIEW_MODE_ZORDER, PhLocalizeString(L"Enumerate windows by z-order"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, ownerItem = PhCreateEMenuItem(0, ID_VIEW_MODE_OWNER, PhLocalizeString(L"Enumerate windows by owner"), NULL, NULL), ULONG_MAX);
 
                     if (PhGetIntegerSetting(SETTING_NAME_WINDOW_ENUM_MESSAGEONLY))
                         enumMessageOnlyItem->Flags |= PH_EMENU_CHECKED;
@@ -1689,7 +1689,7 @@ INT_PTR CALLBACK WepWindowsDlgProc(
                         }
                         else
                         {
-                            PhShowError2(WindowHandle, L"The process does not exist.", L"%s", L"");
+                            PhShowError2(WindowHandle, PhLocalizeString(L"The process does not exist."), L"%s", L"");
                         }
                     }
                 }
@@ -1714,7 +1714,7 @@ INT_PTR CALLBACK WepWindowsDlgProc(
                         }
                         else
                         {
-                            PhShowError2(WindowHandle, L"The process does not exist.", L"%s", L"");
+                            PhShowError2(WindowHandle, PhLocalizeString(L"The process does not exist."), L"%s", L"");
                         }
                     }
                 }
@@ -1787,8 +1787,8 @@ INT_PTR CALLBACK WepWindowsDlgProc(
 
                         while (PhaChoiceDialog(
                             WindowHandle,
-                            L"Enter new Window DPI:",
-                            L"Enter new Window DPI:",
+                            PhLocalizeString(L"Enter new Window DPI:"),
+                            PhLocalizeString(L"Enter new Window DPI:"),
                             NULL,
                             0,
                             NULL,
@@ -1820,11 +1820,11 @@ INT_PTR CALLBACK WepWindowsDlgProc(
 
                     if (context->ProviderPaused)
                     {
-                        SetWindowText(context->PauseResumeButtonHandle, L"Resume");
+                        SetWindowText(context->PauseResumeButtonHandle, PhLocalizeString(L"Resume"));
                     }
                     else
                     {
-                        SetWindowText(context->PauseResumeButtonHandle, L"Pause");
+                        SetWindowText(context->PauseResumeButtonHandle, PhLocalizeString(L"Pause"));
                     }
                 }
                 break;
@@ -2126,7 +2126,7 @@ INT_PTR CALLBACK WepWindowsPageProc(
             WeInitializeWindowTree(WindowHandle, context->TreeNewHandle, &context->TreeContext);
             context->TreeContext.ColorNew = context->ColorNew;
             context->TreeContext.ColorRemoved = context->ColorRemoved;
-            TreeNew_SetEmptyText(context->TreeNewHandle, &WepEmptyWindowsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &WepEmptyWindowsText, 0);
             SetWindowFont(context->TreeNewHandle, context->TreeWindowFont, TRUE);
             WeInitializeWindowTreeImageList(&context->TreeContext, &context->Selector);
 
@@ -2136,13 +2136,13 @@ INT_PTR CALLBACK WepWindowsPageProc(
             PhCreateSearchControl(
                 WindowHandle,
                 context->SearchBoxHandle,
-                L"Search Windows (Ctrl+K)",
+                PhLocalizeString(L"Search (Ctrl+K)"),
                 WepWindowsSearchControlCallback,
                 context
                 );
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
-            PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_SEARCHEDIT), NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_SEARCHEDIT), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_LIST), NULL, PH_ANCHOR_ALL);
 
             if (PhValidWindowPlacementFromSetting(SETTING_NAME_WINDOWS_WINDOW_POSITION))
@@ -2458,20 +2458,20 @@ INT_PTR CALLBACK WepWindowsPageProc(
                     GetWindowRect(GetDlgItem(WindowHandle, IDC_OPTIONS), &rect);
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, enumMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_MESSAGEONLY, L"Enumerate message-only windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, enumNonVisibleItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_NONVISIBLE, L"Enumerate non-visible windows", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, enumMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_MESSAGEONLY, PhLocalizeString(L"Enumerate message-only windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, enumNonVisibleItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_NONVISIBLE, PhLocalizeString(L"Enumerate non-visible windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, highlightMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_MESSAGEONLY, L"Highlight message-only windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, highlightDefaultImeItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME, L"Highlight default IME windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME_COLOR, L"Default IME highlight color...", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, highlightMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_MESSAGEONLY, PhLocalizeString(L"Highlight message-only windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, highlightDefaultImeItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME, PhLocalizeString(L"Highlight default IME windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_HIGHLIGHT_DEFAULTIME_COLOR, PhLocalizeString(L"Default IME highlight color..."), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, iconsItem = PhCreateEMenuItem(0, 1, L"Enable icons", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, iconsItem = PhCreateEMenuItem(0, 1, PhLocalizeString(L"Enable icons"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, desktopItem = PhCreateEMenuItem(0, 3, L"Show desktop windows", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, desktopItem = PhCreateEMenuItem(0, 3, PhLocalizeString(L"Show desktop windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, parentChildItem = PhCreateEMenuItem(0, ID_VIEW_MODE_PARENTCHILD, L"Enumerate windows", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, zOrderItem = PhCreateEMenuItem(0, ID_VIEW_MODE_ZORDER, L"Enumerate windows by z-order", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, ownerItem = PhCreateEMenuItem(0, ID_VIEW_MODE_OWNER, L"Enumerate windows by owner", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, parentChildItem = PhCreateEMenuItem(0, ID_VIEW_MODE_PARENTCHILD, PhLocalizeString(L"Enumerate windows"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, zOrderItem = PhCreateEMenuItem(0, ID_VIEW_MODE_ZORDER, PhLocalizeString(L"Enumerate windows by z-order"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, ownerItem = PhCreateEMenuItem(0, ID_VIEW_MODE_OWNER, PhLocalizeString(L"Enumerate windows by owner"), NULL, NULL), ULONG_MAX);
 
                     if (PhGetIntegerSetting(SETTING_NAME_WINDOW_ENUM_MESSAGEONLY))
                         enumMessageOnlyItem->Flags |= PH_EMENU_CHECKED;
@@ -2702,7 +2702,7 @@ INT_PTR CALLBACK WepWindowsPageProc(
                             );
 
                         if (!NT_SUCCESS(status))
-                            PhShowStatus(WindowHandle, L"Unable to destroy the window.", status, 0);
+                            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to destroy the window."), status, 0);
                     }
                 }
                 break;
@@ -2804,7 +2804,7 @@ INT_PTR CALLBACK WepWindowsPageProc(
                         }
                         else
                         {
-                            PhShowError2(WindowHandle, L"The window does not exist.", L"%s", L"");
+                            PhShowError2(WindowHandle, PhLocalizeString(L"The window does not exist."), L"%s", L"");
                         }
                     }
                 }
@@ -2861,7 +2861,7 @@ INT_PTR CALLBACK WepWindowsPageProc(
                     {
                         if (!WeShowWindowProperties(WindowHandle, selectedNode->WindowHandle))
                         {
-                            PhShowError2(WindowHandle, L"The window does not exist.", L"%s", L"");
+                            PhShowError2(WindowHandle, PhLocalizeString(L"The window does not exist."), L"%s", L"");
                         }
                     }
                 }
@@ -2885,8 +2885,8 @@ INT_PTR CALLBACK WepWindowsPageProc(
 
                         while (PhaChoiceDialog(
                             WindowHandle,
-                            L"Enter new Window DPI:",
-                            L"Enter new Window DPI:",
+                            PhLocalizeString(L"Enter new Window DPI:"),
+                            PhLocalizeString(L"Enter new Window DPI:"),
                             NULL,
                             0,
                             NULL,
@@ -2918,11 +2918,11 @@ INT_PTR CALLBACK WepWindowsPageProc(
 
                     if (context->ProviderPaused)
                     {
-                        SetWindowText(context->PauseResumeButtonHandle, L"Resume");
+                        SetWindowText(context->PauseResumeButtonHandle, PhLocalizeString(L"Resume"));
                     }
                     else
                     {
-                        SetWindowText(context->PauseResumeButtonHandle, L"Pause");
+                        SetWindowText(context->PauseResumeButtonHandle, PhLocalizeString(L"Pause"));
                     }
                 }
                 break;

@@ -164,7 +164,7 @@ VOID PvPeGetMuiInfo(
     ListView_DeleteAllItems(ListViewHandle);
     ListView_EnableGroupView(ListViewHandle, TRUE);
     PhAddListViewGroup(ListViewHandle, 0, L"MUI");
-    PhAddListViewGroup(ListViewHandle, 1, L"Checksums");
+    PhAddListViewGroup(ListViewHandle, 1, PhLocalizeString(L"Checksums"));
     PhAddListViewGroup(ListViewHandle, 2, L"MainNameTypes");
     PhAddListViewGroup(ListViewHandle, 3, L"MainTypeIDs");
     PhAddListViewGroup(ListViewHandle, 4, L"TypeNames");
@@ -260,8 +260,8 @@ INT_PTR CALLBACK PvpPeMuiResourceDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 150, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 150, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(L"ImageMuiListViewColumns", context->ListViewHandle);
             PvConfigTreeBorders(context->ListViewHandle);
@@ -335,7 +335,7 @@ INT_PTR CALLBACK PvpPeMuiResourceDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PvInsertCopyListViewEMenuItem(menu, USHRT_MAX, context->ListViewHandle);
 
                     item = PhShowEMenu(

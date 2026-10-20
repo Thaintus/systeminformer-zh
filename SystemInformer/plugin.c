@@ -359,7 +359,7 @@ VOID PhpShowPluginErrorMessage(
             &stringBuilder,
             L"%s: %s (0x%lx)\n\n",
             baseName->Buffer,
-            PhGetStringOrDefault(loadError->ErrorMessage, L"An unknown error occurred."),
+            PhGetStringOrDefault(loadError->ErrorMessage, PhLocalizeString(L"An unknown error occurred.")),
             loadError->Status
             );
 
@@ -373,7 +373,7 @@ VOID PhpShowPluginErrorMessage(
         NULL,
         TD_CLOSE_BUTTON,
         TD_ERROR_ICON,
-        L"Unable to load the following plugin(s)",
+        PhLocalizeString(L"Unable to load the following plugin(s)"),
         L"%s",
         PhGetString(PhFinalStringBuilderString(&stringBuilder))
         ))
@@ -1139,9 +1139,15 @@ BOOLEAN PhPluginAddTreeNewColumn(
     _In_opt_ PPH_PLUGIN_TREENEW_SORT_FUNCTION SortFunction
     )
 {
+    PH_TREENEW_COLUMN displayColumn = *Column;
+
+    // Column identities, callbacks and caller-owned descriptors remain stable.
+    // Only the copy passed to the visible header receives the translated label.
+    displayColumn.Text = PhLocalizeString(Column->Text);
+
     return !!PhCmCreateColumn(
         CmData,
-        Column,
+        &displayColumn,
         Plugin,
         SubId,
         Context,

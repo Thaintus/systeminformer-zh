@@ -410,7 +410,7 @@ NTSTATUS NTAPI UpdateWinHttpTransferCallbackStage5(
             LARGE_INTEGER allocationSize;
             PPH_STRING string;
 
-            string = PhFormatString(L"Downloading release %s...", PhGetStringOrEmpty(updater->Version));
+            string = PhFormatString(PhLocalizeString(L"Downloading release %s..."), PhGetStringOrEmpty(updater->Version));
             UpdateSetDialogInitialProgressText(updater, string->Buffer);
             PhDereferenceObject(string);
 

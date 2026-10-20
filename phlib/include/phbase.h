@@ -49,5 +49,6 @@
 #include <phconfig.h>
 #include <phbasesup.h>
 #include <phdata.h>
+#include <localization.h>
 
 #endif

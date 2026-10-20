@@ -112,7 +112,7 @@ VOID ShowCheckForUpdatesDialog(
     config.lpCallbackData = (LONG_PTR)Context;
     config.cxWidth = 200;
 
-    config.pszWindowTitle = L"System Informer - Updater";
+    config.pszWindowTitle = PhLocalizeString(L"System Informer - Updater");
 
     switch (Context->Channel)
     {
@@ -162,8 +162,8 @@ VOID ShowCheckForUpdatesDialog(
     {
         config.pButtons = UpdateTaskDialogButtonArray;
         config.cButtons = RTL_NUMBER_OF(UpdateTaskDialogButtonArray);
-        config.pszMainInstruction = L"Check for an updated System Informer release?";
-        config.pszContent = L"Click Check to continue.";
+        config.pszMainInstruction = PhLocalizeString(L"Check for an updated System Informer release?");
+        config.pszContent = PhLocalizeString(L"Click Check to continue.");
     }
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);

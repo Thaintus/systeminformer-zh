@@ -1,0 +1,62 @@
+file,line,status,english,zh-CN,pattern,source_evidence
+plugins/ExtendedNotifications/main.c,1003,connected-description,Log files (*.txt;*.log),日志文件 (*.txt;*.log),*.txt;*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedNotifications/main.c,1004,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedServices/recovery.c,378,connected-description,Executable files (*.exe;*.cmd;*.bat),可执行文件 (*.exe;*.cmd;*.bat),*.exe;*.cmd;*.bat,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedServices/recovery.c,379,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedTools/firmware_editor.c,214,connected-description,Binary files (*.bin),二进制文件 (*.bin),*.bin,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedTools/firmware_editor.c,215,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedTools/tpm_editor.c,202,connected-description,Binary files (*.bin),二进制文件 (*.bin),*.bin,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedTools/tpm_editor.c,203,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedTools/wbcl.c,2174,connected-description,Measured boot logs (*.log),度量启动日志 (*.log),*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/ExtendedTools/wbcl.c,2175,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/NetworkTools/options.c,131,connected-description,GeoIP.conf files (*.conf),GeoIP.conf 配置文件 (*.conf),*.conf,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/NetworkTools/options.c,132,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/OnlineChecks/main.c,403,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/UserNotes/main.c,342,connected-description,Executable files (*.exe),可执行文件 (*.exe),*.exe,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/UserNotes/main.c,343,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/actions.c,4084,connected-description,DLL files (*.dll),DLL 文件 (*.dll),*.dll,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/actions.c,4085,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/hidnproc.c,379,connected-description,Text files (*.txt),文本文件 (*.txt),*.txt,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/hidnproc.c,380,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/infodlg.c,134,connected-description,Text files (*.txt),文本文件 (*.txt),*.txt,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/infodlg.c,135,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/kdump.c,331,connected-description,Dump files (*.dmp),转储文件 (*.dmp),*.dmp,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/kdump.c,332,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/logwnd.c,278,connected-description,Text files (*.txt),文本文件 (*.txt),*.txt,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/logwnd.c,279,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1302,connected-description,Text files (*.txt;*.log),文本文件 (*.txt;*.log),*.txt;*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1303,connected-description,Comma-separated values (*.csv),逗号分隔值 (*.csv),*.csv,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1304,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1586,connected-description,Executable files (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),可执行文件 (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1587,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mdump.c,84,connected-description,Dump files (*.dmp),转储文件 (*.dmp),*.dmp,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mdump.c,85,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/memedit.c,366,connected-description,Binary files (*.bin),二进制文件 (*.bin),*.bin,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/memedit.c,367,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/memrslt.c,393,connected-description,Text files (*.txt),文本文件 (*.txt),*.txt,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/memrslt.c,394,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmem.c,411,connected-description,Text files (*.txt;*.log),文本文件 (*.txt;*.log),*.txt;*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmem.c,412,connected-description,Comma-separated values (*.csv),逗号分隔值 (*.csv),*.csv,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmem.c,413,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmem.c,725,connected-description,Binary files (*.bin),二进制文件 (*.bin),*.bin,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmem.c,726,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmod.c,584,connected-description,Text files (*.txt;*.log),文本文件 (*.txt;*.log),*.txt;*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmod.c,585,connected-description,Comma-separated values (*.csv),逗号分隔值 (*.csv),*.csv,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgmod.c,586,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgthrd.c,845,connected-description,Text files (*.txt;*.log),文本文件 (*.txt;*.log),*.txt;*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgthrd.c,846,connected-description,Comma-separated values (*.csv),逗号分隔值 (*.csv),*.csv,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/prpgthrd.c,847,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/runas.c,1593,connected-description,Programs (*.exe;*.pif;*.com;*.bat),程序 (*.exe;*.pif;*.com;*.bat),*.exe;*.pif;*.com;*.bat,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/runas.c,1594,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/runas.c,3452,connected-description,Executable files (*.exe;*.pif;*.com;*.bat;*.cmd),可执行文件 (*.exe;*.pif;*.com;*.bat;*.cmd),*.exe;*.pif;*.com;*.bat;*.cmd,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/runas.c,3453,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/runaspkg.c,931,connected-description,Executable files (*.exe;*.pif;*.com;*.bat;*.cmd),可执行文件 (*.exe;*.pif;*.com;*.bat;*.cmd),*.exe;*.pif;*.com;*.bat;*.cmd,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/runaspkg.c,932,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/srvcr.c,172,connected-description,Executable files (*.exe;*.sys),可执行文件 (*.exe;*.sys),*.exe;*.sys,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/srvcr.c,173,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/srvprp.c,684,connected-description,Executable files (*.exe;*.sys),可执行文件 (*.exe;*.sys),*.exe;*.sys,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/srvprp.c,685,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+tools/peview/resprp.c,142,connected-description,Resource data (*.data),资源数据 (*.data),*.data,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+tools/peview/resprp.c,143,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+tools/peview/start.c,934,connected-description,Supported files (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),支持的文件 (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+tools/peview/start.c,935,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run

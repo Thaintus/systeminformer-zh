@@ -209,25 +209,22 @@ static CONST PH_KEY_VALUE_PAIR PhProtectedSignerStrings[] =
 static_assert(RTL_NUMBER_OF(PhProtectedTypeStrings) == PsProtectedTypeMax, "PsProtectedTypeStrings must equal PsProtectedTypeMax (value offsets)");
 static_assert(RTL_NUMBER_OF(PhProtectedSignerStrings) == PsProtectedSignerMax, "PhProtectedSignerStrings must equal PsProtectedSignerMax (value offsets)");
 
-PPH_STRING PhGetProcessProtectionString(
+static PPH_STRING PhpGetProcessProtectionString(
     _In_ PS_PROTECTION Protection,
-    _In_ BOOLEAN IsSecureProcess
+    _In_ BOOLEAN IsSecureProcess,
+    _In_ BOOLEAN ForDisplay
     )
 {
     if (Protection.Level)
     {
-        static PPH_STRING PhpProtectionNoneString = NULL;
         PH_FORMAT format[6];
         ULONG count = 0;
         PCWSTR type;
         PCWSTR signer;
 
-        if (!PhpProtectionNoneString)
-            PhpProtectionNoneString = PhCreateString(L"None");
-
         if (IsSecureProcess)
         {
-            PhInitFormatS(&format[count++], L"Secure ");
+            PhInitFormatS(&format[count++], ForDisplay ? PhLocalizeString(L"Secure ") : L"Secure ");
         }
 
         if (PhIndexStringSiKeyValuePairs(
@@ -237,11 +234,11 @@ PPH_STRING PhGetProcessProtectionString(
             &type
             ))
         {
-            PhInitFormatS(&format[count++], type);
+            PhInitFormatS(&format[count++], ForDisplay ? PhLocalizeStringContext(L"process-protection", type) : type);
         }
         else
         {
-            PhInitFormatS(&format[count++], L"Unknown");
+            PhInitFormatS(&format[count++], ForDisplay ? PhLocalizeString(L"Unknown") : L"Unknown");
         }
 
         if (PhIndexStringSiKeyValuePairs(
@@ -258,32 +255,44 @@ PPH_STRING PhGetProcessProtectionString(
         else
         {
             PhInitFormatS(&format[count++], L" (");
-            PhInitFormatS(&format[count++], L"Unknown");
+            PhInitFormatS(&format[count++], ForDisplay ? PhLocalizeString(L"Unknown") : L"Unknown");
             PhInitFormatS(&format[count++], L")");
         }
 
         if (Protection.Audit)
         {
-            PhInitFormatS(&format[count++], L" (Audit)");
+            PhInitFormatS(&format[count++], ForDisplay ? PhLocalizeString(L" (Audit)") : L" (Audit)");
         }
 
         return PhFormat(format, count, 10);
     }
     else
     {
-        static PPH_STRING PhpProtectionSecureIUMString = NULL;
-
-        if (!PhpProtectionSecureIUMString)
-            PhpProtectionSecureIUMString = PhCreateString(L"Secure (IUM)");
-
         if (IsSecureProcess)
         {
-            return PhReferenceObject(PhpProtectionSecureIUMString);
+            return PhCreateString(ForDisplay ? PhLocalizeStringContext(L"process-protection", L"Secure (IUM)") : L"Secure (IUM)");
         }
     }
 
     return NULL;
 }
+
+PPH_STRING PhGetProcessProtectionString(
+    _In_ PS_PROTECTION Protection,
+    _In_ BOOLEAN IsSecureProcess
+    )
+{
+    return PhpGetProcessProtectionString(Protection, IsSecureProcess, FALSE);
+}
+
+PPH_STRING PhGetProcessProtectionStringForDisplay(
+    _In_ PS_PROTECTION Protection,
+    _In_ BOOLEAN IsSecureProcess
+    )
+{
+    return PhpGetProcessProtectionString(Protection, IsSecureProcess, TRUE);
+}
+
 
 /**
  * Determines the OS compatibility context of a process.
@@ -1064,7 +1073,7 @@ VOID PhShellExecuteUserString(
 
     if (!(applicationDirectory = PhGetApplicationDirectoryWin32()))
     {
-        PhShowStatus(WindowHandle, L"Unable to locate the application directory.", STATUS_NOT_FOUND, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to locate the application directory."), STATUS_NOT_FOUND, 0);
         return;
     }
 
@@ -1190,7 +1199,7 @@ VOID PhShellExecuteUserString(
                 ntMessage = PhGetNtMessage(status);
                 PhShowError2(
                     WindowHandle,
-                    L"Unable to execute the command.",
+                    PhLocalizeString(L"Unable to execute the command."),
                     L"%s\n%s",
                     PhGetStringOrDefault(ntMessage, L"An unknown error occurred."),
                     ErrorMessage
@@ -1199,7 +1208,7 @@ VOID PhShellExecuteUserString(
             }
             else
             {
-                PhShowStatus(WindowHandle, L"Unable to execute the command.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the command."), status, 0);
             }
         }
     }
@@ -1865,13 +1874,13 @@ VOID PhInitializeTreeNewColumnMenuEx(
     Data->Selection = NULL;
     Data->ProcessedId = 0;
 
-    sizeColumnToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_COLUMN_TO_FIT_ID, L"Size column to fit", NULL, NULL);
-    sizeAllColumnsToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_ALL_COLUMNS_TO_FIT_ID, L"Size all columns to fit", NULL, NULL);
+    sizeColumnToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_COLUMN_TO_FIT_ID, PhLocalizeString(L"Size column to fit"), NULL, NULL);
+    sizeAllColumnsToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_ALL_COLUMNS_TO_FIT_ID, PhLocalizeString(L"Size all columns to fit"), NULL, NULL);
 
     if (!(Flags & PH_TN_COLUMN_MENU_NO_VISIBILITY))
     {
-        hideColumnMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_HIDE_COLUMN_ID, L"Hide column", NULL, NULL);
-        chooseColumnsMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_CHOOSE_COLUMNS_ID, L"Choose columns...", NULL, NULL);
+        hideColumnMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_HIDE_COLUMN_ID, PhLocalizeString(L"Hide column"), NULL, NULL);
+        chooseColumnsMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_CHOOSE_COLUMNS_ID, PhLocalizeString(L"Choose columns..."), NULL, NULL);
     }
 
     if (Flags & PH_TN_COLUMN_MENU_SHOW_RESET_SORT)
@@ -1882,7 +1891,7 @@ VOID PhInitializeTreeNewColumnMenuEx(
         TreeNew_GetSort(Data->TreeNewHandle, &sortColumn, &sortOrder);
 
         if (sortOrder != Data->DefaultSortOrder || (Data->DefaultSortOrder != NoSortOrder && sortColumn != Data->DefaultSortColumn))
-            resetSortMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_RESET_SORT_ID, L"Reset sort", NULL, NULL);
+            resetSortMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_RESET_SORT_ID, PhLocalizeString(L"Reset sort"), NULL, NULL);
     }
 
     PhInsertEMenuItem(Data->Menu, sizeColumnToFitMenuItem, ULONG_MAX);
@@ -2216,7 +2225,7 @@ BOOLEAN PhInsertCopyCellEMenuItem(
 
     PhInitializeStringRefLongHint(&columnText, Column->Text);
     escapedText = PhEscapeStringForMenuPrefix(&columnText);
-    PhInitFormatS(&format[0], L"Copy \""); // Copy \"%s\"
+    PhInitFormatS(&format[0], PhLocalizeString(L"Copy \"")); // Copy \"%s\"
     PhInitFormatSR(&format[1], escapedText->sr);
     PhInitFormatS(&format[2], L"\"");
     menuItemText = PhFormat(format, RTL_NUMBER_OF(format), 0);
@@ -2350,7 +2359,7 @@ BOOLEAN PhInsertCopyListViewEMenuItem(
     indexInParent++;
 
     escapedText = PhEscapeStringForMenuPrefix(&columnText);
-    PhInitFormatS(&format[0], L"Copy \""); // Copy \"%s\"
+    PhInitFormatS(&format[0], PhLocalizeString(L"Copy \"")); // Copy \"%s\"
     PhInitFormatSR(&format[1], escapedText->sr);
     PhInitFormatS(&format[2], L"\"");
     menuItemText = PhFormat(format, RTL_NUMBER_OF(format), 0);
@@ -2534,7 +2543,7 @@ VOID PhShellOpenKey(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(WindowHandle, L"Unable to execute the program.", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the program."), status, 0);
         return;
     }
 
@@ -2564,7 +2573,7 @@ VOID PhShellOpenKey(
 
         if (!NT_SUCCESS(status))
         {
-            PhShowStatus(WindowHandle, L"Unable to execute the program.", status, 0);
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the program."), status, 0);
         }
     }
     else
@@ -2582,7 +2591,7 @@ VOID PhShellOpenKey(
 
         if (!NT_SUCCESS(status))
         {
-            PhShowStatus(WindowHandle, L"Unable to execute the program.", status, 0);
+            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to execute the program."), status, 0);
         }
     }
 

@@ -138,7 +138,7 @@ PPH_STRING PhGetProcessTooltipText(
 
         if (!PhIsNullOrEmptyString(tempString))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"File:\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"File:\n"));
             PhAppendStringBuilder(&stringBuilder, &tempString->sr);
             PhAppendCharStringBuilder(&stringBuilder, L'\n');
         }
@@ -163,7 +163,7 @@ PPH_STRING PhGetProcessTooltipText(
             switch (Process->KnownProcessType & KnownProcessTypeMask)
             {
             case ServiceHostProcessType:
-                PhAppendStringBuilder2(&stringBuilder, L"Service group name:\n    ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Service group name:\n    "));
                 PhAppendStringBuilder(&stringBuilder, &knownCommandLine.ServiceHost.GroupName->sr);
                 PhAppendCharStringBuilder(&stringBuilder, L'\n');
                 break;
@@ -185,7 +185,7 @@ PPH_STRING PhGetProcessTooltipText(
 
                         if (!PhIsNullOrEmptyString(tempString))
                         {
-                            PhAppendStringBuilder2(&stringBuilder, L"Run DLL target file:\n");
+                            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Run DLL target file:\n"));
                             PhAppendStringBuilder(&stringBuilder, &tempString->sr);
                             PhAppendCharStringBuilder(&stringBuilder, L'\n');
                         }
@@ -202,7 +202,7 @@ PPH_STRING PhGetProcessTooltipText(
                     PH_IMAGE_VERSION_INFO versionInfo;
                     PPH_STRING guidString;
 
-                    PhAppendStringBuilder2(&stringBuilder, L"COM target:\n");
+                    PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"COM target:\n"));
 
                     if (knownCommandLine.ComSurrogate.Name)
                     {
@@ -233,7 +233,7 @@ PPH_STRING PhGetProcessTooltipText(
 
                         if (!PhIsNullOrEmptyString(tempString))
                         {
-                            PhAppendStringBuilder2(&stringBuilder, L"COM target file:\n");
+                            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"COM target file:\n"));
                             PhAppendStringBuilder(&stringBuilder, &tempString->sr);
                             PhAppendCharStringBuilder(&stringBuilder, L'\n');
                         }
@@ -278,7 +278,7 @@ PPH_STRING PhGetProcessTooltipText(
 
         qsort(serviceList->Items, serviceList->Count, sizeof(PPH_SERVICE_ITEM), ServiceForTooltipCompare);
 
-        PhAppendStringBuilder2(&stringBuilder, L"Services:\n");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Services:\n"));
 
         // Add the services.
         for (i = 0; i < serviceList->Count; i++)
@@ -309,7 +309,7 @@ PPH_STRING PhGetProcessTooltipText(
 
             if (tasks.String->Length != 0)
             {
-                PhAppendStringBuilder2(&stringBuilder, L"Tasks:\n");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Tasks:\n"));
                 PhAppendStringBuilder(&stringBuilder, &tasks.String->sr);
             }
 
@@ -326,7 +326,7 @@ PPH_STRING PhGetProcessTooltipText(
 
             if (drivers.String->Length != 0)
             {
-                PhAppendStringBuilder2(&stringBuilder, L"Drivers:\n");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Drivers:\n"));
                 PhAppendStringBuilder(&stringBuilder, &drivers.String->sr);
             }
 
@@ -362,7 +362,7 @@ PPH_STRING PhGetProcessTooltipText(
 
             if (provider.String->Length != 0)
             {
-                PhAppendStringBuilder2(&stringBuilder, L"WMI Providers:\n");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"WMI Providers:\n"));
                 PhAppendStringBuilder(&stringBuilder, &provider.String->sr);
             }
 
@@ -398,9 +398,9 @@ PPH_STRING PhGetProcessTooltipText(
             if (Process->VerifyResult == VrTrusted)
             {
                 if (!PhIsNullOrEmptyString(Process->VerifySignerName))
-                    PhAppendFormatStringBuilder(&notes, L"    Signer: %s\n", Process->VerifySignerName->Buffer);
+                    PhAppendFormatStringBuilder(&notes, PhLocalizeString(L"    Signer: %s\n"), Process->VerifySignerName->Buffer);
                 else
-                    PhAppendStringBuilder2(&notes, L"    Signed.\n");
+                    PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Signed.\n"));
             }
             else if (Process->VerifyResult == VrUnknown)
             {
@@ -408,7 +408,7 @@ PPH_STRING PhGetProcessTooltipText(
             }
             else if (Process->VerifyResult != VrNoSignature)
             {
-                PhAppendStringBuilder2(&notes, L"    Signature invalid.\n");
+                PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Signature invalid.\n"));
             }
         }
 
@@ -416,7 +416,7 @@ PPH_STRING PhGetProcessTooltipText(
         {
             PhAppendFormatStringBuilder(
                 &notes,
-                L"    Image is probably packed (%lu %ls over %lu %ls).\n",
+                PhLocalizeString(L"    Image is probably packed (%lu %ls over %lu %ls).\n"),
                 Process->ImportFunctions,
                 Process->ImportFunctions == 1 ? L"import" : L"imports",
                 Process->ImportModules,
@@ -428,7 +428,7 @@ PPH_STRING PhGetProcessTooltipText(
         {
             PhAppendFormatStringBuilder(
                 &notes,
-                L"    Low image coherency: %.2f%%\n",
+                PhLocalizeString(L"    Low image coherency: %.2f%%\n"),
                 (Process->ImageCoherency * 100.0f)
                 );
         }
@@ -447,19 +447,19 @@ PPH_STRING PhGetProcessTooltipText(
             else
                 description = L"Console host";
 
-            clientIdString = PhGetClientIdName(&clientId);
+            clientIdString = PhGetClientIdNameForDisplay(&clientId);
             PhAppendFormatStringBuilder(&notes, L"    %s: %s\n", description, clientIdString->Buffer);
             PhDereferenceObject(clientIdString);
         }
 
         if (Process->PackageFullName)
         {
-            PhAppendFormatStringBuilder(&notes, L"    Package name: %s\n", Process->PackageFullName->Buffer);
+            PhAppendFormatStringBuilder(&notes, PhLocalizeString(L"    Package name: %s\n"), Process->PackageFullName->Buffer);
         }
 
         if (notes.String->Length != 0)
         {
-            PhAppendStringBuilder2(&stringBuilder, L"Notes:\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Notes:\n"));
             PhAppendStringBuilder(&stringBuilder, &notes.String->sr);
         }
 
@@ -467,48 +467,48 @@ PPH_STRING PhGetProcessTooltipText(
         PhInitializeStringBuilder(&notes, 40);
 
         if (Process->IsSystemProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a system process (TCB).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a system process (TCB).\n"));
         if (Process->IsBeingDebugged)
-            PhAppendStringBuilder2(&notes, L"    Process is being debugged.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is being debugged.\n"));
         if (Process->IsSuspended)
-            PhAppendStringBuilder2(&notes, L"    Process is suspended.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is suspended.\n"));
         if (Process->IsFrozenProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is in deep freeze (suspended).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is in deep freeze (suspended).\n"));
         if (Process->IsDotNet)
-            PhAppendStringBuilder2(&notes, L"    Process is managed (.NET).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is managed (.NET).\n"));
         if (Process->IsElevated)
         {
             if (Process->ElevationType == TokenElevationTypeDefault)
-                PhAppendStringBuilder2(&notes, L"    Process is default elevated.\n");
+                PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is default elevated.\n"));
             else if (Process->ElevationType == TokenElevationTypeFull)
-                PhAppendStringBuilder2(&notes, L"    Process is full elevated.\n");
+                PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is full elevated.\n"));
             else if (Process->ElevationType == TokenElevationTypeLimited)
-                PhAppendStringBuilder2(&notes, L"    Process is limited elevated.\n");
+                PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is limited elevated.\n"));
             else
-                PhAppendStringBuilder2(&notes, L"    Process is elevated.\n");
+                PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is elevated.\n"));
         }
         if (Process->IsUIAccessEnabled)
-            PhAppendStringBuilder2(&notes, L"    Process is UIAccess.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is UIAccess.\n"));
         if (Process->IsImmersive)
-            PhAppendStringBuilder2(&notes, L"    Process is a Modern UI app.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a Modern UI app.\n"));
         if (Process->IsInJob)
-            PhAppendStringBuilder2(&notes, L"    Process is in a job.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is in a job.\n"));
         if (Process->IsWow64Process)
-            PhAppendStringBuilder2(&notes, L"    Process is 32-bit (WOW64).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is 32-bit (WOW64).\n"));
         if (Process->IsProtectedProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a protected process (PP/PPL).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a protected process (PP/PPL).\n"));
         if (Process->IsSecureProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a secure isolated process (IUM).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a secure isolated process (IUM).\n"));
         if (Process->IsSecureProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a secure virtualization process (HVCI).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a secure virtualization process (HVCI).\n"));
         if (Process->IsSubsystemProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a subsystem process.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a subsystem process.\n"));
         if (Process->IsPackagedProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a packaged process.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a packaged process.\n"));
         if (Process->IsBackgroundProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a background process.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a background process.\n"));
         if (Process->IsCrossSessionProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a cross session process.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a cross session process.\n"));
         //
         // TODO(jxy-s) Find a way to identify reflected processes maybe initial
         // thread start address (RtlpProcessReflectionStartup)?
@@ -524,13 +524,13 @@ PPH_STRING PhGetProcessTooltipText(
         //if (Process->IsClonedProcess)
         //    PhAppendStringBuilder2(&notes, L"    Process is a cloned process.\n");
         if (Process->IsSnapshotProcess)
-            PhAppendStringBuilder2(&notes, L"    Process is a snapshot process.\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is a snapshot process.\n"));
         if (Process->IsPowerThrottling)
-            PhAppendStringBuilder2(&notes, L"    Process is power throttling (efficiency).\n");
+            PhAppendStringBuilder2(&notes, PhLocalizeString(L"    Process is power throttling (efficiency).\n"));
 
         if (notes.String->Length != 0)
         {
-            PhAppendStringBuilder2(&stringBuilder, L"Flags:\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Flags:\n"));
             PhAppendStringBuilder(&stringBuilder, &notes.String->sr);
         }
 
@@ -718,9 +718,9 @@ VOID PhpFillRunningTasks(
                                 IRunningTask_get_Path(runningTask, &path);
 
                                 PhAppendStringBuilder(Tasks, &StandardIndent);
-                                PhAppendStringBuilder2(Tasks, action ? action : L"Unknown action");
+                                PhAppendStringBuilder2(Tasks, action ? action : PhLocalizeString(L"Unknown action"));
                                 PhAppendStringBuilder2(Tasks, L" (");
-                                PhAppendStringBuilder2(Tasks, path ? path : L"Unknown path");
+                                PhAppendStringBuilder2(Tasks, path ? path : PhLocalizeString(L"Unknown path"));
                                 PhAppendStringBuilder2(Tasks, L")\n");
 
                                 if (action)
@@ -854,7 +854,7 @@ PPH_STRING PhGetServiceTooltipText(
 
                 if (!PhIsNullOrEmptyString(versionInfoText))
                 {
-                    PhAppendStringBuilder2(&stringBuilder, L"File:\n");
+                    PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"File:\n"));
                     PhAppendStringBuilder(&stringBuilder, &versionInfoText->sr);
                     PhAppendCharStringBuilder(&stringBuilder, L'\n');
                 }
@@ -870,7 +870,7 @@ PPH_STRING PhGetServiceTooltipText(
 
         if (description = PhGetServiceDescription(serviceHandle))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"Description:\n    ");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Description:\n    "));
             PhAppendStringBuilder(&stringBuilder, &description->sr);
             PhAppendCharStringBuilder(&stringBuilder, L'\n');
             PhDereferenceObject(description);

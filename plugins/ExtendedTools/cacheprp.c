@@ -1589,7 +1589,7 @@ VOID EtCacheLatencyBuildOverview(
         if (Context->CyclesToNanoseconds > 0)
         {
             PhSetWindowText(Context->ValueLabelHandles[level], PhaFormatString(
-                L"%.2f cycles (%.1f ns)",
+                PhLocalizeString(L"%.2f cycles (%.1f ns)"),
                 Context->LevelLatency[level],
                 Context->LevelLatency[level] * Context->CyclesToNanoseconds
                 )->Buffer);
@@ -1597,7 +1597,7 @@ VOID EtCacheLatencyBuildOverview(
         else
         {
             PhSetWindowText(Context->ValueLabelHandles[level], PhaFormatString(
-                L"%.2f cycles",
+                PhLocalizeString(L"%.2f cycles"),
                 Context->LevelLatency[level]
                 )->Buffer);
         }
@@ -3111,8 +3111,8 @@ INT_PTR CALLBACK EtCacheLatencyDlgProc(
             context->CurveMaximum = 1;
 
             PhSetApplicationWindowIcon(WindowHandle);
-            PhAddTabControlTab(context->TabControlHandle, ET_CACHE_LATENCY_TAB_OVERVIEW, L"Overview");
-            PhAddTabControlTab(context->TabControlHandle, ET_CACHE_LATENCY_TAB_TABLE, L"Table");
+            PhAddTabControlTab(context->TabControlHandle, ET_CACHE_LATENCY_TAB_OVERVIEW, PhLocalizeString(L"Overview"));
+            PhAddTabControlTab(context->TabControlHandle, ET_CACHE_LATENCY_TAB_TABLE, PhLocalizeString(L"Table"));
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhSetExtendedListView(context->ListViewHandle);
@@ -3148,7 +3148,7 @@ INT_PTR CALLBACK EtCacheLatencyDlgProc(
                     PhPrintUInt32(context->RowData[row].SizeText, 1u << row);
                 }
 
-                PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 135, L"size (KB) [cycles]");
+                PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 135, PhLocalizeString(L"size (KB) [cycles]"));
 
                 for (column = 0; column < strideCount; column++)
                 {
@@ -3381,8 +3381,8 @@ INT_PTR CALLBACK EtCacheLatencyDlgProc(
                     GetCursorPos(&point);
 
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ET_CACHE_LATENCY_MENU_COLUMNS_1, L"&One graph per row", NULL, NULL), ULONG_MAX);
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ET_CACHE_LATENCY_MENU_COLUMNS_2, L"&Two graphs per row", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ET_CACHE_LATENCY_MENU_COLUMNS_1, PhLocalizeString(L"&One graph per row"), NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ET_CACHE_LATENCY_MENU_COLUMNS_2, PhLocalizeString(L"&Two graphs per row"), NULL, NULL), ULONG_MAX);
                 PhSetFlagsEMenuItem(
                     menu,
                     context->GraphColumns == 1 ? ET_CACHE_LATENCY_MENU_COLUMNS_1 : ET_CACHE_LATENCY_MENU_COLUMNS_2,

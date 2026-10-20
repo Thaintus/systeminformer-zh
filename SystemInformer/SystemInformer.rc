@@ -732,14 +732,14 @@ BEGIN
     EDITTEXT        IDC_CHOICESIMPLE,7,20,185,13,ES_PASSWORD | ES_AUTOHSCROLL | NOT WS_VISIBLE
 END
 
-IDD_OPTGENERAL DIALOGEX 0, 0, 315, 220
+IDD_OPTGENERAL DIALOGEX 0, 0, 315, 238
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "General"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
     LTEXT           "Search engine:",IDC_STATIC,7,8,49,8
     EDITTEXT        IDC_SEARCHENGINE,61,7,247,12,ES_AUTOHSCROLL
-    LTEXT           "PE viewer:",IDC_STATIC,7,23,35,8
+    LTEXT           "PE viewer:",IDC_STATIC,7,23,49,8
     EDITTEXT        IDC_PEVIEWER,61,22,247,12,ES_AUTOHSCROLL
     LTEXT           "Max. size unit:",IDC_STATIC,7,55,49,8
     COMBOBOX        IDC_MAXSIZEUNIT,61,54,39,30,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
@@ -751,7 +751,9 @@ BEGIN
     LTEXT           "Graph history length:",IDC_STATIC,106,56,69,8
     EDITTEXT        IDC_SAMPLECOUNT,180,55,48,12,ES_AUTOHSCROLL | ES_NUMBER
     CONTROL         "Automatic",IDC_SAMPLECOUNTAUTOMATIC,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,233,56,48,10
-    CONTROL         "",IDC_SETTINGS,"SysListView32",LVS_LIST | LVS_SINGLESEL | LVS_ALIGNLEFT | WS_TABSTOP,7,103,301,110
+    LTEXT           "Language (restart required):",IDC_STATIC,7,105,125,8
+    COMBOBOX        IDC_INTERFACE_LANGUAGE,136,102,172,50,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "",IDC_SETTINGS,"SysListView32",LVS_LIST | LVS_SINGLESEL | LVS_ALIGNLEFT | WS_TABSTOP,7,121,301,110
     LTEXT           "Application font:",IDC_STATIC,121,72,54,8
     RTEXT           "System Informer is the default Task Manager:",IDC_DEFSTATE,7,88,166,8
     LTEXT           "Symbol path:",IDC_STATIC,7,39,43,8
@@ -2642,4 +2644,6 @@ END
 #endif    // English (United States) resources
 /////////////////////////////////////////////////////////////////////////////
 
-
+#ifndef APSTUDIO_INVOKED
+#include "SystemInformer.zh-CN.rcinc"
+#endif

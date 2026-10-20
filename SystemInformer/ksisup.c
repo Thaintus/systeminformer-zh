@@ -26,6 +26,8 @@
 #include <svcsup.h>
 
 #include <ksisup.h>
+#include <secedit.h>
+#include <uipresentation.h>
 
 typedef struct _KSI_SUPPORT_DATA
 {
@@ -321,37 +323,37 @@ VOID PhShowKsiStatus(
 
         if (!BooleanFlagOn(processState, KPH_PROCESS_SECURELY_CREATED))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"    - not securely created\r\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"    - not securely created\r\n"));
         }
         if (!BooleanFlagOn(processState, KPH_PROCESS_VERIFIED_PROCESS))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"    - unverified primary image\r\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"    - unverified primary image\r\n"));
         }
         if (!BooleanFlagOn(processState, KPH_PROCESS_PROTECTED_PROCESS))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"    - inactive protections\r\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"    - inactive protections\r\n"));
         }
         if (!BooleanFlagOn(processState, KPH_PROCESS_NO_UNTRUSTED_IMAGES))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"    - unsigned images (likely an unsigned plugin)\r\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"    - unsigned images (likely an unsigned plugin)\r\n"));
         }
         if (!BooleanFlagOn(processState, KPH_PROCESS_NOT_BEING_DEBUGGED))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"    - process is being debugged\r\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"    - process is being debugged\r\n"));
         }
         if (!BooleanFlagOn(processState, KPH_PROCESS_CREATE_NOTIFICATION))
         {
-            PhAppendStringBuilder2(&stringBuilder, L"    - no create notification\r\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"    - no create notification\r\n"));
         }
         if ((processState & KPH_PROCESS_STATE_MINIMUM) != KPH_PROCESS_STATE_MINIMUM)
         {
-            PhAppendStringBuilder2(&stringBuilder, L"    - tampered primary image\r\n");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"    - tampered primary image\r\n"));
         }
 
         if (PhEndsWithString2(stringBuilder.String, L"\r\n", FALSE))
             PhRemoveEndStringBuilder(&stringBuilder, 2);
         PhAppendStringBuilder2(&stringBuilder, L"\r\n\r\n"); // String interning optimization (dmex)
-        PhAppendStringBuilder2(&stringBuilder, L"You will be unable to use more advanced features, view details about system processes or terminate malicious software.");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"You will be unable to use more advanced features, view details about system processes or terminate malicious software."));
         infoString = PhFinalStringBuilderString(&stringBuilder);
 
         PhShowKsiMessageEx(
@@ -359,7 +361,7 @@ VOID PhShowKsiStatus(
             TD_SHIELD_ERROR_ICON,
             0,
             FALSE,
-            L"Access to the kernel driver is restricted.",
+            PhLocalizeString(L"Access to the kernel driver is restricted."),
             L"%s",
             PhGetString(infoString)
             );
@@ -405,7 +407,7 @@ PPH_STRING PhpGetKsiMessage(
     errorMessage = NULL;
 
     PhInitializeStringBuilder(&stringBuilder, 100);
-    PhAppendFormatStringBuilder_V(&stringBuilder, Format, ArgPtr);
+    PhpAppendUiFormatV(&stringBuilder, Format, ArgPtr);
     PhAppendStringBuilder2(&stringBuilder, L"\r\n\r\n");
 
     if (Status != 0)
@@ -431,7 +433,7 @@ PPH_STRING PhpGetKsiMessage(
         }
         else
         {
-            PhAppendStringBuilder2(&stringBuilder, L"Unknown error.");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Unknown error."));
         }
 
         PhAppendFormatStringBuilder(&stringBuilder, L" (0x%08x)", Status);
@@ -445,8 +447,8 @@ PPH_STRING PhpGetKsiMessage(
         PhGetString(buildString)
         );
 
-    PhAppendStringBuilder2(&stringBuilder, L"Windows Kernel ");
-    PhAppendStringBuilder2(&stringBuilder, PhGetStringOrDefault(kernelVersion, L"Unknown"));
+    PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Windows Kernel "));
+    PhAppendStringBuilder2(&stringBuilder, PhGetStringOrDefault(kernelVersion, PhLocalizeString(L"Unknown")));
     PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     PhAppendStringBuilder(&stringBuilder, &versionString->sr);
     PhAppendStringBuilder2(&stringBuilder, L"\r\n");
@@ -454,14 +456,14 @@ PPH_STRING PhpGetKsiMessage(
     processState = KphGetCurrentProcessState();
     if (processState != 0)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Process State ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Process State "));
         PhAppendFormatStringBuilder(&stringBuilder, L"0x%08x", processState);
         PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     }
 
     if (!PhEnableKsiWarnings)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Driver warnings are disabled.");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Driver warnings are disabled."));
         PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     }
 
@@ -527,7 +529,7 @@ PPH_STRING PhpGetKsiMessage2(
         }
         else
         {
-            PhAppendStringBuilder2(&stringBuilder, L"Unknown error.");
+            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Unknown error."));
         }
 
         PhAppendFormatStringBuilder(&stringBuilder, L" (0x%08x)", Status);
@@ -541,8 +543,8 @@ PPH_STRING PhpGetKsiMessage2(
         PhGetString(buildString)
         );
 
-    PhAppendStringBuilder2(&stringBuilder, L"Windows Kernel ");
-    PhAppendStringBuilder2(&stringBuilder, PhGetStringOrDefault(kernelVersion, L"Unknown"));
+    PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Windows Kernel "));
+    PhAppendStringBuilder2(&stringBuilder, PhGetStringOrDefault(kernelVersion, PhLocalizeString(L"Unknown")));
     PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     PhAppendStringBuilder(&stringBuilder, &versionString->sr);
     PhAppendStringBuilder2(&stringBuilder, L"\r\n");
@@ -550,14 +552,14 @@ PPH_STRING PhpGetKsiMessage2(
     processState = KphGetCurrentProcessState();
     if (processState != 0)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Process State ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Process State "));
         PhAppendFormatStringBuilder(&stringBuilder, L"0x%08x", processState);
         PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     }
 
     if (!PhEnableKsiWarnings)
     {
-        PhAppendStringBuilder2(&stringBuilder, L"Driver warnings are disabled.");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Driver warnings are disabled."));
         PhAppendStringBuilder2(&stringBuilder, L"\r\n");
     }
 
@@ -567,7 +569,7 @@ PPH_STRING PhpGetKsiMessage2(
     PhDereferenceObject(supportString);
 
     PhAppendStringBuilder2(&stringBuilder, L"\r\n\r\n");
-    PhAppendFormatStringBuilder_V(&stringBuilder, Format, ArgPtr);
+    PhpAppendUiFormatV(&stringBuilder, Format, ArgPtr);
 
     messageString = PhFinalStringBuilderString(&stringBuilder);
 
@@ -615,6 +617,7 @@ LONG PhpShowKsiMessage(
     if (!Force && !PhEnableKsiWarnings || PhStartupParameters.PhSvc)
         return INT_ERROR;
 
+    Title = PhLocalizeString(Title);
     errorMessage = PhpGetKsiMessage(Status, Force, Format, ArgPtr);
 
     if (Force)
@@ -1273,10 +1276,10 @@ VOID KsiActivateDynData(
                 TD_WARNING_ICON,
                 0,
                 FALSE,
-                L"Reduced driver functionality",
-                L"The kernel driver is not yet supported on this kernel "
+                PhLocalizeString(L"Reduced driver functionality"),
+                PhLocalizeString(L"The kernel driver is not yet supported on this kernel "
                 L"version. For the latest kernel support switch to the Canary "
-                L"update channel (Help > Check for updates > Canary > Check)."
+                L"update channel (Help > Check for updates > Canary > Check).")
                 );
         }
         else
@@ -1286,10 +1289,10 @@ VOID KsiActivateDynData(
                 TD_WARNING_ICON,
                 0,
                 FALSE,
-                L"Reduced driver functionality",
-                L"The kernel driver is not yet supported on this kernel "
+                PhLocalizeString(L"Reduced driver functionality"),
+                PhLocalizeString(L"The kernel driver is not yet supported on this kernel "
                 L"version. Request support by submitting a GitHub issue with "
-                L"the Windows Kernel version."
+                L"the Windows Kernel version.")
                 );
         }
 #endif
@@ -1301,8 +1304,8 @@ VOID KsiActivateDynData(
             TD_WARNING_ICON,
             0,
             FALSE,
-            L"Reduced driver functionality",
-            L"The dynamic configuration was not found."
+            PhLocalizeString(L"Reduced driver functionality"),
+            PhLocalizeString(L"The dynamic configuration was not found.")
             );
     }
     else if (!NT_SUCCESS(status))
@@ -1312,8 +1315,8 @@ VOID KsiActivateDynData(
             TD_WARNING_ICON,
             status,
             FALSE,
-            L"Reduced driver functionality",
-            L"Failed to access the dynamic configuration."
+            PhLocalizeString(L"Reduced driver functionality"),
+            PhLocalizeString(L"Failed to access the dynamic configuration.")
             );
     }
 
@@ -1330,8 +1333,8 @@ VOID KsiActivateDynData(
                 TD_WARNING_ICON,
                 status,
                 FALSE,
-                L"Reduced driver functionality",
-                L"Failed to activate the dynamic configuration."
+                PhLocalizeString(L"Reduced driver functionality"),
+                PhLocalizeString(L"Failed to activate the dynamic configuration.")
                 );
         }
     }
@@ -1477,8 +1480,8 @@ NTSTATUS KsiConnect(
             TD_SHIELD_ERROR_ICON,
             0,
             FALSE,
-            L"Unable to load kernel driver",
-            L"The kernel driver was not found."
+            PhLocalizeString(L"Unable to load kernel driver"),
+            PhLocalizeString(L"The kernel driver was not found.")
             );
         status = STATUS_NOT_FOUND;
         goto CleanupExit;
@@ -1590,8 +1593,8 @@ NTSTATUS KsiConnect(
             TD_SHIELD_ERROR_ICON,
             STATUS_SI_KSIDLL_VERSION_MISMATCH,
             FALSE,
-            L"Unable to load kernel driver",
-            L"The last System Informer update requires a reboot."
+            PhLocalizeString(L"Unable to load kernel driver"),
+            PhLocalizeString(L"The last System Informer update requires a reboot.")
             );
         goto CleanupExit;
     }
@@ -1613,8 +1616,8 @@ NTSTATUS KsiConnect(
             TD_SHIELD_ERROR_ICON,
             status,
             FALSE,
-            L"Unable to load kernel driver",
-            L"Try again with alternate driver load method?"
+            PhLocalizeString(L"Unable to load kernel driver"),
+            PhLocalizeString(L"Try again with alternate driver load method?")
             ) != IDYES)
         {
             goto CleanupExit;
@@ -1658,10 +1661,10 @@ NTSTATUS KsiConnect(
             PhShowKsiMessage(
                 WindowHandle,
                 TD_INFORMATION_ICON,
-                L"Kernel driver loaded",
-                L"The kernel driver was successfully loaded using an alternate "
+                PhLocalizeString(L"Kernel driver loaded"),
+                PhLocalizeString(L"The kernel driver was successfully loaded using an alternate "
                 L"method. The settings used to load the driver have been saved. "
-                L"You can revert these settings in the advanced options."
+                L"You can revert these settings in the advanced options.")
                 );
         }
 
@@ -1678,8 +1681,8 @@ NTSTATUS KsiConnect(
             TD_SHIELD_ERROR_ICON,
             status,
             FALSE,
-            L"Unable to load kernel driver",
-            L"Unable to load the kernel driver service."
+            PhLocalizeString(L"Unable to load kernel driver"),
+            PhLocalizeString(L"Unable to load the kernel driver service.")
             );
         goto CleanupExit;
     }
@@ -1712,8 +1715,8 @@ NTSTATUS KsiConnect(
                 TD_ERROR_ICON,
                 status,
                 FALSE,
-                L"Unable to load kernel driver",
-                L"Unable to restart."
+                PhLocalizeString(L"Unable to load kernel driver"),
+                PhLocalizeString(L"Unable to restart.")
                 );
             goto CleanupExit;
         }
@@ -1823,7 +1826,7 @@ static HRESULT CALLBACK KsiSplashScreenDialogCallbackProc(
             }
             else
             {
-                PhShowStatus(WindowHandle, L"Unable to create the window.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to create the window."), status, 0);
             }
         }
         break;
@@ -1870,7 +1873,7 @@ VOID KsiShowInitializingSplashScreen(
     config.hMainIcon = PhGetApplicationIcon(FALSE, USER_DEFAULT_SCREEN_DPI);
     config.pfCallback = KsiSplashScreenDialogCallbackProc;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Initializing System Informer kernel driver...";
+    config.pszMainInstruction = PhLocalizeString(L"Initializing System Informer kernel driver...");
     config.pszContent = L"0 ms...";
     config.cxWidth = 200;
 
@@ -1899,9 +1902,9 @@ VOID PhInitializeKsi(
             TD_SHIELD_ERROR_ICON,
             0,
             FALSE,
-            L"Unable to load kernel driver",
-            L"The kernel driver is not supported on this Windows version, the "
-            L"minimum supported version is Windows 10."
+            PhLocalizeString(L"Unable to load kernel driver"),
+            PhLocalizeString(L"The kernel driver is not supported on this Windows version, the "
+            L"minimum supported version is Windows 10.")
             );
         return;
     }
@@ -1913,9 +1916,9 @@ VOID PhInitializeKsi(
             TD_SHIELD_ERROR_ICON,
             0,
             FALSE,
-            L"Unable to load kernel driver",
-            L"The kernel driver is not supported under Wow64, use the native "
-            "binary instead."
+            PhLocalizeString(L"Unable to load kernel driver"),
+            PhLocalizeString(L"The kernel driver is not supported under Wow64, use the native "
+            "binary instead.")
             );
         return;
     }
@@ -1928,8 +1931,8 @@ VOID PhInitializeKsi(
             TD_SHIELD_ERROR_ICON,
             0,
             FALSE,
-            L"Unable to load kernel driver",
-            L"The kernel driver is not supported on this architecture."
+            PhLocalizeString(L"Unable to load kernel driver"),
+            PhLocalizeString(L"The kernel driver is not supported on this architecture.")
             );
         return;
     }
@@ -2586,24 +2589,24 @@ HRESULT CALLBACK KsiKernelSupportCheckDialogCallbackProc(
 
                 if (ReadBooleanAcquire(&context->IsSupported))
                 {
-                    config.pszMainInstruction = L"Platform support pending review.";
-                    config.pszContent = L"Your kernel version is pending review on the development branch. "
-                        L"Your kernel will be supported in the next build!";
+                    config.pszMainInstruction = PhLocalizeString(L"Platform support pending review.");
+                    config.pszContent = PhLocalizeString(L"Your kernel version is pending review on the development branch. "
+                        L"Your kernel will be supported in the next build!");
                 }
                 else
                 {
                     if (context->IsCanaryChannel)
                     {
-                        config.pszMainInstruction = L"Kernel version not supported";
-                        config.pszContent = L"This kernel version is not yet supported. "
-                            L"Your kernel version is pending review on the development branch.";
+                        config.pszMainInstruction = PhLocalizeString(L"Kernel version not supported");
+                        config.pszContent = PhLocalizeString(L"This kernel version is not yet supported. "
+                            L"Your kernel version is pending review on the development branch.");
                     }
                     else
                     {
-                        config.pszMainInstruction = L"Kernel version not supported";
-                        config.pszContent = L"This kernel version is not yet supported. "
+                        config.pszMainInstruction = PhLocalizeString(L"Kernel version not supported");
+                        config.pszContent = PhLocalizeString(L"This kernel version is not yet supported. "
                             L"For the latest kernel support switch to the Canary update channel "
-                            L"(Help > Check for updates > Canary > Check).";
+                            L"(Help > Check for updates > Canary > Check).");
                     }
                 }
 
@@ -2640,7 +2643,7 @@ VOID KsiShowKernelSupportCheckDialog(
     config.dwCommonButtons = TDCBF_CANCEL_BUTTON;
     config.pszWindowTitle = PhApplicationName;
     config.pszMainIcon = TD_SHIELD_WARNING_ICON;
-    config.pszMainInstruction = L"Checking for pending platform update...";
+    config.pszMainInstruction = PhLocalizeString(L"Checking for pending platform update...");
     config.pszContent = PhGetString(statusMessage);
     config.lpCallbackData = (LONG_PTR)&context;
     config.pfCallback = KsiKernelSupportCheckDialogCallbackProc;

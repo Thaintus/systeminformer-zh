@@ -38,6 +38,7 @@
 #include <settings.h>
 #include <sysinfo.h>
 #include <sysinfop.h>
+#include <sysinfopanelp.h>
 
 #include <vssym32.h>
 
@@ -212,8 +213,8 @@ VOID PhSipShowSectionContextMenu(
         return;
 
     menu = PhCreateEMenu();
-    moveUpItem = PhCreateEMenuItem(0, 1, L"Move Up", NULL, NULL);
-    moveDownItem = PhCreateEMenuItem(0, 2, L"Move Down", NULL, NULL);
+    moveUpItem = PhCreateEMenuItem(0, 1, PhLocalizeString(L"Move Up"), NULL, NULL);
+    moveDownItem = PhCreateEMenuItem(0, 2, PhLocalizeString(L"Move Down"), NULL, NULL);
 
     if (index == 0)
         moveUpItem->Flags |= PH_EMENU_DISABLED;
@@ -294,7 +295,7 @@ VOID PhShowSystemInformationDialog(
 
         if (!NT_SUCCESS(PhCreateThreadEx(&PhSipThread, PhSipSysInfoThreadStart, NULL)))
         {
-            PhShowStatus(PhMainWndHandle, L"Unable to create the window.", 0, ERROR_OUTOFMEMORY);
+            PhShowStatus(PhMainWndHandle, PhLocalizeString(L"Unable to create the window."), 0, ERROR_OUTOFMEMORY);
             return;
         }
 
@@ -1263,6 +1264,36 @@ VOID PhSipOnUserMessage(
             ULONG i;
             PPH_SYSINFO_SECTION section;
             PH_GRAPH_OPTIONS options;
+            HDC hdc;
+            HFONT oldFont;
+            LONG oldPanelWidth = CurrentParameters.PanelWidth;
+
+            // A new maximum size unit can change the longest formatted value
+            // without recreating the window. Re-measure and keep the existing
+            // detail-area minimum width when this private setting changes.
+            hdc = GetDC(PhSipWindow);
+            oldFont = SelectFont(hdc, CurrentParameters.Font);
+            CurrentParameters.PanelWidth = PhpMeasureSysInfoIoPanelWidth(
+                hdc,
+                CurrentParameters.MediumFontAverageWidth * 10,
+                CurrentParameters.SmallGraphPadding + CurrentParameters.PanelPadding * 2
+                );
+            SelectFont(hdc, oldFont);
+            ReleaseDC(PhSipWindow, hdc);
+            MinimumSize.right += CurrentParameters.PanelWidth - oldPanelWidth;
+
+            if (CurrentParameters.PanelWidth > oldPanelWidth)
+            {
+                RECT windowRect;
+
+                if (GetWindowRect(PhSipWindow, &windowRect) &&
+                    windowRect.right - windowRect.left < MinimumSize.right)
+                {
+                    SetWindowPos(PhSipWindow, NULL, 0, 0, MinimumSize.right,
+                        windowRect.bottom - windowRect.top,
+                        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+                }
+            }
 
             PhSipUpdateColorParameters();
 
@@ -1573,7 +1604,17 @@ VOID PhSipInitializeParameters(
         CurrentParameters.PanelPadding +
         2;
 
-    CurrentParameters.PanelWidth = CurrentParameters.MediumFontAverageWidth * 10;
+    // The former average-character estimate clipped localized prefixes and
+    // large I/O values, regardless of the window width. Reserve the measured
+    // full lines in the real subtitle font; minimum-window sizing below also
+    // uses this width, so the detail area retains its existing minimum space.
+    SelectFont(hdc, CurrentParameters.Font);
+    CurrentParameters.PanelWidth = PhpMeasureSysInfoIoPanelWidth(
+        hdc,
+        CurrentParameters.MediumFontAverageWidth * 10,
+        CurrentParameters.SmallGraphPadding + CurrentParameters.PanelPadding * 2
+        );
+    SelectFont(hdc, originalFont);
 
     ReleaseDC(PhSipWindow, hdc);
 }
@@ -1793,7 +1834,7 @@ VOID PhSipDrawRestoreSummaryPanel(
     }
 
     SelectFont(bufferDc, CurrentParameters.MediumFont);
-    DrawText(bufferDc, L"Back", 4, &bufferRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DrawText(bufferDc, PhLocalizeString(L"Back"), -1, &bufferRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
     BitBlt(
         DrawItemStruct->hDC,

@@ -114,38 +114,38 @@ VOID ShowUpdateInstallDialog(
     config.pButtons = TaskDialogButtonArray;
     config.cButtons = RTL_NUMBER_OF(TaskDialogButtonArray);
 
-    config.pszWindowTitle = L"System Informer - Updater";
+    config.pszWindowTitle = PhLocalizeString(L"System Informer - Updater");
     if (Context->SwitchingChannel)
     {
         switch (Context->Channel)
         {
         case PhReleaseChannel:
-            config.pszMainInstruction = L"Ready to switch to the release channel?";
+            config.pszMainInstruction = PhLocalizeString(L"Ready to switch to the release channel?");
             break;
         //case PhPreviewChannel:
         //    config.pszMainInstruction = L"Ready to switch to the preview channel?";
         //    break;
         case PhCanaryChannel:
-            config.pszMainInstruction = L"Ready to switch to the canary channel?";
+            config.pszMainInstruction = PhLocalizeString(L"Ready to switch to the canary channel?");
             break;
         //case PhDeveloperChannel:
         //    config.pszMainInstruction = L"Ready to switch to the developer channel?";
         //    break;
         default:
-            config.pszMainInstruction = L"Ready to switch the channel?";
+            config.pszMainInstruction = PhLocalizeString(L"Ready to switch the channel?");
             break;
         }
 
-        config.pszContent = L"The channel has been successfully downloaded and verified.\r\n\r\nClick Install to continue.";
+        config.pszContent = PhLocalizeString(L"The channel has been successfully downloaded and verified.\r\n\r\nClick Install to continue.");
     }
     else
     {
 #if defined(PH_BUILD_MSIX)
-        config.pszMainInstruction = L"Update installed.";
-        config.pszContent = L"The update has been downloaded and installed.\r\n\r\nRestart System Informer to apply the update.";
+        config.pszMainInstruction = PhLocalizeString(L"Update installed.");
+        config.pszContent = PhLocalizeString(L"The update has been downloaded and installed.\r\n\r\nRestart System Informer to apply the update.");
 #else
-        config.pszMainInstruction = L"Ready to install update?";
-        config.pszContent = L"The update has been successfully downloaded and verified.\r\n\r\nClick Install to continue.";
+        config.pszMainInstruction = PhLocalizeString(L"Ready to install update?");
+        config.pszContent = PhLocalizeString(L"The update has been successfully downloaded and verified.\r\n\r\nClick Install to continue.");
 #endif
     }
 
@@ -182,7 +182,7 @@ PPH_STRING UpdaterGetLatestVersionText(
             PhGetString(commit)
             );
         PhMoveReference(&version, PhFormatString(
-            L"%s\r\n\r\n<A HREF=\"changelog.txt\">View changelog</A>",
+            PhLocalizeString(L"%s\r\n\r\n<A HREF=\"changelog.txt\">View changelog</A>"),
             PhGetStringOrEmpty(version)
             ));
     }
@@ -196,7 +196,7 @@ PPH_STRING UpdaterGetLatestVersionText(
             revisionVersion
             );
         PhMoveReference(&version, PhFormatString(
-            L"%s\r\n\r\n<A HREF=\"changelog.txt\">View changelog</A>",
+            PhLocalizeString(L"%s\r\n\r\n<A HREF=\"changelog.txt\">View changelog</A>"),
             PhGetStringOrEmpty(version)
             ));
     }
@@ -228,8 +228,8 @@ VOID ShowLatestVersionDialog(
     config.pfCallback = FinalTaskDialogCallbackProc;
     config.lpCallbackData = (LONG_PTR)Context;
 
-    config.pszWindowTitle = L"System Informer - Updater";
-    config.pszMainInstruction = L"You're running the latest version.";
+    config.pszWindowTitle = PhLocalizeString(L"System Informer - Updater");
+    config.pszMainInstruction = PhLocalizeString(L"You're running the latest version.");
     config.pszContent = PH_AUTO_T(PH_STRING, UpdaterGetLatestVersionText(Context))->Buffer;
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
@@ -254,8 +254,8 @@ VOID ShowNewerVersionDialog(
     config.pfCallback = FinalTaskDialogCallbackProc;
     config.lpCallbackData = (LONG_PTR)Context;
 
-    config.pszWindowTitle = L"System Informer - Updater";
-    config.pszMainInstruction = L"You're running a pre-release build.";
+    config.pszWindowTitle = PhLocalizeString(L"System Informer - Updater");
+    config.pszMainInstruction = PhLocalizeString(L"You're running a pre-release build.");
     config.pszContent = PH_AUTO_T(PH_STRING, UpdaterGetLatestVersionText(Context))->Buffer;
 
     PhTaskDialogNavigatePage(Context->DialogHandle, &config);
@@ -282,25 +282,25 @@ VOID ShowUpdateFailedDialog(
     config.dwCommonButtons = TDCBF_CLOSE_BUTTON | TDCBF_RETRY_BUTTON;
     config.hMainIcon = PhGetApplicationIcon(FALSE, Context->WindowDpi);
 
-    config.pszWindowTitle = L"System Informer - Updater";
+    config.pszWindowTitle = PhLocalizeString(L"System Informer - Updater");
     if (Context->SwitchingChannel)
-        config.pszMainInstruction = L"Error downloading the channel.";
+        config.pszMainInstruction = PhLocalizeString(L"Error downloading the channel.");
     else
-        config.pszMainInstruction = L"Error downloading the update.";
+        config.pszMainInstruction = PhLocalizeString(L"Error downloading the update.");
 
     if (SignatureFailed)
     {
         if (Context->SwitchingChannel)
-            config.pszContent = L"Signature check failed. Click Retry to download the channel again.";
+            config.pszContent = PhLocalizeString(L"Signature check failed. Click Retry to download the channel again.");
         else
-            config.pszContent = L"Signature check failed. Click Retry to download the update again.";
+            config.pszContent = PhLocalizeString(L"Signature check failed. Click Retry to download the update again.");
     }
     else if (HashFailed)
     {
         if (Context->SwitchingChannel)
-            config.pszContent = L"Hash check failed. Click Retry to download the channel again.";
+            config.pszContent = PhLocalizeString(L"Hash check failed. Click Retry to download the channel again.");
         else
-            config.pszContent = L"Hash check failed. Click Retry to download the update again.";
+            config.pszContent = PhLocalizeString(L"Hash check failed. Click Retry to download the update again.");
     }
     else
     {
@@ -321,17 +321,17 @@ VOID ShowUpdateFailedDialog(
             else
             {
                 if (Context->SwitchingChannel)
-                    config.pszContent = L"Click Retry to download the channel again.";
+                    config.pszContent = PhLocalizeString(L"Click Retry to download the channel again.");
                 else
-                    config.pszContent = L"Click Retry to download the update again.";
+                    config.pszContent = PhLocalizeString(L"Click Retry to download the update again.");
             }
         }
         else
         {
             if (Context->SwitchingChannel)
-                config.pszContent = L"Click Retry to download the channel again.";
+                config.pszContent = PhLocalizeString(L"Click Retry to download the channel again.");
             else
-                config.pszContent = L"Click Retry to download the update again.";
+                config.pszContent = PhLocalizeString(L"Click Retry to download the update again.");
         }
     }
 

@@ -216,7 +216,7 @@ VOID EtAddSummaryWindowText(
 
     if (!Summary || Summary->TotalBlocks == 0)
     {
-        SetWindowText(SummaryHandle, L"No forecast data available.");
+        SetWindowText(SummaryHandle, PhLocalizeString(L"No forecast data available."));
         return;
     }
 
@@ -229,10 +229,10 @@ VOID EtAddSummaryWindowText(
     EtpFormatPowerGridDateTime(forecastEnd, endBuffer, NULL);
 
     PhInitializeStringBuilder(&sb, 512);
-    PhAppendFormatStringBuilder(&sb, L"Forecast period: %s to %s\r\n", startBuffer, endBuffer);
-    PhAppendFormatStringBuilder(&sb, L"Total blocks: %u (each ~%.0f minutes, total ~%.0f minutes)\r\n", Summary->TotalBlocks, blockMinutes, totalMinutes);
-    PhAppendFormatStringBuilder(&sb, L"Average severity: %.4f\r\n", Summary->AverageSeverity);
-    PhAppendFormatStringBuilder(&sb, L"Low-impact windows: %u of %u (%.1f%%)\r\n", Summary->LowImpactCount, Summary->TotalBlocks, lowImpactRatio);
+    PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"Forecast period: %s to %s\r\n"), startBuffer, endBuffer);
+    PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"Total blocks: %u (each ~%.0f minutes, total ~%.0f minutes)\r\n"), Summary->TotalBlocks, blockMinutes, totalMinutes);
+    PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"Average severity: %.4f\r\n"), Summary->AverageSeverity);
+    PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"Low-impact windows: %u of %u (%.1f%%)\r\n"), Summary->LowImpactCount, Summary->TotalBlocks, lowImpactRatio);
 
     if (Summary->BestLowSeverity < DBL_MAX)
     {
@@ -242,11 +242,11 @@ VOID EtAddSummaryWindowText(
         bestLowEnd = EtpAddTicks(Summary->BestLowStart, Summary->BlockDuration.Duration);
         EtpFormatPowerGridDateTime(Summary->BestLowStart, rangeFrom, NULL);
         EtpFormatPowerGridDateTime(bestLowEnd, rangeTo, NULL);
-        PhAppendFormatStringBuilder(&sb, L"Forecast low-impact time: severity %.4f from %s to %s\r\n", Summary->BestLowSeverity, rangeFrom, rangeTo);
+        PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"Forecast low-impact time: severity %.4f from %s to %s\r\n"), Summary->BestLowSeverity, rangeFrom, rangeTo);
     }
     else
     {
-        PhAppendStringBuilder2(&sb, L"Forecast low-impact time: N/A\r\n");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Forecast low-impact time: N/A\r\n"));
     }
 
     PhSetWindowText(SummaryHandle, PhFinalStringBuilderString(&sb)->Buffer);
@@ -281,30 +281,30 @@ PPH_STRING EtpFormatRelativeTimeString(
 
     if (hours == 0 && minutes == 0 && seconds == 0)
     {
-        return PhCreateString(future ? L"in moments" : L"just now");
+        return PhCreateString(future ? PhLocalizeString(L"in moments") : PhLocalizeString(L"just now"));
     }
 
     if (hours > 0)
     {
         if (minutes > 0 && seconds > 0)
-            return PhFormatString(future ? L"in %u h %u m %u s" : L"%u h %u m %u s ago", hours, minutes, seconds);
+            return PhFormatString(future ? PhLocalizeString(L"in %u h %u m %u s") : PhLocalizeString(L"%u h %u m %u s ago"), hours, minutes, seconds);
         if (minutes > 0)
-            return PhFormatString(future ? L"in %u h %u m" : L"%u h %u m ago", hours, minutes);
+            return PhFormatString(future ? PhLocalizeString(L"in %u h %u m") : PhLocalizeString(L"%u h %u m ago"), hours, minutes);
         if (seconds > 0)
-            return PhFormatString(future ? L"in %u h %u s" : L"%u h %u s ago", hours, seconds);
+            return PhFormatString(future ? PhLocalizeString(L"in %u h %u s") : PhLocalizeString(L"%u h %u s ago"), hours, seconds);
 
-        return PhFormatString(future ? L"in %u h" : L"%u h ago", hours);
+        return PhFormatString(future ? PhLocalizeString(L"in %u h") : PhLocalizeString(L"%u h ago"), hours);
     }
 
     if (minutes > 0)
     {
         if (seconds > 0)
-            return PhFormatString(future ? L"in %u m %u s" : L"%u m %u s ago", minutes, seconds);
+            return PhFormatString(future ? PhLocalizeString(L"in %u m %u s") : PhLocalizeString(L"%u m %u s ago"), minutes, seconds);
 
-        return PhFormatString(future ? L"in %u m" : L"%u m ago", minutes);
+        return PhFormatString(future ? PhLocalizeString(L"in %u m") : PhLocalizeString(L"%u m ago"), minutes);
     }
 
-    return PhFormatString(future ? L"in %u s" : L"%u s ago", seconds);
+    return PhFormatString(future ? PhLocalizeString(L"in %u s") : PhLocalizeString(L"%u s ago"), seconds);
 }
 
 /**
@@ -359,7 +359,7 @@ VOID EtpPublishPowerGridList(
                 entry
                 );
 
-            PhSetListViewSubItem(ListViewHandle, lvItemIndex, 1, PhGetString(entry->LowImpact));
+            PhSetListViewSubItem(ListViewHandle, lvItemIndex, 1, PhLocalizeString(PhGetString(entry->LowImpact)));
             PhSetListViewSubItem(ListViewHandle, lvItemIndex, 2, PhGetString(entry->StartTime));
             PhSetListViewSubItem(ListViewHandle, lvItemIndex, 3, PhGetString(entry->BlockDuration));
             PhSetListViewSubItem(ListViewHandle, lvItemIndex, 4, PhGetString(entry->TimeUntilStart));
@@ -633,11 +633,11 @@ INT_PTR CALLBACK EtPowerGridDlgProc(
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             PhSetExtendedListView(context->ListViewHandle);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 200, L"Severity");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"Low impact");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 165, L"Start time");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 110, L"Block duration");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 140, L"Starts in");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 200, PhLocalizeString(L"Severity"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Low impact"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 165, PhLocalizeString(L"Start time"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 110, PhLocalizeString(L"Block duration"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 140, PhLocalizeString(L"Starts in"));
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
@@ -727,7 +727,7 @@ INT_PTR CALLBACK EtPowerGridDlgProc(
 
                             if (param->ActiveFlag)
                             {
-                                PhSetListViewSubItem(context->ListViewHandle, index, 4, L"Active");
+                                PhSetListViewSubItem(context->ListViewHandle, index, 4, PhLocalizeString(L"Active"));
                             }
                             else
                             {

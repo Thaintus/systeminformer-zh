@@ -14,6 +14,9 @@
     <ClCompile Include="basesup.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="localization.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="circbuf.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -259,6 +262,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\localization.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="include\localizationp.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="include\circbuf.h">
       <Filter>Header Files</Filter>
     </ClInclude>

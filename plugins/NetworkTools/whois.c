@@ -722,9 +722,18 @@ static VOID NTAPI WhoisWindowProgress(
 }
 
 _Success_(return)
-BOOLEAN NetworkToolsQueryWhois(
+static PCWSTR NetworkToolspWhoisText(
+    _In_ PCWSTR Text,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    return ForDisplay ? PhLocalizeString(Text) : Text;
+}
+
+static BOOLEAN NetworkToolspQueryWhois(
     _In_ PCWSTR Address,
     _In_ BOOLEAN Ipv6Support,
+    _In_ BOOLEAN ForDisplay,
     _In_opt_ PNETWORKTOOLS_WHOIS_PROGRESS Progress,
     _In_opt_ PVOID Context,
     _Out_ PPH_STRING* Response
@@ -741,30 +750,30 @@ BOOLEAN NetworkToolsQueryWhois(
 
     if (WSAStartup(WINSOCK_VERSION, &winsockStartup) != ERROR_SUCCESS)
     {
-        *Response = PhCreateString(L"Windows sockets could not be started.\n");
+        *Response = PhCreateString(NetworkToolspWhoisText(L"Windows sockets could not be started.\n", ForDisplay));
         return FALSE;
     }
 
     PhInitializeStringBuilder(&stringBuilder, 0x100);
 
     if (Progress)
-        Progress(L"Connecting to whois.iana.org...", Context);
+        Progress(NetworkToolspWhoisText(L"Connecting to whois.iana.org...", ForDisplay), Context);
 
     if (!WhoisQueryServer(L"whois.iana.org", IPPORT_WHOIS, (PWSTR)Address, Ipv6Support, &whoisResponse))
     {
-        PhAppendFormatStringBuilder(&stringBuilder, L"Connection to whois.iana.org failed.\n");
+        PhAppendFormatStringBuilder(&stringBuilder, NetworkToolspWhoisText(L"Connection to whois.iana.org failed.\n", ForDisplay));
         goto CleanupExit;
     }
 
     if (!WhoisExtractServerUrl(whoisResponse, &whoisServerName))
     {
-        PhAppendFormatStringBuilder(&stringBuilder, L"Error parsing whois.iana.org response:\n%s\n", whoisResponse->Buffer);
+        PhAppendFormatStringBuilder(&stringBuilder, NetworkToolspWhoisText(L"Error parsing whois.iana.org response:\n%s\n", ForDisplay), whoisResponse->Buffer);
         goto CleanupExit;
     }
 
     if (Progress)
     {
-        PPH_STRING message = PhFormatString(L"Connecting to %s...", PhGetStringOrEmpty(whoisServerName));
+        PPH_STRING message = PhFormatString(NetworkToolspWhoisText(L"Connecting to %s...", ForDisplay), PhGetStringOrEmpty(whoisServerName));
 
         Progress(PhGetString(message), Context);
         PhDereferenceObject(message);
@@ -787,7 +796,7 @@ BOOLEAN NetworkToolsQueryWhois(
             if (Progress)
             {
                 PPH_STRING message = PhFormatString(
-                    L"%s referred the request to %s\n",
+                    NetworkToolspWhoisText(L"%s referred the request to %s\n", ForDisplay),
                     PhGetString(whoisServerName),
                     PhGetString(whoisReferralServerName)
                     );
@@ -798,7 +807,7 @@ BOOLEAN NetworkToolsQueryWhois(
 
             PhAppendFormatStringBuilder(
                 &stringBuilder,
-                L"%s referred the request to %s\n",
+                NetworkToolspWhoisText(L"%s referred the request to %s\n", ForDisplay),
                 PhGetString(whoisServerName),
                 PhGetString(whoisReferralServerName)
                 );
@@ -812,7 +821,7 @@ BOOLEAN NetworkToolsQueryWhois(
                 ))
             {
                 PhAppendFormatStringBuilder(&stringBuilder, L"\n%s\n", PhGetString(whoisReferralResponse));
-                PhAppendFormatStringBuilder(&stringBuilder, L"\nOriginal request to %s:\n%s\n", PhGetString(whoisServerName), PhGetString(whoisResponse));
+                PhAppendFormatStringBuilder(&stringBuilder, NetworkToolspWhoisText(L"\nOriginal request to %s:\n%s\n", ForDisplay), PhGetString(whoisServerName), PhGetString(whoisResponse));
                 answered = TRUE;
                 goto CleanupExit;
             }
@@ -820,7 +829,7 @@ BOOLEAN NetworkToolsQueryWhois(
     }
     else
     {
-        PhAppendFormatStringBuilder(&stringBuilder, L"Connection to %s failed.\n", PhGetStringOrEmpty(whoisServerName));
+        PhAppendFormatStringBuilder(&stringBuilder, NetworkToolspWhoisText(L"Connection to %s failed.\n", ForDisplay), PhGetStringOrEmpty(whoisServerName));
         goto CleanupExit;
     }
 
@@ -845,6 +854,18 @@ CleanupExit:
     return answered;
 }
 
+// Preserve the original interface response for non-UI consumers.
+BOOLEAN NetworkToolsQueryWhois(
+    _In_ PCWSTR Address,
+    _In_ BOOLEAN Ipv6Support,
+    _In_opt_ PNETWORKTOOLS_WHOIS_PROGRESS Progress,
+    _In_opt_ PVOID Context,
+    _Out_ PPH_STRING* Response
+    )
+{
+    return NetworkToolspQueryWhois(Address, Ipv6Support, FALSE, Progress, Context, Response);
+}
+
 // NETWORKTOOLS_INTERFACE
 BOOLEAN NTAPI NetworkToolsWhoisQuery(
     _In_ PCWSTR Address,
@@ -863,9 +884,10 @@ NTSTATUS NetworkWhoisThreadStart(
     PNETWORK_WHOIS_CONTEXT context = (PNETWORK_WHOIS_CONTEXT)Parameter;
     PPH_STRING whoisResponse = NULL;
 
-    NetworkToolsQueryWhois(
+    NetworkToolspQueryWhois(
         context->RemoteAddressString,
         context->Ipv6Support,
+        TRUE,
         WhoisWindowProgress,
         context->WindowHandle,
         &whoisResponse
@@ -989,7 +1011,7 @@ INT_PTR CALLBACK WhoisDlgProc(
             WhoisSetTextFont(context);
             WhoisParseAddressString(context);
 
-            PhSetWindowText(WindowHandle, PhaFormatString(L"Whois %s...", context->RemoteAddressString)->Buffer);
+            PhSetWindowText(WindowHandle, PhaFormatString(PhLocalizeString(L"Whois %s..."), context->RemoteAddressString)->Buffer);
 
             //SendMessage(context->RichEditHandle, EM_SETBKGNDCOLOR, RGB(0, 0, 0), 0);
             SendMessage(context->RichEditHandle, EM_SETEVENTMASK, 0, SendMessage(context->RichEditHandle, EM_GETEVENTMASK, 0, 0) | ENM_LINK);
@@ -1133,9 +1155,9 @@ INT_PTR CALLBACK WhoisDlgProc(
             point.y = GET_Y_LPARAM(lParam);
 
             menu = PhCreateEMenu();
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 10, L"&Copy", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 10, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 11, L"&Select all", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 11, PhLocalizeString(L"&Select all"), NULL, NULL), ULONG_MAX);
 
             memset(&range, 0, sizeof(CHARRANGE));
             SendMessage(context->RichEditHandle, EM_EXGETSEL, 0, (LPARAM)&range);
@@ -1205,7 +1227,7 @@ NTSTATUS NetworkWhoisDialogThreadStart(
 
     if (!dllhandle)
     {
-        PhShowStatus(context->ParentWindowHandle, L"Unable to display the whois window.", 0, ERROR_MOD_NOT_FOUND);
+        PhShowStatus(context->ParentWindowHandle, PhLocalizeString(L"Unable to display the whois window."), 0, ERROR_MOD_NOT_FOUND);
         PhDereferenceObject(context);
         return STATUS_SUCCESS;
     }

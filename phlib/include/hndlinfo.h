@@ -136,6 +136,37 @@ PhStdGetClientIdNameEx(
     _In_opt_ PPH_STRING ProcessName
     );
 
+// UI-only companion: original query/callback and machine output remain English.
+PHLIBAPI
+PPH_STRING
+NTAPI
+PhStdGetClientIdNameExForDisplay(
+    _In_ PCLIENT_ID ClientId,
+    _In_opt_ PPH_STRING ProcessName
+    );
+
+typedef PPH_STRING (NTAPI *PPH_GET_CLIENT_ID_NAME_WITH_DISPLAY)(
+    _In_ PCLIENT_ID ClientId, _Out_ PPH_STRING *DisplayName);
+
+typedef struct _PH_HANDLE_NAME_DISPLAY_CALLBACKS
+{
+    PPH_GET_CLIENT_ID_NAME ExpectedOriginalCallback;
+    PPH_GET_CLIENT_ID_NAME_WITH_DISPLAY GetClientIdNameWithDisplay;
+} PH_HANDLE_NAME_DISPLAY_CALLBACKS, *PPH_HANDLE_NAME_DISPLAY_CALLBACKS;
+
+PHLIBAPI PPH_STRING NTAPI PhStdGetClientIdNameExWithDisplay(
+    _In_ PCLIENT_ID ClientId, _In_opt_ PPH_STRING ProcessName,
+    _Out_ PPH_STRING *DisplayName);
+
+PHLIBAPI NTSTATUS NTAPI PhGetHandleInformationExWithDisplay(
+    _In_ HANDLE ProcessHandle, _In_ HANDLE Handle, _In_ ULONG ObjectTypeNumber,
+    _Reserved_ ULONG Flags, _Out_opt_ PNTSTATUS SubStatus,
+    _Out_opt_ POBJECT_BASIC_INFORMATION BasicInformation,
+    _Out_opt_ PPH_STRING *TypeName, _Out_opt_ PPH_STRING *ObjectName,
+    _Out_opt_ PPH_STRING *BestObjectName, _Reserved_ PVOID *ExtraInformation,
+    _Out_opt_ PPH_STRING *DisplayBestObjectName,
+    _In_opt_ const PH_HANDLE_NAME_DISPLAY_CALLBACKS *Callbacks);
+
 PHLIBAPI
 NTSTATUS
 NTAPI

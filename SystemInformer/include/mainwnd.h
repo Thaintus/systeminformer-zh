@@ -79,6 +79,7 @@ typedef enum _PH_MAINWINDOW_CALLBACK_TYPE
     PH_MAINWINDOW_CALLBACK_TYPE_SET_MAIN_SUBCMD,
     PH_MAINWINDOW_CALLBACK_TYPE_SHOW_OPTIONS,
     PH_MAINWINDOW_CALLBACK_TYPE_SHOW_MINIINFO_SECTION,
+    PH_MAINWINDOW_CALLBACK_TYPE_GET_TAB_PAGE,
     PH_MAINWINDOW_CALLBACK_TYPE_MAXIMUM
 } PH_MAINWINDOW_CALLBACK_TYPE;
 
@@ -160,6 +161,9 @@ PhPluginInvokeWindowCallback(
     ((BOOLEAN)PtrToUlong(PhPluginInvokeWindowCallback(PH_MAINWINDOW_CALLBACK_TYPE_PORTABLE, 0, 0)))
 #define SystemInformer_GetTabIndex(Value) \
     (PtrToUlong(PhPluginInvokeWindowCallback(PH_MAINWINDOW_CALLBACK_TYPE_PAGEINDEX, (PVOID)(ULONG_PTR)(Value), 0)))
+// UI thread only; -1 resolves the current page, independent of its display order
+#define SystemInformer_GetTabPage(Index) \
+    ((struct _PH_MAIN_TAB_PAGE*)PhPluginInvokeWindowCallback(PH_MAINWINDOW_CALLBACK_TYPE_GET_TAB_PAGE, (PVOID)(LONG_PTR)(Index), 0))
 #define SystemInformer_GetWindowDpi() \
     (PtrToUlong(PhPluginInvokeWindowCallback(PH_MAINWINDOW_CALLBACK_TYPE_WINDOWDPI, 0, 0)))
 #define SystemInformer_GetWindowName() \

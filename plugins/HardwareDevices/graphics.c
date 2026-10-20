@@ -1328,13 +1328,13 @@ PPH_STRING GraphicsGetNodeEngineTypeString(
         static CONST PH_STRINGREF nameCryptoString = PH_STRINGREF_INIT(L"Crypto");
 
         name3D = PhCreateString2(&name3DString);
-        decode = PhCreateString2(&nameDecodeString);
-        encode = PhCreateString2(&nameEncodeString);
-        processing = PhCreateString2(&nameProcessingString);
-        assembly = PhCreateString2(&nameAssemblyString);
-        copy = PhCreateString2(&nameCopyString);
-        overlay = PhCreateString2(&nameOverlayString);
-        crypto = PhCreateString2(&nameCryptoString);
+        decode = PhCreateString(PhLocalizeStringContext(L"gpu-engine", nameDecodeString.Buffer));
+        encode = PhCreateString(PhLocalizeStringContext(L"gpu-engine", nameEncodeString.Buffer));
+        processing = PhCreateString(PhLocalizeStringContext(L"gpu-engine", nameProcessingString.Buffer));
+        assembly = PhCreateString(PhLocalizeStringContext(L"gpu-engine", nameAssemblyString.Buffer));
+        copy = PhCreateString(PhLocalizeStringContext(L"gpu-engine", nameCopyString.Buffer));
+        overlay = PhCreateString(PhLocalizeStringContext(L"gpu-engine", nameOverlayString.Buffer));
+        crypto = PhCreateString(PhLocalizeStringContext(L"gpu-engine", nameCryptoString.Buffer));
 
         PhEndInitOnce(&initOnce);
     }
@@ -1360,7 +1360,7 @@ PPH_STRING GraphicsGetNodeEngineTypeString(
     case DXGK_ENGINE_TYPE_CRYPTO:
         return PhReferenceObject(crypto);
     default:
-        return PhCreateString(L"ERROR");
+        return PhCreateString(PhLocalizeString(L"ERROR"));
     }
 }
 

@@ -200,9 +200,9 @@ VOID PvpSetWslmageVersionInfo(
     _In_ HWND WindowHandle
     )
 {
-    PhSetDialogItemText(WindowHandle, IDC_NAME, L"Loading...");
-    PhSetDialogItemText(WindowHandle, IDC_COMPANYNAME, L"Loading...");
-    PhSetDialogItemText(WindowHandle, IDC_VERSION, L"Loading...");
+    PhSetDialogItemText(WindowHandle, IDC_NAME, PhLocalizeString(L"Loading..."));
+    PhSetDialogItemText(WindowHandle, IDC_COMPANYNAME, PhLocalizeString(L"Loading..."));
+    PhSetDialogItemText(WindowHandle, IDC_VERSION, PhLocalizeString(L"Loading..."));
 
     PhCreateThread2(PvpQueryWslImageThreadStart, WindowHandle);
 
@@ -366,20 +366,20 @@ PPH_STRING PvpGetWslImageSectionFlagsString(
     PhInitializeStringBuilder(&sb, 100);
 
     if (Flags & SHF_ALLOC)
-        PhAppendStringBuilder2(&sb, L"Allocated, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Allocated, "));
 
     if (!(Flags & SHF_WRITE))
-        PhAppendStringBuilder2(&sb, L"Read-only, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Read-only, "));
 
     if (Flags & SHF_EXECINSTR)
-        PhAppendStringBuilder2(&sb, L"Code, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Code, "));
     else
-        PhAppendStringBuilder2(&sb, L"Data, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Data, "));
 
     if (sb.String->Length != 0)
         PhRemoveEndStringBuilder(&sb, 2);
     else
-        PhAppendStringBuilder2(&sb, L"(None)");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"(None)"));
 
     // TODO: The "objdump -h /bin/su --wide" command shows section flags
     // such as CONTENT which appears to be based on ElfSectionType != SHT_NOBITS
@@ -447,12 +447,12 @@ INT_PTR CALLBACK PvpExlfGeneralDlgProc(
             lvHandle = GetDlgItem(hwndDlg, IDC_LIST);
             PhSetListViewStyle(lvHandle, TRUE, TRUE);
             PhSetControlTheme(lvHandle, L"explorer");
-            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 80, L"Name");
-            PhAddListViewColumn(lvHandle, 1, 1, 1, LVCFMT_LEFT, 80, L"Type");
+            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 80, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(lvHandle, 1, 1, 1, LVCFMT_LEFT, 80, PhLocalizeString(L"Type"));
             PhAddListViewColumn(lvHandle, 2, 2, 2, LVCFMT_LEFT, 80, L"VA");
-            PhAddListViewColumn(lvHandle, 3, 3, 3, LVCFMT_LEFT, 80, L"Offset");
-            PhAddListViewColumn(lvHandle, 4, 4, 4, LVCFMT_LEFT, 80, L"Size");
-            PhAddListViewColumn(lvHandle, 5, 5, 5, LVCFMT_LEFT, 80, L"Flags");
+            PhAddListViewColumn(lvHandle, 3, 3, 3, LVCFMT_LEFT, 80, PhLocalizeString(L"Offset"));
+            PhAddListViewColumn(lvHandle, 4, 4, 4, LVCFMT_LEFT, 80, PhLocalizeString(L"Size"));
+            PhAddListViewColumn(lvHandle, 5, 5, 5, LVCFMT_LEFT, 80, PhLocalizeString(L"Flags"));
             PhSetExtendedListView(lvHandle);
             PhLoadListViewColumnsFromSetting(L"GeneralWslTreeListColumns", lvHandle);
 

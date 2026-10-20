@@ -642,7 +642,7 @@ VOID PhShowMemoryStringDialog(
         ProcessItem->ProcessId
         )))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to open the process", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to open the process"), status, 0);
         return;
     }
 
@@ -753,7 +753,7 @@ INT_PTR CALLBACK PhpMemoryStringDlgProc(
 
                     if (minimumLength < 4)
                     {
-                        PhShowError2(hwndDlg, L"Unable to search for strings.", L"%s", L"The minimum length must be at least 4.");
+                        PhShowError2(hwndDlg, PhLocalizeString(L"Unable to search for strings."), L"%s", PhLocalizeString(L"The minimum length must be at least 4."));
                         break;
                     }
 
@@ -766,7 +766,7 @@ INT_PTR CALLBACK PhpMemoryStringDlgProc(
 
                     if (!context->Private && !context->Image && !context->Mapped)
                     {
-                        PhShowError2(hwndDlg, L"Unable to search for strings.", L"%s", L"At least one memory type (Private, Image, or Mapped) must be selected.");
+                        PhShowError2(hwndDlg, PhLocalizeString(L"Unable to search for strings."), L"%s", PhLocalizeString(L"At least one memory type (Private, Image, or Mapped) must be selected."));
                         break;
                     }
 
@@ -959,7 +959,7 @@ HRESULT CALLBACK PhpMemoryStringTaskDialogCallback(
 
                 if (!NT_SUCCESS(status))
                 {
-                    PhShowStatus(hwndDlg, L"Unable to create the search thread", status, 0);
+                    PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the search thread"), status, 0);
                     SendMessage(hwndDlg, TDM_CLICK_BUTTON, IDCANCEL, 0);
                 }
             }
@@ -1002,7 +1002,7 @@ HRESULT CALLBACK PhpMemoryStringTaskDialogCallback(
             }
 
             numberText = PhFormatUInt64(context->ResultCount, TRUE);
-            progressText = PhFormatString(L"%s strings found...", numberText->Buffer);
+            progressText = PhFormatString(PhLocalizeString(L"%s strings found..."), numberText->Buffer);
 
             SendMessage(hwndDlg, TDM_SET_ELEMENT_TEXT, TDE_CONTENT, (LPARAM)progressText->Buffer);
 
@@ -1036,7 +1036,7 @@ BOOLEAN PhpShowMemoryStringProgressDialog(
     config.lpCallbackData = (LONG_PTR)Context;
     config.hwndParent = Context->ParentWindowHandle;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Searching memory strings...";
+    config.pszMainInstruction = PhLocalizeString(L"Searching memory strings...");
     config.pszContent = L" ";
     config.cxWidth = 200;
 

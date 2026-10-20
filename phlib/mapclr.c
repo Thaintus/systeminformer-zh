@@ -374,15 +374,15 @@ PPH_STRING NTAPI PhClrImportFlagsToString(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (PhPmNoMangle(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"No mangle, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"No mangle, "));
     if (PhPmCharSetAnsi(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"Ansi charset, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Ansi charset, "));
     if (PhPmCharSetUnicode(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"Unicode charset, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Unicode charset, "));
     if (PhPmCharSetAuto(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"Auto charset, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Auto charset, "));
     if (PhPmSupportsLastError(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"Supports last error, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Supports last error, "));
     if (PhPmCallConvWinapi(Flags))
         PhAppendStringBuilder2(&stringBuilder, L"Winapi, ");
     if (PhPmCallConvCdecl(Flags))
@@ -394,17 +394,17 @@ PPH_STRING NTAPI PhClrImportFlagsToString(
     if (PhPmCallConvFastcall(Flags))
         PhAppendStringBuilder2(&stringBuilder, L"Fastcall, ");
     if (PhPmBestFitEnabled(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"Bestfit enabled, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Bestfit enabled, "));
     if (PhPmBestFitDisabled(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"Bestfit disabled, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Bestfit disabled, "));
     if (Flags & PM_BEST_FIT_MASK)
-        PhAppendStringBuilder2(&stringBuilder, L"Bestfit assembly, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Bestfit assembly, "));
     if (PhPmThrowOnUnmappableCharEnabled(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"ThrowOnUnmappableChar enabled, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"ThrowOnUnmappableChar enabled, "));
     if (PhPmThrowOnUnmappableCharDisabled(Flags))
-        PhAppendStringBuilder2(&stringBuilder, L"ThrowOnUnmappableChar disabled, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"ThrowOnUnmappableChar disabled, "));
     if (Flags & PM_THROW_ON_UNMAPPABLE_CHAR_MASK)
-        PhAppendStringBuilder2(&stringBuilder, L"ThrowOnUnmappableChar assembly, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"ThrowOnUnmappableChar assembly, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);

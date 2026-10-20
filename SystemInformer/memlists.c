@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2022 Winsider Seminars & Solutions, Inc.  All rights reserved.
  *
  * This file is part of System Informer.
@@ -11,6 +11,9 @@
  */
 
 #include <phapp.h>
+#include <secedit.h>
+#include <uipresentation.h>
+#include <memlistcommandp.h>
 #include <phplug.h>
 #include <emenu.h>
 #include <settings.h>
@@ -127,73 +130,40 @@ static VOID PhpUpdateMemoryListInfo(
         if (WindowsVersion >= WINDOWS_8)
             PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIEDPAGEFILE_V, PhaFormatSize((ULONG64)memoryListInfo.ModifiedPageCountPageFile * PAGE_SIZE, ULONG_MAX)->Buffer);
         else
-            PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIEDPAGEFILE_V, L"N/A");
+            PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIEDPAGEFILE_V, PhLocalizeString(L"N/A"));
     }
     else
     {
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTZEROED_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTFREE_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIED_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIEDNOWRITE_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIEDPAGEFILE_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTBAD_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY0_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY1_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY2_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY3_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY4_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY5_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY6_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY7_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED0_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED1_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED2_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED3_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED4_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED5_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED6_V, L"Unknown");
-        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED7_V, L"Unknown");
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTZEROED_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTFREE_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIED_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIEDNOWRITE_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTMODIFIEDPAGEFILE_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTBAD_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY0_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY1_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY2_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY3_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY4_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY5_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY6_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTSTANDBY7_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED0_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED1_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED2_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED3_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED4_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED5_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED6_V, PhLocalizeString(L"Unknown"));
+        PhSetDialogItemText(hwndDlg, IDC_ZLISTREPURPOSED7_V, PhLocalizeString(L"Unknown"));
     }
 }
 
-typedef
-_Function_class_(PH_MEMORY_LIST_COMMAND_CALLBACK)
-VOID
-NTAPI
-PH_MEMORY_LIST_COMMAND_CALLBACK(
-    _In_ HWND ParentWindow,
-    _Out_ PPH_STRING* Message
-    );
-typedef PH_MEMORY_LIST_COMMAND_CALLBACK *PPH_MEMORY_LIST_COMMAND_CALLBACK;
-
-PPH_STRING PhpCreateCommandStatusString(
-    _In_ PCWSTR Message,
-    _In_ NTSTATUS Status
-    )
+PPH_STRING PhpCreateCommandStatusString(PCWSTR Message, NTSTATUS Status)
 {
-    PPH_STRING string;
-    PPH_STRING statusString;
-
-    if (statusString = PhGetStatusMessage(Status, 0))
-    {
-        PH_FORMAT format[3];
-
-        PhInitFormatS(&format[0], Message);
-        PhInitFormatC(&format[1], L' ');
-        PhInitFormatSR(&format[2], statusString->sr);
-
-        string = PhFormat(format, RTL_NUMBER_OF(format), 10);
-
-        PhDereferenceObject(statusString);
-    }
-    else
-    {
-        string = PhCreateString(Message);
-    }
-
-    return string;
+    return PhpFormatUiCommandStatus(Message, Status);
 }
 
 NTSTATUS PhpMemoryListCommandCommon(
@@ -244,9 +214,9 @@ VOID NTAPI PhpEmptyWorkingSetsCommand(
     status = PhpMemoryListCommandCommon(ParentWindow, MemoryEmptyWorkingSets);
 
     if (NT_SUCCESS(status))
-        *Message = PhCreateString(L"Working sets emptied.");
+        *Message = PhCreateString(PhLocalizeString(L"Working sets emptied."));
     else
-        *Message = PhpCreateCommandStatusString(L"Unable to empty working sets.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to empty working sets."), status);
 }
 
 _Function_class_(PH_MEMORY_LIST_COMMAND_CALLBACK)
@@ -260,9 +230,9 @@ VOID NTAPI PhpFlushModifiedListCommand(
     status = PhpMemoryListCommandCommon(ParentWindow, MemoryFlushModifiedList);
 
     if (NT_SUCCESS(status))
-        *Message = PhCreateString(L"Modified page lists emptied.");
+        *Message = PhCreateString(PhLocalizeString(L"Modified page lists emptied."));
     else
-        *Message = PhpCreateCommandStatusString(L"Unable to empty modified page lists.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to empty modified page lists."), status);
 }
 
 _Function_class_(PH_MEMORY_LIST_COMMAND_CALLBACK)
@@ -276,9 +246,9 @@ VOID NTAPI PhpPurgeStandbyListCommand(
     status = PhpMemoryListCommandCommon(ParentWindow, MemoryPurgeStandbyList);
 
     if (NT_SUCCESS(status))
-        *Message = PhCreateString(L"Standby lists emptied.");
+        *Message = PhCreateString(PhLocalizeString(L"Standby lists emptied."));
     else
-        *Message = PhpCreateCommandStatusString(L"Unable to empty standby lists.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to empty standby lists."), status);
 }
 
 _Function_class_(PH_MEMORY_LIST_COMMAND_CALLBACK)
@@ -292,9 +262,9 @@ VOID NTAPI PhpPurgeLowPriorityStandbyListCommand(
     status = PhpMemoryListCommandCommon(ParentWindow, MemoryPurgeLowPriorityStandbyList);
 
     if (NT_SUCCESS(status))
-        *Message = PhCreateString(L"Priority 0 standby list emptied.");
+        *Message = PhCreateString(PhLocalizeString(L"Priority 0 standby list emptied."));
     else
-        *Message = PhpCreateCommandStatusString(L"Unable to empty priority 0 standby list.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to empty priority 0 standby list."), status);
 }
 
 _Function_class_(PH_MEMORY_LIST_COMMAND_CALLBACK)
@@ -319,17 +289,17 @@ VOID NTAPI PhpCombineMemoryListsCommand(
         PH_FORMAT format[5];
 
         // Memory pages combined: %s (%llu pages)
-        PhInitFormatS(&format[0], L"Memory pages combined: ");
+        PhInitFormatS(&format[0], PhLocalizeString(L"Memory pages combined: "));
         PhInitFormatSize(&format[1], combineInfo.PagesCombined * PAGE_SIZE);
         PhInitFormatS(&format[2], L" (");
         PhInitFormatI64U(&format[3], combineInfo.PagesCombined);
-        PhInitFormatS(&format[4], L" pages)");
+        PhInitFormatS(&format[4], PhLocalizeString(L" pages)"));
 
         *Message = PhFormat(format, RTL_NUMBER_OF(format), 0);
     }
     else
     {
-        *Message = PhpCreateCommandStatusString(L"Unable to combine memory pages.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to combine memory pages."), status);
     }
 }
 
@@ -345,7 +315,7 @@ VOID NTAPI PhpEmptyCompressionStoreCommand(
     {
         PhShowKsiNotConnected(
             ParentWindow,
-            L"Emptying the compression store requires a connection to the kernel driver."
+            PhLocalizeString(L"Emptying the compression store requires a connection to the kernel driver.")
             );
 
         *Message = NULL;
@@ -361,9 +331,9 @@ VOID NTAPI PhpEmptyCompressionStoreCommand(
     PhSetCursor(PhLoadCursor(NULL, IDC_ARROW));
 
     if (NT_SUCCESS(status))
-        *Message = PhCreateString(L"Compression stores emptied.");
+        *Message = PhCreateString(PhLocalizeString(L"Compression stores emptied."));
     else
-        *Message = PhpCreateCommandStatusString(L"Unable to empty compression stores.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to empty compression stores."), status);
 }
 
 _Function_class_(PH_MEMORY_LIST_COMMAND_CALLBACK)
@@ -379,9 +349,9 @@ VOID NTAPI PhpEmptyRegistryCacheCommand(
     PhSetCursor(PhLoadCursor(NULL, IDC_ARROW));
 
     if (NT_SUCCESS(status))
-        *Message = PhCreateString(L"Registry cache emptied.");
+        *Message = PhCreateString(PhLocalizeString(L"Registry cache emptied."));
     else
-        *Message = PhpCreateCommandStatusString(L"Unable to empty registry cache.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to empty registry cache."), status);
 }
 
 _Function_class_(PH_MEMORY_LIST_COMMAND_CALLBACK)
@@ -410,17 +380,17 @@ VOID NTAPI PhpEmptySystemFileCacheCommand(
         PH_FORMAT format[5];
 
         // System file cache emptied: %s (%llu pages)
-        PhInitFormatS(&format[0], L"System file cache emptied: ");
+        PhInitFormatS(&format[0], PhLocalizeString(L"System file cache emptied: "));
         PhInitFormatSize(&format[1], cacheInfo.CurrentSize);
         PhInitFormatS(&format[2], L" (");
         PhInitFormatI64U(&format[3], cacheInfo.CurrentSize / PAGE_SIZE);
-        PhInitFormatS(&format[4], L" pages)");
+        PhInitFormatS(&format[4], PhLocalizeString(L" pages)"));
 
         *Message = PhFormat(format, RTL_NUMBER_OF(format), 0);
     }
     else
     {
-        *Message = PhpCreateCommandStatusString(L"Unable to empty system file cache.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to empty system file cache."), status);
     }
 }
 
@@ -437,16 +407,10 @@ VOID NTAPI PhpFlushModifiedFileCacheCommand(
     PhSetCursor(PhLoadCursor(NULL, IDC_ARROW));
 
     if (NT_SUCCESS(status))
-        *Message = PhCreateString(L"Volume file cache flushed to disk.");
+        *Message = PhCreateString(PhLocalizeString(L"Volume file cache flushed to disk."));
     else
-        *Message = PhpCreateCommandStatusString(L"Unable to flush volume file cache.", status);
+        *Message = PhpCreateCommandStatusString(PhLocalizeString(L"Unable to flush volume file cache."), status);
 }
-
-typedef struct _PH_MEMORY_LIST_COMMAND_ENTRY
-{
-    PPH_MEMORY_LIST_COMMAND_CALLBACK Callback;
-    PH_STRINGREF WorkingMessage;
-} PH_MEMORY_LIST_COMMAND_ENTRY, *PPH_MEMORY_LIST_COMMAND_ENTRY;
 
 static const PH_MEMORY_LIST_COMMAND_ENTRY PhMemoryListCommands[] =
 {
@@ -461,57 +425,10 @@ static const PH_MEMORY_LIST_COMMAND_ENTRY PhMemoryListCommands[] =
     { PhpPurgeLowPriorityStandbyListCommand, PH_STRINGREF_INIT(L"Emptying priority 0 standby list...") },
 };
 
-typedef struct _PH_MEMORY_LIST_COMMAND_CONTEXT
-{
-    HWND WindowHandle;
-    HANDLE ThreadHandle;
-    BOOLEAN Cancel;
-    BOOLEAN Completed;
-    PH_QUEUED_LOCK MessageLock;
-    PPH_STRING Message;
-    ULONG CommandsComplete;
-    ULONG CommandsCount;
-    PH_MEMORY_LIST_COMMAND_ENTRY Commands[RTL_NUMBER_OF(PhMemoryListCommands)];
-} PH_MEMORY_LIST_COMMAND_CONTEXT, *PPH_MEMORY_LIST_COMMAND_CONTEXT;
-
 _Function_class_(USER_THREAD_START_ROUTINE)
-NTSTATUS NTAPI PhMemoryListCommandThread(
-    _In_ PVOID ThreadParameter
-    )
+NTSTATUS NTAPI PhMemoryListCommandThread(PVOID ThreadParameter)
 {
-    static const PH_STRINGREF lineBreak = PH_STRINGREF_INIT(L"\r\n");
-    PPH_MEMORY_LIST_COMMAND_CONTEXT context = ThreadParameter;
-
-    for (ULONG i = 0; i < context->CommandsCount; i++)
-    {
-        PPH_MEMORY_LIST_COMMAND_ENTRY entry;
-        PPH_STRING message = NULL;
-
-        entry = &context->Commands[i];
-
-        if (context->Cancel)
-            break;
-
-        PhAcquireQueuedLockExclusive(&context->MessageLock);
-        if (context->Message)
-            PhMoveReference(&context->Message, PhConcatStringRef3(&context->Message->sr, &lineBreak, &entry->WorkingMessage));
-        else
-            context->Message = PhCreateString2(&entry->WorkingMessage);
-        PhReleaseQueuedLockExclusive(&context->MessageLock);
-
-        entry->Callback(context->WindowHandle, &message);
-        context->CommandsComplete++;
-
-        if (message)
-        {
-            PhAcquireQueuedLockExclusive(&context->MessageLock);
-            PhMoveReference(&context->Message, PhConcatStringRef3(&context->Message->sr, &lineBreak, &message->sr));
-            PhReleaseQueuedLockExclusive(&context->MessageLock);
-            PhDereferenceObject(message);
-        }
-    }
-
-    return STATUS_SUCCESS;
+    return PhpRunMemoryListCommands(ThreadParameter);
 }
 
 HRESULT CALLBACK PhMemoryListCommandDialogCallbackProc(
@@ -552,7 +469,7 @@ HRESULT CALLBACK PhMemoryListCommandDialogCallbackProc(
             }
             else
             {
-                PhShowStatus(WindowHandle, L"Unable to create the window.", status, 0);
+                PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to create the window."), status, 0);
             }
         }
         break;
@@ -560,7 +477,7 @@ HRESULT CALLBACK PhMemoryListCommandDialogCallbackProc(
         {
             if ((INT)wParam == IDCANCEL)
             {
-                context->Cancel = TRUE;
+                InterlockedExchange(&context->Cancel, TRUE);
                 SendMessage(WindowHandle, TDM_ENABLE_BUTTON, IDCANCEL, FALSE);
             }
         }
@@ -568,13 +485,12 @@ HRESULT CALLBACK PhMemoryListCommandDialogCallbackProc(
     case TDN_TIMER:
         {
             PPH_STRING string;
+            ULONG commandsComplete;
 
             if (context->Completed)
                 break;
 
-            PhAcquireQueuedLockExclusive(&context->MessageLock);
-            string = context->Message ? PhReferenceObject(context->Message) : NULL;
-            PhReleaseQueuedLockExclusive(&context->MessageLock);
+            string = PhpReferenceMemoryListCommandMessage(context, &commandsComplete);
 
             if (string)
             {
@@ -582,7 +498,7 @@ HRESULT CALLBACK PhMemoryListCommandDialogCallbackProc(
                 PhDereferenceObject(string);
             }
 
-            if (context->CommandsComplete == context->CommandsCount)
+            if (commandsComplete == context->CommandsCount)
             {
                 if (context->CommandsCount == 1)
                 {
@@ -599,7 +515,7 @@ HRESULT CALLBACK PhMemoryListCommandDialogCallbackProc(
             }
             else if (context->CommandsCount > 1)
             {
-                FLOAT progress = (FLOAT)(context->CommandsComplete + 1) / context->CommandsCount;
+                FLOAT progress = (FLOAT)(commandsComplete + 1) / context->CommandsCount;
                 SendMessage(WindowHandle, TDM_SET_PROGRESS_BAR_POS, (WPARAM)(progress * 100), 0);
             }
         }
@@ -629,9 +545,9 @@ VOID PhMemoryListCommandDialog(
     config.lpCallbackData = (LONG_PTR)context;
     config.pszWindowTitle = PhApplicationName;
     if (context->CommandsCount > 1)
-        config.pszMainInstruction = L"Executing memory commands...";
+        config.pszMainInstruction = PhLocalizeString(L"Executing memory commands...");
     else
-        config.pszMainInstruction = L"Executing memory command...";
+        config.pszMainInstruction = PhLocalizeString(L"Executing memory command...");
     config.pszContent = L" ";
     config.cxWidth = 200;
 
@@ -656,16 +572,16 @@ VOID PhShowMemoryListCommand(
     PPH_EMENU_ITEM selectedItem;
 
     menu = PhCreateEMenu();
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 0, L"&Combine memory pages", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"Empty &compression cache", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, L"Empty system &file cache", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, L"Empty &registry cache", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 4, L"Empty &working sets", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 5, L"Empty &modified page list", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 6, L"Empty &modified file cache", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 7, L"Empty &standby list", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 8, L"Empty &priority 0 standby list", NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, RTL_NUMBER_OF(PhMemoryListCommands), L"Empty &all", NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Combine memory pages"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Empty &compression cache"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"Empty system &file cache"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, PhLocalizeString(L"Empty &registry cache"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 4, PhLocalizeString(L"Empty &working sets"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 5, PhLocalizeString(L"Empty &modified page list"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 6, PhLocalizeString(L"Empty &modified file cache"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 7, PhLocalizeString(L"Empty &standby list"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 8, PhLocalizeString(L"Empty &priority 0 standby list"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, RTL_NUMBER_OF(PhMemoryListCommands), PhLocalizeString(L"Empty &all"), NULL, NULL), ULONG_MAX);
 
     if (ShowTopAlign)
     {
@@ -712,7 +628,7 @@ VOID PhShowMemoryListCommand(
         }
         else if (!PhGetOwnTokenAttributes().Elevated)
         {
-            PhShowStatus(ParentWindow, L"Unable to empty the memory list.", 0, ERROR_ELEVATION_REQUIRED);
+            PhShowStatus(ParentWindow, PhLocalizeString(L"Unable to empty the memory list."), 0, ERROR_ELEVATION_REQUIRED);
         }
         else
         {

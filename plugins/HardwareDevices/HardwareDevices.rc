@@ -442,4 +442,6 @@ END
 #endif    // English (United States) resources
 /////////////////////////////////////////////////////////////////////////////
 
-
+#ifndef APSTUDIO_INVOKED
+#include "HardwareDevices.zh-CN.rcinc"
+#endif

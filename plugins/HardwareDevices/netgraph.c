@@ -111,7 +111,7 @@ BOOLEAN NetworkDeviceGraphMessageCallback(
  
      if (mediaState == MediaConnectStateConnected)
      {
-         PhSetWindowText(Context->NetAdapterPanelStateLabel, L"Connected");
+         PhSetWindowText(Context->NetAdapterPanelStateLabel, PhLocalizeString(L"Connected"));
  
          //PhInitFormatSR(&format[0], PH_AUTO_T(PH_STRING, NetAdapterFormatBitratePrefix(linkSpeedValue))->sr);
          PhInitFormatSize(&format[0], linkSpeedValue / BITS_IN_ONE_BYTE);
@@ -130,8 +130,8 @@ BOOLEAN NetworkDeviceGraphMessageCallback(
      }
      else
      {
-         PhSetWindowText(Context->NetAdapterPanelStateLabel, L"Disconnected");
-         PhSetWindowText(Context->NetAdapterPanelSpeedLabel, L"N/A");
+         PhSetWindowText(Context->NetAdapterPanelStateLabel, PhLocalizeString(L"Disconnected"));
+         PhSetWindowText(Context->NetAdapterPanelSpeedLabel, PhLocalizeString(L"N/A"));
      }
  
      //PhInitFormatSR(&format[0], PH_AUTO_T(PH_STRING, NetAdapterFormatBitratePrefix((Context->AdapterEntry->CurrentNetworkReceive + Context->AdapterEntry->CurrentNetworkSend) * BITS_IN_ONE_BYTE))->sr);
@@ -427,7 +427,7 @@ VOID NetworkDeviceNotifySendGraph(
                         );
 
                     // R: %s\nS: %s\n%s
-                    PhInitFormatS(&format[0], L"S: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"S: "));
                     PhInitFormatSize(&format[1], value);
                     PhInitFormatC(&format[2], L'\n');
                     PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -513,7 +513,7 @@ VOID NetworkDeviceNotifyReceiveGraph(
                         );
 
                     // R: %s\nS: %s\n%s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
                     PhInitFormatSize(&format[1], value);
                     PhInitFormatC(&format[2], L'\n');
                     PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -567,16 +567,16 @@ VOID NetworkDeviceUpdateTitle(
     if (Context->AdapterEntry->PendingQuery)
     {
         if (Context->AdapterTextLabel)
-            PhSetWindowText(Context->AdapterTextLabel, L"Pending...");
+            PhSetWindowText(Context->AdapterTextLabel, PhLocalizeString(L"Pending..."));
         if (Context->AdapterNameLabel)
-            PhSetWindowText(Context->AdapterNameLabel, L"Pending...");
+            PhSetWindowText(Context->AdapterNameLabel, PhLocalizeString(L"Pending..."));
     }
     else
     {
         if (Context->AdapterTextLabel)
-            PhSetWindowText(Context->AdapterTextLabel, PhGetStringOrDefault(Context->AdapterEntry->AdapterAlias, L"Unknown"));
+            PhSetWindowText(Context->AdapterTextLabel, PhGetStringOrDefault(Context->AdapterEntry->AdapterAlias, PhLocalizeString(L"Unknown")));
         if (Context->AdapterNameLabel)
-            PhSetWindowText(Context->AdapterNameLabel, PhGetStringOrDefault(Context->AdapterEntry->AdapterName, L"Unknown"));
+            PhSetWindowText(Context->AdapterNameLabel, PhGetStringOrDefault(Context->AdapterEntry->AdapterName, PhLocalizeString(L"Unknown")));
     }
 }
 
@@ -661,7 +661,7 @@ INT_PTR CALLBACK NetworkDeviceDialogProc(
 
             SetWindowFont(context->AdapterTextLabel, context->SysinfoSection->Parameters->LargeFont, FALSE);
             SetWindowFont(context->AdapterNameLabel, context->SysinfoSection->Parameters->MediumFont, FALSE);
-            PhSetWindowText(context->AdapterNameLabel, PhGetStringOrDefault(context->AdapterEntry->AdapterName, L"Unknown"));
+            PhSetWindowText(context->AdapterNameLabel, PhGetStringOrDefault(context->AdapterEntry->AdapterName, PhLocalizeString(L"Unknown")));
 
             context->PanelWindowHandle = PhCreateDialog(PluginInstance->DllBase, MAKEINTRESOURCE(IDD_NETADAPTER_PANEL), WindowHandle, NetworkDevicePanelDialogProc, context);
             ShowWindow(context->PanelWindowHandle, SW_SHOW);
@@ -867,9 +867,9 @@ BOOLEAN NetworkDeviceSectionCallback(
                 );
 
             // R: %s\nS: %s\n%s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
             PhInitFormatSize(&format[1], adapterInboundValue);
-            PhInitFormatS(&format[2], L"\nS: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"network", L"\nS: "));
             PhInitFormatSize(&format[3], adapterOutboundValue);
             PhInitFormatC(&format[4], L'\n');
             PhInitFormatSR(&format[5], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -884,7 +884,7 @@ BOOLEAN NetworkDeviceSectionCallback(
             PH_FORMAT format[4];
 
             if (context->AdapterEntry->PendingQuery)
-                PhMoveReference(&drawPanel->Title, PhCreateString(L"Pending..."));
+                PhMoveReference(&drawPanel->Title, PhCreateString(PhLocalizeString(L"Pending...")));
             else
             {
                 if (context->AdapterEntry->AdapterAlias)
@@ -894,12 +894,12 @@ BOOLEAN NetworkDeviceSectionCallback(
             }
 
             if (!drawPanel->Title)
-                drawPanel->Title = PhCreateString(L"Unknown");
+                drawPanel->Title = PhCreateString(PhLocalizeString(L"Unknown"));
 
             // R: %s\nS: %s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"network", L"R: "));
             PhInitFormatSize(&format[1], context->AdapterEntry->CurrentNetworkReceive);
-            PhInitFormatS(&format[2], L"\nS: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"network", L"\nS: "));
             PhInitFormatSize(&format[3], context->AdapterEntry->CurrentNetworkSend);
 
             drawPanel->SubTitle = PhFormat(format, RTL_NUMBER_OF(format), 0);

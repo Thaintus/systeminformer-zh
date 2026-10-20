@@ -74,6 +74,12 @@ PPH_STRING PhGetProcessProtectionString(
     _In_ BOOLEAN IsSecureProcess
     );
 
+// UI adapter owns its returned string; the original function remains English.
+PPH_STRING PhGetProcessProtectionStringForDisplay(
+    _In_ PS_PROTECTION Protection,
+    _In_ BOOLEAN IsSecureProcess
+    );
+
 NTSTATUS PhGetProcessSwitchContext(
     _In_ HANDLE ProcessHandle,
     _Out_ PGUID Guid

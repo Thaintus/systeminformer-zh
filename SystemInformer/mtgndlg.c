@@ -137,7 +137,7 @@ VOID PhShowProcessMitigationPolicyDialog(
     }
     else
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to open the process.", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to open the process."), status, 0);
     }
 }
 
@@ -179,7 +179,7 @@ INT_PTR CALLBACK PhpProcessMitigationPolicyDlgProc(
             context->ListViewHandle = lvHandle = GetDlgItem(hwndDlg, IDC_LIST);
             PhSetListViewStyle(lvHandle, FALSE, TRUE);
             PhSetControlTheme(lvHandle, L"explorer");
-            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 350, L"Policy");
+            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 350, PhLocalizeString(L"Policy"));
             PhSetExtendedListView(lvHandle);
 
             for (policy = 0; policy < MaxProcessMitigationPolicy; policy++)

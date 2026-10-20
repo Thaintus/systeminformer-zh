@@ -280,27 +280,27 @@ BOOLEAN EspUpdatePackageProperties(
     PPH_STRING string;
 
     string = PhGetServiceSharedDirectory(&Context->ServiceItem->Name->sr, SERVICE_DIRECTORY_TYPE_DATA);
-    PhSetDialogItemText(Context->WindowHandle, IDC_ISOLATEDSTATE, PhGetStringOrDefault(string, L"N/A"));
+    PhSetDialogItemText(Context->WindowHandle, IDC_ISOLATEDSTATE, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
     PhClearReference(&string);
 
     string = PhGetServiceSharedDirectory(&Context->ServiceItem->Name->sr, SERVICE_DIRECTORY_TYPE_SHAREDDATA);
-    PhSetDialogItemText(Context->WindowHandle, IDC_SHAREDSTATE, PhGetStringOrDefault(string, L"N/A"));
+    PhSetDialogItemText(Context->WindowHandle, IDC_SHAREDSTATE, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
     PhClearReference(&string);
 
     string = PhGetServiceSharedRegistryKey(&Context->ServiceItem->Name->sr, SERVICE_DIRECTORY_TYPE_DATA);
-    PhSetDialogItemText(Context->WindowHandle, IDC_REGISOLATED, PhGetStringOrDefault(string, L"N/A"));
+    PhSetDialogItemText(Context->WindowHandle, IDC_REGISOLATED, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
     PhClearReference(&string);
 
     string = PhGetServiceSharedRegistryKey(&Context->ServiceItem->Name->sr, SERVICE_DIRECTORY_TYPE_SHAREDDATA);
-    PhSetDialogItemText(Context->WindowHandle, IDC_REGSHARED, PhGetStringOrDefault(string, L"N/A"));
+    PhSetDialogItemText(Context->WindowHandle, IDC_REGSHARED, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
     PhClearReference(&string);
 
     string = EspGetServiceAppUserModelId(&Context->ServiceItem->Name->sr);
-    PhSetDialogItemText(Context->WindowHandle, IDC_AUMID, PhGetStringOrDefault(string, L"N/A"));
+    PhSetDialogItemText(Context->WindowHandle, IDC_AUMID, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
     PhClearReference(&string);
 
     string = EspGetServicePackageFullName(&Context->ServiceItem->Name->sr);
-    PhSetDialogItemText(Context->WindowHandle, IDC_PACKAGENAME, PhGetStringOrDefault(string, L"N/A"));
+    PhSetDialogItemText(Context->WindowHandle, IDC_PACKAGENAME, PhGetStringOrDefault(string, PhLocalizeString(L"N/A")));
     PhClearReference(&string);
 
     return TRUE;

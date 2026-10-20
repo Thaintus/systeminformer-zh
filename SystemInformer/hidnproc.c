@@ -133,7 +133,7 @@ VOID PhZombieProcessesCleanupList(
         PhDereferenceObject(UpdateList);
     }
     {
-        PPH_STRING string = PhFormatString(L"%u zombie process(es), %u terminated process(es).",
+        PPH_STRING string = PhFormatString(PhLocalizeString(L"%u zombie process(es), %u terminated process(es)."),
             NumberOfZombieProcesses, NumberOfTerminatedProcesses);
         PhSetDialogItemText(PhZombieProcessesWindowHandle, IDC_DESCRIPTION, string->Buffer);
         InvalidateRect(GetDlgItem(PhZombieProcessesWindowHandle, IDC_DESCRIPTION), NULL, TRUE);
@@ -215,9 +215,9 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
 
             PhSetListViewStyle(lvHandle, TRUE, TRUE);
             PhSetControlTheme(lvHandle, L"explorer");
-            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 320, L"Process");
+            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 320, PhLocalizeString(L"Process"));
             PhAddListViewColumn(lvHandle, 1, 1, 1, LVCFMT_LEFT, 60, L"PID");
-            PhAddListViewColumn(lvHandle, 2, 2, 2, LVCFMT_RIGHT, 70, L"Handles");
+            PhAddListViewColumn(lvHandle, 2, 2, 2, LVCFMT_RIGHT, 70, PhLocalizeString(L"Handles"));
 
             PhSetExtendedListView(lvHandle);
             PhLoadListViewColumnsFromSetting(SETTING_ZOMBIE_PROCESSES_LIST_VIEW_COLUMNS, lvHandle);
@@ -226,13 +226,13 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
             ExtendedListView_AddFallbackColumn(lvHandle, 2);
             ExtendedListView_SetItemColorFunction(lvHandle, PhpZombieProcessesColorFunction);
 
-            ComboBox_AddString(methodHandle, L"Brute force");
-            ComboBox_AddString(methodHandle, L"CSR handles");
-            ComboBox_AddString(methodHandle, L"ETW handles");
-            ComboBox_AddString(methodHandle, L"Process handles");
-            ComboBox_AddString(methodHandle, L"Registry handles");
-            ComboBox_AddString(methodHandle, L"Ntdll handles");
-            PhSelectComboBoxString(methodHandle, L"Process handles", FALSE);
+            PhAddComboBoxStringForDisplay(methodHandle, L"Brute force");
+            PhAddComboBoxStringForDisplay(methodHandle, L"CSR handles");
+            PhAddComboBoxStringForDisplay(methodHandle, L"ETW handles");
+            PhAddComboBoxStringForDisplay(methodHandle, L"Process handles");
+            PhAddComboBoxStringForDisplay(methodHandle, L"Registry handles");
+            PhAddComboBoxStringForDisplay(methodHandle, L"Ntdll handles");
+            PhSelectComboBoxOriginalString(methodHandle, L"Process handles");
 
             MinimumSize.left = 0;
             MinimumSize.top = 0;
@@ -274,7 +274,7 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
                 {
                     PPH_STRING method;
 
-                    method = PH_AUTO(PhGetWindowText(GetDlgItem(hwndDlg, IDC_METHOD)));
+                    method = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(hwndDlg, IDC_METHOD)));
 
                     PhZombieProcessesCleanupList(NULL);
 
@@ -312,10 +312,10 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
                         if (!PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) ||
                             PhShowConfirmMessage(
                             hwndDlg,
-                            L"terminate",
-                            L"the selected process(es)",
-                            L"Terminating a Zombie process may cause the system to become unstable "
-                            L"or crash.",
+                            PhLocalizeString(L"terminate"),
+                            PhLocalizeString(L"the selected process(es)"),
+                            PhLocalizeString(L"Terminating a Zombie process may cause the system to become unstable "
+                            L"or crash."),
                             TRUE
                             ))
                         {
@@ -354,7 +354,7 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
                                 }
                                 else
                                 {
-                                    PhShowStatus(hwndDlg, L"Unable to terminate the process", status, 0);
+                                    PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to terminate the process"), status, 0);
                                 }
                             }
 
@@ -456,7 +456,7 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
                         }
 
                         if (!NT_SUCCESS(status))
-                            PhShowStatus(hwndDlg, L"Unable to create the file", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the file"), status, 0);
                     }
 
                     PhFreeFileDialog(fileDialog);
@@ -506,7 +506,7 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
                             }
                             else
                             {
-                                PhShowStatus(hwndDlg, L"Unable to create a process structure for the selected process.", status, 0);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create a process structure for the selected process."), status, 0);
                             }
                         }
                     }
@@ -552,7 +552,7 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
                 if (PhGetSelectedListViewItemParams(PhZombieProcessesListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, PhZombieProcessesListViewHandle);
 
                     item = PhShowEMenu(
@@ -605,7 +605,7 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
             if (NT_SUCCESS(status))
             {
                 PhSetDialogItemText(hwndDlg, IDC_DESCRIPTION, PhaFormatString(
-                    L"%u zombie process(es), %u terminated process(es).",
+                    PhLocalizeString(L"%u zombie process(es), %u terminated process(es)."),
                     NumberOfZombieProcesses,
                     NumberOfTerminatedProcesses
                     )->Buffer);
@@ -613,7 +613,7 @@ INT_PTR CALLBACK PhpZombieProcessesDlgProc(
             }
             else
             {
-                PhShowStatus(hwndDlg, L"Unable to perform the scan", status, 0);
+                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to perform the scan"), status, 0);
             }
 
             EnableWindow(GetDlgItem(hwndDlg, IDC_SCAN), TRUE);
@@ -779,7 +779,7 @@ VOID PhZombieProcessesUpdateListView(
         lvItemIndex = PhAddListViewItem(
             PhZombieProcessesListViewHandle,
             MAXINT,
-            PhGetStringOrDefault(entry->FileName, L"(unknown)"),
+            PhGetStringOrDefault(entry->FileName, PhLocalizeString(L"(unknown)")),
             entry
             );
         PhPrintUInt32(pidString, HandleToUlong(entry->ProcessId));

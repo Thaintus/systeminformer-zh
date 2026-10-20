@@ -1036,7 +1036,7 @@ VOID EtProcessNamedPipeDirectoryChanges(
         EtStopNamedPipeDirectoryWatcher(Context);
         Button_SetCheck(GetDlgItem(Context->WindowHandle, IDC_PIPE_WATCH), BST_UNCHECKED);
         PhSetIntegerSetting(SETTING_NAME_PIPE_ENUM_WATCH_CHANGES, FALSE);
-        PhShowStatus(Context->WindowHandle, L"Unable to monitor the named pipe directory", errorStatus, 0);
+        PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to monitor the named pipe directory"), errorStatus, 0);
         resynchronize = TRUE;
     }
 
@@ -1119,21 +1119,21 @@ INT_PTR CALLBACK EtPipeEnumDlgProc(
 
             if (context->UseKph)
             {
-                PhAddListViewColumn(context->ListViewWndHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"End");
-                PhAddListViewColumn(context->ListViewWndHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Name");
-                PhAddListViewColumn(context->ListViewWndHandle, 2, 2, 2, LVCFMT_LEFT, 200, L"Process");
-                PhAddListViewColumn(context->ListViewWndHandle, 3, 3, 3, LVCFMT_LEFT, 200, L"Handle");
-                PhAddListViewColumn(context->ListViewWndHandle, 4, 4, 4, LVCFMT_LEFT, 50, L"Granted access");
-                PhAddListViewColumn(context->ListViewWndHandle, 5, 5, 5, LVCFMT_LEFT, 80, L"Type");
-                PhAddListViewColumn(context->ListViewWndHandle, 6, 6, 6, LVCFMT_LEFT, 80, L"Configuration");
-                PhAddListViewColumn(context->ListViewWndHandle, 7, 7, 7, LVCFMT_LEFT, 80, L"Max instances");
-                PhAddListViewColumn(context->ListViewWndHandle, 8, 8, 8, LVCFMT_LEFT, 80, L"Current instances");
-                PhAddListViewColumn(context->ListViewWndHandle, 9, 9, 9, LVCFMT_LEFT, 80, L"Read data available");
-                PhAddListViewColumn(context->ListViewWndHandle, 10, 10, 10, LVCFMT_LEFT, 80, L"Outbound quota");
-                PhAddListViewColumn(context->ListViewWndHandle, 11, 11, 11, LVCFMT_LEFT, 80, L"State");
-                PhAddListViewColumn(context->ListViewWndHandle, 12, 12, 12, LVCFMT_LEFT, 80, L"Remote clients");
-                PhAddListViewColumn(context->ListViewWndHandle, 13, 13, 13, LVCFMT_LEFT, 80, L"Read mode");
-                PhAddListViewColumn(context->ListViewWndHandle, 14, 14, 14, LVCFMT_LEFT, 80, L"Completion mode");
+                PhAddListViewColumn(context->ListViewWndHandle, 0, 0, 0, LVCFMT_LEFT, 40, PhLocalizeString(L"End"));
+                PhAddListViewColumn(context->ListViewWndHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+                PhAddListViewColumn(context->ListViewWndHandle, 2, 2, 2, LVCFMT_LEFT, 200, PhLocalizeString(L"Process"));
+                PhAddListViewColumn(context->ListViewWndHandle, 3, 3, 3, LVCFMT_LEFT, 200, PhLocalizeString(L"Handle"));
+                PhAddListViewColumn(context->ListViewWndHandle, 4, 4, 4, LVCFMT_LEFT, 50, PhLocalizeString(L"Granted access"));
+                PhAddListViewColumn(context->ListViewWndHandle, 5, 5, 5, LVCFMT_LEFT, 80, PhLocalizeString(L"Type"));
+                PhAddListViewColumn(context->ListViewWndHandle, 6, 6, 6, LVCFMT_LEFT, 80, PhLocalizeString(L"Configuration"));
+                PhAddListViewColumn(context->ListViewWndHandle, 7, 7, 7, LVCFMT_LEFT, 80, PhLocalizeString(L"Max instances"));
+                PhAddListViewColumn(context->ListViewWndHandle, 8, 8, 8, LVCFMT_LEFT, 80, PhLocalizeString(L"Current instances"));
+                PhAddListViewColumn(context->ListViewWndHandle, 9, 9, 9, LVCFMT_LEFT, 80, PhLocalizeString(L"Read data available"));
+                PhAddListViewColumn(context->ListViewWndHandle, 10, 10, 10, LVCFMT_LEFT, 80, PhLocalizeString(L"Outbound quota"));
+                PhAddListViewColumn(context->ListViewWndHandle, 11, 11, 11, LVCFMT_LEFT, 80, PhLocalizeString(L"State"));
+                PhAddListViewColumn(context->ListViewWndHandle, 12, 12, 12, LVCFMT_LEFT, 80, PhLocalizeString(L"Remote clients"));
+                PhAddListViewColumn(context->ListViewWndHandle, 13, 13, 13, LVCFMT_LEFT, 80, PhLocalizeString(L"Read mode"));
+                PhAddListViewColumn(context->ListViewWndHandle, 14, 14, 14, LVCFMT_LEFT, 80, PhLocalizeString(L"Completion mode"));
                 PhSetExtendedListView(context->ListViewWndHandle);
                 PhLoadListViewColumnsFromSetting(SETTING_NAME_PIPE_ENUM_LISTVIEW_COLUMNS_WITH_KSI, context->ListViewWndHandle);
 
@@ -1142,18 +1142,18 @@ INT_PTR CALLBACK EtPipeEnumDlgProc(
             else
             {
                 PhAddListViewColumn(context->ListViewWndHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
-                PhAddListViewColumn(context->ListViewWndHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Name");
-                PhAddListViewColumn(context->ListViewWndHandle, 2, 2, 2, LVCFMT_LEFT, 50, L"Server");
-                PhAddListViewColumn(context->ListViewWndHandle, 3, 3, 3, LVCFMT_LEFT, 80, L"Type");
-                PhAddListViewColumn(context->ListViewWndHandle, 4, 4, 4, LVCFMT_LEFT, 80, L"Configuration");
-                PhAddListViewColumn(context->ListViewWndHandle, 5, 5, 5, LVCFMT_LEFT, 80, L"Max instances");
-                PhAddListViewColumn(context->ListViewWndHandle, 6, 6, 6, LVCFMT_LEFT, 80, L"Current instances");
-                PhAddListViewColumn(context->ListViewWndHandle, 7, 7, 7, LVCFMT_LEFT, 80, L"Read data available");
-                PhAddListViewColumn(context->ListViewWndHandle, 8, 8, 8, LVCFMT_LEFT, 80, L"Outbound quota");
-                PhAddListViewColumn(context->ListViewWndHandle, 9, 9, 9, LVCFMT_LEFT, 80, L"State");
-                PhAddListViewColumn(context->ListViewWndHandle, 10, 10, 10, LVCFMT_LEFT, 80, L"Remote clients");
-                PhAddListViewColumn(context->ListViewWndHandle, 11, 11, 11, LVCFMT_LEFT, 80, L"Read mode");
-                PhAddListViewColumn(context->ListViewWndHandle, 12, 12, 12, LVCFMT_LEFT, 80, L"Completion mode");
+                PhAddListViewColumn(context->ListViewWndHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+                PhAddListViewColumn(context->ListViewWndHandle, 2, 2, 2, LVCFMT_LEFT, 50, PhLocalizeString(L"Server"));
+                PhAddListViewColumn(context->ListViewWndHandle, 3, 3, 3, LVCFMT_LEFT, 80, PhLocalizeString(L"Type"));
+                PhAddListViewColumn(context->ListViewWndHandle, 4, 4, 4, LVCFMT_LEFT, 80, PhLocalizeString(L"Configuration"));
+                PhAddListViewColumn(context->ListViewWndHandle, 5, 5, 5, LVCFMT_LEFT, 80, PhLocalizeString(L"Max instances"));
+                PhAddListViewColumn(context->ListViewWndHandle, 6, 6, 6, LVCFMT_LEFT, 80, PhLocalizeString(L"Current instances"));
+                PhAddListViewColumn(context->ListViewWndHandle, 7, 7, 7, LVCFMT_LEFT, 80, PhLocalizeString(L"Read data available"));
+                PhAddListViewColumn(context->ListViewWndHandle, 8, 8, 8, LVCFMT_LEFT, 80, PhLocalizeString(L"Outbound quota"));
+                PhAddListViewColumn(context->ListViewWndHandle, 9, 9, 9, LVCFMT_LEFT, 80, PhLocalizeString(L"State"));
+                PhAddListViewColumn(context->ListViewWndHandle, 10, 10, 10, LVCFMT_LEFT, 80, PhLocalizeString(L"Remote clients"));
+                PhAddListViewColumn(context->ListViewWndHandle, 11, 11, 11, LVCFMT_LEFT, 80, PhLocalizeString(L"Read mode"));
+                PhAddListViewColumn(context->ListViewWndHandle, 12, 12, 12, LVCFMT_LEFT, 80, PhLocalizeString(L"Completion mode"));
                 PhSetExtendedListView(context->ListViewWndHandle);
                 PhLoadListViewColumnsFromSetting(SETTING_NAME_PIPE_ENUM_LISTVIEW_COLUMNS, context->ListViewWndHandle);
 
@@ -1173,7 +1173,7 @@ INT_PTR CALLBACK EtPipeEnumDlgProc(
                 else
                 {
                     PhSetIntegerSetting(SETTING_NAME_PIPE_ENUM_WATCH_CHANGES, FALSE);
-                    PhShowStatus(WindowHandle, L"Unable to monitor the named pipe directory", status, 0);
+                    PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to monitor the named pipe directory"), status, 0);
                 }
             }
 
@@ -1247,7 +1247,7 @@ INT_PTR CALLBACK EtPipeEnumDlgProc(
                         {
                             Button_SetCheck(GetDlgItem(WindowHandle, IDC_PIPE_WATCH), BST_UNCHECKED);
                             PhSetIntegerSetting(SETTING_NAME_PIPE_ENUM_WATCH_CHANGES, FALSE);
-                            PhShowStatus(WindowHandle, L"Unable to monitor the named pipe directory", status, 0);
+                            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to monitor the named pipe directory"), status, 0);
                         }
                     }
                     else

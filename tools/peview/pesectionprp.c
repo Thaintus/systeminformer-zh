@@ -220,45 +220,45 @@ PPH_STRING PvGetSectionCharacteristics(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (Characteristics & IMAGE_SCN_TYPE_NO_PAD)
-        PhAppendStringBuilder2(&stringBuilder, L"No Padding, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"No Padding, "));
     if (Characteristics & IMAGE_SCN_CNT_CODE)
-        PhAppendStringBuilder2(&stringBuilder, L"Code, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Code, "));
     if (Characteristics & IMAGE_SCN_CNT_INITIALIZED_DATA)
-        PhAppendStringBuilder2(&stringBuilder, L"Initialized data, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Initialized data, "));
     if (Characteristics & IMAGE_SCN_CNT_UNINITIALIZED_DATA)
-        PhAppendStringBuilder2(&stringBuilder, L"Uninitialized data, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Uninitialized data, "));
     if (Characteristics & IMAGE_SCN_LNK_INFO)
-        PhAppendStringBuilder2(&stringBuilder, L"Comments, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Comments, "));
     if (Characteristics & IMAGE_SCN_LNK_REMOVE)
-        PhAppendStringBuilder2(&stringBuilder, L"Excluded, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Excluded, "));
     if (Characteristics & IMAGE_SCN_LNK_COMDAT)
         PhAppendStringBuilder2(&stringBuilder, L"COMDAT, ");
     if (Characteristics & IMAGE_SCN_NO_DEFER_SPEC_EXC)
-        PhAppendStringBuilder2(&stringBuilder, L"Speculative exceptions, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Speculative exceptions, "));
     if (Characteristics & IMAGE_SCN_GPREL)
-        PhAppendStringBuilder2(&stringBuilder, L"GP relative, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"GP relative, "));
     if (Characteristics & IMAGE_SCN_MEM_PURGEABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"Purgeable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Purgeable, "));
     if (Characteristics & IMAGE_SCN_MEM_LOCKED)
-        PhAppendStringBuilder2(&stringBuilder, L"Locked, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Locked, "));
     if (Characteristics & IMAGE_SCN_MEM_PRELOAD)
-        PhAppendStringBuilder2(&stringBuilder, L"Preload, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Preload, "));
     if (Characteristics & IMAGE_SCN_LNK_NRELOC_OVFL)
-        PhAppendStringBuilder2(&stringBuilder, L"Extended relocations, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Extended relocations, "));
     if (Characteristics & IMAGE_SCN_MEM_DISCARDABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"Discardable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Discardable, "));
     if (Characteristics & IMAGE_SCN_MEM_NOT_CACHED)
-        PhAppendStringBuilder2(&stringBuilder, L"Not cachable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Not cachable, "));
     if (Characteristics & IMAGE_SCN_MEM_NOT_PAGED)
-        PhAppendStringBuilder2(&stringBuilder, L"Not pageable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Not pageable, "));
     if (Characteristics & IMAGE_SCN_MEM_SHARED)
-        PhAppendStringBuilder2(&stringBuilder, L"Shareable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Shareable, "));
     if (Characteristics & IMAGE_SCN_MEM_EXECUTE)
-        PhAppendStringBuilder2(&stringBuilder, L"Executable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Executable, "));
     if (Characteristics & IMAGE_SCN_MEM_READ)
-        PhAppendStringBuilder2(&stringBuilder, L"Readable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Readable, "));
     if (Characteristics & IMAGE_SCN_MEM_WRITE)
-        PhAppendStringBuilder2(&stringBuilder, L"Writeable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Writeable, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -484,7 +484,7 @@ INT_PTR CALLBACK PvPeSectionsDlgProc(
             PhLoadSettingsSectionList(context);
             PvConfigTreeBorders(context->TreeNewHandle);
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &LoadingSectionsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &LoadingSectionsText, 0);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
@@ -558,14 +558,14 @@ INT_PTR CALLBACK PvPeSectionsDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(hwndDlg, IDC_SETTINGS), &rect))
                         break;
 
-                    writableMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_WRITE, L"Hide writable", NULL, NULL);
-                    executableMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_EXECUTE, L"Hide executable", NULL, NULL);
-                    codeMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_CODE, L"Hide code", NULL, NULL);
-                    readMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_READ, L"Hide readable", NULL, NULL);
-                    highlightWriteMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_WRITE, L"Highlight writable", NULL, NULL);
-                    highlightExecuteMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_EXECUTE, L"Highlight executable", NULL, NULL);
-                    highlightCodeMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_CODE, L"Highlight code", NULL, NULL);
-                    highlightReadMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_READ, L"Highlight readable", NULL, NULL);
+                    writableMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_WRITE, PhLocalizeString(L"Hide writable"), NULL, NULL);
+                    executableMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_EXECUTE, PhLocalizeString(L"Hide executable"), NULL, NULL);
+                    codeMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_CODE, PhLocalizeString(L"Hide code"), NULL, NULL);
+                    readMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIDE_READ, PhLocalizeString(L"Hide readable"), NULL, NULL);
+                    highlightWriteMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_WRITE, PhLocalizeString(L"Highlight writable"), NULL, NULL);
+                    highlightExecuteMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_EXECUTE, PhLocalizeString(L"Highlight executable"), NULL, NULL);
+                    highlightCodeMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_CODE, PhLocalizeString(L"Highlight code"), NULL, NULL);
+                    highlightReadMenuItem = PhCreateEMenuItem(0, SECTION_TREE_MENU_ITEM_HIGHLIGHT_READ, PhLocalizeString(L"Highlight readable"), NULL, NULL);
 
                     menu = PhCreateEMenu();
                     PhInsertEMenuItem(menu, writableMenuItem, ULONG_MAX);
@@ -621,7 +621,7 @@ INT_PTR CALLBACK PvPeSectionsDlgProc(
         {
             PvAddPendingSectionNodes(context);
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &EmptySectionsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &EmptySectionsText, 0);
 
             TreeNew_NodesStructured(context->TreeNewHandle);
         }
@@ -640,7 +640,7 @@ INT_PTR CALLBACK PvPeSectionsDlgProc(
             if (numberOfNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, 1, context->TreeNewHandle, contextMenuEvent->Column);
 
                 selectedItem = PhShowEMenu(
@@ -1294,17 +1294,17 @@ VOID PvInitializeSectionTree(
     TreeNew_SetRedraw(TreeNewHandle, FALSE);
 
     PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_INDEX, TRUE, L"#", 40, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_INDEX, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_NAME, TRUE, L"Name", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_NAME, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RAW_START, TRUE, L"RAW (start)", 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RAW_START, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RAW_END, TRUE, L"RAW (end)", 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RAW_END, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RAW_SIZE, TRUE, L"RAW (size)", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RAW_SIZE, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_SLACK_SIZE, TRUE, L"Slack space", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_SLACK_SIZE, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RVA_START, TRUE, L"RVA (start)", 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RVA_START, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RVA_END, TRUE, L"RVA (end)", 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RVA_END, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RVA_SIZE, TRUE, L"RVA (size)", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RVA_SIZE, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_CHARACTERISTICS, TRUE, L"Characteristics", 250, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_CHARACTERISTICS, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_HASH, TRUE, L"Hash", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_HASH, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_ENTROPY, TRUE, L"Entropy", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_ENTROPY, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_NAME, TRUE, PhLocalizeString(L"Name"), 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_NAME, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RAW_START, TRUE, PhLocalizeString(L"RAW (start)"), 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RAW_START, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RAW_END, TRUE, PhLocalizeString(L"RAW (end)"), 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RAW_END, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RAW_SIZE, TRUE, PhLocalizeString(L"RAW (size)"), 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RAW_SIZE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_SLACK_SIZE, TRUE, PhLocalizeString(L"Slack space"), 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_SLACK_SIZE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RVA_START, TRUE, PhLocalizeString(L"RVA (start)"), 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RVA_START, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RVA_END, TRUE, PhLocalizeString(L"RVA (end)"), 100, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RVA_END, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_RVA_SIZE, TRUE, PhLocalizeString(L"RVA (size)"), 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_RVA_SIZE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_CHARACTERISTICS, TRUE, PhLocalizeString(L"Characteristics"), 250, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_CHARACTERISTICS, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_HASH, TRUE, PhLocalizeString(L"Hash"), 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_HASH, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_ENTROPY, TRUE, PhLocalizeString(L"Entropy"), 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_ENTROPY, 0, 0);
     PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_SSDEEP, TRUE, L"SSDEEP", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_SSDEEP, 0, 0);
     PhAddTreeNewColumnEx2(TreeNewHandle, PV_SECTION_TREE_COLUMN_ITEM_TLSH, TRUE, L"TLSH", 80, PH_ALIGN_LEFT, PV_SECTION_TREE_COLUMN_ITEM_TLSH, 0, 0);
 

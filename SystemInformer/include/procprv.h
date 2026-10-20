@@ -373,6 +373,12 @@ PhGetClientIdNameEx(
     );
 // end_phapppub
 
+PPH_STRING NTAPI PhGetClientIdNameWithDisplay(_In_ PCLIENT_ID ClientId, _Out_ PPH_STRING *DisplayName);
+
+// Internal display adapters; outside the generated public SDK declaration block.
+PPH_STRING PhGetClientIdNameForDisplay(_In_ PCLIENT_ID ClientId);
+PPH_STRING PhGetClientIdNameExForDisplay(_In_ PCLIENT_ID ClientId, _In_opt_ PPH_STRING ProcessName);
+
 PPH_PROCESS_ITEM PhCreateProcessItem(
     _In_ HANDLE ProcessId
     );

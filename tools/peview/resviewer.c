@@ -405,7 +405,7 @@ static PPH_STRING PvpFormatHexDump(
     }
 
     if (Length > displayLength)
-        PhAppendFormatStringBuilder(&stringBuilder, L"\r\n... (%lu bytes truncated)\r\n", Length - displayLength);
+        PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"\r\n... (%lu bytes truncated)\r\n"), Length - displayLength);
 
     return PhFinalStringBuilderString(&stringBuilder);
 }
@@ -726,7 +726,7 @@ VOID PvShowResourceViewerDialog(
 
     if (!NT_SUCCESS(PhGetMappedImageResources(&resources, MappedImage)))
     {
-        PhShowError(ParentWindowHandle, L"%s", L"Unable to enumerate the image resources.");
+        PhShowError(ParentWindowHandle, L"%s", PhLocalizeString(L"Unable to enumerate the image resources."));
         return;
     }
 
@@ -743,7 +743,7 @@ VOID PvShowResourceViewerDialog(
     if (!found || entry.Size == 0 || !NT_SUCCESS(PhMappedImageRvaToVa(MappedImage, entry.Offset, &data)) || !data)
     {
         PhFree(resources.ResourceEntries);
-        PhShowError(ParentWindowHandle, L"%s", L"Unable to locate the resource data.");
+        PhShowError(ParentWindowHandle, L"%s", PhLocalizeString(L"Unable to locate the resource data."));
         return;
     }
 

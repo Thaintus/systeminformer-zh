@@ -92,8 +92,8 @@ LOGICAL DllMain(
             if (!PluginInstance)
                 return FALSE;
 
-            info->DisplayName = L"Extended Notifications";
-            info->Description = L"Filters notifications.";
+            info->DisplayName = PhLocalizeString(L"Extended Notifications");
+            info->Description = PhLocalizeString(L"Filters notifications.");
 
             PhRegisterCallback(
                 PhGetPluginCallback(PluginInstance, PluginCallbackLoad),
@@ -450,7 +450,7 @@ PPH_STRING FormatFilterEntry(
     _In_ PFILTER_ENTRY Entry
     )
 {
-    return PhConcatStrings2(Entry->Type == FilterInclude ? L"[Include] " : L"[Exclude] ", Entry->Filter->Buffer);
+    return PhConcatStrings2(Entry->Type == FilterInclude ? PhLocalizeString(L"[Include] ") : PhLocalizeString(L"[Exclude] "), Entry->Filter->Buffer);
 }
 
 VOID AddEntriesToListBox(

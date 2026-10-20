@@ -323,7 +323,7 @@ VOID PhCreateTokenDialog(
         DUPLICATE_SAME_ACCESS | DUPLICATE_SAME_ATTRIBUTES
         )))
     {
-        PhShowStatus(NULL, L"Unable to duplicate the token.", status, 0);
+        PhShowStatus(NULL, PhLocalizeString(L"Unable to duplicate the token."), status, 0);
         return;
     }
 
@@ -1088,8 +1088,8 @@ VOID PhpSetTokenSidColumns(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_AUTHORITY, L"N/A");
-        PhSetListViewSubItem(ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_RID, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_AUTHORITY, PhLocalizeString(L"N/A"));
+        PhSetListViewSubItem(ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_RID, PhLocalizeString(L"N/A"));
     }
 }
 
@@ -1157,7 +1157,7 @@ static NTSTATUS NTAPI PhpTokenGroupResolveWorker(
             }
         }
 
-        PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_NAME, PhGetStringOrDefault(sidString, L"[Unknown SID]"));
+        PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_NAME, PhGetStringOrDefault(sidString, PhLocalizeString(L"[Unknown SID]")));
         PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_TYPE, PhGetSidAccountTypeString(context->TokenGroupSid));
 
         PhClearReference(&sidString);
@@ -1170,11 +1170,11 @@ static NTSTATUS NTAPI PhpTokenGroupResolveWorker(
         if (PhGetTokenSidTypeString(sidUse, &tokenSidType))
             PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, tokenSidType);
         else
-            PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, L"N/A");
+            PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, PhLocalizeString(L"N/A"));
     }
     else
     {
-        PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, L"N/A");
+        PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, PhLocalizeString(L"N/A"));
     }
 
     PhFree(context->TokenGroupSid);
@@ -1221,7 +1221,7 @@ VOID PhpUpdateSidsFromTokenGroups(
             TokenPageContext->ListViewHandle,
             lvitem->GroupId,
             MAXINT,
-            L"Resolving...",
+            PhLocalizeString(L"Resolving..."),
             lvitem
             );
 
@@ -1463,7 +1463,7 @@ VOID PhpUpdateTokenDangerousFlagItem(
     // Name
     itemIndex = PhAddListViewGroupItem(ListViewHandle, lvitem->GroupId, MAXINT, Name, lvitem);
     // Status
-    PhSetListViewSubItem(ListViewHandle, itemIndex, PH_PROCESS_TOKEN_INDEX_STATUS, State ? L"Enabled (modified)" : L"Disabled (modified)");
+    PhSetListViewSubItem(ListViewHandle, itemIndex, PH_PROCESS_TOKEN_INDEX_STATUS, State ? PhLocalizeString(L"Enabled (modified)") : PhLocalizeString(L"Disabled (modified)"));
     // Description
     PhSetListViewSubItem(ListViewHandle, itemIndex, PH_PROCESS_TOKEN_INDEX_DESCRIPTION, Description);
     // Value
@@ -1782,32 +1782,32 @@ INT_PTR CALLBACK PhpTokenPageProc(
 
             PhSetListViewStyle(tokenPageContext->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(tokenPageContext->ListViewHandle, L"explorer");
-            PhAddListViewColumn(tokenPageContext->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 100, L"Name");
-            PhAddListViewColumn(tokenPageContext->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"Status");
-            PhAddListViewColumn(tokenPageContext->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 170, L"Description");
+            PhAddListViewColumn(tokenPageContext->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 100, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(tokenPageContext->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Status"));
+            PhAddListViewColumn(tokenPageContext->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 170, PhLocalizeString(L"Description"));
             PhAddListViewColumn(tokenPageContext->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, L"SID");
-            PhAddListViewColumn(tokenPageContext->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 100, L"Type");
-            PhAddListViewColumn(tokenPageContext->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 100, L"Use");
-            PhAddListViewColumn(tokenPageContext->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 100, L"Identifier Authority");
+            PhAddListViewColumn(tokenPageContext->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 100, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(tokenPageContext->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 100, PhLocalizeString(L"Use"));
+            PhAddListViewColumn(tokenPageContext->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 100, PhLocalizeString(L"Identifier Authority"));
             PhAddListViewColumn(tokenPageContext->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 100, L"RID");
 
             PhSetExtendedListView(tokenPageContext->ListViewHandle);
             ExtendedListView_SetCompareFunction(tokenPageContext->ListViewHandle, 1, PhpTokenStatusColumnCompareFunction);
             ExtendedListView_SetItemColorFunction(tokenPageContext->ListViewHandle, PhpTokenGroupColorFunction);
             ListView_EnableGroupView(tokenPageContext->ListViewHandle, TRUE);
-            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_FLAGS, L"Flags");
-            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_PRIVILEGES, L"Privileges");
-            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_RESTRICTED, L"Restricting SIDs");
-            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_GROUPS, L"Groups");
-            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_LOGON, L"Groups (Logon SID)");
-            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_INTEGRITY, L"Groups (Mandatory label)");
+            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_FLAGS, PhLocalizeString(L"Flags"));
+            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_PRIVILEGES, PhLocalizeString(L"Privileges"));
+            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_RESTRICTED, PhLocalizeString(L"Restricting SIDs"));
+            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_GROUPS, PhLocalizeString(L"Groups"));
+            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_LOGON, PhLocalizeString(L"Groups (Logon SID)"));
+            PhAddListViewGroup(tokenPageContext->ListViewHandle, PH_PROCESS_TOKEN_CATEGORY_INTEGRITY, PhLocalizeString(L"Groups (Mandatory label)"));
             PhLoadListViewColumnsFromSetting(SETTING_TOKEN_GROUPS_LIST_VIEW_COLUMNS, tokenPageContext->ListViewHandle);
             PhLoadListViewGroupStatesFromSetting(SETTING_TOKEN_GROUPS_LIST_VIEW_STATES, tokenPageContext->ListViewHandle);
             PhLoadListViewSortColumnsFromSetting(SETTING_TOKEN_GROUPS_LIST_VIEW_SORT, tokenPageContext->ListViewHandle);
             PhpTokenSetImageList(hwndDlg, tokenPageContext);
 
-            PhSetDialogItemText(hwndDlg, IDC_USER, L"Unknown");
-            PhSetDialogItemText(hwndDlg, IDC_USERSID, L"Unknown");
+            PhSetDialogItemText(hwndDlg, IDC_USER, PhLocalizeString(L"Unknown"));
+            PhSetDialogItemText(hwndDlg, IDC_USERSID, PhLocalizeString(L"Unknown"));
 
             if (NT_SUCCESS(tokenPageContext->OpenObject(
                 &tokenHandle,
@@ -1837,7 +1837,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                     {
                         PPHP_TOKEN_USER_RESOLVE_CONTEXT tokenUserResolve;
 
-                        PhSetDialogItemText(hwndDlg, IDC_USER, L"Resolving...");
+                        PhSetDialogItemText(hwndDlg, IDC_USER, PhLocalizeString(L"Resolving..."));
 
                         tokenUserResolve = PhAllocateZero(sizeof(PHP_TOKEN_USER_RESOLVE_CONTEXT));
                         tokenUserResolve->WindowHandle = GetDlgItem(hwndDlg, IDC_USER);
@@ -1860,12 +1860,12 @@ INT_PTR CALLBACK PhpTokenPageProc(
                 if (tokenSessionId != ULONG_MAX)
                     PhSetDialogItemValue(hwndDlg, IDC_SESSIONID, tokenSessionId, FALSE);
                 else
-                    PhSetDialogItemText(hwndDlg, IDC_SESSIONID, L"Unknown");
+                    PhSetDialogItemText(hwndDlg, IDC_SESSIONID, PhLocalizeString(L"Unknown"));
 
                 if (PhGetElevationTypeString(tokenElevation, tokenElevationType, &tokenElevationTypeString))
                     PhSetDialogItemText(hwndDlg, IDC_ELEVATED, PhGetStringRefZ(tokenElevationTypeString));
                 else
-                    PhSetDialogItemText(hwndDlg, IDC_ELEVATED, L"Unknown");
+                    PhSetDialogItemText(hwndDlg, IDC_ELEVATED, PhLocalizeString(L"Unknown"));
 
                 if (NT_SUCCESS(PhGetTokenIsVirtualizationAllowed(tokenHandle, &isVirtualizationAllowed)))
                 {
@@ -1873,12 +1873,12 @@ INT_PTR CALLBACK PhpTokenPageProc(
                     {
                         if (NT_SUCCESS(PhGetTokenIsVirtualizationEnabled(tokenHandle, &isVirtualizationEnabled)))
                         {
-                            PhSetDialogItemText(hwndDlg, IDC_VIRTUALIZED, isVirtualizationEnabled ? L"Yes" : L"No");
+                            PhSetDialogItemText(hwndDlg, IDC_VIRTUALIZED, isVirtualizationEnabled ? PhLocalizeString(L"Yes") : PhLocalizeString(L"No"));
                         }
                     }
                     else
                     {
-                        PhSetDialogItemText(hwndDlg, IDC_VIRTUALIZED, L"Not allowed");
+                        PhSetDialogItemText(hwndDlg, IDC_VIRTUALIZED, PhLocalizeString(L"Not allowed"));
                     }
                 }
 
@@ -1933,7 +1933,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                 if (page) PhFree(page);
 
                 PhSetApplicationWindowIcon(hwndDlg);
-                PhSetWindowText(hwndDlg, L"Linked Token");
+                PhSetWindowText(hwndDlg, PhLocalizeString(L"Linked Token"));
 
                 PhInitializeLayoutManager(&tokenPageContext->LayoutManager, hwndDlg);
                 PhAddLayoutItem(&tokenPageContext->LayoutManager, tokenPageContext->ListViewHandle, NULL, PH_ANCHOR_ALL);
@@ -2041,10 +2041,10 @@ INT_PTR CALLBACK PhpTokenPageProc(
                     {
                         if (!PhShowConfirmMessage(
                             hwndDlg,
-                            L"remove",
-                            L"the selected privilege(s)",
-                            L"Removing privileges may reduce the functionality of the process, "
-                            L"and is permanent for the lifetime of the process.",
+                            PhLocalizeString(L"remove"),
+                            PhLocalizeString(L"the selected privilege(s)"),
+                            PhLocalizeString(L"Removing privileges may reduce the functionality of the process, "
+                            L"and is permanent for the lifetime of the process."),
                             FALSE
                             ))
                         {
@@ -2156,7 +2156,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
 
                                 if (!PhShowContinueStatus(
                                     hwndDlg,
-                                    PhaFormatString(L"Unable to %s %s.", action, PhGetStringOrDefault(privilegeName, L"privilege"))->Buffer,
+                                    PhaFormatString(PhLocalizeString(L"Unable to %s %s."), action, PhGetStringOrDefault(privilegeName, PhLocalizeString(L"privilege")))->Buffer,
                                     STATUS_UNSUCCESSFUL,
                                     0
                                     ))
@@ -2171,7 +2171,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"Unable to open the token.", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the token."), status, 0);
                     }
 
                     PhFree(listViewItems);
@@ -2292,7 +2292,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
 
                                 if (!PhShowContinueStatus(
                                     hwndDlg,
-                                    PhaFormatString(L"Unable to %s %s.", action, L"group")->Buffer,
+                                    PhaFormatString(PhLocalizeString(L"Unable to %s %s."), action, L"group")->Buffer,
                                     status,
                                     0
                                     ))
@@ -2311,7 +2311,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"Unable to open the token.", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the token."), status, 0);
                     }
 
                     PhFree(listViewItems);
@@ -2345,10 +2345,10 @@ INT_PTR CALLBACK PhpTokenPageProc(
 
                     if (!PhShowConfirmMessage(
                         hwndDlg,
-                        L"remove",
-                        L"the UIAccess flag",
-                        L"Removing this flag may reduce the functionality of the process "
-                        L"provided it is an accessibility application.",
+                        PhLocalizeString(L"remove"),
+                        PhLocalizeString(L"the UIAccess flag"),
+                        PhLocalizeString(L"Removing this flag may reduce the functionality of the process "
+                        L"provided it is an accessibility application."),
                         FALSE
                         ))
                     {
@@ -2385,7 +2385,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                         }
                         else
                         {
-                            PhShowStatus(hwndDlg, L"Unable to disable UIAccess flag.", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to disable UIAccess flag."), status, 0);
                         }
 
                         ExtendedListView_SortItems(tokenPageContext->ListViewHandle);
@@ -2399,7 +2399,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"Unable to open the token.", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the token."), status, 0);
                     }
 
                     PhFree(listViewItems);
@@ -2442,15 +2442,15 @@ INT_PTR CALLBACK PhpTokenPageProc(
                         break;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatorySecureProcessRID, L"Protected", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatorySystemRID, L"System", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryHighRID, L"High", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryMediumPlusRID, L"Medium +", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryMediumRID, L"Medium", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryLowRID, L"Low", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryUntrustedRID, L"Untrusted", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatorySecureProcessRID, PhLocalizeString(L"Protected"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatorySystemRID, PhLocalizeString(L"System"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryHighRID, PhLocalizeString(L"High"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryMediumPlusRID, PhLocalizeString(L"Medium +"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryMediumRID, PhLocalizeString(L"Medium"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryLowRID, PhLocalizeString(L"Low"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, MandatoryUntrustedRID, PhLocalizeString(L"Untrusted"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"Custom...", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"Custom..."), NULL, NULL), ULONG_MAX);
 
                     integrityLevelRID = ULONG_MAX;
 
@@ -2491,7 +2491,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                             {
                                 PPH_EMENU_ITEM unknownIntegrityItem;
 
-                                unknownIntegrityItem = PhCreateEMenuItem(0, (ULONG)integrityLevelRID, L"Intermediate level", NULL, NULL);
+                                unknownIntegrityItem = PhCreateEMenuItem(0, (ULONG)integrityLevelRID, PhLocalizeString(L"Intermediate level"), NULL, NULL);
                                 unknownIntegrityItem->Flags |= PH_EMENU_CHECKED | PH_EMENU_RADIOCHECK;
                                 PhInsertEMenuItem(menu, unknownIntegrityItem, customLevelPosition);
                             }
@@ -2525,9 +2525,9 @@ INT_PTR CALLBACK PhpTokenPageProc(
                     {
                         if (PhShowConfirmMessage(
                             hwndDlg,
-                            L"set",
-                            L"the integrity level",
-                            L"Once lowered, the integrity level of the token cannot be raised again.",
+                            PhLocalizeString(L"set"),
+                            PhLocalizeString(L"the integrity level"),
+                            PhLocalizeString(L"Once lowered, the integrity level of the token cannot be raised again."),
                             FALSE
                             ))
                         {
@@ -2540,8 +2540,8 @@ INT_PTR CALLBACK PhpTokenPageProc(
 
                                 while (PhaChoiceDialog(
                                     hwndDlg,
-                                    L"Integrity Level",
-                                    L"Enter a custom integrity level:",
+                                    PhLocalizeString(L"Integrity Level"),
+                                    PhLocalizeString(L"Enter a custom integrity level:"),
                                     NULL,
                                     0,
                                     NULL,
@@ -2612,7 +2612,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                             }
 
                             if (!NT_SUCCESS(status))
-                                PhShowStatus(hwndDlg, L"Unable to set the integrity level", status, 0);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to set the integrity level"), status, 0);
                         }
                     }
 
@@ -2717,10 +2717,10 @@ INT_PTR CALLBACK PhpTokenPageProc(
                         {
                         case PH_PROCESS_TOKEN_CATEGORY_PRIVILEGES:
                             {
-                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_ENABLE, L"&Enable", NULL, NULL), ULONG_MAX);
-                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_DISABLE, L"&Disable", NULL, NULL), ULONG_MAX);
-                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_RESET, L"Re&set", NULL, NULL), ULONG_MAX);
-                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_REMOVE, L"&Remove", NULL, NULL), ULONG_MAX);
+                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_ENABLE, PhLocalizeString(L"&Enable"), NULL, NULL), ULONG_MAX);
+                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_DISABLE, PhLocalizeString(L"&Disable"), NULL, NULL), ULONG_MAX);
+                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_RESET, PhLocalizeString(L"Re&set"), NULL, NULL), ULONG_MAX);
+                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PRIVILEGE_REMOVE, PhLocalizeString(L"&Remove"), NULL, NULL), ULONG_MAX);
                                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
 
                                 if (hasRemovedItems)
@@ -2733,22 +2733,22 @@ INT_PTR CALLBACK PhpTokenPageProc(
                         case PH_PROCESS_TOKEN_CATEGORY_LOGON:
                         case PH_PROCESS_TOKEN_CATEGORY_INTEGRITY:
                             {
-                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_GROUP_ENABLE, L"&Enable", NULL, NULL), ULONG_MAX);
-                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_GROUP_DISABLE, L"&Disable", NULL, NULL), ULONG_MAX);
-                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_GROUP_RESET, L"Re&set", NULL, NULL), ULONG_MAX);
+                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_GROUP_ENABLE, PhLocalizeString(L"&Enable"), NULL, NULL), ULONG_MAX);
+                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_GROUP_DISABLE, PhLocalizeString(L"&Disable"), NULL, NULL), ULONG_MAX);
+                                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_GROUP_RESET, PhLocalizeString(L"Re&set"), NULL, NULL), ULONG_MAX);
                                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
                             }
                             break;
                         case PH_PROCESS_TOKEN_CATEGORY_FLAGS:
                             {
                                 if ((numberOfItems == 1) && (listviewItems[0]->ItemFlag == PH_PROCESS_TOKEN_FLAG_UIACCESS))
-                                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_UIACCESS_REMOVE, L"&Remove", NULL, NULL), ULONG_MAX);
+                                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_UIACCESS_REMOVE, PhLocalizeString(L"&Remove"), NULL, NULL), ULONG_MAX);
                             }
                             break;
                         }
                     }
 
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, tokenPageContext->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -2858,7 +2858,7 @@ VOID PhpShowTokenAdvancedProperties(
             page.dwFlags = PSP_USETITLE;
             page.pszTemplate = MAKEINTRESOURCE(IDD_TOKADVANCED);
             page.hInstance = NtCurrentImageBase();
-            page.pszTitle = L"Container";
+            page.pszTitle = PhLocalizeString(L"Container");
             page.pfnDlgProc = PhpTokenContainerPageProc;
             page.lParam = (LPARAM)Context;
             pages[numberOfPages++] = CreatePropertySheetPage(&page);
@@ -2881,7 +2881,7 @@ VOID PhpShowTokenAdvancedProperties(
         page.dwFlags = PSP_USETITLE;
         page.pszTemplate = MAKEINTRESOURCE(IDD_TOKATTRIBUTES);
         page.hInstance = NtCurrentImageBase();
-        page.pszTitle = L"Claims";
+        page.pszTitle = PhLocalizeString(L"Claims");
         page.pfnDlgProc = PhpTokenClaimsPageProc;
         page.lParam = (LPARAM)Context;
         pages[numberOfPages++] = CreatePropertySheetPage(&page);
@@ -2893,7 +2893,7 @@ VOID PhpShowTokenAdvancedProperties(
         page.dwFlags = PSP_USETITLE;
         page.pszTemplate = MAKEINTRESOURCE(IDD_TOKAPPPOLICY);
         page.hInstance = NtCurrentImageBase();
-        page.pszTitle = L"Policy";
+        page.pszTitle = PhLocalizeString(L"Policy");
         page.pfnDlgProc = PhpTokenAppPolicyPageProc;
         page.lParam = (LPARAM)Context;
         pages[numberOfPages++] = CreatePropertySheetPage(&page);
@@ -2905,7 +2905,7 @@ VOID PhpShowTokenAdvancedProperties(
         page.dwFlags = PSP_USETITLE;
         page.pszTemplate = MAKEINTRESOURCE(IDD_TOKATTRIBUTES);
         page.hInstance = NtCurrentImageBase();
-        page.pszTitle = L"Attributes";
+        page.pszTitle = PhLocalizeString(L"Attributes");
         page.pfnDlgProc = PhpTokenAttributesPageProc;
         page.lParam = (LPARAM)Context;
         pages[numberOfPages++] = CreatePropertySheetPage(&page);
@@ -3091,20 +3091,20 @@ INT_PTR CALLBACK PhpTokenGeneralPageProc(
                 tokenPageContext->CloseObject(tokenHandle, FALSE, tokenPageContext->Context);
             }
 
-            PhSetDialogItemText(hwndDlg, IDC_USER, PhGetStringOrDefault(tokenUserName, L"Unknown"));
-            PhSetDialogItemText(hwndDlg, IDC_USERSID, PhGetStringOrDefault(tokenUserSid, L"Unknown"));
-            PhSetDialogItemText(hwndDlg, IDC_OWNER, PhGetStringOrDefault(tokenOwnerName, L"Unknown"));
-            PhSetDialogItemText(hwndDlg, IDC_PRIMARYGROUP, PhGetStringOrDefault(tokenPrimaryGroupName, L"Unknown"));
+            PhSetDialogItemText(hwndDlg, IDC_USER, PhGetStringOrDefault(tokenUserName, PhLocalizeString(L"Unknown")));
+            PhSetDialogItemText(hwndDlg, IDC_USERSID, PhGetStringOrDefault(tokenUserSid, PhLocalizeString(L"Unknown")));
+            PhSetDialogItemText(hwndDlg, IDC_OWNER, PhGetStringOrDefault(tokenOwnerName, PhLocalizeString(L"Unknown")));
+            PhSetDialogItemText(hwndDlg, IDC_PRIMARYGROUP, PhGetStringOrDefault(tokenPrimaryGroupName, PhLocalizeString(L"Unknown")));
 
             if (tokenSessionId != ULONG_MAX)
                 PhSetDialogItemValue(hwndDlg, IDC_SESSIONID, tokenSessionId, FALSE);
             else
-                PhSetDialogItemText(hwndDlg, IDC_SESSIONID, L"Unknown");
+                PhSetDialogItemText(hwndDlg, IDC_SESSIONID, PhLocalizeString(L"Unknown"));
 
             if (PhGetElevationTypeString(tokenElevation, tokenElevationType, &tokenElevationTypeString))
                 PhSetDialogItemText(hwndDlg, IDC_ELEVATED, PhGetStringRefZ(tokenElevationTypeString));
             else
-                PhSetDialogItemText(hwndDlg, IDC_ELEVATED, L"Unknown");
+                PhSetDialogItemText(hwndDlg, IDC_ELEVATED, PhLocalizeString(L"Unknown"));
 
             PhSetDialogItemText(hwndDlg, IDC_VIRTUALIZATION, tokenVirtualization);
             PhSetDialogItemText(hwndDlg, IDC_UIACCESS, tokenUIAccess);
@@ -3149,7 +3149,7 @@ INT_PTR CALLBACK PhpTokenGeneralPageProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"Unable to open the token", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the token"), status, 0);
                     }
                 }
                 break;
@@ -3231,27 +3231,27 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 280, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 280, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
 
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
-            PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, L"General");
+            PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, PhLocalizeString(L"General"));
             PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, L"LUIDs");
-            PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, L"Memory");
-            PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, L"Properties");
-            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, L"Type", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, L"Impersonation level", NULL);
+            PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, PhLocalizeString(L"Memory"));
+            PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, PhLocalizeString(L"Properties"));
+            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, PhLocalizeString(L"Type"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, PhLocalizeString(L"Impersonation level"), NULL);
             PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, L"Token LUID", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, L"Authentication LUID", NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, PhLocalizeString(L"Authentication LUID"), NULL);
             PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, L"ModifiedId LUID", NULL);
             PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, L"Origin LUID", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 2, MAXINT, L"Memory used", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 2, MAXINT, L"Memory available", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 3, MAXINT, L"Token object path", NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 2, MAXINT, PhLocalizeString(L"Memory used"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 2, MAXINT, PhLocalizeString(L"Memory available"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 3, MAXINT, PhLocalizeString(L"Token object path"), NULL);
             PhAddListViewGroupItem(context->ListViewHandle, 3, MAXINT, L"Token SDDL", NULL);
 
             if (NT_SUCCESS(tokenPageContext->OpenObject(
@@ -3296,11 +3296,11 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
                     LONG trustLevelSidIndex;
                     LONG trustLevelNameIndex;
 
-                    trustLevelGroupIndex = PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, L"TrustLevel");
-                    trustLevelSidIndex = PhAddListViewGroupItem(context->ListViewHandle, trustLevelGroupIndex, MAXINT, L"TrustLevel Sid", NULL);
-                    trustLevelNameIndex = PhAddListViewGroupItem(context->ListViewHandle, trustLevelGroupIndex, MAXINT, L"TrustLevel Name", NULL);
-                    PhSetListViewSubItem(context->ListViewHandle, trustLevelSidIndex, 1, PhGetStringOrDefault(tokenTrustLevelSidString, L"N/A"));
-                    PhSetListViewSubItem(context->ListViewHandle, trustLevelNameIndex, 1, PhGetStringOrDefault(tokenTrustLevelNameString, L"N/A"));
+                    trustLevelGroupIndex = PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, PhLocalizeString(L"TrustLevel"));
+                    trustLevelSidIndex = PhAddListViewGroupItem(context->ListViewHandle, trustLevelGroupIndex, MAXINT, PhLocalizeString(L"TrustLevel Sid"), NULL);
+                    trustLevelNameIndex = PhAddListViewGroupItem(context->ListViewHandle, trustLevelGroupIndex, MAXINT, PhLocalizeString(L"TrustLevel Name"), NULL);
+                    PhSetListViewSubItem(context->ListViewHandle, trustLevelSidIndex, 1, PhGetStringOrDefault(tokenTrustLevelSidString, PhLocalizeString(L"N/A")));
+                    PhSetListViewSubItem(context->ListViewHandle, trustLevelNameIndex, 1, PhGetStringOrDefault(tokenTrustLevelNameString, PhLocalizeString(L"N/A")));
 
                     PhClearReference(&tokenTrustLevelNameString);
                     PhClearReference(&tokenTrustLevelSidString);
@@ -3325,15 +3325,15 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
                     LONG profileFolderIndex;
                     LONG profileRegistryIndex;
 
-                    profileGroupIndex = PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, L"Profile");
-                    profileFolderIndex = PhAddListViewGroupItem(context->ListViewHandle, profileGroupIndex, MAXINT, L"Folder path", NULL);
-                    profileRegistryIndex = PhAddListViewGroupItem(context->ListViewHandle, profileGroupIndex, MAXINT, L"Registry path", NULL);
+                    profileGroupIndex = PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, PhLocalizeString(L"Profile"));
+                    profileFolderIndex = PhAddListViewGroupItem(context->ListViewHandle, profileGroupIndex, MAXINT, PhLocalizeString(L"Folder path"), NULL);
+                    profileRegistryIndex = PhAddListViewGroupItem(context->ListViewHandle, profileGroupIndex, MAXINT, PhLocalizeString(L"Registry path"), NULL);
 
-                    PhSetListViewSubItem(context->ListViewHandle, profileFolderIndex, 1, PhGetStringOrDefault(tokenProfilePathString, L"N/A"));
+                    PhSetListViewSubItem(context->ListViewHandle, profileFolderIndex, 1, PhGetStringOrDefault(tokenProfilePathString, PhLocalizeString(L"N/A")));
 
                     if (tokenProfileRegistryString = PhpGetTokenRegistryPath(tokenHandle))
                     {
-                        PhSetListViewSubItem(context->ListViewHandle, profileRegistryIndex, 1, PhGetStringOrDefault(tokenProfileRegistryString, L"N/A"));
+                        PhSetListViewSubItem(context->ListViewHandle, profileRegistryIndex, 1, PhGetStringOrDefault(tokenProfileRegistryString, PhLocalizeString(L"N/A")));
                         PhDereferenceObject(tokenProfileRegistryString);
                     }
 
@@ -3353,12 +3353,12 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
                 LONG systemIdPublisherIndex;
                 LONG systemIdUserIndex;
 
-                systemIdGroupIndex = PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, L"System ID");
-                systemIdPublisherIndex = PhAddListViewGroupItem(context->ListViewHandle, systemIdGroupIndex, MAXINT, L"HWID (Publisher)", NULL);
-                systemIdUserIndex = PhAddListViewGroupItem(context->ListViewHandle, systemIdGroupIndex, MAXINT, L"HWID (User)", NULL);
+                systemIdGroupIndex = PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, PhLocalizeString(L"System ID"));
+                systemIdPublisherIndex = PhAddListViewGroupItem(context->ListViewHandle, systemIdGroupIndex, MAXINT, PhLocalizeString(L"HWID (Publisher)"), NULL);
+                systemIdUserIndex = PhAddListViewGroupItem(context->ListViewHandle, systemIdGroupIndex, MAXINT, PhLocalizeString(L"HWID (User)"), NULL);
 
-                PhSetListViewSubItem(context->ListViewHandle, systemIdPublisherIndex, 1, PhGetStringOrDefault(tokenSystemIdForPublisher, L"N/A"));
-                PhSetListViewSubItem(context->ListViewHandle, systemIdUserIndex, 1, PhGetStringOrDefault(tokenSystemIdForUser, L"N/A"));
+                PhSetListViewSubItem(context->ListViewHandle, systemIdPublisherIndex, 1, PhGetStringOrDefault(tokenSystemIdForPublisher, PhLocalizeString(L"N/A")));
+                PhSetListViewSubItem(context->ListViewHandle, systemIdUserIndex, 1, PhGetStringOrDefault(tokenSystemIdForUser, PhLocalizeString(L"N/A")));
 
                 PhClearReference(&tokenSystemIdForPublisher);
                 PhClearReference(&tokenSystemIdForUser);
@@ -3370,10 +3370,10 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
             PhSetListViewSubItem(context->ListViewHandle, 3, 1, authenticationLuid);
             PhSetListViewSubItem(context->ListViewHandle, 4, 1, tokenModifiedLuid);
             PhSetListViewSubItem(context->ListViewHandle, 5, 1, tokenOriginLogonSession);
-            PhSetListViewSubItem(context->ListViewHandle, 6, 1, PhGetStringOrDefault(memoryUsed, L"Unknown"));
-            PhSetListViewSubItem(context->ListViewHandle, 7, 1, PhGetStringOrDefault(memoryAvailable, L"Unknown"));
-            PhSetListViewSubItem(context->ListViewHandle, 8, 1, PhGetStringOrDefault(tokenNamedObjectPathString, L"Unknown"));
-            PhSetListViewSubItem(context->ListViewHandle, 9, 1, PhGetStringOrDefault(tokenSecurityDescriptorString, L"Unknown"));
+            PhSetListViewSubItem(context->ListViewHandle, 6, 1, PhGetStringOrDefault(memoryUsed, PhLocalizeString(L"Unknown")));
+            PhSetListViewSubItem(context->ListViewHandle, 7, 1, PhGetStringOrDefault(memoryAvailable, PhLocalizeString(L"Unknown")));
+            PhSetListViewSubItem(context->ListViewHandle, 8, 1, PhGetStringOrDefault(tokenNamedObjectPathString, PhLocalizeString(L"Unknown")));
+            PhSetListViewSubItem(context->ListViewHandle, 9, 1, PhGetStringOrDefault(tokenSecurityDescriptorString, PhLocalizeString(L"Unknown")));
 
             PhClearReference(&memoryUsed);
             PhClearReference(&memoryAvailable);
@@ -3417,7 +3417,7 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -3688,7 +3688,7 @@ VOID PhpInitializeAttributeTreeContext(
     TreeNew_SetRedraw(TreeNewHandle, FALSE);
     TreeNew_SetCallback(TreeNewHandle, PhpAttributeTreeNewCallback, Context);
     //TreeNew_GetViewParts(TreeNewHandle, &parts); // column width = (parts.ClientRect.right - parts.VScrollWidth) // TODO: VScrollWidth not set during INITDIALOG. (dmex)
-    PhAddTreeNewColumnEx2(TreeNewHandle, 0, TRUE, L"Attributes", 200, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
+    PhAddTreeNewColumnEx2(TreeNewHandle, 0, TRUE, PhLocalizeString(L"Attributes"), 200, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
     TreeNew_SetRedraw(TreeNewHandle, TRUE);
 }
 
@@ -3757,13 +3757,13 @@ BOOLEAN PhpAddTokenCapabilities(
 
             if (name = PhGetSidFullName(TokenPageContext->Capabilities->Groups[i].Sid, TRUE, NULL))
             {
-                PhpAddAttributeNode(&TokenPageContext->CapsTreeContext, node, PhFormatString(L"FullName: %s", PhGetString(name)));
+                PhpAddAttributeNode(&TokenPageContext->CapsTreeContext, node, PhFormatString(PhLocalizeString(L"FullName: %s"), PhGetString(name)));
                 PhDereferenceObject(name);
             }
 
             if (name = PhGetCapabilitySidName(TokenPageContext->Capabilities->Groups[i].Sid))
             {
-                PhpAddAttributeNode(&TokenPageContext->CapsTreeContext, node, PhFormatString(L"Capability: %s", PhGetString(name)));
+                PhpAddAttributeNode(&TokenPageContext->CapsTreeContext, node, PhFormatString(PhLocalizeString(L"Capability: %s"), PhGetString(name)));
                 PhDereferenceObject(name);
             }
 
@@ -3881,9 +3881,9 @@ INT_PTR CALLBACK PhpTokenCapabilitiesPageProc(
 
             PhSetControlTheme(tnHandle, L"explorer");
             TreeNew_SetRedraw(tnHandle, FALSE);
-            TreeNew_SetEmptyText(tnHandle, &PhpEmptyTokenCapabilitiesText, 0);
+            TreeNew_SetLocalizedEmptyText(tnHandle, &PhpEmptyTokenCapabilitiesText, 0);
             TreeNew_SetCallback(tnHandle, PhpAttributeTreeNewCallback, &tokenPageContext->CapsTreeContext);
-            PhAddTreeNewColumnEx2(tnHandle, 0, TRUE, L"Capabilities", 200, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
+            PhAddTreeNewColumnEx2(tnHandle, 0, TRUE, PhLocalizeString(L"Capabilities"), 200, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
             PhpAddTokenCapabilities(tokenPageContext, tnHandle);
             TreeNew_NodesStructured(tnHandle);
             TreeNew_SetRedraw(tnHandle, TRUE);
@@ -3921,7 +3921,7 @@ INT_PTR CALLBACK PhpTokenCapabilitiesPageProc(
             if (numberOfAttributeObjectNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, IDC_COPY, tnHandle, contextMenuEvent->Column);
 
                 selectedItem = PhShowEMenu(
@@ -4015,24 +4015,24 @@ PPH_STRING PhGetSecurityAttributeFlagsString(
     PhInitializeStringBuilder(&sb, 100);
 
     if (Flags & TOKEN_SECURITY_ATTRIBUTE_MANDATORY)
-        PhAppendStringBuilder2(&sb, L"Mandatory, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Mandatory, "));
     if (Flags & TOKEN_SECURITY_ATTRIBUTE_DISABLED)
-        PhAppendStringBuilder2(&sb, L"Disabled, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Disabled, "));
     if (Flags & TOKEN_SECURITY_ATTRIBUTE_DISABLED_BY_DEFAULT)
-        PhAppendStringBuilder2(&sb, L"Default disabled, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Default disabled, "));
     if (Flags & TOKEN_SECURITY_ATTRIBUTE_USE_FOR_DENY_ONLY)
-        PhAppendStringBuilder2(&sb, L"Use for deny only, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Use for deny only, "));
     if (Flags & TOKEN_SECURITY_ATTRIBUTE_VALUE_CASE_SENSITIVE)
-        PhAppendStringBuilder2(&sb, L"Case-sensitive, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Case-sensitive, "));
     if (Flags & TOKEN_SECURITY_ATTRIBUTE_NON_INHERITABLE)
-        PhAppendStringBuilder2(&sb, L"Non-inheritable, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Non-inheritable, "));
     if (Flags & TOKEN_SECURITY_ATTRIBUTE_COMPARE_IGNORE)
-        PhAppendStringBuilder2(&sb, L"Compare-ignore, ");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"Compare-ignore, "));
 
     if (sb.String->Length != 0)
         PhRemoveEndStringBuilder(&sb, 2);
     else
-        PhAppendStringBuilder2(&sb, L"(None)");
+        PhAppendStringBuilder2(&sb, PhLocalizeString(L"(None)"));
 
     return PhFinalStringBuilderString(&sb);
 }
@@ -4063,7 +4063,7 @@ PPH_STRING PhFormatClaimSecurityAttributeValue(
         return PhCreateString(Attribute->Values.ppString[ValueIndex]);
     case CLAIM_SECURITY_ATTRIBUTE_TYPE_FQBN:
         {
-            PhInitFormatS(&format[0], L"Version ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Version "));
             PhInitFormatU(&format[1], HIWORD(Attribute->Values.pFqbn[ValueIndex].Version >> 32));
             PhInitFormatC(&format[2], L'.');
             PhInitFormatU(&format[3], LOWORD(Attribute->Values.pFqbn[ValueIndex].Version >> 32));
@@ -4156,28 +4156,28 @@ PPH_STRING PhFormatTokenSecurityAttributeValue(
         switch (upper)
         {
         case PackageOrigin_Unknown:
-            PhInitFormatS(&format[count++], L"Unknown");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Unknown"));
             break;
         case PackageOrigin_Unsigned:
-            PhInitFormatS(&format[count++], L"Unsigned");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Unsigned"));
             break;
         case PackageOrigin_Inbox:
-            PhInitFormatS(&format[count++], L"Inbox");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Inbox"));
             break;
         case PackageOrigin_Store:
-            PhInitFormatS(&format[count++], L"Store");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Store"));
             break;
         case PackageOrigin_DeveloperUnsigned:
-            PhInitFormatS(&format[count++], L"Developer unsigned");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Developer unsigned"));
             break;
         case PackageOrigin_DeveloperSigned:
-            PhInitFormatS(&format[count++], L"Developer signed");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Developer signed"));
             break;
         case PackageOrigin_LineOfBusiness:
-            PhInitFormatS(&format[count++], L"Line of business");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Line of business"));
             break;
         default:
-            PhInitFormatS(&format[count++], L"Undefined");
+            PhInitFormatS(&format[count++], PhLocalizeString(L"Undefined"));
             break;
         }
 
@@ -4210,22 +4210,22 @@ PPH_STRING PhFormatTokenSecurityAttributeValue(
         switch (Attribute->Values.Uint64[0])
         {
         case PsmActNotBackground:
-            PhInitFormatS(&format[0], L"Not background");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Not background"));
             break;
         case PsmActMixedHost:
-            PhInitFormatS(&format[0], L"Mixed host");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Mixed host"));
             break;
         case PsmActPureHost:
-            PhInitFormatS(&format[0], L"Pure host");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Pure host"));
             break;
         case PsmActSystemHost:
-            PhInitFormatS(&format[0], L"System host");
+            PhInitFormatS(&format[0], PhLocalizeString(L"System host"));
             break;
         case PsmActInvalidType:
-            PhInitFormatS(&format[0], L"Invalid");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Invalid"));
             break;
         default:
-            PhInitFormatS(&format[0], L"Unknown");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Unknown"));
             break;
         }
 
@@ -4315,7 +4315,7 @@ PPH_STRING PhFormatTokenSecurityAttributeValue(
         return PhCreateStringFromUnicodeString(&Attribute->Values.String[ValueIndex]);
     case TOKEN_SECURITY_ATTRIBUTE_TYPE_FQBN:
         {
-            PhInitFormatS(&format[0], L"Version ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Version "));
             PhInitFormatU(&format[1], HIWORD(Attribute->Values.Fqbn[ValueIndex].Version >> 32));
             PhInitFormatC(&format[2], L'.');
             PhInitFormatU(&format[3], LOWORD(Attribute->Values.Fqbn[ValueIndex].Version >> 32));
@@ -4348,9 +4348,9 @@ PPH_STRING PhFormatTokenSecurityAttributeValue(
     case TOKEN_SECURITY_ATTRIBUTE_TYPE_BOOLEAN:
         return PhCreateString(Attribute->Values.Int64[ValueIndex] != 0 ? L"True" : L"False");
     case TOKEN_SECURITY_ATTRIBUTE_TYPE_OCTET_STRING:
-        PhInitFormatS(&format[0], L"(Octet string of ");
+        PhInitFormatS(&format[0], PhLocalizeString(L"(Octet string of "));
         PhInitFormatD(&format[1], Attribute->Values.OctetString[ValueIndex].ValueLength);
-        PhInitFormatS(&format[2], L" bytes)");
+        PhInitFormatS(&format[2], PhLocalizeString(L" bytes)"));
         return PhFormat(format, 3, 10);
     default:
         return PhCreateString(L"(Unknown)");
@@ -4397,11 +4397,11 @@ BOOLEAN PhpAddTokenClaimAttributes(
             node = PhpAddAttributeNode(&TokenPageContext->ClaimsTreeContext, Parent, PhCreateString(attribute->Name));
             // Type
             PhpAddAttributeNode(&TokenPageContext->ClaimsTreeContext, node,
-                PhFormatString(L"Type: %s", PhGetSecurityAttributeTypeString(attribute->ValueType)));
+                PhFormatString(PhLocalizeString(L"Type: %s"), PhGetSecurityAttributeTypeString(attribute->ValueType)));
             // Flags
             temp = PhGetSecurityAttributeFlagsString(attribute->Flags);
             PhpAddAttributeNode(&TokenPageContext->ClaimsTreeContext, node,
-                PhFormatString(L"Flags: %s (0x%lx)", temp->Buffer, attribute->Flags));
+                PhFormatString(PhLocalizeString(L"Flags: %s (0x%lx)"), temp->Buffer, attribute->Flags));
             PhDereferenceObject(temp);
 
             // Values
@@ -4409,7 +4409,7 @@ BOOLEAN PhpAddTokenClaimAttributes(
             {
                 temp = PhFormatClaimSecurityAttributeValue(attribute, j);
                 PhpAddAttributeNode(&TokenPageContext->ClaimsTreeContext, node,
-                    PhFormatString(L"Value %u: %s", j, temp->Buffer));
+                    PhFormatString(PhLocalizeString(L"Value %u: %s"), j, temp->Buffer));
                 PhDereferenceObject(temp);
             }
         }
@@ -4457,7 +4457,7 @@ INT_PTR CALLBACK PhpTokenClaimsPageProc(
 
             PhpInitializeAttributeTreeContext(&tokenPageContext->ClaimsTreeContext, hwndDlg, tnHandle);
 
-            TreeNew_SetEmptyText(tnHandle, &PhpEmptyTokenClaimsText, 0);
+            TreeNew_SetLocalizedEmptyText(tnHandle, &PhpEmptyTokenClaimsText, 0);
             TreeNew_SetRedraw(tnHandle, FALSE);
 
             userNode = PhpAddAttributeNode(&tokenPageContext->ClaimsTreeContext, NULL, PhCreateString(L"User claims"));
@@ -4509,7 +4509,7 @@ INT_PTR CALLBACK PhpTokenClaimsPageProc(
             if (numberOfAttributeObjectNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, IDC_COPY, tnHandle, contextMenuEvent->Column);
 
                 selectedItem = PhShowEMenu(
@@ -4590,11 +4590,11 @@ BOOLEAN PhpAddTokenAttributes(
             node = PhpAddAttributeNode(&TokenPageContext->AuthzTreeContext, NULL, PhReferenceObject(name));
             // Type
             PhpAddAttributeNode(&TokenPageContext->AuthzTreeContext, node,
-                PhFormatString(L"Type: %s", PhGetSecurityAttributeTypeString(attribute->ValueType)));
+                PhFormatString(PhLocalizeString(L"Type: %s"), PhGetSecurityAttributeTypeString(attribute->ValueType)));
             // Flags
             temp = PhGetSecurityAttributeFlagsString(attribute->Flags);
             PhpAddAttributeNode(&TokenPageContext->AuthzTreeContext, node,
-                PhFormatString(L"Flags: %s (0x%lx)", temp->Buffer, attribute->Flags));
+                PhFormatString(PhLocalizeString(L"Flags: %s (0x%lx)"), temp->Buffer, attribute->Flags));
             PhDereferenceObject(temp);
 
             // Values
@@ -4602,7 +4602,7 @@ BOOLEAN PhpAddTokenAttributes(
             {
                 temp = PhFormatTokenSecurityAttributeValue(&name->sr, attribute, j);
                 PhpAddAttributeNode(&TokenPageContext->AuthzTreeContext, node,
-                    PhFormatString(L"Value %u: %s", j, temp->Buffer));
+                    PhFormatString(PhLocalizeString(L"Value %u: %s"), j, temp->Buffer));
                 PhDereferenceObject(temp);
             }
         }
@@ -4647,7 +4647,7 @@ INT_PTR CALLBACK PhpTokenAttributesPageProc(
         {
             PhpInitializeAttributeTreeContext(&tokenPageContext->AuthzTreeContext, hwndDlg, tnHandle);
 
-            TreeNew_SetEmptyText(tnHandle, &PhpEmptyTokenAttributesText, 0);
+            TreeNew_SetLocalizedEmptyText(tnHandle, &PhpEmptyTokenAttributesText, 0);
             TreeNew_SetRedraw(tnHandle, FALSE);
 
             PhpAddTokenAttributes(tokenPageContext, tnHandle);
@@ -4685,7 +4685,7 @@ INT_PTR CALLBACK PhpTokenAttributesPageProc(
             if (numberOfAttributeObjectNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, IDC_COPY, tnHandle, contextMenuEvent->Column);
 
                 selectedItem = PhShowEMenu(
@@ -5057,32 +5057,32 @@ INT_PTR CALLBACK PhpTokenContainerPageProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 280, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 280, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
 
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
-            PhAddListViewGroup(context->ListViewHandle, 0, L"General");
-            PhAddListViewGroup(context->ListViewHandle, 1, L"Properties");
-            PhAddListViewGroup(context->ListViewHandle, 2, L"Parent");
-            PhAddListViewGroup(context->ListViewHandle, 3, L"Package");
-            PhAddListViewGroup(context->ListViewHandle, 4, L"Profile");
+            PhAddListViewGroup(context->ListViewHandle, 0, PhLocalizeString(L"General"));
+            PhAddListViewGroup(context->ListViewHandle, 1, PhLocalizeString(L"Properties"));
+            PhAddListViewGroup(context->ListViewHandle, 2, PhLocalizeString(L"Parent"));
+            PhAddListViewGroup(context->ListViewHandle, 3, PhLocalizeString(L"Package"));
+            PhAddListViewGroup(context->ListViewHandle, 4, PhLocalizeString(L"Profile"));
 
-            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, L"Name", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, L"Type", NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, PhLocalizeString(L"Name"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, PhLocalizeString(L"Type"), NULL);
             PhAddListViewGroupItem(context->ListViewHandle, 0, MAXINT, L"SID", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, L"Number", NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, PhLocalizeString(L"Number"), NULL);
             PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, L"LPAC", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, L"Token object path", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 2, MAXINT, L"Name", NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 1, MAXINT, PhLocalizeString(L"Token object path"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 2, MAXINT, PhLocalizeString(L"Name"), NULL);
             PhAddListViewGroupItem(context->ListViewHandle, 2, MAXINT, L"SID", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 3, MAXINT, L"Name", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 3, MAXINT, L"Path", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 4, MAXINT, L"Folder path", NULL);
-            PhAddListViewGroupItem(context->ListViewHandle, 4, MAXINT, L"Registry path", NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 3, MAXINT, PhLocalizeString(L"Name"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 3, MAXINT, PhLocalizeString(L"Path"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 4, MAXINT, PhLocalizeString(L"Folder path"), NULL);
+            PhAddListViewGroupItem(context->ListViewHandle, 4, MAXINT, PhLocalizeString(L"Registry path"), NULL);
 
             if (NT_SUCCESS(tokenPageContext->OpenObject(
                 &tokenHandle,
@@ -5119,10 +5119,10 @@ INT_PTR CALLBACK PhpTokenContainerPageProc(
                 switch (appContainerSidType)
                 {
                 case ChildAppContainerSidType:
-                    PhSetListViewSubItem(context->ListViewHandle, 1, 1, L"Child");
+                    PhSetListViewSubItem(context->ListViewHandle, 1, 1, PhLocalizeString(L"Child"));
                     break;
                 case ParentAppContainerSidType:
-                    PhSetListViewSubItem(context->ListViewHandle, 1, 1, L"Parent");
+                    PhSetListViewSubItem(context->ListViewHandle, 1, 1, PhLocalizeString(L"Parent"));
                     break;
                 }
 
@@ -5148,7 +5148,7 @@ INT_PTR CALLBACK PhpTokenContainerPageProc(
 
                 if (NT_SUCCESS(PhGetAppContainerNamedObjectPath(tokenHandle, NULL, FALSE, &tokenNamedObjectPathString)))
                 {
-                    PhSetListViewSubItem(context->ListViewHandle, 5, 1, PhGetStringOrDefault(tokenNamedObjectPathString, L"Unknown"));
+                    PhSetListViewSubItem(context->ListViewHandle, 5, 1, PhGetStringOrDefault(tokenNamedObjectPathString, PhLocalizeString(L"Unknown")));
                     PhDereferenceObject(tokenNamedObjectPathString);
                 }
 
@@ -5270,7 +5270,7 @@ INT_PTR CALLBACK PhpTokenContainerPageProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -6816,10 +6816,10 @@ INT_PTR CALLBACK PhpTokenAppPolicyPageProc(
 
             PhSetControlTheme(tnHandle, L"explorer");
             TreeNew_SetRedraw(tnHandle, FALSE);
-            TreeNew_SetEmptyText(tnHandle, &PhAppPolicyLoadingText, 0);
+            TreeNew_SetLocalizedEmptyText(tnHandle, &PhAppPolicyLoadingText, 0);
             TreeNew_SetCallback(tnHandle, PhpAppPolicyTreeNewCallback, &tokenPageContext->AppPolicyTreeContext);
-            PhAddTreeNewColumnEx2(tnHandle, 0, TRUE, L"Policy", 220, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
-            PhAddTreeNewColumnEx2(tnHandle, 1, TRUE, L"Value", 150, PH_ALIGN_LEFT, 1, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
+            PhAddTreeNewColumnEx2(tnHandle, 0, TRUE, PhLocalizeString(L"Policy"), 220, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
+            PhAddTreeNewColumnEx2(tnHandle, 1, TRUE, PhLocalizeString(L"Value"), 150, PH_ALIGN_LEFT, 1, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
             TreeNew_SetTriState(tnHandle, TRUE);
             TreeNew_SetRedraw(tnHandle, TRUE);
 
@@ -6839,7 +6839,7 @@ INT_PTR CALLBACK PhpTokenAppPolicyPageProc(
 
             if (result)
             {
-                TreeNew_SetEmptyText(tnHandle, &PhAppPolicyEmptyText, 0);
+                TreeNew_SetLocalizedEmptyText(tnHandle, &PhAppPolicyEmptyText, 0);
 
                 TreeNew_SetRedraw(tnHandle, FALSE);
                 PhEnumTokenAppModelPolicy(tokenPageContext);
@@ -6848,7 +6848,7 @@ INT_PTR CALLBACK PhpTokenAppPolicyPageProc(
             }
             else
             {
-                TreeNew_SetEmptyText(tnHandle, &PhAppPolicyEmptyText, 0);
+                TreeNew_SetLocalizedEmptyText(tnHandle, &PhAppPolicyEmptyText, 0);
             }
         }
         break;
@@ -6866,7 +6866,7 @@ INT_PTR CALLBACK PhpTokenAppPolicyPageProc(
             if (numberOfAttributeObjectNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, IDC_COPY, tnHandle, contextMenuEvent->Column);
 
                 selectedItem = PhShowEMenu(

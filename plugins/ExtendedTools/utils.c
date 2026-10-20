@@ -846,24 +846,24 @@ PPH_STRING EtGetNodeEngineTypeString(
     case DXGK_ENGINE_TYPE_3D:
         return PhCreateString(L"3D");
     case DXGK_ENGINE_TYPE_VIDEO_DECODE:
-        return PhCreateString(L"Video Decode");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Video Decode"));
     case DXGK_ENGINE_TYPE_VIDEO_ENCODE:
-        return PhCreateString(L"Video Encode");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Video Encode"));
     case DXGK_ENGINE_TYPE_VIDEO_PROCESSING:
-        return PhCreateString(L"Video Processing");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Video Processing"));
     case DXGK_ENGINE_TYPE_SCENE_ASSEMBLY:
-        return PhCreateString(L"Scene Assembly");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Scene Assembly"));
     case DXGK_ENGINE_TYPE_COPY:
-        return PhCreateString(L"Copy");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Copy"));
     case DXGK_ENGINE_TYPE_OVERLAY:
-        return PhCreateString(L"Overlay");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Overlay"));
     case DXGK_ENGINE_TYPE_CRYPTO:
-        return PhCreateString(L"Crypto");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Crypto"));
     case DXGK_ENGINE_TYPE_VIDEO_CODEC:
-        return PhCreateString(L"Video Codec");
+        return PhCreateString(PhLocalizeStringContext(L"gpu-engine", L"Video Codec"));
     }
 
-    return PhFormatString(L"ERROR (%lu)", NodeMetaData->NodeData.EngineType);
+    return PhFormatString(PhLocalizeStringContext(L"gpu-engine", L"ERROR (%lu)"), NodeMetaData->NodeData.EngineType);
 }
 
 // Initialize dynamic D3DKMT function pointers

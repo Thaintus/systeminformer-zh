@@ -35,27 +35,27 @@
     <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
         <ConfigurationType>Application</ConfigurationType>
-        <PlatformToolset>v145</PlatformToolset>
+        <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
         <ConfigurationType>Application</ConfigurationType>
-        <PlatformToolset>v145</PlatformToolset>
+        <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" Label="Configuration">
         <ConfigurationType>Application</ConfigurationType>
-        <PlatformToolset>v145</PlatformToolset>
+        <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
         <ConfigurationType>Application</ConfigurationType>
-        <PlatformToolset>v145</PlatformToolset>
+        <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
         <ConfigurationType>Application</ConfigurationType>
-        <PlatformToolset>v145</PlatformToolset>
+        <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'" Label="Configuration">
         <ConfigurationType>Application</ConfigurationType>
-        <PlatformToolset>v145</PlatformToolset>
+        <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     </PropertyGroup>
     <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
     <ImportGroup Label="ExtensionSettings">
@@ -99,78 +99,80 @@
     </PropertyGroup>
     <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
         <ClCompile>
-            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;$(SystemInformerRoot)kphlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <PreprocessorDefinitions>_PHLIB_;_CONSOLE;DEBUG;WIN32;_DEBUG;DEBUG;%(PreprocessorDefinitions);</PreprocessorDefinitions>
         </ClCompile>
         <Link>
             <AdditionalDependencies>phlib.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <AdditionalLibraryDirectories>$(SystemInformerRoot)phlib\bin\$(Configuration)$(PlatformArchitecture);$(SystemInformerRoot)thirdparty\bin\$(Configuration)$(PlatformArchitecture);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
             <SubSystem>Console</SubSystem>
-            <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+            <UACExecutionLevel>AsInvoker</UACExecutionLevel>
         </Link>
     </ItemDefinitionGroup>
     <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
         <ClCompile>
-            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;$(SystemInformerRoot)kphlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <PreprocessorDefinitions>_PHLIB_;_CONSOLE;DEBUG;WIN64;_DEBUG;DEBUG;%(PreprocessorDefinitions);</PreprocessorDefinitions>
         </ClCompile>
         <Link>
             <AdditionalDependencies>phlib.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <AdditionalLibraryDirectories>$(SystemInformerRoot)phlib\bin\$(Configuration)$(PlatformArchitecture);$(SystemInformerRoot)thirdparty\bin\$(Configuration)$(PlatformArchitecture);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
             <SubSystem>Console</SubSystem>
-            <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+            <UACExecutionLevel>AsInvoker</UACExecutionLevel>
         </Link>
     </ItemDefinitionGroup>
     <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
         <ClCompile>
-            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;$(SystemInformerRoot)kphlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <PreprocessorDefinitions>_PHLIB_;_CONSOLE;DEBUG;WIN64;_DEBUG;DEBUG;%(PreprocessorDefinitions);</PreprocessorDefinitions>
         </ClCompile>
         <Link>
             <AdditionalDependencies>phlib.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <AdditionalLibraryDirectories>$(SystemInformerRoot)phlib\bin\$(Configuration)$(PlatformArchitecture);$(SystemInformerRoot)thirdparty\bin\$(Configuration)$(PlatformArchitecture);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
             <SubSystem>Console</SubSystem>
-            <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+            <UACExecutionLevel>AsInvoker</UACExecutionLevel>
         </Link>
     </ItemDefinitionGroup>
     <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
         <ClCompile>
-            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;$(SystemInformerRoot)kphlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <PreprocessorDefinitions>_PHLIB_;_CONSOLE;WIN32;NDEBUG;%(PreprocessorDefinitions);</PreprocessorDefinitions>
         </ClCompile>
         <Link>
             <AdditionalDependencies>phlib.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <AdditionalLibraryDirectories>$(SystemInformerRoot)phlib\bin\$(Configuration)$(PlatformArchitecture);$(SystemInformerRoot)thirdparty\bin\$(Configuration)$(PlatformArchitecture);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
             <SubSystem>Console</SubSystem>
-            <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+            <UACExecutionLevel>AsInvoker</UACExecutionLevel>
         </Link>
     </ItemDefinitionGroup>
     <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
         <ClCompile>
-            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;$(SystemInformerRoot)kphlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <PreprocessorDefinitions>_PHLIB_;_CONSOLE;WIN64;NDEBUG;%(PreprocessorDefinitions);</PreprocessorDefinitions>
         </ClCompile>
         <Link>
             <AdditionalDependencies>phlib.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <AdditionalLibraryDirectories>$(SystemInformerRoot)phlib\bin\$(Configuration)$(PlatformArchitecture);$(SystemInformerRoot)thirdparty\bin\$(Configuration)$(PlatformArchitecture);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
             <SubSystem>Console</SubSystem>
-            <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+            <UACExecutionLevel>AsInvoker</UACExecutionLevel>
         </Link>
     </ItemDefinitionGroup>
     <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
         <ClCompile>
-            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <AdditionalIncludeDirectories>$(SystemInformerRoot)phnt\include;$(SystemInformerRoot)phlib\include;$(SystemInformerRoot)kphlib\include;include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
             <PreprocessorDefinitions>_PHLIB_;_CONSOLE;WIN64;NDEBUG;%(PreprocessorDefinitions);</PreprocessorDefinitions>
         </ClCompile>
         <Link>
             <AdditionalDependencies>phlib.lib;winhttp.lib;%(AdditionalDependencies)</AdditionalDependencies>
             <AdditionalLibraryDirectories>$(SystemInformerRoot)phlib\bin\$(Configuration)$(PlatformArchitecture);$(SystemInformerRoot)thirdparty\bin\$(Configuration)$(PlatformArchitecture);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
             <SubSystem>Console</SubSystem>
-            <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
+            <UACExecutionLevel>AsInvoker</UACExecutionLevel>
         </Link>
     </ItemDefinitionGroup>
     <ItemGroup>
         <ClCompile Include="main.c" />
+        <ClCompile Include="t_localization.c" />
+        <ClCompile Include="t_plugin_error.c" />
         <ClCompile Include="t_avltree.c" />
         <ClCompile Include="t_basesup.c" />
         <ClCompile Include="t_format.c" />
@@ -178,6 +180,7 @@
     </ItemGroup>
     <ItemGroup>
         <ClInclude Include="tests.h" />
+        <ClInclude Include="plugin_error_fixture.generated.h" />
     </ItemGroup>
     <ItemGroup>
         <Manifest Include="phlib-test.manifest" />

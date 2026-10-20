@@ -143,7 +143,7 @@ BOOLEAN EtpDiskPageCallback(
                     {
                         DiskTreeErrorText = PhFormatString(
                             L"%s %s (%lu)",
-                            L"Unable to start the kernel event tracing session: ",
+                            PhLocalizeString(L"Unable to start the kernel event tracing session: "),
                             statusMessage->Buffer,
                             EtEtwStatus
                             );
@@ -153,18 +153,18 @@ BOOLEAN EtpDiskPageCallback(
                     {
                         DiskTreeErrorText = PhFormatString(
                             L"%s (%lu)",
-                            L"Unable to start the kernel event tracing session: ",
+                            PhLocalizeString(L"Unable to start the kernel event tracing session: "),
                             EtEtwStatus
                             );
                     }
 
-                    TreeNew_SetEmptyText(WindowHandle, &DiskTreeErrorText->sr, 0);
+                    TreeNew_SetLocalizedEmptyText(WindowHandle, &DiskTreeErrorText->sr, 0);
                 }
                 else
                 {
                     if (!PhGetOwnTokenAttributes().Elevated)
                     {
-                        TreeNew_SetEmptyText(WindowHandle, &DiskTreeEmptyText, 0);
+                        TreeNew_SetLocalizedEmptyText(WindowHandle, &DiskTreeEmptyText, 0);
                     }
                 }
             }
@@ -301,21 +301,21 @@ VOID EtInitializeDiskTreeList(
     TreeNew_SetImageList(WindowHandle, PhGetProcessSmallImageList());
 
     // Default columns
-    PhAddTreeNewColumn(WindowHandle, ETDSTNC_NAME, TRUE, L"Name", 100, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(WindowHandle, ETDSTNC_NAME, TRUE, PhLocalizeString(L"Name"), 100, PH_ALIGN_LEFT, 0, 0);
     PhAddTreeNewColumn(WindowHandle, ETDSTNC_PID, TRUE, L"PID", 50, PH_ALIGN_RIGHT, 1, DT_RIGHT);
-    PhAddTreeNewColumn(WindowHandle, ETDSTNC_FILE, TRUE, L"File", 400, PH_ALIGN_LEFT, 2, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_READRATEAVERAGE, TRUE, L"Read rate average", 70, PH_ALIGN_RIGHT, 3, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_WRITERATEAVERAGE, TRUE, L"Write rate average", 70, PH_ALIGN_RIGHT, 4, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_TOTALRATEAVERAGE, TRUE, L"Total rate average", 70, PH_ALIGN_RIGHT, 5, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_READRATE, TRUE, L"Read rate", 70, PH_ALIGN_RIGHT, 6, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_WRITERATE, TRUE, L"Write rate", 70, PH_ALIGN_RIGHT, 7, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_TOTALRATE, TRUE, L"Total rate", 70, PH_ALIGN_RIGHT, 8, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_READBYTES, TRUE, L"Read bytes", 70, PH_ALIGN_RIGHT, 9, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_WRITEBYTES, TRUE, L"Write bytes", 70, PH_ALIGN_RIGHT, 10, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_TOTALBYTES, TRUE, L"Total bytes", 70, PH_ALIGN_RIGHT, 11, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_IOPRIORITY, TRUE, L"I/O priority", 70, PH_ALIGN_LEFT, 12, 0, TRUE);
-    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_RESPONSETIME, TRUE, L"Response time (ms)", 70, PH_ALIGN_RIGHT, 13, 0, TRUE);
-    PhAddTreeNewColumn(WindowHandle, ETDSTNC_ORIGINALNAME, FALSE, L"Original name", 200, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumn(WindowHandle, ETDSTNC_FILE, TRUE, PhLocalizeString(L"File"), 400, PH_ALIGN_LEFT, 2, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_READRATEAVERAGE, TRUE, PhLocalizeString(L"Read rate average"), 70, PH_ALIGN_RIGHT, 3, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_WRITERATEAVERAGE, TRUE, PhLocalizeString(L"Write rate average"), 70, PH_ALIGN_RIGHT, 4, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_TOTALRATEAVERAGE, TRUE, PhLocalizeString(L"Total rate average"), 70, PH_ALIGN_RIGHT, 5, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_READRATE, TRUE, PhLocalizeString(L"Read rate"), 70, PH_ALIGN_RIGHT, 6, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_WRITERATE, TRUE, PhLocalizeString(L"Write rate"), 70, PH_ALIGN_RIGHT, 7, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_TOTALRATE, TRUE, PhLocalizeString(L"Total rate"), 70, PH_ALIGN_RIGHT, 8, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_READBYTES, TRUE, PhLocalizeString(L"Read bytes"), 70, PH_ALIGN_RIGHT, 9, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_WRITEBYTES, TRUE, PhLocalizeString(L"Write bytes"), 70, PH_ALIGN_RIGHT, 10, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_TOTALBYTES, TRUE, PhLocalizeString(L"Total bytes"), 70, PH_ALIGN_RIGHT, 11, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_IOPRIORITY, TRUE, PhLocalizeString(L"I/O priority"), 70, PH_ALIGN_LEFT, 12, 0, TRUE);
+    PhAddTreeNewColumnEx(WindowHandle, ETDSTNC_RESPONSETIME, TRUE, PhLocalizeString(L"Response time (ms)"), 70, PH_ALIGN_RIGHT, 13, 0, TRUE);
+    PhAddTreeNewColumn(WindowHandle, ETDSTNC_ORIGINALNAME, FALSE, PhLocalizeString(L"Original name"), 200, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
 
     PhInitializeTreeNewFilterSupport(&FilterSupport, WindowHandle, DiskNodeList);
 
@@ -938,22 +938,22 @@ BOOLEAN NTAPI EtpDiskTreeNewCallback(
                 switch (diskItem->IoPriority)
                 {
                 case IoPriorityVeryLow:
-                    PhInitializeStringRef(&getCellText->Text, L"Very Low");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Very Low"));
                     break;
                 case IoPriorityLow:
-                    PhInitializeStringRef(&getCellText->Text, L"Low");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Low"));
                     break;
                 case IoPriorityNormal:
-                    PhInitializeStringRef(&getCellText->Text, L"Normal");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Normal"));
                     break;
                 case IoPriorityHigh:
-                    PhInitializeStringRef(&getCellText->Text, L"High");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"High"));
                     break;
                 case IoPriorityCritical:
-                    PhInitializeStringRef(&getCellText->Text, L"Critical");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Critical"));
                     break;
                 default:
-                    PhInitializeStringRef(&getCellText->Text, L"Unknown");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Unknown"));
                     break;
                 }
                 break;
@@ -1121,11 +1121,11 @@ PPH_STRING EtpGetDiskItemProcessName(
         if (DiskItem->ProcessName)
             PhInitFormatSR(&format[0], DiskItem->ProcessName->sr);
         else
-            PhInitFormatS(&format[0], L"Unknown process");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Unknown process"));
     }
     else
     {
-        PhInitFormatS(&format[0], L"No process");
+        PhInitFormatS(&format[0], PhLocalizeString(L"No process"));
     }
 
     return PhFormat(format, RTL_NUMBER_OF(format), 0);
@@ -1320,7 +1320,7 @@ VOID EtHandleDiskCommand(
                 }
                 else
                 {
-                    PhShowError2(WindowHandle, L"Unable to select the process.", L"%s", L"The process does not exist.");
+                    PhShowError2(WindowHandle, PhLocalizeString(L"Unable to select the process."), L"%s", PhLocalizeString(L"The process does not exist."));
                 }
 
                 PhDereferenceObject(diskItem);
@@ -1449,8 +1449,8 @@ VOID EtpInitializeDiskMenu(
             {
                 if (item = PhFindEMenuItem(Menu, 0, NULL, ID_DISK_GOTOPROCESS))
                 {
-                    item->Text = L"Process Properties";
-                    item->Flags &= ~PH_EMENU_TEXT_OWNED;
+                    PhModifyEMenuItem(item, PH_EMENU_MODIFY_TEXT, 0,
+                        (PWSTR)PhLocalizeString(L"Process Properties"), NULL);
                 }
             }
         }
@@ -1485,14 +1485,14 @@ VOID EtShowDiskContextMenu(
         PPH_EMENU_ITEM item;
 
         menu = PhCreateEMenu();
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_GOTOPROCESS, L"&Go to process", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_GOTOPROCESS, PhLocalizeString(L"&Go to process"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_OPENFILELOCATION, L"Open &file location\bEnter", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_OPENFILELOCATION, PhLocalizeString(L"Open &file location\bEnter"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_INSPECT, L"&Inspect", NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_PROPERTIES, L"P&roperties", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_INSPECT, PhLocalizeString(L"&Inspect"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_PROPERTIES, PhLocalizeString(L"P&roperties"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DISK_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
         PhInsertCopyCellEMenuItem(menu, ID_DISK_COPY, TreeWindowHandle, ContextMenuEvent->Column);
         PhSetFlagsEMenuItem(menu, ID_DISK_OPENFILELOCATION, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
 

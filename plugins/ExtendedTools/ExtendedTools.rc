@@ -1079,3 +1079,6 @@ IDI_WINSTA              ICON                    "resources\\winsta.ico"
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
+#ifndef APSTUDIO_INVOKED
+#include "ExtendedTools.zh-CN.rcinc"
+#endif

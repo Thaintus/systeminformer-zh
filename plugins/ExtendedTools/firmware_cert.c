@@ -743,11 +743,11 @@ VOID EtFwCertEnumerate(
             PhAddItemList(Context->Buffers, buffer);
             count = EtFwCertParseVariable(Context, variable, buffer, length);
 
-            groupText = PhFormatString(L"%s (%lu entries)", variable->Name, count);
+            groupText = PhFormatString(PhLocalizeString(L"%s (%lu entries)"), variable->Name, count);
         }
         else
         {
-            groupText = PhFormatString(L"%s (not present)", variable->Name);
+            groupText = PhFormatString(PhLocalizeString(L"%s (not present)"), variable->Name);
         }
 
         PhAddListViewGroup(Context->ListViewHandle, variable->GroupId, PhGetString(groupText));
@@ -771,17 +771,17 @@ PPH_STRING EtFwCertFormatDetails(
 
     PhInitializeStringBuilder(&stringBuilder, 0x200);
 
-    PhAppendFormatStringBuilder(&stringBuilder, L"Variable: %s\r\n", Entry->VariableName);
+    PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"Variable: %s\r\n"), Entry->VariableName);
 
     typeName = EtFwCertSignatureTypeToString(&Entry->SignatureType);
     PhAppendFormatStringBuilder(
         &stringBuilder,
-        L"Signature type: %s %s\r\n",
+        PhLocalizeString(L"Signature type: %s %s\r\n"),
         typeName ? typeName : L"Unknown",
         PH_AUTO_T(PH_STRING, PhFormatGuid(&Entry->SignatureType))->Buffer
         );
-    PhAppendFormatStringBuilder(&stringBuilder, L"Signature owner: %s\r\n", PhGetStringOrEmpty(Entry->OwnerGuidString));
-    PhAppendFormatStringBuilder(&stringBuilder, L"Data length: %lu bytes\r\n", Entry->DataLength);
+    PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"Signature owner: %s\r\n"), PhGetStringOrEmpty(Entry->OwnerGuidString));
+    PhAppendFormatStringBuilder(&stringBuilder, PhLocalizeString(L"Data length: %lu bytes\r\n"), Entry->DataLength);
 
     return PhFinalStringBuilderString(&stringBuilder);
 }
@@ -807,36 +807,36 @@ INT_PTR CALLBACK EtFwCertGeneralDlgProc(
         listViewHandle = GetDlgItem(WindowHandle, IDC_FWCERT_PROP_LIST);
         PhSetListViewStyle(listViewHandle, TRUE, TRUE);
         PhSetControlTheme(listViewHandle, L"explorer");
-        PhAddListViewColumn(listViewHandle, 0, 0, 0, LVCFMT_LEFT, 110, L"Property");
-        PhAddListViewColumn(listViewHandle, 1, 1, 1, LVCFMT_LEFT, 185, L"Value");
+        PhAddListViewColumn(listViewHandle, 0, 0, 0, LVCFMT_LEFT, 110, PhLocalizeString(L"Property"));
+        PhAddListViewColumn(listViewHandle, 1, 1, 1, LVCFMT_LEFT, 185, PhLocalizeString(L"Value"));
         PhSetExtendedListView(listViewHandle);
 
         typeName = EtFwCertSignatureTypeToString(&entry->SignatureType);
 
-        PhAddListViewItem(listViewHandle, MAXINT, L"Variable", NULL);
+        PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Variable"), NULL);
         PhSetListViewSubItem(listViewHandle, index++, 1, entry->VariableName);
-        PhAddListViewItem(listViewHandle, MAXINT, L"Signature type", NULL);
+        PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Signature type"), NULL);
         PhSetListViewSubItem(listViewHandle, index++, 1, typeName ? typeName : PH_AUTO_T(PH_STRING, PhFormatGuid(&entry->SignatureType))->Buffer);
-        PhAddListViewItem(listViewHandle, MAXINT, L"Signature owner", NULL);
+        PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Signature owner"), NULL);
         PhSetListViewSubItem(listViewHandle, index++, 1, PhGetStringOrEmpty(entry->OwnerGuidString));
-        PhAddListViewItem(listViewHandle, MAXINT, entry->IsCertificate ? L"Subject" : L"Value", NULL);
+        PhAddListViewItem(listViewHandle, MAXINT, entry->IsCertificate ? PhLocalizeString(L"Subject") : PhLocalizeString(L"Value"), NULL);
         PhSetListViewSubItem(listViewHandle, index++, 1, PhGetStringOrEmpty(entry->Subject));
 
         if (entry->IsCertificate)
         {
-            PhAddListViewItem(listViewHandle, MAXINT, L"Issuer", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Issuer"), NULL);
             PhSetListViewSubItem(listViewHandle, index++, 1, PhGetStringOrEmpty(entry->Issuer));
-            PhAddListViewItem(listViewHandle, MAXINT, L"Valid from", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Valid from"), NULL);
             PhSetListViewSubItem(listViewHandle, index++, 1, PhGetStringOrEmpty(entry->NotBefore));
-            PhAddListViewItem(listViewHandle, MAXINT, L"Valid to", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Valid to"), NULL);
             PhSetListViewSubItem(listViewHandle, index++, 1, PhGetStringOrEmpty(entry->NotAfter));
-            PhAddListViewItem(listViewHandle, MAXINT, L"Serial number", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Serial number"), NULL);
             PhSetListViewSubItem(listViewHandle, index++, 1, PhGetStringOrEmpty(entry->Serial));
-            PhAddListViewItem(listViewHandle, MAXINT, L"Thumbprint (SHA1)", NULL);
+            PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Thumbprint (SHA1)"), NULL);
             PhSetListViewSubItem(listViewHandle, index++, 1, PhGetStringOrEmpty(entry->Thumbprint));
         }
 
-        PhAddListViewItem(listViewHandle, MAXINT, L"Data length", NULL);
+        PhAddListViewItem(listViewHandle, MAXINT, PhLocalizeString(L"Data length"), NULL);
         PhSetListViewSubItem(listViewHandle, index++, 1, PH_AUTO_T(PH_STRING, PhFormatSize(entry->DataLength, ULONG_MAX))->Buffer);
 
         return TRUE;
@@ -870,7 +870,7 @@ INT_PTR CALLBACK EtFwCertRawDlgProc(
         PhAppendStringBuilder(&stringBuilder, &details->sr);
         PhDereferenceObject(details);
 
-        PhAppendStringBuilder2(&stringBuilder, L"\r\nRaw signature data:\r\n");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"\r\nRaw signature data:\r\n"));
 
         if (entry->DataLength != 0)
         {
@@ -959,14 +959,14 @@ INT_PTR CALLBACK EtFirmwareCertDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 280, L"Subject");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 240, L"Issuer");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 90, L"Type");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 240, L"Owner");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, L"Valid from");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 120, L"Valid to");
-            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 240, L"Thumbprint");
-            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 60, L"Size");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 280, PhLocalizeString(L"Subject"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 240, PhLocalizeString(L"Issuer"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 90, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 240, PhLocalizeString(L"Owner"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 120, PhLocalizeString(L"Valid from"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 120, PhLocalizeString(L"Valid to"));
+            PhAddListViewColumn(context->ListViewHandle, 6, 6, 6, LVCFMT_LEFT, 240, PhLocalizeString(L"Thumbprint"));
+            PhAddListViewColumn(context->ListViewHandle, 7, 7, 7, LVCFMT_LEFT, 60, PhLocalizeString(L"Size"));
             PhSetExtendedListView(context->ListViewHandle);
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
 
@@ -1068,9 +1068,9 @@ INT_PTR CALLBACK EtFirmwareCertDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"&Properties", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"&Properties"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -1136,9 +1136,9 @@ VOID EtShowFirmwareCertDialog(
     {
         PhShowError2(
             ParentWindowHandle,
-            L"Unable to query the signature databases.",
+            PhLocalizeString(L"Unable to query the signature databases."),
             L"%s",
-            L"Windows was installed using legacy BIOS."
+            PhLocalizeString(L"Windows was installed using legacy BIOS.")
             );
     }
 

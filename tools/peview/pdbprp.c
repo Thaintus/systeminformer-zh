@@ -403,43 +403,43 @@ BOOLEAN NTAPI PvSymbolTreeNewCallback(
                     switch (node->Type)
                     {
                     case PV_SYMBOL_TYPE_FUNCTION:
-                        PhInitializeStringRef(&getCellText->Text, L"FUNCTION");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"FUNCTION"));
                         break;
                     case PV_SYMBOL_TYPE_SYMBOL:
-                        PhInitializeStringRef(&getCellText->Text, L"SYMBOL");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"SYMBOL"));
                         break;
                     case PV_SYMBOL_TYPE_LOCAL_VAR:
-                        PhInitializeStringRef(&getCellText->Text, L"LOCAL_VAR");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"LOCAL_VAR"));
                         break;
                     case PV_SYMBOL_TYPE_STATIC_LOCAL_VAR:
-                        PhInitializeStringRef(&getCellText->Text, L"STATIC_LOCAL_VAR");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"STATIC_LOCAL_VAR"));
                         break;
                     case PV_SYMBOL_TYPE_PARAMETER:
-                        PhInitializeStringRef(&getCellText->Text, L"PARAMETER");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"PARAMETER"));
                         break;
                     case PV_SYMBOL_TYPE_OBJECT_PTR:
-                        PhInitializeStringRef(&getCellText->Text, L"OBJECT_PTR");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"OBJECT_PTR"));
                         break;
                     case PV_SYMBOL_TYPE_STATIC_VAR:
-                        PhInitializeStringRef(&getCellText->Text, L"STATIC_VAR");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"STATIC_VAR"));
                         break;
                     case PV_SYMBOL_TYPE_GLOBAL_VAR:
-                        PhInitializeStringRef(&getCellText->Text, L"GLOBAL_VAR");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"GLOBAL_VAR"));
                         break;
                     case PV_SYMBOL_TYPE_STRUCT:
-                        PhInitializeStringRef(&getCellText->Text, L"STRUCT");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"STRUCT"));
                         break;
                     case PV_SYMBOL_TYPE_STATIC_MEMBER:
-                        PhInitializeStringRef(&getCellText->Text, L"STATIC_MEMBER");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"STATIC_MEMBER"));
                         break;
                     case PV_SYMBOL_TYPE_CONSTANT:
-                        PhInitializeStringRef(&getCellText->Text, L"CONSTANT");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"CONSTANT"));
                         break;
                     case PV_SYMBOL_TYPE_CLASS:
-                        PhInitializeStringRef(&getCellText->Text, L"CLASS");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"CLASS"));
                         break;
                     case PV_SYMBOL_TYPE_MEMBER:
-                        PhInitializeStringRef(&getCellText->Text, L"MEMBER");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"MEMBER"));
                         break;
                     }
                 }
@@ -669,14 +669,14 @@ VOID PvInitializeSymbolTree(
     TreeNew_SetRedraw(TreeNewHandle, FALSE);
 
     PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_INDEX, TRUE, L"#", 80, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_INDEX, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_TYPE, TRUE, L"Type", 80, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_TYPE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_TYPE, TRUE, PhLocalizeString(L"Type"), 80, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_TYPE, 0, 0);
     PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_VA, TRUE, L"RVA", 80, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_VA, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_NAME, TRUE, L"Symbol", 150, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_NAME, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_SYMBOL, TRUE, L"Tag", 150, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_SYMBOL, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_SIZE, TRUE, L"Size", 60, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_SIZE, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_OFFSET, TRUE, L"Offset", 140, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_OFFSET, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_VALUE, TRUE, L"Value", 80, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_VALUE, 0, 0);
-    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_SECTION, TRUE, L"Section", 60, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_SECTION, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_NAME, TRUE, PhLocalizeString(L"Symbol"), 150, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_NAME, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_SYMBOL, TRUE, PhLocalizeString(L"Tag"), 150, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_SYMBOL, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_SIZE, TRUE, PhLocalizeString(L"Size"), 60, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_SIZE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_OFFSET, TRUE, PhLocalizeString(L"Offset"), 140, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_OFFSET, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_VALUE, TRUE, PhLocalizeString(L"Value"), 80, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_VALUE, 0, 0);
+    PhAddTreeNewColumnEx2(TreeNewHandle, TREE_COLUMN_ITEM_SECTION, TRUE, PhLocalizeString(L"Section"), 60, PH_ALIGN_LEFT, TREE_COLUMN_ITEM_SECTION, 0, 0);
 
     TreeNew_SetRedraw(TreeNewHandle, TRUE);
     TreeNew_SetSort(TreeNewHandle, TREE_COLUMN_ITEM_INDEX, NoSortOrder);
@@ -927,7 +927,7 @@ INT_PTR CALLBACK PvpSymbolsDlgProc(
             SearchResults = PhCreateList(0x1000);
             context->UdtList = PhCreateList(0x100);
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &LoadingSymbolsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &LoadingSymbolsText, 0);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
@@ -1010,16 +1010,16 @@ INT_PTR CALLBACK PvpSymbolsDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(hwndDlg, IDC_SETTINGS), &rect))
                         break;
 
-                    writableMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_WRITE, L"Hide writable", NULL, NULL);
-                    executableMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_EXECUTE, L"Hide executable", NULL, NULL);
-                    codeMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_CODE, L"Hide code", NULL, NULL);
-                    readMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_READ, L"Hide readable", NULL, NULL);
-                    parametersMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_PARAMETERS, L"Hide parameters", NULL, NULL);
-                    filterWriteMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_FILTER_WRITE, L"Filter non-writable", NULL, NULL);
-                    highlightWriteMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_WRITE, L"Highlight writable", NULL, NULL);
-                    highlightExecuteMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_EXECUTE, L"Highlight executable", NULL, NULL);
-                    highlightCodeMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_CODE, L"Highlight code", NULL, NULL);
-                    highlightReadMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_READ, L"Highlight readable", NULL, NULL);
+                    writableMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_WRITE, PhLocalizeString(L"Hide writable"), NULL, NULL);
+                    executableMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_EXECUTE, PhLocalizeString(L"Hide executable"), NULL, NULL);
+                    codeMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_CODE, PhLocalizeString(L"Hide code"), NULL, NULL);
+                    readMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_READ, PhLocalizeString(L"Hide readable"), NULL, NULL);
+                    parametersMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIDE_PARAMETERS, PhLocalizeString(L"Hide parameters"), NULL, NULL);
+                    filterWriteMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_FILTER_WRITE, PhLocalizeString(L"Filter non-writable"), NULL, NULL);
+                    highlightWriteMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_WRITE, PhLocalizeString(L"Highlight writable"), NULL, NULL);
+                    highlightExecuteMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_EXECUTE, PhLocalizeString(L"Highlight executable"), NULL, NULL);
+                    highlightCodeMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_CODE, PhLocalizeString(L"Highlight code"), NULL, NULL);
+                    highlightReadMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_READ, PhLocalizeString(L"Highlight readable"), NULL, NULL);
 
                     menu = PhCreateEMenu();
                     PhInsertEMenuItem(menu, writableMenuItem, ULONG_MAX);
@@ -1099,7 +1099,7 @@ INT_PTR CALLBACK PvpSymbolsDlgProc(
 
             PvAddPendingSymbolNodes(context);
 
-            TreeNew_SetEmptyText(context->TreeNewHandle, &EmptySymbolsText, 0);
+            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &EmptySymbolsText, 0);
 
             TreeNew_NodesStructured(context->TreeNewHandle);
         }
@@ -1118,7 +1118,7 @@ INT_PTR CALLBACK PvpSymbolsDlgProc(
             if (numberOfNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, 1, context->TreeNewHandle, contextMenuEvent->Column);
 
                 selectedItem = PhShowEMenu(
@@ -1188,7 +1188,7 @@ VOID PvPdbProperties(
 
     if (!PhDoesFileExistWin32(PhGetString(PvFileName)))
     {
-        PhShowStatus(NULL, L"Unable to load the pdb file", STATUS_FILE_NOT_AVAILABLE, 0);
+        PhShowStatus(NULL, PhLocalizeString(L"Unable to load the pdb file"), STATUS_FILE_NOT_AVAILABLE, 0);
         return;
     }
 

@@ -334,6 +334,14 @@ PhFormatLogEntry(
     _In_ PPH_LOG_ENTRY Entry
     );
 
+// Localized human display; stored entry fields and the original formatter stay unchanged.
+PHAPPAPI
+PPH_STRING
+NTAPI
+PhFormatLogEntryForDisplay(
+    _In_ PPH_LOG_ENTRY Entry
+    );
+
 PHAPPAPI
 PCPH_STRINGREF
 NTAPI

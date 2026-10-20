@@ -270,6 +270,16 @@ PhGetAccessString(
     _In_ ULONG NumberOfAccessEntries
     );
 
+// Display-only descriptions; the original formatter retains SDK Name/ShortName.
+PHLIBAPI
+PPH_STRING
+NTAPI
+PhGetAccessStringForDisplay(
+    _In_ ACCESS_MASK Access,
+    _In_ PPH_ACCESS_ENTRY AccessEntries,
+    _In_ ULONG NumberOfAccessEntries
+    );
+
 EXTERN_C_END
 
 #endif

@@ -88,37 +88,37 @@ VOID PhInitializeModuleList(
     TreeNew_SetCallback(Context->TreeNewHandle, PhpModuleTreeNewCallback, Context);
 
     // Default columns
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_NAME, TRUE, L"Name", 100, PH_ALIGN_LEFT, -2, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_BASEADDRESS, TRUE, L"Base address", 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), 0, 0);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_SIZE, TRUE, L"Size", 60, PH_ALIGN_RIGHT, 1, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_DESCRIPTION, TRUE, L"Description", 160, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_NAME, TRUE, PhLocalizeString(L"Name"), 100, PH_ALIGN_LEFT, -2, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_BASEADDRESS, TRUE, PhLocalizeString(L"Base address"), 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), 0, 0);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_SIZE, TRUE, PhLocalizeString(L"Size"), 60, PH_ALIGN_RIGHT, 1, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_DESCRIPTION, TRUE, PhLocalizeString(L"Description"), 160, PH_ALIGN_LEFT, 2, 0);
     // Available columns
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_COMPANYNAME, FALSE, L"Company name", 180, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_VERSION, FALSE, L"Version", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_FILENAME, FALSE, L"File name", 180, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_TYPE, FALSE, L"Type", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_LOADCOUNT, FALSE, L"Load count", 40, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_VERIFICATIONSTATUS, FALSE, L"Verification status", 70, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_VERIFIEDSIGNER, FALSE, L"Verified signer", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_COMPANYNAME, FALSE, PhLocalizeString(L"Company name"), 180, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_VERSION, FALSE, PhLocalizeString(L"Version"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_FILENAME, FALSE, PhLocalizeString(L"File name"), 180, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_TYPE, FALSE, PhLocalizeString(L"Type"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_LOADCOUNT, FALSE, PhLocalizeString(L"Load count"), 40, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_VERIFICATIONSTATUS, FALSE, PhLocalizeString(L"Verification status"), 70, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_VERIFIEDSIGNER, FALSE, PhLocalizeString(L"Verified signer"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
     PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ASLR, FALSE, L"ASLR", 50, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_TIMESTAMP, FALSE, L"Time stamp", 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_TIMESTAMP, FALSE, PhLocalizeString(L"Time stamp"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
     PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_CFGUARD, FALSE, L"CF Guard", 70, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_LOADTIME, FALSE, L"Load time", 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_LOADREASON, FALSE, L"Load reason", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_FILEMODIFIEDTIME, FALSE, L"File modified time", 140, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_FILESIZE, FALSE, L"File size", 70, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ENTRYPOINT, FALSE, L"Entry point", 70, PH_ALIGN_RIGHT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_PARENTBASEADDRESS, FALSE, L"Parent base address", 70, PH_ALIGN_RIGHT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_LOADTIME, FALSE, PhLocalizeString(L"Load time"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_LOADREASON, FALSE, PhLocalizeString(L"Load reason"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_FILEMODIFIEDTIME, FALSE, PhLocalizeString(L"File modified time"), 140, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_FILESIZE, FALSE, PhLocalizeString(L"File size"), 70, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ENTRYPOINT, FALSE, PhLocalizeString(L"Entry point"), 70, PH_ALIGN_RIGHT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_PARENTBASEADDRESS, FALSE, PhLocalizeString(L"Parent base address"), 70, PH_ALIGN_RIGHT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), ULONG_MAX, DT_RIGHT, TRUE);
     PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_CET, FALSE, L"CET", 50, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_COHERENCY, FALSE, L"Image coherency", 70, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx2(Context->TreeNewHandle, PHMOTLC_TIMELINE, FALSE, L"Timeline", 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TN_COLUMN_FLAG_CUSTOMDRAW | TN_COLUMN_FLAG_SORTDESCENDING);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_ORIGINALNAME, FALSE, L"Original name", 200, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_SERVICE, FALSE, L"Service", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_ENCLAVE_TYPE, FALSE, L"Enclave type", 40, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ENCLAVE_BASE_ADDRESS, FALSE, L"Enclave base address", 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ENCLAVE_SIZE, FALSE, L"Enclave size", 80, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ARCHITECTURE, FALSE, L"Architecture", 80, PH_ALIGN_LEFT, ULONG_MAX, DT_RIGHT, TRUE);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_LDRFLAGS, FALSE, L"LDR flags", 120, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_COHERENCY, FALSE, PhLocalizeString(L"Image coherency"), 70, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx2(Context->TreeNewHandle, PHMOTLC_TIMELINE, FALSE, PhLocalizeString(L"Timeline"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TN_COLUMN_FLAG_CUSTOMDRAW | TN_COLUMN_FLAG_SORTDESCENDING);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_ORIGINALNAME, FALSE, PhLocalizeString(L"Original name"), 200, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_SERVICE, FALSE, PhLocalizeString(L"Service"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_ENCLAVE_TYPE, FALSE, PhLocalizeString(L"Enclave type"), 40, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ENCLAVE_BASE_ADDRESS, FALSE, PhLocalizeString(L"Enclave base address"), 80, PH_ALIGN_LEFT | (enableMonospaceFont ? PH_ALIGN_MONOSPACE_FONT : 0), ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ENCLAVE_SIZE, FALSE, PhLocalizeString(L"Enclave size"), 80, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumnEx(Context->TreeNewHandle, PHMOTLC_ARCHITECTURE, FALSE, PhLocalizeString(L"Architecture"), 80, PH_ALIGN_LEFT, ULONG_MAX, DT_RIGHT, TRUE);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PHMOTLC_LDRFLAGS, FALSE, PhLocalizeString(L"LDR flags"), 120, PH_ALIGN_LEFT, ULONG_MAX, 0);
 
     PhCmInitializeManager(&Context->Cm, Context->TreeNewHandle, PHMOTLC_MAXIMUM, PhpModuleTreeNewPostSortFunction);
     PhInitializeTreeNewFilterSupport(&Context->TreeFilterSupport, Context->TreeNewHandle, Context->NodeList);
@@ -813,61 +813,61 @@ static PPH_STRING PhpGetModuleLdrFlagsText(
     PhInitializeStringBuilder(&stringBuilder, 0x40);
 
     if (Flags & LDRP_PACKAGED_BINARY)
-        PhAppendStringBuilder2(&stringBuilder, L"Packaged binary, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Packaged binary, "));
     if (Flags & LDRP_MARKED_FOR_REMOVAL)
-        PhAppendStringBuilder2(&stringBuilder, L"Marked for removal, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Marked for removal, "));
     if (Flags & LDRP_IMAGE_DLL)
-        PhAppendStringBuilder2(&stringBuilder, L"Image dll, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Image dll, "));
     if (Flags & LDRP_LOAD_NOTIFICATIONS_SENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Load notifications sent, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Load notifications sent, "));
     if (Flags & LDRP_TELEMETRY_ENTRY_PROCESSED)
-        PhAppendStringBuilder2(&stringBuilder, L"Telemetry entry processed, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Telemetry entry processed, "));
     if (Flags & LDRP_PROCESS_STATIC_IMPORT)
-        PhAppendStringBuilder2(&stringBuilder, L"Static import, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Static import, "));
     if (Flags & LDRP_IN_LEGACY_LISTS)
-        PhAppendStringBuilder2(&stringBuilder, L"In legacy lists, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"In legacy lists, "));
     if (Flags & LDRP_IN_INDEXES)
-        PhAppendStringBuilder2(&stringBuilder, L"In indexes, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"In indexes, "));
     if (Flags & LDRP_SHIM_DLL)
-        PhAppendStringBuilder2(&stringBuilder, L"Shim dll, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Shim dll, "));
     if (Flags & LDRP_IN_EXCEPTION_TABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"In exception table, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"In exception table, "));
     if (Flags & LDRP_VERIFIER_PROVIDER)
-        PhAppendStringBuilder2(&stringBuilder, L"Verifier provider, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Verifier provider, "));
     if (Flags & LDRP_SHIM_ENGINE_CALLOUT_SENT)
-        PhAppendStringBuilder2(&stringBuilder, L"Shim engine callout sent, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Shim engine callout sent, "));
     if (Flags & LDRP_LOAD_IN_PROGRESS)
-        PhAppendStringBuilder2(&stringBuilder, L"Load in progress, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Load in progress, "));
     if (Flags & LDRP_LOAD_CONFIG_PROCESSED)
-        PhAppendStringBuilder2(&stringBuilder, L"Load config processed, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Load config processed, "));
     if (Flags & LDRP_ENTRY_PROCESSED)
-        PhAppendStringBuilder2(&stringBuilder, L"Entry processed, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Entry processed, "));
     if (Flags & LDRP_PROTECT_DELAY_LOAD)
-        PhAppendStringBuilder2(&stringBuilder, L"Protect delay load, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Protect delay load, "));
     if (Flags & LDRP_AUX_IAT_COPY_PRIVATE)
-        PhAppendStringBuilder2(&stringBuilder, L"Aux IAT copy private, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Aux IAT copy private, "));
     if (Flags & LDRP_DONT_CALL_FOR_THREADS)
-        PhAppendStringBuilder2(&stringBuilder, L"Don't call for threads, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Don't call for threads, "));
     if (Flags & LDRP_PROCESS_ATTACH_CALLED)
-        PhAppendStringBuilder2(&stringBuilder, L"Process attach called, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Process attach called, "));
     if (Flags & LDRP_PROCESS_ATTACH_FAILED)
-        PhAppendStringBuilder2(&stringBuilder, L"Process attach failed, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Process attach failed, "));
     if (Flags & LDRP_SCP_IN_EXCEPTION_TABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"SCP in exception table, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"SCP in exception table, "));
     if (Flags & LDRP_COR_IMAGE)
-        PhAppendStringBuilder2(&stringBuilder, L"COR image, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"COR image, "));
     if (Flags & LDRP_DONT_RELOCATE)
-        PhAppendStringBuilder2(&stringBuilder, L"Don't relocate, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Don't relocate, "));
     if (Flags & LDRP_COR_IL_ONLY)
-        PhAppendStringBuilder2(&stringBuilder, L"COR IL only, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"COR IL only, "));
     if (Flags & LDRP_CHPE_IMAGE)
-        PhAppendStringBuilder2(&stringBuilder, L"CHPE image, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CHPE image, "));
     if (Flags & LDRP_CHPE_EMULATOR_IMAGE)
-        PhAppendStringBuilder2(&stringBuilder, L"CHPE emulator image, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CHPE emulator image, "));
     if (Flags & LDRP_REDIRECTED)
-        PhAppendStringBuilder2(&stringBuilder, L"Redirected, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Redirected, "));
     if (Flags & LDRP_COMPAT_DATABASE_PROCESSED)
-        PhAppendStringBuilder2(&stringBuilder, L"Compat database processed, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Compat database processed, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -1054,8 +1054,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
 
                     if (string = PhGetModuleTypeName(moduleItem->Type))
                     {
-                        getCellText->Text.Buffer = string->Buffer;
-                        getCellText->Text.Length = string->Length;
+                        getCellText->Text = PhLocalizeStringRefContext(L"typed-value", string);
                     }
                 }
                 break;
@@ -1071,7 +1070,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
                         }
                         else
                         {
-                            PhInitializeStringRef(&getCellText->Text, L"Static");
+                            PhInitializeStringRef(&getCellText->Text, PhLocalizeStringContext(L"module-load-count", L"Static"));
                         }
                     }
                 }
@@ -1083,11 +1082,11 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
                         if (context->IsSubsystemProcess)
                             PhInitializeEmptyStringRef(&getCellText->Text);
                         else
-                            getCellText->Text = PhVerifyResultToStringRef(moduleItem->VerifyResult);
+                            getCellText->Text = PhLocalizeStringRefContextValue(L"typed-value", PhVerifyResultToStringRef(moduleItem->VerifyResult));
                     }
                     else
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Image digital signature support disabled.");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Image digital signature support disabled."));
                     }
                 }
                 break;
@@ -1096,7 +1095,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
                     if (PhEnableProcessQueryStage2)
                         getCellText->Text = PhGetStringRef(moduleItem->VerifySignerName);
                     else
-                        PhInitializeStringRef(&getCellText->Text, L"Image digital signature support disabled.");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Image digital signature support disabled."));
                 }
                 break;
             case PHMOTLC_ASLR:
@@ -1148,7 +1147,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
                 {
                     if (moduleItem->Type == PH_MODULE_TYPE_KERNEL_MODULE)
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Dynamic");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Dynamic"));
                     }
                     else if (moduleItem->Type == PH_MODULE_TYPE_MODULE ||
                              moduleItem->Type == PH_MODULE_TYPE_WOW64_MODULE ||
@@ -1158,8 +1157,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
 
                         if (string = PhGetModuleLoadReasonTypeName(moduleItem->LoadReason))
                         {
-                            getCellText->Text.Buffer = string->Buffer;
-                            getCellText->Text.Length = string->Length;
+                            getCellText->Text = PhLocalizeStringRefContext(L"typed-value", string);
                         }
                     }
                 }
@@ -1217,7 +1215,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
                 {
                     if (!PhEnableImageCoherencySupport)
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Image coherency support is disabled.");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Image coherency support is disabled."));
                         break;
                     }
 
@@ -1233,7 +1231,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
 
                         if (moduleItem->ImageCoherencyStatus == STATUS_PENDING)
                         {
-                            PhInitializeStringRef(&getCellText->Text, L"Scanning....");
+                            PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Scanning...."));
                             break;
                         }
 

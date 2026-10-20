@@ -1,0 +1,2735 @@
+{
+  "SystemInformer/SystemInformer.rc": {
+    "sha256": "006705d05a51369c275414441cc28897fc035084a58f8e92a44bc5eb93e231f0",
+    "producers": [
+      [
+        "resource:IDC_FILE",
+        "File"
+      ],
+      [
+        "resource:IDC_INSPECT",
+        "Inspect"
+      ],
+      [
+        "resource:IDC_OPENFILENAME",
+        "Open"
+      ],
+      [
+        "resource:IDC_PROCESS",
+        "Process"
+      ],
+      [
+        "resource:IDC_VIEWPARENTCONSOLE",
+        "View"
+      ],
+      [
+        "resource:IDC_VIEWPARENTPROCESS",
+        "View"
+      ],
+      [
+        "resource:IDC_VIEWMITIGATION",
+        "Details"
+      ],
+      [
+        "resource:IDC_VIEWCOMMANDLINE",
+        "View"
+      ],
+      [
+        "resource:IDC_INSPECT2",
+        "Inspect"
+      ],
+      [
+        "resource:IDC_OPENFILENAME2",
+        "Open"
+      ],
+      [
+        "resource:IDC_INTEGRITY",
+        "Policy"
+      ],
+      [
+        "resource:IDC_PERMISSIONS",
+        "Permissions"
+      ],
+      [
+        "resource:IDC_TERMINATE",
+        "Terminate"
+      ],
+      [
+        "resource:IDC_FILTEROPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_COPY",
+        "Copy"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_COPY",
+        "Copy"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_DIAGNOSTICS",
+        "Diagnostics"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDC_START",
+        "&Start"
+      ],
+      [
+        "resource:IDC_PAUSE",
+        "&Pause"
+      ],
+      [
+        "resource:IDC_BROWSE",
+        "Browse..."
+      ],
+      [
+        "resource:IDC_PASSWORDCHECK",
+        ""
+      ],
+      [
+        "resource:IDC_DELAYEDSTART",
+        "Delayed start"
+      ],
+      [
+        "resource:IDC_PERMISSIONS",
+        "Permissions"
+      ],
+      [
+        "resource:IDC_SAVE",
+        "Save..."
+      ],
+      [
+        "resource:IDC_COPY",
+        "Copy"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDOK",
+        "Find"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Find"
+      ],
+      [
+        "resource:IDC_LISTMODE",
+        "List"
+      ],
+      [
+        "resource:IDC_TREEMODE",
+        "Tree"
+      ],
+      [
+        "resource:IDC_SHOWALLUSERS",
+        "Show processes for all users"
+      ],
+      [
+        "resource:IDOK",
+        "Attach"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_INTEGRITY",
+        "Integrity"
+      ],
+      [
+        "resource:IDC_ADVANCED",
+        "Advanced"
+      ],
+      [
+        "resource:IDC_PERMISSIONS",
+        "Permissions"
+      ],
+      [
+        "resource:IDC_DEFAULTPERM",
+        "Default token"
+      ],
+      [
+        "resource:IDC_TERMINATE",
+        "Terminate"
+      ],
+      [
+        "resource:IDC_SAVE",
+        "Save..."
+      ],
+      [
+        "resource:IDC_SCAN",
+        "&Scan"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_TOGGLEELEVATION",
+        "Toggle elevation"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_BROWSE",
+        "Browse"
+      ],
+      [
+        "resource:IDC_TOGGLESUSPENDED",
+        "Create suspended"
+      ],
+      [
+        "resource:IDC_TOGGLEUIACCESS",
+        "Create UIAccess"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Token"
+      ],
+      [
+        "resource:IDC_LINKEDTOKEN",
+        "Linked token"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Source"
+      ],
+      [
+        "resource:IDC_TERMINATE",
+        "Terminate"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add..."
+      ],
+      [
+        "resource:IDC_ADVANCED",
+        "Advanced"
+      ],
+      [
+        "resource:IDC_SET",
+        "Set"
+      ],
+      [
+        "resource:IDC_RESET",
+        "Reset"
+      ],
+      [
+        "resource:IDC_PULSE",
+        "Pulse"
+      ],
+      [
+        "resource:IDC_ACQUIRE",
+        "Acquire"
+      ],
+      [
+        "resource:IDC_RELEASE",
+        "Release"
+      ],
+      [
+        "resource:IDC_CANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "General"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Time"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Memory"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "I/O"
+      ],
+      [
+        "resource:IDC_SETLOW",
+        "Set low"
+      ],
+      [
+        "resource:IDC_SETHIGH",
+        "Set high"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_CPU0",
+        "CPU 0"
+      ],
+      [
+        "resource:IDC_CPU1",
+        "CPU 1"
+      ],
+      [
+        "resource:IDC_CPU2",
+        "CPU 2"
+      ],
+      [
+        "resource:IDC_CPU3",
+        "CPU 3"
+      ],
+      [
+        "resource:IDC_CPU4",
+        "CPU 4"
+      ],
+      [
+        "resource:IDC_CPU5",
+        "CPU 5"
+      ],
+      [
+        "resource:IDC_CPU6",
+        "CPU 6"
+      ],
+      [
+        "resource:IDC_CPU7",
+        "CPU 7"
+      ],
+      [
+        "resource:IDC_CPU8",
+        "CPU 8"
+      ],
+      [
+        "resource:IDC_CPU9",
+        "CPU 9"
+      ],
+      [
+        "resource:IDC_CPU10",
+        "CPU 10"
+      ],
+      [
+        "resource:IDC_CPU11",
+        "CPU 11"
+      ],
+      [
+        "resource:IDC_CPU12",
+        "CPU 12"
+      ],
+      [
+        "resource:IDC_CPU13",
+        "CPU 13"
+      ],
+      [
+        "resource:IDC_CPU14",
+        "CPU 14"
+      ],
+      [
+        "resource:IDC_CPU15",
+        "CPU 15"
+      ],
+      [
+        "resource:IDC_CPU16",
+        "CPU 16"
+      ],
+      [
+        "resource:IDC_CPU17",
+        "CPU 17"
+      ],
+      [
+        "resource:IDC_CPU18",
+        "CPU 18"
+      ],
+      [
+        "resource:IDC_CPU19",
+        "CPU 19"
+      ],
+      [
+        "resource:IDC_CPU20",
+        "CPU 20"
+      ],
+      [
+        "resource:IDC_CPU21",
+        "CPU 21"
+      ],
+      [
+        "resource:IDC_CPU22",
+        "CPU 22"
+      ],
+      [
+        "resource:IDC_CPU23",
+        "CPU 23"
+      ],
+      [
+        "resource:IDC_CPU24",
+        "CPU 24"
+      ],
+      [
+        "resource:IDC_CPU25",
+        "CPU 25"
+      ],
+      [
+        "resource:IDC_CPU26",
+        "CPU 26"
+      ],
+      [
+        "resource:IDC_CPU27",
+        "CPU 27"
+      ],
+      [
+        "resource:IDC_CPU28",
+        "CPU 28"
+      ],
+      [
+        "resource:IDC_CPU29",
+        "CPU 29"
+      ],
+      [
+        "resource:IDC_CPU30",
+        "CPU 30"
+      ],
+      [
+        "resource:IDC_CPU31",
+        "CPU 31"
+      ],
+      [
+        "resource:IDC_CPU32",
+        "CPU 32"
+      ],
+      [
+        "resource:IDC_CPU33",
+        "CPU 33"
+      ],
+      [
+        "resource:IDC_CPU34",
+        "CPU 34"
+      ],
+      [
+        "resource:IDC_CPU35",
+        "CPU 35"
+      ],
+      [
+        "resource:IDC_CPU36",
+        "CPU 36"
+      ],
+      [
+        "resource:IDC_CPU37",
+        "CPU 37"
+      ],
+      [
+        "resource:IDC_CPU38",
+        "CPU 38"
+      ],
+      [
+        "resource:IDC_CPU39",
+        "CPU 39"
+      ],
+      [
+        "resource:IDC_CPU40",
+        "CPU 40"
+      ],
+      [
+        "resource:IDC_CPU41",
+        "CPU 41"
+      ],
+      [
+        "resource:IDC_CPU42",
+        "CPU 42"
+      ],
+      [
+        "resource:IDC_CPU43",
+        "CPU 43"
+      ],
+      [
+        "resource:IDC_CPU44",
+        "CPU 44"
+      ],
+      [
+        "resource:IDC_CPU45",
+        "CPU 45"
+      ],
+      [
+        "resource:IDC_CPU46",
+        "CPU 46"
+      ],
+      [
+        "resource:IDC_CPU47",
+        "CPU 47"
+      ],
+      [
+        "resource:IDC_CPU48",
+        "CPU 48"
+      ],
+      [
+        "resource:IDC_CPU49",
+        "CPU 49"
+      ],
+      [
+        "resource:IDC_CPU50",
+        "CPU 50"
+      ],
+      [
+        "resource:IDC_CPU51",
+        "CPU 51"
+      ],
+      [
+        "resource:IDC_CPU52",
+        "CPU 52"
+      ],
+      [
+        "resource:IDC_CPU53",
+        "CPU 53"
+      ],
+      [
+        "resource:IDC_CPU54",
+        "CPU 54"
+      ],
+      [
+        "resource:IDC_CPU55",
+        "CPU 55"
+      ],
+      [
+        "resource:IDC_CPU56",
+        "CPU 56"
+      ],
+      [
+        "resource:IDC_CPU57",
+        "CPU 57"
+      ],
+      [
+        "resource:IDC_CPU58",
+        "CPU 58"
+      ],
+      [
+        "resource:IDC_CPU59",
+        "CPU 59"
+      ],
+      [
+        "resource:IDC_CPU60",
+        "CPU 60"
+      ],
+      [
+        "resource:IDC_CPU61",
+        "CPU 61"
+      ],
+      [
+        "resource:IDC_CPU62",
+        "CPU 62"
+      ],
+      [
+        "resource:IDC_CPU63",
+        "CPU 63"
+      ],
+      [
+        "resource:IDC_SELECTALL",
+        "Select all"
+      ],
+      [
+        "resource:IDC_DESELECTALL",
+        "Deselect all"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_PERMISSIONS",
+        "Permissions"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_FILTEROPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_CAPTURE",
+        "Pause"
+      ],
+      [
+        "resource:IDC_FILTER",
+        "Filter"
+      ],
+      [
+        "resource:IDC_CLEAR",
+        "Clear"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_OPTION",
+        "Option"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_FONT",
+        "Font..."
+      ],
+      [
+        "resource:IDC_FONTMONOSPACE",
+        "Monospace..."
+      ],
+      [
+        "resource:IDC_REPLACETASKMANAGER",
+        "Make default..."
+      ],
+      [
+        "resource:IDC_SAMPLECOUNTAUTOMATIC",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_ENABLEALL",
+        "Enable all"
+      ],
+      [
+        "resource:IDC_DISABLEALL",
+        "Disable all"
+      ],
+      [
+        "resource:IDC_TRAYICON_LAZYSTART",
+        "Lazy start"
+      ],
+      [
+        "resource:IDC_TRAYICON_RESETLAYOUT",
+        "Reset layout"
+      ],
+      [
+        "resource:IDC_SHOW",
+        "Show >"
+      ],
+      [
+        "resource:IDC_HIDE",
+        "< Hide"
+      ],
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_BROWSE",
+        "Browse..."
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_GROUPCPU",
+        "CPU"
+      ],
+      [
+        "resource:IDC_GROUPPRIVATEBYTES",
+        "Private bytes"
+      ],
+      [
+        "resource:IDC_GROUPIO",
+        "I/O"
+      ],
+      [
+        "resource:IDC_FILTEROPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_CLEAR",
+        "Clear"
+      ],
+      [
+        "resource:IDC_AUTOSCROLL",
+        "Auto-scroll"
+      ],
+      [
+        "resource:IDC_SAVE",
+        "Save..."
+      ],
+      [
+        "resource:IDC_COPY",
+        "Copy"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_CAPTURE",
+        "Pause"
+      ],
+      [
+        "resource:IDC_FILTER",
+        "Filter"
+      ],
+      [
+        "resource:IDC_CLEAR",
+        "Clear"
+      ],
+      [
+        "resource:IDC_REREAD",
+        "Re-read"
+      ],
+      [
+        "resource:IDC_WRITE",
+        "Write"
+      ],
+      [
+        "resource:IDC_GOTO",
+        "Go to..."
+      ],
+      [
+        "resource:IDC_SAVE",
+        "Save..."
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_FILTER",
+        "Filter"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_FILTER",
+        "Filter"
+      ],
+      [
+        "resource:IDC_SAVE",
+        "Save..."
+      ],
+      [
+        "resource:IDC_COPY",
+        "Copy"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_DETECTUNICODE",
+        "Detect Unicode"
+      ],
+      [
+        "resource:IDC_PRIVATE",
+        "Private"
+      ],
+      [
+        "resource:IDC_IMAGE",
+        "Image"
+      ],
+      [
+        "resource:IDC_MAPPED",
+        "Mapped"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_EXTENDEDUNICODE",
+        "Extended Unicode"
+      ],
+      [
+        "resource:IDC_SHOWTEXT",
+        "Show text"
+      ],
+      [
+        "resource:IDC_DISABLED",
+        "Disabled plugins (0)"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_FILE",
+        "File"
+      ],
+      [
+        "resource:IDC_OPENFILENAME",
+        "Open"
+      ],
+      [
+        "resource:IDC_PROPERTIES",
+        "Properties"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_SHIFT",
+        "Shift"
+      ],
+      [
+        "resource:IDC_CTRL",
+        "Ctrl"
+      ],
+      [
+        "resource:IDC_ALT",
+        "Alt"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "System"
+      ],
+      [
+        "resource:IDC_ONEGRAPHPERCPU",
+        "&Show one graph per CPU"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "CPU"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Topology"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Hardware"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Deltas"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Totals"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Commit charge"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Physical memory"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Paged pool"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Non-paged pool"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Memory lists"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Paging"
+      ],
+      [
+        "resource:IDC_MORE",
+        "&More"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Mapped IO"
+      ],
+      [
+        "resource:IDC_EMPTY",
+        "&Empty"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Hardware"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "I/O deltas"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "I/O totals"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_EMPTY",
+        "&Empty"
+      ],
+      [
+        "resource:IDC_PULLRUN",
+        "Run"
+      ],
+      [
+        "resource:IDC_TOOL_OPENFOLDER",
+        "Open"
+      ],
+      [
+        "resource:IDC_TOOL_PULL",
+        "Pull"
+      ],
+      [
+        "resource:IDC_TOOL_TAG",
+        "Tag"
+      ],
+      [
+        "resource:IDC_TOOL_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDC_TOOL_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_TOOL_COPY",
+        "Copy"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDC_PULLRUN",
+        "Run"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_PINWINDOW",
+        "Pin"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_ENV_ADD",
+        "Add"
+      ],
+      [
+        "resource:IDC_ENV_EDIT",
+        "Edit"
+      ],
+      [
+        "resource:IDC_ENV_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_ENV_NEW",
+        "New"
+      ],
+      [
+        "resource:IDC_ENV_EDIT",
+        "Edit"
+      ],
+      [
+        "resource:IDC_ENV_BROWSE",
+        "Browse..."
+      ],
+      [
+        "resource:IDC_ENV_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDC_ENV_MOVEUP",
+        "Move Up"
+      ],
+      [
+        "resource:IDC_ENV_MOVEDOWN",
+        "Move Down"
+      ],
+      [
+        "resource:IDC_ENV_EDITTEXT",
+        "Edit Text"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_RESET",
+        "Reset"
+      ],
+      [
+        "resource:IDC_APPLY",
+        "Apply"
+      ],
+      [
+        "resource:IDC_CLEANUP",
+        "Cleanup"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Plugin"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options..."
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDC_RENAME",
+        "Rename"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "Delete"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_BROWSE",
+        "&Browse..."
+      ],
+      [
+        "resource:IDC_MINIDUMP_NORMAL",
+        "Normal"
+      ],
+      [
+        "resource:IDC_MINIDUMP_WITH_DATA_SEGS",
+        "With data segments"
+      ],
+      [
+        "resource:IDC_MINIDUMP_WITH_FULL_MEM",
+        "With full memory"
+      ],
+      [
+        "resource:IDC_MINIDUMP_WITH_HANDLE_DATA",
+        "With handle data"
+      ],
+      [
+        "resource:IDC_MINIDUMP_FILTER_MEMORY",
+        "Filter memory"
+      ],
+      [
+        "resource:IDC_MINIDUMP_SCAN_MEMORY",
+        "Scan memory"
+      ],
+      [
+        "resource:IDC_MINIDUMP_WITH_THRD_INFO",
+        "With thread info"
+      ],
+      [
+        "resource:IDC_MINIDUMP_WITH_CODE_SEGS",
+        "With code segments"
+      ],
+      [
+        "resource:IDOK",
+        "Save"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_DUMPSTACK",
+        "Use dump storage stack"
+      ],
+      [
+        "resource:IDC_COMPRESS",
+        "Compress memory pages"
+      ],
+      [
+        "resource:IDC_USERMODE",
+        "Capture user pages"
+      ],
+      [
+        "resource:IDC_HYPERVISOR",
+        "Capture Hypervisor pages"
+      ],
+      [
+        "resource:IDOK",
+        "Save"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDC_SIZESINBYTES",
+        "Sizes in bytes"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_BROWSE",
+        "Browse"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDOK",
+        "&Ok"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add"
+      ],
+      [
+        "resource:IDC_ADVANCED",
+        "Advanced"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "Remove"
+      ],
+      [
+        "resource:IDC_SHOW",
+        "View"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add"
+      ],
+      [
+        "resource:IDC_ADVANCED",
+        "Advanced"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "Remove"
+      ],
+      [
+        "resource:IDC_SHOW",
+        "View"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/chdlg.c": {
+    "sha256": "99d4fad061f140e52ee9ce1e086618d20da7e890bda2c496bd2f61a509946ebe",
+    "producers": [
+      [
+        "PhSetWindowText:setter:IDC_OPTION",
+        "context->Option"
+      ]
+    ],
+    "dependencies": {
+      "SystemInformer/actions.c": "500265d0a4ee28a8bce9712057cda41b51aebb063c07027ad544fad8e6060e89",
+      "SystemInformer/envdlg.c": "4043c38c74533aabb482e68226559ddf8abed5a5be540a6748bd004b83b86fc3",
+      "SystemInformer/mainwnd.c": "9aabeeee646ba6fc163f0f8ffea348fb887c3d28fba3dc700189e5e25b9abe89",
+      "SystemInformer/memedit.c": "7e55b1ddb6726491d1aa7598055c20688bba29bff71c04ffa69e655284e439ac",
+      "SystemInformer/memrslt.c": "1e8724054b6771f9e6b54120c9a3f6253e8bf74acdc9fa434fb6bafa370cd158",
+      "SystemInformer/prpgmem.c": "67db97b0154c793551a4d976a57a0e074bffd3f7f1b584368230e32217613393",
+      "SystemInformer/tokprp.c": "6ecd71de0e296323ce85ccaf20bd2c43394ce82c5a6e0f0c2a4df81780659aa3",
+      "plugins/ExtendedServices/other.c": "854c46be453ffdbab95409cbf1ebfce3b985aad2f7b35813c294f9f00d9c5e36",
+      "plugins/NetworkTools/main.c": "5cf02af50b29956e510136b5eb1c3fbddc83d41480de3255206cff2c8cf4c673",
+      "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
+      "plugins/WindowExplorer/wnddlg.c": "6a574263015c5746a83471cd28388816e33ab3ddba142d8cd8491143f06a2955"
+    }
+  },
+  "SystemInformer/findobj.c": {
+    "sha256": "5f5c69b0ee164fa8ebc4c353d8edec2f1c496eca27660054d3f7ffeb035e3147",
+    "producers": [
+      [
+        "PhSetDialogItemText:setter:IDOK",
+        "PhLocalizeString(L\"Cancel\")"
+      ],
+      [
+        "PhSetDialogItemText:setter:IDOK",
+        "PhLocalizeString(L\"Find\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/options.c": {
+    "sha256": "f5383b221842340a345797b082d58dcc4bc72d3156e9c1f502220741e45a2dd7",
+    "producers": [
+      [
+        "PhSetWindowText:setter:IDC_REPLACETASKMANAGER",
+        "PhLocalizeString(L\"Restore default...\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_REPLACETASKMANAGER",
+        "PhLocalizeString(L\"Make default...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/plugman.c": {
+    "sha256": "866d161549809b44c5a656982494543ea210507ee20fef7d79e95db9b0245f74",
+    "producers": [
+      [
+        "PhSetWindowText:setter:IDC_DISABLED",
+        "PhaFormatString(PhLocalizeString(L\"Disabled Plugins (%lu)\"), PhpDisabledPluginsCount())->Buffer"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_DISABLED",
+        "PhaFormatString(PhLocalizeString(L\"Disabled Plugins (%lu)\"), PhpDisabledPluginsCount())->Buffer"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_DISABLED",
+        "PhaFormatString(PhLocalizeString(L\"Disabled Plugins (%lu)\"), PhpDisabledPluginsCount())->Buffer"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/procprp.c": {
+    "sha256": "45329c8dfdbf2fe30e7ab9d35d5def2dbbfaf24591b7270b9796f285696bd7e3",
+    "producers": [
+      [
+        "CreateWindowEx:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Options\")"
+      ],
+      [
+        "PhSetDialogItemText:setter:IDCANCEL",
+        "PhLocalizeString(L\"Close\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/srvctl.c": {
+    "sha256": "54f32a36975304b742e4dca173fa714a257b8c43624408ea92dffc1cc345125e",
+    "producers": [
+      [
+        "PhSetWindowText:setter:IDC_START",
+        "PhLocalizeString(L\"S&top\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_PAUSE",
+        "PhLocalizeString(L\"&Pause\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_START",
+        "PhLocalizeString(L\"S&top\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_PAUSE",
+        "PhLocalizeString(L\"C&ontinue\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_START",
+        "PhLocalizeString(L\"&Start\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_PAUSE",
+        "PhLocalizeString(L\"&Pause\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_START",
+        "PhLocalizeString(L\"&Start\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_PAUSE",
+        "PhLocalizeString(L\"&Pause\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_START",
+        "PhLocalizeString(L\"&Start\")"
+      ],
+      [
+        "PhSetWindowText:setter:IDC_PAUSE",
+        "PhLocalizeString(L\"&Pause\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "phlib/graphprp.c": {
+    "sha256": "a1ee1ff61b2c5718f2bd005870a4c827007244dad9fb8ec6c04fa7716e9e0b53",
+    "producers": [
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Close\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/AgentTools/AgentTools.rc": {
+    "sha256": "540610d3cc10e392b9e296ac80e6e4cd7603bb61a9d8ceb0fdfb27e7b058e38d",
+    "producers": [
+      [
+        "resource:IDC_AGENTS_GROUP",
+        "Connected agents"
+      ],
+      [
+        "resource:IDC_REVOKE_GRANTS",
+        "Revoke grants"
+      ],
+      [
+        "resource:IDC_DISCONNECT",
+        "Disconnect"
+      ],
+      [
+        "resource:IDC_CONFIG_GROUP",
+        "Client configuration"
+      ],
+      [
+        "resource:IDC_COPY",
+        "Copy"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/DotNetTools/DotNetTools.rc": {
+    "sha256": "0b2ef1fc4d6ab6d2d40ff86e68a579ff3c7f269a243a6d7ec42520fc6ad8cce5",
+    "producers": [
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedNotifications/ExtendedNotifications.rc": {
+    "sha256": "57fb2cae07977ebd4c8242ce8df0fd4af4fd621411f9768f6089d4a64c2d274a",
+    "producers": [
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDC_INCLUDE",
+        "Include"
+      ],
+      [
+        "resource:IDC_EXCLUDE",
+        "Exclude"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add/Update"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "Remove"
+      ],
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDC_INCLUDE",
+        "Include"
+      ],
+      [
+        "resource:IDC_EXCLUDE",
+        "Exclude"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add/Update"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "Remove"
+      ],
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDC_INCLUDE",
+        "Include"
+      ],
+      [
+        "resource:IDC_EXCLUDE",
+        "Exclude"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add/Update"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "Remove"
+      ],
+      [
+        "resource:IDC_INFO",
+        "File"
+      ],
+      [
+        "resource:IDC_BROWSE",
+        "Browse..."
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedServices/ExtendedServices.rc": {
+    "sha256": "00931f2a8fd3a6758a72b5b3e1193c32977438bf443b023db0b7af07192ef6b8",
+    "producers": [
+      [
+        "resource:IDC_RESTARTCOMPUTEROPTIONS",
+        "Restart computer options..."
+      ],
+      [
+        "resource:IDC_RUNPROGRAM_GROUP",
+        "Run program"
+      ],
+      [
+        "resource:IDC_BROWSE",
+        "Browse..."
+      ],
+      [
+        "resource:IDC_USEDEFAULTMESSAGE",
+        "Use default message"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add..."
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "Remove"
+      ],
+      [
+        "resource:IDC_NEW",
+        "New..."
+      ],
+      [
+        "resource:IDC_EDIT",
+        "Edit..."
+      ],
+      [
+        "resource:IDC_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_NEW",
+        "New..."
+      ],
+      [
+        "resource:IDC_EDIT",
+        "Edit..."
+      ],
+      [
+        "resource:IDC_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDC_CANCELBTN",
+        "None"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/ExtendedTools.rc": {
+    "sha256": "f4f5c1a6fd7de08fabe34060da096fb3b3167978a942c3b7c3ef4027993ad233",
+    "producers": [
+      [
+        "resource:IDC_ENV_ADD",
+        "Add"
+      ],
+      [
+        "resource:IDC_ENV_EDIT",
+        "Edit"
+      ],
+      [
+        "resource:IDC_ENV_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_ENV_NEW",
+        "New"
+      ],
+      [
+        "resource:IDC_ENV_EDIT",
+        "Edit"
+      ],
+      [
+        "resource:IDC_ENV_BROWSE",
+        "Browse..."
+      ],
+      [
+        "resource:IDC_ENV_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDC_ENV_MOVEUP",
+        "Move Up"
+      ],
+      [
+        "resource:IDC_ENV_MOVEDOWN",
+        "Move Down"
+      ],
+      [
+        "resource:IDC_ENV_EDITTEXT",
+        "Edit Text"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_GROUPDISKREAD",
+        "Read"
+      ],
+      [
+        "resource:IDC_GROUPDISKWRITE",
+        "Write"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Disk I/O"
+      ],
+      [
+        "resource:IDC_ENABLEGPUMONITOR",
+        "Enable GPU monitoring"
+      ],
+      [
+        "resource:IDC_ENABLENPUMONITOR",
+        "Enable NPU monitoring"
+      ],
+      [
+        "resource:IDC_ENABLEFPSMONITOR",
+        "Enable FPS monitoring"
+      ],
+      [
+        "resource:IDC_ENABLEGPUADAPTERSTATS",
+        "Enable per-process GPU adapter statistics"
+      ],
+      [
+        "resource:IDC_ENABLE",
+        "Enable"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Dedicated memory"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Shared memory"
+      ],
+      [
+        "resource:IDC_NODES",
+        "Nodes"
+      ],
+      [
+        "resource:IDC_DETAILS",
+        "Details"
+      ],
+      [
+        "resource:IDC_GROUPGPU",
+        "GPU"
+      ],
+      [
+        "resource:IDC_GROUPMEM",
+        "Dedicated memory"
+      ],
+      [
+        "resource:IDC_GROUPSHARED",
+        "Shared memory"
+      ],
+      [
+        "resource:IDC_GROUPCOMMIT",
+        "Commit memory"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Dedicated memory"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Shared memory"
+      ],
+      [
+        "resource:IDC_NODES",
+        "Nodes"
+      ],
+      [
+        "resource:IDC_DETAILS",
+        "Details"
+      ],
+      [
+        "resource:IDC_GROUPNPU",
+        "NPU"
+      ],
+      [
+        "resource:IDC_GROUPMEM",
+        "Dedicated memory"
+      ],
+      [
+        "resource:IDC_GROUPSHARED",
+        "Shared memory"
+      ],
+      [
+        "resource:IDC_GROUPCOMMIT",
+        "Commit memory"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Network I/O"
+      ],
+      [
+        "resource:IDC_ZGROUPBOX_V",
+        "Disk I/O"
+      ],
+      [
+        "resource:IDC_GROUPFPS",
+        "FPS"
+      ],
+      [
+        "resource:IDC_GROUPFPSLATENCY",
+        "Time per frame"
+      ],
+      [
+        "resource:IDC_GROUPFPSPRESENT",
+        "Present interval"
+      ],
+      [
+        "resource:IDC_GROUPFPSPRESENTINTERVAL",
+        "Present duration"
+      ],
+      [
+        "resource:IDC_GROUPFPSFRAMERENDER",
+        "Time until frame rendered"
+      ],
+      [
+        "resource:IDC_GROUPFPSFRAMEDISPLAY",
+        "Time until frame displayed"
+      ],
+      [
+        "resource:IDC_GROUPFPSDISPLAYLATENCY",
+        "Average display latency"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDRETRY",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDRETRY",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_PIPE_WATCH",
+        "Watch for changes"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_FIRMWARE_BOOT_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_FIRMWARE_REREAD",
+        "Re-read"
+      ],
+      [
+        "resource:IDC_FIRMWARE_WRITE",
+        "Write"
+      ],
+      [
+        "resource:IDC_FIRMWARE_SAVE",
+        "Save..."
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_TPM_REREAD",
+        "Re-read"
+      ],
+      [
+        "resource:IDC_TPM_WRITE",
+        "Write"
+      ],
+      [
+        "resource:IDC_TPM_SAVE",
+        "Save..."
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh (F5)"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_TPM_LIST_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_WBCL_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_WBCL_OPENFILE",
+        "Open File..."
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_FWCERT_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_ATTESTATION_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_GROUPNETRECEIVE",
+        "Receive"
+      ],
+      [
+        "resource:IDC_GROUPNETSEND",
+        "Send"
+      ],
+      [
+        "resource:IDC_ZGROUPBOX_V",
+        "Network I/O"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh (F5)"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_CACHE_LATENCY_PANEL",
+        "Details"
+      ],
+      [
+        "resource:IDC_CACHE_LATENCY_L1_GROUP",
+        "L1"
+      ],
+      [
+        "resource:IDC_CACHE_LATENCY_L2_GROUP",
+        "L2"
+      ],
+      [
+        "resource:IDC_CACHE_LATENCY_L3_GROUP",
+        "L3"
+      ],
+      [
+        "resource:IDC_CACHE_LATENCY_DRAM_GROUP",
+        "DRAM"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/HardwareDevices.rc": {
+    "sha256": "fbefeca429617eba0aa75d1289200e9b06629c6de1d2a79b76e4c650d5e2de06",
+    "producers": [
+      [
+        "resource:IDC_SHOW_HIDDEN_DEVICES",
+        "Show hidden adapters"
+      ],
+      [
+        "resource:IDC_DETAILS",
+        "Details"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Adapter"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Statistics"
+      ],
+      [
+        "resource:IDC_SHOW_HIDDEN_DEVICES",
+        "Show hidden devices"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Statistics"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Disk"
+      ],
+      [
+        "resource:IDC_DETAILS",
+        "Details"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Statistics"
+      ],
+      [
+        "resource:-1",
+        "Power usage"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Dedicated memory"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Shared memory"
+      ],
+      [
+        "resource:IDC_NODES",
+        "Nodes"
+      ],
+      [
+        "resource:IDC_DETAILS",
+        "Details"
+      ],
+      [
+        "resource:IDC_SHOW_HIDDEN_DEVICES",
+        "Show hidden adapters"
+      ],
+      [
+        "resource:IDC_DEVICE_GROUPBOX",
+        "Device"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/prpsh.c": {
+    "sha256": "43f478fa1a7fa54bbacc4b8f36d20b403ec7f4c8c9ff6dd07f0655e97e4175eb",
+    "producers": [
+      [
+        "PhCreateWindowEx:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Options\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/NetworkTools/NetworkTools.rc": {
+    "sha256": "59b14911aac6e5f37556ea513a85653aecaf4cbaddb330a83277fcb7dd345fd5",
+    "producers": [
+      [
+        "resource:IDC_GEOCONF",
+        "Open GeoIP.conf"
+      ],
+      [
+        "resource:IDC_APIKEYIDBTN",
+        "Change"
+      ],
+      [
+        "resource:IDC_APIKEYBTN",
+        "Change"
+      ],
+      [
+        "resource:IDRETRY",
+        "Download update"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Network Tools"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "GeoLite Update"
+      ],
+      [
+        "resource:IDC_ICMP_PANEL",
+        "Ping statistics"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDC_REFRESH",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_PING_CONTINUOUS",
+        "Ping continuously"
+      ],
+      [
+        "resource:IDYES",
+        "Save"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/OnlineChecks/OnlineChecks.rc": {
+    "sha256": "234931870a353662f2d48d03e32edcaa79bd622d873589382fe5d11fe960e1a6",
+    "producers": [
+      [
+        "resource:IDC_ENABLE_SCANNING",
+        "Enable scanning"
+      ],
+      [
+        "resource:IDC_HA_GROUP",
+        "Hybrid-Analysis"
+      ],
+      [
+        "resource:IDC_HA_LOOKUPS",
+        "Automatic scanning"
+      ],
+      [
+        "resource:IDC_HA_SUBMIT",
+        "Automatic submission"
+      ],
+      [
+        "resource:IDC_APIKEYIDBTN",
+        "Change"
+      ],
+      [
+        "resource:IDC_VT_GROUP",
+        "VirusTotal"
+      ],
+      [
+        "resource:IDC_VT_LOOKUPS",
+        "Automatic scanning"
+      ],
+      [
+        "resource:IDC_VTKEYIDBTN",
+        "Change"
+      ],
+      [
+        "resource:IDC_EXCLUDE_GROUP",
+        "Scan exclusions"
+      ],
+      [
+        "resource:IDC_EXCLUDE_REMOVE",
+        "Remove"
+      ],
+      [
+        "resource:IDC_EXCLUDE_ADD",
+        "Add"
+      ],
+      [
+        "resource:IDYES",
+        "Save"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "What is shared with Hybrid-Analysis"
+      ],
+      [
+        "resource:IDC_PARTNER_CONFIGURE",
+        "Configure"
+      ],
+      [
+        "resource:IDOK",
+        "Keep enabled"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ToolStatus/ToolStatus.rc": {
+    "sha256": "54c0acba908ca5431b3e0958dee0c080a056de1083296ae279aa85743322eb81",
+    "producers": [
+      [
+        "resource:IDC_ENABLE_TOOLBAR",
+        "Enable toolbar"
+      ],
+      [
+        "resource:IDC_ENABLE_STATUSBAR",
+        "Enable status bar"
+      ],
+      [
+        "resource:IDC_ENABLE_MENUBAR",
+        "Enable toolbar menu bar"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Toolbar configuration"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Taskbar configuration"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add >"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "< Remove"
+      ],
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDC_ENABLE_MODERN",
+        "Enable modern icons"
+      ],
+      [
+        "resource:IDC_RESET",
+        "Reset"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ],
+      [
+        "resource:IDC_ADD",
+        "Add >"
+      ],
+      [
+        "resource:IDC_REMOVE",
+        "< Remove"
+      ],
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDC_RESET",
+        "Reset"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Close"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ToolStatus/customizetb.c": {
+    "sha256": "9ebec596745c5226affd2f590df8cd31b7fab2d2a858b0a96c036a2690a845ec",
+    "producers": [
+      [
+        "toolbar.iString",
+        "(INT_PTR)(PVOID)ToolbarGetText(ItemContext->IdCommand)"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ToolStatus/menubar.c": {
+    "sha256": "4cb42303853848518e8a64b0fe310aaea2e2a12d53e1a70e5bc952490bbca457",
+    "producers": [
+      [
+        "toolbar.iString",
+        "SendMessage(WindowHandle, TB_ADDSTRING, 0, (LPARAM)menuItem->Text)"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ToolStatus/toolbar.c": {
+    "sha256": "b6bd04a469c0dd63ac49a9e9d8f68e6b65d3a6f473ce454053e5bafcfab530d4",
+    "producers": [
+      [
+        "toolbar.iString",
+        "(INT_PTR)(PVOID)ToolbarGetText(toolbarButton->idCommand)"
+      ],
+      [
+        "toolbar.iString",
+        "(INT_PTR)(PVOID)ToolbarGetText((ULONG)button->idCommand)"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/Updater/Updater.rc": {
+    "sha256": "6e72a6f3ec41611486bde9815a01ef1c83b9c7f6c56a29f9224ce670b12ea8ae",
+    "producers": [
+      [
+        "resource:IDCANCEL",
+        "OK"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/UserNotes/UserNotes.rc": {
+    "sha256": "b4cd4b0441d8decceacb79fd497f8a602f953a041338feb71b9dee02160d7271",
+    "producers": [
+      [
+        "resource:IDC_REVERT",
+        "Revert"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/WindowExplorer/WindowExplorer.rc": {
+    "sha256": "95cbf1ee95c51fb7ac5d7da621b2d83da4163fc2eb69240b95866085f2509515",
+    "producers": [
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_FINDWINDOW",
+        "Find window"
+      ],
+      [
+        "resource:IDC_PAUSERESUME",
+        "Pause"
+      ],
+      [
+        "resource:IDC_WINDOWGROUPBOX",
+        "Window"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/WindowExplorer/wnddlg.c": {
+    "sha256": "6a574263015c5746a83471cd28388816e33ab3ddba142d8cd8491143f06a2955",
+    "producers": [
+      [
+        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhLocalizeString(L\"Resume\")"
+      ],
+      [
+        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhLocalizeString(L\"Pause\")"
+      ],
+      [
+        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhLocalizeString(L\"Resume\")"
+      ],
+      [
+        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhLocalizeString(L\"Pause\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/WindowExplorer/wndprp.c": {
+    "sha256": "fb54f0d0b43590f7e5c47a2bac301bc715284baa81ed3fafcc433a4908666e63",
+    "producers": [
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Options\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/CustomSetupTool/resource.rc": {
+    "sha256": "8f934dabb236c58078ae9db55f09b876b0aeaa89a6b0669916c0b20976d443ce",
+    "producers": [
+      [
+        "resource:IDC_BROWSE",
+        "Browse..."
+      ],
+      [
+        "resource:IDC_NOSTARTMENUSHORTCUTS",
+        "Do not create Start Menu shortcuts"
+      ],
+      [
+        "resource:IDC_DESKTOPSHORTCUT",
+        "Create desktop shortcut"
+      ],
+      [
+        "resource:IDC_STARTAPP",
+        "Start System Informer"
+      ],
+      [
+        "resource:IDC_REMOVESETTINGS",
+        "Remove application settings"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/peview.rc": {
+    "sha256": "6c835a40223ea40c2c3f272ea268d5605e748bf68e6b5fe8a8c4cd4c4a15fc31",
+    "producers": [
+      [
+        "resource:IDOK",
+        "Close"
+      ],
+      [
+        "resource:IDC_OPTIONS",
+        "Options"
+      ],
+      [
+        "resource:IDC_SECURITY",
+        "Permissions"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_START_OPEN_FILE",
+        "Open"
+      ],
+      [
+        "resource:IDC_FILE",
+        "File"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_CLRGROUP",
+        "CLR"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_FILE",
+        "File"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_FONT",
+        "Font..."
+      ],
+      [
+        "resource:IDRETRY",
+        "Reset"
+      ],
+      [
+        "resource:IDYES",
+        "Cleanup"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_GOTO",
+        "Options"
+      ],
+      [
+        "resource:IDC_RESET",
+        "Refresh"
+      ],
+      [
+        "resource:IDC_SETTINGS",
+        "Options"
+      ],
+      [
+        "resource:IDC_SHOW",
+        "Show >"
+      ],
+      [
+        "resource:IDC_HIDE",
+        "< Hide"
+      ],
+      [
+        "resource:IDC_MOVEUP",
+        "Move up"
+      ],
+      [
+        "resource:IDC_MOVEDOWN",
+        "Move down"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/prpsh.c": {
+    "sha256": "b8ac1ccbb41a2e8fbea84eee3a08568b00a6620444a1b1f71ed13b30a5136133",
+    "producers": [
+      [
+        "CreateWindowEx:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Options\")"
+      ],
+      [
+        "CreateWindowEx:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Permissions\")"
+      ],
+      [
+        "PhSetDialogItemText:setter:IDCANCEL",
+        "PhLocalizeString(L\"Close\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "_consumers": {
+    "phlib/theme.c": "f071a135a8915e06cb2350a57185982b8b1f5702ab4e18faca34351241cc0f14",
+    "tools/peview/pvtheme.c": "1ce11cc635b312a269835988a2ef76bad817cb0ffb725f8d60129d04732a5387",
+    "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+  },
+  "tools/CustomSetupTool/wizard.c": {
+    "sha256": "343f68ac2ff7ded377eaa393197b1333a2d95590d6c40fe0a8da2906b5b722ea",
+    "producers": [
+      [
+        "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_BACK",
+        "PhLocalizeString(L\"< &Back\")"
+      ],
+      [
+        "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_NEXT",
+        "PhLocalizeString(L\"&Next >\")"
+      ],
+      [
+        "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_FINISH",
+        "PhLocalizeString(L\"&Finish\")"
+      ],
+      [
+        "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_CANCEL",
+        "PhLocalizeString(L\"&Cancel\")"
+      ],
+      [
+        "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_NEXT",
+        "PhLocalizeString(L\"&Uninstall\")"
+      ],
+      [
+        "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_BACK",
+        "PhLocalizeString(L\"Retry\")"
+      ]
+    ],
+    "reason": "Reviewed six private PropertySheet button inputs: Back, Next, Finish, Cancel, Uninstall and Retry. The existing numeric control IDs and actions remain unchanged; setter localizes human text. Welcome-only GUI run exposed the gap; installation/progress actions are not executed."
+  }
+}

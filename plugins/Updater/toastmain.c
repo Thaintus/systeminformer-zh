@@ -167,7 +167,7 @@ VOID UpdaterUpdateProgressToast(
         PPH_STRING speedString;
 
         speedString = PhFormatSize(bitsPerSecond, ULONG_MAX);
-        statusString = PhFormatString(L"Speed: %s/s", PhGetStringOrEmpty(speedString));
+        statusString = PhFormatString(PhLocalizeString(L"Speed: %s/s"), PhGetStringOrEmpty(speedString));
         if (speedString)
             PhDereferenceObject(speedString);
     }
@@ -192,7 +192,7 @@ VOID UpdaterUpdateProgressToast(
         }
 
         valueString = PhFormatString(
-            L"%s of %s (%I64u%%)",
+            PhLocalizeString(L"%s of %s (%I64u%%)"),
             PhGetStringOrEmpty(downloadedString),
             PhGetStringOrEmpty(totalString),
             percent
@@ -394,6 +394,29 @@ VOID NTAPI UpdaterFailedToastCallback(
     // toast subsystem reclaims the handler on Dismissed/Failed.
 }
 
+// Format translated human text before XML escaping. Action identifiers and
+// progress binding keys belong to the toast protocol and stay in the templates.
+static PPH_STRING UpdaterToastFormatText(
+    _In_ _Printf_format_string_ PCWSTR EnglishFormat,
+    ...
+    )
+{
+    va_list args;
+    PPH_STRING text;
+    PPH_STRING escaped;
+
+    va_start(args, EnglishFormat);
+    text = PhFormatString_V(PhLocalizeString(EnglishFormat), args);
+    va_end(args);
+
+    if (!text)
+        return PhReferenceEmptyString();
+
+    escaped = PhEscapeStringForXml(text->Buffer);
+    PhDereferenceObject(text);
+    return escaped ? escaped : PhReferenceEmptyString();
+}
+
 BOOLEAN UpdaterShowAvailableToast(
     _In_ PPH_UPDATER_CONTEXT Context
     )
@@ -401,34 +424,40 @@ BOOLEAN UpdaterShowAvailableToast(
     static PH_STRINGREF group = PH_STRINGREF_INIT(L"group");
     static PH_STRINGREF tag = PH_STRINGREF_INIT(L"tag");
     PUPDATER_TOAST_CONTEXT toastContext;
-    PPH_STRING versionEsc;
-    PPH_STRING sizeEsc;
+    PPH_STRING titleEsc;
+    PPH_STRING bodyEsc;
+    PPH_STRING actionEsc;
     PPH_STRING xml;
     PH_STRINGREF appIdSr;
     PH_STRINGREF xmlSr;
     HRESULT result;
 
-    versionEsc = PhEscapeStringForXml(PhGetStringOrEmpty(Context->Version));
-    sizeEsc = PhEscapeStringForXml(PhGetStringOrEmpty(Context->SetupFileLength));
+    titleEsc = UpdaterToastFormatText(L"System Informer - Update Available");
+    bodyEsc = UpdaterToastFormatText(L"Version %s (download %s)",
+        PhGetStringOrEmpty(Context->Version), PhGetStringOrEmpty(Context->SetupFileLength));
+    actionEsc = UpdaterToastFormatText(L"Download");
 
     xml = PhFormatString(
         L"<toast launch=\"\" duration=\"long\">"
         L"<visual><binding template=\"ToastGeneric\">"
-        L"<text>System Informer - Update Available</text>"
-        L"<text>Version %s (download %s)</text>"
+        L"<text>%s</text>"
+        L"<text>%s</text>"
         L"</binding></visual>"
         L"<actions>"
-        L"<action content=\"Download\" arguments=\"" UPDATER_TOAST_ACTION_DOWNLOAD L"\" activationType=\"foreground\"/>"
+        L"<action content=\"%s\" arguments=\"" UPDATER_TOAST_ACTION_DOWNLOAD L"\" activationType=\"foreground\"/>"
         L"</actions>"
         L"</toast>",
-        PhGetStringOrEmpty(versionEsc),
-        PhGetStringOrEmpty(sizeEsc)
+        titleEsc->Buffer,
+        bodyEsc->Buffer,
+        actionEsc->Buffer
         );
+
+    PhDereferenceObject(titleEsc);
+    PhDereferenceObject(bodyEsc);
+    PhDereferenceObject(actionEsc);
 
     if (!xml)
     {
-        if (versionEsc) PhDereferenceObject(versionEsc);
-        if (sizeEsc) PhDereferenceObject(sizeEsc);
         return FALSE;
     }
 
@@ -460,8 +489,6 @@ BOOLEAN UpdaterShowAvailableToast(
         );
 
     PhDereferenceObject(xml);
-    if (versionEsc) PhDereferenceObject(versionEsc);
-    if (sizeEsc) PhDereferenceObject(sizeEsc);
 
     if (HR_FAILED(result))
     {
@@ -479,7 +506,8 @@ BOOLEAN UpdaterShowProgressToast(
     _In_ PPH_UPDATER_CONTEXT Context
     )
 {
-    PPH_STRING versionEsc;
+    PPH_STRING bodyEsc;
+    PPH_STRING closeEsc;
     PPH_STRING xml;
     PH_STRINGREF appIdSr;
     PH_STRINGREF xmlSr;
@@ -487,25 +515,29 @@ BOOLEAN UpdaterShowProgressToast(
     PH_STRINGREF groupSr;
     HRESULT result;
 
-    versionEsc = PhEscapeStringForXml(PhGetStringOrEmpty(Context->Version));
+    bodyEsc = UpdaterToastFormatText(L"Downloading System Informer %s", PhGetStringOrEmpty(Context->Version));
+    closeEsc = UpdaterToastFormatText(L"Close");
 
     xml = PhFormatString(
         L"<toast launch=\"\" duration=\"long\">"
         L"<visual><binding template=\"ToastGeneric\">"
-        L"<text>Downloading System Informer %s</text>"
+        L"<text>%s</text>"
         L"<progress title=\"\" status=\"{progressStatus}\" "
         L"value=\"{progressValue}\" valueStringOverride=\"{progressValueString}\"/>"
         L"</binding></visual>"
         L"<actions>"
-        L"<action content=\"Close\" arguments=\"dismiss\" activationType=\"system\"/>"
+        L"<action content=\"%s\" arguments=\"dismiss\" activationType=\"system\"/>"
         L"</actions>"
         L"</toast>",
-        PhGetStringOrEmpty(versionEsc)
+        bodyEsc->Buffer,
+        closeEsc->Buffer
         );
+
+    PhDereferenceObject(bodyEsc);
+    PhDereferenceObject(closeEsc);
 
     if (!xml)
     {
-        if (versionEsc) PhDereferenceObject(versionEsc);
         return FALSE;
     }
 
@@ -538,7 +570,6 @@ BOOLEAN UpdaterShowProgressToast(
         );
 
     PhDereferenceObject(xml);
-    if (versionEsc) PhDereferenceObject(versionEsc);
 
     if (HR_FAILED(result))
     {
@@ -546,7 +577,7 @@ BOOLEAN UpdaterShowProgressToast(
     }
 
     Context->ToastMode = TRUE;
-    UpdaterUpdateProgressToast(Context, L"Starting download...");
+    UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Starting download..."));
 
     PhReferenceObject(Context);
     PhCreateThread2(UpdateInstallerDownloadThreadStage1, Context);
@@ -560,6 +591,9 @@ BOOLEAN UpdaterShowReadyToInstallToast(
 {
     PUPDATER_TOAST_CONTEXT toastContext;
     PPH_STRING versionEsc;
+    PPH_STRING bodyEsc;
+    PPH_STRING installEsc;
+    PPH_STRING cancelEsc;
     PPH_STRING xml;
     PH_STRINGREF appIdSr;
     PH_STRINGREF xmlSr;
@@ -569,19 +603,30 @@ BOOLEAN UpdaterShowReadyToInstallToast(
 
     versionEsc = PhEscapeStringForXml(PhGetStringOrEmpty(Context->Version));
 
+    bodyEsc = UpdaterToastFormatText(L"Update successfully downloaded and verified.");
+    installEsc = UpdaterToastFormatText(L"Install");
+    cancelEsc = UpdaterToastFormatText(L"Cancel");
+
     xml = PhFormatString(
         L"<toast launch=\"\" scenario=\"reminder\">"
         L"<visual><binding template=\"ToastGeneric\">"
         L"<text>System Informer %s</text>"
-        L"<text>Update successfully downloaded and verified.</text>"
+        L"<text>%s</text>"
         L"</binding></visual>"
         L"<actions>"
-        L"<action content=\"Install\" arguments=\"" UPDATER_TOAST_ACTION_INSTALL L"\" activationType=\"foreground\"/>"
-        L"<action content=\"Cancel\" arguments=\"dismiss\" activationType=\"system\"/>"
+        L"<action content=\"%s\" arguments=\"" UPDATER_TOAST_ACTION_INSTALL L"\" activationType=\"foreground\"/>"
+        L"<action content=\"%s\" arguments=\"dismiss\" activationType=\"system\"/>"
         L"</actions>"
         L"</toast>",
-        PhGetStringOrEmpty(versionEsc)
+        PhGetStringOrEmpty(versionEsc),
+        bodyEsc->Buffer,
+        installEsc->Buffer,
+        cancelEsc->Buffer
         );
+
+    PhDereferenceObject(bodyEsc);
+    PhDereferenceObject(installEsc);
+    PhDereferenceObject(cancelEsc);
 
     if (!xml)
     {
@@ -649,6 +694,7 @@ BOOLEAN UpdaterShowFailedToast(
     )
 {
     PPH_STRING errorEsc = NULL;
+    PPH_STRING titleEsc;
     PPH_STRING xml;
     PH_STRINGREF appIdSr;
     PH_STRINGREF xmlSr;
@@ -665,11 +711,13 @@ BOOLEAN UpdaterShowFailedToast(
 
     if (SignatureFailed)
     {
-        errorText = L"Signature check failed.";
+        errorEsc = UpdaterToastFormatText(L"Signature check failed.");
+        errorText = errorEsc->Buffer;
     }
     else if (HashFailed)
     {
-        errorText = L"Hash check failed.";
+        errorEsc = UpdaterToastFormatText(L"Hash check failed.");
+        errorText = errorEsc->Buffer;
     }
     else if (Context->UpdateStatus)
     {
@@ -689,23 +737,30 @@ BOOLEAN UpdaterShowFailedToast(
         }
         else
         {
-            errorText = L"Click Check for updates to try again.";
+            errorEsc = UpdaterToastFormatText(L"Click Check for updates to try again.");
+            errorText = errorEsc->Buffer;
         }
     }
     else
     {
-        errorText = L"Click Check for updates to try again.";
+        errorEsc = UpdaterToastFormatText(L"Click Check for updates to try again.");
+        errorText = errorEsc->Buffer;
     }
+
+    titleEsc = UpdaterToastFormatText(L"System Informer update failed");
 
     xml = PhFormatString(
         L"<toast launch=\"\" duration=\"long\">"
         L"<visual><binding template=\"ToastGeneric\">"
-        L"<text>System Informer update failed</text>"
+        L"<text>%s</text>"
         L"<text>%s</text>"
         L"</binding></visual>"
         L"</toast>",
+        titleEsc->Buffer,
         errorText
         );
+
+    PhDereferenceObject(titleEsc);
 
     if (!xml)
     {

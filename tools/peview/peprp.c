@@ -700,12 +700,12 @@ PPH_STRING PvGetRelativeTimeString(
 
     time = *Time;
     PhQuerySystemTime(&currentTime);
-    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - time.QuadPart));
+    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - time.QuadPart));
 
     PhLargeIntegerToLocalSystemTime(&timeFields, &time);
     timeString = PhaFormatDateTime(&timeFields);
 
-    return PhFormatString(L"%s (%s ago)", timeString->Buffer, timeRelativeString->Buffer);
+    return PhFormatString(PhLocalizeString(L"%s (%s ago)"), timeString->Buffer, timeRelativeString->Buffer);
 }
 
 _Success_(return == VrTrusted)
@@ -846,92 +846,92 @@ PPH_STRING PvpGetSectionCharacteristics(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (Characteristics & IMAGE_SCN_TYPE_NO_PAD)
-        PhAppendStringBuilder2(&stringBuilder, L"No Padding, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"No Padding, "));
     if (Characteristics & IMAGE_SCN_CNT_CODE)
-        PhAppendStringBuilder2(&stringBuilder, L"Code, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Code, "));
     if (Characteristics & IMAGE_SCN_CNT_INITIALIZED_DATA)
-        PhAppendStringBuilder2(&stringBuilder, L"Initialized data, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Initialized data, "));
     if (Characteristics & IMAGE_SCN_CNT_UNINITIALIZED_DATA)
-        PhAppendStringBuilder2(&stringBuilder, L"Uninitialized data, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Uninitialized data, "));
     if (Characteristics & IMAGE_SCN_LNK_INFO)
-        PhAppendStringBuilder2(&stringBuilder, L"Comments, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Comments, "));
     if (Characteristics & IMAGE_SCN_LNK_REMOVE)
-        PhAppendStringBuilder2(&stringBuilder, L"Excluded, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Excluded, "));
     if (Characteristics & IMAGE_SCN_LNK_COMDAT)
         PhAppendStringBuilder2(&stringBuilder, L"COMDAT, ");
     if (Characteristics & IMAGE_SCN_NO_DEFER_SPEC_EXC)
-        PhAppendStringBuilder2(&stringBuilder, L"Speculative exceptions, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Speculative exceptions, "));
     if (Characteristics & IMAGE_SCN_GPREL)
-        PhAppendStringBuilder2(&stringBuilder, L"GP relative, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"GP relative, "));
     if (Characteristics & IMAGE_SCN_MEM_PURGEABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"Purgeable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Purgeable, "));
     if (Characteristics & IMAGE_SCN_MEM_LOCKED)
-        PhAppendStringBuilder2(&stringBuilder, L"Locked, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Locked, "));
     if (Characteristics & IMAGE_SCN_MEM_PRELOAD)
-        PhAppendStringBuilder2(&stringBuilder, L"Preload, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Preload, "));
 
     switch (Characteristics & IMAGE_SCN_ALIGN_MASK)
     {
     case IMAGE_SCN_ALIGN_1BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"1 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"1 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_2BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"2 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"2 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_4BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"4 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"4 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_8BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"8 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"8 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_16BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"16 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"16 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_32BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"32 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"32 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_64BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"64 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"64 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_128BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"128 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"128 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_256BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"256 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"256 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_512BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"512 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"512 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_1024BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"1024 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"1024 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_2048BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"2048 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"2048 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_4096BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"4096 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"4096 alignment, "));
         break;
     case IMAGE_SCN_ALIGN_8192BYTES:
-        PhAppendStringBuilder2(&stringBuilder, L"8192 alignment, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"8192 alignment, "));
         break;
     }
 
     if (Characteristics & IMAGE_SCN_LNK_NRELOC_OVFL)
-        PhAppendStringBuilder2(&stringBuilder, L"Extended relocations, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Extended relocations, "));
     if (Characteristics & IMAGE_SCN_MEM_DISCARDABLE)
-        PhAppendStringBuilder2(&stringBuilder, L"Discardable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Discardable, "));
     if (Characteristics & IMAGE_SCN_MEM_NOT_CACHED)
-        PhAppendStringBuilder2(&stringBuilder, L"Not cachable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Not cachable, "));
     if (Characteristics & IMAGE_SCN_MEM_NOT_PAGED)
-        PhAppendStringBuilder2(&stringBuilder, L"Not pageable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Not pageable, "));
     if (Characteristics & IMAGE_SCN_MEM_SHARED)
-        PhAppendStringBuilder2(&stringBuilder, L"Shareable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Shareable, "));
     if (Characteristics & IMAGE_SCN_MEM_EXECUTE)
-        PhAppendStringBuilder2(&stringBuilder, L"Executable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Executable, "));
     if (Characteristics & IMAGE_SCN_MEM_READ)
-        PhAppendStringBuilder2(&stringBuilder, L"Readable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Readable, "));
     if (Characteristics & IMAGE_SCN_MEM_WRITE)
-        PhAppendStringBuilder2(&stringBuilder, L"Writeable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Writeable, "));
 
     if (PhEndsWithString2(stringBuilder.String, L", ", FALSE))
         PhRemoveEndStringBuilder(&stringBuilder, 2);
@@ -1116,7 +1116,7 @@ VOID PvpSetPeImageVersionInfo(
     //else
     PhInitializeImageVersionInfo(&PvImageVersionInfo, PvFileName->Buffer);
 
-    string = PhConcatStrings2(L"(Verifying...) ", PvpGetStringOrNa(PvImageVersionInfo.CompanyName));
+    string = PhConcatStrings2(PhLocalizeString(L"(Verifying...) "), PvpGetStringOrNa(PvImageVersionInfo.CompanyName));
     PhSetDialogItemText(WindowHandle, IDC_NAME, PvpGetStringOrNa(PvImageVersionInfo.FileDescription));
     PhSetDialogItemText(WindowHandle, IDC_COMPANYNAME, string->Buffer);
     PhSetDialogItemText(WindowHandle, IDC_VERSION, PvpGetStringOrNa(PvImageVersionInfo.FileVersion));
@@ -1193,7 +1193,7 @@ VOID PvpSetPeImageTimeStamp(
                 );
 
             PhMoveReference(&string, PhFormatString(
-                L"%s (0x%lx) (0x%s) (deterministic)",
+                PhLocalizeString(L"%s (0x%lx) (0x%s) (deterministic)"),
                 PhGetStringOrEmpty(string),
                 PvMappedImage.NtHeaders->FileHeader.TimeDateStamp,
                 reverseTimeStamp->Buffer
@@ -1204,7 +1204,7 @@ VOID PvpSetPeImageTimeStamp(
         else
         {
             PhMoveReference(&string, PhFormatString(
-                L"%s (deterministic)",
+                PhLocalizeString(L"%s (deterministic)"),
                 PhGetStringOrEmpty(string)
                 ));
         }
@@ -1283,7 +1283,7 @@ VOID PvpSetPeImageSize(
             PhPrintPointer(pointer, UlongToPtr(lastRawDataAddress));
 
             string = PhFormatString(
-                L"%s (incorrect, %s) (overlay, %s - %s)",
+                PhLocalizeString(L"%s (incorrect, %s) (overlay, %s - %s)"),
                 PhaFormatSize(lastRawDataOffset, ULONG_MAX)->Buffer,
                 PhaFormatSize(PvMappedImage.ViewSize, ULONG_MAX)->Buffer,
                 pointer,
@@ -1340,7 +1340,7 @@ VOID PvpSetPeImageEntropy(
     _In_ HWND ListViewHandle
     )
 {
-    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_ENTROPY, 1, L"Calculating...");
+    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_ENTROPY, 1, PhLocalizeString(L"Calculating..."));
 
     PhQueueItemWorkQueue(PhGetGlobalWorkQueue(), PvpEntropyImageThreadStart, WindowHandle);
 }
@@ -1423,7 +1423,7 @@ VOID PvpSetPeImageEntryPoint(
     _In_ HWND ListViewHandle
     )
 {
-    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_ENTRYPOINT, 1, L"Resolving...");
+    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_ENTRYPOINT, 1, PhLocalizeString(L"Resolving..."));
 
     PhQueueItemWorkQueue(PhGetGlobalWorkQueue(), PvpEntryPointImageThreadStart, WindowHandle);
 }
@@ -1435,7 +1435,7 @@ VOID PvpSetPeImageCheckSum(
 {
     PPH_STRING string;
 
-    string = PhFormatString(L"0x%I32x (verifying...)", PvMappedImage.NtHeaders->OptionalHeader.CheckSum); // same for 32-bit and 64-bit images
+    string = PhFormatString(PhLocalizeString(L"0x%I32x (verifying...)"), PvMappedImage.NtHeaders->OptionalHeader.CheckSum); // same for 32-bit and 64-bit images
 
     PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CHECKSUM, 1, string->Buffer);
 
@@ -1574,42 +1574,42 @@ VOID PvpSetPeImageCharacteristics(
     PhInitializeStringBuilder(&stringBuilder, 10);
 
     if (characteristics & IMAGE_FILE_EXECUTABLE_IMAGE)
-        PhAppendStringBuilder2(&stringBuilder, L"Executable, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Executable, "));
     if (characteristics & IMAGE_FILE_DLL)
         PhAppendStringBuilder2(&stringBuilder, L"DLL, ");
     if (characteristics & IMAGE_FILE_LARGE_ADDRESS_AWARE)
-        PhAppendStringBuilder2(&stringBuilder, L"Large address aware, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Large address aware, "));
     if (characteristics & IMAGE_FILE_REMOVABLE_RUN_FROM_SWAP)
-        PhAppendStringBuilder2(&stringBuilder, L"Removable run from swap, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Removable run from swap, "));
     if (characteristics & IMAGE_FILE_NET_RUN_FROM_SWAP)
-        PhAppendStringBuilder2(&stringBuilder, L"Net run from swap, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Net run from swap, "));
     if (characteristics & IMAGE_FILE_SYSTEM)
-        PhAppendStringBuilder2(&stringBuilder, L"System, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"System, "));
     if (characteristics & IMAGE_FILE_UP_SYSTEM_ONLY)
-        PhAppendStringBuilder2(&stringBuilder, L"Uni-processor only, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Uni-processor only, "));
 
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA)
-        PhAppendStringBuilder2(&stringBuilder, L"High entropy VA, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"High entropy VA, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE)
-        PhAppendStringBuilder2(&stringBuilder, L"Dynamic base, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Dynamic base, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_FORCE_INTEGRITY)
-        PhAppendStringBuilder2(&stringBuilder, L"Force integrity check, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Force integrity check, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_NX_COMPAT)
-        PhAppendStringBuilder2(&stringBuilder, L"NX compatible, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"NX compatible, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_NO_ISOLATION)
-        PhAppendStringBuilder2(&stringBuilder, L"No isolation, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"No isolation, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_NO_SEH)
-        PhAppendStringBuilder2(&stringBuilder, L"No SEH, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"No SEH, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_NO_BIND)
-        PhAppendStringBuilder2(&stringBuilder, L"Do not bind, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Do not bind, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_APPCONTAINER)
         PhAppendStringBuilder2(&stringBuilder, L"AppContainer, ");
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_WDM_DRIVER)
-        PhAppendStringBuilder2(&stringBuilder, L"WDM driver, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"WDM driver, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_GUARD_CF)
-        PhAppendStringBuilder2(&stringBuilder, L"Control Flow Guard, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Control Flow Guard, "));
     if (characteristicsDll & IMAGE_DLLCHARACTERISTICS_TERMINAL_SERVER_AWARE)
-        PhAppendStringBuilder2(&stringBuilder, L"Terminal server aware, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Terminal server aware, "));
 
     if (NT_SUCCESS(PhGetMappedImageDebugEntryByType(
         &PvMappedImage,
@@ -1626,17 +1626,17 @@ VOID PvpSetPeImageCharacteristics(
         if (characteristicsEx != ULONG_MAX)
         {
             if (characteristicsEx & IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT)
-                PhAppendStringBuilder2(&stringBuilder, L"CET compatible, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET compatible, "));
             if (characteristicsEx & IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT_STRICT_MODE)
-                PhAppendStringBuilder2(&stringBuilder, L"CET compatible (Strict), ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET compatible (Strict), "));
             if (characteristicsEx & IMAGE_DLLCHARACTERISTICS_EX_CET_SET_CONTEXT_IP_VALIDATION_RELAXED_MODE)
-                PhAppendStringBuilder2(&stringBuilder, L"CET context validation (Relaxed), ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET context validation (Relaxed), "));
             if (characteristicsEx & IMAGE_DLLCHARACTERISTICS_EX_CET_DYNAMIC_APIS_ALLOW_IN_PROC)
-                PhAppendStringBuilder2(&stringBuilder, L"CET dynamic APIs allowed, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CET dynamic APIs allowed, "));
             if (characteristicsEx & IMAGE_DLLCHARACTERISTICS_EX_FORWARD_CFI_COMPAT)
-                PhAppendStringBuilder2(&stringBuilder, L"CFI shadow stack compatible, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"CFI shadow stack compatible, "));
             if (characteristicsEx & IMAGE_DLLCHARACTERISTICS_EX_HOTPATCH_COMPATIBLE)
-                PhAppendStringBuilder2(&stringBuilder, L"Hotpatch compatible, ");
+                PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Hotpatch compatible, "));
         }
     }
 
@@ -1774,11 +1774,11 @@ VOID PvpSetPeImageFileProperties(
             PhInitFormatI64X(&format[2], internalInfo.IndexNumber.QuadPart);
             PhInitFormatS(&format[3], L")");
 
-            PhInitFormatS(&format[4], L" (MFT record: ");
+            PhInitFormatS(&format[4], PhLocalizeString(L" (MFT record: "));
             PhInitFormatI64U(&format[5], internalInfo.MftRecordIndex);
             PhInitFormatS(&format[6], L")");
 
-            PhInitFormatS(&format[7], L" (Sequence number: ");
+            PhInitFormatS(&format[7], PhLocalizeString(L" (Sequence number: "));
             PhInitFormatI64U(&format[8], internalInfo.SequenceNumber);
             PhInitFormatS(&format[9], L")");
 
@@ -1952,7 +1952,7 @@ VOID PvpSetPeImageDebugRepoHash(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_DEBUGREPRO, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_DEBUGREPRO, 1, PhLocalizeString(L"N/A"));
     }
 }
 
@@ -2164,7 +2164,7 @@ VOID PvpSetPeImageDebugPdb(
                     hash = PhBufferToHexStringEx((PUCHAR)&codeviewEntry->PdbGuid, sizeof(GUID), FALSE);
 
                     PhMoveReference(&string, PhFormatString(
-                        L"%s (%s) (deterministic)",
+                        PhLocalizeString(L"%s (%s) (deterministic)"),
                         PhGetStringOrEmpty(string),
                         PhGetStringOrEmpty(hash)
                         ));
@@ -2229,7 +2229,7 @@ VOID PvpSetPeImageDebugVCFeatures(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_DEBUGVCFEATURE, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_DEBUGVCFEATURE, 1, PhLocalizeString(L"N/A"));
     }
 }
 
@@ -2372,10 +2372,10 @@ VOID PvpSetPeImageCertificateInfo(
     PCCERT_CONTEXT certificate = NULL;
     ULONG signerInfoLength = 0;
 
-    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTISSUEDTO, 1, L"N/A");
-    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTSIGNINGTIME, 1, L"N/A");
-    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTSPKI, 1, L"N/A");
-    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTSPC, 1, L"N/A");
+    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTISSUEDTO, 1, PhLocalizeString(L"N/A"));
+    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTSIGNINGTIME, 1, PhLocalizeString(L"N/A"));
+    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTSPKI, 1, PhLocalizeString(L"N/A"));
+    PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CERTSPC, 1, PhLocalizeString(L"N/A"));
 
     if (!CryptQueryObject(
         CERT_QUERY_OBJECT_FILE,
@@ -2572,34 +2572,34 @@ VOID PvpSetPeImageProperties(
     ExtendedListView_SetRedraw(Context->ListViewHandle, FALSE);
     ListView_DeleteAllItems(Context->ListViewHandle);
 
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_NAME, L"Target machine", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_TIMESTAMP, L"Time stamp", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_ENTROPY, L"Image entropy", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_IMAGEBASE, L"Image base", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_IMAGESIZE, L"Image size", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_ENTRYPOINT, L"Entry point", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_CHECKSUM, L"Header checksum", NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_NAME, PhLocalizeString(L"Target machine"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_TIMESTAMP, PhLocalizeString(L"Time stamp"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_ENTROPY, PhLocalizeString(L"Image entropy"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_IMAGEBASE, PhLocalizeString(L"Image base"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_IMAGESIZE, PhLocalizeString(L"Image size"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_ENTRYPOINT, PhLocalizeString(L"Entry point"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_CHECKSUM, PhLocalizeString(L"Header checksum"), NULL);
     //PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_CHECKSUMIAT, L"Import checksum", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_HEADERSPARE, L"Header spare", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_SECTIONSLACK, L"Section slack", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_SUBSYSTEM, L"Subsystem", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_SUBSYSTEMVERSION, L"Subsystem version", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_CHARACTERISTICS, L"Characteristics", NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_HEADERSPARE, PhLocalizeString(L"Header spare"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_SECTIONSLACK, PhLocalizeString(L"Section slack"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_SUBSYSTEM, PhLocalizeString(L"Subsystem"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_SUBSYSTEMVERSION, PhLocalizeString(L"Subsystem version"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PVP_IMAGE_GENERAL_INDEX_CHARACTERISTICS, PhLocalizeString(L"Characteristics"), NULL);
     //PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILEATTRIBUTES, L"Attributes", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILECREATEDTIME, L"Created time", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILELASTACCESSTIME, L"Accessed time", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILELASTMODIFIEDTIME, L"Modified time", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILELASTWRITETIME, L"Updated time", NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILECREATEDTIME, PhLocalizeString(L"Created time"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILELASTACCESSTIME, PhLocalizeString(L"Accessed time"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILELASTMODIFIEDTIME, PhLocalizeString(L"Modified time"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PVP_IMAGE_GENERAL_INDEX_FILELASTWRITETIME, PhLocalizeString(L"Updated time"), NULL);
     PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PVP_IMAGE_GENERAL_INDEX_DEBUGPDB, L"Guid", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PVP_IMAGE_GENERAL_INDEX_DEBUGIMAGE, L"Image name", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PVP_IMAGE_GENERAL_INDEX_DEBUGVCFEATURE, L"Feature count", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PVP_IMAGE_GENERAL_INDEX_DEBUGREPRO, L"Reproducible hash", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEINDEX, L"File index", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEID, L"File identifier", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEOBJECTID, L"File object identifier", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEUSN, L"File last USN", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, PVP_IMAGE_GENERAL_INDEX_CERTISSUEDTO, L"Issued to", NULL);
-    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, PVP_IMAGE_GENERAL_INDEX_CERTSIGNINGTIME, L"Signing time", NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PVP_IMAGE_GENERAL_INDEX_DEBUGIMAGE, PhLocalizeString(L"Image name"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PVP_IMAGE_GENERAL_INDEX_DEBUGVCFEATURE, PhLocalizeString(L"Feature count"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PVP_IMAGE_GENERAL_INDEX_DEBUGREPRO, PhLocalizeString(L"Reproducible hash"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEINDEX, PhLocalizeString(L"File index"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEID, PhLocalizeString(L"File identifier"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEOBJECTID, PhLocalizeString(L"File object identifier"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PVP_IMAGE_GENERAL_INDEX_FILEUSN, PhLocalizeString(L"File last USN"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, PVP_IMAGE_GENERAL_INDEX_CERTISSUEDTO, PhLocalizeString(L"Issued to"), NULL);
+    PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, PVP_IMAGE_GENERAL_INDEX_CERTSIGNINGTIME, PhLocalizeString(L"Signing time"), NULL);
     PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, PVP_IMAGE_GENERAL_INDEX_CERTSPKI, L"SPKI", NULL);
     PhAddListViewGroupItem(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, PVP_IMAGE_GENERAL_INDEX_CERTSPC, L"SPC", NULL);
 
@@ -2633,11 +2633,11 @@ VOID PvPeAddImagePropertiesGroups(
     ExtendedListView_SetRedraw(Context->ListViewHandle, FALSE);
 
     ListView_EnableGroupView(Context->ListViewHandle, TRUE);
-    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, L"Image information");
-    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, L"File information");
-    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, L"Debug information");
-    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, L"Internal information");
-    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, L"Certificate information");
+    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_BASICINFO, PhLocalizeString(L"Image information"));
+    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_FILEINFO, PhLocalizeString(L"File information"));
+    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_DEBUGINFO, PhLocalizeString(L"Debug information"));
+    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_EXTRAINFO, PhLocalizeString(L"Internal information"));
+    PhAddListViewGroup(Context->ListViewHandle, PVP_IMAGE_GENERAL_CATEGORY_CERTIFICATEINFO, PhLocalizeString(L"Certificate information"));
 
     ExtendedListView_SetRedraw(Context->ListViewHandle, TRUE);
 }
@@ -2813,8 +2813,8 @@ INT_PTR CALLBACK PvPeGeneralDlgProc(
             context->ListViewHandle = GetDlgItem(hwndDlg, IDC_LIST);
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 150, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 150, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 300, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             ExtendedListView_SetContext(context->ListViewHandle, context->ListViewHandle);
             ExtendedListView_SetSubItemDrawFunction(context->ListViewHandle, PvpDrawPeImageDebugRepoHash);
@@ -2952,7 +2952,7 @@ INT_PTR CALLBACK PvPeGeneralDlgProc(
             if (headerCheckSum == 0)
             {
                 // Some executables, like .NET ones, don't have a check sum.
-                string = PhFormatString(L"0x0 (real 0x%I32x)", realCheckSum);
+                string = PhFormatString(PhLocalizeString(L"0x0 (real 0x%I32x)"), realCheckSum);
                 PhSetListViewSubItem(context->ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CHECKSUM, 1, string->Buffer);
                 PhDereferenceObject(string);
             }
@@ -2964,7 +2964,7 @@ INT_PTR CALLBACK PvPeGeneralDlgProc(
             }
             else
             {
-                string = PhFormatString(L"0x%I32x (incorrect, real 0x%I32x)", headerCheckSum, realCheckSum);
+                string = PhFormatString(PhLocalizeString(L"0x%I32x (incorrect, real 0x%I32x)"), headerCheckSum, realCheckSum);
                 PhSetListViewSubItem(context->ListViewHandle, PVP_IMAGE_GENERAL_INDEX_CHECKSUM, 1, string->Buffer);
                 PhDereferenceObject(string);
             }
@@ -2978,7 +2978,7 @@ INT_PTR CALLBACK PvPeGeneralDlgProc(
             {
                 if (PvImageSignerName)
                 {
-                    string = PhFormatString(L"<a>(Verified) %s</a>", PvImageSignerName->Buffer);
+                    string = PhFormatString(PhLocalizeString(L"<a>(Verified) %s</a>"), PvImageSignerName->Buffer);
                     PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME_LINK, string->Buffer);
                     PhDereferenceObject(string);
                     ShowWindow(GetDlgItem(hwndDlg, IDC_COMPANYNAME), SW_HIDE);
@@ -2986,14 +2986,14 @@ INT_PTR CALLBACK PvPeGeneralDlgProc(
                 }
                 else
                 {
-                    string = PhConcatStrings2(L"(Verified) ", PhGetStringOrEmpty(PvImageVersionInfo.CompanyName));
+                    string = PhConcatStrings2(PhLocalizeString(L"(Verified) "), PhGetStringOrEmpty(PvImageVersionInfo.CompanyName));
                     PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME, string->Buffer);
                     PhDereferenceObject(string);
                 }
             }
             else if (PvImageVerifyResult != VrUnknown)
             {
-                string = PhConcatStrings2(L"(UNVERIFIED) ", PhGetStringOrEmpty(PvImageVersionInfo.CompanyName));
+                string = PhConcatStrings2(PhLocalizeString(L"(UNVERIFIED) "), PhGetStringOrEmpty(PvImageVersionInfo.CompanyName));
                 PhSetDialogItemText(hwndDlg, IDC_COMPANYNAME, string->Buffer);
                 PhDereferenceObject(string);
             }

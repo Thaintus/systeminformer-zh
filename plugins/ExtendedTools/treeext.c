@@ -178,9 +178,9 @@ VOID EtProcessTreeNewInitializing(
             previousAdapterIndex = adapterIndex;
 
             if (nodeName && nodeName->Length)
-                columnText = PhFormatString(L"GPU %lu node %lu (%s)", adapterIndex, adapterNodeIndex, nodeName->Buffer);
+                columnText = PhFormatString(PhLocalizeString(L"GPU %lu node %lu (%s)"), adapterIndex, adapterNodeIndex, nodeName->Buffer);
             else
-                columnText = PhFormatString(L"GPU %lu node %lu", adapterIndex, adapterNodeIndex);
+                columnText = PhFormatString(PhLocalizeString(L"GPU %lu node %lu"), adapterIndex, adapterNodeIndex);
 
             PhAddItemList(EtGpuNodeColumnTextList, columnText);
             EtpAddTreeNewColumn(

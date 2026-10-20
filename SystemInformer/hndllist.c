@@ -86,21 +86,21 @@ VOID PhInitializeHandleList(
     TreeNew_SetRedraw(hwnd, FALSE);
 
     // Default columns
-    PhAddTreeNewColumn(hwnd, PHHNTLC_TYPE, TRUE, L"Type", 100, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_NAME, TRUE, L"Name", 200, PH_ALIGN_LEFT, 1, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_GRANTEDACCESSSYMBOLIC, TRUE, L"Granted access (symbolic)", 140, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_TYPE, TRUE, PhLocalizeString(L"Type"), 100, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_NAME, TRUE, PhLocalizeString(L"Name"), 200, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_GRANTEDACCESSSYMBOLIC, TRUE, PhLocalizeString(L"Granted access (symbolic)"), 140, PH_ALIGN_LEFT, 2, 0);
 
-    PhAddTreeNewColumn(hwnd, PHHNTLC_HANDLE, FALSE, L"Handle", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_OBJECTADDRESS, FALSE, L"Object address", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(hwnd, PHHNTLC_ATTRIBUTES, FALSE, L"Attributes", 120, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_GRANTEDACCESS, FALSE, L"Granted access", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_ORIGINALNAME, FALSE, L"Original name", 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(hwnd, PHHNTLC_FILESHAREACCESS, FALSE, L"File share access", 50, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_HANDLEVALUE, FALSE, L"Handle value", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_HANDLECOUNT, FALSE, L"Handle count", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_POINTERCOUNT, FALSE, L"Reference count", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_PAGEDSIZE, FALSE, L"Paged size", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHHNTLC_NONPAGEDSIZE, FALSE, L"Nonpaged size", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_HANDLE, FALSE, PhLocalizeString(L"Handle"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_OBJECTADDRESS, FALSE, PhLocalizeString(L"Object address"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(hwnd, PHHNTLC_ATTRIBUTES, FALSE, PhLocalizeString(L"Attributes"), 120, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_GRANTEDACCESS, FALSE, PhLocalizeString(L"Granted access"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_ORIGINALNAME, FALSE, PhLocalizeString(L"Original name"), 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(hwnd, PHHNTLC_FILESHAREACCESS, FALSE, PhLocalizeString(L"File share access"), 50, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_HANDLEVALUE, FALSE, PhLocalizeString(L"Handle value"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_HANDLECOUNT, FALSE, PhLocalizeString(L"Handle count"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_POINTERCOUNT, FALSE, PhLocalizeString(L"Reference count"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_PAGEDSIZE, FALSE, PhLocalizeString(L"Paged size"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHHNTLC_NONPAGEDSIZE, FALSE, PhLocalizeString(L"Nonpaged size"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
 
     TreeNew_SetRedraw(hwnd, TRUE);
 
@@ -230,6 +230,7 @@ PPH_HANDLE_NODE PhAddHandleNode(
 
     PhReferenceObject(HandleItem);
     handleNode->HandleItem = HandleItem;
+    handleNode->DisplayBestObjectName = PhReferenceHandleItemNameForDisplay(HandleItem);
     handleNode->Handle = HandleItem->Handle;
 
     memset(handleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHHNTLC_MAXIMUM);
@@ -309,6 +310,7 @@ VOID PhpDestroyHandleNode(
     if (HandleNode->PageSizeText) PhDereferenceObject(HandleNode->PageSizeText);
     if (HandleNode->NonPageSizeText) PhDereferenceObject(HandleNode->NonPageSizeText);
 
+    PhClearReference(&HandleNode->DisplayBestObjectName);
     PhDereferenceObject(HandleNode->HandleItem);
 
     PhFree(HandleNode);
@@ -336,6 +338,8 @@ VOID PhUpdateHandleNode(
     _In_ PPH_HANDLE_NODE HandleNode
     )
 {
+    PhMoveReference(&HandleNode->DisplayBestObjectName,
+        PhReferenceHandleItemNameForDisplay(HandleNode->HandleItem));
     memset(HandleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHHNTLC_MAXIMUM);
 
     PhClearReference(&HandleNode->GrantedAccessSymbolicText);
@@ -431,7 +435,7 @@ END_SORT_FUNCTION
 
 BEGIN_SORT_FUNCTION(Name)
 {
-    sortResult = PhCompareStringWithNullSortOrder(handleItem1->BestObjectName, handleItem2->BestObjectName, context->TreeNewSortOrder, TRUE);
+    sortResult = PhCompareStringWithNullSortOrder(node1->DisplayBestObjectName, node2->DisplayBestObjectName, context->TreeNewSortOrder, TRUE);
 }
 END_SORT_FUNCTION
 
@@ -594,14 +598,14 @@ BOOLEAN NTAPI PhpHandleTreeNewCallback(
                 {
                     if (handleItem->NameResolved)
                     {
-                        if (handleItem->BestObjectName)
+                        if (node->DisplayBestObjectName)
                         {
-                            getCellText->Text = PhGetStringRef(handleItem->BestObjectName);
+                            getCellText->Text = PhGetStringRef(node->DisplayBestObjectName);
                         }
                     }
                     else
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Resolving...");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Resolving..."));
                     }
                 }
                 break;
@@ -623,13 +627,13 @@ BOOLEAN NTAPI PhpHandleTreeNewCallback(
                     switch (handleItem->Attributes & (OBJ_PROTECT_CLOSE | OBJ_INHERIT))
                     {
                     case OBJ_PROTECT_CLOSE:
-                        PhInitializeStringRef(&getCellText->Text, L"Protected");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Protected"));
                         break;
                     case OBJ_INHERIT:
-                        PhInitializeStringRef(&getCellText->Text, L"Inherit");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Inherit"));
                         break;
                     case OBJ_PROTECT_CLOSE | OBJ_INHERIT:
-                        PhInitializeStringRef(&getCellText->Text, L"Protected, Inherit");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Protected, Inherit"));
                         break;
                     }
                 }
@@ -650,7 +654,7 @@ BOOLEAN NTAPI PhpHandleTreeNewCallback(
 
                             if (PhGetAccessEntries(PhGetStringOrEmpty(handleItem->TypeName), &accessEntries, &numberOfAccessEntries))
                             {
-                                node->GrantedAccessSymbolicText = PhGetAccessString(handleItem->GrantedAccess, accessEntries, numberOfAccessEntries);
+                                node->GrantedAccessSymbolicText = PhGetAccessStringForDisplay(handleItem->GrantedAccess, accessEntries, numberOfAccessEntries);
                                 PhFree(accessEntries);
                             }
                         }
@@ -670,7 +674,7 @@ BOOLEAN NTAPI PhpHandleTreeNewCallback(
                     }
                     else
                     {
-                        PhInitializeStringRef(&getCellText->Text, L"Resolving...");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Resolving..."));
                     }
                 }
                 break;

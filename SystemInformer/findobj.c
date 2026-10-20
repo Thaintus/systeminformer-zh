@@ -82,6 +82,7 @@ typedef struct _PHP_OBJECT_SEARCH_RESULT
     PPH_STRING TypeName;
     PPH_STRING ObjectName;
     PPH_STRING BestObjectName;
+    PPH_STRING DisplayBestObjectName;
 
     SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX Info;
 } PHP_OBJECT_SEARCH_RESULT, *PPHP_OBJECT_SEARCH_RESULT;
@@ -110,6 +111,7 @@ typedef struct _PH_HANDLE_OBJECT_TREE_ROOT_NODE
     PPH_STRING TypeNameString;
     PPH_STRING ObjectNameString;
     PPH_STRING BestObjectName;
+    PPH_STRING DisplayBestObjectName;
     PPH_STRING GrantedAccessSymbolicText;
     WCHAR HandleString[PH_PTR_STR_LEN_1];
     WCHAR ObjectString[PH_PTR_STR_LEN_1];
@@ -152,7 +154,7 @@ END_SORT_FUNCTION
 
 BEGIN_SORT_FUNCTION(Name)
 {
-    sortResult = PhCompareStringWithNullSortOrder(node1->BestObjectName, node2->BestObjectName, context->TreeNewSortOrder, FALSE);
+    sortResult = PhCompareStringWithNullSortOrder(node1->DisplayBestObjectName, node2->DisplayBestObjectName, context->TreeNewSortOrder, FALSE);
 }
 END_SORT_FUNCTION
 
@@ -228,6 +230,7 @@ VOID PhpDestroyHandleObjectNode(
     PhClearReference(&Node->TypeNameString);
     PhClearReference(&Node->ObjectNameString);
     PhClearReference(&Node->BestObjectName);
+    PhClearReference(&Node->DisplayBestObjectName);
     PhClearReference(&Node->GrantedAccessSymbolicText);
 
     PhFree(Node);
@@ -382,7 +385,7 @@ BOOLEAN NTAPI PhpHandleObjectTreeNewCallback(
                 getCellText->Text = PhGetStringRef(node->TypeNameString);
                 break;
             case PH_OBJECT_SEARCH_TREE_COLUMN_NAME:
-                getCellText->Text = PhGetStringRef(node->BestObjectName);
+                getCellText->Text = PhGetStringRef(node->DisplayBestObjectName);
                 break;
             case PH_OBJECT_SEARCH_TREE_COLUMN_HANDLE:
                 PhInitializeStringRefLongHint(&getCellText->Text, node->HandleString);
@@ -565,14 +568,14 @@ VOID PhpInitializeHandleObjectTree(
     TreeNew_SetCallback(Context->TreeNewHandle, PhpHandleObjectTreeNewCallback, Context);
 
     // Default columns
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_PROCESS, TRUE, L"Process", 100, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_TYPE, TRUE, L"Type", 100, PH_ALIGN_LEFT, 1, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_NAME, TRUE, L"Name", 200, PH_ALIGN_LEFT, 2, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_HANDLE, TRUE, L"Handle", 80, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_PROCESS, TRUE, PhLocalizeString(L"Process"), 100, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_TYPE, TRUE, PhLocalizeString(L"Type"), 100, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_NAME, TRUE, PhLocalizeString(L"Name"), 200, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_HANDLE, TRUE, PhLocalizeString(L"Handle"), 80, PH_ALIGN_LEFT, 3, 0);
     // Customizable columns
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_OBJECTADDRESS, FALSE, L"Object address", 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_ORIGINALNAME, FALSE, L"Original name", 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_GRANTEDACCESS, FALSE, L"Granted access", 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_OBJECTADDRESS, FALSE, PhLocalizeString(L"Object address"), 80, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_ORIGINALNAME, FALSE, PhLocalizeString(L"Original name"), 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_OBJECT_SEARCH_TREE_COLUMN_GRANTEDACCESS, FALSE, PhLocalizeString(L"Granted access"), 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
 
     TreeNew_SetTriState(Context->TreeNewHandle, TRUE);
     TreeNew_SetRedraw(Context->TreeNewHandle, TRUE);
@@ -698,7 +701,7 @@ VOID PhpPopulateObjectTypes(
     objectTypeList = PhCreateList(100);
 
     // Add a custom object type for searching all objects.
-    ComboBox_AddString(Context->TypeWindowHandle, L"Everything");
+    PhAddComboBoxStringForDisplay(Context->TypeWindowHandle, L"Everything");
     ComboBox_SetCurSel(Context->TypeWindowHandle, 0);
 
     // Enumerate the available object types.
@@ -792,10 +795,12 @@ VOID PhpFindObjectAddResultEntries(
         objectNode = PhpAddHandleObjectNode(Context, searchResult->Handle);
         objectNode->ProcessId = searchResult->ProcessId;
         objectNode->ResultType = searchResult->ResultType;
-        objectNode->ClientIdName = PhGetClientIdNameEx(&clientId, processItem ? processItem->ProcessName : NULL);
+        objectNode->ClientIdName = PhGetClientIdNameExForDisplay(&clientId, processItem ? processItem->ProcessName : NULL);
         objectNode->TypeNameString = searchResult->TypeName;
         objectNode->ObjectNameString = searchResult->ObjectName;
         objectNode->BestObjectName = searchResult->BestObjectName;
+        objectNode->DisplayBestObjectName = searchResult->DisplayBestObjectName;
+
         objectNode->HandleInfo = searchResult->Info;
         PhPrintPointer(objectNode->HandleString, searchResult->Handle);
 
@@ -812,7 +817,7 @@ VOID PhpFindObjectAddResultEntries(
 
             if (PhGetAccessEntries(PhGetStringOrEmpty(searchResult->TypeName), &accessEntries, &numberOfAccessEntries))
             {
-                objectNode->GrantedAccessSymbolicText = PhGetAccessString(searchResult->Info.GrantedAccess, accessEntries, numberOfAccessEntries);
+                objectNode->GrantedAccessSymbolicText = PhGetAccessStringForDisplay(searchResult->Info.GrantedAccess, accessEntries, numberOfAccessEntries);
                 PhFree(accessEntries);
             }
 
@@ -829,6 +834,11 @@ VOID PhpFindObjectAddResultEntries(
             }
         }
 
+        searchResult->TypeName = NULL;
+        searchResult->ObjectName = NULL;
+        searchResult->BestObjectName = NULL;
+        searchResult->DisplayBestObjectName = NULL;
+
         if (processItem)
         {
             PhDereferenceObject(processItem);
@@ -843,6 +853,15 @@ VOID PhpFindObjectAddResultEntries(
     PhReleaseQueuedLockExclusive(&Context->SearchResultsLock);
 }
 
+static VOID PhpFreeObjectSearchResult(PPHP_OBJECT_SEARCH_RESULT Result)
+{
+    PhClearReference(&Result->TypeName);
+    PhClearReference(&Result->ObjectName);
+    PhClearReference(&Result->BestObjectName);
+    PhClearReference(&Result->DisplayBestObjectName);
+    PhFree(Result);
+}
+
 VOID PhpFindObjectClearResultEntries(
     _In_ PPH_HANDLE_SEARCH_CONTEXT Context
     )
@@ -852,7 +871,7 @@ VOID PhpFindObjectClearResultEntries(
     Context->SearchResultsAddIndex = 0;
 
     for (ULONG i = 0; i < Context->SearchResults->Count; i++)
-        PhFree(Context->SearchResults->Items[i]);
+        PhpFreeObjectSearchResult(Context->SearchResults->Items[i]);
 
     PhClearList(Context->SearchResults);
 }
@@ -891,24 +910,35 @@ static NTSTATUS NTAPI SearchHandleFunction(
 {
     PSEARCH_HANDLE_CONTEXT handleContext = Parameter;
     PPH_HANDLE_SEARCH_CONTEXT context = handleContext->WindowContext;
-    PPH_STRING typeName;
-    PPH_STRING objectName;
-    PPH_STRING bestObjectName;
+    PPH_STRING typeName = NULL;
+    PPH_STRING objectName = NULL;
+    PPH_STRING bestObjectName = NULL;
+    PPH_STRING displayBestObjectName = NULL;
+    NTSTATUS subStatus;
+    static const PH_HANDLE_NAME_DISPLAY_CALLBACKS callbacks = {
+        PhGetClientIdName, PhGetClientIdNameWithDisplay
+    };
 
-    if (NT_SUCCESS(PhGetHandleInformation(
+    if (NT_SUCCESS(PhGetHandleInformationExWithDisplay(
         handleContext->ProcessHandle,
         handleContext->HandleInfo->HandleValue,
         handleContext->HandleInfo->ObjectTypeIndex,
+        0,
+        &subStatus,
         NULL,
         &typeName,
         &objectName,
-        &bestObjectName
-        )))
+        &bestObjectName,
+        NULL,
+        &displayBestObjectName,
+        &callbacks
+        )) && NT_SUCCESS(subStatus))
     {
         if (
             PhSearchControlMatchPointer(context->SearchMatchHandle, handleContext->HandleInfo->Object) ||
             PhSearchControlMatchPointer(context->SearchMatchHandle, handleContext->HandleInfo->HandleValue) ||
-            ((context->SearchAll || MatchSearchString(context, &objectName->sr) || MatchSearchString(context, &bestObjectName->sr)) &&
+            ((context->SearchAll || MatchSearchString(context, &objectName->sr) || MatchSearchString(context, &bestObjectName->sr) ||
+                (displayBestObjectName && MatchSearchString(context, &displayBestObjectName->sr))) &&
             MatchTypeString(context, &typeName->sr)))
         {
             PPHP_OBJECT_SEARCH_RESULT searchResult;
@@ -921,6 +951,7 @@ static NTSTATUS NTAPI SearchHandleFunction(
             searchResult->TypeName = typeName;
             searchResult->ObjectName = objectName;
             searchResult->BestObjectName = bestObjectName;
+            searchResult->DisplayBestObjectName = displayBestObjectName;
             searchResult->Info = *handleContext->HandleInfo;
 
             PhAcquireQueuedLockExclusive(&context->SearchResultsLock);
@@ -931,8 +962,17 @@ static NTSTATUS NTAPI SearchHandleFunction(
         {
             PhDereferenceObject(typeName);
             PhDereferenceObject(objectName);
-            PhDereferenceObject(bestObjectName);
+            PhClearReference(&bestObjectName);
+            PhClearReference(&displayBestObjectName);
         }
+    }
+
+    else
+    {
+        PhClearReference(&typeName);
+        PhClearReference(&objectName);
+        PhClearReference(&bestObjectName);
+        PhClearReference(&displayBestObjectName);
     }
 
     if (handleContext->NeedToFree)
@@ -986,6 +1026,7 @@ static BOOLEAN NTAPI EnumModulesCallback(
         searchResult->Handle = Module->BaseAddress;
         searchResult->TypeName = PhCreateString(typeName);
         PhSetReference(&searchResult->BestObjectName, filenameWin32);
+        PhSetReference(&searchResult->DisplayBestObjectName, filenameWin32);
         PhSetReference(&searchResult->ObjectName, Module->FileName);
 
         PhAcquireQueuedLockExclusive(&context->SearchResultsLock);
@@ -1105,7 +1146,7 @@ NTSTATUS PhpFindObjectsThreadStart(
 
                     if (!NT_SUCCESS(status))
                     {
-                        PhShowStatus(NULL, L"Unidentified third party object.", status, 0);
+                        PhShowStatus(NULL, PhLocalizeString(L"Unidentified third party object."), status, 0);
                     }
                 }
             }
@@ -1166,7 +1207,7 @@ VOID PhpFindObjectsDeleteProcedure(
     if (context->SearchResults)
     {
         for (ULONG i = 0; i < context->SearchResults->Count; i++)
-            PhFree(context->SearchResults->Items[i]);
+            PhpFreeObjectSearchResult(context->SearchResults->Items[i]);
 
         PhClearList(context->SearchResults);
         PhClearReference(&context->SearchResults);
@@ -1253,7 +1294,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchWindowHandle,
-                L"Find Handles or DLLs",
+                PhLocalizeString(L"Find Handles or DLLs"),
                 SETTING_SEARCH_FIND_OBJECTS_REGEX,
                 SETTING_SEARCH_FIND_OBJECTS_CASE_SENSITIVE,
                 PhFindObjectsSearchControlCallback,
@@ -1369,7 +1410,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
                         // Setup search parameters.
 
                         context->SearchAll = !!PhIsNullOrEmptyString(PhaGetWindowText(context->SearchWindowHandle));
-                        PhMoveReference(&context->SearchTypeString, PhGetWindowText(context->TypeWindowHandle));
+                        PhMoveReference(&context->SearchTypeString, PhGetComboBoxOriginalString(context->TypeWindowHandle));
 
                         // Clean up previous results.
 
@@ -1385,7 +1426,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
                             break;
                         }
 
-                        PhSetDialogItemText(hwndDlg, IDOK, L"Cancel");
+                        PhSetDialogItemText(hwndDlg, IDOK, PhLocalizeString(L"Cancel"));
 
                         PhSetCursor(PhLoadCursor(NULL, IDC_APPSTARTING));
                     }
@@ -1415,13 +1456,13 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
                     if (numberOfHandleObjectNodes != 0)
                     {
                         menu = PhCreateEMenu();
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_CLOSE, L"C&lose\bDel", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_CLOSE, PhLocalizeString(L"C&lose\bDel"), NULL, NULL), ULONG_MAX);
                         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_GOTOOWNINGPROCESS, L"Go to &process...", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_GOTOOWNINGPROCESS, PhLocalizeString(L"Go to &process..."), NULL, NULL), ULONG_MAX);
                         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_PROPERTIES, L"Prope&rties", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_PROPERTIES, PhLocalizeString(L"Prope&rties"), NULL, NULL), ULONG_MAX);
                         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_COPY, L"&Copy\bCtrl+C", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_OBJECT_COPY, PhLocalizeString(L"&Copy\bCtrl+C"), NULL, NULL), ULONG_MAX);
                         PhInsertCopyCellEMenuItem(menu, ID_OBJECT_COPY, context->TreeNewHandle, contextMenuEvent->Column);
                         PhSetFlagsEMenuItem(menu, ID_OBJECT_PROPERTIES, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
                         PhpInitializeFindObjMenu(menu, handleObjectNodes, numberOfHandleObjectNodes);
@@ -1470,9 +1511,9 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
 
                     if (numberOfHandleObjectNodes != 0 && PhShowConfirmMessage(
                         hwndDlg,
-                        L"close",
-                        numberOfHandleObjectNodes == 1 ? L"the selected handle" : L"the selected handles",
-                        L"Closing handles may cause system instability and data corruption.",
+                        PhLocalizeString(L"close"),
+                        numberOfHandleObjectNodes == 1 ? PhLocalizeString(L"the selected handle") : PhLocalizeString(L"the selected handles"),
+                        PhLocalizeString(L"Closing handles may cause system instability and data corruption."),
                         FALSE
                         ))
                     {
@@ -1531,9 +1572,9 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
                                     {
                                         if (!PhShowConfirmMessage(
                                             hwndDlg,
-                                            L"close",
-                                            L"critical handle(s)",
-                                            L"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.\r\n\r\n",
+                                            PhLocalizeString(L"close"),
+                                            PhLocalizeString(L"critical handle(s)"),
+                                            PhLocalizeString(L"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.\r\n\r\n"),
                                             TRUE
                                             ))
                                         {
@@ -1571,7 +1612,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
                             if (!NT_SUCCESS(status))
                             {
                                 if (!PhShowContinueStatus(hwndDlg,
-                                    PhaFormatString(L"Unable to close \"%s\"", PhGetStringOrDefault(handleObjectNodes[i]->BestObjectName, L"??"))->Buffer,
+                                    PhaFormatString(PhLocalizeString(L"Unable to close \"%s\""), PhGetStringOrDefault(handleObjectNodes[i]->DisplayBestObjectName, L"??"))->Buffer,
                                     status,
                                     0
                                     ))
@@ -1620,7 +1661,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
                         }
                         else
                         {
-                            PhShowStatus(hwndDlg, L"The process does not exist.", STATUS_INVALID_CID, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"The process does not exist."), STATUS_INVALID_CID, 0);
                         }
                     }
                 }
@@ -1645,6 +1686,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
 
                             if (!PhIsNullOrEmptyString(handleObjectNode->BestObjectName))
                                 handleItem->BestObjectName = PhReferenceObject(handleObjectNode->BestObjectName);
+                            PhSetHandleItemNameForDisplay(handleItem, handleObjectNode->DisplayBestObjectName);
 
                             PhShowHandleProperties(
                                 hwndDlg,
@@ -1725,7 +1767,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
 
             // Add the result count to the window title. (dmex)
             PhSetWindowText(hwndDlg, PhaFormatString(
-                L"%s (%lu results)",
+                PhLocalizeString(L"%s (%lu results)"),
                 PhGetStringOrEmpty(context->WindowText),
                 context->SearchResultsAddIndex
                 )->Buffer);
@@ -1735,7 +1777,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
             context->SearchThreadHandle = NULL;
             context->SearchStop = FALSE;
 
-            PhSetDialogItemText(hwndDlg, IDOK, L"Find");
+            PhSetDialogItemText(hwndDlg, IDOK, PhLocalizeString(L"Find"));
             EnableWindow(GetDlgItem(hwndDlg, IDOK), TRUE);
             PhSetCursor(PhLoadCursor(NULL, IDC_ARROW));
 
@@ -1743,9 +1785,9 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
             {
                 PhShowWarning2(
                     hwndDlg,
-                    L"Unable to search for handles because the total number of handles on the system is too large.",
+                    PhLocalizeString(L"Unable to search for handles because the total number of handles on the system is too large."),
                     L"%s",
-                    L"Please check if there are any processes with an extremely large number of handles open."
+                    PhLocalizeString(L"Please check if there are any processes with an extremely large number of handles open.")
                     );
             }
         }
@@ -1816,7 +1858,7 @@ VOID PhShowFindObjectsDialog(
     {
         if (!NT_SUCCESS(PhCreateThreadEx(&PhFindObjectsThreadHandle, PhpFindObjectsDialogThreadStart, ParentWindowHandle)))
         {
-            PhShowStatus(ParentWindowHandle, L"Unable to create the window.", 0, ERROR_OUTOFMEMORY);
+            PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), 0, ERROR_OUTOFMEMORY);
             return;
         }
 

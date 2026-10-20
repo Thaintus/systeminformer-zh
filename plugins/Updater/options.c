@@ -35,9 +35,9 @@ INT_PTR CALLBACK OptionsDlgProc(
                 Button_SetCheck(GetDlgItem(WindowHandle, IDC_AUTOCHECKBOX), BST_CHECKED);
 
                 comboBoxHandle = GetDlgItem(WindowHandle, IDC_UPDATE_INTERVAL);
-                ComboBox_AddString(comboBoxHandle, L"1 day");
-                ComboBox_AddString(comboBoxHandle, L"1 week");
-                ComboBox_AddString(comboBoxHandle, L"1 month");
+                ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"update-interval", L"1 day"));
+                ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"update-interval", L"1 week"));
+                ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"update-interval", L"1 month"));
 
                 updateInterval = PhGetIntegerSetting(SETTING_NAME_UPDATE_INTERVAL);
                 switch (updateInterval)
@@ -71,10 +71,10 @@ INT_PTR CALLBACK OptionsDlgProc(
                     timeString = PhaFormatDateTime(&timeFields);
 
                     PhQuerySystemTime(&currentTime);
-                    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(currentTime.QuadPart - lastTimeUpdateTicks.QuadPart));
+                    timeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(currentTime.QuadPart - lastTimeUpdateTicks.QuadPart));
 
                     PhSetDialogItemText(WindowHandle, IDC_TEXT, PhaFormatString(
-                        L"Last update check: %s (%s ago)",
+                        PhLocalizeString(L"Last update check: %s (%s ago)"),
                         PhGetStringOrEmpty(timeString),
                         PhGetStringOrEmpty(timeRelativeString)
                         )->Buffer);
@@ -89,9 +89,9 @@ INT_PTR CALLBACK OptionsDlgProc(
                     time.QuadPart = time.QuadPart - currentTime.QuadPart;
                     if (time.QuadPart > 0)
                     {
-                        timeRelativeString = PH_AUTO(PhFormatTimeSpanRelative(time.QuadPart));
+                        timeRelativeString = PH_AUTO(PhFormatTimeSpanRelativeForDisplay(time.QuadPart));
                         PhSetDialogItemText(WindowHandle, IDC_TEXT2, PhaFormatString(
-                            L"Next update check: %s (%s)",
+                            PhLocalizeString(L"Next update check: %s (%s)"),
                             PhGetStringOrEmpty(timeString),
                             PhGetStringOrEmpty(timeRelativeString)
                             )->Buffer);
@@ -99,7 +99,7 @@ INT_PTR CALLBACK OptionsDlgProc(
                     else
                     {
                         PhSetDialogItemText(WindowHandle, IDC_TEXT2, PhaFormatString(
-                            L"Next update check: %s",
+                            PhLocalizeString(L"Next update check: %s"),
                             PhGetStringOrEmpty(timeString)
                             )->Buffer);
                     }
@@ -586,10 +586,10 @@ INT_PTR CALLBACK TextDlgProc(
 
             PhSetListViewStyle(context->ListViewHandle, FALSE, FALSE); // TRUE, TRUE (tooltips)
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, L"Date");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, L"Author");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, L"Comments");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, L"Commit");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Date"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Author"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, PhLocalizeString(L"Comments"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, PhLocalizeString(L"Commit"));
             PhSetExtendedListView(context->ListViewHandle);
 
             PhLoadListViewColumnsFromSetting(SETTING_NAME_CHANGELOG_COLUMNS, context->ListViewHandle);
@@ -860,9 +860,9 @@ INT_PTR CALLBACK TextDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"View on Github", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"View on Github"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, 2, context->ListViewHandle);
 
                     item = PhShowEMenu(

@@ -178,11 +178,11 @@ BOOLEAN PhSipIoSectionCallback(
             ioOther = PhGetItemCircularBuffer_ULONG64(&PhIoOtherHistory, getTooltipText->Index);
 
             // R: %s\nW: %s\nO: %s%s\n%s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
             PhInitFormatSize(&format[1], ioRead);
-            PhInitFormatS(&format[2], L"\nW: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
             PhInitFormatSize(&format[3], ioWrite);
-            PhInitFormatS(&format[4], L"\nO: ");
+            PhInitFormatS(&format[4], PhLocalizeStringContext(L"disk", L"\nO: "));
             PhInitFormatSize(&format[5], ioOther);
             PhInitFormatSR(&format[6], PH_AUTO_T(PH_STRING, PhSipGetMaxIoString(getTooltipText->Index))->sr);
             PhInitFormatC(&format[7], L'\n');
@@ -200,9 +200,9 @@ BOOLEAN PhSipIoSectionCallback(
             drawPanel->Title = PhCreateString(L"I/O");
 
             // R+O: %s\nW: %s
-            PhInitFormatS(&format[0], L"R+O: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R+O: "));
             PhInitFormatSizeWithPrecision(&format[1], PhIoReadDelta.Delta + PhIoOtherDelta.Delta, 1);
-            PhInitFormatS(&format[2], L"\nW: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
             PhInitFormatSizeWithPrecision(&format[3], PhIoWriteDelta.Delta, 1);
 
             drawPanel->SubTitle = PhFormat(format, RTL_NUMBER_OF(format), 64);
@@ -640,7 +640,7 @@ BOOLEAN NTAPI PhSipNotifyIoReadGraph(
                     ioRead = PhGetItemCircularBuffer_ULONG64(&PhIoReadHistory, getTooltipText->Index);
 
                     // R: %s\nW: %s\nO: %s%s\n%s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
                     PhInitFormatSize(&format[1], ioRead);
                     PhInitFormatSR(&format[2], PH_AUTO_T(PH_STRING, PhSipGetMaxIoString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[3], L'\n');
@@ -763,7 +763,7 @@ BOOLEAN PhSipNotifyIoWriteGraph(
                     ioWrite = PhGetItemCircularBuffer_ULONG64(&PhIoWriteHistory, getTooltipText->Index);
 
                     // W: %s\n%s
-                    PhInitFormatS(&format[0], L"W: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"W: "));
                     PhInitFormatSize(&format[1], ioWrite);
                     PhInitFormatSR(&format[2], PH_AUTO_T(PH_STRING, PhSipGetMaxIoString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[3], L'\n');
@@ -884,7 +884,7 @@ BOOLEAN PhSipNotifyIoOtherGraph(
                     ioOther = PhGetItemCircularBuffer_ULONG64(&PhIoOtherHistory, getTooltipText->Index);
 
                     // O: %s\n%s
-                    PhInitFormatS(&format[0], L"O: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"O: "));
                     PhInitFormatSize(&format[1], ioOther);
                     PhInitFormatSR(&format[2], PH_AUTO_T(PH_STRING, PhSipGetMaxIoString(getTooltipText->Index))->sr);
                     PhInitFormatC(&format[3], L'\n');
@@ -1101,9 +1101,9 @@ PPH_STRING PhSipGetMaxIoString(
             PhInitFormatSR(&format[1], maxProcessRecord->ProcessName->sr);
             PhInitFormatS(&format[2], L" (");
             PhInitFormatU(&format[3], HandleToUlong(maxProcessRecord->ProcessId));
-            PhInitFormatS(&format[4], L"): R+O: ");
+            PhInitFormatS(&format[4], PhLocalizeString(L"): R+O: "));
             PhInitFormatSize(&format[5], maxIoReadOther);
-            PhInitFormatS(&format[6], L", W: ");
+            PhInitFormatS(&format[6], PhLocalizeStringContext(L"disk", L", W: "));
             PhInitFormatSize(&format[7], maxIoWrite);
 
             maxUsageString = PhFormat(format, RTL_NUMBER_OF(format), 128);
@@ -1115,9 +1115,9 @@ PPH_STRING PhSipGetMaxIoString(
             // \n%s: R+O: %s, W: %s
             PhInitFormatC(&format[0], L'\n');
             PhInitFormatSR(&format[1], maxProcessRecord->ProcessName->sr);
-            PhInitFormatS(&format[2], L": R+O: ");
+            PhInitFormatS(&format[2], PhLocalizeString(L": R+O: "));
             PhInitFormatSize(&format[3], maxIoReadOther);
-            PhInitFormatS(&format[4], L", W: ");
+            PhInitFormatS(&format[4], PhLocalizeStringContext(L"disk", L", W: "));
             PhInitFormatSize(&format[5], maxIoWrite);
 
             maxUsageString = PhFormat(format, RTL_NUMBER_OF(format), 128);

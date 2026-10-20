@@ -110,7 +110,7 @@ static PPH_STRING PhpGetStringForSelectedLogEntries(
     {
         PPH_LOG_ENTRY entry;
         SYSTEMTIME systemTime;
-        PCPH_STRINGREF string;
+        PH_STRINGREF string;
         PPH_STRING temp;
         ULONG itemState;
 
@@ -134,10 +134,10 @@ static PPH_STRING PhpGetStringForSelectedLogEntries(
         PhDereferenceObject(temp);
         PhAppendStringBuilder2(&stringBuilder, L": ");
 
-        string = PhFormatLogType(entry);
-        PhAppendStringBuilder(&stringBuilder, string);
+        string = PhLocalizeStringRef(PhFormatLogType(entry));
+        PhAppendStringBuilder(&stringBuilder, &string);
         PhAppendStringBuilder2(&stringBuilder, L" ");
-        temp = PhFormatLogEntry(entry);
+        temp = PhFormatLogEntryForDisplay(entry);
         PhAppendStringBuilder(&stringBuilder, &temp->sr);
         PhDereferenceObject(temp);
         PhAppendStringBuilder2(&stringBuilder, L"\r\n");
@@ -183,10 +183,10 @@ INT_PTR CALLBACK PhpLogDlgProc(
             PhSetListViewStyle(ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(ListViewHandle, L"explorer");
             PhSetExtendedListView(ListViewHandle);
-            PhListView_AddColumn(ListViewContext, 0, 0, 0, LVCFMT_LEFT, 140, L"Time");
-            PhListView_AddColumn(ListViewContext, 1, 1, 1, LVCFMT_LEFT, 140, L"Type");
-            PhListView_AddColumn(ListViewContext, 2, 2, 2, LVCFMT_LEFT, 260, L"Message");
-            PhListView_AddColumn(ListViewContext, 3, 3, 3, LVCFMT_LEFT, 200, L"Extra");
+            PhListView_AddColumn(ListViewContext, 0, 0, 0, LVCFMT_LEFT, 140, PhLocalizeString(L"Time"));
+            PhListView_AddColumn(ListViewContext, 1, 1, 1, LVCFMT_LEFT, 140, PhLocalizeString(L"Type"));
+            PhListView_AddColumn(ListViewContext, 2, 2, 2, LVCFMT_LEFT, 260, PhLocalizeString(L"Message"));
+            PhListView_AddColumn(ListViewContext, 3, 3, 3, LVCFMT_LEFT, 200, PhLocalizeString(L"Extra"));
             PhLoadListViewColumnsFromSetting(SETTING_LOG_LIST_VIEW_COLUMNS, ListViewHandle);
 
             PhInitializeLayoutManager(&WindowLayoutManager, hwndDlg);
@@ -314,7 +314,7 @@ INT_PTR CALLBACK PhpLogDlgProc(
                         }
 
                         if (!NT_SUCCESS(status))
-                            PhShowStatus(hwndDlg, L"Unable to create the file", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the file"), status, 0);
                     }
 
                     PhFreeFileDialog(fileDialog);
@@ -358,10 +358,10 @@ INT_PTR CALLBACK PhpLogDlgProc(
                     {
                         if (FlagOn(dispInfo->item.mask, LVIF_TEXT))
                         {
-                            PCPH_STRINGREF string;
+                            PH_STRINGREF string;
 
-                            string = PhFormatLogType(entry);
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, string->Buffer, _TRUNCATE);
+                            string = PhLocalizeStringRef(PhFormatLogType(entry));
+                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, string.Buffer, _TRUNCATE);
                         }
                     }
                     else if (dispInfo->item.iSubItem == 2)
@@ -370,7 +370,7 @@ INT_PTR CALLBACK PhpLogDlgProc(
                         {
                             PPH_STRING string;
 
-                            string = PhFormatLogEntry(entry);
+                            string = PhFormatLogEntryForDisplay(entry);
                             wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, string->Buffer, _TRUNCATE);
                             PhDereferenceObject(string);
                         }
@@ -418,7 +418,7 @@ INT_PTR CALLBACK PhpLogDlgProc(
                         }
                         else
                         {
-                            PhShowStatus(hwndDlg, L"The process does not exist.", STATUS_INVALID_CID, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"The process does not exist."), STATUS_INVALID_CID, 0);
                         }
                     }
                     else if (entry->Type >= PH_LOG_ENTRY_SERVICE_FIRST && entry->Type <= PH_LOG_ENTRY_SERVICE_LAST)
@@ -476,7 +476,7 @@ INT_PTR CALLBACK PhpLogDlgProc(
                 if (PhGetSelectedListViewItemParams(ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, ListViewHandle);
 
                     item = PhShowEMenu(

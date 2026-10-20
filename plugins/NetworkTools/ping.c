@@ -428,8 +428,8 @@ INT_PTR CALLBACK NetworkPingWndProc(
             else
                 PhCenterWindow(hwndDlg, context->ParentWindowHandle);
 
-            PhSetWindowText(hwndDlg, PhaFormatString(L"Ping %s", context->RemoteAddressString)->Buffer);
-            PhSetWindowText(context->StatusHandle, PhaFormatString(L"Pinging %s with %lu bytes of data...",
+            PhSetWindowText(hwndDlg, PhaFormatString(PhLocalizeString(L"Ping %s"), context->RemoteAddressString)->Buffer);
+            PhSetWindowText(context->StatusHandle, PhaFormatString(PhLocalizeString(L"Pinging %s with %lu bytes of data..."),
                 context->RemoteAddressString,
                 PhGetIntegerSetting(SETTING_NAME_PING_SIZE))->Buffer
                 );
@@ -530,27 +530,27 @@ INT_PTR CALLBACK NetworkPingWndProc(
             }
 
             PhSetDialogItemText(hwndDlg, IDC_ICMP_AVG, PhaFormatString(
-                L"Average: %.2f ms", pingAvgMeanValue)->Buffer);
+                PhLocalizeString(L"Average: %.2f ms"), pingAvgMeanValue)->Buffer);
             PhSetDialogItemText(hwndDlg, IDC_ICMP_MIN, PhaFormatString(
-                L"Minimum: %.2f ms", context->PingMinMs)->Buffer);
+                PhLocalizeString(L"Minimum: %.2f ms"), context->PingMinMs)->Buffer);
             PhSetDialogItemText(hwndDlg, IDC_ICMP_MAX, PhaFormatString(
-                L"Maximum: %.2f ms", context->PingMaxMs)->Buffer);
+                PhLocalizeString(L"Maximum: %.2f ms"), context->PingMaxMs)->Buffer);
 
             PhSetDialogItemText(hwndDlg, IDC_PINGS_SENT, PhaFormatString(
-                L"Pings sent: %lu", context->PingSentCount)->Buffer);
+                PhLocalizeString(L"Pings sent: %lu"), context->PingSentCount)->Buffer);
             PhSetDialogItemText(hwndDlg, IDC_PINGS_LOST, PhaFormatString(
-                L"Pings lost: %lu (%.0f%%)", context->PingLossCount,
+                PhLocalizeString(L"Pings lost: %lu (%.0f%%)"), context->PingLossCount,
                 ((FLOAT)context->PingLossCount / context->PingSentCount * 100))->Buffer);
 
             PhSetDialogItemText(hwndDlg, IDC_ICMP_STDEV, PhaFormatString(
-                L"Deviation: %.2f ms", pingDeviationValue)->Buffer);
+                PhLocalizeString(L"Deviation: %.2f ms"), pingDeviationValue)->Buffer);
             //PhSetDialogItemText(hwndDlg, IDC_ICMP_STVAR, PhaFormatString(
             //    L"Variance: %.2f ms", pingVarianceValue)->Buffer);
 
             PhSetDialogItemText(hwndDlg, IDC_BAD_HASH, PhaFormatString(
-                L"Bad replies: %lu", context->HashFailCount)->Buffer);
+                PhLocalizeString(L"Bad replies: %lu"), context->HashFailCount)->Buffer);
             PhSetDialogItemText(hwndDlg, IDC_ANON_ADDR, PhaFormatString(
-                L"Anon replies: %lu", context->UnknownAddrCount)->Buffer);
+                PhLocalizeString(L"Anon replies: %lu"), context->UnknownAddrCount)->Buffer);
         }
         break;
     case WM_NOTIFY:

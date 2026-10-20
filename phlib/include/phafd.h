@@ -200,6 +200,14 @@ PhAfdFormatSharedInfoFlags(
     _In_ PSOCK_SHARED_INFO SharedInfo
     );
 
+// Localized display; the original formatter retains its English SDK result.
+PHLIBAPI
+PPH_STRING
+NTAPI
+PhAfdFormatSharedInfoFlagsForDisplay(
+    _In_ PSOCK_SHARED_INFO SharedInfo
+    );
+
 PHLIBAPI
 PPH_STRING
 NTAPI
@@ -237,6 +245,14 @@ PhAfdFormatInterfaceOption(
     _In_ ULONG Interface
     );
 
+// Localized display; the original formatter retains its English SDK result.
+PHLIBAPI
+PPH_STRING
+NTAPI
+PhAfdFormatInterfaceOptionForDisplay(
+    _In_ ULONG Interface
+    );
+
 typedef struct _PH_AFD_SOCKET_ADDRESS_INFORMATION
 {
     BOOLEAN HasSharedInfo;
@@ -259,6 +275,16 @@ _Maybenull_
 PPH_STRING
 NTAPI
 PhAfdFormatSocketBestName(
+    _In_ PPH_AFD_SOCKET_ADDRESS_INFORMATION AddressInfo
+    );
+
+// Format an already captured address snapshot for display without changing
+// the SDK's original English formatter or querying the socket again.
+PHLIBAPI
+_Maybenull_
+PPH_STRING
+NTAPI
+PhAfdFormatSocketBestNameForDisplay(
     _In_ PPH_AFD_SOCKET_ADDRESS_INFORMATION AddressInfo
     );
 

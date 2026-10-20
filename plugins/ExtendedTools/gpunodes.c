@@ -151,7 +151,7 @@ BOOLEAN EtpGpuNodesGraphMessageCallback(
 
                             // %.2f%% (Node %lu)
                             PhInitFormatF(&format[0], gpu * 100, EtMaxPrecisionUnit);
-                            PhInitFormatS(&format[1], L"% (Node ");
+                            PhInitFormatS(&format[1], PhLocalizeString(L"% (Node "));
                             PhInitFormatU(&format[2], i);
                             PhInitFormatC(&format[3], L')');
 
@@ -211,7 +211,7 @@ BOOLEAN EtpGpuNodesGraphMessageCallback(
                                     PH_FORMAT format[2];
 
                                     // Adapter %lu
-                                    PhInitFormatS(&format[0], L"Adapter ");
+                                    PhInitFormatS(&format[0], PhLocalizeString(L"Adapter "));
                                     PhInitFormatU(&format[1], adapterIndex);
 
                                     adapterDescription = PhFormat(format, RTL_NUMBER_OF(format), 0);
@@ -228,11 +228,11 @@ BOOLEAN EtpGpuNodesGraphMessageCallback(
 
                                 // %.2f%%\nNode %lu (%s) on %s\n%s
                                 PhInitFormatF(&format[0], gpu * 100, EtMaxPrecisionUnit);
-                                PhInitFormatS(&format[1], L"%\nNode ");
+                                PhInitFormatS(&format[1], PhLocalizeString(L"%\nNode "));
                                 PhInitFormatU(&format[2], i);
                                 PhInitFormatS(&format[3], L" (");
                                 PhInitFormatSR(&format[4], adapterEngineName->sr);
-                                PhInitFormatS(&format[5], L") on ");
+                                PhInitFormatS(&format[5], PhLocalizeStringContext(L"device-node", L") on "));
                                 PhInitFormatSR(&format[6], adapterDescription->sr);
                                 PhInitFormatC(&format[7], L'\n');
                                 PhInitFormatSR(&format[8], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -245,9 +245,9 @@ BOOLEAN EtpGpuNodesGraphMessageCallback(
 
                                 // %.2f%%\nNode %lu on %s\n%s
                                 PhInitFormatF(&format[0], gpu * 100, EtMaxPrecisionUnit);
-                                PhInitFormatS(&format[1], L"%\nNode ");
+                                PhInitFormatS(&format[1], PhLocalizeString(L"%\nNode "));
                                 PhInitFormatU(&format[2], i);
-                                PhInitFormatS(&format[3], L" on ");
+                                PhInitFormatS(&format[3], PhLocalizeStringContext(L"device-node", L" on "));
                                 PhInitFormatSR(&format[4], adapterDescription->sr);
                                 PhInitFormatC(&format[5], L'\n');
                                 PhInitFormatSR(&format[6], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -326,7 +326,7 @@ VOID EtShowGpuNodesDialog(
     {
         if (!NT_SUCCESS(PhCreateThreadEx(&EtGpuNodesThreadHandle, EtpGpuNodesDialogThreadStart, ParentWindowHandle)))
         {
-            PhShowError2(ParentWindowHandle, L"Unable to create the window.", L"%s", L"");
+            PhShowError2(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), L"%s", L"");
             return;
         }
 

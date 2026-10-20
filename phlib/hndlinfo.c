@@ -13,6 +13,7 @@
 #include <ph.h>
 #include <apiimport.h>
 #include <hndlinfo.h>
+#include <localizationp.h>
 #include <json.h>
 #include <kphuser.h>
 #include <lsasup.h>
@@ -1240,21 +1241,81 @@ _Callback_ PPH_STRING PhStdGetClientIdName(
  * \param ProcessName An optional string containing the process name.
  * \return PPH_STRING A string containing the formatted client name.
  */
-PPH_STRING PhStdGetClientIdNameEx(
+// Pure formatter shared by the original and UI query paths. Captured names
+// are counted data and are never searched/replaced or queried again here.
+PPH_STRING NTAPI PhpFormatClientIdName(
     _In_ PCLIENT_ID ClientId,
-    _In_opt_ PPH_STRING ProcessName
+    _In_opt_ PCPH_STRINGREF ProcessName,
+    _In_opt_ PCPH_STRINGREF ThreadName,
+    _In_ BOOLEAN processIsTerminated,
+    _In_ BOOLEAN threadIsTerminated,
+    _In_ BOOLEAN ForDisplay
+    )
+{
+    PPH_STRING result;
+    PH_STRINGREF processNameStringRef = { 0 };
+    PH_STRINGREF threadNameStringRef = { 0 };
+
+    if (ProcessName && ProcessName->Buffer)
+        processNameStringRef = *ProcessName;
+    else
+        PhInitializeStringRef(&processNameStringRef, ForDisplay ? PhLocalizeString(L"unknown process") : L"unknown process");
+    if (ThreadName && ThreadName->Buffer)
+        threadNameStringRef = *ThreadName;
+    else
+        PhInitializeStringRef(&threadNameStringRef, ForDisplay ? PhLocalizeString(L"unnamed thread") : L"unnamed thread");
+
+    // Combine everything
+
+    if (ClientId->UniqueThread)
+    {
+        PH_FORMAT format[10];
+
+        // L"%s%.*s (%lu): %s%.*s (%lu)"
+        PhInitFormatS(&format[0], processIsTerminated ? (ForDisplay ? PhLocalizeString(L"Terminated ") : L"Terminated ") : L"");
+        PhInitFormatSR(&format[1], processNameStringRef);
+        PhInitFormatS(&format[2], L" (");
+        PhInitFormatU(&format[3], HandleToUlong(ClientId->UniqueProcess));
+        PhInitFormatS(&format[4], L"): ");
+        PhInitFormatS(&format[5], threadIsTerminated ? (ForDisplay ? PhLocalizeString(L"Terminated ") : L"Terminated ") : L"");
+        PhInitFormatSR(&format[6], threadNameStringRef);
+        PhInitFormatS(&format[7], L" (");
+        PhInitFormatU(&format[8], HandleToUlong(ClientId->UniqueThread));
+        PhInitFormatC(&format[9], L')');
+
+        result = PhFormat(format, RTL_NUMBER_OF(format), 0);
+    }
+    else
+    {
+        PH_FORMAT format[5];
+
+        // L"%s%.*s (%lu)"
+        PhInitFormatS(&format[0], processIsTerminated ? (ForDisplay ? PhLocalizeString(L"Terminated ") : L"Terminated ") : L"");
+        PhInitFormatSR(&format[1], processNameStringRef);
+        PhInitFormatS(&format[2], L" (");
+        PhInitFormatU(&format[3], HandleToUlong(ClientId->UniqueProcess));
+        PhInitFormatC(&format[4], L')');
+
+        result = PhFormat(format, RTL_NUMBER_OF(format), 0);
+    }
+
+    return result;
+}
+
+static PPH_STRING PhpStdGetClientIdNameEx(
+    _In_ PCLIENT_ID ClientId,
+    _In_opt_ PPH_STRING ProcessName,
+    _In_ BOOLEAN ForDisplay,
+    _Out_opt_ PPH_STRING *DisplayName
     )
 {
     PPH_STRING result;
     PPH_STRING processName = NULL;
     PPH_STRING threadName = NULL;
-    PH_STRINGREF processNameStringRef;
-    PH_STRINGREF threadNameStringRef;
+    PH_STRINGREF processNameStringRef = { 0 };
+    PH_STRINGREF threadNameStringRef = { 0 };
     BOOLEAN processIsTerminated = FALSE;
     BOOLEAN threadIsTerminated = FALSE;
-
-    PhInitializeStringRef(&processNameStringRef, L"unknown process");
-    PhInitializeStringRef(&threadNameStringRef, L"unnamed thread");
 
     if (PhIsNullOrEmptyString(ProcessName))
     {
@@ -1335,55 +1396,156 @@ PPH_STRING PhStdGetClientIdNameEx(
         }
     }
 
-    // Combine everything
+    result = PhpFormatClientIdName(ClientId, &processNameStringRef, &threadNameStringRef,
+        processIsTerminated, threadIsTerminated, ForDisplay);
 
-    if (ClientId->UniqueThread)
-    {
-        PH_FORMAT format[10];
-
-        // L"%s%.*s (%lu): %s%.*s (%lu)"
-        PhInitFormatS(&format[0], processIsTerminated ? L"Terminated " : L"");
-        PhInitFormatSR(&format[1], processNameStringRef);
-        PhInitFormatS(&format[2], L" (");
-        PhInitFormatU(&format[3], HandleToUlong(ClientId->UniqueProcess));
-        PhInitFormatS(&format[4], L"): ");
-        PhInitFormatS(&format[5], threadIsTerminated ? L"Terminated " : L"");
-        PhInitFormatSR(&format[6], threadNameStringRef);
-        PhInitFormatS(&format[7], L" (");
-        PhInitFormatU(&format[8], HandleToUlong(ClientId->UniqueThread));
-        PhInitFormatC(&format[9], L')');
-
-        result = PhFormat(format, RTL_NUMBER_OF(format), 0);
-    }
-    else
-    {
-        PH_FORMAT format[5];
-
-        // L"%s%.*s (%lu)"
-        PhInitFormatS(&format[0], processIsTerminated ? L"Terminated " : L"");
-        PhInitFormatSR(&format[1], processNameStringRef);
-        PhInitFormatS(&format[2], L" (");
-        PhInitFormatU(&format[3], HandleToUlong(ClientId->UniqueProcess));
-        PhInitFormatC(&format[4], L')');
-
-        result = PhFormat(format, RTL_NUMBER_OF(format), 0);
-    }
-
-    //result = PhFormatString(
-    //    ClientId->UniqueThread ? L"%s%.*s (%lu): %s%.*s (%lu)" : L"%s%.*s (%lu)",
-    //    processIsTerminated ? L"Terminated " : L"",
-    //    processNameStringRef.Length / sizeof(WCHAR),
-    //    processNameStringRef.Buffer,
-    //    HandleToUlong(ClientId->UniqueProcess),
-    //    threadIsTerminated ? L"terminated " : L"",
-    //    threadNameStringRef.Length / sizeof(WCHAR),
-    //    threadNameStringRef.Buffer,
-    //    HandleToUlong(ClientId->UniqueThread)
-    //    );
+    if (DisplayName)
+        *DisplayName = PhpFormatClientIdName(ClientId, &processNameStringRef, &threadNameStringRef,
+            processIsTerminated, threadIsTerminated, TRUE);
 
     PhClearReference(&processName);
     PhClearReference(&threadName);
 
+    return result;
+}
+
+PPH_STRING PhStdGetClientIdNameEx(
+    _In_ PCLIENT_ID ClientId,
+    _In_opt_ PPH_STRING ProcessName
+    )
+{
+    return PhpStdGetClientIdNameEx(ClientId, ProcessName, FALSE, NULL);
+}
+
+PPH_STRING PhStdGetClientIdNameExForDisplay(
+    _In_ PCLIENT_ID ClientId,
+    _In_opt_ PPH_STRING ProcessName
+    )
+{
+    return PhpStdGetClientIdNameEx(ClientId, ProcessName, TRUE, NULL);
+}
+
+
+PPH_STRING NTAPI PhStdGetClientIdNameExWithDisplay(
+    _In_ PCLIENT_ID ClientId, _In_opt_ PPH_STRING ProcessName,
+    _Out_ PPH_STRING *DisplayName)
+{
+    return PhpStdGetClientIdNameEx(ClientId, ProcessName, FALSE, DisplayName);
+}
+
+static PPH_STRING PhpGetClientIdNameWithDisplay(
+    _In_ PPH_GET_CLIENT_ID_NAME OriginalCallback, _In_ PCLIENT_ID ClientId,
+    _Out_opt_ PPH_STRING *DisplayName,
+    _In_opt_ const PH_HANDLE_NAME_DISPLAY_CALLBACKS *Callbacks)
+{
+    PPH_STRING name;
+
+    if (DisplayName && OriginalCallback)
+    {
+        if (Callbacks && OriginalCallback == Callbacks->ExpectedOriginalCallback &&
+            Callbacks->GetClientIdNameWithDisplay)
+            return Callbacks->GetClientIdNameWithDisplay(ClientId, DisplayName);
+        if (OriginalCallback == PhStdGetClientIdName)
+            return PhStdGetClientIdNameExWithDisplay(ClientId, NULL, DisplayName);
+    }
+    // Unknown plugin callbacks keep their own names byte for byte.
+    name = OriginalCallback ? OriginalCallback(ClientId) : NULL;
+    if (DisplayName)
+        *DisplayName = name ? PhReferenceObject(name) : NULL;
+    return name;
+}
+
+// Pure captured-data ALPC formatter shared with native branch fixtures.
+PPH_STRING NTAPI PhpFormatAlpcName(
+    _In_ HANDLE OwnerProcessId,
+    _In_ PKPH_ALPC_COMMUNICATION_INFORMATION Communication,
+    _In_opt_ PCPH_STRINGREF PartnerName,
+    _In_opt_ PCPH_STRINGREF PartnerDisplayName,
+    _In_opt_ PCUNICODE_STRING ConnectionPort,
+    _Out_opt_ PPH_STRING *DisplayName)
+{
+    USHORT formatCount = 0;
+    ULONG labelMask = 0;
+    ULONG nameIndex = ULONG_MAX;
+    PH_FORMAT format[5];
+    PPH_STRING result = NULL;
+
+    if (Communication->ClientCommunicationPort.OwnerProcessId == OwnerProcessId)
+    {
+        PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Client: ");
+        if (Communication->ServerCommunicationPort.OwnerProcessId)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Connection to ");
+        }
+        else if (Communication->ClientCommunicationPort.ConnectionRefused)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Refused ");
+        }
+        else if (Communication->ClientCommunicationPort.Closed)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Closed ");
+        }
+        else if (Communication->ClientCommunicationPort.Disconnected)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Disconnected ");
+        }
+        else if (Communication->ClientCommunicationPort.ConnectionPending)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Pending ");
+        }
+    }
+    else if (Communication->ServerCommunicationPort.OwnerProcessId == OwnerProcessId)
+    {
+        PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Server: ");
+        if (Communication->ClientCommunicationPort.OwnerProcessId)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L" Connection from ");
+        }
+        else if (Communication->ClientCommunicationPort.ConnectionRefused)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Refused ");
+        }
+        else if (Communication->ServerCommunicationPort.Closed)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Closed ");
+        }
+        else if (Communication->ServerCommunicationPort.Disconnected)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Disconnected ");
+        }
+        else if (Communication->ServerCommunicationPort.ConnectionPending)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Pending ");
+        }
+    }
+    else if (Communication->ConnectionPort.OwnerProcessId == OwnerProcessId)
+    {
+        PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L"Connection: ");
+    }
+
+    if (PartnerName)
+    {
+        nameIndex = formatCount;
+        PhInitFormatSR(&format[formatCount++], *PartnerName);
+
+        if (ConnectionPort && ConnectionPort->Length > 0)
+        {
+            PhpInitDisplayNameLabel(format, &formatCount, &labelMask, L" on ");
+        }
+    }
+
+    if (ConnectionPort && ConnectionPort->Length > 0)
+    {
+        PhInitFormatUCS(&format[formatCount++], ConnectionPort);
+
+    }
+
+    if (formatCount > 0)
+        result = PhpFormatDisplayName(format, formatCount, labelMask, 0,
+            nameIndex, PartnerDisplayName, DisplayName);
+
+
+    if (DisplayName && !result) *DisplayName = NULL;
     return result;
 }
 
@@ -1406,11 +1568,15 @@ NTSTATUS PhpGetBestObjectName(
     _In_ PPH_STRING ObjectName,
     _In_ PPH_STRING TypeName,
     _Out_ PPH_STRING *BestObjectName,
-    _Out_ PPH_STRING *ResolvedObjectName
+    _Out_ PPH_STRING *ResolvedObjectName,
+    _Out_opt_ PPH_STRING *DisplayBestObjectName,
+    _In_opt_ const PH_HANDLE_NAME_DISPLAY_CALLBACKS *Callbacks
     )
 {
     NTSTATUS status = STATUS_SUCCESS;
     PPH_STRING bestObjectName = NULL;
+    PPH_STRING displayName = NULL;
+    PPH_STRING *displayOutput = DisplayBestObjectName ? &displayName : NULL;
 
     PhSetReference(ResolvedObjectName, ObjectName);
 
@@ -1463,7 +1629,11 @@ NTSTATUS PhpGetBestObjectName(
                     // unresponsive socket handles (e.g. some duplicated AFD handles), then format
                     // the name here. (jxy-s)
                     if (NT_SUCCESS(PhCallPhAfdQuerySocketAddressInfoWithTimeout(dupHandle, &addressInfo)))
+                    {
                         bestObjectName = PhAfdFormatSocketBestName(&addressInfo);
+                        if (displayOutput)
+                            displayName = PhAfdFormatSocketBestNameForDisplay(&addressInfo);
+                    }
 
                     PhQueryCloseHandle(dupHandle);
                 }
@@ -1513,7 +1683,11 @@ NTSTATUS PhpGetBestObjectName(
                     {
                         static CONST PH_STRINGREF prefix = PH_STRINGREF_INIT(L"Unnamed file: ");
 
-                        PhMoveReference(&bestObjectName, PhConcatStringRef2(&prefix, &driverName->sr));
+                        PH_FORMAT format[2];
+                        PhInitFormatSR(&format[0], prefix);
+                        PhInitFormatSR(&format[1], driverName->sr);
+                        PhMoveReference(&bestObjectName, PhpFormatDisplayName(format, 2, 1, 0,
+                            ULONG_MAX, NULL, displayOutput));
                         PhDereferenceObject(driverName);
                     }
 
@@ -1548,23 +1722,33 @@ NTSTATUS PhpGetBestObjectName(
             if (handleGetClientIdName && NT_SUCCESS(PhGetJobProcessIdList(dupHandle, &processIdList)))
             {
                 PH_STRING_BUILDER sb;
+                PH_STRING_BUILDER displayBuilder;
+                PPH_STRING displayClientName = NULL;
                 ULONG i;
                 CLIENT_ID clientId;
                 PPH_STRING name;
 
                 PhInitializeStringBuilder(&sb, 40);
+                if (displayOutput) PhInitializeStringBuilder(&displayBuilder, 40);
                 clientId.UniqueThread = NULL;
 
                 for (i = 0; i < processIdList->NumberOfProcessIdsInList; i++)
                 {
                     clientId.UniqueProcess = (HANDLE)processIdList->ProcessIdList[i];
-                    name = handleGetClientIdName(&clientId);
+                    name = PhpGetClientIdNameWithDisplay(handleGetClientIdName, &clientId,
+                        displayOutput ? &displayClientName : NULL, Callbacks);
 
                     if (name)
                     {
                         PhAppendStringBuilder(&sb, &name->sr);
                         PhAppendStringBuilder2(&sb, L"; ");
+                        if (displayOutput)
+                        {
+                            PhAppendStringBuilder(&displayBuilder, displayClientName ? &displayClientName->sr : &name->sr);
+                            PhAppendStringBuilder2(&displayBuilder, L"; ");
+                        }
                         PhDereferenceObject(name);
+                        PhClearReference(&displayClientName);
                     }
                 }
 
@@ -1577,6 +1761,14 @@ NTSTATUS PhpGetBestObjectName(
                     PhAppendStringBuilder2(&sb, L"(No processes)");
 
                 bestObjectName = PhFinalStringBuilderString(&sb);
+                if (displayOutput)
+                {
+                    if (displayBuilder.String->Length != 0)
+                        PhRemoveEndStringBuilder(&displayBuilder, 2);
+                    if (displayBuilder.String->Length == 0)
+                        PhAppendStringBuilder2(&displayBuilder, PhLocalizeString(L"(No processes)"));
+                    displayName = PhFinalStringBuilderString(&displayBuilder);
+                }
             }
 
             PhQueryCloseHandle(dupHandle);
@@ -1640,7 +1832,7 @@ NTSTATUS PhpGetBestObjectName(
             }
 
             if (handleGetClientIdName)
-                bestObjectName = handleGetClientIdName(&clientId);
+                bestObjectName = PhpGetClientIdNameWithDisplay(handleGetClientIdName, &clientId, displayOutput, Callbacks);
         }
         break;
     case PhHandleObjectTypeSection:
@@ -1750,7 +1942,8 @@ NTSTATUS PhpGetBestObjectName(
                     PhInitFormatS(&format[1], L" (");
                     PhInitFormatSize(&format[2], basicInfo.MaximumSize.QuadPart);
                     PhInitFormatC(&format[3], ')');
-                    bestObjectName = PhFormat(format, RTL_NUMBER_OF(format), 0);
+                    bestObjectName = PhpFormatDisplayName(format, RTL_NUMBER_OF(format), 1, 0,
+                        ULONG_MAX, NULL, displayOutput);
                 }
             }
 
@@ -1809,7 +2002,7 @@ NTSTATUS PhpGetBestObjectName(
             }
 
             if (handleGetClientIdName)
-                bestObjectName = handleGetClientIdName(&clientId);
+                bestObjectName = PhpGetClientIdNameWithDisplay(handleGetClientIdName, &clientId, displayOutput, Callbacks);
         }
         break;
     case PhHandleObjectTypeTmEn:
@@ -2015,7 +2208,8 @@ NTSTATUS PhpGetBestObjectName(
                     PhInitFormatX(&format[2], statistics.AuthenticationId.LowPart);
                     PhInitFormatS(&format[3], statistics.TokenType == TokenPrimary ? L" (Primary)" : L" (Impersonation)");
 
-                    bestObjectName = PhFormat(format, RTL_NUMBER_OF(format), fullName->Length + 8 + 16 + 16);
+                    bestObjectName = PhpFormatDisplayName(format, RTL_NUMBER_OF(format), 1UL << 3,
+                        fullName->Length + 8 + 16 + 16, ULONG_MAX, NULL, displayOutput);
                     PhDereferenceObject(fullName);
                 }
             }
@@ -2027,11 +2221,10 @@ NTSTATUS PhpGetBestObjectName(
         {
             PROCESS_BASIC_INFORMATION processInfo;
             KPH_ALPC_COMMUNICATION_INFORMATION commsInfo;
-            PKPH_ALPC_COMMUNICATION_NAMES_INFORMATION namesInfo;
-            USHORT formatCount = 0;
-            PH_FORMAT format[5];
+            PKPH_ALPC_COMMUNICATION_NAMES_INFORMATION namesInfo = NULL;
             PPH_STRING name = NULL;
-            CLIENT_ID clientId;
+            PPH_STRING displayClientName = NULL;
+            CLIENT_ID clientId = { 0 };
 
             if (KsiLevel() < KphLevelMed)
                 goto CleanupExit;
@@ -2040,107 +2233,32 @@ NTSTATUS PhpGetBestObjectName(
             if (!NT_SUCCESS(status))
                 goto CleanupExit;
 
-            status = KphAlpcQueryInformation(
-                ProcessHandle,
-                Handle,
-                KphAlpcCommunicationInformation,
-                &commsInfo,
-                sizeof(commsInfo),
-                NULL
-                );
+            status = KphAlpcQueryInformation(ProcessHandle, Handle, KphAlpcCommunicationInformation,
+                &commsInfo, sizeof(commsInfo), NULL);
             if (!NT_SUCCESS(status))
                 goto CleanupExit;
 
             if (!NT_SUCCESS(KphAlpcQueryCommunicationsNamesInfo(ProcessHandle, Handle, &namesInfo)))
-            {
                 namesInfo = NULL;
-            }
-
             if (commsInfo.ClientCommunicationPort.OwnerProcessId == processInfo.UniqueProcessId)
-            {
-                PhInitFormatS(&format[formatCount++], L"Client: ");
-                if (commsInfo.ServerCommunicationPort.OwnerProcessId)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Connection to ");
-                    clientId.UniqueProcess = commsInfo.ServerCommunicationPort.OwnerProcessId;
-                    clientId.UniqueThread = 0;
-                    name = PhStdGetClientIdName(&clientId);
-                }
-                else if (commsInfo.ClientCommunicationPort.ConnectionRefused)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Refused ");
-                }
-                else if (commsInfo.ClientCommunicationPort.Closed)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Closed ");
-                }
-                else if (commsInfo.ClientCommunicationPort.Disconnected)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Disconnected ");
-                }
-                else if (commsInfo.ClientCommunicationPort.ConnectionPending)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Pending ");
-                }
-            }
+                clientId.UniqueProcess = commsInfo.ServerCommunicationPort.OwnerProcessId;
             else if (commsInfo.ServerCommunicationPort.OwnerProcessId == processInfo.UniqueProcessId)
-            {
-                PhInitFormatS(&format[formatCount++], L"Server: ");
-                if (commsInfo.ClientCommunicationPort.OwnerProcessId)
-                {
-                    PhInitFormatS(&format[formatCount++], L" Connection from ");
-                    clientId.UniqueProcess = commsInfo.ClientCommunicationPort.OwnerProcessId;
-                    clientId.UniqueThread = 0;
-                    name = PhStdGetClientIdName(&clientId);
-                }
-                else if (commsInfo.ClientCommunicationPort.ConnectionRefused)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Refused ");
-                }
-                else if (commsInfo.ServerCommunicationPort.Closed)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Closed ");
-                }
-                else if (commsInfo.ServerCommunicationPort.Disconnected)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Disconnected ");
-                }
-                else if (commsInfo.ServerCommunicationPort.ConnectionPending)
-                {
-                    PhInitFormatS(&format[formatCount++], L"Pending ");
-                }
-            }
-            else if (commsInfo.ConnectionPort.OwnerProcessId == processInfo.UniqueProcessId)
-            {
-                PhInitFormatS(&format[formatCount++], L"Connection: ");
-            }
+                clientId.UniqueProcess = commsInfo.ClientCommunicationPort.OwnerProcessId;
 
-            if (name)
-            {
-                PhInitFormatSR(&format[formatCount++], name->sr);
+            if (clientId.UniqueProcess)
+                name = displayOutput ? PhStdGetClientIdNameExWithDisplay(&clientId, NULL, &displayClientName) :
+                    PhStdGetClientIdName(&clientId);
 
-                if (namesInfo && namesInfo->ConnectionPort.Length > 0)
-                {
-                    PhInitFormatS(&format[formatCount++], L" on ");
-                }
-            }
+            bestObjectName = PhpFormatAlpcName(processInfo.UniqueProcessId, &commsInfo,
+                name ? &name->sr : NULL, displayClientName ? &displayClientName->sr : NULL,
+                namesInfo ? &namesInfo->ConnectionPort : NULL, displayOutput);
 
-            if (namesInfo && namesInfo->ConnectionPort.Length > 0)
-            {
-                PhInitFormatUCS(&format[formatCount++], &namesInfo->ConnectionPort);
+            if (namesInfo && namesInfo->ConnectionPort.Length > 0 && PhIsNullOrEmptyString(*ResolvedObjectName))
+                PhMoveReference(ResolvedObjectName, PhCreateStringFromUnicodeString(&namesInfo->ConnectionPort));
 
-                if (PhIsNullOrEmptyString(*ResolvedObjectName))
-                    PhMoveReference(ResolvedObjectName, PhCreateStringFromUnicodeString(&namesInfo->ConnectionPort));
-            }
-
-            if (formatCount > 0)
-                bestObjectName = PhFormat(format, formatCount, 0);
-
-            if (name)
-                PhDereferenceObject(name);
-
-            if (namesInfo)
-                PhFree(namesInfo);
+            PhClearReference(&displayClientName);
+            PhClearReference(&name);
+            if (namesInfo) PhFree(namesInfo);
         }
         break;
     }
@@ -2150,9 +2268,12 @@ CleanupExit:
     if (PhIsNullOrEmptyString(bestObjectName))
     {
         PhSetReference(&bestObjectName, ObjectName);
+        PhClearReference(&displayName);
     }
 
     *BestObjectName = bestObjectName;
+    if (DisplayBestObjectName)
+        *DisplayBestObjectName = displayName ? displayName : (bestObjectName ? PhReferenceObject(bestObjectName) : NULL);
 
     return status;
 }
@@ -2254,6 +2375,26 @@ NTSTATUS PhGetHandleInformationEx(
     _Reserved_ PVOID *ExtraInformation
     )
 {
+    return PhGetHandleInformationExWithDisplay(ProcessHandle, Handle, ObjectTypeNumber,
+        Flags, SubStatus, BasicInformation, TypeName, ObjectName, BestObjectName,
+        ExtraInformation, NULL, NULL);
+}
+
+NTSTATUS PhGetHandleInformationExWithDisplay(
+    _In_ HANDLE ProcessHandle,
+    _In_ HANDLE Handle,
+    _In_ ULONG ObjectTypeNumber,
+    _Reserved_ ULONG Flags,
+    _Out_opt_ PNTSTATUS SubStatus,
+    _Out_opt_ POBJECT_BASIC_INFORMATION BasicInformation,
+    _Out_opt_ PPH_STRING *TypeName,
+    _Out_opt_ PPH_STRING *ObjectName,
+    _Out_opt_ PPH_STRING *BestObjectName,
+    _Reserved_ PVOID *ExtraInformation,
+    _Out_opt_ PPH_STRING *DisplayBestObjectName,
+    _In_opt_ const PH_HANDLE_NAME_DISPLAY_CALLBACKS *Callbacks
+    )
+{
     NTSTATUS status = STATUS_SUCCESS;
     NTSTATUS subStatus = STATUS_SUCCESS;
     HANDLE objectHandle = NULL;
@@ -2261,7 +2402,10 @@ NTSTATUS PhGetHandleInformationEx(
     PPH_STRING objectName = NULL;
     PPH_STRING bestObjectName = NULL;
     PPH_STRING resolvedObjectName = NULL;
+    PPH_STRING displayName = NULL;
     BOOLEAN ksienabled;
+
+    if (DisplayBestObjectName) *DisplayBestObjectName = NULL;
 
     if (ProcessHandle == NULL || Handle == NULL || Handle == NtCurrentProcess() || Handle == NtCurrentThread())
         return STATUS_INVALID_HANDLE;
@@ -2306,7 +2450,7 @@ NTSTATUS PhGetHandleInformationEx(
 
     // Exit early if we don't need to get any other information.
 
-    if (!TypeName && !ObjectName && !BestObjectName)
+    if (!TypeName && !ObjectName && !BestObjectName && !DisplayBestObjectName)
         goto CleanupExit;
 
     // Get the type name.
@@ -2323,7 +2467,7 @@ NTSTATUS PhGetHandleInformationEx(
 
     // Exit early if we don't need to get the object name.
 
-    if (!ObjectName && !BestObjectName)
+    if (!ObjectName && !BestObjectName && !DisplayBestObjectName)
         goto CleanupExit;
 
     // Get the object name.
@@ -2363,6 +2507,7 @@ NTSTATUS PhGetHandleInformationEx(
         if (
             (ksienabled && PhIsObjectTypeIndex(ObjectTypeNumber, PhHandleObjectTypeFile)) ||
             PhIsObjectTypeIndex(ObjectTypeNumber, PhHandleObjectTypeEtwRegistration) ||
+            PhIsObjectTypeIndex(ObjectTypeNumber, PhHandleObjectTypeJob) ||
             PhIsObjectTypeIndex(ObjectTypeNumber, PhHandleObjectTypeProcess) ||
             PhIsObjectTypeIndex(ObjectTypeNumber, PhHandleObjectTypeThread) ||
             PhIsObjectTypeIndex(ObjectTypeNumber, PhHandleObjectTypeToken) ||
@@ -2383,7 +2528,7 @@ NTSTATUS PhGetHandleInformationEx(
     }
 
     // Exit early if we don't need to get the best object name.
-    if (!BestObjectName)
+    if (!BestObjectName && !DisplayBestObjectName)
         goto CleanupExit;
 
     status = PhpGetBestObjectName(
@@ -2393,7 +2538,9 @@ NTSTATUS PhGetHandleInformationEx(
         objectName,
         typeName,
         &bestObjectName,
-        &resolvedObjectName
+        &resolvedObjectName,
+        DisplayBestObjectName ? &displayName : NULL,
+        Callbacks
         );
 
     if (!NT_SUCCESS(status))
@@ -2417,6 +2564,8 @@ CleanupExit:
             PhSetReference(ObjectName, objectName);
         if (BestObjectName)
             PhSetReference(BestObjectName, bestObjectName);
+        if (DisplayBestObjectName)
+            *DisplayBestObjectName = displayName ? PhReferenceObject(displayName) : NULL;
     }
 
     if (!ksienabled && objectHandle && ProcessHandle != NtCurrentProcess())
@@ -2427,6 +2576,7 @@ CleanupExit:
     PhClearReference(&typeName);
     PhClearReference(&objectName);
     PhClearReference(&bestObjectName);
+    PhClearReference(&displayName);
 
     return status;
 }

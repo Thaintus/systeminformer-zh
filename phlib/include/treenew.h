@@ -998,6 +998,19 @@ FORCEINLINE BOOLEAN PhAddTreeNewColumnEx2(
     return !!TreeNew_AddColumn(WindowHandle, &column);
 }
 
+// TreeNew copies the reference in TNM_SETEMPTYTEXT, so this local reference is
+// safe; its buffer is either the original borrowed data or the static catalog.
+FORCEINLINE LRESULT TreeNew_SetLocalizedEmptyText(
+    _In_ HWND WindowHandle,
+    _In_opt_ PCPH_STRINGREF EnglishText,
+    _In_ ULONG_PTR Flags
+    )
+{
+    PH_STRINGREF displayText = PhLocalizeStringRef(EnglishText);
+
+    return TreeNew_SetEmptyText(WindowHandle, &displayText, Flags);
+}
+
 EXTERN_C_END
 
 #endif

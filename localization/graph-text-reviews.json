@@ -1,0 +1,116 @@
+{
+  "SystemInformer/prpgperf.c": {
+    "sha256": "dce2cca87725a1e23bdcbf848262acdaf6034907d3831dd344c226ad4d7197ba",
+    "expressions": [
+      "&performanceContext->CpuGraphState.Text->sr",
+      "&performanceContext->PrivateGraphState.Text->sr",
+      "&performanceContext->IoGraphState.Text->sr"
+    ],
+    "reason": "Reviewed CPU kernel/user fractions and I/O read+other/write fragments use cpu/disk contexts. Private-memory overlay is byte size only. All counts derive from the owned PH_STRING."
+  },
+  "SystemInformer/syssccpu.c": {
+    "sha256": "81b177d27a384bb8790e4147da002e1faf7c52fb87a8735d4897068fbe32706b",
+    "expressions": [
+      "&CpusGraphState[index].Text->sr"
+    ],
+    "reason": "Reviewed kernel/user percentage fragments use lookup; GHz, microseconds, frequency/cycle values, percentages and separators stay technical. Both one-line and two-line overlays share the owned formatted string."
+  },
+  "SystemInformer/sysscmem.c": {
+    "sha256": "5822468af433eb82ea37143fc8b9c989f7e14af81d269a60f4934ad389c88bdb",
+    "expressions": [
+      "&CommitGraphState.Text->sr",
+      "&PhysicalGraphState.Text->sr"
+    ],
+    "reason": "Both overlays contain current/total byte sizes and integer percentages only; formatting units, separators and source counters remain unchanged. Re-reviewed after round4 pool-limit fallback localization: only three pagedLimit assignments and two read-only local pointer declarations changed, outside both overlay producers."
+  },
+  "plugins/ExtendedTools/etwprprp.c": {
+    "sha256": "73b848d8bb6d77219d3f33472d5a14baf88330028aedfff2b5f868f8d3e8877e",
+    "expressions": [
+      "&context->DiskReadGraphState.Text->sr",
+      "&context->DiskWriteGraphState.Text->sr",
+      "&context->NetworkReceiveGraphState.Text->sr",
+      "&context->NetworkSendGraphState.Text->sr"
+    ],
+    "reason": "All four overlays use disk read/write or network receive/send context labels with numeric byte sizes; the same R: key is never translated globally."
+  },
+  "plugins/ExtendedTools/frameprp.c": {
+    "sha256": "858d18360262418aaa727e1e2e76139c46312a96d471b84d77e7568cd90d6d0b",
+    "expressions": [
+      "&context->FramesPerSecondGraphState.Text->sr",
+      "&context->FramesLatencyGraphState.Text->sr",
+      "&context->PresentIntervalGraphState.Text->sr",
+      "&context->PresentDurationGraphState.Text->sr",
+      "&context->FramesRenderTimeGraphState.Text->sr",
+      "&context->FramesDisplayTimeGraphState.Text->sr",
+      "&context->FramesDisplayLatencyGraphState.Text->sr"
+    ],
+    "reason": "Seven overlays contain numeric frame rate or latency with FPS/ms technical units. Frame/latency counters and decimal formatting remain unchanged."
+  },
+  "plugins/ExtendedTools/gpuprprp.c": {
+    "sha256": "477636a95169ddda22b20378352428f544ff39736799663466545c31629ac18b",
+    "expressions": [
+      "&context->GpuGraphState.Text->sr",
+      "&context->MemoryGraphState.Text->sr",
+      "&context->MemorySharedGraphState.Text->sr",
+      "&context->GpuCommittedGraphState.Text->sr"
+    ],
+    "reason": "Four overlays contain numeric utilization or byte sizes only; GPU counters and technical units stay raw."
+  },
+  "plugins/ExtendedTools/npuprprp.c": {
+    "sha256": "e669fc566d4b2a3a5311a7646bb4939aab3340f509f309438b899186a345963c",
+    "expressions": [
+      "&context->NpuGraphState.Text->sr",
+      "&context->MemoryGraphState.Text->sr",
+      "&context->MemorySharedGraphState.Text->sr",
+      "&context->NpuCommittedGraphState.Text->sr"
+    ],
+    "reason": "Four overlays contain numeric utilization or byte sizes only; NPU counters and technical units stay raw."
+  },
+  "plugins/ExtendedTools/gpunodes.c": {
+    "sha256": "ed096ce0ad2bb2fb16f19840c95e5adc70634849a5bdc01ef75ba7be35fdf1b5",
+    "expressions": [
+      "&GraphState[i].Text->sr"
+    ],
+    "reason": "Utilization/Node fallback fragment uses lookup. Known engine labels come from EtGetNodeEngineTypeString with gpu-engine context; OTHER retains driver FriendlyName; 3D stays technical. Node indices and counters stay raw.",
+    "dependencies": {
+      "plugins/ExtendedTools/utils.c": "3db6e771c781fa5947fac19c5e1032ef7abf95030114f0be99f054df1f66c1e5",
+      "plugins/ExtendedTools/gpumon.c": "a21cfb5623ef83f61e3632791336bed925a08895419e6e22d6e71ad763690f0b"
+    }
+  },
+  "plugins/ExtendedTools/npunodes.c": {
+    "sha256": "a94b6d6f5b668359c4bd8b94a323268f26deba82e4924d0eefa5b11532c1d96c",
+    "expressions": [
+      "&GraphState[i].Text->sr"
+    ],
+    "reason": "Utilization/Node fallback fragment uses lookup. Known engine labels come from EtGetNodeEngineTypeString with gpu-engine context; OTHER retains driver FriendlyName; 3D stays technical. Node indices and counters stay raw.",
+    "dependencies": {
+      "plugins/ExtendedTools/utils.c": "3db6e771c781fa5947fac19c5e1032ef7abf95030114f0be99f054df1f66c1e5",
+      "plugins/ExtendedTools/npumon.c": "bdd8eff66039c0408642ed7bee840f8429c3c21107787de22904740ab9df6434"
+    }
+  },
+  "plugins/HardwareDevices/gpunodes.c": {
+    "sha256": "3a15359d32c298daddcf3912fa75bd4918120c3dcfe419a252866524ddb6e785",
+    "expressions": [
+      "&graphState->Text->sr"
+    ],
+    "reason": "Node fallback uses lookup. GraphicsQueryDeviceNodeList owns references returned by GraphicsGetNodeEngineTypeString; its init-once known-engine cache uses gpu-engine context, OTHER retains driver FriendlyName and 3D is technical. Cache initialization follows selected-language startup.",
+    "dependencies": {
+      "plugins/HardwareDevices/graphics.c": "6e18800d0433935059e8b8e636fed2e4bfb85baae67beab9f79fd907b67405bf"
+    }
+  },
+  "plugins/NetworkTools/ping.c": {
+    "sha256": "a2fcf04b43e3c39f85eb1c9875e4e2107dfef69cbfe0ad276b2b2f4075bb3e22",
+    "expressions": [
+      "&context->PingGraphState.Text->sr"
+    ],
+    "reason": "Overlay is the numeric current round-trip time and ms unit; endpoint addresses and wire payload never enter translation."
+  },
+  "plugins/ToolStatus/statusbar.c": {
+    "sha256": "cd0f6de11f19053b7e907ff8b3b0a054e3c8b112b082bd7bd54a74c400b83a93",
+    "expressions": [
+      "(LPARAM)L\"\"",
+      "(LPARAM)text[i]"
+    ],
+    "reason": "Reviewed StatusBarUpdate switch: fixed CPU/memory/count/selection/interval/KSI descriptions use lookup; dynamic process names, IDs, numbers, sizes, %, KSI and punctuation remain raw. Only two SB_SETTEXT producers exist: empty part and this formatted buffer array. Width is measured from actual formatted length. Existing 128-character producer buffers and extreme process-name layout remain runtime checks."
+  }
+}

@@ -253,9 +253,9 @@ INT_PTR CALLBACK PhpProcessPerformanceDlgProc(
 
                             // %.2f%% (K: %.2f%%, U: %.2f%%)
                             PhInitFormatF(&format[0], (processItem->CpuKernelUsage + processItem->CpuUserUsage) * 100.f, PhMaxPrecisionUnit);
-                            PhInitFormatS(&format[1], L"% (K: ");
+                            PhInitFormatS(&format[1], PhLocalizeStringContext(L"cpu", L"% (K: "));
                             PhInitFormatF(&format[2], processItem->CpuKernelUsage * 100.f, PhMaxPrecisionUnit);
-                            PhInitFormatS(&format[3], L"%, U: ");
+                            PhInitFormatS(&format[3], PhLocalizeStringContext(L"cpu", L"%, U: "));
                             PhInitFormatF(&format[4], processItem->CpuUserUsage * 100.f, PhMaxPrecisionUnit);
                             PhInitFormatS(&format[5], L"%)");
 
@@ -387,9 +387,9 @@ INT_PTR CALLBACK PhpProcessPerformanceDlgProc(
                             PH_FORMAT format[4];
 
                             // R+O: %s, W: %s
-                            PhInitFormatS(&format[0], L"R+O: ");
+                            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R+O: "));
                             PhInitFormatSize(&format[1], processItem->IoReadDelta.Delta + processItem->IoOtherDelta.Delta);
-                            PhInitFormatS(&format[2], L", W: ");
+                            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L", W: "));
                             PhInitFormatSize(&format[3], processItem->IoWriteDelta.Delta);
 
                             PhMoveReference(&performanceContext->IoGraphState.Text, PhFormat(format, RTL_NUMBER_OF(format), 64));
@@ -425,9 +425,9 @@ INT_PTR CALLBACK PhpProcessPerformanceDlgProc(
 
                             // %.2f%% (K: %.2f%%, U: %.2f%%)%s\n%s
                             PhInitFormatF(&format[0], (cpuKernel + cpuUser) * 100.f, PhMaxPrecisionUnit);
-                            PhInitFormatS(&format[1], L"% (K: ");
+                            PhInitFormatS(&format[1], PhLocalizeStringContext(L"cpu", L"% (K: "));
                             PhInitFormatF(&format[2], cpuKernel * 100.f, PhMaxPrecisionUnit);
-                            PhInitFormatS(&format[3], L"%, U: ");
+                            PhInitFormatS(&format[3], PhLocalizeStringContext(L"cpu", L"%, U: "));
                             PhInitFormatF(&format[4], cpuUser * 100.f, PhMaxPrecisionUnit);
                             PhInitFormatS(&format[5], L"%)\n");
                             PhInitFormatSR(&format[6], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(processItem, getTooltipText->Index))->sr);
@@ -476,11 +476,11 @@ INT_PTR CALLBACK PhpProcessPerformanceDlgProc(
                             ioOther = PhGetItemCircularBuffer_ULONG64(&processItem->IoOtherHistory, getTooltipText->Index);
 
                             // R: %s\nW: %s\nO: %s\n%s
-                            PhInitFormatS(&format[0], L"R: ");
+                            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
                             PhInitFormatSize(&format[1], ioRead);
-                            PhInitFormatS(&format[2], L"\nW: ");
+                            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
                             PhInitFormatSize(&format[3], ioWrite);
-                            PhInitFormatS(&format[4], L"\nO: ");
+                            PhInitFormatS(&format[4], PhLocalizeStringContext(L"disk", L"\nO: "));
                             PhInitFormatSize(&format[5], ioOther);
                             PhInitFormatC(&format[6], L'\n');
                             PhInitFormatSR(&format[7], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(processItem, getTooltipText->Index))->sr);

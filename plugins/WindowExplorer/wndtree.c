@@ -127,12 +127,12 @@ VOID WeInitializeWindowTree(
     TreeNew_SetRedraw(TreeNewHandle, FALSE);
     TreeNew_SetCallback(TreeNewHandle, WepWindowTreeNewCallback, Context);
 
-    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_CLASS, TRUE, L"Class", 180, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_HANDLE, TRUE, L"Handle", 70, PH_ALIGN_LEFT, 1, 0);
-    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_TEXT, TRUE, L"Text", 220, PH_ALIGN_LEFT, 2, 0);
-    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_PROCESS, TRUE, L"Process", 150, PH_ALIGN_LEFT, 3, 0);
-    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_THREAD, TRUE, L"Thread", 150, PH_ALIGN_LEFT, 4, 0);
-    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_MODULE, TRUE, L"Module", 150, PH_ALIGN_LEFT, 5, 0);
+    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_CLASS, TRUE, PhLocalizeString(L"Class"), 180, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_HANDLE, TRUE, PhLocalizeString(L"Handle"), 70, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_TEXT, TRUE, PhLocalizeString(L"Text"), 220, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_PROCESS, TRUE, PhLocalizeString(L"Process"), 150, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_THREAD, TRUE, PhLocalizeString(L"Thread"), 150, PH_ALIGN_LEFT, 4, 0);
+    PhAddTreeNewColumn(TreeNewHandle, WEWNTLC_MODULE, TRUE, PhLocalizeString(L"Module"), 150, PH_ALIGN_LEFT, 5, 0);
 
     PhInitializeTreeNewFilterSupport(&Context->FilterSupport, Context->TreeNewHandle, Context->NodeList);
     Context->TreeFilterEntry = PhAddTreeNewFilter(&Context->FilterSupport, WeWindowTreeFilterCallback, Context);
@@ -324,8 +324,8 @@ PPH_STRING WeGetClientIdName(
     BOOLEAN processIsTerminated = FALSE;
     BOOLEAN threadIsTerminated = FALSE;
 
-    PhInitializeStringRef(&processNameStringRef, L"terminated process");
-    PhInitializeStringRef(&threadNameStringRef, L"Thread");
+    PhInitializeStringRef(&processNameStringRef, PhLocalizeString(L"terminated process"));
+    PhInitializeStringRef(&threadNameStringRef, PhLocalizeString(L"Thread"));
 
     if (ClientId->UniqueProcess && !ClientId->UniqueThread)
     {
@@ -406,7 +406,7 @@ PPH_STRING WeGetClientIdName(
         PH_FORMAT format[5];
 
         // %s%.*s (%lu)"
-        PhInitFormatS(&format[0], threadIsTerminated ? L"Terminated " : L"");
+        PhInitFormatS(&format[0], threadIsTerminated ? PhLocalizeString(L"Terminated ") : L"");
         PhInitFormatSR(&format[1], threadNameStringRef);
         PhInitFormatS(&format[2], L" (");
         PhInitFormatU(&format[3], HandleToUlong(ClientId->UniqueThread));
@@ -419,7 +419,7 @@ PPH_STRING WeGetClientIdName(
         PH_FORMAT format[5];
 
         // L"%s%.*s (%lu)"
-        PhInitFormatS(&format[0], processIsTerminated ? L"Terminated " : L"");
+        PhInitFormatS(&format[0], processIsTerminated ? PhLocalizeString(L"Terminated ") : L"");
         PhInitFormatSR(&format[1], processNameStringRef);
         PhInitFormatS(&format[2], L" (");
         PhInitFormatU(&format[3], HandleToUlong(ClientId->UniqueProcess));

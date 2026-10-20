@@ -96,16 +96,16 @@ VOID DiskDeviceUpdateTitle(
     if (Context->DiskEntry->PendingQuery)
     {
         if (Context->DiskPathLabel)
-            PhSetWindowText(Context->DiskPathLabel, L"Pending...");
+            PhSetWindowText(Context->DiskPathLabel, PhLocalizeString(L"Pending..."));
         if (Context->DiskNameLabel)
-            PhSetWindowText(Context->DiskNameLabel, L"Pending...");
+            PhSetWindowText(Context->DiskNameLabel, PhLocalizeString(L"Pending..."));
     }
     else
     {
         if (Context->DiskPathLabel)
-            PhSetWindowText(Context->DiskPathLabel, PhGetStringOrDefault(Context->DiskEntry->DiskIndexName, L"Unknown"));
+            PhSetWindowText(Context->DiskPathLabel, PhGetStringOrDefault(Context->DiskEntry->DiskIndexName, PhLocalizeString(L"Unknown")));
         if (Context->DiskNameLabel)
-            PhSetWindowText(Context->DiskNameLabel, PhGetStringOrDefault(Context->DiskEntry->DiskName, L"Unknown"));
+            PhSetWindowText(Context->DiskNameLabel, PhGetStringOrDefault(Context->DiskEntry->DiskName, PhLocalizeString(L"Unknown")));
     }
 }
 
@@ -125,7 +125,7 @@ VOID DiskDeviceUpdateDeviceMountPoints(
             PH_FORMAT format[5];
 
             // Disk %lu (%s)
-            PhInitFormatS(&format[0], L"Disk ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Disk "));
             PhInitFormatU(&format[1], DiskEntry->DiskIndex);
             PhInitFormatS(&format[2], L" (");
             PhInitFormatSR(&format[3], diskMountPoints->sr);
@@ -138,7 +138,7 @@ VOID DiskDeviceUpdateDeviceMountPoints(
             PH_FORMAT format[2];
 
             // Disk %lu
-            PhInitFormatS(&format[0], L"Disk ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Disk "));
             PhInitFormatU(&format[1], DiskEntry->DiskIndex);
 
             PhMoveReference(&DiskEntry->DiskIndexName, PhFormat(format, RTL_NUMBER_OF(format), 0));
@@ -424,7 +424,7 @@ VOID DiskDeviceNotifyReadGraph(
                         );
 
                     // R: %s\nW: %s\n%s
-                    PhInitFormatS(&format[0], L"R: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
                     PhInitFormatSize(&format[1], value);
                     PhInitFormatC(&format[2], L'\n');
                     PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -510,7 +510,7 @@ VOID DiskDeviceNotifyWriteGraph(
                         );
 
                     // R: %s\nW: %s\n%s
-                    PhInitFormatS(&format[0], L"W: ");
+                    PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"W: "));
                     PhInitFormatSize(&format[1], value);
                     PhInitFormatC(&format[2], L'\n');
                     PhInitFormatSR(&format[3], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -602,8 +602,8 @@ INT_PTR CALLBACK DiskDeviceDialogProc(
 
             SetWindowFont(context->DiskPathLabel, context->SysinfoSection->Parameters->LargeFont, FALSE);
             SetWindowFont(context->DiskNameLabel, context->SysinfoSection->Parameters->MediumFont, FALSE);
-            PhSetWindowText(context->DiskPathLabel, PhGetStringOrDefault(context->DiskEntry->DiskIndexName, L"Unknown"));
-            PhSetWindowText(context->DiskNameLabel, PhGetStringOrDefault(context->DiskEntry->DiskName, L"Unknown"));
+            PhSetWindowText(context->DiskPathLabel, PhGetStringOrDefault(context->DiskEntry->DiskIndexName, PhLocalizeString(L"Unknown")));
+            PhSetWindowText(context->DiskNameLabel, PhGetStringOrDefault(context->DiskEntry->DiskName, PhLocalizeString(L"Unknown")));
 
             context->PanelWindowHandle = PhCreateDialog(PluginInstance->DllBase, MAKEINTRESOURCE(IDD_DISKDRIVE_PANEL), WindowHandle, DiskDevicePanelDialogProc, context);
             ShowWindow(context->PanelWindowHandle, SW_SHOW);
@@ -839,9 +839,9 @@ BOOLEAN DiskDeviceSectionCallback(
                 );
 
             // R: %s\nW: %s\n%s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
             PhInitFormatSize(&format[1], diskReadValue);
-            PhInitFormatS(&format[2], L"\nW: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
             PhInitFormatSize(&format[3], diskWriteValue);
             PhInitFormatC(&format[4], L'\n');
             PhInitFormatSR(&format[5], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);
@@ -856,17 +856,17 @@ BOOLEAN DiskDeviceSectionCallback(
             PH_FORMAT format[4];
 
             if (context->DiskEntry->PendingQuery)
-                PhMoveReference(&drawPanel->Title, PhCreateString(L"Pending..."));
+                PhMoveReference(&drawPanel->Title, PhCreateString(PhLocalizeString(L"Pending...")));
             else
                 PhSetReference(&drawPanel->Title, context->DiskEntry->DiskIndexName);
 
             if (!drawPanel->Title)
-                drawPanel->Title = PhCreateString(L"Unknown");
+                drawPanel->Title = PhCreateString(PhLocalizeString(L"Unknown"));
 
             // R: %s\nW: %s
-            PhInitFormatS(&format[0], L"R: ");
+            PhInitFormatS(&format[0], PhLocalizeStringContext(L"disk", L"R: "));
             PhInitFormatSize(&format[1], context->DiskEntry->BytesReadDelta.Delta);
-            PhInitFormatS(&format[2], L"\nW: ");
+            PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
             PhInitFormatSize(&format[3], context->DiskEntry->BytesWrittenDelta.Delta);
 
             drawPanel->SubTitle = PhFormat(format, RTL_NUMBER_OF(format), 0);

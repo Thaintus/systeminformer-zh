@@ -689,3 +689,6 @@ END
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
 
+#ifndef APSTUDIO_INVOKED
+#include "NetworkTools.zh-CN.rcinc"
+#endif

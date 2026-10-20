@@ -154,7 +154,7 @@ static BOOLEAN PhpShowProcessErrorAffinity(
     return PhShowContinueStatus(
         hWnd,
         PhaFormatString(
-        L"Unable to change affinity of process %lu",
+        PhLocalizeString(L"Unable to change affinity of process %lu"),
         HandleToUlong(Process->ProcessId)
         )->Buffer,
         Status,
@@ -172,7 +172,7 @@ static BOOLEAN PhpShowThreadErrorAffinity(
     return PhShowContinueStatus(
         hWnd,
         PhaFormatString(
-        L"Unable to change affinity of thread %lu",
+        PhLocalizeString(L"Unable to change affinity of thread %lu"),
         HandleToUlong(Thread->ThreadId)
         )->Buffer,
         Status,
@@ -203,8 +203,8 @@ VOID PhpShowThreadErrorAffinityList(
 
     PhShowInformation2(
         Context->WindowHandle,
-        L"Unable to update affinity for thread(s)",
-        L"Unable to update affinity for thread(s):\r\n%s",
+        PhLocalizeString(L"Unable to update affinity for thread(s)"),
+        PhLocalizeString(L"Unable to update affinity for thread(s):\r\n%s"),
         PhGetString(PhFinalStringBuilderString(&stringBuilder))
         );
 
@@ -300,7 +300,7 @@ INT_PTR CALLBACK PhpProcessAffinityDlgProc(
 
                 for (USHORT processorGroup = 0; processorGroup < PhSystemProcessorInformation.NumberOfProcessorGroups; processorGroup++)
                 {
-                    ComboBox_AddString(context->GroupComboHandle, PhaFormatString(L"Group %hu", processorGroup)->Buffer);
+                    ComboBox_AddString(context->GroupComboHandle, PhaFormatString(PhLocalizeString(L"Group %hu"), processorGroup)->Buffer);
                 }
 
                 ShowWindow(context->GroupComboHandle, SW_SHOW);
@@ -396,7 +396,7 @@ INT_PTR CALLBACK PhpProcessAffinityDlgProc(
 
                 windowText = PH_AUTO(PhGetWindowText(hwndDlg));
                 PhSetWindowText(hwndDlg, PhaFormatString(
-                    L"%s (%lu threads)",
+                    PhLocalizeString(L"%s (%lu threads)"),
                     windowText->Buffer,
                     context->NumberOfThreads
                     )->Buffer);
@@ -471,7 +471,7 @@ INT_PTR CALLBACK PhpProcessAffinityDlgProc(
 
             if (!NT_SUCCESS(status))
             {
-                PhShowStatus(hwndDlg, L"Unable to query the current affinity.", status, 0);
+                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to query the current affinity."), status, 0);
                 EndDialog(hwndDlg, IDCANCEL);
                 break;
             }
@@ -552,7 +552,7 @@ INT_PTR CALLBACK PhpProcessAffinityDlgProc(
 
                     if (affinityMask == 0)
                     {
-                        PhShowError2(hwndDlg, L"Unable to change affinity settings.", L"%s", L"You must select at least one CPU.");
+                        PhShowError2(hwndDlg, PhLocalizeString(L"Unable to change affinity settings."), L"%s", PhLocalizeString(L"You must select at least one CPU."));
                         break;
                     }
 

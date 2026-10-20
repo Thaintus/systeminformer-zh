@@ -814,7 +814,7 @@ BOOLEAN WeShowWindowProperties(
 
     if (!IsWindow(WindowHandle))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to display window properties.", STATUS_GRAPHICS_PRESENT_INVALID_WINDOW, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to display window properties."), STATUS_GRAPHICS_PRESENT_INVALID_WINDOW, 0);
         return FALSE;
     }
 
@@ -822,7 +822,7 @@ BOOLEAN WeShowWindowProperties(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to display window properties.", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to display window properties."), status, 0);
         return FALSE;
     }
 
@@ -863,7 +863,7 @@ NTSTATUS WepPropertiesThreadStart(
     PhInitializeAutoPool(&autoPool);
 
     if (propContext = HdCreatePropContext(
-        PhaFormatString(L"Window %Ix", (ULONG_PTR)context->WindowHandle)->Buffer,
+        PhaFormatString(PhLocalizeString(L"Window %Ix"), (ULONG_PTR)context->WindowHandle)->Buffer,
         context,
         WepWindowPropertiesSheetInitialized
         ))
@@ -1033,7 +1033,7 @@ VOID NTAPI WepWindowPropertiesSheetInitialized(
     context->PropertySheetHandle = HostHandle;
     context->OptionsButtonHandle = PhCreateWindow(
         WC_BUTTON,
-        L"Options",
+        PhLocalizeString(L"Options"),
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
         0,
         0,
@@ -1235,7 +1235,7 @@ VOID PhD3DKMTQueryVidPnExclusiveOwnership(
         }
 
         PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_D3DKMT_EXCLUSIVE, 1, PhaFormatString(
-            L"%s (Source: %u, LUID: %08x-%08x)",
+            PhLocalizeString(L"%s (Source: %u, LUID: %08x-%08x)"),
             ownerTypeString,
             queryInfo.VidPnSourceId,
             queryInfo.AdapterLuid.HighPart,
@@ -1244,7 +1244,7 @@ VOID PhD3DKMTQueryVidPnExclusiveOwnership(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_D3DKMT_EXCLUSIVE, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_D3DKMT_EXCLUSIVE, 1, PhLocalizeString(L"N/A"));
     }
 }
 
@@ -1263,24 +1263,24 @@ VOID WepRefreshWindowGeneralInfoSymbols(
     )
 {
     if (Context->WndProcResolving != 0)
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDPROC, 1, PhaFormatString(L"0x%Ix (resolving...)", Context->WndProc)->Buffer);
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDPROC, 1, PhaFormatString(PhLocalizeString(L"0x%Ix (resolving...)"), Context->WndProc)->Buffer);
     else if (Context->WndProcSymbol)
         PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDPROC, 1, PhaFormatString(L"0x%Ix (%s)", Context->WndProc, Context->WndProcSymbol->Buffer)->Buffer);
     else if (Context->WndProc != 0)
         PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDPROC, 1, PhaFormatString(L"0x%Ix", Context->WndProc)->Buffer);
     else
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDPROC, 1, L"Unknown");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDPROC, 1, PhLocalizeString(L"Unknown"));
 
     if (Context->DlgProcResolving != 0)
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, PhaFormatString(L"0x%Ix (resolving...)", Context->DlgProc)->Buffer);
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, PhaFormatString(PhLocalizeString(L"0x%Ix (resolving...)"), Context->DlgProc)->Buffer);
     else if (Context->DlgProcSymbol)
         PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, PhaFormatString(L"0x%Ix (%s)", Context->DlgProc, Context->DlgProcSymbol->Buffer)->Buffer);
     else if (Context->DlgProc != 0)
         PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, PhaFormatString(L"0x%Ix", Context->DlgProc)->Buffer);
     else if (Context->WndProc != 0)
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, PhLocalizeString(L"N/A"));
     else
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, L"Unknown");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGPROC, 1, PhLocalizeString(L"Unknown"));
 }
 
 VOID WepRefreshWindowGeneralInfo(
@@ -1331,8 +1331,8 @@ VOID WepRefreshWindowGeneralInfo(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_RECT, 1, L"N/A");
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLIENTRECT, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_RECT, 1, PhLocalizeString(L"N/A"));
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLIENTRECT, 1, PhLocalizeString(L"N/A"));
     }
 
     if (GetWindowPlacement(Context->WindowHandle, &windowPlacement))
@@ -1350,7 +1350,7 @@ VOID WepRefreshWindowGeneralInfo(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_NORMALRECT, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_NORMALRECT, 1, PhLocalizeString(L"N/A"));
     }
 
     if (NT_SUCCESS(PhOpenProcess(&processHandle, PROCESS_QUERY_LIMITED_INFORMATION, Context->ClientId.UniqueProcess)))
@@ -1383,12 +1383,12 @@ VOID WepRefreshWindowGeneralInfo(
 
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_MENUHANDLE, 1, PhaFormatString(L"0x%Ix", (ULONG_PTR)menuHandle)->Buffer);
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_USERDATA, 1, PhaFormatString(L"0x%Ix", (ULONG_PTR)userdataHandle)->Buffer);
-    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_UNICODE, 1, IsWindowUnicode(Context->WindowHandle) ? L"Yes" : L"No");
+    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_UNICODE, 1, IsWindowUnicode(Context->WindowHandle) ? PhLocalizeString(L"Yes") : PhLocalizeString(L"No"));
     //PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDTEXT, 1, Context->MessageOnlyWindow ? L"N/A" : PhGetStringOrEmpty(PH_AUTO(PhGetWindowText(Context->WindowHandle))));
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDHANDLE, 1, PhaFormatString(L"0x%Ix", (ULONG_PTR)Context->WindowHandle)->Buffer);
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDUNIQID, 1, PhaFormatString(L"0x%x", PhGetWindowUniqueId(Context->WindowHandle))->Buffer);
     //PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDMSGONLY, 1, Context->MessageOnlyWindow ? L"Yes" : L"No");
-    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDEXTRA, 1, PhaFormatString(L"%lu bytes (%s) (%s)", windowExtra, PhaFormatSize(windowExtra, ULONG_MAX)->Buffer, WeHashWindowExtraBytes(Context->WindowHandle)->Buffer)->Buffer);
+    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_WNDEXTRA, 1, PhaFormatString(PhLocalizeString(L"%lu bytes (%s) (%s)"), windowExtra, PhaFormatSize(windowExtra, ULONG_MAX)->Buffer, WeHashWindowExtraBytes(Context->WindowHandle)->Buffer)->Buffer);
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DLGCTLID, 1, PhaFormatString(L"%lu (0x%x)", windowId, windowId)->Buffer);
 
     //if (Context->MessageOnlyWindow)
@@ -1406,11 +1406,11 @@ VOID WepRefreshWindowGeneralInfo(
             if (GetObject((HFONT)result, sizeof(LOGFONT), &logFont))
                 PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_FONTNAME, 1, logFont.lfFaceName);
             else
-                PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_FONTNAME, 1, L"N/A");
+                PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_FONTNAME, 1, PhLocalizeString(L"N/A"));
         }
         else
         {
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_FONTNAME, 1, L"N/A");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_FONTNAME, 1, PhLocalizeString(L"N/A"));
         }
     }
 
@@ -1467,11 +1467,11 @@ VOID WepRefreshWindowGeneralInfo(
     {
         if (WeIsTopLevelWindow(Context->WindowHandle))
         {
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_TOPLEVEL, 1, L"Yes");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_TOPLEVEL, 1, PhLocalizeString(L"Yes"));
         }
         else
         {
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_TOPLEVEL, 1, L"No");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_TOPLEVEL, 1, PhLocalizeString(L"No"));
         }
     }
 
@@ -1479,11 +1479,11 @@ VOID WepRefreshWindowGeneralInfo(
     {
         if (WeIsWindowCloaked(Context->WindowHandle))
         {
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLOAKED, 1, L"Yes");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLOAKED, 1, PhLocalizeString(L"Yes"));
         }
         else
         {
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLOAKED, 1, L"No");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLOAKED, 1, PhLocalizeString(L"No"));
         }
     }
 
@@ -1569,7 +1569,7 @@ VOID WepRefreshWindowGeneralInfo(
         }
         else
         {
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_IAMID, 1, L"N/A");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_IAMID, 1, PhLocalizeString(L"N/A"));
         }
     }
 
@@ -1650,7 +1650,7 @@ VOID WepRefreshControlStyles(
         PPH_STRING string;
 
         if (controlStyle)
-            string = PhFormatString(L"0x%x (unknown)", controlStyle);
+            string = PhFormatString(PhLocalizeString(L"0x%x (unknown)"), controlStyle);
         else
             string = PhFormatString(L"0x%x", controlStyle);
 
@@ -1775,9 +1775,9 @@ VOID WepRefreshWindowStyles(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_STYLES, 1, L"N/A");
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_EXSTYLES, 1, L"N/A");
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CONTROLSTYLES, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_STYLES, 1, PhLocalizeString(L"N/A"));
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_EXSTYLES, 1, PhLocalizeString(L"N/A"));
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CONTROLSTYLES, 1, PhLocalizeString(L"N/A"));
     }
 }
 
@@ -1815,8 +1815,8 @@ VOID WepRefreshClassStyles(
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_STYLES, 1, PhFinalStringBuilderString(&stringBuilder)->Buffer);
     PhDeleteStringBuilder(&stringBuilder);
 
-    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_DROPSHADOW, 1, (Context->ClassInfo.style & CS_DROPSHADOW) ? L"Yes" : L"No");
-    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_SAVEBITS, 1, (Context->ClassInfo.style & CS_SAVEBITS) ? L"Yes" : L"No");
+    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_DROPSHADOW, 1, (Context->ClassInfo.style & CS_DROPSHADOW) ? PhLocalizeString(L"Yes") : PhLocalizeString(L"No"));
+    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_SAVEBITS, 1, (Context->ClassInfo.style & CS_SAVEBITS) ? PhLocalizeString(L"Yes") : PhLocalizeString(L"No"));
 }
 
 VOID WepRefreshClassModule(
@@ -1865,7 +1865,7 @@ VOID WepRefreshWindowClassInfoSymbols(
     if (Context->ClassWndProcResolving != 0)
     {
         PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_WNDPROC, 1, PhaFormatString(
-            L"0x%Ix (resolving...)",
+            PhLocalizeString(L"0x%Ix (resolving...)"),
             (ULONG_PTR)Context->ClassInfo.lpfnWndProc
             )->Buffer);
     }
@@ -1886,7 +1886,7 @@ VOID WepRefreshWindowClassInfoSymbols(
     }
     else
     {
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_WNDPROC, 1, L"Unknown");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_WNDPROC, 1, PhLocalizeString(L"Unknown"));
     }
 }
 
@@ -1980,7 +1980,7 @@ VOID WepRefreshWindowClassInfo(
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_MENUNAME, 1, PhaFormatString(L"0x%Ix", (ULONG_PTR)Context->ClassInfo.lpszMenuName)->Buffer);
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_CURSOR, 1, PhaFormatString(L"0x%Ix", (ULONG_PTR)Context->ClassInfo.hCursor)->Buffer);
     PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_BACKBRUSH, 1, PhaFormatString(L"0x%Ix", (ULONG_PTR)Context->ClassInfo.hbrBackground)->Buffer);
-    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_WNDEXTRA, 1, PhaFormatString(L"%lu bytes (%s)", classExtra, PhaFormatSize(classExtra, ULONG_MAX)->Buffer)->Buffer);
+    PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_CLASS_WNDEXTRA, 1, PhaFormatString(PhLocalizeString(L"%lu bytes (%s)"), classExtra, PhaFormatSize(classExtra, ULONG_MAX)->Buffer)->Buffer);
 
     WepRefreshClassStyles(ListViewHandle, Context);
     WepRefreshClassModule(ListViewHandle, Context);
@@ -2011,9 +2011,9 @@ VOID WepRefreshAutomationProvider(
     //else
     {
         if (WeWindowHasAutomationProvider(Context->WindowHandle))
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_AUTOMATION, 1, L"Yes");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_AUTOMATION, 1, PhLocalizeString(L"Yes"));
         else
-            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_AUTOMATION, 1, L"No");
+            PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_AUTOMATION, 1, PhLocalizeString(L"No"));
     }
 }
 
@@ -2042,7 +2042,7 @@ VOID WepRefreshDpiContext(
     // Windows 10, version 1607+
     if (!(GetWindowDpiAwarenessContext_I && AreDpiAwarenessContextsEqual_I))
     {
-        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DPICONTEXT, 1, L"N/A");
+        PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DPICONTEXT, 1, PhLocalizeString(L"N/A"));
     }
     else
     {
@@ -2054,7 +2054,7 @@ VOID WepRefreshDpiContext(
                 ListViewHandle,
                 WINDOW_PROPERTIES_INDEX_DPICONTEXT,
                 1,
-                L"Unaware"
+                PhLocalizeString(L"Unaware")
                 );
         }
         else if (AreDpiAwarenessContextsEqual_I(dpiContext, DPI_AWARENESS_CONTEXT_SYSTEM_AWARE))
@@ -2063,7 +2063,7 @@ VOID WepRefreshDpiContext(
                 ListViewHandle,
                 WINDOW_PROPERTIES_INDEX_DPICONTEXT,
                 1,
-                L"System aware"
+                PhLocalizeString(L"System aware")
                 );
         }
         else if (AreDpiAwarenessContextsEqual_I(dpiContext,DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE))
@@ -2072,7 +2072,7 @@ VOID WepRefreshDpiContext(
                 ListViewHandle,
                 WINDOW_PROPERTIES_INDEX_DPICONTEXT,
                 1,
-                L"Per-monitor aware"
+                PhLocalizeString(L"Per-monitor aware")
                 );
         }
         else if (AreDpiAwarenessContextsEqual_I(dpiContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
@@ -2081,7 +2081,7 @@ VOID WepRefreshDpiContext(
                 ListViewHandle,
                 WINDOW_PROPERTIES_INDEX_DPICONTEXT,
                 1,
-                L"Per-monitor V2"
+                PhLocalizeString(L"Per-monitor V2")
                 );
         }
         else if (AreDpiAwarenessContextsEqual_I(dpiContext, DPI_AWARENESS_CONTEXT_UNAWARE_GDISCALED))
@@ -2090,13 +2090,13 @@ VOID WepRefreshDpiContext(
                 ListViewHandle,
                 WINDOW_PROPERTIES_INDEX_DPICONTEXT,
                 1,
-                L"Unaware (GDI scaled)"
+                PhLocalizeString(L"Unaware (GDI scaled)")
                 );
         }
         else
         {
             PhSetListViewSubItem(ListViewHandle, WINDOW_PROPERTIES_INDEX_DPICONTEXT, 1, PhaFormatString(
-                L"Unknown (0x%Ix)",
+                PhLocalizeString(L"Unknown (0x%Ix)"),
                 (ULONG_PTR)dpiContext
                 )->Buffer);
         }
@@ -2108,59 +2108,59 @@ VOID WepGeneralAddListViewItemGroups(
     )
 {
     ListView_EnableGroupView(ListViewHandle, TRUE);
-    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, L"Identity");
-    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, L"Geometry and state");
-    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, L"Behavior and styles");
-    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_ACCESSIBILITY, L"Automation and accessibility");
-    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, L"Class metadata");
+    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, PhLocalizeString(L"Identity"));
+    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, PhLocalizeString(L"Geometry and state"));
+    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, PhLocalizeString(L"Behavior and styles"));
+    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_ACCESSIBILITY, PhLocalizeString(L"Automation and accessibility"));
+    PhAddListViewGroup(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, PhLocalizeString(L"Class metadata"));
 
     PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_APPID, L"AppId", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_THREAD, L"Thread", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_INSTANCE, L"Instance handle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_MENUHANDLE, L"Menu handle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_USERDATA, L"User data", NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_THREAD, PhLocalizeString(L"Thread"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_INSTANCE, PhLocalizeString(L"Instance handle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_MENUHANDLE, PhLocalizeString(L"Menu handle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_USERDATA, PhLocalizeString(L"User data"), NULL);
     PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_UNICODE, L"Unicode", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_WNDTEXT, L"Window text", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_WNDHANDLE, L"Window handle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_WNDUNIQID, L"Window unique id", NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_WNDTEXT, PhLocalizeString(L"Window text"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_WNDHANDLE, PhLocalizeString(L"Window handle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_IDENTITY, WINDOW_PROPERTIES_INDEX_WNDUNIQID, PhLocalizeString(L"Window unique id"), NULL);
 
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_RECT, L"Rectangle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_NORMALRECT, L"Normal rectangle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_CLIENTRECT, L"Client rectangle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_TOPLEVEL, L"Top level", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_CLOAKED, L"Cloaked", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_DPICONTEXT, L"DPI Context", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_MONITOR, L"Monitor", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_IAMID, L"Band", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_IMEWND, L"IME Window", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_D3DKMT_EXCLUSIVE, L"Exclusive ownership", NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_RECT, PhLocalizeString(L"Rectangle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_NORMALRECT, PhLocalizeString(L"Normal rectangle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_CLIENTRECT, PhLocalizeString(L"Client rectangle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_TOPLEVEL, PhLocalizeString(L"Top level"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_CLOAKED, PhLocalizeString(L"Cloaked"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_DPICONTEXT, PhLocalizeString(L"DPI Context"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_MONITOR, PhLocalizeString(L"Monitor"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_IAMID, PhLocalizeString(L"Band"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_IMEWND, PhLocalizeString(L"IME Window"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_GEOMETRY, WINDOW_PROPERTIES_INDEX_D3DKMT_EXCLUSIVE, PhLocalizeString(L"Exclusive ownership"), NULL);
 
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_WNDMSGONLY, L"Window message-only", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_WNDEXTRA, L"Window extra bytes", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_WNDPROC, L"Window procedure", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_DLGPROC, L"Dialog procedure", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_DLGCTLID, L"Dialog control ID", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_FONTNAME, L"Font", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_STYLES, L"Styles", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_EXSTYLES, L"Extended styles", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_CONTROLSTYLES, L"Control styles", NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_WNDMSGONLY, PhLocalizeString(L"Window message-only"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_WNDEXTRA, PhLocalizeString(L"Window extra bytes"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_WNDPROC, PhLocalizeString(L"Window procedure"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_DLGPROC, PhLocalizeString(L"Dialog procedure"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_DLGCTLID, PhLocalizeString(L"Dialog control ID"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_FONTNAME, PhLocalizeString(L"Font"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_STYLES, PhLocalizeString(L"Styles"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_EXSTYLES, PhLocalizeString(L"Extended styles"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_BEHAVIOR, WINDOW_PROPERTIES_INDEX_CONTROLSTYLES, PhLocalizeString(L"Control styles"), NULL);
 
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_ACCESSIBILITY, WINDOW_PROPERTIES_INDEX_AUTOMATION, L"Automation server", NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_GENERAL_ACCESSIBILITY, WINDOW_PROPERTIES_INDEX_AUTOMATION, PhLocalizeString(L"Automation server"), NULL);
 
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_NAME, L"Name", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_BASENAME, L"Base name", NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_NAME, PhLocalizeString(L"Name"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_BASENAME, PhLocalizeString(L"Base name"), NULL);
     PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_ATOM, L"Atom", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_STYLES, L"Styles", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_INSTANCE, L"Instance handle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_LARGEICON, L"Large icon handle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_SMALLICON, L"Small icon handle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_CURSOR, L"Cursor handle", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_BACKBRUSH, L"Background brush", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_MENUNAME, L"Menu name", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_WNDEXTRA, L"Window extra bytes", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_WNDPROC, L"Window procedure", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_DROPSHADOW, L"Drop shadow", NULL);
-    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_SAVEBITS, L"Save bits", NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_STYLES, PhLocalizeString(L"Styles"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_INSTANCE, PhLocalizeString(L"Instance handle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_LARGEICON, PhLocalizeString(L"Large icon handle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_SMALLICON, PhLocalizeString(L"Small icon handle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_CURSOR, PhLocalizeString(L"Cursor handle"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_BACKBRUSH, PhLocalizeString(L"Background brush"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_MENUNAME, PhLocalizeString(L"Menu name"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_WNDEXTRA, PhLocalizeString(L"Window extra bytes"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_WNDPROC, PhLocalizeString(L"Window procedure"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_DROPSHADOW, PhLocalizeString(L"Drop shadow"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, WINDOW_PROPERTIES_CATEGORY_CLASS, WINDOW_PROPERTIES_INDEX_CLASS_SAVEBITS, PhLocalizeString(L"Save bits"), NULL);
 }
 
 VOID WepWindowRefreshGeneralPageHeader(
@@ -2295,8 +2295,8 @@ INT_PTR CALLBACK WepWindowGeneralDlgProc(
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             SetWindowFont(context->ListViewHandle, context->Parent->TreeWindowFont, TRUE);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 180, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 180, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(SETTING_NAME_WINDOWS_PROPERTY_COLUMNS, context->ListViewHandle);
 
@@ -2371,7 +2371,7 @@ INT_PTR CALLBACK WepWindowGeneralDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -2511,7 +2511,7 @@ static INT_PTR CALLBACK WepWindowPropEditDlgProc(
 
             PhSetApplicationWindowIcon(WindowHandle);
 
-            PhSetWindowText(WindowHandle, L"Property Editor");
+            PhSetWindowText(WindowHandle, PhLocalizeString(L"Property Editor"));
             PhCenterWindow(WindowHandle, GetParent(WindowHandle));
 
             PhSetWindowContext(WindowHandle, PH_WINDOW_CONTEXT_DEFAULT, context);
@@ -2583,7 +2583,7 @@ static INT_PTR CALLBACK WepWindowPropEditDlgProc(
 
                     if (!context->WindowPropCreate && PhIsNullOrEmptyString(windowPropName))
                     {
-                        PhShowError2(WindowHandle, L"Unable to add window property.", L"%s", L"The property name is empty.");
+                        PhShowError2(WindowHandle, PhLocalizeString(L"Unable to add window property."), L"%s", PhLocalizeString(L"The property name is empty."));
                         break;
                     }
 
@@ -2591,7 +2591,7 @@ static INT_PTR CALLBACK WepWindowPropEditDlgProc(
                     {
                         if (!WeSetWindowProperty(context->TargetWindowHandle, PhGetString(windowPropName), (HANDLE)value))
                         {
-                            PhShowStatus(WindowHandle, L"Unable to create the window property.", 0, GetLastError());
+                            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to create the window property."), 0, GetLastError());
                             break;
                         }
                     }
@@ -2599,7 +2599,7 @@ static INT_PTR CALLBACK WepWindowPropEditDlgProc(
                     {
                         if (!WeSetWindowProperty(context->TargetWindowHandle, PhGetString(context->WindowPropString), (HANDLE)value))
                         {
-                            PhShowStatus(WindowHandle, L"Unable to update the window property.", 0, GetLastError());
+                            PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to update the window property."), 0, GetLastError());
                             break;
                         }
                     }
@@ -2734,9 +2734,9 @@ INT_PTR CALLBACK WepWindowPropListDlgProc(
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             SetWindowFont(context->ListViewHandle, context->Parent->TreeWindowFont, TRUE);
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 80, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 160, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, L"Value");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, L"Alias");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 160, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 100, PhLocalizeString(L"Value"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 100, PhLocalizeString(L"Alias"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(SETTING_NAME_WINDOWS_PROPLIST_COLUMNS, context->ListViewHandle);
 
@@ -2792,16 +2792,16 @@ INT_PTR CALLBACK WepWindowPropListDlgProc(
                     PhGetListViewContextMenuPoint(context->ListViewHandle, &point);
 
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_ADD, L"Add", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_ADD, PhLocalizeString(L"Add"), NULL, NULL), ULONG_MAX);
 
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDD_ENVEDIT, L"Edit", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDD_ENVEDIT, PhLocalizeString(L"Edit"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_DELETE, L"Delete", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_DELETE, PhLocalizeString(L"Delete"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
                 }
 
@@ -2866,9 +2866,9 @@ INT_PTR CALLBACK WepWindowPropListDlgProc(
 
                                 if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
                                     WindowHandle,
-                                    L"remove",
-                                    L"the window property",
-                                    L"The window property will be permanently deleted.",
+                                    PhLocalizeString(L"remove"),
+                                    PhLocalizeString(L"the window property"),
+                                    PhLocalizeString(L"The window property will be permanently deleted."),
                                     FALSE
                                     ))
                                 {
@@ -2881,7 +2881,7 @@ INT_PTR CALLBACK WepWindowPropListDlgProc(
                                 {
                                     status = PhGetLastWin32ErrorAsNtStatus();
                                     if (status != STATUS_CANCELLED)
-                                        PhShowStatus(WindowHandle, L"Unable to remove the window property.", status, 0);
+                                        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to remove the window property."), status, 0);
                                 }
 
                                 //WepRefreshWindowProps(context);
@@ -2960,7 +2960,7 @@ VOID WepRefreshWindowPropertyStorage(
                         if (SUCCEEDED(PSStringFromPropertyKey(&propkey, propKeyString, RTL_NUMBER_OF(propKeyString))))
                             PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 1, propKeyString);
                         else
-                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 1, L"Unknown");
+                            PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 1, PhLocalizeString(L"Unknown"));
                     }
 
                     if (SUCCEEDED(IPropertyStore_GetValue(propstore, &propkey, &propKeyVariant)))
@@ -3018,8 +3018,8 @@ INT_PTR CALLBACK WepWindowPropStoreDlgProc(
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             SetWindowFont(context->ListViewHandle, context->Parent->TreeWindowFont, TRUE);
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 50, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 150, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 150, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(SETTING_NAME_WINDOWS_PROPSTORAGE_COLUMNS, context->ListViewHandle);
 
@@ -3075,7 +3075,7 @@ INT_PTR CALLBACK WepWindowPropStoreDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -3176,7 +3176,7 @@ VOID WepQueryWindowAttributes(
         PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 1, Name);
         PhPrintUInt32IX(value, result);
         //message = PhGetStatusMessage(result, 0);
-        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 2, PhaFormatString(L"0x%s (Failed)", value)->Buffer);
+        PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 2, PhaFormatString(PhLocalizeString(L"0x%s (Failed)"), value)->Buffer);
         //PhSetListViewSubItem(Context->ListViewHandle, lvItemIndex, 2, PhaFormatString(L"0x%s (%s)", value, PhGetStringOrDefault(message, L"Failed"))->Buffer);
         //PhClearReference(&message);
     }
@@ -3264,8 +3264,8 @@ INT_PTR CALLBACK WepWindowAttributeDlgProc(
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             SetWindowFont(context->ListViewHandle, context->Parent->TreeWindowFont, TRUE);
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 50, L"#");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 150, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 150, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(SETTING_NAME_WINDOWS_DWMATTRIBUTES_COLUMNS, context->ListViewHandle);
 
@@ -3321,7 +3321,7 @@ INT_PTR CALLBACK WepWindowAttributeDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -3607,7 +3607,7 @@ PPH_STRING WepFormatUiaPropertyValue(
         return PhFormatString(L"%.2f", Value->dblVal);
     }
 
-    return PhFormatString(L"Type: %d", Value->vt);
+    return PhFormatString(PhLocalizeString(L"Type: %d"), Value->vt);
 }
 
 VOID WepUiaAddListViewItemGroups(
@@ -3615,10 +3615,10 @@ VOID WepUiaAddListViewItemGroups(
     )
 {
     ListView_EnableGroupView(ListViewHandle, TRUE);
-    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_IDENTIFICATION, L"Identification");
-    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_STATE, L"State");
-    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_ACCESSIBILITY, L"Accessibility");
-    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_PATTERNS, L"Patterns");
+    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_IDENTIFICATION, PhLocalizeString(L"Identification"));
+    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_STATE, PhLocalizeString(L"State"));
+    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_ACCESSIBILITY, PhLocalizeString(L"Accessibility"));
+    PhAddListViewGroup(ListViewHandle, WND_UIA_GROUP_PATTERNS, PhLocalizeString(L"Patterns"));
 
     for (ULONG i = 0; i < RTL_NUMBER_OF(WndUiaProperties); i++)
     {
@@ -3682,13 +3682,13 @@ VOID WepRefreshWindowUiaProperties(
                     }
                     else
                     {
-                        PhSetListViewSubItem(Context->ListViewHandle, i, 1, L"N/A");
+                        PhSetListViewSubItem(Context->ListViewHandle, i, 1, PhLocalizeString(L"N/A"));
                     }
                     VariantClear(&value);
                 }
                 else
                 {
-                    PhSetListViewSubItem(Context->ListViewHandle, i, 1, L"Failed to query");
+                    PhSetListViewSubItem(Context->ListViewHandle, i, 1, PhLocalizeString(L"Failed to query"));
                 }
             }
             IUIAutomationElement_Release(element);
@@ -3697,7 +3697,7 @@ VOID WepRefreshWindowUiaProperties(
         {
             for (ULONG i = 0; i < RTL_NUMBER_OF(WndUiaProperties); i++)
             {
-                PhSetListViewSubItem(Context->ListViewHandle, i, 1, L"Error: No automation element");
+                PhSetListViewSubItem(Context->ListViewHandle, i, 1, PhLocalizeString(L"Error: No automation element"));
             }
         }
         IUIAutomation_Release(uia);
@@ -3706,7 +3706,7 @@ VOID WepRefreshWindowUiaProperties(
     {
         for (ULONG i = 0; i < RTL_NUMBER_OF(WndUiaProperties); i++)
         {
-            PhSetListViewSubItem(Context->ListViewHandle, i, 1, L"Error: UIA COM creation failed");
+            PhSetListViewSubItem(Context->ListViewHandle, i, 1, PhLocalizeString(L"Error: UIA COM creation failed"));
         }
     }
 
@@ -3740,8 +3740,8 @@ INT_PTR CALLBACK WepWindowUiaDlgProc(
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             SetWindowFont(context->ListViewHandle, context->Parent->TreeWindowFont, TRUE);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 180, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, L"Value");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 180, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 200, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(SETTING_NAME_WINDOWS_UIA_COLUMNS, context->ListViewHandle);
 
@@ -3798,7 +3798,7 @@ INT_PTR CALLBACK WepWindowUiaDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -4081,11 +4081,11 @@ INT_PTR CALLBACK WepWindowChildrenDlgProc(
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
             SetWindowFont(context->ListViewHandle, context->Parent->TreeWindowFont, TRUE);
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 80, L"Handle");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 150, L"Class");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, L"Text");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_RIGHT, 80, L"Process ID");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_RIGHT, 80, L"Thread ID");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 80, PhLocalizeString(L"Handle"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 150, PhLocalizeString(L"Class"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 250, PhLocalizeString(L"Text"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_RIGHT, 80, PhLocalizeString(L"Process ID"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_RIGHT, 80, PhLocalizeString(L"Thread ID"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(SETTING_NAME_WINDOWS_CHILDREN_COLUMNS, context->ListViewHandle);
 
@@ -4176,8 +4176,8 @@ INT_PTR CALLBACK WepWindowChildrenDlgProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"&Properties", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"&Properties"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PHAPP_IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, PHAPP_IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(

@@ -88,7 +88,7 @@ VOID PhShowMemoryEditorDialog(
 
         if (RegionSize > 1024ULL * 1024ULL * 1024ULL) // 1 GB
         {
-            PhShowStatus(OwnerWindow, L"Unable to edit the memory region.", 0, MEM_E_INVALID_SIZE);
+            PhShowStatus(OwnerWindow, PhLocalizeString(L"Unable to edit the memory region."), 0, MEM_E_INVALID_SIZE);
             return;
         }
 
@@ -96,7 +96,7 @@ VOID PhShowMemoryEditorDialog(
 
         if (!NT_SUCCESS(status))
         {
-            PhShowStatus(OwnerWindow, L"Unable to edit the memory region.", status, 0);
+            PhShowStatus(OwnerWindow, PhLocalizeString(L"Unable to edit the memory region."), status, 0);
             return;
         }
 
@@ -123,13 +123,13 @@ VOID PhShowMemoryEditorDialog(
 
                 if (!NT_SUCCESS(status))
                 {
-                    PhShowStatus(OwnerWindow, L"Unable to read memory", status, 0);
+                    PhShowStatus(OwnerWindow, PhLocalizeString(L"Unable to read memory"), status, 0);
                     return;
                 }
             }
             else
             {
-                PhShowStatus(OwnerWindow, L"Unable to open the process", status, 0);
+                PhShowStatus(OwnerWindow, PhLocalizeString(L"Unable to open the process"), status, 0);
                 return;
             }
         }
@@ -304,7 +304,7 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
                 ULONG bytesPerRow;
 
                 for (i = 0; i < sizeof(bytesPerRowStrings) / sizeof(PWSTR); i++)
-                    bytesPerRowStrings[i] = PhaFormatString(L"%u bytes per row", 1 << (2 + i))->Buffer;
+                    bytesPerRowStrings[i] = PhaFormatString(PhLocalizeString(L"%u bytes per row"), 1 << (2 + i))->Buffer;
 
                 PhAddComboBoxStrings(GetDlgItem(hwndDlg, IDC_BYTESPERROW),
                     bytesPerRowStrings, sizeof(bytesPerRowStrings) / sizeof(PWSTR));
@@ -315,7 +315,7 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
                 {
                     HexEdit_SetBytesPerRow(context->HexEditHandle, bytesPerRow);
                     PhSelectComboBoxString(GetDlgItem(hwndDlg, IDC_BYTESPERROW),
-                        PhaFormatString(L"%u bytes per row", bytesPerRow)->Buffer, FALSE);
+                        PhaFormatString(PhLocalizeString(L"%u bytes per row"), bytesPerRow)->Buffer, FALSE);
                 }
             }
 
@@ -407,7 +407,7 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
                         }
 
                         if (!NT_SUCCESS(status))
-                            PhShowStatus(hwndDlg, L"Unable to create the file", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the file"), status, 0);
                     }
 
                     PhFreeFileDialog(fileDialog);
@@ -419,8 +419,8 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
 
                     while (PhaChoiceDialog(
                         hwndDlg,
-                        L"Go to Offset",
-                        L"Enter an offset:",
+                        PhLocalizeString(L"Go to Offset"),
+                        PhLocalizeString(L"Enter an offset:"),
                         NULL,
                         0,
                         NULL,
@@ -439,7 +439,7 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
                         {
                             if (offset >= context->RegionSize)
                             {
-                                PhShowStatus(hwndDlg, L"Unable to edit the memory region.", 0, MEM_E_INVALID_SIZE);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to edit the memory region."), 0, MEM_E_INVALID_SIZE);
                                 continue;
                             }
 
@@ -456,9 +456,9 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
 
                     if (PhGetIntegerSetting(SETTING_ENABLE_WARNINGS) && !PhShowConfirmMessage(
                         hwndDlg,
-                        L"write",
-                        L"process memory",
-                        L"Some programs may restrict access or ban your account when editing the memory of the process.",
+                        PhLocalizeString(L"write"),
+                        PhLocalizeString(L"process memory"),
+                        PhLocalizeString(L"Some programs may restrict access or ban your account when editing the memory of the process."),
                         FALSE
                         ))
                     {
@@ -488,12 +488,12 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
 
                             if (!NT_SUCCESS(status))
                             {
-                                PhShowStatus(hwndDlg, L"Unable to write memory", status, 0);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to write memory"), status, 0);
                             }
                         }
                         else
                         {
-                            PhShowStatus(hwndDlg, L"Unable to open the process", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the process"), status, 0);
                         }
                     }
                 }
@@ -523,12 +523,12 @@ INT_PTR CALLBACK PhpMemoryEditorDlgProc(
 
                         if (!NT_SUCCESS(status))
                         {
-                            PhShowStatus(hwndDlg, L"Unable to read memory", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to read memory"), status, 0);
                         }
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, L"Unable to open the process", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to open the process"), status, 0);
                     }
 
                     InvalidateRect(context->HexEditHandle, NULL, TRUE);

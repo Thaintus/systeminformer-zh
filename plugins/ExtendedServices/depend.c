@@ -74,7 +74,7 @@ INT_PTR CALLBACK EspServiceDependenciesDlgProc(
             SC_HANDLE serviceHandle;
             NTSTATUS status;
 
-            PhSetDialogItemText(WindowHandle, IDC_MESSAGE, L"This service depends on the following services:");
+            PhSetDialogItemText(WindowHandle, IDC_MESSAGE, PhLocalizeString(L"This service depends on the following services:"));
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_SERVICES_LAYOUT), NULL, PH_ANCHOR_ALL);
@@ -129,8 +129,8 @@ INT_PTR CALLBACK EspServiceDependenciesDlgProc(
                 PPH_STRING errorMessage = PhGetNtMessage(status);
 
                 PhSetDialogItemText(WindowHandle, IDC_SERVICES_LAYOUT, PhaConcatStrings2(
-                    L"Unable to enumerate dependencies: ",
-                    PhGetStringOrDefault(errorMessage, L"Unknown error.")
+                    PhLocalizeString(L"Unable to enumerate dependencies: "),
+                    PhGetStringOrDefault(errorMessage, PhLocalizeString(L"Unknown error."))
                     )->Buffer);
 
                 ShowWindow(GetDlgItem(WindowHandle, IDC_SERVICES_LAYOUT), SW_SHOW);
@@ -205,7 +205,7 @@ INT_PTR CALLBACK EspServiceDependenciesDlgProc(
             SC_HANDLE serviceHandle;
             NTSTATUS status;
 
-            PhSetDialogItemText(WindowHandle, IDC_MESSAGE, L"The following services depend on this service:");
+            PhSetDialogItemText(WindowHandle, IDC_MESSAGE, PhLocalizeString(L"The following services depend on this service:"));
 
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(WindowHandle, IDC_SERVICES_LAYOUT), NULL, PH_ANCHOR_ALL);
@@ -263,8 +263,8 @@ INT_PTR CALLBACK EspServiceDependenciesDlgProc(
                 PPH_STRING errorMessage = PhGetNtMessage(status);
 
                 PhSetDialogItemText(WindowHandle, IDC_SERVICES_LAYOUT, PhaConcatStrings2(
-                    L"Unable to enumerate dependents: ",
-                    PhGetStringOrDefault(errorMessage, L"Unknown error.")
+                    PhLocalizeString(L"Unable to enumerate dependents: "),
+                    PhGetStringOrDefault(errorMessage, PhLocalizeString(L"Unknown error."))
                     )->Buffer);
 
                 ShowWindow(GetDlgItem(WindowHandle, IDC_SERVICES_LAYOUT), SW_SHOW);

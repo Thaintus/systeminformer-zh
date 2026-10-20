@@ -359,6 +359,9 @@
         <ClInclude Include="include\hndlprv.h" />
         <ClInclude Include="include\informer.h" />
         <ClInclude Include="include\ksisup.h" />
+    <ClInclude Include="include\uipresentation.h" />
+    <ClInclude Include="include\alpcstatep.h" />
+    <ClInclude Include="include\memlistcommandp.h" />
         <ClInclude Include="include\mainwnd.h" />
         <ClInclude Include="include\mainwndp.h" />
         <ClInclude Include="include\memlist.h" />
@@ -391,6 +394,8 @@
         <ClInclude Include="include\srvprv.h" />
         <ClInclude Include="include\sysinfo.h" />
         <ClInclude Include="include\sysinfop.h" />
+          <ClInclude Include="include\sysinfopanelp.h" />
+          <ClInclude Include="include\statpriorityp.h" />
         <ClInclude Include="include\thrdlist.h" />
         <ClInclude Include="include\thrdprv.h" />
         <ClInclude Include="resource.h" />

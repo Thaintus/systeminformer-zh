@@ -18,6 +18,7 @@
 #define SETUP_CMD_UNATTENDED 5
 #define SETUP_CMD_NOSTART    6
 #define SETUP_CMD_HIDE       7
+#define SETUP_CMD_LANGUAGE   8
 
 /**
  * Subclass procedure for the setup task dialog.
@@ -200,13 +201,13 @@ LONG SetupShowMessagePromptForLegacyVersion(
     config.dwCommonButtons = TDCBF_OK_BUTTON;
     config.pszWindowTitle = PhApplicationName;
     config.pszMainIcon = TD_INFORMATION_ICON;
-    config.pszMainInstruction = L"Hey there, before we continue...";
+    config.pszMainInstruction = PhLocalizeString(L"Hey there, before we continue...");
     config.pszContent =
-        L"- Process Hacker was renamed System Informer.\n"
+        PhLocalizeString(L"- Process Hacker was renamed System Informer.\n"
         L"- Process Hacker does not support Windows 10 or 11.\n"
         L"- Process Hacker will not be updated.\n"
         L"- Process Hacker will not be uninstalled.\n\n"
-        L"This update will now install System Informer.\n\nPlease remember to uninstall Process Hacker. Thanks <3";
+        L"This update will now install System Informer.\n\nPlease remember to uninstall Process Hacker. Thanks <3");
     config.cxWidth = 200;
 
     //PhShowInformation2(
@@ -259,7 +260,7 @@ VOID SetupShowDialog(
     config.cbSize = sizeof(TASKDIALOGCONFIG);
     config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_CAN_BE_MINIMIZED;
     config.hInstance = PhInstanceHandle;
-    config.pszContent = L"Initializing...";
+    config.pszContent = PhLocalizeString(L"Initializing...");
     config.pfCallback = SetupTaskDialogBootstrapCallback;
     config.lpCallbackData = (LONG_PTR)Context;
 
@@ -458,6 +459,10 @@ BOOLEAN NTAPI MainPropSheetCommandLineCallback(
         case SETUP_CMD_HIDE:
             context->Hide = TRUE;
             break;
+        case SETUP_CMD_LANGUAGE:
+            PhInitializeLocalization(Value && PhEqualString2(Value, L"zh-CN", TRUE) ?
+                PH_LANGUAGE_CHINESE_SIMPLIFIED : PH_LANGUAGE_ENGLISH);
+            break;
         }
 
         if (Option->Id == SETUP_CMD_UPDATE && Value)
@@ -503,6 +508,7 @@ VOID SetupParseCommandLine(
         { SETUP_CMD_INSTALL,   L"install",     NoArgumentType },
         { SETUP_CMD_UNINSTALL, L"uninstall",   NoArgumentType },
         { SETUP_CMD_UPDATE,    L"update",      OptionalArgumentType },
+        { SETUP_CMD_LANGUAGE,  L"language",    MandatoryArgumentType },
         //
         // Perform an "unattended" install/uninstall/update. This skips dialogs
         // and is implemented to support package managers (WinGet). Note that
@@ -589,6 +595,7 @@ INT WINAPI wWinMain(
 
     if (!NT_SUCCESS(PhInitializePhLib(L"System Informer - Setup")))
         return EXIT_FAILURE;
+    PhInitializeLocalization(PH_LANGUAGE_ENGLISH);
     if (!HR_SUCCESS(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
         return EXIT_FAILURE;
 

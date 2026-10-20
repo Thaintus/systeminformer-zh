@@ -236,7 +236,7 @@ BOOLEAN PvInsertCopyListViewEMenuItem(
     context->SubId = lvHitInfo.iSubItem;
 
     escapedText = PhEscapeStringForMenuPrefix(&columnText->sr);
-    menuItemText = PhFormatString(L"Copy \"%s\"", escapedText->Buffer);
+    menuItemText = PhFormatString(PhLocalizeString(L"Copy \"%s\""), escapedText->Buffer);
     PhDereferenceObject(escapedText);
 
     copyMenuItem = PhCreateEMenuItem(0, INT_MAX, menuItemText->Buffer, NULL, context);
@@ -358,7 +358,7 @@ VOID PvHandleListViewCommandCopy(
         if (PhGetSelectedListViewItemParams(ListViewHandle, &listviewItems, &numberOfItems))
         {
             menu = PhCreateEMenu();
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, L"&Copy", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, USHRT_MAX, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
             PvInsertCopyListViewEMenuItem(menu, USHRT_MAX, ListViewHandle);
 
             item = PhShowEMenu(
@@ -451,13 +451,13 @@ VOID PhInitializeTreeNewColumnMenuEx(
     Data->Selection = NULL;
     Data->ProcessedId = 0;
 
-    sizeColumnToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_COLUMN_TO_FIT_ID, L"Size column to fit", NULL, NULL);
-    sizeAllColumnsToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_ALL_COLUMNS_TO_FIT_ID, L"Size all columns to fit", NULL, NULL);
+    sizeColumnToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_COLUMN_TO_FIT_ID, PhLocalizeString(L"Size column to fit"), NULL, NULL);
+    sizeAllColumnsToFitMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_SIZE_ALL_COLUMNS_TO_FIT_ID, PhLocalizeString(L"Size all columns to fit"), NULL, NULL);
 
     if (!(Flags & PH_TN_COLUMN_MENU_NO_VISIBILITY))
     {
-        hideColumnMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_HIDE_COLUMN_ID, L"Hide column", NULL, NULL);
-        chooseColumnsMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_CHOOSE_COLUMNS_ID, L"Choose columns...", NULL, NULL);
+        hideColumnMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_HIDE_COLUMN_ID, PhLocalizeString(L"Hide column"), NULL, NULL);
+        chooseColumnsMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_CHOOSE_COLUMNS_ID, PhLocalizeString(L"Choose columns..."), NULL, NULL);
     }
 
     if (Flags & PH_TN_COLUMN_MENU_SHOW_RESET_SORT)
@@ -468,7 +468,7 @@ VOID PhInitializeTreeNewColumnMenuEx(
         TreeNew_GetSort(Data->TreeNewHandle, &sortColumn, &sortOrder);
 
         if (sortOrder != Data->DefaultSortOrder || (Data->DefaultSortOrder != NoSortOrder && sortColumn != Data->DefaultSortColumn))
-            resetSortMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_RESET_SORT_ID, L"Reset sort", NULL, NULL);
+            resetSortMenuItem = PhCreateEMenuItem(0, PH_TN_COLUMN_MENU_RESET_SORT_ID, PhLocalizeString(L"Reset sort"), NULL, NULL);
     }
 
     PhInsertEMenuItem(Data->Menu, sizeColumnToFitMenuItem, ULONG_MAX);
@@ -809,7 +809,7 @@ BOOLEAN PhInsertCopyCellEMenuItem(
 
     PhInitializeStringRef(&columnText, Column->Text);
     escapedText = PhEscapeStringForMenuPrefix(&columnText);
-    menuItemText = PhFormatString(L"Copy \"%s\"", escapedText->Buffer);
+    menuItemText = PhFormatString(PhLocalizeString(L"Copy \"%s\""), escapedText->Buffer);
     PhDereferenceObject(escapedText);
     copyCellItem = PhCreateEMenuItem(0, ID_COPY_CELL, menuItemText->Buffer, NULL, context);
     copyCellItem->DeleteFunction = PhpCopyCellEMenuItemDeleteFunction;

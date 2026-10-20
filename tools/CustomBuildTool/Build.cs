@@ -483,6 +483,7 @@ namespace CustomBuildTool
             string[] buildTextFiles =
             [
                 "README.txt",
+                "README.zh-CN.txt",
                 "COPYRIGHT.txt",
                 "LICENSE.txt",
             ];
@@ -532,16 +533,19 @@ namespace CustomBuildTool
             };
 
             string baseDirectory = GetBuildBaseDirectory(Flags);
-            string sourceFileName = Path.Join([BuildWorkingFolder, "SystemInformer\\resources\\settings.schema.json"]);
-
-            foreach (var configurationEntry in configurationsMap)
+            foreach (string schemaFileName in new[] { "settings.schema.json", "settings.schema.zh-CN.json" })
             {
-                if (Flags.HasFlag(configurationEntry.Key.configuration) && Flags.HasFlag(configurationEntry.Key.architecture))
+                string sourceFileName = Path.Join([BuildWorkingFolder, "SystemInformer\\resources", schemaFileName]);
+
+                foreach (var configurationEntry in configurationsMap)
                 {
-                    Win32.CopyIfNewer(
-                        sourceFileName,
-                        Path.Join([baseDirectory, configurationEntry.Value, Path.GetFileName(sourceFileName)]),
-                        Flags);
+                    if (Flags.HasFlag(configurationEntry.Key.configuration) && Flags.HasFlag(configurationEntry.Key.architecture))
+                    {
+                        Win32.CopyIfNewer(
+                            sourceFileName,
+                            Path.Join([baseDirectory, configurationEntry.Value, schemaFileName]),
+                            Flags);
+                    }
                 }
             }
 
@@ -1031,6 +1035,11 @@ namespace CustomBuildTool
             Win32.CopyIfNewer(
                 Path.Join([Build.BuildWorkingFolder, "SystemInformer\\sdk\\readme.txt"]),
                 Path.Join([Build.BuildWorkingFolder, "sdk\\readme.txt"]),
+                Flags, true);
+
+            Win32.CopyIfNewer(
+                Path.Join([Build.BuildWorkingFolder, "SystemInformer\\sdk\\readme.zh-CN.txt"]),
+                Path.Join([Build.BuildWorkingFolder, "sdk\\readme.zh-CN.txt"]),
                 Flags, true);
 
             //

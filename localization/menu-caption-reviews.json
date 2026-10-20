@@ -1,0 +1,4968 @@
+{
+  "SystemInformer/actions.c": {
+    "sha256": "500265d0a4ee28a8bce9712057cda41b51aebb063c07027ad544fad8e6060e89",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to boot application\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhAllocateCopy(entry->ObjectName->Buffer, entry->ObjectName->Length + sizeof(UNICODE_NULL))"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to firmware application\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhAllocateCopy(entry->ObjectName->Buffer, entry->ObjectName->Length + sizeof(UNICODE_NULL))"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhAllocateCopy(escapedMenuText->Buffer, escapedMenuText->Length + sizeof(UNICODE_NULL))"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Connect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Disconnect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Logoff\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Rem&ote control\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Send &message...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/appsup.c": {
+    "sha256": "80636eb0a33906df7bceb8c66bb386af595f510b5ffd3c33fb51044a95d2cfc9",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Size column to fit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Size all columns to fit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide column\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Choose columns...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Reset sort\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "menuItemText->Buffer"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "menuItemText->Buffer"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/envdlg.c": {
+    "sha256": "4043c38c74533aabb482e68226559ddf8abed5a5be540a6748bd004b83b86fc3",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Add\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Edit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Delete\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/findobj.c": {
+    "sha256": "5f5c69b0ee164fa8ebc4c353d8edec2f1c496eca27660054d3f7ffeb035e3147",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"C&lose\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to &process...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Prope&rties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/gdihndl.c": {
+    "sha256": "d0e95e9080aabeb99af2f1e32790030e4b5450d1bb5b57ce2b73a8c1970ca782",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/heapinfo.c": {
+    "sha256": "4b9825395efd2cc2b86f145db192af919e879fa303afa8c2b47028c59a7e2e52",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/hidnproc.c": {
+    "sha256": "dc952e882d3d335e3b0e937239cd1e388f1aa295a6e3c48aa9c08ad4efc1e3a0",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/hndlmenu.c": {
+    "sha256": "b410e9ed8369c6d444e78639c12b7809d1d4bab0b80082a0def6324f4e54377d",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"File propert&ies\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhaAppendCtrlEnter(PhLocalizeString(L\"Open &file location\"), EnableShortcut)"
+      ],
+      [
+        "PhaAppendCtrlEnter",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhaAppendCtrlEnter(PhLocalizeString(L\"Open &file location\"), EnableShortcut)"
+      ],
+      [
+        "PhaAppendCtrlEnter",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhaAppendCtrlEnter(PhLocalizeString(L\"Open &key\"), EnableShortcut)"
+      ],
+      [
+        "PhaAppendCtrlEnter",
+        "PhLocalizeString(L\"Open &key\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to process...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhaAppendCtrlEnter(PhLocalizeString(L\"Process propert&ies\"), EnableShortcut)"
+      ],
+      [
+        "PhaAppendCtrlEnter",
+        "PhLocalizeString(L\"Process propert&ies\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhaAppendCtrlEnter(PhLocalizeString(L\"Read/Write &memory\"), EnableShortcut)"
+      ],
+      [
+        "PhaAppendCtrlEnter",
+        "PhLocalizeString(L\"Read/Write &memory\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhaAppendCtrlEnter(PhLocalizeString(L\"Go to t&hread...\"), EnableShortcut)"
+      ],
+      [
+        "PhaAppendCtrlEnter",
+        "PhLocalizeString(L\"Go to t&hread...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/hndlprp.c": {
+    "sha256": "375be26be73077f035a9c2a9cc95768b5898c09df2b0aca2e9528528a4481783",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/informerwnd.c": {
+    "sha256": "1da4bcc80d736b37a1002e618104900094a467eec228df922ab1a04575d58371",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(categories[i].Text)"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/jobprp.c": {
+    "sha256": "8d8c5edfbe829c3d6e453c96f5efc7eb3ad8d6ae265175ed530cc37a10b84bde",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/logwnd.c": {
+    "sha256": "2712859581756d06e6d3584bbd9026d5537b3f4ea94c3774f72a534c7049f8e3",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/mainwnd.c": {
+    "sha256": "9aabeeee646ba6fc163f0f8ffea348fb887c3d28fba3dc700189e5e25b9abe89",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Computer\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Lock\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Log o&ff\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Sleep\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Hibernate\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Update and restart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Update and shut down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"R&estart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to advanced options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to boot options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to firmware options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Windows Defender Offline Scan\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Shu&t down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"H&ybrid shut down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"R&estart (Native)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Shu&t down (Native)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"R&estart (Critical)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Shu&t down (Critical)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Run...\\bCtrl+R\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Run &as...\\bCtrl+Shift+R\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Run as &package...\\bCtrl+Shift+P\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show &details for all processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Save...\\bCtrl+S\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Find handles or DLLs...\\bCtrl+F\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Options...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"E&xit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"System &information\\bCtrl+I\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Tray icons\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"<section placeholder>\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Always on top\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Opacity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&10%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&20%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&30%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&40%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&50%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&60%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&70%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&80%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&90%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Opaque\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Refresh\\bF5\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Refresh i&nterval\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Fast (0.5s)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal (1s)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal (2s)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Slow (5s)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very slow (10s)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Refresh a&utomatically\\bF6\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Create service...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Create live dump...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Inspect e&xecutable file...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Search thread stacks\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Zombie processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Pagefiles\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Environment variables\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Process monitor\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Start &Task Manager\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Start &Resource Monitor\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Start &Performance Monitor\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"T&erminate WSL processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Permissions\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Current Power Scheme\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Service Control Manager\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Terminal Server Listener\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"WMI Root Namespace\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"COM Access Permissions\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"COM Access Restrictions\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"COM Launch Permissions\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"COM Launch Restrictions\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Current Window Desktop\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Current Window Station\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\" \""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"User list...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Log\\bCtrl+L\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Debu&g console\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&About\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&System\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&View\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Tools\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Users\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Help\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"N&otifications\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Enable all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Disable all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"New &processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"T&erminated processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"New &services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"St&arted services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"St&opped services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Deleted services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Modified services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Arrived devices\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Removed devices\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Settings\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable initialization delay\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable persistent layout\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable transparent icons\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable single click icons\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Reset persistent layout\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Show/Hide System Informer\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"System &information\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"E&xit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "icon->Text"
+      ],
+      [
+        "PhModifyEMenuItem",
+        "PhAllocateCopy(newText->Buffer, newText->Length + sizeof(WCHAR))"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Priority class\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Real time\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Above normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Idle\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&I/O priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"T&erminate\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Suspend\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&ume\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&tart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "escapedName->Buffer"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/memcfg.c": {
+    "sha256": "8ab3aab8cf3ecccf0e877b8a2fd1fcca14c771eefd3dd80942cf82e7961a7204",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show image CFG targets\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show modified/allowed targets\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show all-valid (no CFG) ranges\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/memlists.c": {
+    "sha256": "5f9523b6564cc67492b04744f43f937b7e46df8755102282fe2f454fa14a3d7a",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Combine memory pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &compression cache\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty system &file cache\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &registry cache\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &working sets\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &modified page list\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &modified file cache\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &standby list\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &priority 0 standby list\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Empty &all\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/memmod.c": {
+    "sha256": "dfb990a09d0369dce1a66b6461be4de26238751469874c09d4bdbb8a531f6f22",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/memrslt.c": {
+    "sha256": "1e8724054b6771f9e6b54120c9a3f6253e8bf74acdc9fa434fb6bafa370cd158",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Contains...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Contains (case-insensitive)...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Regex...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Regex (case-insensitive)...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Read/Write memory\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/memsrcht.c": {
+    "sha256": "bdce5dc10f896ed7fe4b2ad530c45f8e692b71f852b2fa9a32d19ab008920df9",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Read/Write memory\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"ANSI\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"Unicode\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Extended character set\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Private\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Image\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Mapped\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Minimum length...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Zero pad addresses\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Refresh\\bF5\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "threadCountLabel"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/miniinfo.c": {
+    "sha256": "042c0701dbc1b3c6b542b860c65f65b5a3d87ce12ebb14bb44e9d977adc64f56",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(PH_AUTO_T(PH_STRING, PhCreateString2(&section->Name))->Buffer)"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Opacity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"10%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"20%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"30%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"40%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"50%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"60%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"70%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"80%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"90%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Opaque\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Refresh\\bF5\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Refresh a&utomatically\\bF6\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\")"
+      ],
+      [
+        "PhModifyEMenuItem",
+        "(PWSTR)PhLocalizeString(L\"&Go to processes\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/mwpgnet.c": {
+    "sha256": "d7a8c511a0c0672ab5c0b49137404be3552de37f4fe85d0a48624cecd3649979",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Network\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Hide waiting connections\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to service\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"C&lose\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/mwpgproc.c": {
+    "sha256": "eb13d6da13c8419550f2251c29d7d9ce58a0b97044f68cb1687ad4d0ec20ab1c",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Collapse all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Expand all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Hide processes from other users\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide si&gned processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide &system processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Scrol&l to new processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Sort &child processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Sort &root processes\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show CPU &below 0.01\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Organi&ze column sets...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Sa&ve column set...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Loa&d column set\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhAllocateCopy(entry->Name->Buffer, entry->Name->Length + sizeof(UNICODE_NULL))"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"T&erminate\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Terminate tree\\bShift+Del\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Suspend\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Suspend tree\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&ume\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Resume tree\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Freeze\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Thaw\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&tart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Create live kernel dump fi&le\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Minimal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Full...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Custom...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Create dump fi&le\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Minimal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Limited...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Full...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Custom...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"De&bug\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Affinity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Real time\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Above normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Idle\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&I/O priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Pa&ge priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Medium\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Miscellaneous\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Activity moderation\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Critical\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Detach from debugger\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Efficiency mode\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Execution required\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"GDI &handles...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Heaps...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Locks...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Flush heaps\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Modified pages...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Reduce working &set\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Run as...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Run &as this user...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Virtuali&zation\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Window\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Bring to &front\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Restore\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"M&inimize\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"M&aximize\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Close\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Search &online\\bCtrl+M\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/mwpgsrv.c": {
+    "sha256": "d7d54187509cd5ccf0ace7df4261a56336bda8b0ab750378f707b269910a7504",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide default services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Hide driver services\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Group services by\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&None\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Type\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Load order group\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Svchost group\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Start t&ype\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Start\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"C&ontinue\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Pause\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"S&top\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Delete\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &key\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Start\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"C&ontinue\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Pause\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"S&top\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Delete\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &key\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/notifico.c": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "producers": [
+      [
+        "PhNfRegisterIcon",
+        "Text"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"CPU &usage\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"CPU &history\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"&I/O history\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"&Commit charge history\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"&Physical memory history\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"CPU usage (text)\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"IO usage (text)\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"Commit usage (text)\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"Physical usage (text)\")"
+      ],
+      [
+        "PhNfRegisterIcon",
+        "PhLocalizeString(L\"System Informer icon (static)\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/ntobjprp.c": {
+    "sha256": "643c6800d8db49fbcc6b4cd6cf81db5ac43591c9af2a9128d7fb9b140415bb48",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/options.c": {
+    "sha256": "f5383b221842340a345797b082d58dcc4bc72d3156e9c1f502220741e45a2dd7",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide modified\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide default\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight modified\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight default\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Reset\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Reset\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Reset\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Reset\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/pagfiles.c": {
+    "sha256": "9f6a7188cb2505010a2a479435879298e62e9edce858649947b91ef5da03e95f",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/plugin.c": {
+    "sha256": "410c873540d571db7c7101c8bd99a09ece9281105f48ecb348da5a516eec2c5f",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "Text"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/plugman.c": {
+    "sha256": "866d161549809b44c5a656982494543ea210507ee20fef7d79e95db9b0245f74",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Disable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Properties\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/procprp.c": {
+    "sha256": "45329c8dfdbf2fe30e7ab9d35d5def2dbbfaf24591b7270b9796f285696bd7e3",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"T&erminate\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Terminate tree\\bShift+Del\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Suspend\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Suspend tree\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&ume\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Resume tree\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Freeze\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Thaw\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&tart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Create live kernel dump fi&le\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Minimal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Full...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Custom...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Create dump fi&le\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Minimal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Limited...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Full...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Custom...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"De&bug\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Affinity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Real time\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Above normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Idle\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&I/O priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Pa&ge priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Medium\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Miscellaneous\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Activity moderation\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Critical\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Detach from debugger\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Efficiency mode\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Execution required\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"GDI &handles...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Heaps...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Locks...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Flush heaps\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Modified pages...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Reduce working &set\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Run as...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Run &as this user...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Virtuali&zation\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Search &online\\bCtrl+M\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Security\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpgenv.c": {
+    "sha256": "d12d9946e89cd6f5838ca2c9bd01329bfa47cce62a9e489094c631c25ba4705e",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Edit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Delete\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide process\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide user\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide system\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide cmd\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight process\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight user\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight system\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight cmd\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"New variable...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpggen.c": {
+    "sha256": "1201ca4c1cf46f6e92a3e903762da8a5dedb8bc987ad0a69ed63ebfd8d5920d8",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"No-Write-Up\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"No-Read-Up\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"No-Execute-Up\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpghndl.c": {
+    "sha256": "1dd9ab9381f8951a06417706e35525a80e66cbc12a5bdfada0ca61a878ef65eb",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"C&lose\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Protected\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inherit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Secu&rity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Prope&rties\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide protected handles\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide inherit handles\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide unnamed handles\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide etw handles\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Handle snapshots\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight protected handles\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight inherit handles\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Statistics\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpgmem.c": {
+    "sha256": "67db97b0154c793551a4d976a57a0e074bffd3f7f1b584368230e32217613393",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Read/Write memory...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Change &protection...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Empty working set...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Free\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Decommit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Save...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide free pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide reserved pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide guard pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight private pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight system pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight CFG pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight executable pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight modified/COW pages\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Zero pad addresses\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Read/Write &address...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Heaps...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Modified...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Strings...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"CFG bitmap...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Save...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpgmod.c": {
+    "sha256": "cf250c7b6d0ac72232bb060fc0b657c4b0a80fc7923daa03632fd6849293f2be",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Unload\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide dynamic\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide mapped\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide static\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide verified\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide system\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide low image coherency\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide knowndlls images\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight .NET modules\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight immersive modules\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight relocated modules\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight untrusted modules\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight system modules\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight low image coherency\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight knowndlls images\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight native modules\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight mapped modules\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Zero pad addresses\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Load module...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Save...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpgstat.c": {
+    "sha256": "aff493b003e65a5bdeb6ca0e645fa8632d8f9e73e0091fb82fef670b66fdfeb9",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpgthrd.c": {
+    "sha256": "5354db613e3256aae4b856c100b03f93e634ada7be18f4db0457ded292599e5f",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"T&erminate\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Suspend\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&ume\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Freeze\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Thaw\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Analy&ze\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Affinity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Boost\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Critical\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Per&missions\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Registe&rs\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Token\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Time &critical\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Highest\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Above normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Lowest\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Idle\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&I/O priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Pa&ge priority\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Below normal\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Medium\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Very low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide suspended\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide gui\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight suspended\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight delay execution\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight user request\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight alert by thread ID\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight queue\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight executive\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight gui\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Save...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpgvdm.c": {
+    "sha256": "3f8980c379966f3f2a085bb19d09c1debf0c1a57209352aba71add3bb0f0db87",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Terminate\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/prpgwmi.c": {
+    "sha256": "17bcb09030dae4c3c5263ea5eff9de8917eeceaf2dbc8ec297075ab917f829cd",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Suspend\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Res&ume\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Un&load\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"S&tatistics\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide default namespace\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight default namespace\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/sessprp.c": {
+    "sha256": "e8265980814c04b746433a46d56d29c33affdcacb845c9dc01d86d29dcb7ba43",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/srvctl.c": {
+    "sha256": "54f32a36975304b742e4dca173fa714a257b8c43624408ea92dffc1cc345125e",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to service\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/sysinfo.c": {
+    "sha256": "f0aa1c4f47aa4b19e8498383c309939989c9218ab2297513aed1837c81c24d7f",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Move Up\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Move Down\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/thrdctx.c": {
+    "sha256": "948ccdbd2ccf62af9769d58616beb217b02d7096a55564812355d374dcb8fd86",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/thrdstk.c": {
+    "sha256": "86b15fd7881e94f5b48377251872f8991151d2112854493b6d56df3c191ad850",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Registers...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &source link\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy source &link\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide user frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide system frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide inline frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight user frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight system frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight inline frames\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/thrdstks.c": {
+    "sha256": "b3ef7c3029615371a00ccf560333c8d961d038f73877741d96f8fd0543f798df",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to process...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to thread...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Expand all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Collapse all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide user frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide system frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide inline frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight user frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight system frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight inline frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/tokprp.c": {
+    "sha256": "6ecd71de0e296323ce85ccaf20bd2c43394ce82c5a6e0f0c2a4df81780659aa3",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Protected\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"System\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"High\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Medium +\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Medium\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Low\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Untrusted\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Custom...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Intermediate level\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Enable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Disable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Re&set\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Remove\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Enable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Disable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Re&set\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Remove\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "SystemInformer/usrlist.c": {
+    "sha256": "c5c6072a43fb4a0298f259a73ebdda22e381663849ba626f3095b4609fcf8ed9",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "phlib/emenu.c": {
+    "sha256": "446dd6b9c24ee022b2bea54375b53683efdc12c4cf1e7101b2836f0fc11df093",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "L\" \""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhDuplicateStringZ(buffer)"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "phlib/extlv.c": {
+    "sha256": "3a78a3f1b5446f2216005a585ef15eda272b0838f6f5a947181f208017a82fba",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Size column to fit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Size all columns to fit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Reset sort\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "phlib/graphscroll.c": {
+    "sha256": "ccb5de518355409d8ae58f5434b3605755f0cd32ab7494fd341bdd3e4d294fb7",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Scroll Here\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "isHorz ? PhLocalizeString(L\"Left Edge\")    : PhLocalizeString(L\"Top\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "isHorz ? PhLocalizeString(L\"Right Edge\")   : PhLocalizeString(L\"Bottom\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "isHorz ? PhLocalizeString(L\"Page Left\")    : PhLocalizeString(L\"Page Up\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "isHorz ? PhLocalizeString(L\"Page Right\")   : PhLocalizeString(L\"Page Down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "isHorz ? PhLocalizeString(L\"Scroll Left\")  : PhLocalizeString(L\"Scroll Up\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "isHorz ? PhLocalizeString(L\"Scroll Right\") : PhLocalizeString(L\"Scroll Down\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "phlib/searchbox.c": {
+    "sha256": "0ff205a8dba7ffecee32abf104e6158b5157548ce7da99a38cbed95a10270cc9",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Undo\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Cut\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Paste\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Delete\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Select All\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/AgentTools/options.c": {
+    "sha256": "948e8c857f32fd0243f00c5b3a20b3babb61fc9358d9222cb21bcac2e4b26176",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(Text)"
+      ],
+      [
+        "AtpCreateRadioItem",
+        "PhLocalizeString(L\"Allowed\")"
+      ],
+      [
+        "AtpCreateRadioItem",
+        "PhLocalizeString(L\"Denied\")"
+      ],
+      [
+        "AtpCreateRadioItem",
+        "PhLocalizeString(L\"Always ask\")"
+      ],
+      [
+        "AtpCreateRadioItem",
+        "PhLocalizeString(L\"Delegate to client\")"
+      ],
+      [
+        "AtpCreateRadioItem",
+        "PhLocalizeString(L\"Not required\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Access\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Authorization\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "selection ? PhLocalizeString(L\"Reset to defaults\") : PhLocalizeString(L\"Reset all to defaults\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/DotNetTools/asmpage.c": {
+    "sha256": "aac2c11e6692d4b2520aa200535d4dd2a50ab971504715d6909958dff63b4e05",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Inspect native image\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open native file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide dynamic\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide native\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight dynamic\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight native\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/DotNetTools/perfpage.c": {
+    "sha256": "5f740cddb1a024adf33e5de284c43ad2e252ab0d200ca0adc52751fb0290d012",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedServices/main.c": {
+    "sha256": "f464cba4af00c582ed2910347fbfee02e49626015fbd461f2decf84ebf41230f",
+    "producers": [
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Ser&vices\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "escapedName->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to service\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sta&rt\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Continue\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Pause\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"St&op\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"R&estart\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Ser&vices\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "escapedName->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to service\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sta&rt\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Continue\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Pause\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"St&op\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedServices/svcpnp.c": {
+    "sha256": "ebb1b0d259a4c1422145af6ecf1d350ee95943b365e4da491a58f4450e5408a0",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Disable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Uninstall\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open key\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hardware\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Software\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"User\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Config\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Properties\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/acpitable.c": {
+    "sha256": "9f2d28d6f8258a1ca2b61ff0e349182c8a52eee07cd1c05f99bfcff1251ddb98",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/cacheprp.c": {
+    "sha256": "9711d91e2515d51565773527d9584de5a106b74318c0d2e4ecc699ec059a7ff9",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&One graph per row\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Two graphs per row\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/disktab.c": {
+    "sha256": "2f65bb9f932528461428306eae923ffb5e14667b81557c250242db2108c0dffb",
+    "producers": [
+      [
+        "PhModifyEMenuItem",
+        "(PWSTR)PhLocalizeString(L\"Process Properties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/firmware.c": {
+    "sha256": "d161a7e4baad5d594d0fa3006093c57b7d69b0e6e811814f52ab0227a8d7ad5d",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Edit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Delete\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/firmware_cert.c": {
+    "sha256": "419af95a2c540269a08f9967c0c18d109615bdb130de2f4782736bf61564ec5e",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Properties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/fwtab.c": {
+    "sha256": "62d4240ded710b29bc7fbbf5b11765a13d34fd745b877aab65f70eb053e06bf4",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "L\"&Ping\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Traceroute\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&Whois\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"P&roperties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/gpudetails.c": {
+    "sha256": "e1c3e15593ad29e87ffff5cfb67b1c74d24ba814783b35549a4fefc3a6571a7c",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/iconext.c": {
+    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
+    "producers": [
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&GPU history\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&NPU history\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&Disk history\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&Network history\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&GPU usage (text)\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&Disk usage (text)\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&Network usage (text)\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&GPU memory history\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&GPU memory usage (text)\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&GPU temperature history\")"
+      ],
+      [
+        "RegisterTrayIcon",
+        "PhLocalizeString(L\"&GPU temperature (text)\")"
+      ],
+      [
+        "RegisterToolbarGraph",
+        "(PWSTR)PhLocalizeString(L\"GPU history\")"
+      ],
+      [
+        "RegisterToolbarGraph",
+        "(PWSTR)PhLocalizeString(L\"NPU history\")"
+      ],
+      [
+        "RegisterToolbarGraph",
+        "(PWSTR)PhLocalizeString(L\"Disk history\")"
+      ],
+      [
+        "RegisterToolbarGraph",
+        "(PWSTR)PhLocalizeString(L\"Network history\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/main.c": {
+    "sha256": "3f9422d367916055612dc05951f3d990e49ba6045c8356105314a44c1c6feab4",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&System\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Poo&l Table\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"SM&BIOS\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&ACPI Tables\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Firm&ware Table\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Trusted Platform Module\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Boot Configuration &Log\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Power &Forecast\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Cache &Latency\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Named Pipes\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"NTFS Reparse Points\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"NTFS Object Identifiers\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"NTFS Security Descriptors\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Unloaded modules\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&WS watch\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Wait Chain Tra&versal\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Ca&ncel I/O\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Wait Chain Tra&versal\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Ser&vices\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/npudetails.c": {
+    "sha256": "1026ee3995521b460180b9cd0130aced973a75f94f2b381f2cdce98d603e6764",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/objmgr.c": {
+    "sha256": "43d4793c3ebbdc6c18795b8171d282c35fc7d5ec69ee2205212b713924c0ec22",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Reset sort\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "!isSymlink ? PhLocalizeString(L\"Prope&rties\\bEnter\") : PhLocalizeString(L\"Prope&rties\\bShift+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Handles\\bCtrl+H\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Open link\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to &upper device driver\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to lower device driver\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to device driver\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to thread...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Open file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "targetIsDriveVolume ? PhLocalizeString(L\"Sh&ow drive volume\") : PhLocalizeString(L\"&Open file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Security\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy Object &Address\\bCtrl+Shift+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy &Full Name\\bCtrl+Alt+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Prope&rties\\bShift+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Handles\\bCtrl+H\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Security\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy Object &Address\\bCtrl+Shift+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy &Full Name\\bCtrl+Alt+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/objprp.c": {
+    "sha256": "03d7439d777aa158213d299580977eb941dcb30f87d5a6a6121a7721dba4e8d0",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"C&lose\\bDel\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Protected\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inherit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Go to process\\bCtrl+Enter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Security\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Prope&rties\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Security\\bEnter\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/pooldialog.c": {
+    "sha256": "33af6e003258537cbe5490901f40df59f5acc552d813b19d0b67b51a88fb7abd",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show allocations\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/pooldialogbig.c": {
+    "sha256": "eb7823b3ca018e18805c8a569b3f76500dd0e8972d9b7214a3e2e0965a6bde47",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/reparse.c": {
+    "sha256": "a32e2faa803ebcd24c490f1ac5e8cda2cf0aced5bcad6f3bb5a6f4afc6d96a6a",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Remove...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Find files...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/smbios.c": {
+    "sha256": "14884b9f6a9fea38eb45b75cfb0fa63d082feef78c462b21bc93cc391e95ea61",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/tpm.c": {
+    "sha256": "2466ab18298b506d35b6f950e18ad2f141a832036b44ea8061ca78db11748490",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Edit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/unldll.c": {
+    "sha256": "ffb8f51c323a777cea48e1144b3ce922f479e724d7847c1eee55fd00ceea935d",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/waitchain.c": {
+    "sha256": "881580e707d6fb4ac93807d1b2972907cc029fc88e227577b8598cde264da74c",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to Process...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to Thread...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/wbcl.c": {
+    "sha256": "f87e75b3ece5bde633fae907a36b0405c9fad02b3af8ebf631c537021f432c4e",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Properties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/wswatch.c": {
+    "sha256": "e616c201de7ae27bbd227ab6c271c5eda0e467c3a587877edc932d4acd54355d",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/deviceprops.c": {
+    "sha256": "a435b56173d9c78462cca754745e56bb06d06d90745a645e4a2826deca3fcb08",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Disable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Uninstall\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/devicetree.c": {
+    "sha256": "4485f59780d6b39b48a88f4533f7157fd015796b6059badf496e6d3d57b255ac",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to service...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Search &online\\bCtrl+M\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Search driver update\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Disable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Uninstall\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open key\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hardware\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Software\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"User\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Config\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Properties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Devices\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Collapse all\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Expand all\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Refresh\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Refresh automatically\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Show disconnected devices\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Show software components\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Show device interfaces\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Show disabled device interfaces\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sort child devices\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sort root devices\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight upper filtered\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight lower filtered\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/diskdetails.c": {
+    "sha256": "dfb467b5a59b9f8a814033b469e11c64f517f58bae54491ca0dbf104dd4009ac",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/gpudetails.c": {
+    "sha256": "d0c942a502ba228e8f68de24beccbbc7f629bce23f594b4f55b27e9943414e91",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/main.c": {
+    "sha256": "4874cd6dba03d9413f22e9602e6250ef804c1e0623bd32a83e4558cb8695ab29",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Disable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Uninstall\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Search &online\\bCtrl+M\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Search driver update\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open key\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hardware\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Software\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"User\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Config\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Secu&rity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Properties\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/HardwareDevices/netdetails.c": {
+    "sha256": "afacebae0e159245ef303f56e022c98128933447ca74707cf566e1ec188aa0b8",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/NetworkTools/main.c": {
+    "sha256": "5cf02af50b29956e510136b5eb1c3fbddc83d41480de3255206cff2c8cf4c673",
+    "producers": [
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Network Tools\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&GeoLite database update...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Ping address...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Traceroute address...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Whois address...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&Ping\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Traceroute\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&Whois\""
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/NetworkTools/tracert.c": {
+    "sha256": "935feccbc8979661b82676de4dd6b22ac19dd3ea60bd527cc4dae9a5a8d50649",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "L\"Ping\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Traceroute\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"Whois\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/NetworkTools/whois.c": {
+    "sha256": "1050dd0ddd0707bec4b04d5458a65bd66ba01ae4f3edb13f1c738f145515626d",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Select all\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/OnlineChecks/main.c": {
+    "sha256": "2190752f82315ff4f5e43dbd162b4a340a5ab08154a7dc0d3968e74921c9848c",
+    "producers": [
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Online Checks\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Upload file to &Filescan...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Upload file to &Hybrid-Analysis...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Upload file to &VirusTotal...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Upload file to &Jotti...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sen&d to\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&filescan.io\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&hybrid-analysis.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"virusscan.&jotti.org\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&virustotal.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sen&d to\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&filescan.io\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&hybrid-analysis.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"virusscan.&jotti.org\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&virustotal.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Scan with\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"VirusTotal\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"Hybrid-Analysis\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sen&d to\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&filescan.io\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&hybrid-analysis.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"virusscan.&jotti.org\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&virustotal.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Scan with\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"VirusTotal\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"Hybrid-Analysis\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Sen&d to\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&filescan.io\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&hybrid-analysis.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"virusscan.&jotti.org\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"&virustotal.com\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Scan with\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"VirusTotal\""
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "L\"Hybrid-Analysis\""
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ToolStatus/graph.c": {
+    "sha256": "dc36080cae993ee49f93ac7a6a8c3e296aa824445adbc88c0a3ca40c1f469669",
+    "producers": [
+      [
+        "ToolbarRegisterGraph",
+        "(PWSTR)PhLocalizeString(L\"CPU history\")"
+      ],
+      [
+        "ToolbarRegisterGraph",
+        "(PWSTR)PhLocalizeString(L\"Physical memory history\")"
+      ],
+      [
+        "ToolbarRegisterGraph",
+        "(PWSTR)PhLocalizeString(L\"Commit charge history\")"
+      ],
+      [
+        "ToolbarRegisterGraph",
+        "(PWSTR)PhLocalizeString(L\"I/O history\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "graph->Text"
+      ],
+      [
+        "PhModifyEMenuItem",
+        "PhAllocateCopy(newText->Buffer, newText->Length + sizeof(UNICODE_NULL))"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "graph->Text"
+      ],
+      [
+        "PhModifyEMenuItem",
+        "PhAllocateCopy(newText->Buffer, newText->Length + sizeof(UNICODE_NULL))"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ToolStatus/main.c": {
+    "sha256": "66497cc331add6eb2cfe2990cb43f21e45f2108a9afb5c272bb0529117b963e5",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Main menu (auto-hide)\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Search box\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Lock the toolbar\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Customize...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "ToolbarGetText(buttonInfo.idCommand)"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Lock\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Log o&ff\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Sleep\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Hibernate\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Update and restart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Update and shut down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"R&estart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to advanced options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to boot &options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to firmware options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Shu&t down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"H&ybrid shut down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Lock\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Log o&ff\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Sleep\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Hibernate\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Update and restart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Update and shut down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"R&estart\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to advanced options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to boot &options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restart to firmware options\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Shu&t down\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"H&ybrid shut down\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Toolbar\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Main menu (auto-hide)\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Search box\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Lock the toolbar\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Customize...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ToolStatus/statusbar.c": {
+    "sha256": "cd0f6de11f19053b7e907ff8b3b0a054e3c8b112b082bd7bd54a74c400b83a93",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Customize...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/Updater/main.c": {
+    "sha256": "0c67cc8a4b1451cf8af00f6ba9f7ea2a146dc06673d43838ecf30c21dc27e389",
+    "producers": [
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Check for &updates\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/Updater/options.c": {
+    "sha256": "3467ece32bc9a2b81328ad1ebdad5774a0e001d965a5e1f5ea29b0ff89436044",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"View on Github\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/UserNotes/main.c": {
+    "sha256": "c464218fc525fbafb8826d1a9019f2deb65b144477f620737069fe9bcead0bd5",
+    "producers": [
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&User Notes\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Configure priority for executable...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Configure IO priority for executable...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Configure page priority for executable...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Affinity\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Set &affinity\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Save &for this command line\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Boost\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Set &boost\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Save &for this command line\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Efficiency\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Set &efficiency mode\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Save &for this command line\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Save &for this command line\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s (IFEO)\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Save &for this command line\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s (IFEO)\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Save &for this command line\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhaFormatString(PhLocalizeString(L\"&Save for %s (IFEO)\"), ProcessItem->ProcessName->Buffer)->Buffer"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Col&lapse by default\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Highligh&t\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Graphics priority...\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/UserNotes/options.c": {
+    "sha256": "faa25b077064c78e4e4c76d03bfaa38b76510ec8ad16856ea00137d4cb0efafb",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Delete\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/WindowExplorer/main.c": {
+    "sha256": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
+    "producers": [
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Windows\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Deskto&p Windows...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"&Windows\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/WindowExplorer/wnddlg.c": {
+    "sha256": "6a574263015c5746a83471cd28388816e33ab3ddba142d8cd8491143f06a2955",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Bring to front\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Restore\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Minimize\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Maximize\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Close\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Destroy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Visible\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enabled\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Always on top\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Opacity\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&10%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&20%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&30%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&40%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&50%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&60%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&70%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&80%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"&90%\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Opaque\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Inspect\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"DPI\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &file location\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to process...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Go to thread...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Properties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate message-only windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate non-visible windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight message-only windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight default IME windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Default IME highlight color...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable icons\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show desktop windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Use snapshot window finder\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate windows by z-order\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate windows by owner\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate message-only windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate non-visible windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight message-only windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight default IME windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Default IME highlight color...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enable icons\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show desktop windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate windows\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate windows by z-order\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Enumerate windows by owner\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/WindowExplorer/wndprp.c": {
+    "sha256": "fb54f0d0b43590f7e5c47a2bac301bc715284baa81ed3fafcc433a4908666e63",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Add\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Edit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Delete\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Properties\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/attributes.c": {
+    "sha256": "01ec4ce45cac491abc9b6200f9a753ef827cc9e5faa8477a74b2467d29d1b928",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Delete\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/expprp.c": {
+    "sha256": "4c82f3f6ba8fbbaa0e315863c17358046930591dbea538a693ad66e753b4f703",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight forwarded exports\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight ordinal exports\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/impprp.c": {
+    "sha256": "9b54b22db5dd42eedc4101c0f2ac680c7968c9b2dc4f94fc09f13b10ea9d68a3",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/layout.c": {
+    "sha256": "9bebf93455051abef5d74bbcc65cf8fbd22990e37893c55a7f4802a112471a00",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/misc.c": {
+    "sha256": "80acb4903d713046956769b3e28c328bd959c4f30ef4824c3a34794f6ea4b155",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "menuItemText->Buffer"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Size column to fit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Size all columns to fit\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide column\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Choose columns...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Reset sort\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "menuItemText->Buffer"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/pdbprp.c": {
+    "sha256": "d8295280eba0f61384eb67f8e54b56ed42dcfdf37664ae9e6e7c0535c62e8fe7",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide writable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide executable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide code\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide readable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide parameters\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Filter non-writable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight writable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight executable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight code\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight readable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/pedirprp.c": {
+    "sha256": "5fbe52788687ad4a995503c8405357949a6ace71bfbb1ff585c753a3a3565666",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/pedynrelocprp.c": {
+    "sha256": "1378e67cb94f9ad09314db4e07af1f7ca747b3788a1c2789ccc39e926f05c2ab",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/pemuiprp.c": {
+    "sha256": "c5d8b8e9cff8edd64cf77b12fbc3a33fd99060d43e2374779bd0de4cc1df5331",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/pesectionprp.c": {
+    "sha256": "ea1356e80acfd8bfd249a39fcd57bbeb1b5ced9ae3fcd3346ea3b6d4459202e7",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide writable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide executable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide code\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide readable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight writable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight executable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight code\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Highlight readable\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/resprp.c": {
+    "sha256": "db689320987849be2df70132937aa8f225e6dcabc46efb7b0a8244fafbb851c0",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Display resource...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Save resource...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/secprp.c": {
+    "sha256": "b26dcb1e674604e7c1378b80dd37c1ee724aa88aac8c6edd7de9e5b296b4219b",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"View certificate...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Save certificate...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/start.c": {
+    "sha256": "21f19c488b648c5ed0c7e37ee5245d30a88c8379aedd16da1e8ed4430d7d65e0",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Open\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Open &containing folder\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy &path\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Remove from list\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Clear &list\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/streams.c": {
+    "sha256": "3b6596e99f9e05ddafc9f53d2452b00d0d1de50350d3cd58340bf424e21ad15e",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Copy\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "tools/peview/strings.c": {
+    "sha256": "5c58254b14f0fe2878a443409bf6a7c83ed4539de87c21370baa23c824b1c214",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"ANSI\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"UTF-8\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "L\"UTF-16\""
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Extended character set\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Skip .text section\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Skip high entropy sections\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Skip strings with numbers\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Skip strings with symbols\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Minimum length...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Refresh\")"
+      ]
+    ],
+    "dependencies": {}
+  }
+}

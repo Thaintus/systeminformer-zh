@@ -83,6 +83,13 @@ PPH_HANDLE_ITEM PhCreateHandleItem(
     );
 // end_phapppub
 
+VOID PhInitializeHandleDisplayNames(VOID);
+#ifdef DEBUG
+NTSTATUS PhTestHandleDisplayProvider(_Out_ PPH_STRING *Report);
+#endif
+PPH_STRING PhReferenceHandleItemNameForDisplay(_In_ PPH_HANDLE_ITEM HandleItem);
+VOID PhSetHandleItemNameForDisplay(_In_ PPH_HANDLE_ITEM HandleItem, _In_opt_ PPH_STRING DisplayName);
+
 PPH_HANDLE_PROVIDER PhCreateHandleProvider(
     _In_ HANDLE ProcessId
     );

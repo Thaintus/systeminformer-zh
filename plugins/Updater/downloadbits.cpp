@@ -245,7 +245,7 @@ VOID UpdateBitsStatusText(
             if (Context->DialogHandle)
                 SendMessage(Context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, reinterpret_cast<LPARAM>(L"Queued BITS download..."));
             else if (Context->ToastMode)
-                UpdaterUpdateProgressToast(Context, L"Queued BITS download...");
+                UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Queued BITS download..."));
         }
         break;
     case BG_JOB_STATE_CONNECTING:
@@ -253,7 +253,7 @@ VOID UpdateBitsStatusText(
             if (Context->DialogHandle)
                 SendMessage(Context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, reinterpret_cast<LPARAM>(L"Connecting with BITS..."));
             else if (Context->ToastMode)
-                UpdaterUpdateProgressToast(Context, L"Connecting with BITS...");
+                UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Connecting with BITS..."));
         }
         break;
     case BG_JOB_STATE_TRANSFERRING:
@@ -261,7 +261,7 @@ VOID UpdateBitsStatusText(
             if (Context->DialogHandle)
                 SendMessage(Context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, reinterpret_cast<LPARAM>(L"Downloading with BITS..."));
             else if (Context->ToastMode)
-                UpdaterUpdateProgressToast(Context, L"Downloading with BITS...");
+                UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Downloading with BITS..."));
         }
         break;
     case BG_JOB_STATE_TRANSIENT_ERROR:
@@ -269,7 +269,7 @@ VOID UpdateBitsStatusText(
             if (Context->DialogHandle)
                 SendMessage(Context->DialogHandle, TDM_UPDATE_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, reinterpret_cast<LPARAM>(L"BITS download retry pending..."));
             else if (Context->ToastMode)
-                UpdaterUpdateProgressToast(Context, L"BITS download retry pending...");
+                UpdaterUpdateProgressToast(Context, PhLocalizeString(L"BITS download retry pending..."));
         }
         break;
     }
@@ -333,7 +333,7 @@ EXTERN_C NTSTATUS UpdateDownloadFileWithBits(
     }
     else if (Context->ToastMode)
     {
-        UpdaterUpdateProgressToast(Context, L"Initializing BITS download...");
+        UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Initializing BITS download..."));
     }
 
     memset(Result, 0, sizeof(UPDATER_DOWNLOAD_RESULT));

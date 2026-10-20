@@ -1,0 +1,2589 @@
+json_pointer,status,english,zh-CN-or-fallback
+/title,translated-help,System Informer Settings (settings.json),System Informer 设置 (settings.json)
+/description,translated-help,Schema for System Informer JSON settings file. Includes known keys and allows additional plugin keys. Each property description contains value-format notes plus a setting description.,System Informer JSON 设置文件的 schema。包含已知设置键，并允许插件增加设置键。每个属性说明包含值的格式及设置用途。
+/properties/InterfaceLanguage/description,translated-help,"User interface language, stored as a hexadecimal LANGID string: 804 = Simplified Chinese, 409 = English. Changes take effect after restarting the application; unknown values fall back to English.",界面语言，以十六进制 LANGID 字符串保存：804 为简体中文，409 为英文。重新启动应用后生效；未知值回退到英文。
+/properties/$schema/description,translated-help,Optional schema reference for editor tooling.,供编辑器使用的可选 schema 引用。
+/properties/AllowOnlyOneInstance/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: When enabled (1), allow only one running instance; when disabled (0), multiple instances may be launched.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用（1）时只允许运行一个实例；禁用（0）时允许运行多个实例。"
+/properties/CloseOnEscape/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: When enabled (1), allow closing the window using the ESC (escape) key; when disabled (0), do not allow closing the window using the ESC key.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用（1）时允许使用 ESC 键关闭窗口；禁用（0）时不允许使用 ESC 键关闭窗口。"
+/properties/DbgHelpSearchPath/description,translated-help,Setting: The search path used for symbol resolution. Contains a semicolon-delimited list of local paths and symbol server connection strings (e.g. srv*C:\Symbols*https://msdl.microsoft.com/download/symbols) used to locate PDB files.,设置：符号解析的搜索路径。由分号分隔的本地路径与符号服务器连接字符串组成，用于查找 PDB 文件，例如 srv*C:\Symbols*https://msdl.microsoft.com/download/symbols。
+/properties/DbgHelpUndecorate/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls whether C++ decorated symbol names are undecorated (demangled) into human-readable function signatures.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制是否将 C++ 修饰符号名还原为可读的函数签名。"
+/properties/DisabledPlugins/description,translated-help,Setting: A list of disabled plugins. Contains the filenames of plugins that are prevented from loading.,设置：禁用插件列表，包含禁止加载的插件文件名。
+/properties/ElevationLevel/description,translated-help,"Controls the default action when elevation is required. For example, the application automatically prompts for administrative privileges.",控制需要提升权限时的默认操作，例如自动提示请求管理员权限。
+/properties/EnableAdvancedOptions/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the Advanced tab in the settings user interface, unlocking additional functionality.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在设置界面启用高级选项卡，以使用更多功能。"
+/properties/EnableAvxSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables use of AVX SIMD instructions for performance; can be disabled (set to 0) if AVX-related crashes occur.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 AVX SIMD 指令以提高性能；出现 AVX 相关崩溃时可禁用（设为 0）。"
+/properties/EnableBitmapSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables support for bitmaps in menus and user interface elements.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用菜单和界面元素的位图支持。"
+/properties/EnableBreakOnTermination/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the 'Critical' option in process context menus, allowing users to mark processes as critical (termination causes a system crash).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在进程右键菜单启用“关键进程”选项，允许将进程标记为关键进程（终止它会导致系统崩溃）。"
+/properties/EnableBootObjectsEnumerate/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls the enumeration of boot objects in the main menu.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制主菜单中的启动对象枚举。"
+/properties/EnableCommandLineTooltips/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables tooltips that display the full command line arguments when hovering over a process.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：悬停进程时，在工具提示中显示完整命令行参数。"
+/properties/EnableCycleCpuUsage/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Calculates CPU usage based on CPU cycles consumed rather than time intervals, providing more accurate usage data.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：根据消耗的 CPU 周期计算使用率，以提供更准确的数据。"
+/properties/EnableDeferredLayout/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Defers the layout and redrawing of the main window to improve performance; can be disabled (set to 0) if window-related artefacts occur. ","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：延迟主窗口布局和重绘以提高性能；出现窗口显示异常时可禁用（设为 0）。"
+/properties/EnableDeviceSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the monitoring and enumeration of hardware devices and drivers.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用硬件设备和驱动的监视与枚举。"
+/properties/EnableDeviceNotifySupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables notifications for device arrival and removal events.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用设备连接和移除事件通知。"
+/properties/EnableImageCoherencySupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables scanning of memory images to detect modifications or code injection compared to the file on disk.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：扫描内存映像并与磁盘文件比较，以检测修改或代码注入。"
+/properties/EnableInstantTooltips/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables instant display of tooltips without a delay when hovering over UI elements.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：悬停界面元素时立即显示工具提示，不延迟。"
+/properties/EnableHeapReflection/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the use of heap reflection (Process Snapshotting) to inspect heap memory without suspending the target process.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用堆反射（进程快照）检查堆内存，无需挂起目标进程。"
+/properties/EnableHeapMemoryTagging/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables support for Heap Memory Tagging (MTE) to help detect memory corruption issues.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用堆内存标记（MTE），帮助检测内存损坏。"
+/properties/EnableLastProcessShutdown/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures System Informer to shutdown as the last application during system shutdown, allowing for diagnostics of the shutdown process.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：让 System Informer 在系统关机时最后退出，以诊断关机过程。"
+/properties/EnableLinuxSubsystemSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables detection and monitoring of Windows Subsystem for Linux (WSL) processes and distributions.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用对适用于 Linux 的 Windows 子系统（WSL）进程与发行版的检测和监视。"
+/properties/EnableHandleSnapshot/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the snapshotting of handles for enumeration, allowing the display of open handles for processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用句柄快照进行枚举，显示进程已打开的句柄。"
+/properties/EnableMinidumpKernelMinidump/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the generation of kernel minidumps when preforming a process minidump.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：创建进程小型转储时，同时生成内核小型转储。"
+/properties/EnableMinidumpSnapshot/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the use of process snapshotting (PSS) when creating minidumps to capture the process state without suspending the process.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：创建小型转储时使用进程快照（PSS），无需挂起进程即可捕获其状态。"
+/properties/EnableMonospaceFont/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the use of a monospaced font for list views and text displays.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在列表和文本中使用等宽字体。"
+/properties/EnableNetworkBoundConnections/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of network bound connections (listening ports) in the Network tab.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在网络页显示已绑定的网络连接（监听端口）。"
+/properties/EnableNetworkResolve/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the resolution of remote IP addresses to hostnames.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：将远端 IP 地址解析为主机名。"
+/properties/EnableNetworkResolveDoH/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables DNS over HTTPS (DoH) for network address resolution to improve privacy and security.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用 DNS over HTTPS（DoH）解析网络地址，以改善隐私与安全性。"
+/properties/EnableMemStringsTreeDialog/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the use of a tree view dialog for displaying memory strings.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用树视图对话框显示内存字符串。"
+/properties/EnablePackageIconSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of icons for Windows Store packaged processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：显示 Windows 应用商店打包进程的图标。"
+/properties/EnableProcessHandlePnPDeviceNameSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables resolving Plug and Play (PnP) device names from process handles.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：从进程句柄解析即插即用（PnP）设备名称。"
+/properties/EnablePlugins/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the loading of plugins at startup.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启动时加载插件。"
+/properties/EnablePluginsNative/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the loading of plugins at startup using an alternative method.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启动时使用替代方式加载插件。"
+/properties/EnableGraphMaxScale/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables automatic scaling of graphs to the maximum value observed.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：根据已观察到的最大值自动缩放图表。"
+/properties/EnableGraphMaxText/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of the maximum value as text on graphs.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在图表上以文本显示最大值。"
+/properties/EnableServiceNonPoll/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables event-based monitoring for service status changes instead of periodic polling, improving performance.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用事件监视服务状态变化，替代定期轮询以提高性能。"
+/properties/EnableServiceNonPollNotify/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables notifications for service status changes when non-polling monitoring is active.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用非轮询监视时启用服务状态变化通知。"
+/properties/EnableServiceStage2/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables a secondary, more detailed enumeration of service information.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用更详细的第二阶段服务信息枚举。"
+/properties/EnableServiceProgressDialog/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of a progress dialog during service control operations (e.g., start, stop).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启动、停止等服务控制操作期间显示进度对话框。"
+/properties/EnableShellExecuteSkipIfeoDebugger/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables bypassing of Image File Execution Options (IFEO) debuggers when launching processes via ShellExecute.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：通过 ShellExecute 启动进程时跳过映像文件执行选项（IFEO）调试器。"
+/properties/EnableStage2/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the second stage of process information, such as image verification and signature scanning.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用第二阶段进程信息，例如映像验证和签名扫描。"
+/properties/EnableStreamerMode/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables Streamer Mode, which redacts the entire application and sensitive information during screen sharing to protect your privacy.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用直播模式，在屏幕共享期间隐藏应用及敏感信息，以保护隐私。"
+/properties/EnableStartAsAdmin/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the application to automatically run as Administrator at startup.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启动时自动以管理员身份运行。"
+/properties/EnableStartAsAdminAlwaysOnTop/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Keeps the window on top of other windows when the application is started with administrative privileges.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：以管理员权限启动时保持窗口置顶。"
+/properties/EnableDefaultSafePlugins/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the loading of the default set of safe plugins.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：加载默认的一组安全插件。"
+/properties/EnableSecurityAdvancedDialog/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the advanced security descriptor editor for viewing and modifying object permissions.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用高级安全描述符编辑器，以查看和修改对象权限。"
+/properties/EnableShortRelativeStartTime/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Displays start times using a short relative format (e.g. '1m ago') instead of absolute timestamps.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：以简短相对时间（例如 '1m ago'）显示启动时间，替代绝对时间戳。"
+/properties/EnableShutdownCriticalMenu/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of critical shutdown options in the shutdown menu.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在关机菜单显示关键关机选项。"
+/properties/EnableShutdownBootMenu/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of boot options in the shutdown menu.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在关机菜单显示启动选项。"
+/properties/EnableSilentCrashNotify/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables reporting of silent application crashes to the local system.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：向本地系统报告应用的静默崩溃。"
+/properties/EnableThemeSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables support for custom themes (e.g. Dark Mode).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用自定义主题，例如深色模式。"
+/properties/EnableThemeAcrylicSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables Acrylic (blur) material effects in the user interface.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在界面中启用亚克力（模糊）材质效果。"
+/properties/EnableThemeAcrylicWindowSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables Acrylic (blur) effects for the main window background.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在主窗口背景启用亚克力（模糊）效果。"
+/properties/EnableThemeAnimation/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables animations for UI elements within the custom theme.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用自定义主题中的界面元素动画。"
+/properties/EnableThemeNativeButtons/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Forces the use of native Windows-style buttons instead of custom themed buttons.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：强制使用 Windows 原生样式按钮，替代自定义主题按钮。"
+/properties/EnableThreadStackInlineSymbols/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the resolution and display of inline function symbols in thread stacks.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在线程堆栈中解析并显示内联函数符号。"
+/properties/EnableThreadStackLineInformation/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the retrieval and display of source line information for symbols in thread stacks.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在线程堆栈中获取并显示符号源代码行信息。"
+/properties/EnableTokenRemovedPrivileges/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of privileges that have been removed from a process token.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：显示已从进程令牌移除的权限。"
+/properties/EnableTooltipSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of tooltips for various user interface elements.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：显示各种界面元素的工具提示。"
+/properties/EnableUpdateDefaultFirmwareBootEntry/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Updates the default firmware boot entry to the next selected boot option.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：将默认固件启动项更新为下一次选择的启动选项。"
+/properties/EnableVersionSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the extraction and display of file version information.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：提取并显示文件版本信息。"
+/properties/EnableWarnings/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables general warning dialogs for potentially dangerous actions.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：对可能危险的操作显示常规警告对话框。"
+/properties/EnableWarningsRunas/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the warning dialog displayed when using the 'Run As' feature.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用“运行身份”功能时显示警告对话框。"
+/properties/EnableWindowText/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of text in the window title.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在窗口标题中显示文本。"
+/properties/EnvironmentTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration (width, order, visibility) for the environment variable list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存环境变量列表的列配置，包括宽度、顺序和可见性。"
+/properties/EnvironmentTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting column and direction for the environment variable list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存环境变量列表的排序列和排序方向。"
+/properties/EnvironmentTreeListFlags/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores flags controlling the display of the environment variable list.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存控制环境变量列表显示的标志。"
+/properties/SearchControlRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in search boxes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在搜索框中启用正则表达式。"
+/properties/SearchControlCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in search boxes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在搜索框中启用区分大小写的匹配。"
+/properties/SearchColumnsRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the column chooser search boxes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在列选择器搜索框中启用正则表达式。"
+/properties/SearchColumnsCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the column chooser search boxes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在列选择器搜索框中启用区分大小写的匹配。"
+/properties/SearchFindObjectsRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the Find Handles or DLLs search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在查找句柄或 DLL 搜索框中启用正则表达式。"
+/properties/SearchFindObjectsCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the Find Handles or DLLs search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在查找句柄或 DLL 搜索框中启用区分大小写的匹配。"
+/properties/SearchMonitorRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the monitor search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在监视搜索框中启用正则表达式。"
+/properties/SearchMonitorCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the monitor search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在监视搜索框中启用区分大小写的匹配。"
+/properties/SearchMemoryStringsRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the memory strings search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在内存字符串搜索框中启用正则表达式。"
+/properties/SearchMemoryStringsCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the memory strings search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在内存字符串搜索框中启用区分大小写的匹配。"
+/properties/SearchOptionsRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the options search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在选项搜索框中启用正则表达式。"
+/properties/SearchOptionsCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the options search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在选项搜索框中启用区分大小写的匹配。"
+/properties/SearchEnvironmentRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the environment search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在环境变量搜索框中启用正则表达式。"
+/properties/SearchEnvironmentCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the environment search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在环境变量搜索框中启用区分大小写的匹配。"
+/properties/SearchHandlesRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the handles search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在句柄搜索框中启用正则表达式。"
+/properties/SearchHandlesCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the handles search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在句柄搜索框中启用区分大小写的匹配。"
+/properties/SearchMemoryRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the memory search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在内存搜索框中启用正则表达式。"
+/properties/SearchMemoryCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the memory search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在内存搜索框中启用区分大小写的匹配。"
+/properties/SearchModulesRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the modules search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在模块搜索框中启用正则表达式。"
+/properties/SearchModulesCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the modules search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在模块搜索框中启用区分大小写的匹配。"
+/properties/SearchThreadsRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the threads search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在线程搜索框中启用正则表达式。"
+/properties/SearchThreadsCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the threads search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在线程搜索框中启用区分大小写的匹配。"
+/properties/SearchWmiProvidersRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the WMI providers search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在WMI 提供程序搜索框中启用正则表达式。"
+/properties/SearchWmiProvidersCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the WMI providers search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在WMI 提供程序搜索框中启用区分大小写的匹配。"
+/properties/SearchPackagesRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the packages search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在程序包搜索框中启用正则表达式。"
+/properties/SearchPackagesCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the packages search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在程序包搜索框中启用区分大小写的匹配。"
+/properties/SearchThreadStacksRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the thread stacks search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在线程堆栈搜索框中启用正则表达式。"
+/properties/SearchThreadStacksCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the thread stacks search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在线程堆栈搜索框中启用区分大小写的匹配。"
+/properties/SearchUsersRegex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables regular expression support in the users search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在用户搜索框中启用正则表达式。"
+/properties/SearchUsersCaseSensitive/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables case-sensitive matching in the users search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在用户搜索框中启用区分大小写的匹配。"
+/properties/FindObjTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the Find Handles/DLLs list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存查找句柄/DLL 列表的列配置。"
+/properties/FindObjWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Find Handles/DLLs window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存查找句柄/DLL窗口的位置。"
+/properties/FindObjWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Find Handles/DLLs window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存查找句柄/DLL窗口的大小。"
+/properties/ThreadStacksTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the thread stacks list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存线程堆栈列表的列配置。"
+/properties/ThreadStacksWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the thread stacks window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存线程堆栈窗口的位置。"
+/properties/ThreadStacksWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the thread stacks window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存线程堆栈窗口的大小。"
+/properties/FileBrowseExecutable/description,translated-help,Setting: Stores the path to the executable used for file browsing.,设置：保存用于浏览文件的可执行文件路径。
+/properties/FirstRun/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Boolean flag indicating if the application is running for the first time.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：表示应用是否首次运行的布尔标志。"
+/properties/Font/description,translated-help,Setting: Configures the main application font.,设置：配置应用主字体。
+/properties/FontMonospace/description,translated-help,Setting: Configures the monospaced font used in specific views.,设置：配置特定视图使用的等宽字体。
+/properties/FontQuality/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the font rendering quality (e.g., Cleartype).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：配置字体渲染质量，例如 ClearType。"
+/properties/ForceNoParent/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Forces child windows to have no parent window.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：强制子窗口不关联父窗口。"
+/properties/HandleTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the handle list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存句柄列表的列配置。"
+/properties/HandleTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the handle list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存句柄列表的排序配置。"
+/properties/HandleTreeListFlags/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores flags controlling the display of the handle list.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存控制句柄列表显示的标志。"
+/properties/HandlePropertiesWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the handle properties window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存句柄属性窗口的位置。"
+/properties/HandlePropertiesWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the handle properties window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存句柄属性窗口的大小。"
+/properties/HandleStatisticsListViewColumns/description,translated-help,Setting: Stores the column configuration for the handle statistics list.,设置：保存句柄统计列表的列配置。
+/properties/HandleStatisticsListViewSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the handle statistics list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存句柄统计列表的排序配置。"
+/properties/HandleStatisticsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the handle statistics window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存句柄统计窗口的位置。"
+/properties/HandleStatisticsWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the handle statistics window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存句柄统计窗口的大小。"
+/properties/HideDefaultServices/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Hides default system services from the service list.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在服务列表中隐藏默认系统服务。"
+/properties/HideDriverServices/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Hides driver services from the service list.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在服务列表中隐藏驱动服务。"
+/properties/HideFreeRegions/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Hides free memory regions in the memory editor.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在内存编辑器中隐藏空闲区域。"
+/properties/HideOnClose/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Minimizes the application to the system tray instead of exiting when the window is closed.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：关闭窗口时最小化到系统托盘，而不退出程序。"
+/properties/HideOnMinimize/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Minimizes the application to the system tray when the window is minimized.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：窗口最小化时收起到系统托盘。"
+/properties/HideOtherUserProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Hides processes belonging to other users.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：隐藏其他用户的进程。"
+/properties/HideSignedProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Hides processes that have a valid digital signature.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：隐藏具有有效数字签名的进程。"
+/properties/HideMicrosoftProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Hides processes that are signed by Microsoft.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：隐藏由 Microsoft 签名的进程。"
+/properties/HideWaitingConnections/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Hides network connections in a waiting state.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：隐藏处于等待状态的网络连接。"
+/properties/HighlightingDuration/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Sets the duration (in milliseconds) that new and terminated processes remain highlighted.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设置新建和已终止进程保持高亮的时长（毫秒）。"
+/properties/IconBalloonShowIcon/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls the visibility of balloon notifications for the tray icon.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制托盘图标气泡通知的可见性。"
+/properties/IconBalloonMuteSound/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Mutes the sound associated with tray icon balloon notifications.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：将托盘图标气泡通知静音。"
+/properties/ToastNotifyEnabled/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the use of Windows toast notifications instead of classic balloon tips.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用 Windows Toast 通知代替传统气泡提示。"
+/properties/IconTrayGuids/description,translated-help,Setting: Stores the GUIDs of tray icons to persist or manage.,设置：保存需要持久化或管理的托盘图标 GUID。
+/properties/IconTrayPersistGuidEnabled/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables persistence of tray icon GUIDs to maintain settings across restarts.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：持久化托盘图标 GUID，以在重新启动后保留设置。"
+/properties/IconTrayLazyStartDelay/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Delays the creation of the tray icon at startup.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启动时延迟创建托盘图标。"
+/properties/IconIgnoreBalloonClick/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Ignores clicks on the tray icon balloon notifications.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：忽略对托盘气泡通知的点击。"
+/properties/IconSettings/description,translated-help,Setting: Stores configuration data for tray icons.,设置：保存托盘图标配置数据。
+/properties/IconNotifyMask/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Bitmask controlling which events trigger tray icon notifications.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：控制哪些事件触发托盘图标通知的位掩码。"
+/properties/IconProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Configuration for per-process tray icons.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：配置各进程的托盘图标。"
+/properties/IconSingleClick/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables opening the main window with a single click on the tray icon.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：单击托盘图标即可打开主窗口。"
+/properties/IconTogglesVisibility/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the tray icon click to toggle main window visibility (hide/show).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：点击托盘图标时切换主窗口显示或隐藏。"
+/properties/IconTransparencyEnabled/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables transparency effects for tray icons.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用托盘图标透明效果。"
+/properties/InformationWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the system information window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存系统信息窗口的位置。"
+/properties/InformationWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the system information window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存系统信息窗口的大小。"
+/properties/ImageCoherencyScanLevel/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sets the depth/level of the image coherency scan.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：设置映像一致性扫描的深度或级别。"
+/properties/JobListViewColumns/description,translated-help,Setting: Stores the column configuration for the job list view.,设置：保存作业列表的列配置。
+/properties/LogEntries/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores the number of log entries to keep in the application log.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设置应用日志保留的条目数量。"
+/properties/LogListViewColumns/description,translated-help,Setting: Stores the column configuration for the log list view.,设置：保存日志列表的列配置。
+/properties/LogWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the log window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存日志窗口的位置。"
+/properties/LogWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the log window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存日志窗口的大小。"
+/properties/MainWindowAlwaysOnTop/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Keeps the main window on top of other windows.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保持主窗口置顶。"
+/properties/MainWindowClassName/description,translated-help,Setting: Stores the window class name for the main window.,设置：保存主窗口的窗口类名。
+/properties/MainWindowOpacity/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls the opacity/transparency level of the main window.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制主窗口的不透明度或透明度。"
+/properties/MainWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the main window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存主窗口的位置。"
+/properties/MainWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the main window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存主窗口的大小。"
+/properties/MainWindowState/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores the state of the main window (maximized, minimized, normal).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存主窗口状态，包括最大化、最小化和正常状态。"
+/properties/MainWindowTabRestoreEnabled/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables restoring the previously selected tab on startup.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启动时恢复之前选择的选项卡。"
+/properties/MainWindowTabRestoreIndex/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores the index of the tab to restore on startup.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存启动时要恢复的选项卡索引。"
+/properties/MaxSizeUnit/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Configures the unit used for maximum size display (e.g. KB, MB).","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：配置最大大小显示使用的单位，例如 KB、MB。"
+/properties/MaxPrecisionUnit/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Configures the precision unit for values.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：配置数值的精度单位。"
+/properties/MemEditBytesPerRow/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Sets the number of bytes displayed per row in the memory editor.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设置内存编辑器每行显示的字节数。"
+/properties/MemEditGotoChoices/description,translated-help,Setting: Stores history of addresses used in the 'Go to' dialog in the memory editor.,设置：保存内存编辑器“转到”对话框的历史地址。
+/properties/MemEditPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the memory editor window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存内存编辑器窗口的位置。"
+/properties/MemEditSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the memory editor window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存内存编辑器窗口的大小。"
+/properties/MemFilterChoices/description,translated-help,Setting: Stores history of filter strings used in memory searching.,设置：保存内存搜索使用的历史筛选字符串。
+/properties/MemResultsListViewColumns/description,translated-help,Setting: Stores the column configuration for memory search results.,设置：保存内存搜索结果的列配置。
+/properties/MemResultsPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the memory search results window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存内存搜索结果窗口的位置。"
+/properties/MemResultsSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the memory search results window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存内存搜索结果窗口的大小。"
+/properties/MemoryListFlags/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores flags controlling the display of the memory list.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存控制内存列表显示的标志。"
+/properties/MemoryTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the memory tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存内存树列表的列配置。"
+/properties/MemoryTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the memory tree list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存内存树列表的排序配置。"
+/properties/MemoryListsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the memory lists window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存内存列表窗口的位置。"
+/properties/MemoryReadWriteAddressChoices/description,translated-help,Setting: Stores history of addresses for memory read/write operations.,设置：保存内存读写操作的历史地址。
+/properties/MemoryModifiedWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the modified memory window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存已修改内存窗口的位置。"
+/properties/MemoryModifiedWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the modified memory window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存已修改内存窗口的大小。"
+/properties/MemoryModifiedListViewColumns/description,translated-help,Setting: Stores the column configuration for the modified memory list.,设置：保存已修改内存列表的列配置。
+/properties/MemoryModifiedListViewSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the modified memory list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存已修改内存列表的排序配置。"
+/properties/MemStringsTreeListColumns/description,translated-help,Setting: Stores the column configuration for the memory strings list.,设置：保存内存字符串列表的列配置。
+/properties/MemStringsTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the memory strings list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存内存字符串列表的排序配置。"
+/properties/MemStringsTreeListFlags/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores flags controlling the display of the memory strings list.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存控制内存字符串列表显示的标志。"
+/properties/MemStringsMinimumLength/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Sets the minimum length for strings to be detected in memory scanning.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设置内存扫描检测字符串的最小长度。"
+/properties/MemStringsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the memory strings window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存内存字符串窗口的位置。"
+/properties/MemStringsWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the memory strings window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存内存字符串窗口的大小。"
+/properties/MiniInfoContainerClassName/description,translated-help,Setting: Stores the window class name for the mini info container.,设置：保存迷你信息容器的窗口类名。
+/properties/MiniInfoGraphClickSwitchesSection/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls whether clicking a mini info graph switches to the matching mini info section.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制点击迷你信息图表时是否切换到对应分区。"
+/properties/MiniInfoShowGraphsDefault/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows the mini info graphs section by default when only one tray icon is enabled.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：仅启用一个托盘图标时，默认显示迷你信息图表分区。"
+/properties/MiniInfoWindowClassName/description,translated-help,Setting: Stores the window class name for the mini info window.,设置：保存迷你信息窗口的窗口类名。
+/properties/MiniInfoWindowEnabled/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the mini info window (overlay).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用迷你信息浮层窗口。"
+/properties/MiniInfoWindowOpacity/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls the opacity of the mini info window.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制迷你信息窗口的不透明度。"
+/properties/MiniInfoWindowPinned/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Pins the mini info window to the desktop.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：将迷你信息窗口固定到桌面。"
+/properties/MiniInfoWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the mini info window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存迷你信息窗口的位置。"
+/properties/MiniInfoWindowRefreshAutomatically/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables automatic refreshing of the mini info window.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用迷你信息窗口自动刷新。"
+/properties/MiniInfoWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the mini info window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存迷你信息窗口的大小。"
+/properties/ModuleTreeListFlags/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores flags controlling the display of the module list.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存控制模块列表显示的标志。"
+/properties/ModuleTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the module list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存模块列表的列配置。"
+/properties/ModuleTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the module list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存模块列表的排序配置。"
+/properties/NetworkTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the network list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存网络列表的列配置。"
+/properties/NetworkTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the network list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存网络列表的排序配置。"
+/properties/NonPollFlushInterval/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Sets the interval for flushing data when non-polling mode is active.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设置非轮询模式下的数据刷新间隔。"
+/properties/NoPurgeProcessRecords/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Prevents the purging of process records for terminated processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：不清除已终止进程的记录。"
+/properties/OptionsCustomColorList/description,translated-help,Setting: Stores the list of custom colors defined in the options.,设置：保存在选项中定义的自定义颜色列表。
+/properties/OptionsWindowAdvancedColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the advanced options list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存高级选项列表的列配置。"
+/properties/OptionsWindowAdvancedFlags/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores flags for the advanced options window.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存高级选项窗口的标志。"
+/properties/OptionsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the options window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存选项窗口的位置。"
+/properties/OptionsWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the options window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存选项窗口的大小。"
+/properties/PageFileWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the page file information window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存分页文件信息窗口的位置。"
+/properties/PageFileWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the page file information window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存分页文件信息窗口的大小。"
+/properties/PageFileListViewColumns/description,translated-help,Setting: Stores the column configuration for the page file list.,设置：保存分页文件列表的列配置。
+/properties/PluginManagerTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the plugin manager list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存插件管理器列表的列配置。"
+/properties/ProcessServiceListViewColumns/description,translated-help,Setting: Stores the column configuration for the process services list.,设置：保存进程服务列表的列配置。
+/properties/ProcessTreeColumnSetConfig/description,translated-help,Setting: Stores the configuration for process tree column sets.,设置：保存进程树列集合配置。
+/properties/ProcessTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the process tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存进程树列表的列配置。"
+/properties/ProcessTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the process tree list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存进程树列表的排序配置。"
+/properties/ProcessTreeListNameDefault/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sets the default name column for the process tree list.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：设置进程树列表的默认名称列。"
+/properties/ProcPropPage/description,translated-help,Setting: Stores the last accessed page in the process properties window.,设置：保存最后访问的进程属性页。
+/properties/ProcPropPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the process properties window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存进程属性窗口的位置。"
+/properties/ProcPropSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the process properties window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存进程属性窗口的大小。"
+/properties/ProcStatPropPageGroupListViewColumns/description,translated-help,Setting: Stores the column configuration for the process statistics groups.,设置：保存进程统计分组的列配置。
+/properties/ProcStatPropPageGroupListViewSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the process statistics groups.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存进程统计分组的排序配置。"
+/properties/ProcStatPropPageGroupStates/description,translated-help,Setting: Stores the expansion state of process statistics groups.,设置：保存进程统计分组的展开状态。
+/properties/ProgramInspectExecutables/description,translated-help,Setting: Stores the list of executables for the 'Inspect' program feature.,设置：保存“检查”程序功能的可执行文件列表。
+/properties/PropagateCpuUsage/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Propagates CPU usage of child processes to their parents in the tree view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在树视图中将子进程 CPU 使用率汇总到父进程。"
+/properties/ReleaseChannel/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Selects the update channel (e.g., Stable, Nightly).","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：选择更新通道，例如稳定版或每夜构建。"
+/properties/RunAsEnableAutoComplete/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables auto-complete in the 'Run As' dialog.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用“运行身份”对话框自动补全。"
+/properties/RunAsProgram/description,translated-help,Setting: Stores the last program path used in the 'Run As' dialog.,设置：保存“运行身份”对话框最后使用的程序路径。
+/properties/RunAsUserName/description,translated-help,Setting: Stores the last username used in the 'Run As' dialog.,设置：保存“运行身份”对话框最后使用的用户名。
+/properties/RunAsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the 'Run As' window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存运行身份窗口的位置。"
+/properties/RunAsPackageWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the 'Run As Package' window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存运行程序包身份窗口的位置。"
+/properties/RunAsPackageWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the 'Run As Package' window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存运行程序包身份窗口的大小。"
+/properties/RunFileDlgState/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores the state of the 'Run File' dialog.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存“运行文件”对话框状态。"
+/properties/SampleCount/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Sets the number of samples to keep for performance graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设置性能图表保留的采样数量。"
+/properties/SampleCountAutomatic/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Automatically adjusts the sample count based on window width.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：根据窗口宽度自动调整采样数量。"
+/properties/ScrollToNewProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Automatically scrolls the process list to show newly created processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：自动滚动进程列表以显示新建进程。"
+/properties/ScrollToRemovedProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Automatically scrolls the process list to show where a process was removed.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：自动滚动进程列表以显示进程移除的位置。"
+/properties/SearchEngine/description,translated-help,Setting: Configures the search engine used for web searches.,设置：配置网页搜索使用的搜索引擎。
+/properties/SegmentHeapListViewColumns/description,translated-help,Setting: Stores the column configuration for the segment heap list.,设置：保存段堆列表的列配置。
+/properties/SegmentHeapListViewSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the segment heap list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存段堆列表的排序配置。"
+/properties/SegmentHeapWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the segment heap window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存段堆窗口的位置。"
+/properties/SegmentHeapWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the segment heap window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存段堆窗口的大小。"
+/properties/SegmentLocksListViewColumns/description,translated-help,Setting: Stores the column configuration for the segment locks list.,设置：保存段锁列表的列配置。
+/properties/SegmentLocksListViewSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the segment locks list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存段锁列表的排序配置。"
+/properties/SegmentLocksWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the segment locks window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存段锁窗口的位置。"
+/properties/SegmentLocksWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the segment locks window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存段锁窗口的大小。"
+/properties/ServiceWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the service properties window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存服务属性窗口的位置。"
+/properties/ServiceListViewColumns/description,translated-help,Setting: Stores the column configuration for the service list.,设置：保存服务列表的列配置。
+/properties/ServiceTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the service tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存服务树列表的列配置。"
+/properties/ServiceTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the service tree list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存服务树列表的排序配置。"
+/properties/SessionShadowHotkey/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Configures the hotkey to start a session shadow.","整数对，编码为 'x,y'（十进制）。
+
+设置：配置启动会话远程控制的快捷键。"
+/properties/ShowPluginLoadErrors/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Displays error messages if plugins fail to load.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：插件加载失败时显示错误消息。"
+/properties/ShowCommitInSummary/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows the commit charge in the system summary graph.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在系统摘要图表中显示提交量。"
+/properties/ShowCpuBelow001/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows CPU usage values below 0.01%.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：显示低于 0.01% 的 CPU 使用率。"
+/properties/ShowHexId/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Displays Process IDs (PIDs) in hexadecimal format.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：以十六进制显示进程 ID（PID）。"
+/properties/SortChildProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sorts child processes within the tree view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在树视图中排序子进程。"
+/properties/SortRootProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sorts root processes in the tree view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在树视图中排序根进程。"
+/properties/StartHidden/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Starts the application hidden in the system tray.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启动时隐藏到系统托盘。"
+/properties/SysInfoShowCpuSpeedMhz/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Displays CPU speed in MHz in the system information window.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在系统信息窗口中以 MHz 显示 CPU 速度。"
+/properties/SysInfoShowCpuSpeedPerCpu/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Displays CPU speed for each individual core.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：显示每个核心的 CPU 速度。"
+/properties/SysInfoWindowAlwaysOnTop/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Keeps the system information window on top of other windows.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保持系统信息窗口置顶。"
+/properties/SysInfoWindowOneGraphPerCpu/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Displays a separate graph for each CPU core.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：为每个 CPU 核心显示独立图表。"
+/properties/SysInfoWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the system information window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存系统信息窗口的位置。"
+/properties/SysInfoWindowSection/description,translated-help,Setting: Stores the last active section in the system information window.,设置：保存系统信息窗口最后活动的分区。
+/properties/SysInfoWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the system information window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存系统信息窗口的大小。"
+/properties/SysInfoWindowState/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores the state of the system information window (maximized, etc.).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存系统信息窗口状态，例如最大化状态。"
+/properties/TaskmgrWindowState/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores the state of the task manager replacement window.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存替代任务管理器窗口的状态。"
+/properties/ThemeWindowForegroundColor/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Custom foreground color for the theme.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：主题的自定义前景色。"
+/properties/ThemeWindowBackgroundColor/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Custom background color for the theme.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：主题的自定义背景色。"
+/properties/ThemeWindowBackground2Color/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Custom secondary background color for the theme.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：主题的自定义次背景色。"
+/properties/ThemeWindowHighlightColor/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Custom highlight color for the theme.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：主题的自定义高亮色。"
+/properties/ThemeWindowHighlight2Color/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Custom secondary highlight color for the theme.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：主题的自定义次高亮色。"
+/properties/ThemeWindowTextColor/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Custom text color for the theme.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：主题的自定义文字颜色。"
+/properties/ThinRows/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Reduces the height of rows in list views.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：降低列表行高。"
+/properties/ThreadTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the thread list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存线程列表的列配置。"
+/properties/ThreadTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the thread list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存线程列表的排序配置。"
+/properties/ThreadTreeListFlags/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores flags controlling the display of the thread list.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存控制线程列表显示的标志。"
+/properties/ThreadStackTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the thread stack list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存线程堆栈列表的列配置。"
+/properties/ThreadStackWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the thread stack window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存线程堆栈窗口的大小。"
+/properties/TokenWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the token properties window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存令牌属性窗口的位置。"
+/properties/TokenWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the token properties window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存令牌属性窗口的大小。"
+/properties/TokenGroupsListViewColumns/description,translated-help,Setting: Stores the column configuration for the token groups list.,设置：保存令牌组列表的列配置。
+/properties/TokenGroupsListViewStates/description,translated-help,Setting: Stores the state of token groups.,设置：保存令牌组状态。
+/properties/TokenGroupsListViewSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the token groups list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存令牌组列表的排序配置。"
+/properties/TokenPrivilegesListViewColumns/description,translated-help,Setting: Stores the column configuration for the token privileges list.,设置：保存令牌权限列表的列配置。
+/properties/TreeListBorderEnable/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables borders in tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用树列表边框。"
+/properties/TreeListCustomColorsEnable/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables custom colors in tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用树列表自定义颜色。"
+/properties/TreeListCustomColorText/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Custom text color for tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：树列表的自定义文字颜色。"
+/properties/TreeListCustomColorFocus/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Custom focus color for tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：树列表的自定义焦点颜色。"
+/properties/TreeListCustomColorSelection/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Custom selection color for tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：树列表的自定义选择颜色。"
+/properties/TreeListCustomRowSize/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Custom row height for tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：树列表的自定义行高。"
+/properties/TreeListEnableHeaderTotals/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables displaying totals in the header of tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在树列表表头中显示合计。"
+/properties/TreeListEnableDragReorder/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables reordering columns by dragging in tree lists.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：允许通过拖动调整树列表列顺序。"
+/properties/UpdateInterval/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Sets the global update interval for refreshing data.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设置数据刷新的全局更新间隔。"
+/properties/UserListTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the user list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存用户列表的列配置。"
+/properties/UserListWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the user list window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存用户列表窗口的位置。"
+/properties/UserListWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the user list window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存用户列表窗口的大小。"
+/properties/WmiProviderEnableHiddenMenu/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables hidden menu items in the WMI provider view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在 WMI 提供程序视图中启用隐藏菜单项。"
+/properties/WmiProviderEnableTooltipSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables tooltips in the WMI provider view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在 WMI 提供程序视图中启用工具提示。"
+/properties/WmiProviderTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the WMI provider list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存WMI 提供程序列表的列配置。"
+/properties/WmiProviderTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the WMI provider list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存WMI 提供程序列表的排序配置。"
+/properties/WmiProviderTreeListFlags/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores flags controlling the display of the WMI provider list.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存控制WMI 提供程序列表显示的标志。"
+/properties/VdmHostListViewColumns/description,translated-help,Setting: Stores the column configuration for the VDM host list.,设置：保存VDM 宿主列表的列配置。
+/properties/ZombieProcessesListViewColumns/description,translated-help,Setting: Stores the column configuration for the zombie processes list.,设置：保存僵尸进程列表的列配置。
+/properties/ZombieProcessesWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the zombie processes window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存僵尸进程窗口的位置。"
+/properties/ZombieProcessesWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the zombie processes window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存僵尸进程窗口的大小。"
+/properties/ColorNew/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used to highlight newly created processes/services.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：新建进程或服务的高亮颜色。"
+/properties/ColorRemoved/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used to highlight removed processes/services.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已移除进程或服务的高亮颜色。"
+/properties/UseColorOwnProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of processes belonging to the current user.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用当前用户的进程高亮。"
+/properties/ColorOwnProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for processes belonging to the current user.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：当前用户的进程使用的颜色。"
+/properties/UseColorSystemProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of system processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用系统进程高亮。"
+/properties/ColorSystemProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for system processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：系统进程使用的颜色。"
+/properties/UseColorServiceProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of service processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用服务进程高亮。"
+/properties/ColorServiceProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for service processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：服务进程使用的颜色。"
+/properties/UseColorBackgroundProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of background processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用后台进程高亮。"
+/properties/ColorBackgroundProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for background processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：后台进程使用的颜色。"
+/properties/UseColorJobProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of processes that are part of a job.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用作业中的进程高亮。"
+/properties/ColorJobProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for processes that are part of a job.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：作业中的进程使用的颜色。"
+/properties/UseColorWow64Processes/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of WOW64 (32-bit on 64-bit) processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用WOW64（64 位系统上的 32 位）进程高亮。"
+/properties/ColorWow64Processes/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for WOW64 processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：WOW64 进程使用的颜色。"
+/properties/UseColorDebuggedProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of processes being debugged.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用正在调试的进程高亮。"
+/properties/ColorDebuggedProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for processes being debugged.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：正在调试的进程使用的颜色。"
+/properties/UseColorElevatedProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of elevated (admin) processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用已提升权限（管理员）的进程高亮。"
+/properties/ColorElevatedProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for elevated processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已提升权限的进程使用的颜色。"
+/properties/UseColorHandleFiltered/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of filtered handles.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用已筛选句柄高亮。"
+/properties/ColorHandleFiltered/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Color used for filtered handles.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：已筛选句柄使用的颜色。"
+/properties/UseColorImmersiveProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of immersive (UWP) processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用沉浸式（UWP）进程高亮。"
+/properties/ColorImmersiveProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for immersive (UWP) processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：沉浸式（UWP）进程使用的颜色。"
+/properties/UseColorUIAccessProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of UIAccess processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用UIAccess 进程高亮。"
+/properties/ColorUIAccessProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for UIAccess processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：UIAccess 进程使用的颜色。"
+/properties/UseColorPicoProcesses/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of Pico (WSL) processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用Pico（WSL）进程高亮。"
+/properties/ColorPicoProcesses/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for Pico (WSL) processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：Pico（WSL）进程使用的颜色。"
+/properties/UseColorSuspended/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of suspended processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用已挂起进程高亮。"
+/properties/ColorSuspended/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for suspended processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已挂起进程使用的颜色。"
+/properties/UseColorDotNet/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of .NET processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用.NET 进程高亮。"
+/properties/ColorDotNet/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for .NET processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：.NET 进程使用的颜色。"
+/properties/UseColorPacked/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of packed/compressed images.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用加壳/压缩映像高亮。"
+/properties/ColorPacked/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for packed/compressed images.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：加壳/压缩映像使用的颜色。"
+/properties/UseColorLowImageCoherency/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of processes with low image coherency.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用映像一致性较低的进程高亮。"
+/properties/ColorLowImageCoherency/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for processes with low image coherency.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：映像一致性较低的进程使用的颜色。"
+/properties/UseColorPartiallySuspended/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of partially suspended processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用部分挂起的进程高亮。"
+/properties/ColorPartiallySuspended/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for partially suspended processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：部分挂起的进程使用的颜色。"
+/properties/UseColorGuiThreads/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of GUI threads.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用GUI 线程高亮。"
+/properties/ColorGuiThreads/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for GUI threads.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：GUI 线程使用的颜色。"
+/properties/UseColorRelocatedModules/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of relocated modules.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用已重定位模块高亮。"
+/properties/ColorRelocatedModules/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for relocated modules.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已重定位模块使用的颜色。"
+/properties/UseColorProtectedHandles/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of protected handles.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用受保护句柄高亮。"
+/properties/ColorProtectedHandles/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for protected handles.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：受保护句柄使用的颜色。"
+/properties/UseColorProtectedInheritHandles/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of protected inheritable handles.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用受保护的可继承句柄高亮。"
+/properties/ColorProtectedInheritHandles/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for protected inheritable handles.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：受保护的可继承句柄使用的颜色。"
+/properties/UseColorProtectedProcess/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of protected processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用受保护进程高亮。"
+/properties/ColorProtectedProcess/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for protected processes.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：受保护进程使用的颜色。"
+/properties/UseColorInheritHandles/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of inheritable handles.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用可继承句柄高亮。"
+/properties/ColorInheritHandles/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for inheritable handles.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：可继承句柄使用的颜色。"
+/properties/UseColorEfficiencyMode/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of processes in Efficiency Mode.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用效率模式中的进程高亮。"
+/properties/ColorEfficiencyMode/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for processes in Efficiency Mode.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：效率模式中的进程使用的颜色。"
+/properties/UseColorServiceDisabled/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of disabled services.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用已禁用服务高亮。"
+/properties/ColorServiceDisabled/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for disabled services.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已禁用服务使用的颜色。"
+/properties/UseColorServiceStop/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of stopped services.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用已停止服务高亮。"
+/properties/ColorServiceStop/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for stopped services.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已停止服务使用的颜色。"
+/properties/UseColorUnknown/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of unknown items.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用未知项目高亮。"
+/properties/ColorUnknown/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for unknown items.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：未知项目使用的颜色。"
+/properties/UseColorSystemThreadStack/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of system frames in thread stacks.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用线程堆栈中的系统帧高亮。"
+/properties/ColorSystemThreadStack/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for system frames in thread stacks.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：线程堆栈中的系统帧使用的颜色。"
+/properties/UseColorUserThreadStack/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of user frames in thread stacks.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用线程堆栈中的用户帧高亮。"
+/properties/ColorUserThreadStack/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for user frames in thread stacks.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：线程堆栈中的用户帧使用的颜色。"
+/properties/UseColorInlineThreadStack/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables highlighting of inline frames in thread stacks.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用线程堆栈中的内联帧高亮。"
+/properties/ColorInlineThreadStack/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for inline frames in thread stacks.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：线程堆栈中的内联帧使用的颜色。"
+/properties/GraphShowText/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Displays text values on graphs.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在图表上显示文本数值。"
+/properties/GraphColorMode/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the color mode for graphs.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：配置图表颜色模式。"
+/properties/ColorCpuKernel/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for Kernel CPU usage in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的内核 CPU 使用率使用的颜色。"
+/properties/ColorCpuUser/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for User CPU usage in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的用户 CPU 使用率使用的颜色。"
+/properties/ColorIoReadOther/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for I/O Read/Other usage in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的 I/O 读取/其他使用量使用的颜色。"
+/properties/ColorIoWrite/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for I/O Write usage in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的 I/O 写入使用量使用的颜色。"
+/properties/ColorPrivate/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for Private Bytes in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的私有字节使用的颜色。"
+/properties/ColorPhysical/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for Physical Memory in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的物理内存使用的颜色。"
+/properties/ColorPowerUsage/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for Power Usage in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的功耗使用的颜色。"
+/properties/ColorTemperature/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for Temperature in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的温度使用的颜色。"
+/properties/ColorFanRpm/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for Fan RPM in graphs.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：图表中的风扇转速使用的颜色。"
+/properties/KsiEnable/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the Kernel System Informer (KSystemInformer) driver.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 Kernel System Informer（KSystemInformer）驱动。"
+/properties/KsiEnableWarnings/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables warnings related to the kernel driver.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用内核驱动相关警告。"
+/properties/KsiServiceName/description,translated-help,Setting: Service name for the kernel driver.,设置：内核驱动的服务名称。
+/properties/KsiObjectName/description,translated-help,Setting: Object name for the kernel driver.,设置：内核驱动的对象名称。
+/properties/KsiPortName/description,translated-help,Setting: Port name for the kernel driver communication.,设置：与内核驱动通信的端口名称。
+/properties/KsiAltitude/description,translated-help,Setting: Altitude (load order) for the kernel driver.,设置：内核驱动的高度（加载顺序）。
+/properties/KsiDisableImageLoadProtection/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Disables image load protection features in the kernel driver.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：禁用内核驱动的映像加载保护。"
+/properties/KsiEnableSplashScreen/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the splash screen during driver load.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：加载驱动期间显示启动画面。"
+/properties/KsiEnableLoadNative/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables loading the driver using native APIs.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用 Native API 加载驱动。"
+/properties/KsiEnableLoadFilter/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the driver as a filter driver.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：将驱动作为筛选驱动加载。"
+/properties/KsiUnloadOnExit/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Unloads the kernel driver when the application exits.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：应用退出时卸载内核驱动。"
+/properties/KsiRandomizedPoolTag/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Uses a randomized pool tag for driver memory allocations.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：为驱动内存分配使用随机池标记。"
+/properties/KsiEnableUnloadProtection/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Protects the driver from being unloaded by unauthorized processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：防止未经授权的进程卸载驱动。"
+/properties/KsiDynDataNoEmbedded/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Disables the use of embedded dynamic data for kernel structures.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：不使用内核结构的内嵌动态数据。"
+/properties/KsiClientProcessProtectionLevel/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sets the protection level required for client processes.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：设置客户端进程所需的保护级别。"
+/properties/KsiPreviousTemporaryDriverFile/description,translated-help,Setting: Stores the path of the previously used temporary driver file.,设置：保存之前使用的临时驱动文件路径。
+/properties/KsiEnableFsFeatureOffloadRead/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables filesystem offload read features.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用文件系统卸载读取功能。"
+/properties/KsiEnableFsFeatureOffloadWrite/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables filesystem offload write features.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用文件系统卸载写入功能。"
+/properties/KsiEnableFsFeatureQueryOpen/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables filesystem query open features.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用文件系统查询打开功能。"
+/properties/KsiEnableFsFeatureBypassIO/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables filesystem BypassIO features.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用文件系统 BypassIO 功能。"
+/properties/ProcessHacker.DotNetTools.AsmTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores column configuration for the .NET assembly tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存.NET 程序集树列表的列配置。"
+/properties/ProcessHacker.DotNetTools.AsmTreeListFlags/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores flags for the .NET assembly tree list.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存.NET 程序集树列表的标志。"
+/properties/ProcessHacker.DotNetTools.AsmTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the .NET assembly tree list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存.NET 程序集树列表的排序配置。"
+/properties/ProcessHacker.DotNetTools.DotNetCategoryIndex/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores the selected category index in .NET tools.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存 .NET 工具中所选类别的索引。"
+/properties/ProcessHacker.DotNetTools.DotNetListColumns/description,translated-help,Setting: Stores column configuration for the .NET list.,设置：保存.NET 列表的列配置。
+/properties/ProcessHacker.DotNetTools.DotNetListSort/description,translated-help,Setting: Stores sorting configuration for the .NET list.,设置：保存.NET 列表的排序配置。
+/properties/ProcessHacker.DotNetTools.DotNetListGroupStates/description,translated-help,Setting: Stores group expansion states for the .NET list.,设置：保存.NET 列表的分组展开状态。
+/properties/ProcessHacker.DotNetTools.DotNetVerifySignature/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables signature verification for .NET assemblies.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 .NET 程序集签名验证。"
+/properties/ExtendedNotifications.LogFileName/description,translated-help,Setting: Path to the log file for extended notifications.,设置：扩展通知的日志文件路径。
+/properties/ExtendedNotifications.ProcessList/description,translated-help,Setting: List of processes configured for extended notifications.,设置：配置扩展通知的进程列表。
+/properties/ExtendedNotifications.ServiceList/description,translated-help,Setting: List of services configured for extended notifications.,设置：配置扩展通知的服务列表。
+/properties/ExtendedNotifications.DeviceList/description,translated-help,Setting: List of devices configured for extended notifications.,设置：配置扩展通知的设备列表。
+/properties/ExtendedServices.EnableServicesMenu/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the extended services menu.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用扩展服务菜单。"
+/properties/ExtendedTools.FirstRun/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Indicates if Extended Tools is running for the first time.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：表示 Extended Tools 是否首次运行。"
+/properties/ExtendedTools.DiskTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores column configuration for the disk tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存磁盘树列表的列配置。"
+/properties/ExtendedTools.DiskTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the disk tree list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存磁盘树列表的排序配置。"
+/properties/ExtendedTools.EnableGpuPerformanceCounters/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables GPU performance counters.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 GPU 性能计数器。"
+/properties/ExtendedTools.EnableNpuPerformanceCounters/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables NPU performance counters.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 NPU 性能计数器。"
+/properties/ExtendedTools.EnableDiskPerformanceCounters/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables disk performance counters.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用磁盘性能计数器。"
+/properties/ExtendedTools.EnableEtwMonitor/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the ETW (Event Tracing for Windows) monitor.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 ETW（Windows 事件跟踪）监视器。"
+/properties/ExtendedTools.EnableGpuMonitor/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the GPU monitor.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 GPU 监视器。"
+/properties/ExtendedTools.EnableNpuMonitor/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the NPU monitor.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 NPU 监视器。"
+/properties/ExtendedTools.EnableFpsMonitor/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the FPS (Frames Per Second) monitor.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 FPS（每秒帧数）监视器。"
+/properties/ExtendedTools.EnableSysInfoGraphs/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables additional system information graphs.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用附加系统信息图表。"
+/properties/ExtendedTools.UnloadedWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the unloaded modules window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存已卸载模块窗口的位置。"
+/properties/ExtendedTools.UnloadedWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the unloaded modules window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存已卸载模块窗口的大小。"
+/properties/ExtendedTools.UnloadedListColumns/description,translated-help,Setting: Stores column configuration for the unloaded modules list.,设置：保存已卸载模块列表的列配置。
+/properties/ExtendedTools.ModuleServiceWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the module service window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存模块服务窗口的位置。"
+/properties/ExtendedTools.ModuleServiceWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the module service window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存模块服务窗口的大小。"
+/properties/ExtendedTools.ModuleServiceListColumns/description,translated-help,Setting: Stores column configuration for the module service list.,设置：保存模块服务列表的列配置。
+/properties/ExtendedTools.GpuDetailsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the GPU details window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存GPU 详情窗口的位置。"
+/properties/ExtendedTools.GpuDetailsWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the GPU details window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存GPU 详情窗口的大小。"
+/properties/ExtendedTools.GpuNodesWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the GPU nodes window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存GPU 节点窗口的位置。"
+/properties/ExtendedTools.GpuNodesWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the GPU nodes window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存GPU 节点窗口的大小。"
+/properties/ExtendedTools.NpuNodesWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the NPU nodes window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存NPU 节点窗口的位置。"
+/properties/ExtendedTools.NpuNodesWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the NPU nodes window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存NPU 节点窗口的大小。"
+/properties/ExtendedTools.WsWatchWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Working Set Watch window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存工作集监视窗口的位置。"
+/properties/ExtendedTools.WsWatchWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Working Set Watch window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存工作集监视窗口的大小。"
+/properties/ExtendedTools.WsWatchListColumns/description,translated-help,Setting: Stores column configuration for the Working Set Watch list.,设置：保存工作集监视列表的列配置。
+/properties/ExtendedTools.TrayIconGuids/description,translated-help,Setting: Stores GUIDs for Extended Tools tray icons.,设置：保存 Extended Tools 托盘图标的 GUID。
+/properties/ExtendedTools.EnableFahrenheit/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables temperature display in Fahrenheit.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：以华氏度显示温度。"
+/properties/ExtendedTools.FwTreeColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores column configuration for the Firewall tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存防火墙树列表的列配置。"
+/properties/ExtendedTools.FwTreeSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the Firewall tree list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存防火墙树列表的排序配置。"
+/properties/ExtendedTools.FwIgnorePortScan/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Ignores port scanning activity in the Firewall view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在防火墙视图中忽略端口扫描活动。"
+/properties/ExtendedTools.FwIgnoreLoopback/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Ignores loopback traffic in the Firewall view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在防火墙视图中忽略环回流量。"
+/properties/ExtendedTools.FwIgnoreAllow/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Ignores allowed traffic in the Firewall view.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在防火墙视图中忽略已允许的流量。"
+/properties/ExtendedTools.FwSessionGuid/description,translated-help,"GUID string.
+
+Setting: Stores the session GUID for the Firewall view.","GUID 字符串。
+
+设置：保存防火墙视图的会话 GUID。"
+/properties/ExtendedTools.ToolbarShowSystemInfoGraph/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows the system info graph on the toolbar.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在工具栏上显示系统信息图表。"
+/properties/ExtendedTools.WaitChainTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores column configuration for the Wait Chain tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存等待链树列表的列配置。"
+/properties/ExtendedTools.WaitChainWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Wait Chain window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存等待链窗口的位置。"
+/properties/ExtendedTools.WaitChainWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Wait Chain window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存等待链窗口的大小。"
+/properties/ExtendedTools.ReparseWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Reparse Points window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存重解析点窗口的位置。"
+/properties/ExtendedTools.ReparseWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Reparse Points window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存重解析点窗口的大小。"
+/properties/ExtendedTools.ReparseListViewColumns/description,translated-help,Setting: Stores column configuration for the Reparse Points list.,设置：保存重解析点列表的列配置。
+/properties/ExtendedTools.ReparseObjidListViewColumns/description,translated-help,Setting: Stores column configuration for the Reparse Object ID list.,设置：保存重解析对象 ID 列表的列配置。
+/properties/ExtendedTools.ReparseSdListViewColumns/description,translated-help,Setting: Stores column configuration for the Reparse Security Descriptor list.,设置：保存重解析安全描述符列表的列配置。
+/properties/ExtendedTools.PipeEnumWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Pipe Enumeration window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存管道枚举窗口的位置。"
+/properties/ExtendedTools.PipeEnumWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Pipe Enumeration window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存管道枚举窗口的大小。"
+/properties/ExtendedTools.PipeEnumListViewColumns/description,translated-help,Setting: Stores column configuration for the Pipe Enumeration list.,设置：保存管道枚举列表的列配置。
+/properties/ExtendedTools.PipeEnumListViewColumnsWithKsi/description,translated-help,Setting: Stores column configuration for the Pipe Enumeration list (with Kernel support).,设置：保存启用内核支持时的管道枚举列表列配置。
+/properties/ExtendedTools.FirmwareWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Firmware window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存固件窗口的位置。"
+/properties/ExtendedTools.FirmwareWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Firmware window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存固件窗口的大小。"
+/properties/ExtendedTools.FirmwareListViewColumns/description,translated-help,Setting: Stores column configuration for the Firmware list.,设置：保存固件列表的列配置。
+/properties/ExtendedTools.ObjectManagerWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Object Manager window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存对象管理器窗口的位置。"
+/properties/ExtendedTools.ObjectManagerWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Object Manager window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存对象管理器窗口的大小。"
+/properties/ExtendedTools.ObjectManagerWindowColumns/description,translated-help,Setting: Stores column configuration for the Object Manager window.,设置：保存对象管理器窗口的列配置。
+/properties/ExtendedTools.ObjectManagerWindowListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the Object Manager window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存对象管理器窗口的排序配置。"
+/properties/ExtendedTools.ObjectManagerPropertiesWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Object Manager Properties window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存对象管理器属性窗口的位置。"
+/properties/ExtendedTools.ObjectManagerLastPath/description,translated-help,Setting: Stores the last accessed path in the Object Manager.,设置：保存对象管理器最后访问的路径。
+/properties/ExtendedTools.ObjectManagerHistory/description,translated-help,Setting: Stores the history of paths accessed in the Object Manager.,设置：保存对象管理器访问过的历史路径。
+/properties/ExtendedTools.PoolWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Pool window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存池窗口的位置。"
+/properties/ExtendedTools.PoolWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Pool window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存池窗口的大小。"
+/properties/ExtendedTools.PoolTreeViewColumns/description,translated-help,Setting: Stores column configuration for the Pool tree view.,设置：保存池树视图的列配置。
+/properties/ExtendedTools.PoolTreeViewSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the Pool tree view.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存池树视图的排序配置。"
+/properties/ExtendedTools.BigPoolWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Big Pool window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存大池窗口的位置。"
+/properties/ExtendedTools.BigPoolWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Big Pool window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存大池窗口的大小。"
+/properties/ExtendedTools.TpmWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the TPM window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存TPM窗口的位置。"
+/properties/ExtendedTools.TpmWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the TPM window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存TPM窗口的大小。"
+/properties/ExtendedTools.TpmListViewColumns/description,translated-help,Setting: Stores column configuration for the TPM list.,设置：保存 TPM 列表的列配置。
+/properties/ExtendedTools.SMBIOSWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the SMBIOS window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存SMBIOS窗口的位置。"
+/properties/ExtendedTools.SMBIOSWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the SMBIOS window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存SMBIOS窗口的大小。"
+/properties/ExtendedTools.SMBIOSListViewColumns/description,translated-help,Setting: Stores column configuration for the SMBIOS list.,设置：保存 SMBIOS 列表的列配置。
+/properties/ExtendedTools.SMBIOSShowUndefinedTypes/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows undefined SMBIOS types.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：显示未定义的 SMBIOS 类型。"
+/properties/HardwareDevices.EnableNDIS/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables NDIS (Network Driver Interface Specification) monitoring.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 NDIS（网络驱动接口规范）监视。"
+/properties/HardwareDevices.NetworkList/description,translated-help,Setting: Stores the list of network adapters.,设置：保存网络适配器列表。
+/properties/HardwareDevices.NetworkWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Network Devices window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存网络设备窗口的位置。"
+/properties/HardwareDevices.NetworkWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Network Devices window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存网络设备窗口的大小。"
+/properties/HardwareDevices.NetworkListColumns/description,translated-help,Setting: Stores column configuration for the Network Devices list.,设置：保存网络设备列表的列配置。
+/properties/HardwareDevices.NetworkListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the Network Devices list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存网络设备列表的排序配置。"
+/properties/HardwareDevices.DiskList/description,translated-help,Setting: Stores the list of disk drives.,设置：保存磁盘驱动器列表。
+/properties/HardwareDevices.DiskWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Disk Devices window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存磁盘设备窗口的位置。"
+/properties/HardwareDevices.DiskWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Disk Devices window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存磁盘设备窗口的大小。"
+/properties/HardwareDevices.DiskListColumns/description,translated-help,Setting: Stores column configuration for the Disk Devices list.,设置：保存磁盘设备列表的列配置。
+/properties/HardwareDevices.SmartListColumns/description,translated-help,Setting: Stores column configuration for the SMART attributes list.,设置：保存 SMART 属性列表的列配置。
+/properties/HardwareDevices.RaplList/description,translated-help,Setting: Stores the list of RAPL (Running Average Power Limit) domains.,设置：保存 RAPL（运行平均功率限制）域列表。
+/properties/HardwareDevices.GraphicsList/description,translated-help,Setting: Stores the list of graphics adapters.,设置：保存图形适配器列表。
+/properties/HardwareDevices.GraphicsDetailsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Graphics Details window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存图形详情窗口的位置。"
+/properties/HardwareDevices.GraphicsDetailsWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Graphics Details window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存图形详情窗口的大小。"
+/properties/HardwareDevices.GraphicsNodesWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Graphics Nodes window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存图形节点窗口的位置。"
+/properties/HardwareDevices.GraphicsNodesWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Graphics Nodes window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存图形节点窗口的大小。"
+/properties/HardwareDevices.GraphicsUniqueIndices/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Uses unique indices for graphics adapters.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：为图形适配器使用唯一索引。"
+/properties/HardwareDevices.DeviceTreeAutoRefresh/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Automatically refreshes the device tree.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：自动刷新设备树。"
+/properties/HardwareDevices.DeviceTreeShowDisconnected/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows disconnected devices in the device tree.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在设备树中显示已断开的设备。"
+/properties/HardwareDevices.DeviceTreeHighlightUpperFiltered/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Highlights devices with upper filters.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：高亮具有上层筛选器的设备。"
+/properties/HardwareDevices.DeviceTreeHighlightLowerFiltered/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Highlights devices with lower filters.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：高亮具有下层筛选器的设备。"
+/properties/HardwareDevices.DeviceTreeSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the device tree.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存设备树的排序配置。"
+/properties/HardwareDevices.DeviceTreeColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores column configuration for the device tree.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存设备树的列配置。"
+/properties/HardwareDevices.ColorDeviceProblem/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for devices with problems.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：存在问题的设备使用的颜色。"
+/properties/HardwareDevices.ColorDeviceDisabled/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Color used for disabled devices.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：已禁用设备使用的颜色。"
+/properties/HardwareDevices.ColorDeviceDisconnected/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for disconnected devices.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已断开设备使用的颜色。"
+/properties/HardwareDevices.ColorDeviceHighlight/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for highlighted devices.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：高亮设备使用的颜色。"
+/properties/HardwareDevices.ColorDeviceInterface/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for device interfaces.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：设备接口使用的颜色。"
+/properties/HardwareDevices.ColorDisabledDeviceInterface/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for disabled device interfaces.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：已禁用设备接口使用的颜色。"
+/properties/HardwareDevices.SortDeviceChildrenByName/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sorts child devices by name.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：按名称排序子设备。"
+/properties/HardwareDevices.ShowRootDevice/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows the root device in the tree.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在树中显示根设备。"
+/properties/HardwareDevices.ShowSoftwareComponents/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows software components in the device tree.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在设备树中显示软件组件。"
+/properties/HardwareDevices.ShowDeviceInterfaces/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows device interfaces in the device tree.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在设备树中显示设备接口。"
+/properties/HardwareDevices.ShowDisabledDeviceInterfaces/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows disabled device interfaces in the device tree.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在设备树中显示已禁用设备接口。"
+/properties/HardwareDevices.DevicePropertiesPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Device Properties window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存设备属性窗口的位置。"
+/properties/HardwareDevices.DevicePropertiesSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Device Properties window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存设备属性窗口的大小。"
+/properties/HardwareDevices.DeviceGeneralColumns/description,translated-help,Setting: Stores column configuration for the Device General tab.,设置：保存设备常规页的列配置。
+/properties/HardwareDevices.DevicePropertiesColumns/description,translated-help,Setting: Stores column configuration for the Device Properties tab.,设置：保存设备属性页的列配置。
+/properties/HardwareDevices.DeviceInterfacesColumns/description,translated-help,Setting: Stores column configuration for the Device Interfaces tab.,设置：保存设备接口页的列配置。
+/properties/HardwareDevices.ColorDeviceArrived/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Color used for newly arrived devices.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：新连接设备使用的颜色。"
+/properties/HardwareDevices.DeviceHighlightingDuration/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Duration to highlight newly arrived devices.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：新连接设备保持高亮的时长。"
+/properties/HardwareDevices.SortChildDevices/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sorts child devices.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：排序子设备。"
+/properties/HardwareDevices.SortRootDevices/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Sorts root devices.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：排序根设备。"
+/properties/NetworkTools.AddressHistory/description,translated-help,Setting: Stores history of addresses used in Network Tools.,设置：保存 Network Tools 使用过的历史地址。
+/properties/NetworkTools.PingWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Ping window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存Ping窗口的位置。"
+/properties/NetworkTools.PingWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Ping window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存Ping窗口的大小。"
+/properties/NetworkTools.PingMinScaling/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Minimum scaling factor for the Ping graph.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：Ping 图表的最小缩放因子。"
+/properties/NetworkTools.PingTimeout/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Timeout value for Ping requests.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：Ping 请求超时值。"
+/properties/NetworkTools.PingSize/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Packet size for Ping requests.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：Ping 请求数据包大小。"
+/properties/NetworkTools.TracertWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Traceroute window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存路由跟踪窗口的位置。"
+/properties/NetworkTools.TracertWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Traceroute window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存路由跟踪窗口的大小。"
+/properties/NetworkTools.TracertTreeColumns/description,translated-help,Setting: Stores column configuration for the Traceroute tree.,设置：保存路由跟踪树的列配置。
+/properties/NetworkTools.TracertTreeSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores sorting configuration for the Traceroute tree.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存路由跟踪树的排序配置。"
+/properties/NetworkTools.TracertMaxHops/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Maximum number of hops for Traceroute.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：路由跟踪的最大跃点数。"
+/properties/NetworkTools.WhoisWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Whois window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存Whois窗口的位置。"
+/properties/NetworkTools.WhoisWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Whois window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存Whois窗口的大小。"
+/properties/NetworkTools.WhoisProtocalSupport/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables support for the Whois protocol.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 Whois 协议支持。"
+/properties/NetworkTools.EnableExtendedTcpStats/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables extended TCP statistics.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用扩展 TCP 统计。"
+/properties/NetworkTools.MaxMindApiKey/description,translated-help,Setting: API key for MaxMind GeoIP services.,设置：MaxMind GeoIP 服务的 API 密钥。
+/properties/NetworkTools.MaxMindApiId/description,translated-help,Setting: API ID for MaxMind GeoIP services.,设置：MaxMind GeoIP 服务的 API ID。
+/properties/NetworkTools.MaxMindType/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Type of MaxMind service to use.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：要使用的 MaxMind 服务类型。"
+/properties/OnlineChecks.EnableVirusTotalScanning/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables VirusTotal scanning integration.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 VirusTotal 扫描集成。"
+/properties/OnlineChecks.VirusTotalHighlightDetection/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Highlights processes with positive VirusTotal detections.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：高亮 VirusTotal 检测结果为阳性的进程。"
+/properties/OnlineChecks.VirusTotalDefautAction/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Default action for VirusTotal checks.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：VirusTotal 检查的默认操作。"
+/properties/OnlineChecks.VirusTotalDefautPAT/description,translated-help,Setting: Default Personal Access Token (PAT) for VirusTotal.,设置：VirusTotal 的默认个人访问令牌（PAT）。
+/properties/OnlineChecks.HybridAnalysisDefautPAT/description,translated-help,Setting: Default Personal Access Token (PAT) for Hybrid Analysis.,设置：Hybrid Analysis 的默认个人访问令牌（PAT）。
+/properties/OnlineChecks.FileScanDefautPAT/description,translated-help,Setting: Default Personal Access Token (PAT) for File Scan.,设置：File Scan 的默认个人访问令牌（PAT）。
+/properties/ToolStatus.Config/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Configuration for the status bar and toolbars.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：状态栏与工具栏配置。"
+/properties/ToolStatus.ToolbarDisplayStyle/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the display style of the toolbar.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：配置工具栏显示样式。"
+/properties/ToolStatus.SearchBoxDisplayMode/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the display mode of the search box.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：配置搜索框显示模式。"
+/properties/ToolStatus.TaskbarDisplayStyle/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the display style of the taskbar features.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：配置任务栏功能的显示样式。"
+/properties/ToolStatus.ToolbarShowSystemInfoGraph/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls the visibility of the system info graph on the toolbar.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制工具栏系统信息图表的可见性。"
+/properties/ToolStatus.DelayConfig/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Configures delay settings for tool status updates.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：配置工具状态更新的延迟设置。"
+/properties/ToolStatus.RebarConfig/description,translated-help,Setting: Stores the configuration of the rebar control.,设置：保存 Rebar 控件配置。
+/properties/ToolStatus.ToolbarButtonConfig/description,translated-help,Setting: Stores the configuration of toolbar buttons.,设置：保存工具栏按钮配置。
+/properties/ToolStatus.StatusbarConfig/description,translated-help,Setting: Stores the configuration of the status bar.,设置：保存状态栏配置。
+/properties/ToolStatus.ToolbarGraphConfig/description,translated-help,Setting: Stores the configuration of toolbar graphs.,设置：保存工具栏图表配置。
+/properties/ToolStatus.RestoreSelectionAfterSearch/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Restores the previous selection after clearing a search.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：清空搜索后恢复之前的选择。"
+/properties/UpdateChecker.PromptStart/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Controls whether to prompt at startup for updates.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：控制是否在启动时提示更新。"
+/properties/UpdateChecker.UpdateCheck/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores the timestamp or status of the last update check.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存上次更新检查的时间戳或状态。"
+/properties/UpdateChecker.ChangelogWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the changelog window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存变更日志窗口的位置。"
+/properties/UpdateChecker.ChangelogWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the changelog window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存变更日志窗口的大小。"
+/properties/UpdateChecker.ChangelogListColumns/description,translated-help,Setting: Stores the column configuration for the changelog list.,设置：保存变更日志列表的列配置。
+/properties/UpdateChecker.ChangelogListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the changelog list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存变更日志列表的排序配置。"
+/properties/UpdateChecker.UpdateMode/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Configures the mode of the update checker.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：配置更新检查器模式。"
+/properties/UpdateChecker.UpdateAvailable/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Indicates if an update is available.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：表示是否有可用更新。"
+/properties/UpdateChecker.UpdateData/description,translated-help,Setting: Stores data related to the available update.,设置：保存可用更新的相关数据。
+/properties/UpdateChecker.AutoCheckPage/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Automatically checks for updates when opening the update page.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：打开更新页时自动检查更新。"
+/properties/UpdateChecker.ShowNotification/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows a notification when an update is available.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：有可用更新时显示通知。"
+/properties/UserNotes.ColorCustomList/description,translated-help,Setting: Stores the list of custom colors used in user notes.,设置：保存用户备注使用的自定义颜色列表。
+/properties/UserNotes.DbListColumns/description,translated-help,Setting: Stores the column configuration for the user notes database list.,设置：保存用户备注数据库列表的列配置。
+/properties/WindowExplorer.ShowDesktopWindows/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Shows windows associated with the desktop in Window Explorer.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在窗口浏览器中显示与桌面关联的窗口。"
+/properties/WindowExplorer.WindowTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the window tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存窗口树列表的列配置。"
+/properties/WindowExplorer.WindowsWindowPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the Windows window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存窗口窗口的位置。"
+/properties/WindowExplorer.WindowsWindowSize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the Windows window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存窗口窗口的大小。"
+/properties/WindowExplorer.WindowsPropertyColumns/description,translated-help,Setting: Stores the column configuration for window properties.,设置：保存窗口属性的列配置。
+/properties/WindowExplorer.WindowsPropertyPosition/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the position of the window properties window.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存窗口属性窗口的位置。"
+/properties/WindowExplorer.WindowsPropertySize/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the size of the window properties window.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存窗口属性窗口的大小。"
+/properties/WindowExplorer.WindowsPropListColumns/description,translated-help,Setting: Stores the column configuration for the window property list.,设置：保存窗口属性列表的列配置。
+/properties/WindowExplorer.WindowsPropStorageColumns/description,translated-help,Setting: Stores the column configuration for window property storage.,设置：保存窗口属性存储的列配置。
+/properties/WindowExplorer.EnableAltEnumWindow/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables an alternative method for enumerating windows.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：使用替代方式枚举窗口。"
+/properties/WindowExplorer.EnableIcons/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables the display of icons in Window Explorer.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：在窗口浏览器中显示图标。"
+/properties/WindowExplorer.EnableIconsInternal/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables internal icon support in Window Explorer.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用窗口浏览器的内部图标支持。"
+/properties/WindowExplorer.EnableWindowPreview/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables window preview on hover in Window Explorer.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：悬停时显示窗口预览。"
+/properties/SearchControlFuzzy/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables fuzzy matching in search controls.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用搜索控件的模糊匹配。"
+/properties/DotNetTools.AsmTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
+
+Setting: Stores the column configuration for the .NET assembly tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
+
+设置：保存.NET 程序集树列表的列配置。"
+/properties/DotNetTools.AsmTreeListFlags/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Stores flags controlling the display of the .NET assembly tree list.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：保存控制.NET 程序集树列表显示的标志。"
+/properties/DotNetTools.AsmTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the .NET assembly tree list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存.NET 程序集树列表的排序配置。"
+/properties/DotNetTools.DotNetCategoryIndex/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Stores the selected category index in .NET tools.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：保存 .NET 工具中所选类别的索引。"
+/properties/DotNetTools.DotNetListColumns/description,translated-help,Setting: Stores the column configuration for the .NET list.,设置：保存.NET 列表的列配置。
+/properties/DotNetTools.DotNetListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
+
+Setting: Stores the sorting configuration for the .NET list.","整数对，编码为 'x,y'（十进制）。
+
+设置：保存.NET 列表的排序配置。"
+/properties/DotNetTools.DotNetListGroupStates/description,translated-help,Setting: Stores the group expansion states for the .NET list.,设置：保存.NET 列表的分组展开状态。
+/properties/DotNetTools.DotNetVerifySignature/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables signature verification for .NET assemblies.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用 .NET 程序集签名验证。"
+/properties/SearchControlInverse/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Inverts the search results (show items that do not match).","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：反转搜索结果，显示不匹配的项目。"
+/properties/SearchControlNot/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Enables logical NOT operator in search controls.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：启用搜索控件的逻辑 NOT 运算符。"
+/additionalProperties/description,translated-help,"Setting value stored by System Informer. Most values are strings; some represent integers as hexadecimal or pairs as x,y.","System Informer 保存的设置值。大多数值为字符串；部分值表示十六进制整数或 x,y 格式的数值对。"

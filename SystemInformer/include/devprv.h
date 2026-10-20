@@ -409,6 +409,15 @@ PhGetDeviceProperty(
     _In_ PH_DEVICE_PROPERTY_CLASS Class
     );
 
+// Caller releases the returned display string. The cached property is unchanged.
+PHAPPAPI
+PPH_STRING
+NTAPI
+PhGetDevicePropertyStringForDisplay(
+    _In_ PPH_DEVICE_ITEM Item,
+    _In_ PH_DEVICE_PROPERTY_CLASS Class
+    );
+
 PHAPPAPI
 BOOLEAN
 NTAPI

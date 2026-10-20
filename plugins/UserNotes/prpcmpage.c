@@ -107,8 +107,8 @@ INT_PTR CALLBACK ProcessCommentPageDlgProc(
                     !PhEqualString(comment, objectForProcessName->Comment, FALSE))
                 {
                     message = PhaFormatString(
-                        L"Do you want to replace the comment for %s which is currently\n    \"%s\"\n"
-                        L"with\n    \"%s\"?",
+                        PhLocalizeString(L"Do you want to replace the comment for %s which is currently\n    \"%s\"\n"
+                        L"with\n    \"%s\"?"),
                         processItem->ProcessName->Buffer,
                         objectForProcessName->Comment->Buffer,
                         comment->Buffer
@@ -126,7 +126,7 @@ INT_PTR CALLBACK ProcessCommentPageDlgProc(
                     // Prevent deadlocks.
                     UnlockDb();
 
-                    if (MessageBox(WindowHandle, message->Buffer, L"Comment", MB_ICONQUESTION | MB_YESNO) == IDNO)
+                    if (MessageBox(WindowHandle, message->Buffer, PhLocalizeString(L"Comment"), MB_ICONQUESTION | MB_YESNO) == IDNO)
                     {
                         done = TRUE;
                     }

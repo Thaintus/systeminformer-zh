@@ -7,6 +7,7 @@
 project(phlib)
 
 set(HEADERS
+    "include/localization.h"
     "circbuf_i.h"
     "format_i.h"
     "include/apiimport.h"
@@ -94,6 +95,7 @@ set(HEADERS
 source_group("Header Files" FILES ${HEADERS})
 
 set(SOURCES
+    "localization.c"
     "apiimport.c"
     "appresolver.c"
     "appruntime.c"

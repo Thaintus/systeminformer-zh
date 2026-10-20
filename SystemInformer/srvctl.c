@@ -139,24 +139,24 @@ VOID PhpFixProcessServicesControls(
         {
         case SERVICE_RUNNING:
             {
-                PhSetWindowText(startButton, L"S&top");
-                PhSetWindowText(pauseButton, L"&Pause");
+                PhSetWindowText(startButton, PhLocalizeString(L"S&top"));
+                PhSetWindowText(pauseButton, PhLocalizeString(L"&Pause"));
                 EnableWindow(startButton, ServiceItem->ControlsAccepted & SERVICE_ACCEPT_STOP);
                 EnableWindow(pauseButton, ServiceItem->ControlsAccepted & SERVICE_ACCEPT_PAUSE_CONTINUE);
             }
             break;
         case SERVICE_PAUSED:
             {
-                PhSetWindowText(startButton, L"S&top");
-                PhSetWindowText(pauseButton, L"C&ontinue");
+                PhSetWindowText(startButton, PhLocalizeString(L"S&top"));
+                PhSetWindowText(pauseButton, PhLocalizeString(L"C&ontinue"));
                 EnableWindow(startButton, ServiceItem->ControlsAccepted & SERVICE_ACCEPT_STOP);
                 EnableWindow(pauseButton, ServiceItem->ControlsAccepted & SERVICE_ACCEPT_PAUSE_CONTINUE);
             }
             break;
         case SERVICE_STOPPED:
             {
-                PhSetWindowText(startButton, L"&Start");
-                PhSetWindowText(pauseButton, L"&Pause");
+                PhSetWindowText(startButton, PhLocalizeString(L"&Start"));
+                PhSetWindowText(pauseButton, PhLocalizeString(L"&Pause"));
                 EnableWindow(startButton, TRUE);
                 EnableWindow(pauseButton, FALSE);
             }
@@ -166,8 +166,8 @@ VOID PhpFixProcessServicesControls(
         case SERVICE_PAUSE_PENDING:
         case SERVICE_STOP_PENDING:
             {
-                PhSetWindowText(startButton, L"&Start");
-                PhSetWindowText(pauseButton, L"&Pause");
+                PhSetWindowText(startButton, PhLocalizeString(L"&Start"));
+                PhSetWindowText(pauseButton, PhLocalizeString(L"&Pause"));
                 EnableWindow(startButton, FALSE);
                 EnableWindow(pauseButton, FALSE);
             }
@@ -187,8 +187,8 @@ VOID PhpFixProcessServicesControls(
     }
     else
     {
-        PhSetWindowText(startButton, L"&Start");
-        PhSetWindowText(pauseButton, L"&Pause");
+        PhSetWindowText(startButton, PhLocalizeString(L"&Start"));
+        PhSetWindowText(pauseButton, PhLocalizeString(L"&Pause"));
         EnableWindow(startButton, FALSE);
         EnableWindow(pauseButton, FALSE);
         PhSetWindowText(descriptionLabel, L"");
@@ -336,9 +336,9 @@ INT_PTR CALLBACK PhpServicesPageProc(
 
             PhSetListViewStyle(context->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
-            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 220, L"Display name");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 220, L"File name");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 220, PhLocalizeString(L"Display name"));
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 220, PhLocalizeString(L"File name"));
             PhSetExtendedListView(context->ListViewHandle);
 
             if (PhTreeWindowFont)
@@ -576,10 +576,10 @@ INT_PTR CALLBACK PhpServicesPageProc(
                 if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
                 {
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, L"Go to service", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Go to service"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
                     PhServiceListInsertContextMenu(hwndDlg, menu, (PPH_SERVICE_ITEM*)listviewItems, numberOfItems);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"&Copy", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"&Copy"), NULL, NULL), ULONG_MAX);
                     PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                     item = PhShowEMenu(
@@ -634,7 +634,7 @@ INT_PTR CALLBACK PhpServicesPageProc(
                                         }
                                         else
                                         {
-                                            PhShowStatus(hwndDlg, L"The process does not exist.", STATUS_INVALID_CID, 0);
+                                            PhShowStatus(hwndDlg, PhLocalizeString(L"The process does not exist."), STATUS_INVALID_CID, 0);
                                         }
                                     }
                                 }
@@ -729,14 +729,14 @@ INT_PTR CALLBACK PhpServicesPageProc(
                                             }
                                             else
                                             {
-                                                PhShowStatus(hwndDlg, L"The service does not exist.", STATUS_OBJECT_NAME_NOT_FOUND, 0);
+                                                PhShowStatus(hwndDlg, PhLocalizeString(L"The service does not exist."), STATUS_OBJECT_NAME_NOT_FOUND, 0);
                                             }
 
                                             NtClose(keyHandle);
                                         }
                                         else
                                         {
-                                            PhShowStatus(hwndDlg, L"The service does not exist.", STATUS_OBJECT_NAME_NOT_FOUND, 0);
+                                            PhShowStatus(hwndDlg, PhLocalizeString(L"The service does not exist."), STATUS_OBJECT_NAME_NOT_FOUND, 0);
                                         }
                                     }
                                 }
@@ -770,14 +770,14 @@ INT_PTR CALLBACK PhpServicesPageProc(
                                             }
                                             else
                                             {
-                                                PhShowStatus(hwndDlg, L"Unable to locate the file.", status, 0);
+                                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to locate the file."), status, 0);
                                             }
 
                                             PhCloseServiceHandle(serviceHandle);
                                         }
                                         else
                                         {
-                                            PhShowStatus(hwndDlg, L"Unable to locate the file.", status, 0);
+                                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to locate the file."), status, 0);
                                         }
                                     }
                                 }

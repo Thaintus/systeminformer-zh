@@ -145,6 +145,7 @@ namespace CustomBuildTool
             "mapldr.h",
             "ph.h",
             "phbase.h",
+            "localization.h",
             "phbasesup.h",
             "phconfig.h",
             "phconsole.h",

@@ -142,24 +142,24 @@ VOID PhInitializeServiceTreeList(
     TreeNew_SetImageList(hwnd, PhProcessSmallImageList);
 
     // Default columns
-    PhAddTreeNewColumn(hwnd, PHSVTLC_NAME, TRUE, L"Name", 140, PH_ALIGN_LEFT, 0, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_NAME, TRUE, PhLocalizeString(L"Name"), 140, PH_ALIGN_LEFT, 0, 0);
     PhAddTreeNewColumn(hwnd, PHSVTLC_PID, TRUE, L"PID", 50, PH_ALIGN_RIGHT, 1, DT_RIGHT);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_DISPLAYNAME, TRUE, L"Display name", 220, PH_ALIGN_LEFT, 2, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_TYPE, TRUE, L"Type", 100, PH_ALIGN_LEFT, 3, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_STATUS, TRUE, L"Status", 70, PH_ALIGN_LEFT, 4, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_STARTTYPE, TRUE, L"Start type", 130, PH_ALIGN_LEFT, 5, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_DISPLAYNAME, TRUE, PhLocalizeString(L"Display name"), 220, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_TYPE, TRUE, PhLocalizeString(L"Type"), 100, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_STATUS, TRUE, PhLocalizeString(L"Status"), 70, PH_ALIGN_LEFT, 4, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_STARTTYPE, TRUE, PhLocalizeString(L"Start type"), 130, PH_ALIGN_LEFT, 5, 0);
     // Customizable columns
-    PhAddTreeNewColumn(hwnd, PHSVTLC_BINARYPATH, FALSE, L"Binary path", 180, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_ERRORCONTROL, FALSE, L"Error control", 70, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_GROUP, FALSE, L"Group", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_DESCRIPTION, FALSE, L"Description", 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumnEx(hwnd, PHSVTLC_KEYMODIFIEDTIME, FALSE, L"Key modified time", 140, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_VERIFICATIONSTATUS, FALSE, L"Verification status", 70, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_VERIFIEDSIGNER, FALSE, L"Verified signer", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_FILENAME, FALSE, L"File name", 100, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumnEx2(hwnd, PHSVTLC_TIMELINE, FALSE, L"Timeline", 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TN_COLUMN_FLAG_CUSTOMDRAW | TN_COLUMN_FLAG_SORTDESCENDING);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_EXITCODE, FALSE, L"Exit code", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(hwnd, PHSVTLC_USERNAME, FALSE, L"Username", 120, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_BINARYPATH, FALSE, PhLocalizeString(L"Binary path"), 180, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_ERRORCONTROL, FALSE, PhLocalizeString(L"Error control"), 70, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_GROUP, FALSE, PhLocalizeString(L"Group"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_DESCRIPTION, FALSE, PhLocalizeString(L"Description"), 200, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumnEx(hwnd, PHSVTLC_KEYMODIFIEDTIME, FALSE, PhLocalizeString(L"Key modified time"), 140, PH_ALIGN_LEFT, ULONG_MAX, 0, TRUE);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_VERIFICATIONSTATUS, FALSE, PhLocalizeString(L"Verification status"), 70, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_VERIFIEDSIGNER, FALSE, PhLocalizeString(L"Verified signer"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_FILENAME, FALSE, PhLocalizeString(L"File name"), 100, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumnEx2(hwnd, PHSVTLC_TIMELINE, FALSE, PhLocalizeString(L"Timeline"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0, TN_COLUMN_FLAG_CUSTOMDRAW | TN_COLUMN_FLAG_SORTDESCENDING);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_EXITCODE, FALSE, PhLocalizeString(L"Exit code"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(hwnd, PHSVTLC_USERNAME, FALSE, PhLocalizeString(L"Username"), 120, PH_ALIGN_LEFT, ULONG_MAX, 0);
 
     PhCmInitializeManager(&ServiceTreeListCm, hwnd, PHSVTLC_MAXIMUM, PhpServiceTreeNewPostSortFunction);
     PhInitializeTreeNewFilterSupport(&FilterSupport, hwnd, ServiceNodeList);
@@ -1137,8 +1137,7 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
                     PCPH_STRINGREF string;
 
                     string = PhGetServiceTypeString(serviceItem->Type);
-                    getCellText->Text.Buffer = string->Buffer;
-                    getCellText->Text.Length = string->Length;
+                    getCellText->Text = PhLocalizeStringRefContext(L"typed-value", string);
                 }
                 break;
             case PHSVTLC_STATUS:
@@ -1146,31 +1145,31 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
                     PCPH_STRINGREF string;
 
                     string = PhGetServiceStateString(serviceItem->State);
-                    getCellText->Text.Buffer = string->Buffer;
-                    getCellText->Text.Length = string->Length;
+                    getCellText->Text = PhLocalizeStringRefContext(L"typed-value", string);
                 }
                 break;
             case PHSVTLC_STARTTYPE:
                 {
                     PH_FORMAT format[2];
                     PCPH_STRINGREF string;
-                    PWSTR additional = NULL;
+                    PCWSTR additional = NULL;
                     SIZE_T returnLength;
 
                     string = PhGetServiceStartTypeString(serviceItem->StartType);
                     format[0].Type = StringFormatType;
-                    format[0].u.String.Buffer = string->Buffer;
-                    format[0].u.String.Length = string->Length;
+                    PH_STRINGREF startTypeDisplay = PhLocalizeStringRefContext(L"typed-value", string);
+                    format[0].u.String.Buffer = startTypeDisplay.Buffer;
+                    format[0].u.String.Length = startTypeDisplay.Length;
                     //PhInitFormatSR(&format[0], PhGetServiceStartTypeString(serviceItem->StartType));
 
                     if (serviceItem->StartType == SERVICE_DISABLED)
                         additional = NULL;
                     else if (serviceItem->DelayedStart && serviceItem->HasTriggers)
-                        additional = L" (delayed, trigger)";
+                        additional = PhLocalizeString(L" (delayed, trigger)");
                     else if (serviceItem->DelayedStart)
-                        additional = L" (delayed)";
+                        additional = PhLocalizeString(L" (delayed)");
                     else if (serviceItem->HasTriggers)
-                        additional = L" (trigger)";
+                        additional = PhLocalizeString(L" (trigger)");
 
                     if (additional)
                         PhInitFormatS(&format[1], additional);
@@ -1194,8 +1193,7 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
                     PCPH_STRINGREF string;
 
                     string = PhGetServiceErrorControlString(serviceItem->ErrorControl);
-                    getCellText->Text.Buffer = string->Buffer;
-                    getCellText->Text.Length = string->Length;
+                    getCellText->Text = PhLocalizeStringRefContext(L"typed-value", string);
                 }
                 break;
             case PHSVTLC_GROUP:
@@ -1227,9 +1225,9 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
             case PHSVTLC_VERIFICATIONSTATUS:
                 {
                     if (PhEnableServiceQueryStage2)
-                        getCellText->Text = PhVerifyResultToStringRef(serviceItem->VerifyResult);
+                        getCellText->Text = PhLocalizeStringRefContextValue(L"typed-value", PhVerifyResultToStringRef(serviceItem->VerifyResult));
                     else
-                        PhInitializeStringRef(&getCellText->Text, L"Service digital signature support disabled.");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Service digital signature support disabled."));
                 }
                 break;
             case PHSVTLC_VERIFIEDSIGNER:
@@ -1237,7 +1235,7 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
                     if (PhEnableServiceQueryStage2)
                         getCellText->Text = PhGetStringRef(serviceItem->VerifySignerName);
                     else
-                        PhInitializeStringRef(&getCellText->Text, L"Service digital signature support disabled.");
+                        PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Service digital signature support disabled."));
                 }
                 break;
             case PHSVTLC_FILENAME:
@@ -1556,9 +1554,9 @@ BOOLEAN PhSelectAndEnsureVisibleServiceNode(
     {
         PhShowInformation2(
             PhMainWndHandle,
-            L"Unable to perform the operation.",
+            PhLocalizeString(L"Unable to perform the operation."),
             L"%s",
-            L"This node cannot be displayed because it is currently hidden by your active filter settings or preferences."
+            PhLocalizeString(L"This node cannot be displayed because it is currently hidden by your active filter settings or preferences.")
             );
         return FALSE;
     }

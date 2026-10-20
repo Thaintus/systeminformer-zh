@@ -50,13 +50,13 @@ VOID PvPeAddListViewCfgFunctionEntry(
     switch (Type)
     {
     case ControlFlowGuardFunction:
-        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 2, L"Function");
+        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 2, PhLocalizeString(L"Function"));
         break;
     case ControlFlowGuardTakenIatEntry:
-        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 2, L"IATEntry");
+        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 2, PhLocalizeString(L"IATEntry"));
         break;
     case ControlFlowGuardLongJump:
-        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 2, L"LongJump");
+        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 2, PhLocalizeString(L"LongJump"));
         break;
     }
 
@@ -109,7 +109,7 @@ VOID PvPeAddListViewCfgFunctionEntry(
         break;
     default:
     case PhsrlInvalid:
-        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 3, L"(unnamed)");
+        PhSetListViewSubItem(ListViewHandle, lvItemIndex, 3, PhLocalizeString(L"(unnamed)"));
         break;
     }
 
@@ -122,11 +122,11 @@ VOID PvPeAddListViewCfgFunctionEntry(
     PhInitializeStringBuilder(&stringBuilder, 16);
 
     if (cfgFunctionEntry.SuppressedCall)
-        PhAppendStringBuilder2(&stringBuilder, L"SuppressedCall, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"SuppressedCall, "));
     if (cfgFunctionEntry.ExportSuppressed)
-        PhAppendStringBuilder2(&stringBuilder, L"ExportSuppressed, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"ExportSuppressed, "));
     if (cfgFunctionEntry.LangExcptHandler)
-        PhAppendStringBuilder2(&stringBuilder, L"LangExcptHandler, ");
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"LangExcptHandler, "));
     if (cfgFunctionEntry.Xfg)
         PhAppendStringBuilder2(&stringBuilder, L"XFG, ");
 
@@ -218,10 +218,10 @@ INT_PTR CALLBACK PvpPeCgfDlgProc(
 
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 40, L"#");
             PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_RIGHT, 80, L"RVA");
-            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 50, L"Type");
-            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 250, L"Name");
-            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 100, L"Flags");
-            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 100, L"XFG Hash");
+            PhAddListViewColumn(context->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 50, PhLocalizeString(L"Type"));
+            PhAddListViewColumn(context->ListViewHandle, 3, 3, 3, LVCFMT_LEFT, 250, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(context->ListViewHandle, 4, 4, 4, LVCFMT_LEFT, 100, PhLocalizeString(L"Flags"));
+            PhAddListViewColumn(context->ListViewHandle, 5, 5, 5, LVCFMT_LEFT, 100, PhLocalizeString(L"XFG Hash"));
             PhSetExtendedListView(context->ListViewHandle);
             PhLoadListViewColumnsFromSetting(L"ImageCfgListViewColumns", context->ListViewHandle);
             PvConfigTreeBorders(context->ListViewHandle);

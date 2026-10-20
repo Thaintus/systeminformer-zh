@@ -1,0 +1,142 @@
+{
+  "SystemInformer/miniinfo.c|MiListSectionGetUsageText:1": {
+    "sha256": "934b6b3b42e8c5db845bc6f5494ba2e9eb488628219684119bf4bcb8e0d34198",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "SystemInformer/miniinfo.c|MiListSectionGetUsageText:2": {
+    "sha256": "b12b847e98e4e95bc56cd0f98e59b29d333874f24a5ed5d399731032e1434c8a",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "SystemInformer/miniinfo.c|MiListSectionGetUsageText:3": {
+    "sha256": "f907058cd775248779bf86477374628e64daf48ffa8d5e6dec6cfa90eb6f116c",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "SystemInformer/miniinfo.c|MiListSectionGetUsageText:4": {
+    "sha256": "ecf663cb810a871e79a6298a1d062f433f715f2507768c0856924bacbe8c9f03",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "SystemInformer/miniinfo.c|PhMipGraphsCreateRowNode": {
+    "sha256": "ca8b372fffce40ed43aa96553a30c3254cf62265d560256381fb63a3fb9f82dc",
+    "reason": "Four graph row captions use counted lookup when copied into the display node; numeric Kind and graph/sort identities remain unchanged. CPU/I/O are technical names; Commit charge/Physical memory are localized. The original definition table is immutable."
+  },
+  "SystemInformer/miniinfo.c|PhMipGraphsInitializeRows": {
+    "sha256": "4a9472196650606e2d36e9d54c9e11cb6adef12b9037a71ec53526d0cc0bc778",
+    "reason": "Four graph row captions use counted lookup when copied into the display node; numeric Kind and graph/sort identities remain unchanged. CPU/I/O are technical names; Commit charge/Physical memory are localized. The original definition table is immutable."
+  },
+  "SystemInformer/miniinfo.c|PhMipListSectionTreeNewCallback": {
+    "sha256": "49771f3a5f477bec945ac2bb7d86b46a44be5b4c346a857dcae3307ff6e797cc",
+    "reason": "Default Title is original process FileDescription/ProcessName; Subtitle uses the localized process-count format. Hung/terminated prefixes use counted lookup before concatenation. Built-in callbacks have no MiListSectionGetTitleText handler; third-party callbacks may replace owned display references and fall through intentionally. Both usage lines and title/subtitle use actual PH_STRING lengths and are cleared after painting. UI layout and third-party runtime behavior are untested."
+  },
+  "SystemInformer/notifico.c|PhDrawTrayIconText:1": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "SystemInformer/notifico.c|PhDrawTrayIconText:2": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "SystemInformer/notifico.c|PhDrawTrayIconText:3": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "SystemInformer/notifico.c|PhDrawTrayIconText:4": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "SystemInformer/notifico.c|PhDrawTrayIconText:5": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "SystemInformer/notifico.c|PhDrawTrayIconText:6": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "SystemInformer/notifico.c|PhDrawTrayIconText:7": {
+    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "SystemInformer/syssccpu.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "0c22b62c25bd14939a51eccf9e04b5aa7b8ff1eb9d839131cef0b3d86cc4c045",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "SystemInformer/sysscio.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "df9c4d334181c2785e971fe7d60ac41e601c3493a386318c7c54974c8d242471",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "SystemInformer/sysscmem.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "99cea5d8b74ca5dcc8f27d20925c2efa733b0de50a0e0288aadf979a3a52c3fc",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/ExtendedTools/etwmini.c|MiListSectionGetUsageText:1": {
+    "sha256": "dce3e5145336d0269b522e756480cfde046241810bf57003917081b58344b716",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "plugins/ExtendedTools/etwmini.c|MiListSectionGetUsageText:2": {
+    "sha256": "1668f6a0ec147229c6af73febbd2fcc6766ae73998892734c035edeacec9c168",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "plugins/ExtendedTools/etwsys.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "ffaf15a5f759feb2a51de26d0af5cdef19000b2744cfc7502a962f8d9c59ebc8",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/ExtendedTools/etwsys.c|SysInfoGraphDrawPanel:2": {
+    "sha256": "4b307c38e57653ddc5c48e8e4eb1335ce9e1df230fb59b7551b25ba1a91a923d",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/ExtendedTools/gpumini.c|MiListSectionGetUsageText:1": {
+    "sha256": "2dc512fd06a98a04d137740e57a34a9ccf087bb26ebbafa9da908f05685061a2",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "plugins/ExtendedTools/gpumini.c|MiListSectionGetUsageText:2": {
+    "sha256": "c88d34a3c9a0909dbb7fbbd7d7ababab078cbbc10af7db73fe5cec81392c715b",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "plugins/ExtendedTools/gpusys.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "7317d82d8020583c0ca01cf2279a8f6f952b45791082e8bc3e85e11593fdece1",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:1": {
+    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:2": {
+    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:3": {
+    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:4": {
+    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:5": {
+    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
+    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+  },
+  "plugins/ExtendedTools/npumini.c|MiListSectionGetUsageText:1": {
+    "sha256": "2dc512fd06a98a04d137740e57a34a9ccf087bb26ebbafa9da908f05685061a2",
+    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+  },
+  "plugins/ExtendedTools/npusys.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "98fbc682319993c2338658b1b5c65c291be4d6e3f23ef302a77fbb9a37be7863",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/HardwareDevices/diskgraph.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "9cb1582ca9f96e35dbb4644ff38994f68fc1f9c46c87ffdb2ec2671c1153e102",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/HardwareDevices/gpugraph.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "7900ad7e095f78216ec0a9d879401cd1f5469dafd084a1938455d2f0f6bb718f",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/HardwareDevices/netgraph.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "6800241e248f5d13d2f34853441ea07a43d2c1be54d13fff4a00f6b2b9ccb4a6",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "plugins/HardwareDevices/powergraph.c|SysInfoGraphDrawPanel:1": {
+    "sha256": "8999d43f927ee5b2289b56209f5862875f4a36813fb182c8413c66cf5d38f3d7",
+    "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  }
+}

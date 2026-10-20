@@ -206,8 +206,7 @@ NTSTATUS EspLoadOtherInfo(
         NULL
         )))
     {
-        PhSelectComboBoxString(GetDlgItem(WindowHandle, IDC_SIDTYPE),
-            EspGetServiceSidTypeString(sidInfo.dwServiceSidType), FALSE);
+        PhSelectComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_SIDTYPE), EspGetServiceSidTypeString(sidInfo.dwServiceSidType));
         Context->SidTypeValid = TRUE;
     }
 
@@ -221,8 +220,7 @@ NTSTATUS EspLoadOtherInfo(
         NULL
         )))
     {
-        PhSelectComboBoxString(GetDlgItem(WindowHandle, IDC_PROTECTION),
-            EspGetServiceLaunchProtectedString(launchProtectedInfo.dwLaunchProtected), FALSE);
+        PhSelectComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_PROTECTION), EspGetServiceLaunchProtectedString(launchProtectedInfo.dwLaunchProtected));
         Context->LaunchProtectedValid = TRUE;
         Context->OriginalLaunchProtected = launchProtectedInfo.dwLaunchProtected;
     }
@@ -333,8 +331,8 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
             context->PrivilegesLv = privilegesLv = GetDlgItem(WindowHandle, IDC_PRIVILEGES);
             PhSetListViewStyle(privilegesLv, FALSE, TRUE);
             PhSetControlTheme(privilegesLv, L"explorer");
-            PhAddListViewColumn(privilegesLv, 0, 0, 0, LVCFMT_LEFT, 140, L"Name");
-            PhAddListViewColumn(privilegesLv, 1, 1, 1, LVCFMT_LEFT, 220, L"Display name");
+            PhAddListViewColumn(privilegesLv, 0, 0, 0, LVCFMT_LEFT, 140, PhLocalizeString(L"Name"));
+            PhAddListViewColumn(privilegesLv, 1, 1, 1, LVCFMT_LEFT, 220, PhLocalizeString(L"Display name"));
             PhSetExtendedListView(privilegesLv);
 
             context->PrivilegeList = PhCreateList(32);
@@ -347,16 +345,16 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
 
             EnableWindow(GetDlgItem(WindowHandle, IDC_REMOVE), FALSE);
 
-            PhAddComboBoxStrings(GetDlgItem(WindowHandle, IDC_SIDTYPE),
+            PhAddComboBoxStringsForDisplay(GetDlgItem(WindowHandle, IDC_SIDTYPE),
                 EspServiceSidTypeStrings, sizeof(EspServiceSidTypeStrings) / sizeof(PWSTR));
-            PhAddComboBoxStrings(GetDlgItem(WindowHandle, IDC_PROTECTION),
+            PhAddComboBoxStringsForDisplay(GetDlgItem(WindowHandle, IDC_PROTECTION),
                 EspServiceLaunchProtectedStrings, sizeof(EspServiceLaunchProtectedStrings) / sizeof(PWSTR));
 
             if (PhWindowsVersion < WINDOWS_8_1)
                 EnableWindow(GetDlgItem(WindowHandle, IDC_PROTECTION), FALSE);
 
             PhSetDialogItemText(WindowHandle, IDC_SERVICESID,
-                PhGetStringOrDefault(PH_AUTO(EspGetServiceSidString(&serviceItem->Name->sr)), L"N/A"));
+                PhGetStringOrDefault(PH_AUTO(EspGetServiceSidString(&serviceItem->Name->sr)), PhLocalizeString(L"N/A")));
 
             status = EspLoadOtherInfo(WindowHandle, context);
 
@@ -366,9 +364,9 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
 
                 PhShowWarning2(
                     WindowHandle,
-                    L"Unable to query service information.",
+                    PhLocalizeString(L"Unable to query service information."),
                     L"%s",
-                    PhGetStringOrDefault(errorMessage, L"Unknown error.")
+                    PhGetStringOrDefault(errorMessage, PhLocalizeString(L"Unknown error."))
                     );
 
                 PhClearReference(&errorMessage);
@@ -416,7 +414,7 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
 
                     if (!NT_SUCCESS(status))
                     {
-                        PhShowStatus(WindowHandle, L"Unable to open LSA policy", status, 0);
+                        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to open LSA policy"), status, 0);
                         break;
                     }
 
@@ -424,8 +422,8 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
 
                     while (PhaChoiceDialog(
                         WindowHandle,
-                        L"Add privilege",
-                        L"Select a privilege to add:",
+                        PhLocalizeString(L"Add privilege"),
+                        PhLocalizeString(L"Select a privilege to add:"),
                         (PWSTR *)choices->Items,
                         choices->Count,
                         NULL,
@@ -456,7 +454,7 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
                                 WindowHandle,
                                 TD_OK_BUTTON | TD_CANCEL_BUTTON,
                                 TD_ERROR_ICON,
-                                 L"The selected privilege has already been added.",
+                                 PhLocalizeString(L"The selected privilege has already been added."),
                                  L"%s",
                                  L""
                                  ) == IDOK)
@@ -563,7 +561,7 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
 
                     SetWindowLongPtr(WindowHandle, DWLP_MSGRESULT, PSNRET_NOERROR);
 
-                    launchProtectedString = PH_AUTO(PhGetWindowText(GetDlgItem(WindowHandle, IDC_PROTECTION)));
+                    launchProtectedString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_PROTECTION)));
                     launchProtected = EspGetServiceLaunchProtectedInteger(launchProtectedString->Buffer);
 
                     if (context->LaunchProtectedValid && launchProtected != 0 && launchProtected != context->OriginalLaunchProtected)
@@ -577,8 +575,8 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
                         config.hwndParent = WindowHandle;
                         config.pszWindowTitle = SystemInformer_GetWindowName();
                         config.pszMainIcon = TD_WARNING_ICON;
-                        config.pszMainInstruction = L"Setting service protection will prevent the service from being controlled, modified, or deleted.";
-                        config.pszContent = L"Do you want to continue?";
+                        config.pszMainInstruction = PhLocalizeString(L"Setting service protection will prevent the service from being controlled, modified, or deleted.");
+                        config.pszContent = PhLocalizeString(L"Do you want to continue?");
 
                         if (!PhShowTaskDialog(
                             &config,
@@ -665,7 +663,7 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
                         {
                             PPH_STRING sidTypeString;
 
-                            sidTypeString = PH_AUTO(PhGetWindowText(GetDlgItem(WindowHandle, IDC_SIDTYPE)));
+                            sidTypeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_SIDTYPE)));
                             sidInfo.dwServiceSidType = EspGetServiceSidTypeInteger(sidTypeString->Buffer);
 
                             status = EspChangeServiceConfig2(
@@ -700,7 +698,7 @@ Done:
                         {
                             if (PhShowContinueStatus(
                                 WindowHandle,
-                                L"Unable to change service information.",
+                                PhLocalizeString(L"Unable to change service information."),
                                 status,
                                 0))
                             {

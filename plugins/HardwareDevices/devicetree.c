@@ -22,7 +22,46 @@ typedef struct _DEVICE_NODE
     PPH_LIST Children;
     ULONG_PTR IconIndex;
     PH_STRINGREF TextCache[PhMaxDeviceProperty];
+    PPH_STRING DisplayText[8];
 } DEVICE_NODE, *PDEVICE_NODE;
+
+// These eight provider descriptions have a separate human-readable formatter.
+// Numeric sorting and shared model fields retain their original representation.
+static ULONG DeviceTreeDisplayCacheIndex(
+    _In_ PH_DEVICE_PROPERTY_CLASS Class
+    )
+{
+    switch (Class)
+    {
+    case PhDevicePropertyPowerData: return 0;
+    case PhDevicePropertyDevNodeStatus: return 1;
+    case PhDevicePropertyDevCapabilities: return 2;
+    case PhDevicePropertyCharacteristics: return 3;
+    case PhDevicePropertyClassCharacteristics: return 4;
+    case PhDevicePropertyFriendlyNameAttributes: return 5;
+    case PhDevicePropertyPciInterruptSupport: return 6;
+    case PhDevicePropertyPciSriovSupport: return 7;
+    default: return ULONG_MAX;
+    }
+}
+
+// UI-thread cache owns formatted text until its tree node is released.
+static PPH_STRING DeviceTreeGetDisplayText(
+    _In_ PDEVICE_NODE Node,
+    _In_ PH_DEVICE_PROPERTY_CLASS Class
+    )
+{
+    ULONG index = DeviceTreeDisplayCacheIndex(Class);
+
+    if (index != ULONG_MAX)
+    {
+        if (!Node->DisplayText[index])
+            Node->DisplayText[index] = PhGetDevicePropertyStringForDisplay(Node->DeviceItem, Class);
+        return Node->DisplayText[index];
+    }
+
+    return PhGetDeviceProperty(Node->DeviceItem, Class)->AsString;
+}
 
 typedef struct _DEVICE_TREE
 {
@@ -68,6 +107,7 @@ static PH_CALLBACK_REGISTRATION ProcessesUpdatedCallbackRegistration = { 0 };
 static PH_CALLBACK_REGISTRATION SettingsUpdatedCallbackRegistration = { 0 };
 static PH_CALLBACK_REGISTRATION DeviceTreeMenuItemCallbackRegistration = { 0 };
 static PDEVICE_TREE DeviceTree = NULL;
+static PH_QUEUED_LOCK DeviceTreeLock = PH_QUEUED_LOCK_INIT;
 static HIMAGELIST DeviceImageList = NULL;
 static PH_INTEGER_PAIR DeviceIconSize = { 16, 16 };
 static PH_LIST DeviceFilterList = { 0 };
@@ -298,6 +338,8 @@ VOID DeviceTreeDeleteProcedure(
     {
         PDEVICE_NODE node = tree->Nodes->Items[i];
         PhDereferenceObject(node->Children);
+        for (ULONG j = 0; j < RTL_NUMBER_OF(node->DisplayText); j++)
+            PhClearReference(&node->DisplayText[j]);
         PhFree(node);
     }
 
@@ -314,9 +356,14 @@ PDEVICE_TREE DeviceTreeCreateIfNecessary(
 {
     PDEVICE_TREE deviceTree;
     PPH_DEVICE_TREE tree;
+    BOOLEAN unchanged;
 
     tree = PhReferenceDeviceTreeEx(Force);
-    if (Force || !DeviceTree || DeviceTree->Tree != tree)
+    PhAcquireQueuedLockShared(&DeviceTreeLock);
+    unchanged = DeviceTree && DeviceTree->Tree == tree;
+    PhReleaseQueuedLockShared(&DeviceTreeLock);
+
+    if (Force || !unchanged)
     {
         deviceTree = DeviceTreeCreate(tree);
     }
@@ -342,8 +389,10 @@ VOID NTAPI DeviceTreePublish(
 
     TreeNew_SetRedraw(DeviceTreeHandle, FALSE);
 
+    PhAcquireQueuedLockExclusive(&DeviceTreeLock);
     oldTree = DeviceTree;
     DeviceTree = Tree;
+    PhReleaseQueuedLockExclusive(&DeviceTreeLock);
     DeviceFilterList.AllocatedCount = DeviceTree->Nodes->AllocatedCount;
     DeviceFilterList.Count = DeviceTree->Nodes->Count;
     DeviceFilterList.Items = DeviceTree->Nodes->Items;
@@ -449,6 +498,15 @@ BOOLEAN NTAPI DeviceTreeFilterCallback(
 
         if (ToolStatusInterface->WordMatch(&prop->AsString->sr))
             return TRUE;
+
+        // Search both the displayed description and the original technical
+        // representation, without changing the provider's cached value.
+        if (DeviceTreeDisplayCacheIndex(i) != ULONG_MAX)
+        {
+            PPH_STRING displayText = DeviceTreeGetDisplayText(node, i);
+            if (!PhIsNullOrEmptyString(displayText) && ToolStatusInterface->WordMatch(&displayText->sr))
+                return TRUE;
+        }
     }
 
     return FALSE;
@@ -751,7 +809,7 @@ BOOLEAN NTAPI DeviceTreeCallback(
             PPH_TREENEW_GET_CELL_TEXT getCellText = Parameter1;
             node = (PDEVICE_NODE)getCellText->Node;
 
-            PPH_STRING text = PhGetDeviceProperty(node->DeviceItem, getCellText->Id)->AsString;
+            PPH_STRING text = DeviceTreeGetDisplayText(node, getCellText->Id);
 
             getCellText->Text = PhGetStringRef(text);
             getCellText->Flags = TN_CACHE;
@@ -836,26 +894,26 @@ BOOLEAN NTAPI DeviceTreeCallback(
             node = (PDEVICE_NODE)contextMenuEvent->Node;
 
             menu = PhCreateEMenu();
-            PhInsertEMenuItem(menu, gotoServiceItem = PhCreateEMenuItem(0, 108, L"Go to service...", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, gotoServiceItem = PhCreateEMenuItem(0, 108, PhLocalizeString(L"Go to service..."), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DEVICE_SEARCH_ONLINE, L"Search &online\bCtrl+M", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DEVICE_SEARCH_DRIVER_UPDATE, L"Search driver update", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DEVICE_SEARCH_ONLINE, PhLocalizeString(L"Search &online\bCtrl+M"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_DEVICE_SEARCH_DRIVER_UPDATE, PhLocalizeString(L"Search driver update"), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, enable = PhCreateEMenuItem(0, 0, L"Enable", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, disable = PhCreateEMenuItem(0, 1, L"Disable", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, restart = PhCreateEMenuItem(0, 2, L"Restart", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, uninstall = PhCreateEMenuItem(0, 3, L"Uninstall", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, enable = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Enable"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, disable = PhCreateEMenuItem(0, 1, PhLocalizeString(L"Disable"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, restart = PhCreateEMenuItem(0, 2, PhLocalizeString(L"Restart"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, uninstall = PhCreateEMenuItem(0, 3, PhLocalizeString(L"Uninstall"), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            subMenu = PhCreateEMenuItem(0, 0, L"Open key", NULL, NULL);
-            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_HARDWARE, L"Hardware", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_SOFTWARE, L"Software", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_USER, L"User", NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_CONFIG, L"Config", NULL, NULL), ULONG_MAX);
+            subMenu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Open key"), NULL, NULL);
+            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_HARDWARE, PhLocalizeString(L"Hardware"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_SOFTWARE, PhLocalizeString(L"Software"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_USER, PhLocalizeString(L"User"), NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(subMenu, PhCreateEMenuItem(0, HW_KEY_INDEX_CONFIG, PhLocalizeString(L"Config"), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, subMenu, ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, properties = PhCreateEMenuItem(0, 10, L"Properties", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, properties = PhCreateEMenuItem(0, 10, PhLocalizeString(L"Properties"), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 11, L"Copy", NULL, NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 11, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
             PhInsertCopyCellEMenuItem(menu, 11, DeviceTreeHandle, contextMenuEvent->Column);
             PhSetFlagsEMenuItem(menu, 10, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
 
@@ -1395,7 +1453,7 @@ VOID DevicesTreeInitialize(
             DeviceTreeHandle,
             entry->PropClass,
             entry->ColumnVisible,
-            entry->ColumnName,
+            PhLocalizeString(entry->ColumnName),
             entry->ColumnWidth,
             PH_ALIGN_LEFT,
             displayIndex,
@@ -1572,23 +1630,23 @@ BOOLEAN DevicesTabPageCallback(
 
             assert(menuInfo);
 
-            menu = PhCreateEMenuItem(0, 0, L"Devices", NULL, NULL);
+            menu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Devices"), NULL, NULL);
             PhInsertEMenuItem(menuInfo->Menu, menu, menuInfo->StartIndex);
 
-            PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, 98, L"Collapse all", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, 99, L"Expand all", NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, 98, PhLocalizeString(L"Collapse all"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, 99, PhLocalizeString(L"Expand all"), NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, 100, L"Refresh", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, autoRefresh = PhPluginCreateEMenuItem(PluginInstance, 0, 101, L"Refresh automatically", NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, 100, PhLocalizeString(L"Refresh"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, autoRefresh = PhPluginCreateEMenuItem(PluginInstance, 0, 101, PhLocalizeString(L"Refresh automatically"), NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, showDisconnectedDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 102, L"Show disconnected devices", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, showSoftwareDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 103, L"Show software components", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, showDeviceInterfaces = PhPluginCreateEMenuItem(PluginInstance, 0, 104, L"Show device interfaces", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, showDisabledDeviceInterfaces = PhPluginCreateEMenuItem(PluginInstance, 0, 105, L"Show disabled device interfaces", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, sortChildDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 106, L"Sort child devices", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, sortRootDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 107, L"Sort root devices", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, highlightUpperFiltered = PhPluginCreateEMenuItem(PluginInstance, 0, 108, L"Highlight upper filtered", NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, highlightLowerFiltered = PhPluginCreateEMenuItem(PluginInstance, 0, 109, L"Highlight lower filtered", NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, showDisconnectedDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 102, PhLocalizeString(L"Show disconnected devices"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, showSoftwareDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 103, PhLocalizeString(L"Show software components"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, showDeviceInterfaces = PhPluginCreateEMenuItem(PluginInstance, 0, 104, PhLocalizeString(L"Show device interfaces"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, showDisabledDeviceInterfaces = PhPluginCreateEMenuItem(PluginInstance, 0, 105, PhLocalizeString(L"Show disabled device interfaces"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, sortChildDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 106, PhLocalizeString(L"Sort child devices"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, sortRootDevices = PhPluginCreateEMenuItem(PluginInstance, 0, 107, PhLocalizeString(L"Sort root devices"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, highlightUpperFiltered = PhPluginCreateEMenuItem(PluginInstance, 0, 108, PhLocalizeString(L"Highlight upper filtered"), NULL), ULONG_MAX);
+            PhInsertEMenuItem(menu, highlightLowerFiltered = PhPluginCreateEMenuItem(PluginInstance, 0, 109, PhLocalizeString(L"Highlight lower filtered"), NULL), ULONG_MAX);
 
             if (AutoRefreshDeviceTree)
                 autoRefresh->Flags |= PH_EMENU_CHECKED;

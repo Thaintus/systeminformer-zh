@@ -939,7 +939,23 @@ NTSTATUS PhLoadResource(
 
     __try
     {
-        status = LdrFindResource_U(DllBase, resourcePath, RTL_NUMBER_OF(resourcePath), &resourceData);
+        // Select UI resources explicitly. A saved English choice must override a
+        // Chinese Windows UI language. Non-UI resources retain native semantics.
+        if (Type == RT_DIALOG || Type == RT_MENU || Type == RT_STRING)
+        {
+            resourcePath[2] = PhGetCurrentLanguage();
+            status = LdrFindResource_U(DllBase, resourcePath, RTL_NUMBER_OF(resourcePath), &resourceData);
+
+            if (!NT_SUCCESS(status))
+            {
+                resourcePath[2] = PH_LANGUAGE_ENGLISH;
+                status = LdrFindResource_U(DllBase, resourcePath, RTL_NUMBER_OF(resourcePath), &resourceData);
+            }
+        }
+        else
+        {
+            status = LdrFindResource_U(DllBase, resourcePath, RTL_NUMBER_OF(resourcePath), &resourceData);
+        }
     }
     __except (EXCEPTION_EXECUTE_HANDLER)
     {
@@ -2426,8 +2442,8 @@ VOID PhLoaderEntrySnapShowErrorMessage(
         {
             PhShowError2(
                 NULL,
-                L"Unable to load plugin.",
-                L"Name: %s\r\nOrdinal: %u\r\nModule: %hs",
+                PhLocalizeString(L"Unable to load plugin."),
+                PhLocalizeString(L"Name: %s\r\nOrdinal: %u\r\nModule: %hs"),
                 PhGetStringOrEmpty(fileName),
                 IMAGE_ORDINAL(OriginalThunk->u1.Ordinal),
                 ImportName
@@ -2441,8 +2457,8 @@ VOID PhLoaderEntrySnapShowErrorMessage(
 
             PhShowError2(
                 NULL,
-                L"Unable to load plugin.",
-                L"Name: %s\r\nFunction: %hs\r\nModule: %hs",
+                PhLocalizeString(L"Unable to load plugin."),
+                PhLocalizeString(L"Name: %s\r\nFunction: %hs\r\nModule: %hs"),
                 PhGetStringOrEmpty(fileName),
                 importByName->Name,
                 ImportName

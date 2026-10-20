@@ -1,0 +1,536 @@
+{
+  "SystemInformer/affinity.c": {
+    "sha256": "ea13205f16d15af76771ef97f49cf1eb79fdddf6e66ae55573d5b78abdfa7238",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "PhaFormatString(PhLocalizeString(L\"Group %hu\"), processorGroup)->Buffer"
+      ]
+    ]
+  },
+  "SystemInformer/chdlg.c": {
+    "sha256": "99d4fad061f140e52ee9ce1e086618d20da7e890bda2c496bd2f61a509946ebe",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_InsertString",
+        "unescaped->Buffer"
+      ],
+      [
+        "ComboBox_AddString",
+        "context->Choices[i]"
+      ],
+      [
+        "ComboBox_InsertString",
+        "unescaped->Buffer"
+      ],
+      [
+        "ComboBox_AddString",
+        "context->Choices[i]"
+      ]
+    ]
+  },
+  "SystemInformer/findobj.c": {
+    "sha256": "5f5c69b0ee164fa8ebc4c353d8edec2f1c496eca27660054d3f7ffeb035e3147",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Everything\""
+      ],
+      [
+        "ComboBox_AddString",
+        "PhGetString(objectTypeList->Items[i])"
+      ]
+    ]
+  },
+  "SystemInformer/hidnproc.c": {
+    "sha256": "dc952e882d3d335e3b0e937239cd1e388f1aa295a6e3c48aa9c08ad4efc1e3a0",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Brute force\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"CSR handles\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"ETW handles\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Process handles\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Registry handles\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Ntdll handles\""
+      ]
+    ]
+  },
+  "SystemInformer/memedit.c": {
+    "sha256": "7e55b1ddb6726491d1aa7598055c20688bba29bff71c04ffa69e655284e439ac",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStrings",
+        "bytesPerRowStrings"
+      ]
+    ]
+  },
+  "SystemInformer/options.c": {
+    "sha256": "f5383b221842340a345797b082d58dcc4bc72d3156e9c1f502220741e45a2dd7",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "L\"English\""
+      ],
+      [
+        "ComboBox_AddString",
+        "L\"\\x7b80\\x4f53\\x4e2d\\x6587\""
+      ],
+      [
+        "ComboBox_AddString",
+        "PhSizeUnitNames[i]"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"theme-mode\", L\"Automatic\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"theme-mode\", L\"Light\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"theme-mode\", L\"Dark\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"theme-mode\", L\"Custom\")"
+      ]
+    ]
+  },
+  "SystemInformer/runas.c": {
+    "sha256": "7791db0d16f8a5e2f2446349005d515c69b527822435528a6408d4b40d328d15",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "PhGetStringRefZ(Command)"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhGetStringRefZ(AccountName)"
+      ],
+      [
+        "ComboBox_AddString",
+        "PH_AUTO_T(PH_STRING, PhGetSidFullName((PSID)&PhSeLocalSystemSid, TRUE, NULL))->Buffer"
+      ],
+      [
+        "ComboBox_AddString",
+        "PH_AUTO_T(PH_STRING, PhGetSidFullName((PSID)&PhSeLocalServiceSid, TRUE, NULL))->Buffer"
+      ],
+      [
+        "ComboBox_AddString",
+        "PH_AUTO_T(PH_STRING, PhGetSidFullName((PSID)&PhSeNetworkServiceSid, TRUE, NULL))->Buffer"
+      ],
+      [
+        "ComboBox_AddString",
+        "menuString->Buffer"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhGetString(callback.DesktopList->Items[i])"
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Batch\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Interactive\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Network\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"New credentials\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Service\""
+      ]
+    ]
+  },
+  "SystemInformer/runaspkg.c": {
+    "sha256": "2f429f7d39428e7757fff3884377ff3ef3dec00331d43d6131c717f559518e79",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "PhGetStringRefZ(Command)"
+      ]
+    ]
+  },
+  "SystemInformer/sessmsg.c": {
+    "sha256": "2020fcc07ae3fe485c92468df82d7f9bf8daf5f53bf6e600253755e0487678c1",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"None\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Information\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Warning\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Error\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Question\""
+      ]
+    ]
+  },
+  "SystemInformer/sessshad.c": {
+    "sha256": "57301f9f88fa202230b268eac001d46b797331ac90286c0036d5f4d1f44177a6",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "VirtualKeyPairs[i].Key"
+      ]
+    ]
+  },
+  "SystemInformer/srvcr.c": {
+    "sha256": "18078542e22ffb559fe700d5b1411663dcb3213c1ea4eca4df30428b421c2e7c",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7",
+      "phlib/svcsup.c": "4c3997645b9dbcfb1ba0548d699f7633f01221a6bfa93827d589d6047682e2a3"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringRefsForDisplay",
+        "PhServiceTypeStrings"
+      ],
+      [
+        "PhAddComboBoxStringRefsForDisplay",
+        "PhServiceStartTypeStrings"
+      ],
+      [
+        "PhAddComboBoxStringRefsForDisplay",
+        "PhServiceErrorControlStrings"
+      ]
+    ]
+  },
+  "SystemInformer/srvprp.c": {
+    "sha256": "4447dabaff02b839f86dfca0daa700ed99ec081f5a969d135580fb2824c474ae",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7",
+      "phlib/svcsup.c": "4c3997645b9dbcfb1ba0548d699f7633f01221a6bfa93827d589d6047682e2a3"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringRefsForDisplay",
+        "PhServiceTypeStrings"
+      ],
+      [
+        "PhAddComboBoxStringRefsForDisplay",
+        "PhServiceStartTypeStrings"
+      ],
+      [
+        "PhAddComboBoxStringRefsForDisplay",
+        "PhServiceErrorControlStrings"
+      ]
+    ]
+  },
+  "plugins/AgentTools/consent.c": {
+    "sha256": "7a49b09e8b4132acb54b90ba85404e04f40fc487c6a823dfd00642599ea6a741",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(items[0])"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(items[1])"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(items[2])"
+      ]
+    ]
+  },
+  "plugins/AgentTools/options.c": {
+    "sha256": "948e8c857f32fd0243f00c5b3a20b3babb61fc9358d9222cb21bcac2e4b26176",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "L\"Claude Code\""
+      ],
+      [
+        "ComboBox_AddString",
+        "L\"VS Code\""
+      ],
+      [
+        "ComboBox_AddString",
+        "L\"Claude Desktop\""
+      ]
+    ]
+  },
+  "plugins/ExtendedServices/other.c": {
+    "sha256": "854c46be453ffdbab95409cbf1ebfce3b985aad2f7b35813c294f9f00d9c5e36",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringsForDisplay",
+        "EspServiceSidTypeStrings"
+      ],
+      [
+        "PhAddComboBoxStringsForDisplay",
+        "EspServiceLaunchProtectedStrings"
+      ]
+    ]
+  },
+  "plugins/ExtendedServices/recovery.c": {
+    "sha256": "3ab5097154cf4f83668e6ec9ac377d577afcc4230541642ddd79d57fffd85a28",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringForDisplay",
+        "(PCWSTR)ServiceActionPairs[i].Key"
+      ]
+    ]
+  },
+  "plugins/ExtendedServices/trigger.c": {
+    "sha256": "78883d9442ee1a2d62dfef21434f048821c21961c987cae14687d2472d5ac3fc",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Custom\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Custom\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Custom\""
+      ],
+      [
+        "ComboBox_AddString",
+        "entries[i].PublisherName->Buffer"
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "SubTypeEntries[i].Name"
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "TypeEntries[i].Name"
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Start\""
+      ],
+      [
+        "PhAddComboBoxStringForDisplay",
+        "L\"Stop\""
+      ]
+    ]
+  },
+  "plugins/ExtendedTools/firmware_editor.c": {
+    "sha256": "8a0d68bf127e2ebec0f95d1dbed702a6aacfd49b8f8364525177dd3b0781366a",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStrings",
+        "bytesPerRowStrings"
+      ]
+    ]
+  },
+  "plugins/ExtendedTools/objmgr.c": {
+    "sha256": "43d4793c3ebbdc6c18795b8171d282c35fc7d5ec69ee2205212b713924c0ec22",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_InsertString",
+        "savedChoice->Buffer"
+      ],
+      [
+        "ComboBox_InsertString",
+        "PhGetString(newTarget)"
+      ]
+    ]
+  },
+  "plugins/ExtendedTools/options.c": {
+    "sha256": "4f8909f20351624bd9be98aa81f90aaee1361609aa69984db72610baab569155",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringsForDisplay",
+        "TemperatureUnitStrings"
+      ]
+    ]
+  },
+  "plugins/ExtendedTools/tpm_editor.c": {
+    "sha256": "338f1463414ec64233528c35c741947a2652ea658f2bd172fdf8d6168deb50b1",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStrings",
+        "bytesPerRowStrings"
+      ]
+    ]
+  },
+  "plugins/ExtendedTools/wbcl.c": {
+    "sha256": "f87e75b3ece5bde633fae907a36b0405c9fad02b3af8ebf631c537021f432c4e",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "EtWbclAlgorithmToString(algorithmId)"
+      ]
+    ]
+  },
+  "plugins/NetworkTools/options.c": {
+    "sha256": "7cd719e16eaee7465b78c6a05dfc5fe1f6da27e6a8a4e70a98641afb484d08d1",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringRefsForDisplay",
+        "OptionsGeoLiteEdition"
+      ]
+    ]
+  },
+  "plugins/ToolStatus/customizetb.c": {
+    "sha256": "9ebec596745c5226affd2f590df8cd31b7fab2d2a858b0a96c036a2690a845ec",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringsForDisplay",
+        "(PCWSTR*)CustomizeTextOptionsStrings"
+      ],
+      [
+        "PhAddComboBoxStringsForDisplay",
+        "(PCWSTR*)CustomizeSearchDisplayStrings"
+      ]
+    ]
+  },
+  "plugins/ToolStatus/options.c": {
+    "sha256": "c430b39dcd4f5b6bd112d18aa35c78ced662fd8523b25360679ae5763fcf600b",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "PhAddComboBoxStringsForDisplay",
+        "(PCWSTR*)GraphTypeStrings"
+      ]
+    ]
+  },
+  "plugins/Updater/options.c": {
+    "sha256": "3467ece32bc9a2b81328ad1ebdad5774a0e001d965a5e1f5ea29b0ff89436044",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"update-interval\", L\"1 day\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"update-interval\", L\"1 week\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"update-interval\", L\"1 month\")"
+      ]
+    ]
+  },
+  "tools/peview/options.c": {
+    "sha256": "1e9843b8fe311f7cb11e0f2a0d61a444392e81c05fd5938e1168bb8587bc97ee",
+    "dependencies": {
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "L\"English\""
+      ],
+      [
+        "ComboBox_AddString",
+        "L\"\\x7b80\\x4f53\\x4e2d\\x6587\""
+      ],
+      [
+        "ComboBox_AddString",
+        "PhSizeUnitNames[i]"
+      ]
+    ]
+  }
+}

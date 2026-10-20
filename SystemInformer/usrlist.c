@@ -405,7 +405,7 @@ VOID PhpUserListRefresh(
         LsaFreeReturnBuffer_I(logonSessionList);
     }
 
-    PhInitFormatS(&format[0], L"Number of users: ");
+    PhInitFormatS(&format[0], PhLocalizeString(L"Number of users: "));
     PhInitFormatU(&format[1], Context->NodeList->Count);
     message = PhFormat(format, 2, 10);
 
@@ -764,43 +764,43 @@ BOOLEAN NTAPI PhpUserListTreeNewCallback(
                 switch (user->LogonType)
                 {
                 case UndefinedLogonType:
-                    PhInitializeStringRef(&getCellText->Text, L"Undefined");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Undefined"));
                     break;
                 case Interactive:
-                    PhInitializeStringRef(&getCellText->Text, L"Interactive");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Interactive"));
                     break;
                 case Network:
-                    PhInitializeStringRef(&getCellText->Text, L"Network");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Network"));
                     break;
                 case Batch:
-                    PhInitializeStringRef(&getCellText->Text, L"Batch");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Batch"));
                     break;
                 case Service:
-                    PhInitializeStringRef(&getCellText->Text, L"Service");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Service"));
                     break;
                 case Proxy:
-                    PhInitializeStringRef(&getCellText->Text, L"Proxy");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Proxy"));
                     break;
                 case Unlock:
-                    PhInitializeStringRef(&getCellText->Text, L"Unlock");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Unlock"));
                     break;
                 case NetworkCleartext:
-                    PhInitializeStringRef(&getCellText->Text, L"Network cleartext");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Network cleartext"));
                     break;
                 case NewCredentials:
-                    PhInitializeStringRef(&getCellText->Text, L"New credentials");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"New credentials"));
                     break;
                 case RemoteInteractive:
-                    PhInitializeStringRef(&getCellText->Text, L"Remote interactive");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Remote interactive"));
                     break;
                 case CachedInteractive:
-                    PhInitializeStringRef(&getCellText->Text, L"Cached interactive");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Cached interactive"));
                     break;
                 case CachedRemoteInteractive:
-                    PhInitializeStringRef(&getCellText->Text, L"Cached remote interactive");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Cached remote interactive"));
                     break;
                 case CachedUnlock:
-                    PhInitializeStringRef(&getCellText->Text, L"Cached unlock");
+                    PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"Cached unlock"));
                     break;
                 default:
                     break;
@@ -1011,7 +1011,7 @@ BOOLEAN NTAPI PhpUserListTreeNewCallback(
             if (numberOfNodes != 0)
             {
                 menu = PhCreateEMenu();
-                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                 PhInsertCopyCellEMenuItem(menu, IDC_COPY, context->TreeNewHandle, contextMenu->Column);
 
                 selectedItem = PhShowEMenu(
@@ -1096,31 +1096,31 @@ VOID PhpInitializeUserListTree(
 
     TreeNew_SetRedraw(Context->TreeNewHandle, FALSE);
 
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_USER_NAME, TRUE, L"User name", 250, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_DOMAIN, TRUE, L"Logon domain", 180, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_SESSION_ID, TRUE, L"Session ID", 80, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_TYPE, TRUE, L"Logon type", 100, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_AUTHENTICATION_PACKAGE, TRUE, L"Authentication package", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_DNS_DOMAIN_NAME, TRUE, L"DNS domain name", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_TIME, TRUE, L"Logon time", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PASSWORD_LAST_SET, TRUE, L"Password last set", 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_USER_NAME, TRUE, PhLocalizeString(L"User name"), 250, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_DOMAIN, TRUE, PhLocalizeString(L"Logon domain"), 180, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_SESSION_ID, TRUE, PhLocalizeString(L"Session ID"), 80, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_TYPE, TRUE, PhLocalizeString(L"Logon type"), 100, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_AUTHENTICATION_PACKAGE, TRUE, PhLocalizeString(L"Authentication package"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_DNS_DOMAIN_NAME, TRUE, PhLocalizeString(L"DNS domain name"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_TIME, TRUE, PhLocalizeString(L"Logon time"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PASSWORD_LAST_SET, TRUE, PhLocalizeString(L"Password last set"), 140, PH_ALIGN_LEFT, index++, 0);
     PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_SID, TRUE, L"SID", 180, PH_ALIGN_LEFT, index++, 0);
 
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_ID, FALSE, L"Logon ID", 80, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_SERVER, FALSE, L"Logon server", 180, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_USER_PRINCIPAL_NAME, FALSE, L"User principal name", 180, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_USER_FLAGS, FALSE, L"User flags", 180, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_FAILED_ATTEMPTS_SINCE_LAST_SUCCESSFUL_LOGON, FALSE, L"Failed logon attempts since", 80, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LAST_SUCCESSFUL_LOGON, FALSE, L"Last successful logon", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LAST_FAILED_LOGON, FALSE, L"Last failed logon", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_SCRIPT, FALSE, L"Longon script", 180, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PROFILE_PATH, FALSE, L"Profile path", 180, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_HOME_DIRECTORY, FALSE, L"Home directory", 180, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_HOME_DIRECTORY_DRIVE, FALSE, L"Home directory drive", 80, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGOFF_TIME, FALSE, L"Logoff time", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_KICKOFF_TIME, FALSE, L"Kickoff time", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PASSWORD_CAN_CHANGE, FALSE, L"Password can set", 140, PH_ALIGN_LEFT, index++, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PASSWORD_MUST_CHANGE, FALSE, L"Password must set", 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_ID, FALSE, PhLocalizeString(L"Logon ID"), 80, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_SERVER, FALSE, PhLocalizeString(L"Logon server"), 180, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_USER_PRINCIPAL_NAME, FALSE, PhLocalizeString(L"User principal name"), 180, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_USER_FLAGS, FALSE, PhLocalizeString(L"User flags"), 180, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_FAILED_ATTEMPTS_SINCE_LAST_SUCCESSFUL_LOGON, FALSE, PhLocalizeString(L"Failed logon attempts since"), 80, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LAST_SUCCESSFUL_LOGON, FALSE, PhLocalizeString(L"Last successful logon"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LAST_FAILED_LOGON, FALSE, PhLocalizeString(L"Last failed logon"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGON_SCRIPT, FALSE, PhLocalizeString(L"Longon script"), 180, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PROFILE_PATH, FALSE, PhLocalizeString(L"Profile path"), 180, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_HOME_DIRECTORY, FALSE, PhLocalizeString(L"Home directory"), 180, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_HOME_DIRECTORY_DRIVE, FALSE, PhLocalizeString(L"Home directory drive"), 80, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_LOGOFF_TIME, FALSE, PhLocalizeString(L"Logoff time"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_KICKOFF_TIME, FALSE, PhLocalizeString(L"Kickoff time"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PASSWORD_CAN_CHANGE, FALSE, PhLocalizeString(L"Password can set"), 140, PH_ALIGN_LEFT, index++, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_USER_LIST_COLUMN_PASSWORD_MUST_CHANGE, FALSE, PhLocalizeString(L"Password must set"), 140, PH_ALIGN_LEFT, index++, 0);
 
     TreeNew_SetRedraw(Context->TreeNewHandle, TRUE);
     //TreeNew_SetTriState(Context->TreeNewHandle, FALSE);
@@ -1179,7 +1179,7 @@ INT_PTR CALLBACK PhpUserListDlgProc(
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchWindowHandle,
-                L"Search Users",
+                PhLocalizeString(L"Search Users"),
                 SETTING_SEARCH_USERS_REGEX,
                 SETTING_SEARCH_USERS_CASE_SENSITIVE,
                 PhpUserListSearchControlCallback,
@@ -1335,7 +1335,7 @@ VOID PhShowUserListDialog(
 
     if (!LsaFreeReturnBuffer_I || !LsaEnumerateLogonSessions_I || !LsaGetLogonSessionData_I)
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to locate routines.", STATUS_NOINTERFACE, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to locate routines."), STATUS_NOINTERFACE, 0);
         return;
     }
 
@@ -1344,7 +1344,7 @@ VOID PhShowUserListDialog(
 
     if (!NT_SUCCESS(PhCreateThread2(PhpUserListDialogThreadStart, context)))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to create the window.", 0, ERROR_OUTOFMEMORY);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), 0, ERROR_OUTOFMEMORY);
         PhFree(context);
     }
 }

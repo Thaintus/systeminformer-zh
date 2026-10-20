@@ -727,16 +727,16 @@ BOOLEAN NTAPI ThreadStackTreeNewCallback(
                 getCellText->Text = PhGetStringRef(node->ProtectionString);
                 break;
             case PH_STACK_TREE_COLUMN_MEMORYTYPE:
-                getCellText->Text = PhGetStringRef(node->MemoryTypeString);
+                getCellText->Text = PhLocalizeStringRefContextValue(L"typed-value", PhGetStringRef(node->MemoryTypeString));
                 break;
             case PH_STACK_TREE_COLUMN_STACKVALID:
-                getCellText->Text = PhGetStringRef(node->StackValidString);
+                getCellText->Text = PhLocalizeStringRefContextValue(L"typed-value", PhGetStringRef(node->StackValidString));
                 break;
             case PH_STACK_TREE_COLUMN_UNWINDMETHOD:
-                getCellText->Text = PhGetStringRef(node->UnwindMethodString);
+                getCellText->Text = PhLocalizeStringRefContextValue(L"typed-value", PhGetStringRef(node->UnwindMethodString));
                 break;
             case PH_STACK_TREE_COLUMN_CFGTARGET:
-                getCellText->Text = PhGetStringRef(node->CfgTargetString);
+                getCellText->Text = PhLocalizeStringRefContextValue(L"typed-value", PhGetStringRef(node->CfgTargetString));
                 break;
             case PH_STACK_TREE_COLUMN_LANGUAGE:
                 getCellText->Text = PhGetStringRef(node->LanguageString);
@@ -870,9 +870,9 @@ BOOLEAN NTAPI ThreadStackTreeNewCallback(
                     PhMoveReference(&fileName, PhGetFileName(fileName));
 
                     // File: %s: line %lu\n
-                    PhInitFormatS(&format[0], L"File: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"File: "));
                     PhInitFormatSR(&format[1], fileName->sr);
-                    PhInitFormatS(&format[2], L": line ");
+                    PhInitFormatS(&format[2], PhLocalizeString(L": line "));
                     PhInitFormatU(&format[3], lineInfo.LineNumber);
                     PhInitFormatS(&format[4], L"\n");
 
@@ -884,7 +884,7 @@ BOOLEAN NTAPI ThreadStackTreeNewCallback(
                     {
                         PhAppendFormatStringBuilder(
                             &stringBuilder,
-                            L"File: %s: line %lu\n",
+                            PhLocalizeString(L"File: %s: line %lu\n"),
                             fileName->Buffer,
                             lineInfo.LineNumber
                             );
@@ -897,7 +897,7 @@ BOOLEAN NTAPI ThreadStackTreeNewCallback(
 
                         if (PhpGetThreadStackSourceLinkUrl(context, node->StackFrame.PcAddress, &sourceLinkUrl))
                         {
-                            PhAppendStringBuilder2(&stringBuilder, L"Source: ");
+                            PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L"Source: "));
                             PhAppendStringBuilder(&stringBuilder, &sourceLinkUrl->sr);
                             PhAppendCharStringBuilder(&stringBuilder, L'\n');
                             PhDereferenceObject(sourceLinkUrl);
@@ -1087,25 +1087,25 @@ VOID InitializeThreadStackTree(
     TreeNew_SetCallback(Context->TreeNewHandle, ThreadStackTreeNewCallback, Context);
 
     PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_INDEX, TRUE, L"#", 30, PH_ALIGN_LEFT, 0, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_SYMBOL, TRUE, L"Name", 250, PH_ALIGN_LEFT, 1, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_STACKADDRESS, FALSE, L"Stack address", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_FRAMEADDRESS, FALSE, L"Frame address", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER1, FALSE, L"Stack parameter #1", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER2, FALSE, L"Stack parameter #2", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER3, FALSE, L"Stack parameter #3", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER4, FALSE, L"Stack parameter #4", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_CONTROLADDRESS, FALSE, L"Control address", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_RETURNADDRESS, FALSE, L"Return address", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_FILENAME, FALSE, L"File name", 100, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_LINETEXT, FALSE, L"Line number", 100, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_ARCHITECTURE, FALSE, L"Architecture", 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_FRAMEDISTANCE, FALSE, L"Frame distance", 100, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PROTECTION, TRUE, L"Protection", 90, PH_ALIGN_LEFT, 2, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_MEMORYTYPE, TRUE, L"Type", 90, PH_ALIGN_LEFT, 3, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_STACKVALID, TRUE, L"Stack valid", 90, PH_ALIGN_LEFT, 4, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_UNWINDMETHOD, TRUE, L"Unwind", 120, PH_ALIGN_LEFT, 5, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_CFGTARGET, TRUE, L"CFG target", 90, PH_ALIGN_LEFT, 6, 0);
-    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_LANGUAGE, TRUE, L"Language", 90, PH_ALIGN_LEFT, 7, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_SYMBOL, TRUE, PhLocalizeString(L"Name"), 250, PH_ALIGN_LEFT, 1, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_STACKADDRESS, FALSE, PhLocalizeString(L"Stack address"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_FRAMEADDRESS, FALSE, PhLocalizeString(L"Frame address"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER1, FALSE, PhLocalizeString(L"Stack parameter #1"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER2, FALSE, PhLocalizeString(L"Stack parameter #2"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER3, FALSE, PhLocalizeString(L"Stack parameter #3"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PARAMETER4, FALSE, PhLocalizeString(L"Stack parameter #4"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_CONTROLADDRESS, FALSE, PhLocalizeString(L"Control address"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_RETURNADDRESS, FALSE, PhLocalizeString(L"Return address"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_FILENAME, FALSE, PhLocalizeString(L"File name"), 100, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_LINETEXT, FALSE, PhLocalizeString(L"Line number"), 100, PH_ALIGN_LEFT, ULONG_MAX, DT_PATH_ELLIPSIS);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_ARCHITECTURE, FALSE, PhLocalizeString(L"Architecture"), 100, PH_ALIGN_LEFT, ULONG_MAX, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_FRAMEDISTANCE, FALSE, PhLocalizeString(L"Frame distance"), 100, PH_ALIGN_RIGHT, ULONG_MAX, DT_RIGHT);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_PROTECTION, TRUE, PhLocalizeString(L"Protection"), 90, PH_ALIGN_LEFT, 2, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_MEMORYTYPE, TRUE, PhLocalizeString(L"Type"), 90, PH_ALIGN_LEFT, 3, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_STACKVALID, TRUE, PhLocalizeString(L"Stack valid"), 90, PH_ALIGN_LEFT, 4, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_UNWINDMETHOD, TRUE, PhLocalizeString(L"Unwind"), 120, PH_ALIGN_LEFT, 5, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_CFGTARGET, TRUE, PhLocalizeString(L"CFG target"), 90, PH_ALIGN_LEFT, 6, 0);
+    PhAddTreeNewColumn(Context->TreeNewHandle, PH_STACK_TREE_COLUMN_LANGUAGE, TRUE, PhLocalizeString(L"Language"), 90, PH_ALIGN_LEFT, 7, 0);
 
     PhInitializeTreeNewFilterSupport(&Context->TreeFilterSupport, Context->TreeNewHandle, Context->NodeList);
     Context->TreeFilterEntry = PhAddTreeNewFilter(&Context->TreeFilterSupport, PhpThreadStackTreeFilterCallback, Context);
@@ -1249,7 +1249,7 @@ VOID PhShowThreadStackDialog(
     {
         PhShowKsiNotConnected(
             ParentWindowHandle,
-            L"Inspecting kernel stacks requires a connection to the kernel driver."
+            PhLocalizeString(L"Inspecting kernel stacks requires a connection to the kernel driver.")
             );
         return;
     }
@@ -1258,7 +1258,7 @@ VOID PhShowThreadStackDialog(
     if (ProcessId == SYSTEM_IDLE_PROCESS_ID &&
         HandleToUlong(ThreadId) < PhSystemProcessorInformation.NumberOfProcessors)
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to open the thread.", STATUS_UNSUCCESSFUL, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to open the thread."), STATUS_UNSUCCESSFUL, 0);
         return;
     }
 
@@ -1277,7 +1277,7 @@ VOID PhShowThreadStackDialog(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to open the thread.", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to open the thread."), status, 0);
         return;
     }
 
@@ -1310,7 +1310,7 @@ VOID PhShowThreadStackDialog(
 
     if (!NT_SUCCESS(status = PhCreateThread2(PhpThreadStackDialogThreadStart, context)))
     {
-        PhShowStatus(ParentWindowHandle, L"Unable to create the window.", status, 0);
+        PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), status, 0);
         PhDereferenceObject(context);
     }
 }
@@ -1392,7 +1392,7 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
 
             PhSetApplicationWindowIcon(hwndDlg);
 
-            PhSetWindowText(hwndDlg, PhaFormatString(L"Stack - thread %lu", HandleToUlong(context->ThreadId))->Buffer);
+            PhSetWindowText(hwndDlg, PhaFormatString(PhLocalizeString(L"Stack - thread %lu"), HandleToUlong(context->ThreadId))->Buffer);
 
             InitializeThreadStackTree(context);
 
@@ -1405,7 +1405,7 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
             PhCreateSearchControl(
                 hwndDlg,
                 context->SearchboxHandle,
-                L"Search stack frames",
+                PhLocalizeString(L"Search stack frames"),
                 PhpThreadStackSearchControlCallback,
                 context
                 );
@@ -1477,7 +1477,7 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
             else if (!NT_SUCCESS(status))
             {
                 // The window has no owner; show the error unowned before closing it.
-                PhShowStatus(NULL, L"Unable to load the stack.", status, 0);
+                PhShowStatus(NULL, PhLocalizeString(L"Unable to load the stack."), status, 0);
                 DestroyWindow(hwndDlg);
             }
         }
@@ -1543,7 +1543,7 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
 
                     if (!NT_SUCCESS(status = PhpRefreshThreadStack(hwndDlg, context)))
                     {
-                        PhShowStatus(hwndDlg, L"Unable to refresh the stack.", status, 0);
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to refresh the stack."), status, 0);
                     }
                 }
                 break;
@@ -1561,14 +1561,14 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
                         PhpGetThreadStackSourceLinkUrl(context, selectedNode->StackFrame.PcAddress, &sourceLinkUrl);
 
                         menu = PhCreateEMenu();
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(PH_EMENU_DEFAULT | (selectedNode->FrameContext ? 0 : PH_EMENU_DISABLED), PH_THREAD_STACK_MENUITEM_REGISTERS, L"&Registers...", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(PH_EMENU_DEFAULT | (selectedNode->FrameContext ? 0 : PH_EMENU_DISABLED), PH_THREAD_STACK_MENUITEM_REGISTERS, PhLocalizeString(L"&Registers..."), NULL, NULL), ULONG_MAX);
                         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_THREAD_STACK_MENUITEM_INSPECT, L"&Inspect", NULL, NULL), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_THREAD_STACK_MENUITEM_OPENFILELOCATION, L"Open &file location", NULL, NULL), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(sourceLinkUrl ? 0 : PH_EMENU_DISABLED, PH_THREAD_STACK_MENUITEM_OPENSOURCELINK, L"Open &source link", NULL, NULL), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(sourceLinkUrl ? 0 : PH_EMENU_DISABLED, PH_THREAD_STACK_MENUITEM_COPYSOURCELINK, L"Copy source &link", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_THREAD_STACK_MENUITEM_INSPECT, PhLocalizeString(L"&Inspect"), NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, PH_THREAD_STACK_MENUITEM_OPENFILELOCATION, PhLocalizeString(L"Open &file location"), NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(sourceLinkUrl ? 0 : PH_EMENU_DISABLED, PH_THREAD_STACK_MENUITEM_OPENSOURCELINK, PhLocalizeString(L"Open &source link"), NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(sourceLinkUrl ? 0 : PH_EMENU_DISABLED, PH_THREAD_STACK_MENUITEM_COPYSOURCELINK, PhLocalizeString(L"Copy source &link"), NULL, NULL), ULONG_MAX);
                         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                         PhInsertCopyCellEMenuItem(menu, IDC_COPY, context->TreeNewHandle, contextMenuEvent->Column);
 
                         selectedItem = PhShowEMenu(
@@ -1681,13 +1681,13 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
                         break;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, hideUserItem = PhCreateEMenuItem(0, 1, L"Hide user frames", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, hideSystemItem = PhCreateEMenuItem(0, 2, L"Hide system frames", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, hideInlineItem = PhCreateEMenuItem(0, 3, L"Hide inline frames", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, hideUserItem = PhCreateEMenuItem(0, 1, PhLocalizeString(L"Hide user frames"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, hideSystemItem = PhCreateEMenuItem(0, 2, PhLocalizeString(L"Hide system frames"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, hideInlineItem = PhCreateEMenuItem(0, 3, PhLocalizeString(L"Hide inline frames"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                    PhInsertEMenuItem(menu, userItem = PhCreateEMenuItem(0, 4, L"Highlight user frames", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, systemItem = PhCreateEMenuItem(0, 5, L"Highlight system frames", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, inlineItem = PhCreateEMenuItem(0, 6, L"Highlight inline frames", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, userItem = PhCreateEMenuItem(0, 4, PhLocalizeString(L"Highlight user frames"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, systemItem = PhCreateEMenuItem(0, 5, PhLocalizeString(L"Highlight system frames"), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, inlineItem = PhCreateEMenuItem(0, 6, PhLocalizeString(L"Highlight inline frames"), NULL, NULL), ULONG_MAX);
 
                     if (context->HideUserPages)
                         hideUserItem->Flags |= PH_EMENU_CHECKED;
@@ -1863,7 +1863,7 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
             if ((ULONG)wParam == context->WorkerGeneration && !context->RefreshPending)
             {
                 PhpSetThreadStackStatus(context, PhFormatString(
-                    L"%lu frames, symbols loaded",
+                    PhLocalizeString(L"%lu frames, symbols loaded"),
                     context->List->Count
                     ));
             }
@@ -1877,7 +1877,7 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
                 context->RefreshPending = FALSE;
 
                 if (!NT_SUCCESS(status = PhpRefreshThreadStack(hwndDlg, context)))
-                    PhShowStatus(hwndDlg, L"Unable to load the stack.", status, 0);
+                    PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to load the stack."), status, 0);
             }
         }
         return TRUE;
@@ -1944,7 +1944,7 @@ static PPH_STRING PhpGetThreadStackLanguage(
 
     memset(&symbolInformation, 0, sizeof(symbolInformation));
 
-    if (Address && PhGetDiaSymbolInformation(SymbolProvider, Address, &symbolInformation))
+    if (Address && PhGetDiaSymbolInformationForDisplay(SymbolProvider, Address, &symbolInformation))
     {
         language = symbolInformation.SymbolLangugage;
         symbolInformation.SymbolLangugage = NULL;
@@ -2217,7 +2217,7 @@ BOOLEAN NTAPI PhpWalkThreadStackCallback(
         {
             PH_FORMAT format[3];
 
-            PhInitFormatS(&format[0], L"Processing stack frame #");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Processing stack frame #"));
             PhInitFormatU(&format[1], threadStackContext->NewList->Count);
             PhInitFormatS(&format[2], L"...");
 
@@ -2636,7 +2636,7 @@ HRESULT CALLBACK PhpThreadStackTaskDialogCallback(
             PhReleaseQueuedLockShared(&context->StatusLock);
 
             SendMessage(context->TaskDialogHandle, TDM_SET_ELEMENT_TEXT, TDE_MAIN_INSTRUCTION, (LPARAM)PhGetStringOrDefault(message, L"Processing stack frames..."));
-            SendMessage(context->TaskDialogHandle, TDM_SET_ELEMENT_TEXT, TDE_CONTENT, (LPARAM)PhGetStringOrDefault(content, L"Loading symbols for image..."));
+            SendMessage(context->TaskDialogHandle, TDM_SET_ELEMENT_TEXT, TDE_CONTENT, (LPARAM)PhGetStringOrDefault(content, PhLocalizeString(L"Loading symbols for image...")));
 
             PhClearReference(&message);
             PhClearReference(&content);
@@ -2717,8 +2717,8 @@ BOOLEAN PhpShowThreadStackWindow(
     config.lpCallbackData = (LONG_PTR)Context;
     config.hwndParent = Context->WindowHandle;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Processing stack frames...";
-    config.pszContent = PhGetStringOrDefault(Context->StatusContent, L"Loading symbols for image...");
+    config.pszMainInstruction = PhLocalizeString(L"Processing stack frames...");
+    config.pszContent = PhGetStringOrDefault(Context->StatusContent, PhLocalizeString(L"Loading symbols for image..."));
     config.cxWidth = 200;
 
     return PhShowTaskDialog(&config, &result, NULL, NULL) && result != IDCANCEL;
@@ -3192,7 +3192,7 @@ NTSTATUS PhpRefreshThreadStack(
     if (!ReadBooleanAcquire(&Context->StopWalk) && NT_SUCCESS(Context->WalkStatus))
     {
         PhpApplyThreadStackFrames(Context);
-        PhSetWindowText(Context->StatusHandle, PhaFormatString(L"%lu frames, symbols loaded", Context->List->Count)->Buffer);
+        PhSetWindowText(Context->StatusHandle, PhaFormatString(PhLocalizeString(L"%lu frames, symbols loaded"), Context->List->Count)->Buffer);
     }
     else
     {

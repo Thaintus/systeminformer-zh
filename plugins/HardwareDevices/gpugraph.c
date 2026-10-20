@@ -684,11 +684,11 @@ VOID GraphicsDeviceNotifySharedGraph(
                     commit = PhGetItemCircularBuffer_ULONG64(&Context->DeviceEntry->CommitHistory, getTooltipText->Index);
 
                     // Shared Memory: %s\n%s
-                    PhInitFormatS(&format[0], L"Shared: ");
+                    PhInitFormatS(&format[0], PhLocalizeString(L"Shared: "));
                     PhInitFormatSize(&format[1], shared);
-                    PhInitFormatS(&format[2], L"\nCommit: ");
+                    PhInitFormatS(&format[2], PhLocalizeString(L"\nCommit: "));
                     PhInitFormatSize(&format[3], commit);
-                    PhInitFormatS(&format[4], L"\nTotal: ");
+                    PhInitFormatS(&format[4], PhLocalizeString(L"\nTotal: "));
                     PhInitFormatSize(&format[5], shared + commit);
                     PhInitFormatC(&format[6], L'\n');
                     PhInitFormatSR(&format[7], PH_AUTO_T(PH_STRING, PhGetStatisticsTimeString(NULL, getTooltipText->Index))->sr);

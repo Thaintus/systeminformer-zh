@@ -90,8 +90,8 @@ static VOID FilterResults(
 
     while (PhaChoiceDialog(
         hwndDlg,
-        L"Filter",
-        L"Enter the filter pattern:",
+        PhLocalizeString(L"Filter"),
+        PhLocalizeString(L"Enter the filter pattern:"),
         NULL,
         0,
         NULL,
@@ -164,8 +164,8 @@ static VOID FilterResults(
 
             if (!compiledExpression)
             {
-                PhShowError2(hwndDlg, L"Unable to compile the regular expression.",
-                    L"\"%s\" at position %zu.",
+                PhShowError2(hwndDlg, PhLocalizeString(L"Unable to compile the regular expression."),
+                    PhLocalizeString(L"\"%s\" at position %zu."),
                     PhGetStringOrDefault(PH_AUTO(PhPcre2GetErrorMessage(errorCode)), L"Unknown error"),
                     errorOffset
                     );
@@ -268,7 +268,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
 
                 if (processItem = PhReferenceProcessItem(context->ProcessId))
                 {
-                    PhSetWindowText(hwndDlg, PhaFormatString(L"Results - %s (%u)",
+                    PhSetWindowText(hwndDlg, PhaFormatString(PhLocalizeString(L"Results - %s (%u)"),
                         processItem->ProcessName->Buffer, HandleToUlong(processItem->ProcessId))->Buffer);
                     PhDereferenceObject(processItem);
                 }
@@ -277,10 +277,10 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
             context->ListViewHandle = lvHandle = GetDlgItem(hwndDlg, IDC_LIST);
             PhSetListViewStyle(lvHandle, TRUE, TRUE);
             PhSetControlTheme(lvHandle, L"explorer");
-            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 120, L"Address");
-            PhAddListViewColumn(lvHandle, 1, 1, 1, LVCFMT_LEFT, 120, L"Base Address");
-            PhAddListViewColumn(lvHandle, 2, 2, 2, LVCFMT_LEFT, 80, L"Length");
-            PhAddListViewColumn(lvHandle, 3, 3, 3, LVCFMT_LEFT, 200, L"Result");
+            PhAddListViewColumn(lvHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Address"));
+            PhAddListViewColumn(lvHandle, 1, 1, 1, LVCFMT_LEFT, 120, PhLocalizeString(L"Base Address"));
+            PhAddListViewColumn(lvHandle, 2, 2, 2, LVCFMT_LEFT, 80, PhLocalizeString(L"Length"));
+            PhAddListViewColumn(lvHandle, 3, 3, 3, LVCFMT_LEFT, 200, PhLocalizeString(L"Result"));
             PhSetExtendedListView(lvHandle);
 
             PhLoadListViewColumnsFromSetting(SETTING_MEM_RESULTS_LIST_VIEW_COLUMNS, lvHandle);
@@ -312,7 +312,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
 
             ListView_SetItemCount(lvHandle, context->Results->Count);
 
-            PhSetDialogItemText(hwndDlg, IDC_INTRO, PhaFormatString(L"%s results.",
+            PhSetDialogItemText(hwndDlg, IDC_INTRO, PhaFormatString(PhLocalizeString(L"%s results."),
                 PhaFormatUInt64(context->Results->Count, TRUE)->Buffer)->Buffer);
 
             {
@@ -428,7 +428,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
                         }
 
                         if (!NT_SUCCESS(status))
-                            PhShowStatus(hwndDlg, L"Unable to create the file", status, 0);
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the file"), status, 0);
                     }
 
                     PhFreeFileDialog(fileDialog);
@@ -443,10 +443,10 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
                     ULONG filterType = 0;
 
                     menu = PhCreateEMenu();
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_CONTAINS, L"Contains...", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_CONTAINS_CASEINSENSITIVE, L"Contains (case-insensitive)...", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_REGEX, L"Regex...", NULL, NULL), ULONG_MAX);
-                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_REGEX_CASEINSENSITIVE, L"Regex (case-insensitive)...", NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_CONTAINS, PhLocalizeString(L"Contains..."), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_CONTAINS_CASEINSENSITIVE, PhLocalizeString(L"Contains (case-insensitive)..."), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_REGEX, PhLocalizeString(L"Regex..."), NULL, NULL), ULONG_MAX);
+                    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_FILTER_REGEX_CASEINSENSITIVE, PhLocalizeString(L"Regex (case-insensitive)..."), NULL, NULL), ULONG_MAX);
 
                     if (!PhGetClientRect(GetDlgItem(hwndDlg, IDC_FILTER), &buttonRect))
                         break;
@@ -601,7 +601,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
 
                             if (!NT_SUCCESS(status))
                             {
-                                PhShowStatus(hwndDlg, L"Unable to edit memory", status, 0);
+                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to edit memory"), status, 0);
                             }
                         }
                     }
@@ -619,9 +619,9 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
                             break;
 
                         menu = PhCreateEMenu();
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_READWRITEMEMORY, L"&Read/Write memory", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MEMORY_READWRITEMEMORY, PhLocalizeString(L"&Read/Write memory"), NULL, NULL), ULONG_MAX);
                         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, L"Copy", NULL, NULL), ULONG_MAX);
+                        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_COPY, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
                         PhInsertCopyListViewEMenuItem(menu, IDC_COPY, context->ListViewHandle);
 
                         selectedItem = PhShowEMenu(
@@ -681,7 +681,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
 
                                             if (!NT_SUCCESS(status))
                                             {
-                                                PhShowStatus(hwndDlg, L"Unable to edit memory", status, 0);
+                                                PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to edit memory"), status, 0);
                                             }
                                         }
                                     }

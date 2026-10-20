@@ -1,3 +1,5 @@
+[简体中文说明与本地化进度](README.zh-CN.md)
+
 <p align="center">
     <a href="https://systeminformer.com">
         <img src="https://github.com/winsiderss/systeminformer/raw/master/SystemInformer/resources/systeminformer-128x128.png"/>

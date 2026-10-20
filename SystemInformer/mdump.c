@@ -221,7 +221,7 @@ VOID PhUiCreateDumpFileProcess(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(WindowHandle, L"Unable to open the process", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to open the process"), status, 0);
         PhDereferenceObject(context);
         return;
     }
@@ -243,7 +243,7 @@ VOID PhUiCreateDumpFileProcess(
 
     if (!NT_SUCCESS(status))
     {
-        PhShowStatus(WindowHandle, L"Unable to access the dump file", status, 0);
+        PhShowStatus(WindowHandle, PhLocalizeString(L"Unable to access the dump file"), status, 0);
         PhDereferenceObject(context);
         return;
     }
@@ -322,7 +322,7 @@ static BOOL CALLBACK PhpProcessMiniDumpCallback(
             }
 
             // Processing module %s...
-            PhInitFormatS(&format[0], L"Processing module ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Processing module "));
             if (baseName)
                 PhInitFormatSR(&format[1], baseName->sr);
             else
@@ -339,7 +339,7 @@ static BOOL CALLBACK PhpProcessMiniDumpCallback(
             PH_FORMAT format[3];
 
             // Processing thread %lu...
-            PhInitFormatS(&format[0], L"Processing thread ");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Processing thread "));
             PhInitFormatU(&format[1], CallbackInput->Thread.ThreadId);
             PhInitFormatS(&format[2], L"...");
 
@@ -353,7 +353,7 @@ static BOOL CALLBACK PhpProcessMiniDumpCallback(
             //CallbackOutput->Continue = TRUE;
 
             // Processing memory %lu...
-            PhInitFormatS(&format[0], L"Processing memory regions");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Processing memory regions"));
             //PhInitFormatI64X(&format[1], CallbackOutput->VmRegion.BaseAddress);
             PhInitFormatS(&format[1], L"...");
 
@@ -398,7 +398,7 @@ static BOOL CALLBACK PhpProcessMiniDumpCallback(
             if (!context->EnableKernelSnapshot)
                 break;
 
-            PhInitFormatS(&format[0], L"Processing kernel minidump");
+            PhInitFormatS(&format[0], PhLocalizeString(L"Processing kernel minidump"));
             PhInitFormatS(&format[1], L"...");
 
             message = PhFormat(format, RTL_NUMBER_OF(format), 0);
@@ -459,8 +459,8 @@ NTSTATUS PhpProcessMiniDumpThreadStart(
                 context->WindowHandle,
                 TD_YES_BUTTON | TD_NO_BUTTON,
                 TD_WARNING_ICON,
-                L"The 32-bit version of System Informer could not be located.",
-                L"A 64-bit dump will be created instead. Do you want to continue?"
+                PhLocalizeString(L"The 32-bit version of System Informer could not be located."),
+                PhLocalizeString(L"A 64-bit dump will be created instead. Do you want to continue?")
                 ) == IDNO)
             {
                 goto Completed;
@@ -482,10 +482,10 @@ NTSTATUS PhpProcessMiniDumpThreadStart(
         {
             PhShowWarning2(
                 context->WindowHandle,
-                L"Unable to create kernel minidump.",
+                PhLocalizeString(L"Unable to create kernel minidump."),
                 L"%s",
-                L"Kernel minidump of processes require administrative privileges. "
-                L"Make sure System Informer is running with administrative privileges."
+                PhLocalizeString(L"Kernel minidump of processes require administrative privileges. "
+                L"Make sure System Informer is running with administrative privileges.")
                 );
         }
     }
@@ -583,8 +583,8 @@ INT_PTR CALLBACK PhpProcessMiniDumpDlgProc(
             PhSetApplicationWindowIcon(hwndDlg);
             PhCenterWindow(hwndDlg, context->ParentWindowHandle);
 
-            PhSetWindowText(hwndDlg, L"Creating the dump file...");
-            PhSetDialogItemText(hwndDlg, IDC_PROGRESSTEXT, L"Creating the dump file...");
+            PhSetWindowText(hwndDlg, PhLocalizeString(L"Creating the dump file..."));
+            PhSetDialogItemText(hwndDlg, IDC_PROGRESSTEXT, PhLocalizeString(L"Creating the dump file..."));
             PhSetWindowStyle(GetDlgItem(hwndDlg, IDC_PROGRESS), PBS_MARQUEE, PBS_MARQUEE);
             SendMessage(GetDlgItem(hwndDlg, IDC_PROGRESS), PBM_SETMARQUEE, TRUE, 75);
 
@@ -628,7 +628,7 @@ INT_PTR CALLBACK PhpProcessMiniDumpDlgProc(
                 {
                     // No status message update for 2 seconds.
 
-                    PhSetDialogItemText(hwndDlg, IDC_PROGRESSTEXT, L"Creating the dump file...");
+                    PhSetDialogItemText(hwndDlg, IDC_PROGRESSTEXT, PhLocalizeString(L"Creating the dump file..."));
 
                     context->LastTickCount = currentTickCount;
                 }
@@ -640,7 +640,7 @@ INT_PTR CALLBACK PhpProcessMiniDumpDlgProc(
         context->LastTickCount = NtGetTickCount64();
         break;
     case WM_PH_MINIDUMP_ERROR:
-        PhShowStatus(hwndDlg, L"Unable to create the minidump", 0, (ULONG)lParam);
+        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to create the minidump"), 0, (ULONG)lParam);
         break;
     case WM_PH_MINIDUMP_COMPLETED:
         EndDialog(hwndDlg, IDOK);
@@ -720,8 +720,8 @@ LRESULT CALLBACK PhpProcessMiniDumpTaskDialogSubclassProc(
             config.pfCallback = PhpProcessMiniDumpErrorPageCallbackProc;
             config.lpCallbackData = (LONG_PTR)context;
             config.pszWindowTitle = PhApplicationName;
-            config.pszMainInstruction = L"Unable to create the minidump.";
-            config.pszContent = PhGetStringOrDefault(context->ErrorMessage, L"Unknown error.");
+            config.pszMainInstruction = PhLocalizeString(L"Unable to create the minidump.");
+            config.pszContent = PhGetStringOrDefault(context->ErrorMessage, PhLocalizeString(L"Unknown error."));
 
             PhTaskDialogNavigatePage(context->WindowHandle, &config);
         }
@@ -813,8 +813,8 @@ NTSTATUS PhpProcessMiniDumpTaskDialogThread(
     config.pfCallback = PhpProcessMiniDumpTaskDialogCallbackProc;
     config.lpCallbackData = (LONG_PTR)context;
     config.pszWindowTitle = PhApplicationName;
-    config.pszMainInstruction = L"Creating the minidump file...";
-    config.pszContent = L"Creating the minidump file...";
+    config.pszMainInstruction = PhLocalizeString(L"Creating the minidump file...");
+    config.pszContent = PhLocalizeString(L"Creating the minidump file...");
     config.cxWidth = 200;
 
     PhShowTaskDialog(&config, NULL, NULL, NULL);
