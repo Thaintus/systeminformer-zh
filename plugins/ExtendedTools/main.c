@@ -27,6 +27,7 @@ PH_CALLBACK_REGISTRATION PluginUnloadCallbackRegistration;
 PH_CALLBACK_REGISTRATION PluginShowOptionsCallbackRegistration;
 PH_CALLBACK_REGISTRATION PluginMenuItemCallbackRegistration;
 PH_CALLBACK_REGISTRATION PluginTreeNewMessageCallbackRegistration;
+PH_CALLBACK_REGISTRATION ApplicationGroupValueCallbackRegistration;
 PH_CALLBACK_REGISTRATION PluginPhSvcRequestCallbackRegistration;
 PH_CALLBACK_REGISTRATION MainMenuInitializingCallbackRegistration;
 PH_CALLBACK_REGISTRATION MainWindowShowingCallbackRegistration;
@@ -379,6 +380,8 @@ VOID NTAPI MainWindowShowingCallback(
     _In_opt_ PVOID Context
     )
 {
+    EtInitializeProcessNetworkRateColumns();
+
     EtInitializeDiskTab();
     EtInitializeFirewallTab();
 
@@ -1449,13 +1452,8 @@ VOID EtInitializeProcessBlock(
 
     if (EtGpuEnabled && EtGpuTotalNodeCount)
     {
-        ULONG gpuColumnCount = EtGetGpuAdapterCount() + EtGpuTotalNodeCount;
-
         Block->GpuNodesRunningTimeDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * EtGpuTotalNodeCount);
         Block->GpuNodesUtilization = PhAllocateZero(sizeof(FLOAT) * EtGpuTotalNodeCount);
-        Block->GpuNodesTextCacheValid = PhAllocateZero(sizeof(BOOLEAN) * gpuColumnCount);
-        Block->GpuNodesTextCacheLength = PhAllocateZero(sizeof(SIZE_T) * gpuColumnCount);
-        Block->GpuNodesTextCache = PhAllocateZero(sizeof(WCHAR) * 64 * gpuColumnCount);
     }
 
     InsertTailList(&EtProcessBlockListHead, &Block->ListEntry);
@@ -1606,6 +1604,7 @@ LOGICAL DllMain(
                 { IntegerSettingType, SETTING_NAME_ENABLE_NPUPERFCOUNTERS, L"1" },
                 { IntegerSettingType, SETTING_NAME_ENABLE_DISKPERFCOUNTERS, L"1" },
                 { IntegerSettingType, SETTING_NAME_ENABLE_ETW_MONITOR, L"1" },
+                { IntegerSettingType, SETTING_NAME_PROCESS_NETWORK_RATE_COLUMNS_INITIALIZED, L"0" },
                 { IntegerSettingType, SETTING_NAME_ENABLE_GPU_MONITOR, L"1" },
                 { IntegerSettingType, SETTING_NAME_ENABLE_NPU_MONITOR, L"1" },
                 { IntegerSettingType, SETTING_NAME_ENABLE_FPS_MONITOR, L"0" },
@@ -1758,6 +1757,12 @@ LOGICAL DllMain(
                 TreeNewMessageCallback,
                 NULL,
                 &PluginTreeNewMessageCallbackRegistration
+                );
+            PhRegisterCallback(
+                PhGetPluginCallback(PluginInstance, PluginCallbackApplicationGroupValue),
+                EtApplicationGroupValueCallback,
+                NULL,
+                &ApplicationGroupValueCallbackRegistration
                 );
             PhRegisterCallback(
                 PhGetPluginCallback(PluginInstance, PluginCallbackPhSvcRequest),

@@ -11,6 +11,7 @@ from source_calls import calls
 from ui_strings import source_files,ui_literals
 
 TABLES={
+ 'SystemInformer/options.c':['metricLabels','sectionLabels'],
  'phlib/svcsup.c':['PhServiceTypeStrings','PhServiceStartTypeStrings','PhServiceErrorControlStrings'],
  'plugins/ExtendedServices/other.c':['EspServiceSidTypeStrings','EspServiceLaunchProtectedStrings'],
  'plugins/ExtendedServices/recovery.c':['ServiceActionPairs'],

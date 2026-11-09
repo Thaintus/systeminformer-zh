@@ -85,7 +85,6 @@ static CONST PH_STRINGREF DefaultPluginName[] =
     PH_STRINGREF_INIT(L"NetworkTools.dll"),
     PH_STRINGREF_INIT(L"OnlineChecks.dll"),
     PH_STRINGREF_INIT(L"ToolStatus.dll"),
-    PH_STRINGREF_INIT(L"Updater.dll"),
     PH_STRINGREF_INIT(L"UserNotes.dll"),
     PH_STRINGREF_INIT(L"WindowExplorer.dll"),
 };
@@ -135,6 +134,10 @@ BOOLEAN PhIsPluginDisabled(
 {
     BOOLEAN found;
     PPH_STRING disabled;
+
+    // 本地定制版不加载官方更新插件，旧设置也不能重新启用
+    if (PhEqualStringRef2(BaseName, L"Updater.dll", TRUE))
+        return TRUE;
 
     disabled = PhGetStringSetting(SETTING_DISABLED_PLUGINS);
     found = PhpLocateDisabledPlugin(disabled, BaseName, NULL);

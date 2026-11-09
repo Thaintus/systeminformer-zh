@@ -70,7 +70,7 @@ static PH_QUEUED_LOCK WindowCallbackListLock = PH_QUEUED_LOCK_INIT;
 static ULONG WindowCallbackFlsIndex = FLS_OUT_OF_INDEXES;
 static ULONG_PTR WindowCallbackCookie = 0;
 static PH_INITONCE PhpBufferedPaintInitOnce = PH_INITONCE_INIT;
-static BOOLEAN PhpBufferedPaintUxThemeInitialized = FALSE;
+static ULONG PhpBufferedPaintUxThemeFlsIndex = FLS_OUT_OF_INDEXES;
 static ULONG PhBufferedPaintFlsIndex = FLS_OUT_OF_INDEXES;
 
 static typeof(&OpenThemeDataForDpi) OpenThemeDataForDpi_I = NULL;
@@ -104,6 +104,44 @@ static _AddMRUString AddMRUString_I = NULL;
 static _EnumMRUList EnumMRUList_I = NULL;
 static _FreeMRUList FreeMRUList_I = NULL;
 
+static VOID PhpInitializeUiFont(VOID)
+{
+    static PH_INITONCE initOnce = PH_INITONCE_INIT;
+    static PCWSTR fontPaths[] =
+    {
+        PH_UI_FONT_RELATIVE_PATH,
+        L"..\\" PH_UI_FONT_RELATIVE_PATH // x86 companion in an installed package
+    };
+    ULONG i;
+
+    if (!PhBeginInitOnce(&initOnce))
+        return;
+
+    for (i = 0; i < RTL_NUMBER_OF(fontPaths); i++)
+    {
+        PPH_STRING fileName;
+        INT fontsAdded;
+
+        if (!(fileName = PhGetApplicationDirectoryFileNameZ(fontPaths[i], FALSE)))
+            continue;
+
+        // Private to this process; Windows releases the resource on process exit.
+        fontsAdded = AddFontResourceExW(fileName->Buffer, FR_PRIVATE, NULL);
+        PhDereferenceObject(fileName);
+
+        if (fontsAdded > 0)
+            break;
+    }
+
+    PhEndInitOnce(&initOnce);
+}
+
+static VOID PhpApplyUiFont(_Inout_ PLOGFONT Font)
+{
+    RtlCopyMemory(Font->lfFaceName, PH_UI_FONT_NAME, sizeof(PH_UI_FONT_NAME));
+    Font->lfCharSet = DEFAULT_CHARSET;
+}
+
 /**
  * Initializes the GUI support layer used by the support library.
  *
@@ -117,6 +155,8 @@ VOID PhGuiSupportInitialization(
     )
 {
     PVOID baseAddress;
+
+    PhpInitializeUiFont();
 
     WindowCallbackCookie = (ULONG_PTR)PhGenerateRandomNumber64();
     WindowCallbackFlsIndex = FlsAlloc(PhWindowFlsCallback);
@@ -505,9 +545,7 @@ HFONT PhInitializeFont(
 {
     HFONT fontHandle;
 
-    if (fontHandle = PhCreateFontHandle(L"Microsoft Sans Serif", 8, FW_NORMAL, DEFAULT_PITCH, WindowDpi))
-        return fontHandle;
-    if (fontHandle = PhCreateFontHandle(L"Tahoma", 8, FW_NORMAL, DEFAULT_PITCH, WindowDpi))
+    if (fontHandle = PhCreateFontHandle(PH_UI_FONT_NAME, 8, FW_NORMAL, DEFAULT_PITCH, WindowDpi))
         return fontHandle;
     if (fontHandle = PhCreateMessageFont(WindowDpi))
         return fontHandle;
@@ -575,6 +613,11 @@ static HFONT PhpCreateFontFromSetting(
         )
     {
         font.lfQuality = (UCHAR)PhFontQuality;
+
+        // Keep saved UI size and weight while adopting the common face. Hex and
+        // other fixed-width viewers retain their separate FontMonospace setting.
+        if (PhEqualStringZ(SettingName, L"Font", FALSE))
+            PhpApplyUiFont(&font);
 
         if (fontHandle = CreateFontIndirect(&font))
         {
@@ -1710,12 +1753,33 @@ BOOL PhGetSystemParametersInfo(
     _In_opt_ LONG DpiValue
     )
 {
+    BOOL result;
+
     if (DpiValue > 0 && SystemParametersInfoForDpi_I)
+        result = SystemParametersInfoForDpi_I(Action, Param1, Param2, 0, DpiValue);
+    else
+        result = SystemParametersInfo(Action, Param1, Param2, 0);
+
+    // Apply only to our returned metrics, never to Windows system settings.
+    if (result && Param2)
     {
-        return SystemParametersInfoForDpi_I(Action, Param1, Param2, 0, DpiValue);
+        if (Action == SPI_GETICONTITLELOGFONT)
+        {
+            PhpApplyUiFont((PLOGFONT)Param2);
+        }
+        else if (Action == SPI_GETNONCLIENTMETRICS)
+        {
+            LPNONCLIENTMETRICS metrics = (LPNONCLIENTMETRICS)Param2;
+
+            PhpApplyUiFont(&metrics->lfCaptionFont);
+            PhpApplyUiFont(&metrics->lfSmCaptionFont);
+            PhpApplyUiFont(&metrics->lfMenuFont);
+            PhpApplyUiFont(&metrics->lfStatusFont);
+            PhpApplyUiFont(&metrics->lfMessageFont);
+        }
     }
 
-    return SystemParametersInfo(Action, Param1, Param2, 0);
+    return result;
 }
 
 /**
@@ -5534,6 +5598,42 @@ VOID PhSetWindowAlwaysOnTop(
         );
 }
 
+/**
+ * Determines whether the specified window is overlapped by other windows.
+ *
+ * \param WindowHandle Handle to the window to check for overlap.
+ * \return TRUE if the window is overlapped by other windows; FALSE otherwise.
+ */
+BOOLEAN PhIsWindowOverlapped(
+    _In_ HWND WindowHandle
+    )
+{
+    RECT rectThisWindow = { 0 };
+    RECT rectOtherWindow = { 0 };
+    RECT rectIntersection = { 0 };
+    HWND windowHandle = WindowHandle;
+
+    if (!PhGetWindowRect(WindowHandle, &rectThisWindow))
+        return FALSE;
+
+    while ((windowHandle = GetWindow(windowHandle, GW_HWNDPREV)) && windowHandle != WindowHandle)
+    {
+        if (!(PhGetWindowStyle(windowHandle) & WS_VISIBLE))
+            continue;
+
+        if (!PhGetWindowRect(windowHandle, &rectOtherWindow))
+            continue;
+
+        if (!(PhGetWindowStyleEx(windowHandle) & WS_EX_TOPMOST) &&
+            PhIntersectRect(&rectIntersection, &rectThisWindow, &rectOtherWindow))
+        {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
 _Success_(return)
 NTSTATUS PhSendMessageTimeout(
     _In_ HWND WindowHandle,
@@ -7619,24 +7719,25 @@ NTSTATUS PhSetWindowCompositionAttribute(
     )
 {
     static PH_INITONCE initOnce = PH_INITONCE_INIT;
-    static BOOL (WINAPI* SetWindowCompositionAttribute_I)(
-        _In_ HWND WindowHandle,
-        _In_ PWINDOWCOMPOSITIONATTRIBUTEDATA AttributeData
-        ) = NULL;
+    static typeof(&NtUserSetWindowCompositionAttribute) NtUserSetWindowCompositionAttribute_I = NULL;
 
     if (PhBeginInitOnce(&initOnce))
     {
-        SetWindowCompositionAttribute_I = PhGetDllProcedureAddressZ(L"user32.dll", "SetWindowCompositionAttribute", 0);
+        PVOID baseAddress;
+
+        if (baseAddress = PhGetDllHandle(L"win32u.dll"))
+        {
+            NtUserSetWindowCompositionAttribute_I = PhGetDllBaseProcedureAddress(baseAddress, "NtUserSetWindowCompositionAttribute", 0);
+        }
+
         PhEndInitOnce(&initOnce);
     }
 
-    if (SetWindowCompositionAttribute_I)
-    {
-        if (SetWindowCompositionAttribute_I(WindowHandle, AttributeData))
-        {
-            return STATUS_SUCCESS;
-        }
-    }
+    if (!NtUserSetWindowCompositionAttribute_I)
+        return STATUS_PROCEDURE_NOT_FOUND;
+
+    if (NtUserSetWindowCompositionAttribute_I(WindowHandle, AttributeData))
+        return STATUS_SUCCESS;
 
     return PhGetLastWin32ErrorAsNtStatus();
 }
@@ -8495,11 +8596,21 @@ CleanupExit:
     return NULL;
 }
 
+#ifndef PHLIB_PAINT_BUFFER
+static VOID NTAPI PhpBufferedPaintUxThemeFlsCallback(
+    _In_opt_ PVOID Value
+    )
+{
+    if (Value)
+        BufferedPaintUnInit();
+}
+#endif
+
 /**
- * Initializes UxTheme buffered painting and allocates the process-wide FLS
- * index used by the custom buffered paint cache.
+ * Initializes UxTheme buffered painting on the calling thread. FLS indices
+ * are allocated once per process; their callbacks release thread state.
  *
- * \return TRUE on success. Safe to call multiple times.
+ * \return TRUE on success. Safe to call multiple times on a thread.
  */
 BOOLEAN PhBufferedPaintInit(
     VOID
@@ -8507,40 +8618,52 @@ BOOLEAN PhBufferedPaintInit(
 {
     if (PhBeginInitOnce(&PhpBufferedPaintInitOnce))
     {
-        PhpBufferedPaintUxThemeInitialized = HR_SUCCESS(BufferedPaintInit());
-#ifdef PHLIB_PAINT_BUFFER
+#ifndef PHLIB_PAINT_BUFFER
+        PhpBufferedPaintUxThemeFlsIndex = FlsAlloc(PhpBufferedPaintUxThemeFlsCallback);
+#else
         PhBufferedPaintFlsIndex = FlsAlloc(PhFreeBufferedPaintCache);
 #endif
         PhEndInitOnce(&PhpBufferedPaintInitOnce);
     }
 
 #ifndef PHLIB_PAINT_BUFFER
-    return PhpBufferedPaintUxThemeInitialized;
+    if (PhpBufferedPaintUxThemeFlsIndex == FLS_OUT_OF_INDEXES)
+        return FALSE;
+
+    if (FlsGetValue(PhpBufferedPaintUxThemeFlsIndex))
+        return TRUE;
+
+    if (!HR_SUCCESS(BufferedPaintInit()))
+        return FALSE;
+
+    if (!FlsSetValue(PhpBufferedPaintUxThemeFlsIndex, (PVOID)1))
+    {
+        BufferedPaintUnInit();
+        return FALSE;
+    }
+
+    return TRUE;
 #else
     return PhBufferedPaintFlsIndex != FLS_OUT_OF_INDEXES;
 #endif
 }
 
 /**
- * Frees the FLS index and all per-thread cache slots still alive, then
- * uninitializes UxTheme buffered painting. Call from DLL_PROCESS_DETACH or
- * application shutdown.
+ * Uninitializes UxTheme buffered painting on the calling thread. Other
+ * threads retain their state until they call this function or exit.
  */
 VOID PhBufferedPaintUnInit(
     VOID
     )
 {
-    if (PhBufferedPaintFlsIndex != FLS_OUT_OF_INDEXES)
+#ifndef PHLIB_PAINT_BUFFER
+    if (PhpBufferedPaintUxThemeFlsIndex != FLS_OUT_OF_INDEXES &&
+        FlsGetValue(PhpBufferedPaintUxThemeFlsIndex))
     {
-        FlsFree(PhBufferedPaintFlsIndex);
-        PhBufferedPaintFlsIndex = FLS_OUT_OF_INDEXES;
+        if (FlsSetValue(PhpBufferedPaintUxThemeFlsIndex, NULL))
+            BufferedPaintUnInit();
     }
-
-    if (PhpBufferedPaintUxThemeInitialized)
-    {
-        BufferedPaintUnInit();
-        PhpBufferedPaintUxThemeInitialized = FALSE;
-    }
+#endif
 }
 
 /**
@@ -8583,6 +8706,9 @@ BOOLEAN PhBeginBufferedPaint(
     {
         HPAINTBUFFER paintBuffer;
         HDC paintHdc;
+
+        if (!PhBufferedPaintInit())
+            return FALSE;
 
         if (!(paintBuffer = BeginBufferedPaint(
             TargetHdc,

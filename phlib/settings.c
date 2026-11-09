@@ -734,14 +734,27 @@ NTSTATUS PhLoadSettingsBin(
         PH_STRINGREF settingName;
         PH_STRINGREF settingValue;
 
-        if (pointer + sizeof(PH_SETTINGS_BIN_SETTING) > limit)
+        if ((SIZE_T)(limit - pointer) < sizeof(PH_SETTINGS_BIN_SETTING))
+        {
+            status = STATUS_FILE_CORRUPT_ERROR;
             break;
+        }
 
         entry = (PPH_SETTINGS_BIN_SETTING)pointer;
         pointer += sizeof(PH_SETTINGS_BIN_SETTING);
 
-        if (pointer + entry->NameLength + entry->ValueLength > limit)
+        if ((entry->NameLength & 1) || (entry->ValueLength & 1))
+        {
+            status = STATUS_FILE_CORRUPT_ERROR;
             break;
+        }
+
+        if (entry->NameLength > (SIZE_T)(limit - pointer) ||
+            entry->ValueLength > (SIZE_T)(limit - pointer) - entry->NameLength)
+        {
+            status = STATUS_FILE_CORRUPT_ERROR;
+            break;
+        }
 
         settingName.Buffer = (PWCH)pointer;
         settingName.Length = entry->NameLength;
@@ -774,7 +787,8 @@ NTSTATUS PhLoadSettingsBin(
         {
             setting = PhAllocateZero(sizeof(PH_SETTING));
             setting->Type = StringSettingType;
-            setting->Name.Buffer = PhAllocateCopy(settingName.Buffer, settingName.Length + sizeof(WCHAR));
+            setting->Name.Buffer = PhAllocate(settingName.Length + sizeof(WCHAR));
+            memcpy(setting->Name.Buffer, settingName.Buffer, settingName.Length);
             setting->Name.Length = settingName.Length;
             setting->Name.Buffer[settingName.Length / sizeof(WCHAR)] = 0;
             setting->u.Pointer = PhCreateString2(&settingValue);
@@ -787,7 +801,7 @@ NTSTATUS PhLoadSettingsBin(
 
     PhUnmapViewOfSection(NtCurrentProcess(), viewBase);
 
-    return STATUS_SUCCESS;
+    return status;
 }
 
 NTSTATUS PhSaveSettingsBin(
@@ -1001,8 +1015,10 @@ static BOOLEAN NTAPI PhSettingsKeyCallback(
     {
         setting = PhAllocateZero(sizeof(PH_SETTING));
         setting->Type = StringSettingType;
-        setting->Name.Buffer = PhAllocateCopy(settingName.Buffer, settingName.Length + sizeof(WCHAR));
+        setting->Name.Buffer = PhAllocate(settingName.Length + sizeof(WCHAR));
+        memcpy(setting->Name.Buffer, settingName.Buffer, settingName.Length);
         setting->Name.Length = settingName.Length;
+        setting->Name.Buffer[settingName.Length / sizeof(WCHAR)] = UNICODE_NULL;
         setting->u.Pointer = PhCreateString2(&settingValue);
 
         PhAddItemList(PhIgnoredSettings, setting);
@@ -3492,7 +3508,7 @@ VOID PhSaveListViewGroupStatesToSetting(
         group.mask = LVGF_GROUPID | LVGF_STATE;
         group.stateMask = LVGS_NORMAL | LVGS_COLLAPSED;
 
-        if (ListView_GetGroupInfoByIndex(ListViewHandle, index, &group) == -1)
+        if (ListView_GetGroupInfoByIndex(ListViewHandle, index, &group) == INT_ERROR)
             continue;
 
         PhInitFormatD(&format[0], group.iGroupId);
@@ -3606,163 +3622,6 @@ VOID PhSaveCustomColorList(
     PhSetStringSetting2(Name, &stringBuilder.String->sr);
 
     PhDeleteStringBuilder(&stringBuilder);
-}
-
-static VOID PhBytesStripSubstringZ(
-    _In_ PSTR String,
-    _In_ PCSTR SubString
-    )
-{
-    SIZE_T length = PhCountBytesZ(SubString);
-
-    if (length == 0)
-        return;
-
-    PSTR offset = strstr(String, SubString);
-
-    while (offset)
-    {
-        // Calculate the size of the remaining string (including null terminator) in bytes
-        // and shift it over the substring to be removed.
-        memmove(offset, offset + length, (PhCountBytesZ(offset + length) + 1) * sizeof(CHAR));
-
-        // Rescan from the beginning of the string to handle nested occurrences
-        offset = strstr(String, SubString);
-    }
-}
-
-static VOID PhStringStripSubstringZ(
-    _In_ PWSTR String,
-    _In_ PCWSTR SubString
-    )
-{
-    SIZE_T length = PhCountStringZ(SubString);
-
-    if (length == 0)
-        return;
-
-    PWSTR offset = wcsstr(String, SubString);
-
-    while (offset)
-    {
-        // Calculate the size of the remaining string (including null terminator) in bytes
-        // and shift it over the substring to be removed.
-        memmove(offset, offset + length, (PhCountStringZ(offset + length) + 1) * sizeof(WCHAR));
-
-        // Rescan from the beginning of the string to handle nested occurrences
-        offset = wcsstr(String, SubString);
-    }
-}
-
-static PPH_STRING PhRemoveSubstringFromStringSafe(
-    _In_ PPH_STRING String,
-    _In_ PCPH_STRINGREF Separator,
-    _In_ BOOLEAN IgnoreCase
-    )
-{
-    PH_STRINGREF firstPart;
-    PH_STRINGREF secondPart;
-    PH_STRINGREF remainingPart;
-    PH_STRING_BUILDER stringBuilder;
-
-    if (!String || !String->Buffer || !Separator || Separator->Length == 0)
-        return NULL;
-
-    remainingPart = PhGetStringRef(String);
-
-    PhInitializeStringBuilder(&stringBuilder, 0x1000);
-
-    while (remainingPart.Length != 0)
-    {
-        if (!PhSplitStringRefAtString(&remainingPart, Separator, IgnoreCase, &firstPart, &secondPart))
-            break;
-
-        PhAppendStringBuilder(&stringBuilder, &firstPart);
-    }
-
-    if (remainingPart.Length)
-    {
-        PhAppendStringBuilder(&stringBuilder, &remainingPart);
-    }
-
-    return PhFinalStringBuilderString(&stringBuilder);
-}
-
-static PPH_STRING PhRemoveSubstringFromString(
-    _In_ PPH_STRING String,
-    _In_ PCPH_STRINGREF Substring,
-    _In_ BOOLEAN IgnoreCase
-    )
-{
-    PH_STRING_BUILDER stringBuilder;
-    PH_STRINGREF remainingPart;
-    PH_STRINGREF stringPart;
-
-    remainingPart = PhGetStringRef(String);
-
-    PhInitializeStringBuilder(&stringBuilder, String->Length);
-
-    while (PhSplitStringRefAtString(&remainingPart, Substring, IgnoreCase, &stringPart, &remainingPart))
-    {
-        PhAppendStringBuilder(&stringBuilder, &stringPart);
-    }
-
-    // If 'remainingPart' still has the same length as the original string,
-    // it means the Substring was never found. Return the original to save memory.
-    //if (remainingPart.Length == String->Length)
-    //{
-    //    PhDeleteStringBuilder(&stringBuilder);
-    //    return PhReferenceObject(String);
-    //}
-
-    // Append the final chunk (or the whole string if no Substring was found)
-    if (remainingPart.Length)
-    {
-        PhAppendStringBuilder(&stringBuilder, &remainingPart);
-    }
-
-    return PhFinalStringBuilderString(&stringBuilder);
-}
-
-static VOID PhRemoveSubstringFromStringUnsafe(
-    _In_ PPH_STRING String,
-    _In_ PCPH_STRINGREF Separator,
-    _In_ BOOLEAN IgnoreCase
-    )
-{
-    PH_STRINGREF firstPart;
-    PH_STRINGREF secondPart;
-    PH_STRINGREF remainingPart;
-    PH_STRING_BUILDER stringBuilder;
-
-    remainingPart = PhGetStringRef(String);
-
-    PhInitializeStringBuilder(&stringBuilder, 0x1000);
-
-    while (remainingPart.Length != 0)
-    {
-        if (!PhSplitStringRefAtString(&remainingPart, Separator, TRUE, &firstPart, &secondPart))
-            break;
-
-        // Calculate the destination pointer (end of the first part)
-        PWSTR destination = (PWSTR)PTR_ADD_OFFSET(firstPart.Buffer, firstPart.Length);
-        // Calculate the source pointer (start of the second part)
-        PWSTR source = secondPart.Buffer;
-
-        // Move the remaining part of the string (including the null terminator)
-        // over the substring we want to remove.
-        memmove(destination, source, secondPart.Length + sizeof(UNICODE_NULL));
-
-        // Update the Length field.
-        String->Length -= Separator->Length;
-
-        // Re-initialize the stringRef to the modified string to continue searching.
-        // This is necessary because the string length has changed.
-        // Since we modified the buffer in-place, the 'STRINGREF' view is now stale.
-        // Re-initialize it to the new string state to find subsequent occurrences.
-        remainingPart.Buffer = String->Buffer;
-        remainingPart.Length = String->Length;
-    }
 }
 
 NTSTATUS PhConvertSettingsXmlToJson(

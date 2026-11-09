@@ -922,6 +922,8 @@ BOOLEAN NTAPI DeviceTreeCallback(
                 PhSetDisabledEMenuItem(gotoServiceItem);
                 PhSetDisabledEMenuItem(subMenu);
                 PhSetDisabledEMenuItem(properties);
+                PhSetFlagsEMenuItem(menu, ID_DEVICE_SEARCH_ONLINE, PH_EMENU_DISABLED, PH_EMENU_DISABLED);
+                PhSetFlagsEMenuItem(menu, ID_DEVICE_SEARCH_DRIVER_UPDATE, PH_EMENU_DISABLED, PH_EMENU_DISABLED);
             }
             else
             {
@@ -987,6 +989,9 @@ BOOLEAN NTAPI DeviceTreeCallback(
                     case ID_DEVICE_SEARCH_DRIVER_UPDATE:
                         {
                             PPH_DEVICE_ITEM deviceItem;
+
+                            if (!node || !node->DeviceItem || numberOfDevices != 1)
+                                break;
 
                             if (node->DeviceItem->DeviceInterface)
                                 deviceItem = node->DeviceItem->Parent;

@@ -11,6 +11,33 @@ from reviewed_tables import entries
 
 
 class LocalizationTests(unittest.TestCase):
+    def test_worktree_inventory_handles_unstaged_renames_and_new_files(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import localize
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(['git', 'init', '-q', str(root)], check=True, capture_output=True)
+            (root / 'SystemInformer').mkdir()
+            original = root / 'SystemInformer/old.c'
+            original.write_text('old source\n', encoding='utf-8')
+            (root / '.gitignore').write_text('ignored.c\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(root), 'add', '.'], check=True, capture_output=True)
+            original.rename(root / 'SystemInformer/new.c')
+            (root / 'SystemInformer/new.rc').write_text('', encoding='utf-8')
+            (root / 'new.md').write_text('new documentation\n', encoding='utf-8')
+            (root / 'ignored.c').write_text('ignored\n', encoding='utf-8')
+
+            with patch.object(localize, 'ROOT', root):
+                files = [path.relative_to(root).as_posix() for path in localize.tracked(True)]
+                self.assertEqual(files, ['.gitignore', 'SystemInformer/new.c',
+                                         'SystemInformer/new.rc', 'new.md'])
+                self.assertEqual(localize.resource_files(), [root / 'SystemInformer/new.rc'])
+                self.assertEqual(localize.tracked(), [root / '.gitignore'])
+
     def test_one_time_message_wrapper_scans_only_title_and_format(self):
         fixtures = [
             'PhShowMessageOneTime(NULL, flags, icon, L"Fixed title", L"%s", L"wire.dll");',
@@ -233,7 +260,8 @@ class LocalizationTests(unittest.TestCase):
     def test_tree_cell_sources_trace_helpers_and_paired_names(self):
         from tree_cell_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows),44)
+        self.assertEqual(len(rows),45)  # Includes the shared application-header callback
+        self.assertTrue(any(r[0] == 'SystemInformer/appgroup.c' for r in rows))
         self.assertFalse([r for r in rows if r[3]!='source-reviewed'])
         provider=(ROOT/'SystemInformer/hndlprv.c').read_text(encoding='utf-8-sig')
         cells=(ROOT/'SystemInformer/hndllist.c').read_text(encoding='utf-8-sig')
@@ -282,20 +310,27 @@ class LocalizationTests(unittest.TestCase):
         self.assertIn('PhAppendStringBuilder2(&stringBuilder, L"Private, ");',source)
         self.assertNotIn('PhLocalizeString(L"Private, ")',source)
 
-    def test_counted_context_lookup_bounds_the_copy_and_preserves_misses(self):
+    def test_counted_context_lookup_preserves_context_and_global_fallback(self):
         source=(ROOT/'phlib/localization.c').read_text(encoding='utf-8-sig')
         self.assertIn('return PhLocalizeStringRefContext(NULL, EnglishText);',source)
-        self.assertIn('translated = PhLocalizeStringContext(Context, copy->Buffer);',source)
-        self.assertIn('if (translated != copy->Buffer)',source)
-        self.assertIn('PhDereferenceObject(copy);',source)
+        body=source[source.index('PH_STRINGREF NTAPI PhLocalizeStringRefContext('):]
+        self.assertLess(body.index('PhpLocalizationContextTable'),body.index('PhpLocalizationTable'))
+        self.assertIn('EnglishText->Length % sizeof(WCHAR) != 0',body)
+        native=(ROOT/'tools/tests/phlib-test/t_localization.c').read_text(encoding='utf-8-sig')
+        self.assertIn('PhLocalizeStringRefContext(contexts[i].Context, &text)',native)
+        self.assertIn('PhLocalizeStringRefContext(L"missing-test-context", &text)',native)
         self.assertIn('PhLocalizeStringRefContext', (ROOT/'SystemInformer/SystemInformer.def').read_text(encoding='utf-8-sig'))
 
     def test_control_caption_resources_factories_and_setters_are_traced(self):
         from control_caption_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows),634)  # Includes six reviewed private setup button setters.
+        self.assertEqual(len(rows),647)  # Includes the new shadow-stack and environment dialogs.
         self.assertFalse([r for r in rows if r[3]=='control-caption-producer-pending'])
-        self.assertEqual(sum(r[2]=='toolbar.iString' for r in rows),4)
+        self.assertEqual(sum(r[2]=='toolbar.iString' for r in rows),5)
+        migrated_buttons = [r for r in rows if r[0]=='plugins/ToolStatus/toolbar.c' and
+                            r[2]=='toolbar.iString' and r[4]=='(INT_PTR)(PVOID)ToolbarGetText(button.idCommand)']
+        self.assertEqual(len(migrated_buttons),1)
+        self.assertEqual(migrated_buttons[0][3],'localized-toolbar-label')
         preserved={r[4] for r in rows if r[3]=='resource-caption-preserved'}
         self.assertTrue(all(not text or text.startswith('CPU ') or text in {'Alt','CLR','CPU','Ctrl','DRAM','FPS','GPU','Hybrid-Analysis','I/O','L1','L2','L3','NPU','Shift','VirusTotal'} for text in preserved))
         for relative,ids in {
@@ -314,7 +349,7 @@ class LocalizationTests(unittest.TestCase):
     def test_panel_mini_and_tray_sources_keep_data_and_counted_prefixes(self):
         from callback_text_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows),35)
+        self.assertEqual(len(rows),37)
         self.assertFalse([r for r in rows if r[3]=='callback-review-pending'])
         source=(ROOT/'SystemInformer/miniinfo.c').read_text(encoding='utf-8-sig')
         self.assertIn('PH_STRINGREF displayPrefix = PhLocalizeStringRef(&hungPrefix);',source)
@@ -361,13 +396,15 @@ class LocalizationTests(unittest.TestCase):
     def test_combo_static_labels_and_original_readers_are_separate(self):
         from combo_labels import entries as combo_entries
         from combo_sources import collect
+        from localize import preserved
         values=resolved_catalog()
         entries=list(combo_entries())
-        self.assertEqual(len(entries),99)
+        self.assertEqual(len(entries),107)
         for _,_,_,text in entries:
-            self.assertTrue(values.get(text),text)
+            self.assertTrue(values.get(text) or preserved(text),text)
         rows=list(collect())
-        self.assertEqual(len(rows),79)
+        self.assertEqual(len(rows),82)  # AgentTools now supplies client names through one table loop.
+        self.assertEqual(sum(row[4]=='AtClientConfigs[i].Name' for row in rows),1)
         self.assertFalse([row for row in rows if row[3]=='caption-and-reader-review-pending'])
         self.assertEqual(sum(row[3]=='localized-original-identity' for row in rows),38)
         self.assertEqual(values['Auto'],values['Automatic'])
@@ -482,7 +519,7 @@ class LocalizationTests(unittest.TestCase):
         self.assertIn('page->Name = Template->Name;',source)
         self.assertIn('item.Text = (PWSTR)PhLocalizeString(name->Buffer);',source)
         self.assertIn('PhEqualStringRef(&page->Name, Name, TRUE)',source)
-        source=(ROOT/'phlib/graphprp.c').read_text(encoding='utf-8-sig')
+        source=(ROOT/'phlib/controls/propwnd.c').read_text(encoding='utf-8-sig')
         self.assertIn('item.Text = (PWSTR)PhLocalizeString(page->Name);',source)
         self.assertIn('page->Id = PhCreateString(Descriptor->Id ? Descriptor->Id : Descriptor->Name);',source)
         source=(ROOT/'phlib/tabnew.c').read_text(encoding='utf-8-sig')
@@ -541,7 +578,10 @@ class LocalizationTests(unittest.TestCase):
         from column_sources import collect
         rows=list(collect())
         self.assertFalse([r for r in rows if r[3] in {'variable-producer-pending','literal-preserved-or-review'}])
-        self.assertEqual(sum(r[3]=='layout-only' for r in rows),10)
+        self.assertEqual(sum(r[3]=='layout-only' for r in rows),13)
+        for relative in ('SystemInformer/appgroup.c', 'SystemInformer/proctree.c',
+                         'plugins/ExtendedTools/treeext.c'):
+            self.assertTrue(any(r[0] == relative and r[3] == 'layout-only' for r in rows))
         self.assertTrue(any(r[3]=='table-lookup' for r in rows))
         self.assertTrue(any(r[3]=='forwarded-display-copy' for r in rows))
 
@@ -759,6 +799,108 @@ class LocalizationTests(unittest.TestCase):
         schema = json.loads((ROOT / 'SystemInformer/resources/settings.schema.json').read_text(encoding='utf-8'))
         self.assertEqual(schema['properties']['InterfaceLanguage']['enum'], ['804', '409'])
 
+    def test_floating_monitor_choices_keep_numeric_identity_and_localized_labels(self):
+        from combo_labels import TABLES
+        from localize import preserved
+        header = (ROOT / 'SystemInformer/include/floatingball.h').read_text(encoding='utf-8-sig')
+        enum = re.search(r'typedef enum _PH_FLOATINGBALL_METRIC\s*\{(.*?)\}', header, re.S)[1]
+        self.assertEqual(re.findall(r'PhFloatingBallMetric\w+', enum), [
+            'PhFloatingBallMetricCpu', 'PhFloatingBallMetricMemory', 'PhFloatingBallMetricIoRead',
+            'PhFloatingBallMetricIoWrite', 'PhFloatingBallMetricProcesses',
+            'PhFloatingBallMetricNone', 'PhFloatingBallMetricMax'])
+        self.assertNotIn('=', enum, 'Persisted metric values must keep their sequential numeric identity')
+        source = (ROOT / 'SystemInformer/options.c').read_text(encoding='utf-8-sig')
+        self.assertEqual(TABLES['SystemInformer/options.c'], ['metricLabels', 'sectionLabels'])
+        values = resolved_catalog()
+        for table, expected in {
+                'metricLabels': ['CPU usage', 'Physical memory usage', 'System I/O read rate',
+                                 'System I/O write rate', 'Process count'],
+                'sectionLabels': ['CPU', 'Physical memory', 'I/O']}.items():
+            body = re.search(r'\b' + table + r'\[\]\s*=\s*\{(.*?)\};', source, re.S)[1]
+            labels = [json.loads(token[1:]) for token in re.findall(r'L"(?:[^"\\]|\\.)*"', body)]
+            self.assertEqual(labels, expected)
+            for label in labels:
+                self.assertTrue(values.get(label) or preserved(label), label)
+        for control, table in [('PRIMARY', 'metricLabels'), ('SECONDARY', 'metricLabels'),
+                               ('RING', 'metricLabels'), ('CLICK_SECTION', 'sectionLabels')]:
+            self.assertIn(f'ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_{control}), PhLocalizeString({table}[i]));', source)
+        self.assertIn('ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_SECONDARY), PhLocalizeString(L"Do not show"));', source)
+        self.assertNotIn('ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_PRIMARY), PhLocalizeString(L"Do not show"));', source)
+        self.assertIn('IDC_FLOATING_PRIMARY, PhFloatingBallMetricProcesses, PhFloatingBallMetricCpu', source)
+        self.assertIn('IDC_FLOATING_SECONDARY, PhFloatingBallMetricNone, PhFloatingBallMetricMemory', source)
+        self.assertIn('selection >= 0 && (ULONG)selection <= Maximum', source)
+        self.assertIn('PhOptionsCreateSection(L"Floating monitor", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTFLOATINGBALL), PhpOptionsFloatingBallDlgProc, NULL);', source)
+
+    def test_floating_monitor_setting_defaults_and_constraints_agree(self):
+        header = (ROOT / 'SystemInformer/include/phsettings.h').read_text(encoding='utf-8-sig')
+        code = (ROOT / 'SystemInformer/settings.c').read_text(encoding='utf-8-sig')
+        source = json.loads((ROOT / 'SystemInformer/resources/settings.schema.json').read_text(encoding='utf-8'))['properties']
+        chinese = json.loads((ROOT / 'SystemInformer/resources/settings.schema.zh-CN.json').read_text(encoding='utf-8'))['properties']
+        names = dict(re.findall(r'#define\s+(SETTING_FLOATING_BALL_\w+)\s+L"([^"]+)"', header))
+        defaults = dict(re.findall(r'PhpAddIntegerSetting\((SETTING_FLOATING_BALL_\w+), L"([^"]+)"\)', code))
+        choices = {'PRIMARY_METRIC': (0, 4), 'SECONDARY_METRIC': (1, 5), 'RING_METRIC': (0, 1),
+                   'CLICK_SECTION': (0, 2), 'DOCK_EDGE': (0, 4)}
+        for suffix, (default, maximum) in choices.items():
+            with self.subTest(setting=suffix):
+                key = names['SETTING_FLOATING_BALL_' + suffix]
+                prop = source[key]
+                self.assertEqual(int(defaults['SETTING_FLOATING_BALL_' + suffix], 16), default)
+                self.assertEqual(int(prop['default'], 16), default)
+                string = next(item for item in prop['anyOf'] if item['type'] == 'string')
+                number = next(item for item in prop['anyOf'] if item['type'] == 'integer')
+                self.assertEqual([int(value, 16) for value in string['enum']], list(range(maximum + 1)))
+                self.assertEqual((number['minimum'], number['maximum']), (0, maximum))
+        for suffix, default, minimum, maximum in [('SIZE', 84, 64, 160), ('OPACITY', 100, 40, 100)]:
+            key = names['SETTING_FLOATING_BALL_' + suffix]
+            prop = source[key]
+            self.assertEqual(int(defaults['SETTING_FLOATING_BALL_' + suffix], 16), default)
+            self.assertEqual(int(prop['default'], 16), default)
+            number = next(item for item in prop['anyOf'] if item['type'] == 'integer')
+            self.assertEqual((number['minimum'], number['maximum']), (minimum, maximum))
+        for key in names.values():
+            self.assertEqual({k: v for k, v in source[key].items() if k != 'description'},
+                             {k: v for k, v in chinese[key].items() if k != 'description'}, key)
+            self.assertRegex(chinese[key]['description'], r'[\u4e00-\u9fff]', key)
+        options = (ROOT / 'SystemInformer/options.c').read_text(encoding='utf-8-sig')
+        callback = re.search(r'static VOID PhpOptionsNotifyChangeCallback\([^;]+?\)\s*\{(.*?)\n\}', options, re.S)[1]
+        self.assertLess(callback.index('PhUpdateCachedSettings();'), callback.index('PhApplyFloatingBallSettings();'))
+        self.assertLess(callback.index('PhApplyFloatingBallSettings();'), callback.index('SystemInformer_SaveAllSettings();'))
+
+    def test_floating_monitor_bilingual_dialog_keeps_controls_and_unsorted_choices(self):
+        pages = []
+        for name in ['SystemInformer.rc', 'SystemInformer.zh-CN.rcinc']:
+            source = (ROOT / 'SystemInformer' / name).read_text(encoding='utf-8-sig')
+            page = next(lines for _, lines in blocks(source) if lines[0].startswith('IDD_OPTFLOATINGBALL DIALOGEX'))
+            pages.append(page)
+        english, chinese = pages
+        english_text = list(text_tokens(english))
+        chinese_text = list(text_tokens(chinese))
+        self.assertEqual(len(english_text), len(chinese_text))
+        values = resolved_catalog()
+        for (index, match, caption), (zh_index, zh_match, translated) in zip(english_text, chinese_text):
+            self.assertEqual(index, zh_index)
+            self.assertEqual(translated, translate_ui(caption, values) or caption)
+            english[index] = english[index][:match.start()] + '"<caption>"' + english[index][match.end():]
+            chinese[index] = chinese[index][:zh_match.start()] + '"<caption>"' + chinese[index][zh_match.end():]
+        self.assertEqual(english, chinese, 'Translation must preserve control IDs, sizes and styles')
+        page = ''.join(english)
+        for control in ['PRIMARY', 'SECONDARY', 'RING', 'CLICK_SECTION']:
+            line = next(line for line in english if re.match(r'\s*COMBOBOX\s+IDC_FLOATING_' + control + r'\b', line))
+            self.assertIn('CBS_DROPDOWNLIST', line)
+            self.assertNotIn('CBS_SORT', line, 'Alphabetic sorting would change the persisted metric value')
+        resource_header = (ROOT / 'SystemInformer/resource.h').read_text(encoding='utf-8-sig')
+        ids = dict(re.findall(r'#define\s+((?:IDC_FLOATING_\w+|IDD_OPTFLOATINGBALL))\s+(\d+)', resource_header))
+        used = set(re.findall(r'\bIDC_FLOATING_\w+', page)) | {'IDD_OPTFLOATINGBALL'}
+        self.assertEqual(used, set(ids))
+        self.assertEqual(len(ids), len(set(ids.values())), 'Floating monitor control IDs must remain distinct')
+        options = (ROOT / 'SystemInformer/options.c').read_text(encoding='utf-8-sig')
+        size_header = (ROOT / 'SystemInformer/include/floatingball.h').read_text(encoding='utf-8-sig')
+        for name, value in re.findall(r'#define\s+(PH_FLOATING_BALL_\w+_SIZE)\s+(\d+)', size_header):
+            options = re.sub(r'\b' + name + r'\b', value, options)
+        for suffix, minimum, maximum, default in [('SIZE', 64, 160, 84), ('OPACITY', 40, 100, 100)]:
+            self.assertIn(f'IDC_FLOATING_{suffix}_SPIN, UDM_SETRANGE32, {minimum}, {maximum}', options)
+            self.assertIn(f'PhpFloatingBallNumericValue(hwndDlg, IDC_FLOATING_{suffix}, {minimum}, {maximum}, {default})', options)
+
     def test_reviewed_static_tables_have_exact_catalog_keys(self):
         from localize import context_catalog
         translations = catalog()
@@ -966,11 +1108,11 @@ class LocalizationTests(unittest.TestCase):
         source = (ROOT / 'phlib/localization.c').read_text(encoding='utf-8-sig')
         body = source[source.index('PH_STRINGREF NTAPI PhLocalizeStringRef('):]
         self.assertIn('result = *EnglishText;', body)
-        self.assertIn('copy = PhCreateString2(EnglishText);', body)
-        self.assertIn('if (translated != copy->Buffer)', body)
-        self.assertIn('PhInitializeStringRefLongHint(&result, translated);', body)
-        self.assertIn('PhDereferenceObject(copy);', body)
-        self.assertNotIn('result.Buffer = copy->Buffer', body)
+        self.assertNotIn('PhCreateString', body)
+        self.assertNotIn('PhAllocate', body)
+        native = (ROOT / 'tools/tests/phlib-test/t_localization.c').read_text(encoding='utf-8-sig')
+        self.assertIn('PAGE_NOACCESS', native)
+        self.assertIn('result.Buffer == embedded', native)
         header = (ROOT / 'phlib/include/treenew.h').read_text(encoding='utf-8-sig')
         self.assertIn('PH_STRINGREF displayText = PhLocalizeStringRef(EnglishText);', header)
         tree = (ROOT / 'phlib/treenew.c').read_text(encoding='utf-8-sig')

@@ -27,7 +27,7 @@ DATA = {
 
 
 def entries():
-    for path in tracked():
+    for path in tracked(include_untracked=True):
         if path.suffix.lower() not in {'.md', '.txt'}:
             continue
         relative = path.relative_to(ROOT).as_posix()

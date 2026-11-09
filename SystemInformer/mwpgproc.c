@@ -532,52 +532,51 @@ VOID PhMwpSetProcessMenuPriorityChecks(
     _In_ BOOLEAN SetPagePriority
     )
 {
-    HANDLE processHandle;
+    PPH_PROCESS_ITEM processItem;
     UCHAR priorityClass = PROCESS_PRIORITY_CLASS_UNKNOWN;
     IO_PRIORITY_HINT ioPriority = ULONG_MAX;
     ULONG pagePriority = ULONG_MAX;
     ULONG id = 0;
 
-    if (NT_SUCCESS(PhOpenProcess(
-        &processHandle,
-        PROCESS_QUERY_LIMITED_INFORMATION,
-        ProcessId
-        )))
+    if (processItem = PhReferenceProcessItem(ProcessId))
     {
-        if (SetPriority)
+        if (processItem->QueryHandle)
         {
-            if (!NT_SUCCESS(PhGetProcessPriorityClass(
-                processHandle,
-                &priorityClass
-                )))
+            if (SetPriority)
             {
-                priorityClass = PROCESS_PRIORITY_CLASS_UNKNOWN;
+                if (!NT_SUCCESS(PhGetProcessPriorityClass(
+                    processItem->QueryHandle,
+                    &priorityClass
+                    )))
+                {
+                    priorityClass = PROCESS_PRIORITY_CLASS_UNKNOWN;
+                }
+            }
+
+            if (SetIoPriority)
+            {
+                if (!NT_SUCCESS(PhGetProcessIoPriority(
+                    processItem->QueryHandle,
+                    &ioPriority
+                    )))
+                {
+                    ioPriority = ULONG_MAX;
+                }
+            }
+
+            if (SetPagePriority)
+            {
+                if (!NT_SUCCESS(PhGetProcessPagePriority(
+                    processItem->QueryHandle,
+                    &pagePriority
+                    )))
+                {
+                    pagePriority = ULONG_MAX;
+                }
             }
         }
 
-        if (SetIoPriority)
-        {
-            if (!NT_SUCCESS(PhGetProcessIoPriority(
-                processHandle,
-                &ioPriority
-                )))
-            {
-                ioPriority = ULONG_MAX;
-            }
-        }
-
-        if (SetPagePriority)
-        {
-            if (!NT_SUCCESS(PhGetProcessPagePriority(
-                processHandle,
-                &pagePriority
-                )))
-            {
-                pagePriority = ULONG_MAX;
-            }
-        }
-
-        NtClose(processHandle);
+        PhDereferenceObject(processItem);
     }
 
     if (SetPriority && priorityClass != PROCESS_PRIORITY_CLASS_UNKNOWN)
@@ -1099,6 +1098,8 @@ VOID PhShowProcessContextMenu(
         PPH_EMENU menu;
         PPH_EMENU_ITEM item;
 
+        PhReferenceObjects(processes, numberOfProcesses);
+
         if (numberOfProcesses == 1 && processes[0]->ProcessId == SYSTEM_PROCESS_ID)
             menu = PhpCreateProcessMenu(TRUE);
         else
@@ -1107,6 +1108,12 @@ VOID PhShowProcessContextMenu(
         PhSetFlagsEMenuItem(menu, ID_PROCESS_PROPERTIES, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
 
         PhMwpInitializeProcessMenu(menu, processes, numberOfProcesses);
+        if (PhIsProcessGroupSelection())
+        {
+            PhModifyEMenuItem(PhFindEMenuItem(menu, 0, NULL, ID_PROCESS_TERMINATE),
+                PH_EMENU_MODIFY_TEXT, PH_EMENU_TEXT_OWNED,
+                PhDuplicateStringZ(PhLocalizeString(L"Terminate selected groups and processes\bDel")), NULL);
+        }
         PhInsertCopyCellEMenuItem(menu, ID_PROCESS_COPY, PhMwpProcessTreeNewHandle, ContextMenu->Column);
 
         if (PhPluginsEnabled)
@@ -1142,6 +1149,7 @@ VOID PhShowProcessContextMenu(
 
         PhDestroyEMenu(menu);
 
+        PhDereferenceObjects(processes, numberOfProcesses);
         PhFree(processes);
     }
 }
@@ -1410,6 +1418,10 @@ VOID PhMwpOnProcessesUpdated(
     PPH_PROVIDER_EVENT events;
     ULONG count;
     ULONG i;
+
+    // Keep queued membership changes until the next complete refresh after resume
+    if (!PhMwpUpdateAutomatically)
+        return;
 
     events = PhFlushProviderEventQueue(&PhMwpProcessEventQueue, RunId, &count);
 

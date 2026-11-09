@@ -661,6 +661,8 @@ static PPH_STRING PhpGetMemoryRegionUseText(
         return PhFormatString(PhpMemoryUseText(L"LEAP_SECOND_DATA", ForDisplay));
     case DesktopHeapRegion:
         return PhFormatString(PhpMemoryUseText(L"Desktop heap", ForDisplay));
+    case ShadowStackRegion:
+        return PhFormatString(PhpMemoryUseText(L"Shadow stack (thread %lu)", ForDisplay), HandleToUlong(MemoryItem->u.ShadowStack.ThreadId));
     default:
         return NULL;
     }

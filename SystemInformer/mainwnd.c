@@ -26,6 +26,7 @@
 
 #include <actions.h>
 #include <colsetmgr.h>
+#include <floatingball.h>
 #include <memsrch.h>
 #include <netlist.h>
 #include <netprv.h>
@@ -204,6 +205,15 @@ LRESULT CALLBACK PhMwpWndProc(
             PhMwpOnSettingChange(WindowHandle, (ULONG)wParam, (PWSTR)lParam);
         }
         break;
+    case WM_SYSCOLORCHANGE:
+        {
+            // Contrast themes change system colors even when a light/dark mode is forced.
+            if (PhEnableThemeSupport)
+                PhApplyThemeMode(PhGetIntegerSetting(SETTING_THEME_MODE), WindowHandle);
+            else
+                PhSetCurrentWindowTheme(PhWindowThemeSystem, WindowHandle);
+        }
+        break;
     case WM_COMMAND:
         {
             PhMwpOnCommand(WindowHandle, GET_WM_COMMAND_ID(wParam, lParam));
@@ -265,7 +275,7 @@ LRESULT CALLBACK PhMwpWndProc(
         break;
     case WM_DPICHANGED:
         {
-            PhMwpOnDpiChanged(WindowHandle, LOWORD(wParam));
+            PhMwpOnDpiChanged(WindowHandle, LOWORD(wParam), (PRECT)lParam);
         }
         break;
     case WM_NCPAINT:
@@ -381,6 +391,9 @@ PPH_STRING PhMwpInitializeWindowTitle(
 
     if (PhGetOwnTokenAttributes().ElevationType == TokenElevationTypeFull)
         PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L" (Administrator)"));
+
+    if (!PhMwpUpdateAutomatically)
+        PhAppendStringBuilder2(&stringBuilder, PhLocalizeString(L" (Refreshing paused)"));
 
     return PhFinalStringBuilderString(&stringBuilder);
 }
@@ -514,6 +527,7 @@ VOID PhMwpShowWindow(
     {
         PhPinMiniInformation(MiniInfoManualPinType, 1, 0, PH_MINIINFO_LOAD_POSITION, NULL, NULL);
     }
+    PhInitializeFloatingBall();
 }
 
 /**
@@ -544,6 +558,26 @@ VOID PhMwpSetUpdateAutomatically(
     if (PhPluginsEnabled)
     {
         PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackUpdateAutomatically), UlongToPtr(PhMwpUpdateAutomatically));
+    }
+
+    if (PhMainWndHandle)
+    {
+        PPH_STRING windowTitle;
+
+        if (windowTitle = PhMwpInitializeWindowTitle())
+        {
+            PhSetWindowText(PhMainWndHandle, PhGetString(windowTitle));
+            PhDereferenceObject(windowTitle);
+        }
+    }
+
+    if (PhMwpUpdateAutomatically)
+    {
+        // Resume with a complete provider pass so retained UI events are drained
+        PhBoostProvider(&PhMwpProcessProviderRegistration, NULL);
+        PhBoostProvider(&PhMwpServiceProviderRegistration, NULL);
+        if (PhGetEnabledProvider(&PhMwpNetworkProviderRegistration))
+            PhBoostProvider(&PhMwpNetworkProviderRegistration, NULL);
     }
 }
 
@@ -638,7 +672,7 @@ VOID PhMwpInitializeControls(
     TabControlHandle = PhCreateWindow(
         MAKEINTATOM(PhTabNewWindowAtom),
         NULL,
-        WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE | TNS_TOP | TNS_MULTILINE | TNS_FIXEDWIDTH | TNS_REORDER,
+        WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE | TNS_TOP | TNS_MULTILINE | TNS_REORDER,
         x,
         y,
         width,
@@ -787,6 +821,7 @@ VOID PhMwpOnDestroy(
     )
 {
     PhMainWndExiting = TRUE;
+    PhUninitializeFloatingBall();
 
     // Notify pages and plugins that we are shutting down.
 
@@ -865,7 +900,14 @@ VOID PhMwpOnSettingChange(
         if (oldFont) DeleteFont(oldFont);
     }
 
-    if (Action == 0 && Metric && PhEqualStringZ(Metric, L"ImmersiveColorSet", TRUE))
+    if (Action == SPI_SETHIGHCONTRAST)
+    {
+        if (PhEnableThemeSupport)
+            PhApplyThemeMode(PhGetIntegerSetting(SETTING_THEME_MODE), WindowHandle);
+        else
+            PhSetCurrentWindowTheme(PhWindowThemeSystem, WindowHandle);
+    }
+    else if (Action == 0 && Metric && PhEqualStringZ(Metric, L"ImmersiveColorSet", TRUE))
     {
         // The user toggled the Windows light/dark preference. In Automatic mode
         // re-theme all open windows live to match.
@@ -1425,6 +1467,14 @@ VOID PhMwpOnCommand(
             PhExpandAllProcessNodes(FALSE);
         }
         break;
+    case ID_VIEW_GROUPSAMEPROCESSES:
+        {
+            PhSetProcessGrouping(!PhGetProcessGrouping());
+        }
+        break;
+    case ID_VIEW_FLOATINGBALL:
+        PhSetFloatingBallEnabled(!PhIsFloatingBallEnabled());
+        break;
     case ID_VIEW_EXPANDALL:
         {
             PhExpandAllProcessNodes(TRUE);
@@ -1510,6 +1560,9 @@ VOID PhMwpOnCommand(
         break;
     case ID_VIEW_REFRESH:
         {
+            if (!PhMwpUpdateAutomatically)
+                break;
+
             PhBoostProvider(&PhMwpProcessProviderRegistration, NULL);
             PhBoostProvider(&PhMwpServiceProviderRegistration, NULL);
 
@@ -1937,9 +1990,23 @@ VOID PhMwpOnCommand(
 
             if (PhGetSelectedProcessItems(&processes, &numberOfProcesses))
             {
+                BOOLEAN confirmed = TRUE;
+
                 PhReferenceObjects(processes, numberOfProcesses);
 
-                if (PhUiTerminateProcesses(WindowHandle, processes, numberOfProcesses))
+                // A collapsed group must still prompt when ordinary warnings are disabled.
+                if (PhIsProcessGroupSelection() && !PhGetIntegerSetting(SETTING_ENABLE_WARNINGS))
+                {
+                    confirmed = PhShowConfirmMessage(
+                        WindowHandle,
+                        PhLocalizeString(L"terminate"),
+                        PhaFormatString(PhLocalizeString(L"all %lu selected processes"), numberOfProcesses)->Buffer,
+                        PhLocalizeString(L"Terminating a process will cause unsaved data to be lost."),
+                        FALSE
+                        );
+                }
+
+                if (confirmed && PhUiTerminateProcesses(WindowHandle, processes, numberOfProcesses))
                     PhDeselectAllProcessNodes();
 
                 PhDereferenceObjects(processes, numberOfProcesses);
@@ -3099,11 +3166,14 @@ VOID PhMwpOnDeviceChanged(
  * Handles the DPI change event for the specified window.
  *
  * \param WindowHandle Handle to the window whose DPI has changed.
- * \param WindowDpi The new DPI value for the window.
+ * \param WindowDpi The new DPI value for the window, or zero to query the current DPI.
+ * \param SuggestedRect The suggested window rectangle, or NULL when the message was sent
+ * to refresh the window metrics (e.g. by a plugin) rather than by the system.
  */
 VOID PhMwpOnDpiChanged(
     _In_ HWND WindowHandle,
-    _In_ LONG WindowDpi
+    _In_ LONG WindowDpi,
+    _In_opt_ PRECT SuggestedRect
     )
 {
     PhMwpInitializeMetrics(WindowHandle, WindowDpi);
@@ -3133,7 +3203,20 @@ VOID PhMwpOnDpiChanged(
         PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackWindowNotifyEvent), &message);
     }
 
-    InvalidateRect(WindowHandle, NULL, TRUE);
+    if (SuggestedRect)
+    {
+        SetWindowPos(
+            WindowHandle,
+            NULL,
+            SuggestedRect->left,
+            SuggestedRect->top,
+            SuggestedRect->right - SuggestedRect->left,
+            SuggestedRect->bottom - SuggestedRect->top,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW
+            );
+    }
+
+    RedrawWindow(WindowHandle, NULL, NULL, RDW_ERASE | RDW_FRAME | RDW_INVALIDATE | RDW_ALLCHILDREN);
 }
 
 /**
@@ -3276,8 +3359,8 @@ LRESULT PhMwpOnUserMessage(
         break;
     case WM_PH_INVOKE:
         {
-            PhProcessInvokeQueue();
             InterlockedExchange(&PhMainThreadInvokePending, 0);
+            PhProcessInvokeQueue();
         }
         break;
     case WM_PH_UPDATE_FONT:
@@ -3352,6 +3435,8 @@ VOID PhMwpSaveSettings(
     )
 {
     NTSTATUS status;
+
+    PhSaveFloatingBallSettings();
 
     PhMwpNotifyAllPages(MainTabPageSaveSettings, NULL, NULL);
     PhMwpSaveTabLayoutSetting();
@@ -3577,42 +3662,6 @@ BOOLEAN PhMwpExecuteComputerCommand(
 }
 
 /**
- * Determines whether the specified window is overlapped by other windows.
- *
- * \param WindowHandle Handle to the window to check for overlap.
- * \return TRUE if the window is overlapped by other windows; FALSE otherwise.
- */
-BOOLEAN PhMwpIsWindowOverlapped(
-    _In_ HWND WindowHandle
-    )
-{
-    RECT rectThisWindow = { 0 };
-    RECT rectOtherWindow = { 0 };
-    RECT rectIntersection = { 0 };
-    HWND windowHandle = WindowHandle;
-
-    if (!PhGetWindowRect(WindowHandle, &rectThisWindow))
-        return FALSE;
-
-    while ((windowHandle = GetWindow(windowHandle, GW_HWNDPREV)) && windowHandle != WindowHandle)
-    {
-        if (!(PhGetWindowStyle(windowHandle) & WS_VISIBLE))
-            continue;
-
-        if (!PhGetWindowRect(windowHandle, &rectOtherWindow))
-            continue;
-
-        if (!(PhGetWindowStyleEx(windowHandle) & WS_EX_TOPMOST) &&
-            PhIntersectRect(&rectIntersection, &rectThisWindow, &rectOtherWindow))
-        {
-            return TRUE;
-        }
-    }
-
-    return FALSE;
-}
-
-/**
  * Activates the specified window.
  *
  * \param WindowHandle Handle to the window to be activated.
@@ -3630,7 +3679,7 @@ VOID PhMwpActivateWindow(
     }
     else if (IsWindowVisible(WindowHandle))
     {
-        if (Toggle && !PhMwpIsWindowOverlapped(WindowHandle))
+        if (Toggle && !PhIsWindowOverlapped(WindowHandle))
             ShowWindow(WindowHandle, SW_HIDE);
         else
             SetForegroundWindow(WindowHandle);
@@ -3733,6 +3782,10 @@ PPH_EMENU PhpCreateViewMenu(
 
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_SYSTEMINFORMATION, PhLocalizeString(L"System &information\bCtrl+I"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_TRAYICONS, PhLocalizeString(L"&Tray icons"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(PhIsFloatingBallEnabled() ? PH_EMENU_CHECKED : 0,
+        ID_VIEW_FLOATINGBALL, PhLocalizeString(L"&Floating monitor"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(PhGetProcessGrouping() ? PH_EMENU_CHECKED : 0,
+        ID_VIEW_GROUPSAMEPROCESSES, PhLocalizeString(L"&Group by application"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuSeparator(), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_SECTIONPLACEHOLDER, L"<section placeholder>", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuSeparator(), ULONG_MAX);
@@ -3762,7 +3815,9 @@ PPH_EMENU PhpCreateViewMenu(
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_UPDATEINTERVAL_VERYSLOW, PhLocalizeString(L"&Very slow (10s)"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, menuItem, ULONG_MAX);
 
-    PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_UPDATEAUTOMATICALLY, PhLocalizeString(L"Refresh a&utomatically\bF6"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_UPDATEAUTOMATICALLY,
+        PhMwpUpdateAutomatically ? PhLocalizeString(L"&Pause refreshing\bF6") : PhLocalizeString(L"&Resume refreshing\bF6"),
+        NULL, NULL), ULONG_MAX);
 
     return ViewMenu;
 }
@@ -4497,8 +4552,19 @@ VOID PhMwpInitializeSubMenu(
         if (id != ULONG_MAX && (menuItem = PhFindEMenuItem(Menu, PH_EMENU_FIND_DESCEND, NULL, id)))
             menuItem->Flags |= PH_EMENU_CHECKED | PH_EMENU_RADIOCHECK;
 
-        if (PhMwpUpdateAutomatically && (menuItem = PhFindEMenuItem(Menu, 0, NULL, ID_VIEW_UPDATEAUTOMATICALLY)))
-            menuItem->Flags |= PH_EMENU_CHECKED;
+        if (menuItem = PhFindEMenuItem(Menu, 0, NULL, ID_VIEW_UPDATEAUTOMATICALLY))
+        {
+            PhModifyEMenuItem(menuItem, PH_EMENU_MODIFY_TEXT, 0,
+                PhMwpUpdateAutomatically ? (PWSTR)PhLocalizeString(L"&Pause refreshing\bF6") : (PWSTR)PhLocalizeString(L"&Resume refreshing\bF6"),
+                NULL);
+        }
+        if (menuItem = PhFindEMenuItem(Menu, 0, NULL, ID_VIEW_REFRESH))
+        {
+            if (PhMwpUpdateAutomatically)
+                menuItem->Flags &= ~PH_EMENU_DISABLED;
+            else
+                menuItem->Flags |= PH_EMENU_DISABLED;
+        }
     }
     else if (Index == PH_MENU_ITEM_LOCATION_TOOLS)
     {
@@ -5726,7 +5792,8 @@ NTSTATUS PhInvokeOnMainThread(
     // still ensuring the queue is processed (one message drains all items).
     if (InterlockedCompareExchange(&PhMainThreadInvokePending, 1, 0) == 0)
     {
-        PostMessage(PhMainWndHandle, WM_PH_INVOKE, 0, 0);
+        if (!PostMessage(PhMainWndHandle, WM_PH_INVOKE, 0, 0))
+            InterlockedExchange(&PhMainThreadInvokePending, 0);
     }
 
     return STATUS_SUCCESS;
@@ -5743,9 +5810,21 @@ VOID PhProcessInvokeQueue(
     )
 {
     PSLIST_ENTRY listEntry;
+    PSLIST_ENTRY nextEntry;
+    PSLIST_ENTRY orderedEntries = NULL;
     PPH_INVOKE_ENTRY entry;
 
     listEntry = RtlInterlockedFlushSList(&PhMainThreadInvokeQueue);
+
+    while (listEntry)
+    {
+        nextEntry = listEntry->Next;
+        listEntry->Next = orderedEntries;
+        orderedEntries = listEntry;
+        listEntry = nextEntry;
+    }
+
+    listEntry = orderedEntries;
 
     while (listEntry)
     {

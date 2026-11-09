@@ -85,6 +85,7 @@ EXTERN_C BOOLEAN EtEnableAvxSupport;
 #define SETTING_NAME_ENABLE_NPUPERFCOUNTERS (PLUGIN_NAME L".EnableNpuPerformanceCounters")
 #define SETTING_NAME_ENABLE_DISKPERFCOUNTERS (PLUGIN_NAME L".EnableDiskPerformanceCounters")
 #define SETTING_NAME_ENABLE_ETW_MONITOR (PLUGIN_NAME L".EnableEtwMonitor")
+#define SETTING_NAME_PROCESS_NETWORK_RATE_COLUMNS_INITIALIZED (PLUGIN_NAME L".ProcessNetworkRateColumnsInitialized")
 #define SETTING_NAME_ENABLE_GPU_MONITOR (PLUGIN_NAME L".EnableGpuMonitor")
 #define SETTING_NAME_ENABLE_NPU_MONITOR (PLUGIN_NAME L".EnableNpuMonitor")
 #define SETTING_NAME_ENABLE_FPS_MONITOR (PLUGIN_NAME L".EnableFpsMonitor")
@@ -305,6 +306,8 @@ typedef struct _ET_DISK_NODE
 
     PPH_STRING TooltipText;
     PPH_STRING ProcessNameText;
+    PPH_STRING ApplicationKey;
+    PPH_STRING ApplicationName;
     PH_STRINGREF TextCache[ETDSTNC_MAXIMUM];
 
     WCHAR ReadRateAverageText[PH_INT64_STR_LEN_1 + 5];
@@ -611,6 +614,7 @@ typedef struct _ET_PROCESS_BLOCK
     ULONG ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_MAX + 1];
 
     PH_QUEUED_LOCK TextCacheLock;
+    BOOLEAN GroupingTextCacheMode;
     BOOLEAN TextCacheValid[ETPRTNC_MAXIMUM + 1];
     SIZE_T TextCacheLength[ETPRTNC_MAXIMUM + 1];
     WCHAR TextCache[ETPRTNC_MAXIMUM + 1][64];
@@ -671,6 +675,13 @@ PET_NETWORK_BLOCK EtGetNetworkBlock(
 // etwstat
 
 // utils
+
+VOID EtFormatToBuffer(
+    _In_reads_(Count) PPH_FORMAT Format,
+    _In_ ULONG Count,
+    _In_ PET_PROCESS_BLOCK Block,
+    _In_ PPH_PLUGIN_TREENEW_MESSAGE Message
+    );
 
 VOID EtFormatInt64(
     _In_ ULONG64 Value,
@@ -797,9 +808,11 @@ BOOLEAN EtIsSoftwareDevice(
 
 extern BOOLEAN EtEtwEnabled;
 extern ULONG EtEtwStatus;
+extern volatile LONG EtEtwConsumerActive;
 
 // etwstat
 
+extern BOOLEAN EtDiskCountersEnabled;
 extern ULONG EtDiskReadCount;
 extern ULONG EtDiskWriteCount;
 extern ULONG EtNetworkReceiveCount;
@@ -1198,8 +1211,15 @@ VOID EtNpuMiniInformationInitializing(
 
 // treeext
 
+VOID EtInitializeProcessNetworkRateColumns(VOID);
+
 VOID EtProcessTreeNewInitializing(
     _In_ PVOID Parameter
+    );
+
+VOID NTAPI EtApplicationGroupValueCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
     );
 
 VOID EtProcessTreeNewMessage(

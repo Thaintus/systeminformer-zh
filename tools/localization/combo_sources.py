@@ -39,6 +39,14 @@ def observations():
             if relative in {'SystemInformer/options.c','tools/peview/options.c'} and expr in {'L"English"','L"\\x7b80\\x4f53\\x4e2d\\x6587"'}:
                 state='language-autonym-preserved'
                 reason='Languages display their own names. Item data stores LANGID; English/Chinese text is not the saved setting.'
+            elif relative=='SystemInformer/options.c' and api=='ComboBox_AddString' and (
+                    (expr=='PhLocalizeString(metricLabels[i])' and args[0][2] in {
+                        'GetDlgItem(hwndDlg, IDC_FLOATING_PRIMARY)',
+                        'GetDlgItem(hwndDlg, IDC_FLOATING_SECONDARY)',
+                        'GetDlgItem(hwndDlg, IDC_FLOATING_RING)'}) or
+                    (expr=='PhLocalizeString(sectionLabels[i])' and args[0][2]=='GetDlgItem(hwndDlg, IDC_FLOATING_CLICK_SECTION)')):
+                state='localized-numeric-selection'
+                reason='Floating monitor uses fixed metric/section arrays and unsorted dropdown lists. Localized captions are copied by ComboBox_AddString; initialization and saving use validated numeric indices, never caption text. Primary excludes hidden; secondary adds hidden at index 5; ring is CPU/memory and click section is CPU/physical memory/I/O. The reviewed metric enum header is a dependency.'
             elif expr=='PhSizeUnitNames[i]':
                 state='technical-unit-preserved'
                 reason='Standard byte-unit names; numeric selection index is saved. Do not translate technical unit symbols.'

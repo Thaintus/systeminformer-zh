@@ -1,0 +1,32 @@
+# Process runtime regression
+
+Run from a Visual Studio developer shell:
+
+```powershell
+python tools/tests/process-runtime-logic/run.py
+```
+
+Or pass `--vcvars C:/path/to/VC/Auxiliary/Build/vcvarsall.bat` and optionally
+`--arch x86`. `--case graph` and `--case sid` select one family. `--source-root`
+can select a captured pre-change source tree for failure reproduction. All
+generated C, objects and executables are kept in a dedicated temporary directory.
+
+The runner extracts current production graph allocation and draw guards, SID
+cache globals, equality/hash, read, slow resolution, bulk insertion and flush
+functions. It reports their SHA-256. GDI allocation/selection, LSA and cache
+storage use mocks, while concurrent workers use real Windows threads and locks.
+
+Graph cases cover successful buffer reuse; DC, DIB, null bits and both bitmap
+selection failure results; same-size recovery; zero/negative dimensions; and
+balanced bitmap/DC ownership. The draw endpoint rejects stale or wrong-size bits.
+
+SID cases cover misses, hits, LSA failures with null/empty/owned outputs, bulk duplicates, unresolved names,
+caller references surviving flush, a deliberately paused reader blocking flush,
+two simultaneous resolutions of one SID, and 9000 mixed operations across six
+threads. Mock storage asserts that cache access holds the appropriate lock and
+that LSA queries run without the cache lock. Reference and allocation counts
+including the returned pointer array must return to zero after each case.
+
+No application/plugin is built or launched and no real process action is used.
+These checks establish local resource and concurrency contracts; they do not
+replace GUI painting, live provider, Windows account lookup or device acceptance.

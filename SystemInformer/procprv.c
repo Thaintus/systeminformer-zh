@@ -189,6 +189,7 @@ PPH_LIST PhProcessRecordList = NULL;
 PH_QUEUED_LOCK PhProcessRecordListLock = PH_QUEUED_LOCK_INIT;
 
 static PPH_HASHTABLE PhpSidFullNameCacheHashtable = NULL;
+static PH_QUEUED_LOCK PhpSidFullNameCacheLock = PH_QUEUED_LOCK_INIT;
 static PPH_HASHTABLE PhpSidResolveQueue = NULL;
 static PH_QUEUED_LOCK PhpSidResolveQueueLock = PH_QUEUED_LOCK_INIT;
 
@@ -483,6 +484,9 @@ VOID PhpProcessItemDeleteProcedure(
     if (processItem->VerifySignerName) PhDereferenceObject(processItem->VerifySignerName);
     if (processItem->PackageFullName) PhDereferenceObject(processItem->PackageFullName);
     if (processItem->UserName) PhDereferenceObject(processItem->UserName);
+    PhClearReference(&processItem->ApplicationOwnerKey);
+    PhClearReference(&processItem->ApplicationOwnerName);
+    PhClearReference(&processItem->ApplicationOwnerDirectory);
 
     if (!PhSystemProcessorInformation.SingleProcessorGroup)
     {
@@ -759,6 +763,8 @@ VOID PhpBulkResolveSidsToCache(
 
     if (NT_SUCCESS(status))
     {
+        PhAcquireQueuedLockExclusive(&PhpSidFullNameCacheLock);
+
         if (!PhpSidFullNameCacheHashtable)
         {
             PhpSidFullNameCacheHashtable = PhCreateHashtable(
@@ -775,12 +781,25 @@ VOID PhpBulkResolveSidsToCache(
             {
                 PH_SID_FULL_NAME_CACHE_ENTRY newEntry;
 
-                newEntry.Sid = PhAllocateCopy(Sids[i], PhLengthSid(Sids[i]));
-                newEntry.FullName = fullNames[i];
-                PhAddEntryHashtable(PhpSidFullNameCacheHashtable, &newEntry);
+                newEntry.Sid = Sids[i];
+                if (!PhFindEntryHashtable(PhpSidFullNameCacheHashtable, &newEntry))
+                {
+                    newEntry.Sid = PhAllocateCopy(Sids[i], PhLengthSid(Sids[i]));
+                    newEntry.FullName = fullNames[i];
+                    PhAddEntryHashtable(PhpSidFullNameCacheHashtable, &newEntry);
+                    fullNames[i] = NULL;
+                }
             }
         }
 
+        PhReleaseQueuedLockExclusive(&PhpSidFullNameCacheLock);
+    }
+
+    // Failed lookups can still return allocated SDDL fallback names.
+    if (fullNames)
+    {
+        for (ULONG i = 0; i < Count; i++)
+            PhClearReference(&fullNames[i]);
         PhFree(fullNames);
     }
 }
@@ -838,22 +857,15 @@ PPH_STRING PhpGetSidFullNameCachedSlow(
     PPH_STRING fullName;
     PH_SID_FULL_NAME_CACHE_ENTRY newEntry;
 
-    if (PhpSidFullNameCacheHashtable)
-    {
-        PPH_SID_FULL_NAME_CACHE_ENTRY entry;
-        PH_SID_FULL_NAME_CACHE_ENTRY lookupEntry;
-
-        lookupEntry.Sid = Sid;
-        entry = PhFindEntryHashtable(PhpSidFullNameCacheHashtable, &lookupEntry);
-
-        if (entry)
-            return PhReferenceObject(entry->FullName);
-    }
+    if (fullName = PhpGetSidFullNameCached(Sid))
+        return fullName;
 
     fullName = PhGetSidFullName(Sid, TRUE, NULL);
 
     if (!fullName)
         return NULL;
+
+    PhAcquireQueuedLockExclusive(&PhpSidFullNameCacheLock);
 
     if (!PhpSidFullNameCacheHashtable)
     {
@@ -865,9 +877,15 @@ PPH_STRING PhpGetSidFullNameCachedSlow(
             );
     }
 
-    newEntry.Sid = PhAllocateCopy(Sid, PhLengthSid(Sid));
-    newEntry.FullName = PhReferenceObject(fullName);
-    PhAddEntryHashtable(PhpSidFullNameCacheHashtable, &newEntry);
+    newEntry.Sid = Sid;
+    if (!PhFindEntryHashtable(PhpSidFullNameCacheHashtable, &newEntry))
+    {
+        newEntry.Sid = PhAllocateCopy(Sid, PhLengthSid(Sid));
+        newEntry.FullName = PhReferenceObject(fullName);
+        PhAddEntryHashtable(PhpSidFullNameCacheHashtable, &newEntry);
+    }
+
+    PhReleaseQueuedLockExclusive(&PhpSidFullNameCacheLock);
 
     return fullName;
 }
@@ -876,6 +894,10 @@ PPH_STRING PhpGetSidFullNameCached(
     _In_ PCSID Sid
     )
 {
+    PPH_STRING fullName = NULL;
+
+    PhAcquireQueuedLockShared(&PhpSidFullNameCacheLock);
+
     if (PhpSidFullNameCacheHashtable)
     {
         PPH_SID_FULL_NAME_CACHE_ENTRY entry;
@@ -885,10 +907,11 @@ PPH_STRING PhpGetSidFullNameCached(
         entry = PhFindEntryHashtable(PhpSidFullNameCacheHashtable, &lookupEntry);
 
         if (entry)
-            return PhReferenceObject(entry->FullName);
+            fullName = PhReferenceObject(entry->FullName);
     }
 
-    return NULL;
+    PhReleaseQueuedLockShared(&PhpSidFullNameCacheLock);
+    return fullName;
 }
 
 VOID PhpFlushSidFullNameCache(
@@ -897,11 +920,18 @@ VOID PhpFlushSidFullNameCache(
 {
     PH_HASHTABLE_ENUM_CONTEXT enumContext;
     PPH_SID_FULL_NAME_CACHE_ENTRY entry;
+    PPH_HASHTABLE hashtable;
 
-    if (!PhpSidFullNameCacheHashtable)
+    PhAcquireQueuedLockExclusive(&PhpSidFullNameCacheLock);
+    hashtable = PhpSidFullNameCacheHashtable;
+    PhpSidFullNameCacheHashtable = NULL;
+    PhReleaseQueuedLockExclusive(&PhpSidFullNameCacheLock);
+
+    // Readers retain their string references before the old table is detached.
+    if (!hashtable)
         return;
 
-    PhBeginEnumHashtable(PhpSidFullNameCacheHashtable, &enumContext);
+    PhBeginEnumHashtable(hashtable, &enumContext);
 
     while (entry = PhNextEnumHashtable(&enumContext))
     {
@@ -909,7 +939,7 @@ VOID PhpFlushSidFullNameCache(
         PhDereferenceObject(entry->FullName);
     }
 
-    PhClearReference(&PhpSidFullNameCacheHashtable);
+    PhDereferenceObject(hashtable);
 }
 
 VOID PhpProcessQueryStage1(
@@ -1783,12 +1813,26 @@ VOID PhpFillProcessItem(
     }
 }
 
+static VOID PhpUpdateProcessNetworkCounters(_Inout_ PPH_PROCESS_ITEM ProcessItem)
+{
+    PROCESS_NETWORK_COUNTERS counters;
+
+    ProcessItem->NetworkCountersValid = FALSE;
+    if (WindowsVersion >= WINDOWS_11_24H2 && ProcessItem->QueryHandle &&
+        NT_SUCCESS(PhGetProcessNetworkIoCounters(ProcessItem->QueryHandle, &counters)))
+    {
+        ProcessItem->NetworkCounters = counters;
+        ProcessItem->NetworkCountersValid = TRUE;
+    }
+}
+
 VOID PhpUpdateDynamicInfoProcessItem(
     _In_ PPH_PROCESS_ITEM ProcessItem,
     _In_ PSYSTEM_PROCESS_INFORMATION Process
     )
 {
     ProcessItem->BasePriority = Process->BasePriority;
+    PhpUpdateProcessNetworkCounters(ProcessItem);
 
     if (ProcessItem->QueryHandle)
     {
@@ -1799,15 +1843,6 @@ VOID PhpUpdateDynamicInfoProcessItem(
             ProcessItem->PriorityClass = priorityClass;
         }
 
-        if (WindowsVersion >= WINDOWS_11_24H2)
-        {
-            PROCESS_NETWORK_COUNTERS networkCounters;
-
-            if (NT_SUCCESS(PhGetProcessNetworkIoCounters(ProcessItem->QueryHandle, &networkCounters)))
-            {
-                ProcessItem->NetworkCounters = networkCounters;
-            }
-        }
     }
     else
     {

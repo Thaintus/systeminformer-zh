@@ -555,5 +555,29 @@
     "literals": [
       "Private, "
     ]
+  },
+  {
+    "file": "SystemInformer/netsup.c",
+    "category": "identifier",
+    "reason": "PhConvertInterfaceLuidToNameW returns the native interface name built from the interface type and LUID index. The iftype fallback prefix is an API identifier, not a display caption.",
+    "literals": [
+      "iftype%I64u"
+    ]
+  },
+  {
+    "file": "SystemInformer/netsup.c",
+    "category": "path",
+    "reason": "PhGetInterfaceInfo fills IP_ADAPTER_INDEX_MAP.Name with the native TCPIP device path derived from the interface GUID. Preserve the device namespace and GUID formatting.",
+    "literals": [
+      "\\DEVICE\\TCPIP_%s"
+    ]
+  },
+  {
+    "file": "SystemInformer/thrdctx.c",
+    "category": "technical-notation",
+    "reason": "PhThreadFrameContextFormatCetUMsr decodes CET register bits and the legacy bitmap base mask. Bitmap=0x identifies a numeric register field alongside fixed CET bit mnemonics; the surrounding CET shadow stack group title is localized separately.",
+    "literals": [
+      "Bitmap=0x%I64x "
+    ]
   }
 ]

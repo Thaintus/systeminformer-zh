@@ -122,7 +122,8 @@ BOOLEAN PhMwpServicesPageCallback(
                 PPH_EMENU groupMenu;
                 ULONG groupMode = PhGetServiceTreeListGroupMode();
 
-                groupMenu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Group services by"), NULL, NULL);
+                groupMenu = PhCreateEMenuItem(PhIsApplicationGroupingEnabled() ? PH_EMENU_DISABLED : 0,
+                    0, PhLocalizeString(L"&Group services by"), NULL, NULL);
                 PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
                 PhInsertEMenuItem(menu, groupMenu, ULONG_MAX);
 
@@ -819,6 +820,10 @@ VOID PhMwpOnServicesUpdated(
     PPH_PROVIDER_EVENT events;
     ULONG count;
     ULONG i;
+
+    // Keep queued membership changes until the next complete refresh after resume
+    if (!PhMwpUpdateAutomatically)
+        return;
 
     events = PhFlushProviderEventQueue(&PhMwpServiceEventQueue, RunId, &count);
 

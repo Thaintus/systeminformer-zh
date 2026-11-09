@@ -67,6 +67,9 @@ VOID PhCmDeleteManager(
         column = CONTAINING_RECORD(listEntry, PH_CM_COLUMN, ListEntry);
         listEntry = listEntry->Flink;
 
+        if (column->HeaderTextCache)
+            PhFree(column->HeaderTextCache);
+
         PhFree(column);
     }
 
@@ -103,7 +106,6 @@ PPH_CM_COLUMN PhCmCreateColumn(
     column->SubId = SubId;
     column->Context = Context;
     column->SortFunction = SortFunction;
-    InsertTailList(&Manager->ColumnListHead, &column->ListEntry);
 
     memset(&tnColumn, 0, sizeof(PH_TREENEW_COLUMN));
     tnColumn.Id = column->Id;
@@ -116,7 +118,15 @@ PPH_CM_COLUMN PhCmCreateColumn(
     tnColumn.Alignment = Column->Alignment;
     tnColumn.DisplayIndex = Column->Visible ? Column->DisplayIndex : ULONG_MAX;
     tnColumn.TextFlags = Column->TextFlags;
-    TreeNew_AddColumn(Manager->Handle, &tnColumn);
+    tnColumn.HeaderTextCache = Column->HeaderTextCache;
+    if (!TreeNew_AddColumn(Manager->Handle, &tnColumn))
+    {
+        PhFree(column);
+        return NULL;
+    }
+
+    column->HeaderTextCache = Column->HeaderTextCache;
+    InsertTailList(&Manager->ColumnListHead, &column->ListEntry);
 
     return column;
 }

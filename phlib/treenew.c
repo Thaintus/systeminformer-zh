@@ -176,6 +176,34 @@ BOOLEAN PhpTnpInvalidateRows(
     return TRUE;
 }
 
+static VOID PhpTnpInvalidateFocusNode(
+    _In_ PPH_TREENEW_CONTEXT Context
+    )
+{
+    // Restructuring may have invalidated every node pointer, including FocusNode.
+    if (Context->SuspendUpdateStructure)
+    {
+        PhpTnpInvalidateContent(Context);
+        return;
+    }
+
+    if (Context->FocusNode)
+        PhpTnpInvalidateRows(Context, Context->FocusNode->Index, Context->FocusNode->Index);
+}
+
+static VOID PhpTnpSetFocusNode(
+    _In_ PPH_TREENEW_CONTEXT Context,
+    _In_opt_ PPH_TREENEW_NODE Node
+    )
+{
+    if (Context->FocusNode == Node)
+        return;
+
+    PhpTnpInvalidateFocusNode(Context);
+    Context->FocusNode = Node;
+    PhpTnpInvalidateFocusNode(Context);
+}
+
 VOID PhpTnpInvalidateSelectedRows(
     _In_ PPH_TREENEW_CONTEXT Context
     )
@@ -509,8 +537,9 @@ LRESULT CALLBACK PhTnpWndProc(
         {
             context->HasFocus = TRUE;
 
-            // Only selected rows change appearance with the focus state. (dmex)
+            // An unselected row can still own the keyboard focus (Ctrl+navigation).
             PhpTnpInvalidateSelectedRows(context);
+            PhpTnpInvalidateFocusNode(context);
         }
         return 0;
     case WM_KILLFOCUS:
@@ -523,10 +552,20 @@ LRESULT CALLBACK PhTnpWndProc(
             // Immediately hide tooltip on focus loss.
             PhTnpPopTooltip(context);
 
-            // Only selected rows change appearance with the focus state. (dmex)
             PhpTnpInvalidateSelectedRows(context);
+            PhpTnpInvalidateFocusNode(context);
         }
         return 0;
+    case WM_UPDATEUISTATE:
+        {
+            ULONG oldUiState = (ULONG)SendMessage(WindowHandle, WM_QUERYUISTATE, 0, 0);
+            LRESULT result = DefWindowProc(WindowHandle, WindowMessage, wParam, lParam);
+
+            if ((oldUiState ^ (ULONG)SendMessage(WindowHandle, WM_QUERYUISTATE, 0, 0)) & UISF_HIDEFOCUS)
+                PhpTnpInvalidateFocusNode(context);
+
+            return result;
+        }
     case WM_SETCURSOR:
         {
             if (PhTnpOnSetCursor(WindowHandle, context, (HWND)wParam, LOWORD(lParam), HIWORD(lParam)))
@@ -1695,7 +1734,7 @@ VOID PhTnpOnXxxButtonXxx(
         if (hitTest.Flags & TN_HIT_ITEM)
         {
             allowDragSelect = FALSE;
-            Context->FocusNode = hitTest.Node;
+            PhpTnpSetFocusNode(Context, hitTest.Node);
 
             if (Context->ExtendedFlags & TN_FLAG_ITEM_DRAG_SELECT)
             {
@@ -1945,6 +1984,8 @@ VOID PhTnpOnKeyDown(
 {
     PH_TREENEW_KEY_EVENT keyEvent;
 
+    SendMessage(WindowHandle, WM_CHANGEUISTATE, MAKEWPARAM(UIS_CLEAR, UISF_HIDEFOCUS), 0);
+
     if (FlagOn(Context->Style, TN_STYLE_DRAG_REORDER_ROWS))
     {
         // Cancel reorder drag with ESC
@@ -2023,8 +2064,12 @@ VOID PhTnpOnMouseWheel(
     )
 {
     // The normal mouse wheel can affect both the vertical scrollbar and the horizontal scrollbar,
-    // but the vertical scrollbar takes precedence.
-    if (Context->VScrollVisible)
+    // but the vertical scrollbar takes precedence unless the Shift key is held for horizontal scrolling.
+    if ((VirtualKeys & MK_SHIFT) && Context->HScrollVisible)
+    {
+        PhTnpProcessMouseHWheel(Context, -Distance);
+    }
+    else if (Context->VScrollVisible)
     {
         PhTnpProcessMouseVWheel(Context, -Distance);
     }
@@ -2976,8 +3021,10 @@ LRESULT PhTnpOnUserMessage(
     case TNM_GETFIRSTCOLUMN:
         return (LRESULT)Context->FirstColumn;
     case TNM_SETFOCUSNODE:
-        Context->FocusNode = (PPH_TREENEW_NODE)LParam;
+        PhpTnpSetFocusNode(Context, (PPH_TREENEW_NODE)LParam);
         return TRUE;
+    case TNM_GETFOCUSNODE:
+        return Context->SuspendUpdateStructure ? 0 : (LRESULT)Context->FocusNode;
     case TNM_SETMARKNODE:
         Context->MarkNodeIndex = ((PPH_TREENEW_NODE)LParam)->Index;
         return TRUE;
@@ -3200,7 +3247,7 @@ LRESULT PhTnpOnUserMessage(
 
             SetFocus(WindowHandle);
 
-            Context->FocusNode = node; // TNM_SETFOCUSNODE
+            PhpTnpSetFocusNode(Context, node); // TNM_SETFOCUSNODE
             Context->MarkNodeIndex = node->Index; // TNM_SETMARKNODE
             PhTnpOnUserMessage(WindowHandle, Context, TNM_DESELECTRANGE, 0, -1);
             PhTnpOnUserMessage(WindowHandle, Context, TNM_SELECTRANGE, node->Index, node->Index);
@@ -3228,7 +3275,7 @@ LRESULT PhTnpOnUserMessage(
                 {
                     SetFocus(WindowHandle);
 
-                    Context->FocusNode = node; // TNM_SETFOCUSNODE
+                    PhpTnpSetFocusNode(Context, node); // TNM_SETFOCUSNODE
                     Context->MarkNodeIndex = node->Index; // TNM_SETMARKNODE
                     PhTnpOnUserMessage(WindowHandle, Context, TNM_DESELECTRANGE, 0, -1);
                     PhTnpOnUserMessage(WindowHandle, Context, TNM_SELECTRANGE, node->Index, node->Index);
@@ -3392,7 +3439,18 @@ VOID PhTnpUpdateTextMetrics(
             Context->RowHeight += Context->HeaderRowMargin; // HACK
 
             if (!(Context->Style & TN_STYLE_THIN_ROWS))
+            {
                 Context->RowHeight += Context->HeaderTextMargin; // HACK
+
+                // Normal-density tables use a 24 DIP minimum with room above
+                // and below the text/icon. Compact rows and caller-specified
+                // heights keep their original geometry.
+                Context->RowHeight = max(Context->RowHeight,
+                    max(PhScaleToDisplay(24, Context->WindowDpi),
+                        max(Context->TextMetrics.tmHeight,
+                            (Context->Style & TN_STYLE_ICONS) ? Context->SmallIconHeight : 0) +
+                        PhScaleToDisplay(6, Context->WindowDpi)));
+            }
         }
 
         ReleaseDC(Context->Handle, hdc);
@@ -6685,7 +6743,7 @@ BOOLEAN PhTnpProcessFocusKey(
     controlKey = GetKeyState(VK_CONTROL) < 0;
     shiftKey = GetKeyState(VK_SHIFT) < 0;
 
-    Context->FocusNode = Context->FlatList->Items[index];
+    PhpTnpSetFocusNode(Context, Context->FlatList->Items[index]);
     PhTnpSetHotNode(Context, Context->FocusNode, FALSE);
 
     if (shiftKey && Context->MarkNodeIndex != ULONG_MAX)
@@ -6829,7 +6887,7 @@ BOOLEAN PhTnpProcessNodeKey(
 
                     if (newNode->Level == targetLevel)
                     {
-                        Context->FocusNode = newNode;
+                        PhpTnpSetFocusNode(Context, newNode);
                         Context->MarkNodeIndex = newNode->Index;
                         PhTnpEnsureVisibleNode(Context, i);
                         PhTnpSetHotNode(Context, newNode, FALSE);
@@ -6867,7 +6925,7 @@ BOOLEAN PhTnpProcessNodeKey(
 
                         if (newNode->Level == Context->FocusNode->Level + 1)
                         {
-                            Context->FocusNode = newNode;
+                            PhpTnpSetFocusNode(Context, newNode);
                             Context->MarkNodeIndex = newNode->Index;
                             PhTnpEnsureVisibleNode(Context, Context->FocusNode->Index);
                             PhTnpSetHotNode(Context, newNode, FALSE);
@@ -7054,7 +7112,7 @@ VOID PhTnpProcessSearchKey(
         return;
 
     foundNode = Context->FlatList->Items[searchEvent.FoundIndex];
-    Context->FocusNode = foundNode;
+    PhpTnpSetFocusNode(Context, foundNode);
     PhTnpEnsureVisibleNode(Context, searchEvent.FoundIndex);
     PhTnpSetHotNode(Context, foundNode, FALSE);
     PhTnpSelectRange(Context, searchEvent.FoundIndex, searchEvent.FoundIndex, TN_SELECT_RESET, &changedStart, &changedEnd);
@@ -8058,6 +8116,39 @@ VOID PhTnpPaint(
     if (Context->FixedDividerVisible && Context->FixedWidth >= PaintRect->left && Context->FixedWidth < PaintRect->right)
     {
         PhTnpDrawDivider(Context, hdc);
+    }
+
+    // Keyboard focus is independent of selection and mouse hover. Draw it after custom
+    // cells and the divider so neither can erase it, including Ctrl+navigation on an
+    // unselected row. Keep the native focus cue policy and leave the selection bar visible.
+    if (Context->HasFocus && Context->FocusNode &&
+        !(SendMessage(WindowHandle, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
+    {
+        RECT focusRect;
+        RECT contentRect;
+        LONG inset = max(1, PhScaleToDisplay(1, Context->WindowDpi));
+
+        if (PhTnpGetRowRects(Context, Context->FocusNode->Index, Context->FocusNode->Index, FALSE, &focusRect) &&
+            PhpTnpGetContentRect(Context, &contentRect) &&
+            PhIntersectRect(&focusRect, &focusRect, &contentRect))
+        {
+            COLORREF oldTextColor;
+            COLORREF oldBackColor;
+
+            focusRect.left = max(focusRect.left, selectionBarLeft);
+            if (Context->FocusNode->Selected)
+                focusRect.left += selectionBarWidth;
+            InflateRect(&focusRect, -inset, -inset);
+
+            if (!PhRectEmpty(&focusRect))
+            {
+                oldTextColor = SetTextColor(hdc, RGB(0, 0, 0));
+                oldBackColor = SetBkColor(hdc, RGB(255, 255, 255));
+                DrawFocusRect(hdc, &focusRect);
+                SetBkColor(hdc, oldBackColor);
+                SetTextColor(hdc, oldTextColor);
+            }
+        }
     }
 
     if (Context->DragSelectionActive)
@@ -9198,44 +9289,79 @@ BOOLEAN PhTnpGetColumnHeaderText(
     _Out_ PPH_STRINGREF Text
     )
 {
-    if (Column->Id > Context->HeaderColumnCacheMax)
-        return FALSE;
+    BOOLEAN controlCache = Column->Id < Context->HeaderColumnCacheMax;
+    PH_TREENEW_GET_HEADER_TEXT getHeaderText;
 
-    if (Context->HeaderStringCache && Context->HeaderStringCache[Column->Id].Length)
+    if (controlCache && Context->HeaderStringCache && Context->HeaderStringCache[Column->Id].Length)
     {
         *Text = Context->HeaderStringCache[Column->Id];
         return TRUE;
     }
 
-    if (Context->HeaderTextCache)
-    {
-        PH_TREENEW_GET_HEADER_TEXT getHeaderText;
+    PhInitializeEmptyStringRef(&getHeaderText.Text);
+    getHeaderText.Column = Column;
+    getHeaderText.Flags = 0;
 
-        PhInitializeEmptyStringRef(&getHeaderText.Text);
-        getHeaderText.Column = Column;
+    if (Column->HeaderTextCache)
+    {
+        getHeaderText.TextCache = Column->HeaderTextCache->Text;
+        getHeaderText.TextCacheSize = sizeof(Column->HeaderTextCache->Text);
+    }
+    else if (controlCache && Context->HeaderTextCache)
+    {
         getHeaderText.TextCache = (PWSTR)&((WCHAR(*)[PH_TREENEW_HEADER_TEXT_SIZE_MAX])Context->HeaderTextCache)[Column->Id]; // HACK (dmex)
         getHeaderText.TextCacheSize = PH_TREENEW_HEADER_TEXT_SIZE_MAX * sizeof(WCHAR);
+    }
+    else
+    {
+        return FALSE;
+    }
 
-        if (Context->Callback(
-            Context->Handle,
-            TreeNewGetHeaderText,
-            &getHeaderText,
-            NULL,
-            Context->CallbackContext
-            ) && getHeaderText.Text.Buffer)
+    if (Context->Callback(
+        Context->Handle,
+        TreeNewGetHeaderText,
+        &getHeaderText,
+        NULL,
+        Context->CallbackContext
+        ) && getHeaderText.Text.Buffer)
+    {
+        *Text = getHeaderText.Text;
+
+        if (controlCache && Context->HeaderStringCache && (getHeaderText.Flags & TN_CACHE))
         {
-            *Text = getHeaderText.Text;
-
-            if (Context->HeaderStringCache) // (getHeaderText.Flags & TN_CACHE)
-            {
-                Context->HeaderStringCache[Column->Id] = getHeaderText.Text;
-            }
-
-            return TRUE;
+            Context->HeaderStringCache[Column->Id] = getHeaderText.Text;
         }
+
+        return TRUE;
     }
 
     return FALSE;
+}
+
+static VOID PhpTnpDrawHeaderDivider(
+    _In_ PPH_TREENEW_CONTEXT Context,
+    _In_ HDC Hdc,
+    _In_ PRECT ItemRect,
+    _In_ BOOLEAN Dragging
+    )
+{
+    RECT dividerRect = *ItemRect;
+    LONG width = Dragging ? max(1, PhScaleToDisplay(2, Context->WindowDpi)) : 1;
+    LONG inset;
+    COLORREF oldColor;
+
+    if (ItemRect->right <= ItemRect->left || ItemRect->bottom <= ItemRect->top)
+        return;
+
+    // Keep resize hit testing unchanged; only soften the visual column divider.
+    inset = Dragging ? 0 : min(PhScaleToDisplay(6, Context->WindowDpi),
+        (ItemRect->bottom - ItemRect->top - 1) / 2);
+    dividerRect.left = max(ItemRect->left, ItemRect->right - width);
+    dividerRect.top += inset;
+    dividerRect.bottom -= inset;
+    oldColor = SetDCBrushColor(Hdc, Dragging ? PhThemeWindowFocusBorderColor : PhThemeWindowBorderColor);
+    FillRect(Hdc, &dividerRect, PhGetStockBrush(DC_BRUSH));
+    SetDCBrushColor(Hdc, oldColor);
 }
 
 BOOLEAN TnHeaderCustomPaint(
@@ -9244,6 +9370,10 @@ BOOLEAN TnHeaderCustomPaint(
     )
 {
     PPH_TREENEW_COLUMN column;
+    HIGHCONTRAST highContrastInfo = { sizeof(HIGHCONTRAST) };
+    BOOLEAN highContrast;
+    BOOLEAN systemHighlight = FALSE;
+    COLORREF systemTextColor;
 
     // The native header paints itself with the light common-control class even when
     // the window is dark, so every themed tree is drawn here. HeaderCustomDraw only
@@ -9264,33 +9394,22 @@ BOOLEAN TnHeaderCustomPaint(
 
     SetBkMode(CustomDraw->hdc, TRANSPARENT);
 
-    if (Context->HeaderHotColumn != ULONG_MAX && Context->HeaderHotColumn == column->Id)
+    highContrast = SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(highContrastInfo), &highContrastInfo, 0) &&
+        (highContrastInfo.dwFlags & HCF_HIGHCONTRASTON);
+
+    if (highContrast)
+    {
+        systemHighlight = Context->HeaderHotColumn == column->Id;
+        FillRect(CustomDraw->hdc, &CustomDraw->rc,
+            GetSysColorBrush(systemHighlight ? COLOR_HIGHLIGHT : COLOR_BTNFACE));
+    }
+    else if (Context->HeaderHotColumn != ULONG_MAX && Context->HeaderHotColumn == column->Id)
     {
         if (Context->ThemeSupport)
         {
-            HBRUSH oldBrush;
-
-            // Highlight2Color is too light for the header text color. (dmex)
-            SetDCBrushColor(CustomDraw->hdc, PhThemeWindowBackground2Color);
+            SetDCBrushColor(CustomDraw->hdc,
+                (CustomDraw->uItemState & CDIS_SELECTED) ? PhThemeWindowHighlight2Color : PhThemeWindowHighlightColor);
             FillRect(CustomDraw->hdc, &CustomDraw->rc, PhGetStockBrush(DC_BRUSH));
-
-            // PatBlt uses the brush selected into the device context, unlike FillRect. (dmex)
-            oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
-
-            if (Context->HeaderDragging)
-            {
-                SetDCBrushColor(CustomDraw->hdc, RGB(0, 0, 229));
-                PatBlt(CustomDraw->hdc, CustomDraw->rc.right - 2, CustomDraw->rc.top, 2, CustomDraw->rc.bottom - CustomDraw->rc.top, PATCOPY);
-            }
-            else
-            {
-                SetDCBrushColor(CustomDraw->hdc, PhThemeWindowBorderColor);
-                PatBlt(CustomDraw->hdc, CustomDraw->rc.right - 1, CustomDraw->rc.top, 1, CustomDraw->rc.bottom - CustomDraw->rc.top, PATCOPY);
-                //PatBlt(CustomDraw->hdc, CustomDraw->rc.left, CustomDraw->rc.bottom - 1, CustomDraw->rc.right - CustomDraw->rc.left, 1, PATCOPY);
-            }
-
-            if (oldBrush)
-                SelectBrush(CustomDraw->hdc, oldBrush);
         }
         else
         {
@@ -9314,7 +9433,8 @@ BOOLEAN TnHeaderCustomPaint(
             }
             else
             {
-                FillRect(CustomDraw->hdc, &CustomDraw->rc, (HBRUSH)(COLOR_HIGHLIGHT + 1));
+                systemHighlight = TRUE;
+                FillRect(CustomDraw->hdc, &CustomDraw->rc, GetSysColorBrush(COLOR_HIGHLIGHT));
             }
         }
     }
@@ -9322,27 +9442,8 @@ BOOLEAN TnHeaderCustomPaint(
     {
         if (Context->ThemeSupport)
         {
-            HBRUSH oldBrush;
-
-            SetDCBrushColor(CustomDraw->hdc, PhThemeWindowBackgroundColor);
+            SetDCBrushColor(CustomDraw->hdc, PhThemeWindowBackground2Color);
             FillRect(CustomDraw->hdc, &CustomDraw->rc, PhGetStockBrush(DC_BRUSH));
-
-            oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
-
-            if (Context->HeaderDragging && Context->HeaderHotColumn == column->Id)
-            {
-                SetDCBrushColor(CustomDraw->hdc, RGB(0, 0, 229));
-                PatBlt(CustomDraw->hdc, CustomDraw->rc.right - 2, CustomDraw->rc.top, 2, CustomDraw->rc.bottom - CustomDraw->rc.top, PATCOPY);
-            }
-            else
-            {
-                SetDCBrushColor(CustomDraw->hdc, PhThemeWindowBorderColor);
-                PatBlt(CustomDraw->hdc, CustomDraw->rc.right - 1, CustomDraw->rc.top, 1, CustomDraw->rc.bottom - CustomDraw->rc.top, PATCOPY);
-                //PatBlt(Hdc, CustomDraw->rc.left, CustomDraw->rc.bottom - 1, CustomDraw->rc.right - CustomDraw->rc.left, 1, PATCOPY);
-            }
-
-            if (oldBrush)
-                SelectBrush(CustomDraw->hdc, oldBrush);
         }
         else if (Context->HeaderThemeHandle)
         {
@@ -9359,6 +9460,44 @@ BOOLEAN TnHeaderCustomPaint(
         {
             FillRect(CustomDraw->hdc, &CustomDraw->rc, (HBRUSH)(COLOR_WINDOW + 1));
         }
+    }
+
+    systemTextColor = GetSysColor(systemHighlight ? COLOR_HIGHLIGHTTEXT :
+        (highContrast || Context->HeaderThemeHandle ? COLOR_BTNTEXT : COLOR_WINDOWTEXT));
+
+    if (Context->ThemeSupport)
+    {
+        RECT edgeRect = CustomDraw->rc;
+        COLORREF oldColor;
+
+        // A quiet bottom edge separates the column headings from live data.
+        // The active sort column adds a short accent without recoloring rows.
+        edgeRect.top = max(edgeRect.top, edgeRect.bottom - 1);
+        oldColor = SetDCBrushColor(CustomDraw->hdc, PhThemeWindowBorderColor);
+        FillRect(CustomDraw->hdc, &edgeRect, PhGetStockBrush(DC_BRUSH));
+        if (column->Id == Context->SortColumn && Context->SortOrder != NoSortOrder)
+        {
+            LONG inset = PhScaleToDisplay(6, Context->WindowDpi);
+            LONG width = PhScaleToDisplay(24, Context->WindowDpi);
+
+            edgeRect = CustomDraw->rc;
+            edgeRect.top = max(edgeRect.top, edgeRect.bottom - max(PhScaleToDisplay(2, Context->WindowDpi), 1));
+            edgeRect.left += inset;
+            edgeRect.right -= inset;
+            if (FlagOn(column->Alignment, PH_ALIGN_RIGHT))
+                edgeRect.left = max(edgeRect.left, edgeRect.right - width);
+            else
+                edgeRect.right = min(edgeRect.right, edgeRect.left + width);
+            if (edgeRect.right > edgeRect.left)
+            {
+                SetDCBrushColor(CustomDraw->hdc, PhThemeWindowFocusBorderColor);
+                FillRect(CustomDraw->hdc, &edgeRect, PhGetStockBrush(DC_BRUSH));
+            }
+        }
+        SetDCBrushColor(CustomDraw->hdc, oldColor);
+
+        PhpTnpDrawHeaderDivider(Context, CustomDraw->hdc, &CustomDraw->rc,
+            Context->HeaderDragging && Context->HeaderHotColumn == column->Id);
     }
 
     if (column->Text)
@@ -9400,7 +9539,10 @@ BOOLEAN TnHeaderCustomPaint(
         textRect.bottom -= Context->HeaderTextPadding;
         textRect.top += Context->HeaderTextMargin;
 
-        SetTextColor(CustomDraw->hdc, Context->ThemeSupport ? PhThemeWindowDisabledTextColor : RGB(97, 116, 139)); // RGB(178, 178, 178)
+        // Give the active sort/hover column a clear label while totals retain their bold hierarchy.
+        SetTextColor(CustomDraw->hdc, highContrast || systemHighlight ? systemTextColor : Context->ThemeSupport ?
+            ((Context->HeaderHotColumn == column->Id || FlagOn(fmt, HDF_SORTDOWN | HDF_SORTUP)) ?
+                PhThemeWindowTextColor : PhThemeWindowDisabledTextColor) : systemTextColor);
 
         oldFont = SelectFont(CustomDraw->hdc, Context->Font);
         if (FlagOn(fmt, HDF_RIGHT))
@@ -9418,7 +9560,8 @@ BOOLEAN TnHeaderCustomPaint(
 
         if (Context->HeaderCustomDraw && PhTnpGetColumnHeaderText(Context, column, &headerString))
         {
-            SetTextColor(CustomDraw->hdc, Context->ThemeSupport ? PhThemeWindowTextColor : RGB(0, 0, 0));
+            SetTextColor(CustomDraw->hdc, highContrast || systemHighlight ? systemTextColor :
+                (Context->ThemeSupport ? PhThemeWindowTextColor : systemTextColor));
             oldFont = SelectFont(CustomDraw->hdc, Context->HeaderBoldFontHandle);
             DrawText(
                 CustomDraw->hdc,
@@ -9429,15 +9572,19 @@ BOOLEAN TnHeaderCustomPaint(
             if (oldFont) SelectFont(CustomDraw->hdc, oldFont);
         }
 
-        //DrawEdge(CustomDraw->hdc, &CustomDraw->rc, EDGE_SUNKEN, BF_SOFT | BF_RIGHT);
-        SetDCBrushColor(CustomDraw->hdc, Context->ThemeSupport ? PhThemeWindowBorderColor : RGB(229, 229, 229));
-        HBRUSH oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
-        PatBlt(CustomDraw->hdc, CustomDraw->rc.right - 1, CustomDraw->rc.top, 1, CustomDraw->rc.bottom - CustomDraw->rc.top, PATCOPY);
-        SelectBrush(CustomDraw->hdc, oldBrush);
+        if (!Context->ThemeSupport)
+        {
+            HBRUSH oldBrush;
+
+            SetDCBrushColor(CustomDraw->hdc, GetSysColor(highContrast ? COLOR_BTNTEXT : COLOR_3DSHADOW));
+            oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
+            PatBlt(CustomDraw->hdc, CustomDraw->rc.right - 1, CustomDraw->rc.top, 1, CustomDraw->rc.bottom - CustomDraw->rc.top, PATCOPY);
+            SelectBrush(CustomDraw->hdc, oldBrush);
+        }
 
         if (FlagOn(fmt, HDF_SORTDOWN | HDF_SORTUP))
         {
-            if (Context->HeaderThemeHandle)
+            if (Context->HeaderThemeHandle && !highContrast)
             {
                 SIZE sortArrowSize = { 0 };
 
@@ -9461,6 +9608,35 @@ BOOLEAN TnHeaderCustomPaint(
                     &CustomDraw->rc,
                     NULL
                     );
+            }
+            else
+            {
+                LONG halfWidth = max(1, PhScaleToDisplay(3, Context->WindowDpi));
+                LONG centerX = (CustomDraw->rc.left + CustomDraw->rc.right) / 2;
+                LONG top = CustomDraw->rc.top + max(1, PhScaleToDisplay(2, Context->WindowDpi));
+                POINT points[3];
+                HGDIOBJ oldPen;
+                HGDIOBJ oldBrush;
+                COLORREF oldBrushColor;
+
+                if (CustomDraw->rc.right - CustomDraw->rc.left > halfWidth * 2 &&
+                    top + halfWidth < CustomDraw->rc.bottom)
+                {
+                    points[0].x = centerX - halfWidth;
+                    points[1].x = centerX;
+                    points[2].x = centerX + halfWidth;
+                    points[0].y = points[2].y = FlagOn(fmt, HDF_SORTUP) ? top + halfWidth : top;
+                    points[1].y = FlagOn(fmt, HDF_SORTUP) ? top : top + halfWidth;
+
+                    oldPen = SelectPen(CustomDraw->hdc, PhGetStockPen(NULL_PEN));
+                    oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
+                    oldBrushColor = SetDCBrushColor(CustomDraw->hdc,
+                        highContrast || !Context->ThemeSupport ? systemTextColor : PhThemeWindowTextColor);
+                    Polygon(CustomDraw->hdc, points, RTL_NUMBER_OF(points));
+                    SetDCBrushColor(CustomDraw->hdc, oldBrushColor);
+                    SelectBrush(CustomDraw->hdc, oldBrush);
+                    SelectPen(CustomDraw->hdc, oldPen);
+                }
             }
         }
     }

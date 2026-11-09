@@ -80,6 +80,43 @@ static ULONG64 NextUniqueId = 0;
 BOOLEAN PhNetworkTreeListStateHighlighting = TRUE;
 static PPH_POINTER_LIST NetworkNodeStateList = NULL; // list of nodes which need to be processed
 static PH_TN_FILTER_SUPPORT FilterSupport;
+static PPH_APPLICATION_TREE_GROUPING NetworkApplicationGrouping;
+
+static BOOLEAN NTAPI PhpNetworkApplicationIdentity(
+    _In_ PPH_TREENEW_NODE Node,
+    _Out_ PPH_STRING *Key,
+    _Out_ PPH_STRING *Name,
+    _In_opt_ PVOID Context
+    )
+{
+    return PhGetNetworkApplicationIdentity(((PPH_NETWORK_NODE)Node)->NetworkItem, Key, Name);
+}
+
+static VOID NTAPI PhpNetworkApplicationValue(
+    _In_ PPH_LIST Nodes,
+    _Inout_ PPH_APPLICATION_GROUP_VALUE Value,
+    _In_opt_ PVOID Context
+    )
+{
+    if (Value->Column == PHNETLC_STATE)
+    {
+        ULONG established = 0;
+        ULONG listening = 0;
+
+        for (ULONG i = 0; i < Nodes->Count; i++)
+        {
+            PPH_NETWORK_ITEM item = ((PPH_NETWORK_NODE)Nodes->Items[i])->NetworkItem;
+
+            if (FlagOn(item->ProtocolType, PH_PROTOCOL_TYPE_TCP) && item->State == MIB_TCP_STATE_ESTAB)
+                established++;
+            else if (FlagOn(item->ProtocolType, PH_PROTOCOL_TYPE_TCP) && item->State == MIB_TCP_STATE_LISTEN)
+                listening++;
+        }
+        Value->Type = PhApplicationGroupValueText;
+        Value->String = PhFormatString(PhLocalizeString(L"%lu established, %lu listening, %lu other"),
+            established, listening, Nodes->Count - established - listening);
+    }
+}
 
 VOID PhNetworkTreeListInitialization(
     VOID
@@ -147,6 +184,21 @@ VOID PhInitializeNetworkTreeList(
 
     TreeNew_SetTriState(TreeNewHandle, TRUE);
     TreeNew_SetRedraw(TreeNewHandle, TRUE);
+
+    {
+        PH_APPLICATION_TREE_CONFIG config = { 0 };
+
+        config.TreeHandle = TreeNewHandle;
+        config.View = PhApplicationGroupNetwork;
+        config.Nodes = NetworkNodeList;
+        config.NameColumn = PHNETLC_PROCESS;
+        config.NativeColumnCount = PHNETLC_MAXIMUM;
+        config.ColumnManager = &NetworkTreeListCm;
+        config.NativeCallback = PhpNetworkTreeNewCallback;
+        config.IdentityCallback = PhpNetworkApplicationIdentity;
+        config.ValueCallback = PhpNetworkApplicationValue;
+        NetworkApplicationGrouping = PhCreateApplicationTreeGrouping(&config);
+    }
 
     if (PhPluginsEnabled)
     {
@@ -373,7 +425,7 @@ VOID PhTickNetworkNodes(
 {
     BOOLEAN fullyInvalidated = FALSE;
 
-    if (NetworkTreeListSortOrder != NoSortOrder)
+    if (PhIsApplicationGroupingEnabled() || NetworkTreeListSortOrder != NoSortOrder)
     {
         // Sorting is on, but it's not one of our columns. Force a rebuild. (If it was one of our
         // columns, the restructure would have been handled in PhUpdateNetworkNode.)
@@ -552,8 +604,8 @@ END_SORT_FUNCTION
 BEGIN_SORT_FUNCTION(State)
 {
     // For TCP, treat "Bound" state (listening sockets) specially - always sort them last
-    BOOLEAN isBound1 = (networkItem1->ProtocolType == PH_PROTOCOL_TYPE_TCP && networkItem1->State == MIB_TCP_STATE_RESERVED);
-    BOOLEAN isBound2 = (networkItem2->ProtocolType == PH_PROTOCOL_TYPE_TCP && networkItem2->State == MIB_TCP_STATE_RESERVED);
+    BOOLEAN isBound1 = (FlagOn(networkItem1->ProtocolType, PH_PROTOCOL_TYPE_TCP) && networkItem1->State == MIB_TCP_STATE_RESERVED);
+    BOOLEAN isBound2 = (FlagOn(networkItem2->ProtocolType, PH_PROTOCOL_TYPE_TCP) && networkItem2->State == MIB_TCP_STATE_RESERVED);
 
     if (isBound1 && !isBound2)
     {
@@ -598,6 +650,15 @@ BOOLEAN NTAPI PhpNetworkTreeNewCallback(
     )
 {
     PPH_NETWORK_NODE node;
+
+    if (Message == TreeNewDestroying && NetworkApplicationGrouping)
+    {
+        PhDeleteApplicationTreeGrouping(NetworkApplicationGrouping);
+        NetworkApplicationGrouping = NULL;
+    }
+    if (PhHandleApplicationTreeGrouping(NetworkApplicationGrouping, Message, Parameter1, Parameter2,
+        NetworkTreeListSortColumn, NetworkTreeListSortOrder))
+        return TRUE;
 
     if (PhCmForwardMessage(WindowHandle, Message, Parameter1, Parameter2, &NetworkTreeListCm))
         return TRUE;
@@ -1086,6 +1147,7 @@ BOOLEAN PhSelectAndEnsureVisibleNetworkNode(
 
     if (NetworkNode->Node.Visible)
     {
+        PhExpandApplicationTreeNode(NetworkApplicationGrouping, &NetworkNode->Node);
         TreeNew_FocusMarkSelectNode(NetworkTreeListHandle, &NetworkNode->Node);
         return TRUE;
     }

@@ -1,6 +1,6 @@
 {
   "SystemInformer/SystemInformer.rc": {
-    "sha256": "006705d05a51369c275414441cc28897fc035084a58f8e92a44bc5eb93e231f0",
+    "sha256": "868ec07a68f874e9229383e38b945829c9e64a9ed3361469fe1932fc3c05b36d",
     "producers": [
       [
         "resource:IDC_FILE",
@@ -871,6 +871,30 @@
         "Show text"
       ],
       [
+        "resource:IDC_FLOATING_ENABLED",
+        "Enable desktop floating monitor"
+      ],
+      [
+        "resource:IDC_FLOATING_DATA_GROUP",
+        "Display data"
+      ],
+      [
+        "resource:IDC_FLOATING_APPEARANCE_GROUP",
+        "Appearance"
+      ],
+      [
+        "resource:IDC_FLOATING_INTERACTION_GROUP",
+        "Interaction"
+      ],
+      [
+        "resource:IDC_FLOATING_ANIMATION",
+        "Animate changes and transitions"
+      ],
+      [
+        "resource:IDC_FLOATING_SNAP",
+        "Snap to edges and hide halfway"
+      ],
+      [
         "resource:IDC_DISABLED",
         "Disabled plugins (0)"
       ],
@@ -1386,9 +1410,9 @@
       ]
     ],
     "dependencies": {
-      "SystemInformer/actions.c": "500265d0a4ee28a8bce9712057cda41b51aebb063c07027ad544fad8e6060e89",
+      "SystemInformer/actions.c": "8f7e2e9df1abe9f94c72c95fefbf59d218902fd768c44b095fddf7dc225f80cf",
       "SystemInformer/envdlg.c": "4043c38c74533aabb482e68226559ddf8abed5a5be540a6748bd004b83b86fc3",
-      "SystemInformer/mainwnd.c": "9aabeeee646ba6fc163f0f8ffea348fb887c3d28fba3dc700189e5e25b9abe89",
+      "SystemInformer/mainwnd.c": "e4e5c7a8d8ec0e63f2306b6c4a0bf379525903e0b521b54829460612b81ee979",
       "SystemInformer/memedit.c": "7e55b1ddb6726491d1aa7598055c20688bba29bff71c04ffa69e655284e439ac",
       "SystemInformer/memrslt.c": "1e8724054b6771f9e6b54120c9a3f6253e8bf74acdc9fa434fb6bafa370cd158",
       "SystemInformer/prpgmem.c": "67db97b0154c793551a4d976a57a0e074bffd3f7f1b584368230e32217613393",
@@ -1397,7 +1421,8 @@
       "plugins/NetworkTools/main.c": "5cf02af50b29956e510136b5eb1c3fbddc83d41480de3255206cff2c8cf4c673",
       "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
       "plugins/WindowExplorer/wnddlg.c": "6a574263015c5746a83471cd28388816e33ab3ddba142d8cd8491143f06a2955"
-    }
+    },
+    "reason": "Pause-refresh dependency review: mainwnd.c retains the localized Column Set Name prompt, NULL optional checkbox and raw user-entered column-set name. New pause/menu handling does not alter this choice-dialog producer or readback. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/findobj.c": {
     "sha256": "5f5c69b0ee164fa8ebc4c353d8edec2f1c496eca27660054d3f7ffeb035e3147",
@@ -1414,7 +1439,7 @@
     "dependencies": {}
   },
   "SystemInformer/options.c": {
-    "sha256": "f5383b221842340a345797b082d58dcc4bc72d3156e9c1f502220741e45a2dd7",
+    "sha256": "ace255479bd1646e4a1c6c25c5f62bed7404f15ede23a32f6c663c69a80af90f",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_REPLACETASKMANAGER",
@@ -1505,7 +1530,7 @@
     ],
     "dependencies": {}
   },
-  "phlib/graphprp.c": {
+  "phlib/controls/propwnd.c": {
     "sha256": "a1ee1ff61b2c5718f2bd005870a4c827007244dad9fb8ec6c04fa7716e9e0b53",
     "producers": [
       [
@@ -2408,14 +2433,15 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/customizetb.c": {
-    "sha256": "9ebec596745c5226affd2f590df8cd31b7fab2d2a858b0a96c036a2690a845ec",
+    "sha256": "c5b5316b6b5153b688a571dfa316092c9cc5cbe9ce6438b96be5861a14c41974",
     "producers": [
       [
         "toolbar.iString",
         "(INT_PTR)(PVOID)ToolbarGetText(ItemContext->IdCommand)"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Pause-refresh toolbar review: customizer labels still use ToolbarGetText and numeric idCommand. The pause command participates in selective text and state synchronization after button movement or insertion; string storage and action identity remain separate. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ToolStatus/menubar.c": {
     "sha256": "4cb42303853848518e8a64b0fe310aaea2e2a12d53e1a70e5bc952490bbca457",
@@ -2428,7 +2454,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/toolbar.c": {
-    "sha256": "b6bd04a469c0dd63ac49a9e9d8f68e6b65d3a6f473ce454053e5bafcfab530d4",
+    "sha256": "9ac34432b0951eac63687e009c1a22bafeda5c2a35d700bd5c4883f7fa7b4a44",
     "producers": [
       [
         "toolbar.iString",
@@ -2436,10 +2462,15 @@
       ],
       [
         "toolbar.iString",
+        "(INT_PTR)(PVOID)ToolbarGetText(button.idCommand)"
+      ],
+      [
+        "toolbar.iString",
         "(INT_PTR)(PVOID)ToolbarGetText((ULONG)button->idCommand)"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Pause-refresh toolbar review: default and migrated buttons resolve their caption through ToolbarGetText; Pause/Resume labels use lookup with the existing command ID. One-time layout migration persists stable ID +8, preserves empty layouts and respects later removal. Dynamic checked/enabled states and image replacement do not reinterpret localized strings as settings or command IDs. Static pause review only; this does not establish runtime or GUI acceptance. Release 1.3.0 build-fix review: the toolbar queries the image count through the equivalent SDK IImageList2 method; localized toolbar text and numeric command IDs are unchanged."
   },
   "plugins/Updater/Updater.rc": {
     "sha256": "6e72a6f3ec41611486bde9815a01ef1c83b9c7f6c56a29f9224ce670b12ea8ae",
@@ -2698,7 +2729,7 @@
     "dependencies": {}
   },
   "_consumers": {
-    "phlib/theme.c": "f071a135a8915e06cb2350a57185982b8b1f5702ab4e18faca34351241cc0f14",
+    "phlib/theme.c": "f409bff566069805c4d621de7e2a7aa887419831e07029279f93f19da5dae86e",
     "tools/peview/pvtheme.c": "1ce11cc635b312a269835988a2ef76bad817cb0ffb725f8d60129d04732a5387",
     "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
   },

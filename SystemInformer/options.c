@@ -13,6 +13,7 @@
 #include <phapp.h>
 
 #include <commdlg.h>
+#include <dlgs.h>
 #include <colmgr.h>
 #include <colorbox.h>
 #include <cpysave.h>
@@ -26,6 +27,7 @@
 #include <proctree.h>
 #include <phplug.h>
 #include <phsettings.h>
+#include <floatingball.h>
 
 #define WM_PH_CHILD_EXIT (WM_APP + 301)
 
@@ -65,6 +67,13 @@ INT_PTR CALLBACK PhpOptionsThemesDlgProc(
     );
 
 INT_PTR CALLBACK PhpOptionsGraphsDlgProc(
+    _In_ HWND hwndDlg,
+    _In_ UINT uMsg,
+    _In_ WPARAM wParam,
+    _In_ LPARAM lParam
+    );
+
+INT_PTR CALLBACK PhpOptionsFloatingBallDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
     _In_ WPARAM wParam,
@@ -291,24 +300,6 @@ static VOID PhReloadGeneralSection(
     GeneralListViewStateInitializing = FALSE;
 }
 
-static VOID PhReloadThemesSection(
-    VOID
-    )
-{
-    static PH_STRINGREF themesName = PH_STRINGREF_INIT(L"Themes");
-    PPH_OPTIONS_SECTION section;
-
-    section = PhOptionsFindSection(&themesName);
-    if (!section || !section->DialogHandle)
-        return;
-
-    ThemeListViewStateInitializing = TRUE;
-    Button_SetCheck(GetDlgItem(section->DialogHandle, IDC_ENABLETHEME), PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT) ? BST_CHECKED : BST_UNCHECKED);
-    ComboBox_SetCurSel(GetDlgItem(section->DialogHandle, IDC_THEMEMODE), PhGetIntegerSetting(SETTING_THEME_MODE));
-    EnableWindow(GetDlgItem(section->DialogHandle, IDC_THEMEMODE), PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT) != 0);
-    ThemeListViewStateInitializing = FALSE;
-}
-
 static VOID PhpApplyThemeSupportSetting(
     _In_ HWND hwndDlg
     )
@@ -457,6 +448,7 @@ INT_PTR CALLBACK PhOptionsDialogProc(
                 PhOptionsCreateSectionAdvanced(L"Advanced", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTADVANCED), PhpOptionsAdvancedDlgProc, NULL);
                 PhOptionsCreateSection(L"Highlighting", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTHIGHLIGHTING), PhpOptionsHighlightingDlgProc, NULL);
                 PhOptionsCreateSection(L"Tray Icon", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTTRAYICON), PhpOptionsTrayIconDlgProc, NULL);
+                PhOptionsCreateSection(L"Floating monitor", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTFLOATINGBALL), PhpOptionsFloatingBallDlgProc, NULL);
                 PhOptionsCreateSection(L"Graphs", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTGRAPHS), PhpOptionsGraphsDlgProc, NULL);
                 PhOptionsCreateSection(L"Plugins", PhInstanceHandle, MAKEINTRESOURCE(IDD_PLUGINS), PhPluginsDlgProc, NULL);
 
@@ -900,6 +892,12 @@ static BOOLEAN GetCurrentFont(
         result = PhHexStringToBuffer(&fontHexString->sr, (PUCHAR)Font);
     else
         result = FALSE;
+
+    if (result)
+    {
+        RtlCopyMemory(Font->lfFaceName, PH_UI_FONT_NAME, sizeof(PH_UI_FONT_NAME));
+        Font->lfCharSet = DEFAULT_CHARSET;
+    }
 
     return result;
 }
@@ -1685,6 +1683,7 @@ static VOID PhpOptionsNotifyChangeCallback(
     )
 {
     PhUpdateCachedSettings();
+    PhApplyFloatingBallSettings();
     SystemInformer_SaveAllSettings();
     PhInvalidateAllProcessNodes();
     PhReloadSettingsProcessTreeList();
@@ -1953,6 +1952,11 @@ UINT_PTR CALLBACK PhpChooseFontDlgHookProc(
     {
     case WM_INITDIALOG:
         {
+            // The interface uses one family; its size/style remain selectable.
+            // The separate monospace picker leaves lCustData unset.
+            if (((LPCHOOSEFONT)lParam)->lCustData)
+                EnableWindow(GetDlgItem(hwndDlg, cmb1), FALSE);
+
             PhCenterWindow(hwndDlg, PhOptionsWindowHandle);
 
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
@@ -2135,10 +2139,13 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                     chooseFont.hwndOwner = hwndDlg;
                     chooseFont.lpfnHook = PhpChooseFontDlgHookProc;
                     chooseFont.lpLogFont = &font;
-                    chooseFont.Flags = CF_FORCEFONTEXIST | CF_INITTOLOGFONTSTRUCT | CF_ENABLEHOOK | CF_SCREENFONTS;
+                    chooseFont.lCustData = TRUE;
+                    chooseFont.Flags = CF_FORCEFONTEXIST | CF_INITTOLOGFONTSTRUCT | CF_ENABLEHOOK | CF_SCREENFONTS | CF_NOSCRIPTSEL;
 
                     if (ChooseFont(&chooseFont))
                     {
+                        RtlCopyMemory(font.lfFaceName, PH_UI_FONT_NAME, sizeof(PH_UI_FONT_NAME));
+                        font.lfCharSet = DEFAULT_CHARSET;
                         PhMoveReference(&NewFontSelection, PhBufferToHexString((PUCHAR)&font, sizeof(LOGFONT)));
 
                         // Update the button's font.
@@ -4636,6 +4643,288 @@ static COLOR_ITEM PhpOptionsGraphColorItems[] =
     COLOR_ITEM(SETTING_COLOR_FAN_RPM, 0, L"Fan RPM", L"Fan RPM"),
 };
 static HWND PhpGraphListViewHandle = NULL;
+
+static ULONG PhpFloatingBallComboSelection(
+    _In_ HWND WindowHandle,
+    _In_ INT ControlId,
+    _In_ ULONG Maximum,
+    _In_ ULONG DefaultValue
+    )
+{
+    INT selection;
+
+    selection = ComboBox_GetCurSel(GetDlgItem(WindowHandle, ControlId));
+    return selection >= 0 && (ULONG)selection <= Maximum ? (ULONG)selection : DefaultValue;
+}
+
+static ULONG PhpFloatingBallNumericValue(
+    _In_ HWND WindowHandle,
+    _In_ INT ControlId,
+    _In_ ULONG Minimum,
+    _In_ ULONG Maximum,
+    _In_ ULONG DefaultValue
+    )
+{
+    BOOL translated;
+    ULONG value;
+
+    value = GetDlgItemInt(WindowHandle, ControlId, &translated, FALSE);
+    return translated ? min(max(value, Minimum), Maximum) : DefaultValue;
+}
+
+static ULONG PhpFloatingBallSliderValue(_In_ HWND WindowHandle)
+{
+    LONG value = (LONG)SendDlgItemMessage(WindowHandle, IDC_FLOATING_SIZE, TBM_GETPOS, 0, 0);
+
+    return (ULONG)min(max(value, PH_FLOATING_BALL_MIN_SIZE), PH_FLOATING_BALL_MAX_SIZE);
+}
+
+static VOID PhpUpdateFloatingBallSizeLabel(_In_ HWND WindowHandle, _In_ ULONG Size)
+{
+    PH_FORMAT format[2];
+    WCHAR text[32];
+
+    PhInitFormatU(&format[0], Size);
+    PhInitFormatS(&format[1], L" px");
+    if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), text, sizeof(text), NULL))
+        SetDlgItemText(WindowHandle, IDC_FLOATING_SIZE_VALUE, text);
+}
+
+static LRESULT PhpDrawFloatingBallSizeSlider(_In_ LPNMCUSTOMDRAW DrawInfo)
+{
+    HIGHCONTRAST contrast = { sizeof(HIGHCONTRAST) };
+    const PH_WINDOW_THEME_PALETTE *palette;
+    HWND slider = DrawInfo->hdr.hwndFrom;
+    LONG dpi = PhGetWindowDpi(slider);
+    RECT rect, thumb;
+    INT savedDc;
+    BOOLEAN enabled = IsWindowEnabled(slider);
+
+    if (!PhEnableThemeSupport ||
+        (SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
+        (contrast.dwFlags & HCF_HIGHCONTRASTON)))
+        return CDRF_DODEFAULT;
+
+    palette = PhGetWindowThemePalette();
+    savedDc = SaveDC(DrawInfo->hdc);
+    if (!savedDc)
+        return CDRF_DODEFAULT;
+    SelectObject(DrawInfo->hdc, GetStockObject(DC_BRUSH));
+    SelectObject(DrawInfo->hdc, GetStockObject(DC_PEN));
+
+    switch (DrawInfo->dwDrawStage)
+    {
+    case CDDS_PREPAINT:
+        GetClientRect(slider, &rect);
+        SetDCBrushColor(DrawInfo->hdc, palette->BackgroundColor);
+        FillRect(DrawInfo->hdc, &rect, GetStockObject(DC_BRUSH));
+        RestoreDC(DrawInfo->hdc, savedDc);
+        // Keep the native control's keyboard-focus cue; only skin its parts.
+        return CDRF_NOTIFYITEMDRAW;
+    case CDDS_ITEMPREPAINT:
+        if (DrawInfo->dwItemSpec == TBCD_CHANNEL)
+        {
+            LONG centerY;
+            LONG thickness = max(PhScaleToDisplay(4, dpi), 2);
+
+            SendMessage(slider, TBM_GETCHANNELRECT, 0, (LPARAM)&rect);
+            SendMessage(slider, TBM_GETTHUMBRECT, 0, (LPARAM)&thumb);
+            centerY = (rect.top + rect.bottom) / 2;
+            rect.top = centerY - thickness / 2;
+            rect.bottom = rect.top + thickness;
+            SetDCBrushColor(DrawInfo->hdc, palette->BorderColor);
+            SetDCPenColor(DrawInfo->hdc, palette->BorderColor);
+            RoundRect(DrawInfo->hdc, rect.left, rect.top, rect.right, rect.bottom, thickness, thickness);
+            rect.right = min(max((thumb.left + thumb.right) / 2, rect.left), rect.right);
+            SetDCBrushColor(DrawInfo->hdc, enabled ? palette->FocusBorderColor : palette->DisabledTextColor);
+            SetDCPenColor(DrawInfo->hdc, enabled ? palette->FocusBorderColor : palette->DisabledTextColor);
+            if (!IsRectEmpty(&rect))
+                RoundRect(DrawInfo->hdc, rect.left, rect.top, rect.right, rect.bottom, thickness, thickness);
+        }
+        else if (DrawInfo->dwItemSpec == TBCD_THUMB)
+        {
+            LONG radius = max(PhScaleToDisplay(6, dpi), 2);
+            BOOLEAN pressed = !!(DrawInfo->uItemState & CDIS_SELECTED) || GetCapture() == slider;
+
+            SendMessage(slider, TBM_GETTHUMBRECT, 0, (LPARAM)&rect);
+            SetDCBrushColor(DrawInfo->hdc, !enabled ? palette->BackgroundColor :
+                pressed ? palette->PressedColor : palette->Background2Color);
+            SetDCPenColor(DrawInfo->hdc, enabled ? palette->FocusBorderColor : palette->DisabledTextColor);
+            RoundRect(DrawInfo->hdc, rect.left, rect.top, rect.right, rect.bottom, radius, radius);
+        }
+        else
+        {
+            RestoreDC(DrawInfo->hdc, savedDc);
+            return CDRF_DODEFAULT;
+        }
+        RestoreDC(DrawInfo->hdc, savedDc);
+        return CDRF_SKIPDEFAULT;
+    }
+    RestoreDC(DrawInfo->hdc, savedDc);
+    return CDRF_DODEFAULT;
+}
+
+INT_PTR CALLBACK PhpOptionsFloatingBallDlgProc(
+    _In_ HWND hwndDlg,
+    _In_ UINT uMsg,
+    _In_ WPARAM wParam,
+    _In_ LPARAM lParam
+    )
+{
+    static PH_LAYOUT_MANAGER layoutManager;
+    static PCWSTR metricLabels[] =
+    {
+        L"CPU usage",
+        L"Physical memory usage",
+        L"System I/O read rate",
+        L"System I/O write rate",
+        L"Process count"
+    };
+    static PCWSTR sectionLabels[] =
+    {
+        L"CPU",
+        L"Physical memory",
+        L"I/O"
+    };
+    static INT stretchControls[] =
+    {
+        IDC_FLOATING_ENABLED,
+        IDC_FLOATING_DATA_GROUP,
+        IDC_FLOATING_PRIMARY,
+        IDC_FLOATING_SECONDARY,
+        IDC_FLOATING_RING,
+        IDC_FLOATING_IO_HINT,
+        IDC_FLOATING_APPEARANCE_GROUP,
+        IDC_FLOATING_SIZE,
+        IDC_FLOATING_INTERACTION_GROUP,
+        IDC_FLOATING_ANIMATION,
+        IDC_FLOATING_SNAP,
+        IDC_FLOATING_CLICK_SECTION
+    };
+
+    C_ASSERT(RTL_NUMBER_OF(metricLabels) == PhFloatingBallMetricNone);
+
+    switch (uMsg)
+    {
+    case WM_INITDIALOG:
+        {
+            ULONG value;
+
+            SetDlgItemCheckForSetting(hwndDlg, IDC_FLOATING_ENABLED, SETTING_FLOATING_BALL_ENABLED);
+            SetDlgItemCheckForSetting(hwndDlg, IDC_FLOATING_ANIMATION, SETTING_FLOATING_BALL_ANIMATION);
+            SetDlgItemCheckForSetting(hwndDlg, IDC_FLOATING_SNAP, SETTING_FLOATING_BALL_SNAP_TO_EDGE);
+
+            for (ULONG i = 0; i < RTL_NUMBER_OF(metricLabels); i++)
+            {
+                ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_PRIMARY), PhLocalizeString(metricLabels[i]));
+                ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_SECONDARY), PhLocalizeString(metricLabels[i]));
+            }
+
+            ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_SECONDARY), PhLocalizeString(L"Do not show"));
+
+            for (ULONG i = 0; i < 2; i++)
+                ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_RING), PhLocalizeString(metricLabels[i]));
+            for (ULONG i = 0; i < RTL_NUMBER_OF(sectionLabels); i++)
+                ComboBox_AddString(GetDlgItem(hwndDlg, IDC_FLOATING_CLICK_SECTION), PhLocalizeString(sectionLabels[i]));
+
+            value = PhGetIntegerSetting(SETTING_FLOATING_BALL_PRIMARY_METRIC);
+            ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_FLOATING_PRIMARY),
+                value < PhFloatingBallMetricNone ? value : PhFloatingBallMetricCpu);
+            value = PhGetIntegerSetting(SETTING_FLOATING_BALL_SECONDARY_METRIC);
+            ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_FLOATING_SECONDARY),
+                value <= PhFloatingBallMetricNone ? value : PhFloatingBallMetricMemory);
+            value = PhGetIntegerSetting(SETTING_FLOATING_BALL_RING_METRIC);
+            ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_FLOATING_RING), value <= 1 ? value : 0);
+            value = PhGetIntegerSetting(SETTING_FLOATING_BALL_CLICK_SECTION);
+            ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_FLOATING_CLICK_SECTION), value <= 2 ? value : 0);
+
+            value = min(max(PhGetIntegerSetting(SETTING_FLOATING_BALL_SIZE),
+                PH_FLOATING_BALL_MIN_SIZE), PH_FLOATING_BALL_MAX_SIZE);
+            SendDlgItemMessage(hwndDlg, IDC_FLOATING_SIZE, TBM_SETRANGE, TRUE,
+                MAKELONG(PH_FLOATING_BALL_MIN_SIZE, PH_FLOATING_BALL_MAX_SIZE));
+            SendDlgItemMessage(hwndDlg, IDC_FLOATING_SIZE, TBM_SETLINESIZE, 0, 1);
+            SendDlgItemMessage(hwndDlg, IDC_FLOATING_SIZE, TBM_SETPAGESIZE, 0, 4);
+            SendDlgItemMessage(hwndDlg, IDC_FLOATING_SIZE, TBM_SETPOS, TRUE, value);
+            PhpUpdateFloatingBallSizeLabel(hwndDlg, value);
+            SendDlgItemMessage(hwndDlg, IDC_FLOATING_OPACITY_SPIN, UDM_SETRANGE32, 40, 100);
+            SetDlgItemInt(hwndDlg, IDC_FLOATING_OPACITY, min(max(PhGetIntegerSetting(SETTING_FLOATING_BALL_OPACITY), 40), 100), FALSE);
+
+            PhInitializeLayoutManager(&layoutManager, hwndDlg);
+            for (ULONG i = 0; i < RTL_NUMBER_OF(stretchControls); i++)
+                PhAddLayoutItem(&layoutManager, GetDlgItem(hwndDlg, stretchControls[i]), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&layoutManager, GetDlgItem(hwndDlg, IDC_FLOATING_SIZE_VALUE), NULL,
+                PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+        }
+        break;
+    case WM_NOTIFY:
+        {
+            LPNMHDR header = (LPNMHDR)lParam;
+
+            if (header->idFrom == IDC_FLOATING_SIZE && header->code == NM_CUSTOMDRAW)
+            {
+                SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, PhpDrawFloatingBallSizeSlider((LPNMCUSTOMDRAW)lParam));
+                return TRUE;
+            }
+        }
+        break;
+    case WM_COMMAND:
+        if (LOWORD(wParam) == IDC_FLOATING_OPACITY && HIWORD(wParam) == EN_KILLFOCUS)
+        {
+            SetDlgItemInt(hwndDlg, IDC_FLOATING_OPACITY,
+                PhpFloatingBallNumericValue(hwndDlg, IDC_FLOATING_OPACITY, 40, 100, 100), FALSE);
+            return TRUE;
+        }
+        break;
+    case WM_HSCROLL:
+        {
+            if ((HWND)lParam == GetDlgItem(hwndDlg, IDC_FLOATING_SIZE))
+            {
+                ULONG value = PhpFloatingBallSliderValue(hwndDlg);
+
+                PhpUpdateFloatingBallSizeLabel(hwndDlg, value);
+                PhPreviewFloatingBallSize(value);
+                return TRUE;
+            }
+        }
+        break;
+    case WM_DESTROY:
+        {
+            // Options pages save on close; the shared main-thread callback applies them afterwards.
+            SetSettingForDlgItemCheck(hwndDlg, IDC_FLOATING_ENABLED, SETTING_FLOATING_BALL_ENABLED);
+            SetSettingForDlgItemCheck(hwndDlg, IDC_FLOATING_ANIMATION, SETTING_FLOATING_BALL_ANIMATION);
+            SetSettingForDlgItemCheck(hwndDlg, IDC_FLOATING_SNAP, SETTING_FLOATING_BALL_SNAP_TO_EDGE);
+            PhSetIntegerSetting(SETTING_FLOATING_BALL_PRIMARY_METRIC, PhpFloatingBallComboSelection(
+                hwndDlg, IDC_FLOATING_PRIMARY, PhFloatingBallMetricProcesses, PhFloatingBallMetricCpu));
+            PhSetIntegerSetting(SETTING_FLOATING_BALL_SECONDARY_METRIC, PhpFloatingBallComboSelection(
+                hwndDlg, IDC_FLOATING_SECONDARY, PhFloatingBallMetricNone, PhFloatingBallMetricMemory));
+            PhSetIntegerSetting(SETTING_FLOATING_BALL_RING_METRIC, PhpFloatingBallComboSelection(hwndDlg, IDC_FLOATING_RING, 1, 0));
+            PhSetIntegerSetting(SETTING_FLOATING_BALL_CLICK_SECTION, PhpFloatingBallComboSelection(hwndDlg, IDC_FLOATING_CLICK_SECTION, 2, 0));
+            PhSetIntegerSetting(SETTING_FLOATING_BALL_SIZE, PhpFloatingBallSliderValue(hwndDlg));
+            PhSetIntegerSetting(SETTING_FLOATING_BALL_OPACITY, PhpFloatingBallNumericValue(hwndDlg, IDC_FLOATING_OPACITY, 40, 100, 100));
+            PhDeleteLayoutManager(&layoutManager);
+        }
+        break;
+    case WM_DPICHANGED_AFTERPARENT:
+        {
+            PhLayoutManagerUpdate(&layoutManager, PhGetWindowDpi(hwndDlg));
+            PhLayoutManagerLayout(&layoutManager);
+        }
+        break;
+    case WM_SIZE:
+        {
+            PhLayoutManagerLayout(&layoutManager);
+        }
+        break;
+    case WM_CTLCOLORBTN:
+        return HANDLE_WM_CTLCOLORBTN(hwndDlg, wParam, lParam, PhWindowThemeControlColor);
+    case WM_CTLCOLORDLG:
+        return HANDLE_WM_CTLCOLORDLG(hwndDlg, wParam, lParam, PhWindowThemeControlColor);
+    case WM_CTLCOLORSTATIC:
+        return HANDLE_WM_CTLCOLORSTATIC(hwndDlg, wParam, lParam, PhWindowThemeControlColor);
+    }
+
+    return FALSE;
+}
 
 INT_PTR CALLBACK PhpOptionsGraphsDlgProc(
     _In_ HWND hwndDlg,

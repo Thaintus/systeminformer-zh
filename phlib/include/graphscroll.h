@@ -17,6 +17,9 @@ EXTERN_C_START
 
 #define PH_SCROLLNEW_CLASSNAME L"PhScrollNew"
 
+// Paint-only compact appearance; scroll ranges, layout and hit targets stay intact.
+#define PH_SCROLLNEW_SETCOMPACT (WM_USER + 1)
+
 // Visual theme. Values must stay in sync with PH_TABNEW_THEME (tabnew.h) so the
 // Options combo index maps directly to both.
 typedef enum _PH_SCROLLNEW_THEME
@@ -43,6 +46,7 @@ typedef struct _PH_SCROLLNEW_STATE
     // Configuration
 
     BOOLEAN Horizontal;
+    BOOLEAN Compact;
     PH_SCROLLNEW_THEME Theme;
     LONG Minimum;
     LONG Maximum;
@@ -162,6 +166,8 @@ LRESULT PhScrollNewSendMessage(
     PhScrollNewSendMessage((hWnd), SBM_SETRANGEREDRAW, (WPARAM)(Min), (LPARAM)(Max))
 #define ScrollNew_GetRange(hWnd, PMin, PMax) \
     PhScrollNewSendMessage((hWnd), SBM_GETRANGE, (WPARAM)(PMin), (LPARAM)(PMax))
+#define ScrollNew_SetCompact(hWnd, Compact) \
+    PhScrollNewSendMessage((hWnd), PH_SCROLLNEW_SETCOMPACT, (WPARAM)!!(Compact), 0)
 #if defined(PH_SCROLLNEW_MARKS)
 #define ScrollNew_SetMark(hWnd, Position, Color) \
     PhScrollNewSendMessage((hWnd), PH_SCROLLNEW_SETMARK, (WPARAM)(Position), (LPARAM)(Color))
@@ -183,6 +189,8 @@ LRESULT PhScrollNewSendMessage(
     SendMessage((hWnd), SBM_SETRANGEREDRAW, (WPARAM)(Min), (LPARAM)(Max))
 #define ScrollNew_GetRange(hWnd, PMin, PMax) \
     SendMessage((hWnd), SBM_GETRANGE, (WPARAM)(PMin), (LPARAM)(PMax))
+#define ScrollNew_SetCompact(hWnd, Compact) \
+    SendMessage((hWnd), PH_SCROLLNEW_SETCOMPACT, (WPARAM)!!(Compact), 0)
 #if defined(PH_SCROLLNEW_MARKS)
 #define ScrollNew_SetMark(hWnd, Position, Color) \
     SendMessage((hWnd), PH_SCROLLNEW_SETMARK, (WPARAM)(Position), (LPARAM)(Color))

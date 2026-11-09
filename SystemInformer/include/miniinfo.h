@@ -109,6 +109,7 @@ typedef enum _PH_MINIINFO_PIN_TYPE
     MiniInfoActivePinType, // Window is active
     MiniInfoHoverPinType, // Cursor is over mini info window
     MiniInfoChildControlPinType, // Interacting with child control
+    MiniInfoFloatingBallPinType, // Attached to the desktop floating monitor
     MaxMiniInfoPinType
 } PH_MINIINFO_PIN_TYPE;
 
@@ -159,12 +160,12 @@ typedef PH_MINIINFO_LIST_SECTION_CALLBACK* PPH_MINIINFO_LIST_SECTION_CALLBACK;
 
 // The list section performs the following steps when constructing the list of process groups:
 // 1. MiListSectionSortProcessList is sent in order to sort the process list.
-// 2. A small number of process groups is created from the first few processes in the sorted list (typically high
-//    resource consumers).
+// 2. Application grouping creates every visible application before ranking its total; ordinary mode keeps only
+//    the leading individual processes
 // 3. MiListSectionAssignSortData is sent for each process group so that the user can assign custom sort data to
 //    each process group.
 // 4. MiListSectionSortGroupList is sent in order to ensure that the process groups are correctly sorted by resource
-//    usage.
+//    usage, then the tree exposes the configured number of leading rows
 // The user also has access to the sort data when handling MiListSectionGetTitleText and MiListSectionGetUsageText.
 
 typedef struct _PH_MINIINFO_LIST_SECTION_SORT_DATA
@@ -239,5 +240,12 @@ typedef struct _PH_MINIINFO_LIST_SECTION
 // begin_phapppub
 } PH_MINIINFO_LIST_SECTION, *PPH_MINIINFO_LIST_SECTION;
 // end_phapppub
+
+BOOLEAN PhIsUnpinnedMiniInformationVisible(VOID);
+VOID PhShowFloatingBallInformation(_In_ HWND AnchorWindow, _In_opt_ PCWSTR SectionName, _In_ BOOLEAN Hide);
+VOID PhMoveFloatingBallInformation(_In_ HWND AnchorWindow);
+VOID PhHideFloatingBallInformation(VOID);
+BOOLEAN PhIsFloatingBallInformationVisible(VOID);
+VOID PhRefreshMiniInformationGrouping(VOID);
 
 #endif

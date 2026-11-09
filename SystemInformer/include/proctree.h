@@ -326,6 +326,10 @@ VOID PhProcessTreeListInitialization(
     VOID
     );
 
+BOOLEAN PhGetProcessGrouping(VOID);
+VOID PhSetProcessGrouping(_In_ BOOLEAN Enabled);
+BOOLEAN PhIsProcessGroupSelection(VOID);
+
 VOID PhInitializeProcessTreeList(
     _In_ HWND hwnd
     );

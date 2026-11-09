@@ -1,25 +1,33 @@
 file,line,producer,status,english,zh-CN
-phlib/svcsup.c,68,PhServiceTypeStrings,translated-display-identity-preserved,Driver,驱动程序
-phlib/svcsup.c,69,PhServiceTypeStrings,translated-display-identity-preserved,FS driver,文件系统驱动
-phlib/svcsup.c,70,PhServiceTypeStrings,translated-display-identity-preserved,Own process,独立进程
-phlib/svcsup.c,71,PhServiceTypeStrings,translated-display-identity-preserved,Share process,共享进程
-phlib/svcsup.c,72,PhServiceTypeStrings,translated-display-identity-preserved,Own interactive process,独立交互进程
-phlib/svcsup.c,73,PhServiceTypeStrings,translated-display-identity-preserved,Share interactive process,共享交互进程
-phlib/svcsup.c,74,PhServiceTypeStrings,translated-display-identity-preserved,User own process,用户独立进程
-phlib/svcsup.c,75,PhServiceTypeStrings,translated-display-identity-preserved,User own process (instance),用户独立进程（实例）
-phlib/svcsup.c,76,PhServiceTypeStrings,translated-display-identity-preserved,User share process,用户共享进程
-phlib/svcsup.c,77,PhServiceTypeStrings,translated-display-identity-preserved,User share process (instance),用户共享进程（实例）
-phlib/svcsup.c,78,PhServiceTypeStrings,translated-display-identity-preserved,Package own process,软件包独立进程
-phlib/svcsup.c,79,PhServiceTypeStrings,translated-display-identity-preserved,Package share process,软件包共享进程
-phlib/svcsup.c,84,PhServiceStartTypeStrings,translated-display-identity-preserved,Disabled,已禁用
-phlib/svcsup.c,85,PhServiceStartTypeStrings,translated-display-identity-preserved,Boot start,引导启动
-phlib/svcsup.c,86,PhServiceStartTypeStrings,translated-display-identity-preserved,System start,系统启动
-phlib/svcsup.c,87,PhServiceStartTypeStrings,translated-display-identity-preserved,Auto start,自动启动
-phlib/svcsup.c,88,PhServiceStartTypeStrings,translated-display-identity-preserved,Demand start,按需启动
-phlib/svcsup.c,93,PhServiceErrorControlStrings,translated-display-identity-preserved,Ignore,忽略
-phlib/svcsup.c,94,PhServiceErrorControlStrings,translated-display-identity-preserved,Normal,正常
-phlib/svcsup.c,95,PhServiceErrorControlStrings,translated-display-identity-preserved,Severe,严重
-phlib/svcsup.c,96,PhServiceErrorControlStrings,translated-display-identity-preserved,Critical,关键
+SystemInformer/options.c,4670,metricLabels,translated-display-identity-preserved,CPU usage,CPU 使用率
+SystemInformer/options.c,4671,metricLabels,translated-display-identity-preserved,Physical memory usage,物理内存使用率
+SystemInformer/options.c,4672,metricLabels,translated-display-identity-preserved,System I/O read rate,系统 I/O 读取速率
+SystemInformer/options.c,4673,metricLabels,translated-display-identity-preserved,System I/O write rate,系统 I/O 写入速率
+SystemInformer/options.c,4674,metricLabels,translated-display-identity-preserved,Process count,进程数
+SystemInformer/options.c,4678,sectionLabels,technical-label,CPU,
+SystemInformer/options.c,4679,sectionLabels,translated-display-identity-preserved,Physical memory,物理内存
+SystemInformer/options.c,4680,sectionLabels,technical-label,I/O,
+phlib/svcsup.c,70,PhServiceTypeStrings,translated-display-identity-preserved,Driver,驱动程序
+phlib/svcsup.c,71,PhServiceTypeStrings,translated-display-identity-preserved,FS driver,文件系统驱动
+phlib/svcsup.c,72,PhServiceTypeStrings,translated-display-identity-preserved,Own process,独立进程
+phlib/svcsup.c,73,PhServiceTypeStrings,translated-display-identity-preserved,Share process,共享进程
+phlib/svcsup.c,74,PhServiceTypeStrings,translated-display-identity-preserved,Own interactive process,独立交互进程
+phlib/svcsup.c,75,PhServiceTypeStrings,translated-display-identity-preserved,Share interactive process,共享交互进程
+phlib/svcsup.c,76,PhServiceTypeStrings,translated-display-identity-preserved,User own process,用户独立进程
+phlib/svcsup.c,77,PhServiceTypeStrings,translated-display-identity-preserved,User own process (instance),用户独立进程（实例）
+phlib/svcsup.c,78,PhServiceTypeStrings,translated-display-identity-preserved,User share process,用户共享进程
+phlib/svcsup.c,79,PhServiceTypeStrings,translated-display-identity-preserved,User share process (instance),用户共享进程（实例）
+phlib/svcsup.c,80,PhServiceTypeStrings,translated-display-identity-preserved,Package own process,软件包独立进程
+phlib/svcsup.c,81,PhServiceTypeStrings,translated-display-identity-preserved,Package share process,软件包共享进程
+phlib/svcsup.c,86,PhServiceStartTypeStrings,translated-display-identity-preserved,Disabled,已禁用
+phlib/svcsup.c,87,PhServiceStartTypeStrings,translated-display-identity-preserved,Boot start,引导启动
+phlib/svcsup.c,88,PhServiceStartTypeStrings,translated-display-identity-preserved,System start,系统启动
+phlib/svcsup.c,89,PhServiceStartTypeStrings,translated-display-identity-preserved,Auto start,自动启动
+phlib/svcsup.c,90,PhServiceStartTypeStrings,translated-display-identity-preserved,Demand start,按需启动
+phlib/svcsup.c,95,PhServiceErrorControlStrings,translated-display-identity-preserved,Ignore,忽略
+phlib/svcsup.c,96,PhServiceErrorControlStrings,translated-display-identity-preserved,Normal,正常
+phlib/svcsup.c,97,PhServiceErrorControlStrings,translated-display-identity-preserved,Severe,严重
+phlib/svcsup.c,98,PhServiceErrorControlStrings,translated-display-identity-preserved,Critical,关键
 plugins/ExtendedServices/other.c,52,EspServiceSidTypeStrings,translated-display-identity-preserved,None,无
 plugins/ExtendedServices/other.c,52,EspServiceSidTypeStrings,translated-display-identity-preserved,Restricted,受限
 plugins/ExtendedServices/other.c,52,EspServiceSidTypeStrings,translated-display-identity-preserved,Unrestricted,不受限制
@@ -82,17 +90,17 @@ plugins/ExtendedServices/trigger.c,968,PhAddComboBoxStringForDisplay,translated-
 plugins/ExtendedServices/trigger.c,1195,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Start,启动
 plugins/ExtendedServices/trigger.c,1196,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Stop,停止
 SystemInformer/findobj.c,704,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Everything,全部类型
-SystemInformer/hidnproc.c,229,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Brute force,穷举扫描
-SystemInformer/hidnproc.c,230,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,CSR handles,CSR 句柄
-SystemInformer/hidnproc.c,231,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,ETW handles,ETW 句柄
-SystemInformer/hidnproc.c,232,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Process handles,进程句柄
-SystemInformer/hidnproc.c,233,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Registry handles,注册表句柄
-SystemInformer/hidnproc.c,234,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Ntdll handles,Ntdll 句柄
-SystemInformer/runas.c,1516,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Batch,批处理
-SystemInformer/runas.c,1517,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Interactive,交互式
-SystemInformer/runas.c,1518,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Network,网络
-SystemInformer/runas.c,1519,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,New credentials,新凭据
-SystemInformer/runas.c,1520,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Service,服务
+SystemInformer/hidnproc.c,226,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Brute force,穷举扫描
+SystemInformer/hidnproc.c,227,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,CSR handles,CSR 句柄
+SystemInformer/hidnproc.c,228,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,ETW handles,ETW 句柄
+SystemInformer/hidnproc.c,229,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Process handles,进程句柄
+SystemInformer/hidnproc.c,230,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Registry handles,注册表句柄
+SystemInformer/hidnproc.c,231,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Ntdll handles,Ntdll 句柄
+SystemInformer/runas.c,1588,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Batch,批处理
+SystemInformer/runas.c,1589,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Interactive,交互式
+SystemInformer/runas.c,1590,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Network,网络
+SystemInformer/runas.c,1591,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,New credentials,新凭据
+SystemInformer/runas.c,1592,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Service,服务
 SystemInformer/sessmsg.c,45,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,None,无
 SystemInformer/sessmsg.c,46,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Information,信息
 SystemInformer/sessmsg.c,47,PhAddComboBoxStringForDisplay,translated-display-identity-preserved,Warning,警告

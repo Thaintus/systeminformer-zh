@@ -242,10 +242,7 @@ def arguments(text: str, api_arguments=None, include_fields=True):
 
 
 def source_files(include_headers=False):
-    import subprocess
-    names=subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z'],cwd=ROOT).decode().split('\0')
-    paths=set(tracked()) | {ROOT/name for name in names if name}
-    for path in sorted(paths):
+    for path in sorted(tracked(include_untracked=True)):
         if path.name == 'localization_table.h':
             continue  # Generated dictionary data has its own catalog inventory.
         relative = path.relative_to(ROOT).as_posix()

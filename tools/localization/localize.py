@@ -26,13 +26,19 @@ FORMAT = re.compile(r'%(?:%|(?:\d+\$)?[-+#0 ]*(?:\d+|\*)?(?:\.(?:\d+|\*))?'
                     r'(?:I64|I32|I|ll|hh|[hlwztLj])?[diuoxXfFeEgGaAcCsSpZn])')
 
 
-def tracked() -> list[Path]:
-    return [ROOT / p for p in subprocess.check_output(
-        ["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0") if p]
+def tracked(include_untracked: bool = False) -> list[Path]:
+    command = ["git", "ls-files", "--cached", "-z"]
+    if include_untracked:
+        command.extend(["--others", "--exclude-standard"])
+    paths = {ROOT / p for p in subprocess.check_output(
+        command, cwd=ROOT).decode('utf-8').split("\0") if p}
+    # Inspect the working tree without requiring callers to stage deletions or
+    # renames. The index still lists the old path until those changes are staged.
+    return sorted((path for path in paths if path.is_file()), key=lambda path: path.as_posix())
 
 
 def resource_files() -> list[Path]:
-    return [p for p in tracked() if p.suffix == ".rc" and p.name != "version.rc"
+    return [p for p in tracked(include_untracked=True) if p.suffix == ".rc" and p.name != "version.rc"
             and (p.name != "resource.rc" or p.parts[-2] == "CustomSetupTool")
             and p.parts[-2] != "KSystemInformer"]
 

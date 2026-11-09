@@ -371,46 +371,6 @@ static VOID PhpProcessSymbolLookupResults(
     }
 }
 
-// Get a basic symbol name (module+offset).
-static PPH_STRING PhpLimitedSymbolProviderGetBasicSymbol(
-    _In_ PPH_SYMBOL_PROVIDER SymbolProvider,
-    _In_ PVOID Address
-    )
-{
-    PVOID modBase;
-    PPH_STRING fileName = NULL;
-    PPH_STRING baseName = NULL;
-    PPH_STRING symbol;
-
-    modBase = PhGetModuleFromAddress(SymbolProvider, Address, &fileName);
-
-    if (!fileName)
-    {
-        symbol = PhCreateStringEx(NULL, PH_PTR_STR_LEN * sizeof(WCHAR));
-        PhPrintPointer(symbol->Buffer, Address);
-        PhTrimToNullTerminatorString(symbol);
-    }
-    else
-    {
-        PH_FORMAT format[3];
-
-        baseName = PhGetBaseName(fileName);
-
-        PhInitFormatSR(&format[0], baseName->sr);
-        PhInitFormatS(&format[1], L"+0x");
-        PhInitFormatIX(&format[2], (ULONG_PTR)Address - (ULONG_PTR)modBase);
-
-        symbol = PhFormat(format, 3, baseName->Length + 6 + 32);
-    }
-
-    if (fileName)
-        PhDereferenceObject(fileName);
-    if (baseName)
-        PhDereferenceObject(baseName);
-
-    return symbol;
-}
-
 NTSTATUS PhCheckProcessImagesForTampering(
     _In_ PPH_IMAGE_MODIFIED_DIALOG_CONTEXT Context
     )

@@ -166,3 +166,14 @@ target_link_options(peview PRIVATE
     /DELAYLOAD:shell32.dll
     /DELAYLOAD:user32.dll
 )
+
+add_custom_command(
+    TARGET peview POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:peview>/Resources/Fonts"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${SI_ROOT}/SystemInformer/resources/Fonts/AlibabaPuHuiTi-3-55-Regular.ttf"
+        "${SI_ROOT}/SystemInformer/resources/Fonts/LICENSE.txt"
+        "${SI_ROOT}/SystemInformer/resources/Fonts/README.md"
+        "$<TARGET_FILE_DIR:peview>/Resources/Fonts"
+    VERBATIM
+)

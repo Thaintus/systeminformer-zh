@@ -1,55 +1,82 @@
 source,status,zh-CN-companion,evidence
 CHANGELOG.txt,translated-companion,CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 CLA.md,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 CODE_OF_CONDUCT.md,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 CONTRIBUTING.md,translated-companion,CONTRIBUTING.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+CONTRIBUTING.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 COPYRIGHT.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 HACKING.md,translated-companion,HACKING.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+HACKING.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 KSystemInformer/README.md,translated-companion,KSystemInformer/README.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+KSystemInformer/README.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 LICENSE.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 README.md,translated-companion,README.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
 README.txt,translated-companion,README.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+README.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+README.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 SECURITY.md,translated-companion,SECURITY.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+SECURITY.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 SystemInformer/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 SystemInformer/resources/capslist.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 SystemInformer/resources/etwguids.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 SystemInformer/resources/pooltag.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 SystemInformer/sdk/readme.txt,translated-companion,SystemInformer/sdk/readme.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+SystemInformer/sdk/readme.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 build/README.md,translated-companion,build/README.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+build/README.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 kphlib/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
+localization/COVERAGE.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+localization/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+localization/REMAINING.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+localization/SHARED-NAMES.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+localization/STATUS.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+localization/UPSTREAM-SYNC.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 model-switches.md,internal-history-preserved,,Historical implementation/session records; outside application help and public user documentation.
 phlib/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 phnt/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 phnt/README.md,translated-companion,phnt/README.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+phnt/README.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 phnt/zw_options.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/AgentTools/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/DotNetTools/CHANGELOG.txt,translated-companion,plugins/DotNetTools/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/DotNetTools/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/DotNetTools/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/DotNetTools/clr/LICENSE.TXT,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 plugins/ExtendedNotifications/CHANGELOG.txt,translated-companion,plugins/ExtendedNotifications/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/ExtendedNotifications/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/ExtendedNotifications/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/ExtendedServices/CHANGELOG.txt,translated-companion,plugins/ExtendedServices/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/ExtendedServices/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/ExtendedServices/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/ExtendedTools/CHANGELOG.txt,translated-companion,plugins/ExtendedTools/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/ExtendedTools/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/ExtendedTools/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/ExtendedTools/PresentMon/LICENSE.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 plugins/HardwareDevices/CHANGELOG.txt,translated-companion,plugins/HardwareDevices/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/HardwareDevices/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/HardwareDevices/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/NetworkTools/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/NetworkTools/resources/licence.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 plugins/OnlineChecks/CHANGELOG.txt,translated-companion,plugins/OnlineChecks/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/OnlineChecks/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/OnlineChecks/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/ToolStatus/CHANGELOG.txt,translated-companion,plugins/ToolStatus/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/ToolStatus/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/ToolStatus/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/Updater/CHANGELOG.txt,translated-companion,plugins/Updater/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/Updater/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/Updater/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/UserNotes/CHANGELOG.txt,translated-companion,plugins/UserNotes/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/UserNotes/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/UserNotes/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/WindowExplorer/CHANGELOG.txt,translated-companion,plugins/WindowExplorer/CHANGELOG.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/WindowExplorer/CHANGELOG.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 plugins/WindowExplorer/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 plugins/readme.txt,translated-companion,plugins/readme.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
+plugins/readme.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 sessions.md,internal-history-preserved,,Historical implementation/session records; outside application help and public user documentation.
 tools/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 tools/CustomBuildTool/AzureSignTool/LICENSE.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
@@ -57,6 +84,10 @@ tools/CustomBuildTool/NativeImports.txt,technical-source-or-data-preserved,,"Bui
 tools/CustomBuildTool/NativeMethods.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 tools/peview/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 tools/simcp/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
+tools/tests/application-grouping/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+tools/tests/floatingball-test/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+tools/tests/process-group-sort/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+tools/tests/process-runtime-logic/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 tools/thirdparty/7zip/DOC/License.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 tools/thirdparty/7zip/DOC/copying.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
 tools/thirdparty/7zip/DOC/readme.txt,third-party-preserved,,Third-party source documentation retained.

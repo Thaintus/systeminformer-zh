@@ -44,6 +44,13 @@ typedef struct _COLUMN_INFO
 static ULONG ProcessTreeListSortColumn;
 static PH_SORT_ORDER ProcessTreeListSortOrder;
 static PPH_LIST EtGpuNodeColumnTextList;
+static ULONG EtProcessNetworkSendColumnId = ULONG_MAX;
+static ULONG EtProcessNetworkReceiveColumnId = ULONG_MAX;
+
+static BOOLEAN EtpIsProcessNetworkRateColumn(_In_ ULONG SubId)
+{
+    return SubId == ETPRTNC_NETWORKSENDRATE || SubId == ETPRTNC_NETWORKRECEIVERATE;
+}
 
 VOID EtpAddTreeNewColumn(
     _In_ PPH_PLUGIN_TREENEW_INFORMATION TreeNewInfo,
@@ -57,22 +64,68 @@ VOID EtpAddTreeNewColumn(
     )
 {
     PH_TREENEW_COLUMN column;
+    BOOLEAN processNetworkRateColumn = SortFunction == EtpProcessTreeNewSortFunction &&
+        EtpIsProcessNetworkRateColumn(SubId);
 
     memset(&column, 0, sizeof(PH_TREENEW_COLUMN));
+    column.Visible = processNetworkRateColumn;
+    column.DisplayIndex = ULONG_MAX;
     column.SortDescending = SortDescending;
     column.Text = Text;
     column.Width = Width;
     column.Alignment = Alignment;
     column.TextFlags = TextFlags;
 
-    PhPluginAddTreeNewColumn(
+    if (SortFunction == EtpProcessTreeNewSortFunction)
+        column.HeaderTextCache = PhAllocateZero(sizeof(PH_TREENEW_HEADER_TEXT_CACHE));
+
+    if (PhPluginAddTreeNewColumn(
         PluginInstance,
         TreeNewInfo->CmData,
         &column,
         SubId,
         NULL,
         SortFunction
-        );
+        ))
+    {
+        if (!processNetworkRateColumn)
+            return;
+        // 列注册在同一界面线程同步完成，此时最大 ID 就是刚注册的列
+        if (SubId == ETPRTNC_NETWORKSENDRATE)
+            EtProcessNetworkSendColumnId = TreeNew_GetMaxId(TreeNewInfo->TreeNewHandle);
+        else
+            EtProcessNetworkReceiveColumnId = TreeNew_GetMaxId(TreeNewInfo->TreeNewHandle);
+    }
+    else if (column.HeaderTextCache)
+    {
+        PhFree(column.HeaderTextCache);
+    }
+}
+
+VOID EtInitializeProcessNetworkRateColumns(VOID)
+{
+    ULONG columnIds[] = { EtProcessNetworkSendColumnId, EtProcessNetworkReceiveColumnId };
+
+    if (!ProcessTreeNewHandle || PhGetIntegerSetting(SETTING_NAME_PROCESS_NETWORK_RATE_COLUMNS_INITIALIZED))
+        return;
+
+    // 旧布局只补显示一次，之后尊重用户隐藏和调整列位置的选择
+    for (ULONG i = 0; i < RTL_NUMBER_OF(columnIds); i++)
+    {
+        PH_TREENEW_COLUMN column;
+
+        if (columnIds[i] == ULONG_MAX || !TreeNew_GetColumn(ProcessTreeNewHandle, columnIds[i], &column))
+            return;
+        if (!column.Visible)
+        {
+            column.Visible = TRUE;
+            if (!TreeNew_SetColumn(ProcessTreeNewHandle, TN_COLUMN_FLAG_VISIBLE, &column))
+                return;
+        }
+    }
+
+    // 与正常窗口列布局在同一次设置保存中落盘
+    PhSetIntegerSetting(SETTING_NAME_PROCESS_NETWORK_RATE_COLUMNS_INITIALIZED, TRUE);
 }
 
 VOID EtProcessTreeNewInitializing(
@@ -109,8 +162,8 @@ VOID EtProcessTreeNewInitializing(
         { ETPRTNC_DISKREADRATE, L"Disk read rate", 70, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
         { ETPRTNC_DISKWRITERATE, L"Disk write rate", 70, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
         { ETPRTNC_DISKTOTALRATE, L"Disk total rate", 70, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
-        { ETPRTNC_NETWORKRECEIVERATE, L"Network receive rate", 70, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
-        { ETPRTNC_NETWORKSENDRATE, L"Network send rate", 70, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
+        { ETPRTNC_NETWORKSENDRATE, L"Network send rate", 110, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
+        { ETPRTNC_NETWORKRECEIVERATE, L"Network receive rate", 110, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
         { ETPRTNC_NETWORKTOTALRATE, L"Network total rate", 70, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
         { ETPRTNC_FPS, L"FPS", 50, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
         { ETPRTNC_NPU, L"NPU", 45, PH_ALIGN_RIGHT, DT_RIGHT, TRUE },
@@ -128,6 +181,9 @@ VOID EtProcessTreeNewInitializing(
 
     PPH_PLUGIN_TREENEW_INFORMATION treeNewInfo = Parameter;
     ULONG i;
+
+    EtProcessNetworkSendColumnId = ULONG_MAX;
+    EtProcessNetworkReceiveColumnId = ULONG_MAX;
 
     for (i = 0; i < RTL_NUMBER_OF(columns); i++)
     {
@@ -235,7 +291,7 @@ static FLOAT EtpGetGpuNodeValue(
 {
     FLOAT value = 0;
 
-    if (!EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
+    if (PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES) || !EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
         ProcessTreeListSortOrder != NoSortOrder)
     {
         if (Block->GpuNodesUtilization)
@@ -293,7 +349,7 @@ static FLOAT EtpGetGpuAdapterValue(
 {
     FLOAT value = 0;
 
-    if (!EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
+    if (PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES) || !EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
         ProcessTreeListSortOrder != NoSortOrder)
     {
         value = EtpGetGpuAdapterOwnValue(Block, AdapterIndex);
@@ -306,6 +362,328 @@ static FLOAT EtpGetGpuAdapterValue(
     return value;
 }
 
+static VOID EtpQueryNetworkApplicationValue(_Inout_ PPH_PLUGIN_APPLICATION_GROUP_VALUE Query)
+{
+    Query->Integer = 0;
+    Query->Decimal = 0;
+    Query->Available = EtEtwEnabled && EtEtwStatus == ERROR_SUCCESS &&
+        InterlockedCompareExchange(&EtEtwConsumerActive, FALSE, FALSE) != FALSE;
+    Query->DefaultVisible = Query->SubId == ETNETNC_TOTALRATE;
+
+    switch (Query->SubId)
+    {
+    case ETNETNC_RECEIVES:
+    case ETNETNC_SENDS:
+    case ETNETNC_RECEIVESDELTA:
+    case ETNETNC_SENDSDELTA:
+        Query->Type = PhApplicationGroupValueCount;
+        break;
+    case ETNETNC_RECEIVEBYTES:
+    case ETNETNC_SENDBYTES:
+    case ETNETNC_TOTALBYTES:
+    case ETNETNC_RECEIVEBYTESDELTA:
+    case ETNETNC_SENDBYTESDELTA:
+    case ETNETNC_TOTALBYTESDELTA:
+        Query->Type = PhApplicationGroupValueSize;
+        break;
+    case ETNETNC_RECEIVERATE:
+    case ETNETNC_SENDRATE:
+    case ETNETNC_TOTALRATE:
+        Query->Type = PhApplicationGroupValueRate;
+        Query->Available = Query->Available && EtRateIntervalMs != 0;
+        break;
+    default:
+        Query->Type = PhApplicationGroupValueNone;
+        return;
+    }
+
+    if (!Query->Nodes || !Query->Available)
+        return;
+    for (ULONG i = 0; i < Query->Nodes->Count; i++)
+    {
+        PPH_NETWORK_NODE node = Query->Nodes->Items[i];
+        PET_NETWORK_BLOCK block = EtGetNetworkBlock(node->NetworkItem);
+
+        switch (Query->SubId)
+        {
+        // Cumulative display values belong to the same completed sample as the rates
+        case ETNETNC_RECEIVES: Query->Integer += block->ReceiveDelta.Value; break;
+        case ETNETNC_SENDS: Query->Integer += block->SendDelta.Value; break;
+        case ETNETNC_RECEIVESDELTA: Query->Integer += block->ReceiveDelta.Delta; break;
+        case ETNETNC_SENDSDELTA: Query->Integer += block->SendDelta.Delta; break;
+        case ETNETNC_RECEIVEBYTES: Query->Integer += block->ReceiveRawDelta.Value; break;
+        case ETNETNC_SENDBYTES: Query->Integer += block->SendRawDelta.Value; break;
+        case ETNETNC_TOTALBYTES: Query->Integer += block->ReceiveRawDelta.Value + block->SendRawDelta.Value; break;
+        case ETNETNC_RECEIVEBYTESDELTA:
+        case ETNETNC_RECEIVERATE: Query->Integer += block->ReceiveRawDelta.Delta; break;
+        case ETNETNC_SENDBYTESDELTA:
+        case ETNETNC_SENDRATE: Query->Integer += block->SendRawDelta.Delta; break;
+        case ETNETNC_TOTALBYTESDELTA:
+        case ETNETNC_TOTALRATE: Query->Integer += block->ReceiveRawDelta.Delta + block->SendRawDelta.Delta; break;
+        }
+    }
+    if (Query->Type == PhApplicationGroupValueRate)
+        Query->Integer = EtCalculateRate(Query->Integer);
+}
+
+VOID NTAPI EtApplicationGroupValueCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    PPH_PLUGIN_APPLICATION_GROUP_VALUE query = Parameter;
+    BOOLEAN disk = FALSE;
+    BOOLEAN network = FALSE;
+    BOOLEAN etwAvailable = EtEtwEnabled && EtEtwStatus == ERROR_SUCCESS &&
+        InterlockedCompareExchange(&EtEtwConsumerActive, FALSE, FALSE) != FALSE;
+
+    if (query->View == PhApplicationGroupNetwork)
+    {
+        EtpQueryNetworkApplicationValue(query);
+        return;
+    }
+    if (query->View != PhApplicationGroupProcesses)
+    {
+        query->Type = PhApplicationGroupValueNone;
+        return;
+    }
+
+    query->Integer = 0;
+    query->Decimal = 0;
+    query->Available = TRUE;
+    query->DefaultVisible = query->SubId == ETPRTNC_DISKTOTALRATE || query->SubId == ETPRTNC_NETWORKTOTALRATE;
+
+    switch (query->SubId)
+    {
+    case ETPRTNC_DISKREADS:
+    case ETPRTNC_DISKWRITES:
+    case ETPRTNC_DISKREADSDELTA:
+    case ETPRTNC_DISKWRITESDELTA:
+        query->Type = PhApplicationGroupValueCount;
+        disk = TRUE;
+        break;
+    case ETPRTNC_DISKREADBYTES:
+    case ETPRTNC_DISKWRITEBYTES:
+    case ETPRTNC_DISKTOTALBYTES:
+    case ETPRTNC_DISKREADBYTESDELTA:
+    case ETPRTNC_DISKWRITEBYTESDELTA:
+    case ETPRTNC_DISKTOTALBYTESDELTA:
+        query->Type = PhApplicationGroupValueSize;
+        disk = TRUE;
+        break;
+    case ETPRTNC_DISKREADRATE:
+    case ETPRTNC_DISKWRITERATE:
+    case ETPRTNC_DISKTOTALRATE:
+        query->Type = PhApplicationGroupValueRate;
+        disk = TRUE;
+        break;
+    case ETPRTNC_NETWORKRECEIVES:
+    case ETPRTNC_NETWORKSENDS:
+    case ETPRTNC_NETWORKRECEIVESDELTA:
+    case ETPRTNC_NETWORKSENDSDELTA:
+        query->Type = PhApplicationGroupValueCount;
+        network = TRUE;
+        break;
+    case ETPRTNC_NETWORKRECEIVEBYTES:
+    case ETPRTNC_NETWORKSENDBYTES:
+    case ETPRTNC_NETWORKTOTALBYTES:
+    case ETPRTNC_NETWORKRECEIVEBYTESDELTA:
+    case ETPRTNC_NETWORKSENDBYTESDELTA:
+    case ETPRTNC_NETWORKTOTALBYTESDELTA:
+        query->Type = PhApplicationGroupValueSize;
+        network = TRUE;
+        break;
+    case ETPRTNC_NETWORKRECEIVERATE:
+    case ETPRTNC_NETWORKSENDRATE:
+    case ETPRTNC_NETWORKTOTALRATE:
+        query->Type = PhApplicationGroupValueRate;
+        network = TRUE;
+        break;
+    case ETPRTNC_HARDFAULTS:
+    case ETPRTNC_HARDFAULTSDELTA:
+    case ETPRTNC_PEAKTHREADS:
+        query->Type = PhApplicationGroupValueCount;
+        break;
+    case ETPRTNC_GPUDEDICATEDBYTES:
+    case ETPRTNC_GPUSHAREDBYTES:
+    case ETPRTNC_GPUDEDICATEDCOMMITTEDBYTES:
+    case ETPRTNC_GPUSHAREDCOMMITTEDBYTES:
+        query->Type = PhApplicationGroupValueSize;
+        query->Available = EtGpuEnabled;
+        break;
+    case ETPRTNC_GPU:
+        query->Type = PhApplicationGroupValuePercent;
+        query->Available = EtGpuEnabled;
+        break;
+    case ETPRTNC_NPUDEDICATEDBYTES:
+    case ETPRTNC_NPUSHAREDBYTES:
+    case ETPRTNC_NPUDEDICATEDCOMMITTEDBYTES:
+    case ETPRTNC_NPUSHAREDCOMMITTEDBYTES:
+        query->Type = PhApplicationGroupValueSize;
+        query->Available = EtNpuEnabled;
+        break;
+    case ETPRTNC_NPU:
+        query->Type = PhApplicationGroupValuePercent;
+        query->Available = EtNpuEnabled;
+        break;
+    case ETPRTNC_FIREWALLALLOWS:
+    case ETPRTNC_FIREWALLBLOCKS:
+    case ETPRTNC_FIREWALLALLOWSDELTA:
+    case ETPRTNC_FIREWALLBLOCKSDELTA:
+        query->Type = PhApplicationGroupValueCount;
+        query->Available = EtFwEnabled;
+        break;
+    default:
+        query->Type = PhApplicationGroupValueNone;
+        return;
+    }
+
+    if (disk)
+        query->Available = EtDiskCountersEnabled || etwAvailable;
+    if (network)
+        query->Available = etwAvailable ||
+            (EtWindowsVersion >= WINDOWS_11_24H2 && query->Type != PhApplicationGroupValueCount);
+    if (query->Type == PhApplicationGroupValueRate && !EtRateIntervalMs)
+        query->Available = FALSE;
+
+    if (!query->Nodes || !query->Available)
+        return;
+
+    for (ULONG i = 0; i < query->Nodes->Count; i++)
+    {
+        PPH_PROCESS_NODE node = query->Nodes->Items[i];
+        PET_PROCESS_BLOCK block = EtGetProcessBlock(node->ProcessItem);
+
+        if (network && !etwAvailable && !node->ProcessItem->NetworkCountersValid)
+        {
+            query->Available = FALSE;
+            query->Integer = 0;
+            return;
+        }
+
+        // Every member contributes its own sample exactly once, without tree propagation
+        switch (query->SubId)
+        {
+        // ETW keeps collecting while paused; expose the sampled totals, not live counters
+        case ETPRTNC_DISKREADS: query->Integer += block->DiskReadDelta.Value; break;
+        case ETPRTNC_DISKWRITES: query->Integer += block->DiskWriteDelta.Value; break;
+        case ETPRTNC_DISKREADSDELTA: query->Integer += block->DiskReadDelta.Delta; break;
+        case ETPRTNC_DISKWRITESDELTA: query->Integer += block->DiskWriteDelta.Delta; break;
+        case ETPRTNC_DISKREADBYTES: query->Integer += block->DiskReadRawDelta.Value; break;
+        case ETPRTNC_DISKWRITEBYTES: query->Integer += block->DiskWriteRawDelta.Value; break;
+        case ETPRTNC_DISKTOTALBYTES: query->Integer += block->DiskReadRawDelta.Value + block->DiskWriteRawDelta.Value; break;
+        case ETPRTNC_DISKREADBYTESDELTA:
+        case ETPRTNC_DISKREADRATE: query->Integer += block->DiskReadRawDelta.Delta; break;
+        case ETPRTNC_DISKWRITEBYTESDELTA:
+        case ETPRTNC_DISKWRITERATE: query->Integer += block->DiskWriteRawDelta.Delta; break;
+        case ETPRTNC_DISKTOTALBYTESDELTA:
+        case ETPRTNC_DISKTOTALRATE: query->Integer += block->DiskReadRawDelta.Delta + block->DiskWriteRawDelta.Delta; break;
+        case ETPRTNC_NETWORKRECEIVES: query->Integer += block->NetworkReceiveDelta.Value; break;
+        case ETPRTNC_NETWORKSENDS: query->Integer += block->NetworkSendDelta.Value; break;
+        case ETPRTNC_NETWORKRECEIVESDELTA: query->Integer += block->NetworkReceiveDelta.Delta; break;
+        case ETPRTNC_NETWORKSENDSDELTA: query->Integer += block->NetworkSendDelta.Delta; break;
+        case ETPRTNC_NETWORKRECEIVEBYTES: query->Integer += block->NetworkReceiveRawDelta.Value; break;
+        case ETPRTNC_NETWORKSENDBYTES: query->Integer += block->NetworkSendRawDelta.Value; break;
+        case ETPRTNC_NETWORKTOTALBYTES: query->Integer += block->NetworkReceiveRawDelta.Value + block->NetworkSendRawDelta.Value; break;
+        case ETPRTNC_NETWORKRECEIVEBYTESDELTA:
+        case ETPRTNC_NETWORKRECEIVERATE: query->Integer += block->NetworkReceiveRawDelta.Delta; break;
+        case ETPRTNC_NETWORKSENDBYTESDELTA:
+        case ETPRTNC_NETWORKSENDRATE: query->Integer += block->NetworkSendRawDelta.Delta; break;
+        case ETPRTNC_NETWORKTOTALBYTESDELTA:
+        case ETPRTNC_NETWORKTOTALRATE: query->Integer += block->NetworkReceiveRawDelta.Delta + block->NetworkSendRawDelta.Delta; break;
+        case ETPRTNC_HARDFAULTS: query->Integer += node->ProcessItem->HardFaultsDelta.Value; break;
+        case ETPRTNC_HARDFAULTSDELTA: query->Integer += node->ProcessItem->HardFaultsDelta.Delta; break;
+        case ETPRTNC_PEAKTHREADS: query->Integer += node->ProcessItem->PeakNumberOfThreads; break;
+        case ETPRTNC_GPU: query->Decimal += block->GpuNodeUtilization; break;
+        case ETPRTNC_GPUDEDICATEDBYTES: query->Integer += block->GpuDedicatedUsage; break;
+        case ETPRTNC_GPUSHAREDBYTES: query->Integer += block->GpuSharedUsage; break;
+        case ETPRTNC_GPUDEDICATEDCOMMITTEDBYTES: query->Integer += block->GpuDedicatedCommitted; break;
+        case ETPRTNC_GPUSHAREDCOMMITTEDBYTES: query->Integer += block->GpuSharedCommitted; break;
+        case ETPRTNC_NPU: query->Decimal += block->NpuNodeUtilization; break;
+        case ETPRTNC_NPUDEDICATEDBYTES: query->Integer += block->NpuDedicatedUsage; break;
+        case ETPRTNC_NPUSHAREDBYTES: query->Integer += block->NpuSharedUsage; break;
+        case ETPRTNC_NPUDEDICATEDCOMMITTEDBYTES: query->Integer += block->NpuDedicatedCommitted; break;
+        case ETPRTNC_NPUSHAREDCOMMITTEDBYTES: query->Integer += block->NpuSharedCommitted; break;
+        case ETPRTNC_FIREWALLALLOWS: query->Integer += block->FirewallAllowDelta.Value; break;
+        case ETPRTNC_FIREWALLBLOCKS: query->Integer += block->FirewallBlockDelta.Value; break;
+        case ETPRTNC_FIREWALLALLOWSDELTA: query->Integer += block->FirewallAllowDelta.Delta; break;
+        case ETPRTNC_FIREWALLBLOCKSDELTA: query->Integer += block->FirewallBlockDelta.Delta; break;
+        }
+    }
+
+    if (query->Type == PhApplicationGroupValueRate)
+        query->Integer = EtCalculateRate(query->Integer);
+}
+
+static VOID EtpQueryProcessNetworkRate(
+    _In_opt_ PPH_PROCESS_NODE Node,
+    _In_ ULONG SubId,
+    _Out_opt_ PULONG64 Rate,
+    _Out_ PBOOLEAN Available
+    )
+{
+    PH_PLUGIN_APPLICATION_GROUP_VALUE query = { 0 };
+    PVOID member = Node;
+    PH_LIST members = { 1, 1, &member };
+
+    query.View = PhApplicationGroupProcesses;
+    query.SubId = SubId;
+    query.Nodes = Node ? &members : NULL;
+    EtApplicationGroupValueCallback(&query, NULL);
+    if (Rate)
+        *Rate = query.Integer;
+    *Available = query.Available;
+}
+
+static VOID EtpFormatProcessNetworkRate(
+    _In_ ULONG64 Rate,
+    _In_ PET_PROCESS_BLOCK Block,
+    _In_ PPH_PLUGIN_TREENEW_MESSAGE Message
+    )
+{
+    PH_FORMAT format[2];
+
+    // 有效的零速率也显示单位，避免与无法取得统计混淆
+    PhInitFormatSize(&format[0], Rate);
+    PhInitFormatS(&format[1], L"/s");
+    EtFormatToBuffer(format, RTL_NUMBER_OF(format), Block, Message);
+}
+
+static VOID EtpApplicationUnavailableTooltip(
+    _In_ PPH_PLUGIN_TREENEW_MESSAGE Message,
+    _In_ PH_APPLICATION_GROUP_VIEW View
+    )
+{
+    PPH_TREENEW_GET_CELL_TOOLTIP tooltip = Message->Parameter1;
+    PH_PLUGIN_APPLICATION_GROUP_VALUE query = { 0 };
+    PVOID node = tooltip->Node;
+    PH_LIST nodes = { 1, 1, &node };
+
+    query.View = View;
+    query.SubId = Message->SubId;
+    query.Nodes = &nodes;
+    EtApplicationGroupValueCallback(&query, NULL);
+    if (query.Type != PhApplicationGroupValueNone && !query.Available)
+    {
+        PhInitializeStringRef(&tooltip->Text,
+            PhLocalizeString(L"Statistics are unavailable. Check monitoring settings and access permissions."));
+        tooltip->Unfolding = FALSE;
+    }
+}
+
+static VOID EtpSynchronizeGroupingTextCache(_In_ PET_PROCESS_BLOCK Block)
+{
+    BOOLEAN grouping = !!PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES);
+
+    if (Block->GroupingTextCacheMode == grouping)
+        return;
+
+    Block->GroupingTextCacheMode = grouping;
+    memset(Block->TextCacheValid, 0, sizeof(Block->TextCacheValid));
+    if (Block->GpuNodesTextCacheValid)
+        memset(Block->GpuNodesTextCacheValid, 0, sizeof(BOOLEAN) * (EtGetGpuAdapterCount() + EtGpuTotalNodeCount));
+}
+
 VOID EtProcessTreeNewMessage(
     _In_ PVOID Parameter
     )
@@ -314,11 +692,56 @@ VOID EtProcessTreeNewMessage(
     PPH_PROCESS_NODE processNode;
     PET_PROCESS_BLOCK block;
 
+    if (message->Message == TreeNewGetCellTooltip &&
+        (EtpIsProcessNetworkRateColumn(message->SubId) || PhIsApplicationGroupingEnabled()))
+    {
+        EtpApplicationUnavailableTooltip(message, PhApplicationGroupProcesses);
+        return;
+    }
+
     if (message->Message == TreeNewGetCellText)
     {
         PPH_TREENEW_GET_CELL_TEXT getCellText = message->Parameter1;
         processNode = (PPH_PROCESS_NODE)getCellText->Node;
         block = EtGetProcessBlock(processNode->ProcessItem);
+
+        if (EtpIsProcessNetworkRateColumn(message->SubId))
+        {
+            ULONG64 rate;
+            BOOLEAN available;
+
+            // 普通进程行只查询自身，应用汇总头由宿主统一汇总成员
+            EtpQueryProcessNetworkRate(processNode, message->SubId, &rate, &available);
+            if (!available)
+            {
+                PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"N/A"));
+                return;
+            }
+
+            PhAcquireQueuedLockExclusive(&block->TextCacheLock);
+            EtpFormatProcessNetworkRate(rate, block, message);
+            getCellText->Text.Length = block->TextCacheLength[message->SubId];
+            getCellText->Text.Buffer = block->TextCache[message->SubId];
+            PhReleaseQueuedLockExclusive(&block->TextCacheLock);
+            return;
+        }
+
+        if (PhIsApplicationGroupingEnabled())
+        {
+            PH_PLUGIN_APPLICATION_GROUP_VALUE query = { 0 };
+            PVOID member = processNode;
+            PH_LIST members = { 1, 1, &member };
+
+            query.View = PhApplicationGroupProcesses;
+            query.SubId = message->SubId;
+            query.Nodes = &members;
+            EtApplicationGroupValueCallback(&query, NULL);
+            if (query.Type != PhApplicationGroupValueNone && !query.Available)
+            {
+                PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"N/A"));
+                return;
+            }
+        }
 
         if ((message->SubId >= ETPRTNC_GPUADAPTER_FIRST &&
             message->SubId < ETPRTNC_GPUADAPTER_FIRST + EtGetGpuAdapterCount()) ||
@@ -345,6 +768,17 @@ VOID EtProcessTreeNewMessage(
             }
 
             PhAcquireQueuedLockExclusive(&block->TextCacheLock);
+            EtpSynchronizeGroupingTextCache(block);
+
+            // 仅在首次显示 GPU 适配器或引擎列时分配文本缓存
+            if (!block->GpuNodesTextCache)
+            {
+                ULONG gpuColumnCount = EtGetGpuAdapterCount() + EtGpuTotalNodeCount;
+
+                block->GpuNodesTextCacheValid = PhAllocateZero(sizeof(BOOLEAN) * gpuColumnCount);
+                block->GpuNodesTextCacheLength = PhAllocateZero(sizeof(SIZE_T) * gpuColumnCount);
+                block->GpuNodesTextCache = PhAllocateZero(sizeof(WCHAR) * 64 * gpuColumnCount);
+            }
 
             textBuffer = block->GpuNodesTextCache + cacheIndex * 64;
 
@@ -377,6 +811,7 @@ VOID EtProcessTreeNewMessage(
         }
 
         PhAcquireQueuedLockExclusive(&block->TextCacheLock);
+        EtpSynchronizeGroupingTextCache(block);
 
         if (block->TextCacheValid[message->SubId])
         {
@@ -394,7 +829,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskReadCount), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskReadDelta.Value), &number);
 
                     EtFormatInt64(number, block, message);
                 }
@@ -403,7 +838,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskWriteCount), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskWriteDelta.Value), &number);
 
                     EtFormatInt64(number, block, message);
                 }
@@ -412,7 +847,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskReadRaw), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskReadRawDelta.Value), &number);
 
                     EtFormatSize(number, block, message);
                 }
@@ -421,7 +856,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskWriteRaw), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskWriteRawDelta.Value), &number);
 
                     EtFormatSize(number, block, message);
                 }
@@ -430,8 +865,8 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskReadRaw), &number);
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskWriteRaw), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskReadRawDelta.Value), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, DiskWriteRawDelta.Value), &number);
 
                     EtFormatSize(number, block, message);
                 }
@@ -486,7 +921,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkReceiveCount), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkReceiveDelta.Value), &number);
 
                     EtFormatInt64(number, block, message);
                 }
@@ -495,7 +930,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkSendCount), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkSendDelta.Value), &number);
 
                     EtFormatInt64(number, block, message);
                 }
@@ -504,7 +939,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkReceiveRaw), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkReceiveRawDelta.Value), &number);
 
                     EtFormatSize(number, block, message);
                 }
@@ -513,7 +948,7 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkSendRaw), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkSendRawDelta.Value), &number);
 
                     EtFormatSize(number, block, message);
                 }
@@ -522,8 +957,8 @@ VOID EtProcessTreeNewMessage(
                 {
                     ULONG64 number = 0;
 
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkReceiveRaw), &number);
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkSendRaw), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkReceiveRawDelta.Value), &number);
+                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkSendRawDelta.Value), &number);
 
                     EtFormatSize(number, block, message);
                 }
@@ -688,24 +1123,6 @@ VOID EtProcessTreeNewMessage(
                     EtFormatRate(number, block, message);
                 }
                 break;
-            case ETPRTNC_NETWORKRECEIVERATE:
-                {
-                    ULONG64 number = 0;
-
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkReceiveRawDelta.Delta), &number);
-
-                    EtFormatRate(number, block, message);
-                }
-                break;
-            case ETPRTNC_NETWORKSENDRATE:
-                {
-                    ULONG64 number = 0;
-
-                    PhpAggregateFieldIfNeeded(processNode, AggregateTypeInt64, block, FIELD_OFFSET(ET_PROCESS_BLOCK, NetworkSendRawDelta.Delta), &number);
-
-                    EtFormatRate(number, block, message);
-                }
-                break;
             case ETPRTNC_NETWORKTOTALRATE:
                 {
                     ULONG64 number = 0;
@@ -815,7 +1232,7 @@ VOID EtProcessTreeNewMessage(
                         processNode,
                         AggregateTypeInt64,
                         block,
-                        FIELD_OFFSET(ET_PROCESS_BLOCK, FirewallAllowCount),
+                        FIELD_OFFSET(ET_PROCESS_BLOCK, FirewallAllowDelta.Value),
                         &firewallAllowCount
                         );
 
@@ -830,7 +1247,7 @@ VOID EtProcessTreeNewMessage(
                         processNode,
                         AggregateTypeInt64,
                         block,
-                        FIELD_OFFSET(ET_PROCESS_BLOCK, FirewallBlockCount),
+                        FIELD_OFFSET(ET_PROCESS_BLOCK, FirewallBlockDelta.Value),
                         &firewallBlockCount
                         );
 
@@ -920,6 +1337,24 @@ VOID EtProcessTreeNewMessage(
         SIZE_T returnLength;
         FLOAT decimal = 0;
         ULONG64 number = 0;
+        BOOLEAN processNetworkRateColumn = EtpIsProcessNetworkRateColumn(message->SubId);
+
+        if (processNetworkRateColumn)
+        {
+            BOOLEAN available;
+
+            EtpQueryProcessNetworkRate(NULL, message->SubId, NULL, &available);
+            if (!available)
+            {
+                PhInitializeStringRef(&getHeaderText->Text, PhLocalizeString(L"N/A"));
+                return;
+            }
+        }
+
+        getHeaderText->Flags = TN_CACHE;
+
+        if (!getHeaderText->TextCache)
+            return;
 
         if ((message->SubId >= ETPRTNC_GPUADAPTER_FIRST &&
             message->SubId < ETPRTNC_GPUADAPTER_FIRST + EtGetGpuAdapterCount()) ||
@@ -1027,6 +1462,13 @@ VOID EtProcessTreeNewMessage(
         {
             block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, ListEntry);
 
+            if (processNetworkRateColumn && (PH_IS_FAKE_PROCESS_ID(block->ProcessItem->ProcessId) ||
+                block->ProcessItem->ProcessId == SYSTEM_IDLE_PROCESS_ID))
+            {
+                listEntry = listEntry->Flink;
+                continue;
+            }
+
             if (block->ProcessItem->State & PH_PROCESS_ITEM_REMOVED)
             {
                 listEntry = listEntry->Flink;
@@ -1047,22 +1489,34 @@ VOID EtProcessTreeNewMessage(
                 continue; // Skip filtered nodes.
             }
 
+            if (processNetworkRateColumn)
+            {
+                BOOLEAN available;
+
+                EtpQueryProcessNetworkRate(block->ProcessNode, message->SubId, NULL, &available);
+                if (!available)
+                {
+                    PhInitializeStringRef(&getHeaderText->Text, PhLocalizeString(L"N/A"));
+                    return;
+                }
+            }
+
             switch (message->SubId)
             {
             case ETPRTNC_DISKREADS:
-                number += block->DiskReadCount;
+                number += block->DiskReadDelta.Value;
                 break;
             case ETPRTNC_DISKWRITES:
-                number += block->DiskWriteCount;
+                number += block->DiskWriteDelta.Value;
                 break;
             case ETPRTNC_DISKREADBYTES:
-                number += block->DiskReadRaw;
+                number += block->DiskReadRawDelta.Value;
                 break;
             case ETPRTNC_DISKWRITEBYTES:
-                number += block->DiskWriteRaw;
+                number += block->DiskWriteRawDelta.Value;
                 break;
             case ETPRTNC_DISKTOTALBYTES:
-                number += block->DiskReadRaw + block->DiskWriteRaw;
+                number += block->DiskReadRawDelta.Value + block->DiskWriteRawDelta.Value;
                 break;
             case ETPRTNC_DISKREADSDELTA:
                 number += block->DiskReadDelta.Delta;
@@ -1080,19 +1534,19 @@ VOID EtProcessTreeNewMessage(
                 number += block->DiskReadRawDelta.Delta + block->DiskWriteRawDelta.Delta;
                 break;
             case ETPRTNC_NETWORKRECEIVES:
-                number += block->NetworkReceiveCount;
+                number += block->NetworkReceiveDelta.Value;
                 break;
             case ETPRTNC_NETWORKSENDS:
-                number += block->NetworkSendCount;
+                number += block->NetworkSendDelta.Value;
                 break;
             case ETPRTNC_NETWORKRECEIVEBYTES:
-                number += block->NetworkReceiveRaw;
+                number += block->NetworkReceiveRawDelta.Value;
                 break;
             case ETPRTNC_NETWORKSENDBYTES:
-                number += block->NetworkSendRaw;
+                number += block->NetworkSendRawDelta.Value;
                 break;
             case ETPRTNC_NETWORKTOTALBYTES:
-                number += block->NetworkReceiveRaw + block->NetworkSendRaw;
+                number += block->NetworkReceiveRawDelta.Value + block->NetworkSendRawDelta.Value;
                 break;
             case ETPRTNC_NETWORKRECEIVESDELTA:
                 number += block->NetworkReceiveDelta.Delta;
@@ -1170,10 +1624,10 @@ VOID EtProcessTreeNewMessage(
                 number += block->NpuSharedCommitted;
                 break;
             case ETPRTNC_FIREWALLALLOWS:
-                number += block->FirewallAllowCount;
+                number += block->FirewallAllowDelta.Value;
                 break;
             case ETPRTNC_FIREWALLBLOCKS:
-                number += block->FirewallBlockCount;
+                number += block->FirewallBlockDelta.Value;
                 break;
             case ETPRTNC_FIREWALLALLOWSDELTA:
                 number += block->FirewallAllowDelta.Delta;
@@ -1261,7 +1715,7 @@ VOID EtProcessTreeNewMessage(
                 PH_FORMAT format[2];
                 ULONG64 value;
 
-                if (number == 0)
+                if (number == 0 && !processNetworkRateColumn)
                     break;
 
                 value = EtCalculateRate(number);
@@ -1407,6 +1861,20 @@ LONG EtpProcessTreeNewSortFunction(
     block1 = EtGetProcessBlock(node1->ProcessItem);
     block2 = EtGetProcessBlock(node2->ProcessItem);
 
+    if (EtpIsProcessNetworkRateColumn(SubId))
+    {
+        ULONG64 rate1;
+        ULONG64 rate2;
+        BOOLEAN available1;
+        BOOLEAN available2;
+
+        EtpQueryProcessNetworkRate(node1, SubId, &rate1, &available1);
+        EtpQueryProcessNetworkRate(node2, SubId, &rate2, &available2);
+        if (available1 != available2)
+            return available1 ? 1 : -1;
+        return available1 ? uint64cmp(rate1, rate2) : 0;
+    }
+
     result = 0;
 
     if (SubId >= ETPRTNC_GPUADAPTER_FIRST &&
@@ -1432,19 +1900,19 @@ LONG EtpProcessTreeNewSortFunction(
     switch (SubId)
     {
     case ETPRTNC_DISKREADS:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskReadCount);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskReadDelta.Value);
         break;
     case ETPRTNC_DISKWRITES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskWriteCount);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskWriteDelta.Value);
         break;
     case ETPRTNC_DISKREADBYTES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskReadRaw);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskReadRawDelta.Value);
         break;
     case ETPRTNC_DISKWRITEBYTES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskWriteRaw);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(DiskWriteRawDelta.Value);
         break;
     case ETPRTNC_DISKTOTALBYTES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED_2(DiskReadRaw, DiskWriteRaw);
+        result = ET_SORT_AGGREGATE_IF_NEEDED_2(DiskReadRawDelta.Value, DiskWriteRawDelta.Value);
         break;
     case ETPRTNC_DISKREADSDELTA:
         result = ET_SORT_AGGREGATE_IF_NEEDED(DiskReadDelta.Delta);
@@ -1462,19 +1930,19 @@ LONG EtpProcessTreeNewSortFunction(
         result = ET_SORT_AGGREGATE_IF_NEEDED_2(DiskReadRawDelta.Delta, DiskWriteRawDelta.Delta);
         break;
     case ETPRTNC_NETWORKRECEIVES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkReceiveCount);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkReceiveDelta.Value);
         break;
     case ETPRTNC_NETWORKSENDS:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkSendCount);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkSendDelta.Value);
         break;
     case ETPRTNC_NETWORKRECEIVEBYTES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkReceiveRaw);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkReceiveRawDelta.Value);
         break;
     case ETPRTNC_NETWORKSENDBYTES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkSendRaw);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkSendRawDelta.Value);
         break;
     case ETPRTNC_NETWORKTOTALBYTES:
-        result = ET_SORT_AGGREGATE_IF_NEEDED_2(NetworkReceiveRaw, NetworkSendRaw);
+        result = ET_SORT_AGGREGATE_IF_NEEDED_2(NetworkReceiveRawDelta.Value, NetworkSendRawDelta.Value);
         break;
     case ETPRTNC_NETWORKRECEIVESDELTA:
         result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkReceiveDelta.Delta);
@@ -1524,12 +1992,6 @@ LONG EtpProcessTreeNewSortFunction(
     case ETPRTNC_DISKTOTALRATE:
         result = ET_SORT_AGGREGATE_IF_NEEDED_2(DiskReadRawDelta.Delta, DiskWriteRawDelta.Delta);
         break;
-    case ETPRTNC_NETWORKRECEIVERATE:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkReceiveRawDelta.Delta);
-        break;
-    case ETPRTNC_NETWORKSENDRATE:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(NetworkSendRawDelta.Delta);
-        break;
     case ETPRTNC_NETWORKTOTALRATE:
         result = ET_SORT_AGGREGATE_IF_NEEDED_2(NetworkReceiveRawDelta.Delta, NetworkSendRawDelta.Delta);
         break;
@@ -1552,10 +2014,10 @@ LONG EtpProcessTreeNewSortFunction(
         result = ET_SORT_AGGREGATE_IF_NEEDED(NpuSharedCommitted);
         break;
     case ETPRTNC_FIREWALLALLOWS:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(FirewallAllowCount);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(FirewallAllowDelta.Value);
         break;
     case ETPRTNC_FIREWALLBLOCKS:
-        result = ET_SORT_AGGREGATE_IF_NEEDED(FirewallBlockCount);
+        result = ET_SORT_AGGREGATE_IF_NEEDED(FirewallBlockDelta.Value);
         break;
     case ETPRTNC_FIREWALLALLOWSDELTA:
         result = ET_SORT_AGGREGATE_IF_NEEDED(FirewallAllowDelta.Delta);
@@ -1617,11 +2079,34 @@ VOID EtNetworkTreeNewMessage(
 {
     PPH_PLUGIN_TREENEW_MESSAGE message = Parameter;
 
+    if (message->Message == TreeNewGetCellTooltip && PhIsApplicationGroupingEnabled())
+    {
+        EtpApplicationUnavailableTooltip(message, PhApplicationGroupNetwork);
+        return;
+    }
+
     if (message->Message == TreeNewGetCellText)
     {
         PPH_TREENEW_GET_CELL_TEXT getCellText = message->Parameter1;
         PPH_NETWORK_NODE networkNode = (PPH_NETWORK_NODE)getCellText->Node;
         PET_NETWORK_BLOCK block = EtGetNetworkBlock(networkNode->NetworkItem);
+
+        if (PhIsApplicationGroupingEnabled())
+        {
+            PH_PLUGIN_APPLICATION_GROUP_VALUE query = { 0 };
+            PVOID member = networkNode;
+            PH_LIST members = { 1, 1, &member };
+
+            query.View = PhApplicationGroupNetwork;
+            query.SubId = message->SubId;
+            query.Nodes = &members;
+            EtApplicationGroupValueCallback(&query, NULL);
+            if (query.Type != PhApplicationGroupValueNone && !query.Available)
+            {
+                PhInitializeStringRef(&getCellText->Text, PhLocalizeString(L"N/A"));
+                return;
+            }
+        }
 
         PhAcquireQueuedLockExclusive(&block->TextCacheLock);
 
@@ -1638,19 +2123,19 @@ VOID EtNetworkTreeNewMessage(
             switch (message->SubId)
             {
             case ETNETNC_RECEIVES:
-                EtFormatNetworkInt64(block->ReceiveCount, block, message);
+                EtFormatNetworkInt64(block->ReceiveDelta.Value, block, message);
                 break;
             case ETNETNC_SENDS:
-                EtFormatNetworkInt64(block->SendCount, block, message);
+                EtFormatNetworkInt64(block->SendDelta.Value, block, message);
                 break;
             case ETNETNC_RECEIVEBYTES:
-                EtFormatNetworkSize(block->ReceiveRaw, block, message);
+                EtFormatNetworkSize(block->ReceiveRawDelta.Value, block, message);
                 break;
             case ETNETNC_SENDBYTES:
-                EtFormatNetworkSize(block->SendRaw, block, message);
+                EtFormatNetworkSize(block->SendRawDelta.Value, block, message);
                 break;
             case ETNETNC_TOTALBYTES:
-                EtFormatNetworkSize(block->ReceiveRaw + block->SendRaw, block, message);
+                EtFormatNetworkSize(block->ReceiveRawDelta.Value + block->SendRawDelta.Value, block, message);
                 break;
             case ETNETNC_RECEIVESDELTA:
                 EtFormatNetworkInt64(block->ReceiveDelta.Delta, block, message);
@@ -1739,19 +2224,19 @@ LONG EtpNetworkTreeNewSortFunction(
     switch (SubId)
     {
     case ETNETNC_RECEIVES:
-        result = uint64cmp(block1->ReceiveCount, block2->ReceiveCount);
+        result = uint64cmp(block1->ReceiveDelta.Value, block2->ReceiveDelta.Value);
         break;
     case ETNETNC_SENDS:
-        result = uint64cmp(block1->SendCount, block2->SendCount);
+        result = uint64cmp(block1->SendDelta.Value, block2->SendDelta.Value);
         break;
     case ETNETNC_RECEIVEBYTES:
-        result = uint64cmp(block1->ReceiveRaw, block2->ReceiveRaw);
+        result = uint64cmp(block1->ReceiveRawDelta.Value, block2->ReceiveRawDelta.Value);
         break;
     case ETNETNC_SENDBYTES:
-        result = uint64cmp(block1->SendRaw, block2->SendRaw);
+        result = uint64cmp(block1->SendRawDelta.Value, block2->SendRawDelta.Value);
         break;
     case ETNETNC_TOTALBYTES:
-        result = uint64cmp(block1->ReceiveRaw + block1->SendRaw, block2->ReceiveRaw + block2->SendRaw);
+        result = uint64cmp(block1->ReceiveRawDelta.Value + block1->SendRawDelta.Value, block2->ReceiveRawDelta.Value + block2->SendRawDelta.Value);
         break;
     case ETNETNC_RECEIVESDELTA:
         result = uint64cmp(block1->ReceiveDelta.Delta, block2->ReceiveDelta.Delta);

@@ -5269,6 +5269,21 @@
         }
       ]
     },
+    "ExtendedTools.ProcessNetworkRateColumnsInitialized": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：记录进程列表是否已补显示网络上行和下行速率列。重置此标记后，下次启动会再次补显示两列；正常使用时保留用户后续的列显隐及位置选择。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
     "ExtendedTools.EnableEtwMonitor": {
       "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用 ETW（Windows 事件跟踪）监视器。",
       "anyOf": [
@@ -6735,6 +6750,21 @@
       "type": "string",
       "description": "设置：保存工具栏按钮配置。"
     },
+    "ToolStatus.PauseRefreshButtonInitialized": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：记录是否已为旧工具栏布局补充暂停和恢复刷新按钮。首次补充后，保留用户后续对按钮的移除和位置调整；不用于保存暂停状态。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
     "ToolStatus.StatusbarConfig": {
       "type": "string",
       "description": "设置：保存状态栏配置。"
@@ -7166,6 +7196,241 @@
         },
         {
           "type": "boolean"
+        }
+      ]
+    },
+    "GroupSameProcesses": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：全局按应用汇总进程、服务、网络连接和磁盘记录，并统一悬浮球资源榜单的应用归属。依据安装目录、应用包、产品信息及已确认的辅助进程关系识别应用；共享服务宿主仅在全部服务归属同一应用时计入该应用。可展开查看和操作具体记录。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallEnabled": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：显示桌面悬浮球，查看所选的系统指标。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallPositionValid": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：记录是否已保存悬浮球位置，屏幕原点坐标同样有效。",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallPosition": {
+      "description": "悬浮球完整展开时位于显示器工作区内的左上锚点；支持负坐标，停靠方向单独保存，恢复时先确定显示器再按其 DPI 调整尺寸。",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "FloatingBallPrimaryMetric": {
+      "description": "主要数据项：0 为 CPU 使用率，1 为物理内存使用率，2 为系统 I/O 读取速率，3 为系统 I/O 写入速率，4 为进程数。",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      ]
+    },
+    "FloatingBallSecondaryMetric": {
+      "description": "辅助数据项：0 为 CPU 使用率，1 为物理内存使用率，2 为系统 I/O 读取速率，3 为系统 I/O 写入速率，4 为进程数，5 为不显示。",
+      "default": "1",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      ]
+    },
+    "FloatingBallRingMetric": {
+      "description": "圆环显示的使用率：0 为 CPU，1 为物理内存。",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ]
+    },
+    "FloatingBallSize": {
+      "description": "悬浮球直径，单位为逻辑像素，范围 56–84；快捷档位为 56、64、72、84，默认 84，随屏幕 DPI 缩放。",
+      "default": "54",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]+$"
+        },
+        {
+          "type": "integer",
+          "minimum": 56,
+          "maximum": 84
+        }
+      ]
+    },
+    "FloatingBallInfoWindowSize": {
+      "type": "string",
+      "description": "记忆悬浮球详情弹窗的宽高，以 @dpi|宽,高 保存；默认在 96 DPI 下为 380×400 逻辑像素。仅手动调整窗口大小时更新，显示器工作区造成的临时缩小不会覆盖记忆尺寸。",
+      "default": "@96|380,400"
+    },
+    "FloatingBallInfoWindowSection": {
+      "type": "string",
+      "description": "记忆悬浮球详情弹窗上次显示栏目的内部名称。普通点击或键盘再次打开时优先恢复，正常重启程序后也会保留；空值或栏目不存在时回退到 FloatingBallClickSection 指定的默认栏目。右键菜单明确指定的栏目优先生效。",
+      "default": ""
+    },
+    "FloatingBallOpacity": {
+      "description": "悬浮球不透明度，范围 40–100%，100 表示完全不透明；高对比度模式下保持完全不透明。",
+      "default": "64",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]+$"
+        },
+        {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        }
+      ]
+    },
+    "FloatingBallAnimation": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：启用悬浮球数值、悬停、贴边和信息面板过渡动画；同时遵循系统动画及高对比度设置。",
+      "default": "1",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallSnapToEdge": {
+      "description": "类似布尔值的标志，存储为 '0' 或 '1'。\n\n设置：拖动靠近工作区边缘时吸附；鼠标离开后半隐藏，悬停时展开。",
+      "default": "1",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallClickSection": {
+      "description": "悬浮球详情弹窗首次打开或记忆栏目无效时使用的默认栏目：0 为 CPU，1 为物理内存，2 为 I/O。",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      ]
+    },
+    "FloatingBallDockEdge": {
+      "description": "悬浮球停靠方向：0 未停靠，1 左，2 右，3 上，4 下。",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
         }
       ]
     }

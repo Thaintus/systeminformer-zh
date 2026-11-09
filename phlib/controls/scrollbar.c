@@ -36,42 +36,22 @@
 #define PH_SCROLLNEW_MI_WP_SIGNATURE  0xFF515700
 #define PH_SCROLLNEW_MI_WP_MASK       0xFFFFFF00
 
-// Windows 10 flat scrollbar colors
-#define PH_SCROLLNEW_COLOR_TRACK          RGB(240, 240, 240)
-#define PH_SCROLLNEW_COLOR_ARROW_BTN_HOT  RGB(218, 218, 218)
-#define PH_SCROLLNEW_COLOR_ARROW_BTN_PRESS RGB(198, 198, 198)
-#define PH_SCROLLNEW_COLOR_THUMB_NORMAL   RGB(205, 205, 205)
-#define PH_SCROLLNEW_COLOR_THUMB_HOT      RGB(166, 166, 166)
-#define PH_SCROLLNEW_COLOR_THUMB_PRESSED  RGB(96,  96,  96)
-#define PH_SCROLLNEW_COLOR_ARROW_NORMAL   RGB(198, 198, 198)
-#define PH_SCROLLNEW_COLOR_ARROW_HOT      RGB(0,   0,   0)
-
-#define PH_SCROLLNEW_DARK_COLOR_TRACK           RGB(23, 23, 23)
-#define PH_SCROLLNEW_DARK_COLOR_ARROW_BTN_HOT   RGB(65, 65, 65)
-#define PH_SCROLLNEW_DARK_COLOR_ARROW_BTN_PRESS RGB(78, 78, 78)
-#define PH_SCROLLNEW_DARK_COLOR_THUMB_NORMAL    RGB(95, 95, 95)
-#define PH_SCROLLNEW_DARK_COLOR_THUMB_HOT       RGB(128, 128, 128)
-#define PH_SCROLLNEW_DARK_COLOR_THUMB_PRESSED   RGB(143, 143, 143)
-#define PH_SCROLLNEW_DARK_COLOR_ARROW_NORMAL    RGB(155, 155, 155)
-#define PH_SCROLLNEW_DARK_COLOR_ARROW_HOT       RGB(255, 255, 255)
-
 #define PH_SCROLLNEW_MAX_POS(Context) ((Context)->Maximum - (((Context)->Page > 0) ? ((Context)->Page - 1) : 0))
-
-// Windows 11 scrollbar palette. The track is intentionally transparent-looking
-// and the thumb is drawn as a rounded pill, matching Explorer's compact style.
-#define PH_SCROLLNEW_WIN11_TRACK_LIGHT          RGB(250, 250, 250)
-#define PH_SCROLLNEW_WIN11_THUMB_LIGHT          RGB(190, 190, 190)
-#define PH_SCROLLNEW_WIN11_THUMB_HOT_LIGHT      RGB(128, 128, 128)
-#define PH_SCROLLNEW_WIN11_THUMB_PRESS_LIGHT    RGB(96, 96, 96)
-#define PH_SCROLLNEW_WIN11_TRACK_DARK           RGB(32, 32, 32)
-#define PH_SCROLLNEW_WIN11_THUMB_DARK           RGB(100, 100, 100)
-#define PH_SCROLLNEW_WIN11_THUMB_HOT_DARK       RGB(150, 150, 150)
-#define PH_SCROLLNEW_WIN11_THUMB_PRESS_DARK     RGB(180, 180, 180)
 
 static VOID PhpScrollNewOnPaint(
     _In_ HWND WindowHandle,
     _In_ PPH_SCROLLNEW_STATE Context
     );
+
+static BOOLEAN PhpScrollNewIsHighContrast(
+    VOID
+    )
+{
+    HIGHCONTRAST contrast = { sizeof(HIGHCONTRAST) };
+
+    return PhGetSystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
+        (contrast.dwFlags & HCF_HIGHCONTRASTON);
+}
 
 static HTHEME PhpScrollNewOpenThemeData(
     _In_ HWND WindowHandle,
@@ -136,7 +116,13 @@ static HTHEME PhpScrollNewOpenThemeData(
     _In_ PPH_SCROLLNEW_STATE Context
     )
 {
-    // Win10 theme uses the flat custom-painted path (no theme handle).
+    if (PhpScrollNewIsHighContrast())
+    {
+        PhAllowDarkModeForWindow(WindowHandle, FALSE);
+        return PhOpenThemeData(WindowHandle, VSCLASS_SCROLLBAR, 0);
+    }
+
+    // These themes share the palette-based custom-painted path.
     if (Context->Theme == PhScrollNewThemeWin10 ||
         Context->Theme == PhScrollNewThemeWin11 ||
         Context->Theme == PhScrollNewThemeWin11Overlay)
@@ -146,7 +132,7 @@ static HTHEME PhpScrollNewOpenThemeData(
     if (Context->Theme == PhScrollNewThemeWin7)
         return PhOpenThemeData(WindowHandle, VSCLASS_SCROLLBAR, 0);
 
-    if (PhEnableThemeSupport)
+    if (PhEnableThemeSupport && PhGetColorBrightness(PhGetWindowThemePalette()->BackgroundColor) < 128)
     {
         PhAllowDarkModeForWindow(WindowHandle, TRUE);
         return PhOpenThemeData(WindowHandle, PH_SCROLLNEW_DARK_CLASSNAME, 0);
@@ -179,6 +165,16 @@ static LRESULT PhpScrollNewOnUserMessage(
 {
     switch (Message)
     {
+    case PH_SCROLLNEW_SETCOMPACT:
+        {
+            BOOLEAN previous = Context->Compact;
+
+            Context->Compact = !!wParam;
+            if (Context->Compact != previous)
+                InvalidateRect(WindowHandle, NULL, FALSE);
+
+            return previous;
+        }
     case SBM_SETSCROLLINFO:
         {
             LPSCROLLINFO si = (LPSCROLLINFO)lParam;
@@ -283,6 +279,7 @@ static LRESULT CALLBACK PhpScrollNewWndProc(
 
     switch (WindowMessage)
     {
+    case PH_SCROLLNEW_SETCOMPACT:
     case SBM_SETPOS:
     case SBM_GETPOS:
     case SBM_SETRANGE:
@@ -341,11 +338,17 @@ static LRESULT CALLBACK PhpScrollNewWndProc(
         break;
     case WM_ERASEBKGND:
         return TRUE;
+    case WM_PRINTCLIENT:
+        if (wParam && (lParam & PRF_CLIENT))
+            PhScrollNewDraw(context, (HDC)wParam);
+        return 0;
     case WM_PAINT:
         {
             PhpScrollNewOnPaint(WindowHandle, context);
         }
         return 0;
+    case WM_SYSCOLORCHANGE:
+    case WM_SETTINGCHANGE:
     case WM_THEMECHANGED:
         {
             if (context->ThemeHandle)
@@ -1093,6 +1096,130 @@ VOID PhScrollNewDrawArrow(
     Polygon(hdc, pts, 3);
 }
 
+static COLORREF PhpScrollNewBlendColor(
+    _In_ COLORREF Background,
+    _In_ COLORREF Foreground,
+    _In_ ULONG Alpha
+    )
+{
+    ULONG inverse = 255 - Alpha;
+
+    return RGB(
+        (GetRValue(Foreground) * Alpha + GetRValue(Background) * inverse) / 255,
+        (GetGValue(Foreground) * Alpha + GetGValue(Background) * inverse) / 255,
+        (GetBValue(Foreground) * Alpha + GetBValue(Background) * inverse) / 255
+        );
+}
+
+static VOID PhpScrollNewDrawCustom(
+    _In_ PPH_SCROLLNEW_STATE Context,
+    _In_ HDC Hdc,
+    _In_ BOOLEAN HighContrast
+    )
+{
+    const PH_WINDOW_THEME_PALETTE *palette = PhGetWindowThemePalette();
+    BOOLEAN hasThumb = !PhRectEmpty(&Context->ThumbRect);
+    BOOLEAN modern = !HighContrast && (Context->Compact ||
+        (Context->Theme != PhScrollNewThemeWin7 && Context->Theme != PhScrollNewThemeUxTheme));
+    COLORREF track = PhEnableThemeSupport && !HighContrast ? palette->BackgroundColor : GetSysColor(COLOR_WINDOW);
+    COLORREF text = PhEnableThemeSupport && !HighContrast ? palette->TextColor : GetSysColor(COLOR_WINDOWTEXT);
+    COLORREF accent = PhEnableThemeSupport && !HighContrast ? palette->FocusBorderColor : GetSysColor(COLOR_HIGHLIGHT);
+    COLORREF hot = HighContrast ? GetSysColor(COLOR_HIGHLIGHT) : PhpScrollNewBlendColor(track, text, 22);
+    COLORREF pressed = HighContrast ? GetSysColor(COLOR_HIGHLIGHT) : PhpScrollNewBlendColor(track, accent, 48);
+    COLORREF arrow = HighContrast ? text : PhpScrollNewBlendColor(track, text, 145);
+    HBRUSH brush = PhGetStockBrush(DC_BRUSH);
+    HGDIOBJ oldBrush = SelectBrush(Hdc, brush);
+    HGDIOBJ oldPen = SelectPen(Hdc, PhGetStockPen(NULL_PEN));
+    COLORREF oldBrushColor = SetDCBrushColor(Hdc, track);
+    COLORREF oldPenColor = GetDCPenColor(Hdc);
+
+    // Paint the whole reserved gutter, including the strip beside a slim thumb.
+    // Only drawing is inset: all layout, hit testing and drag distances stay intact.
+    FillRect(Hdc, &Context->Rect, brush);
+
+    if (hasThumb && (HighContrast || (!Context->Compact && Context->Theme != PhScrollNewThemeWin11Overlay) ||
+        Context->MouseInClient || Context->PressedPart != PhScrollNewPartNone))
+    {
+        for (ULONG i = 0; i < 2; i++)
+        {
+            PH_SCROLLNEW_PART part = i ? PhScrollNewPartDownButton : PhScrollNewPartUpButton;
+            const RECT *buttonRect = i ? &Context->DownButtonRect : &Context->UpButtonRect;
+            BOOLEAN isHot = Context->HotPart == part;
+            BOOLEAN isPressed = Context->PressedPart == part;
+            COLORREF glyph = isHot || isPressed ? text : arrow;
+
+            if (isHot || isPressed)
+            {
+                RECT fillRect = *buttonRect;
+
+                SetDCBrushColor(Hdc, isPressed ? pressed : hot);
+                if (modern)
+                {
+                    LONG corner = __max(2, __min(fillRect.right - fillRect.left, fillRect.bottom - fillRect.top) / 3);
+
+                    PhInflateRect(&fillRect, -1, -1);
+                    if (!PhRectEmpty(&fillRect))
+                        RoundRect(Hdc, fillRect.left, fillRect.top, fillRect.right, fillRect.bottom, corner, corner);
+                }
+                else
+                {
+                    FillRect(Hdc, &fillRect, brush);
+                }
+
+                if (HighContrast)
+                    glyph = GetSysColor(COLOR_HIGHLIGHTTEXT);
+            }
+
+            SelectPen(Hdc, PhGetStockPen(DC_PEN));
+            PhScrollNewDrawArrow(Hdc, buttonRect, Context->Horizontal, !!i, glyph);
+            SelectPen(Hdc, PhGetStockPen(NULL_PEN));
+        }
+    }
+
+    if (hasThumb)
+    {
+        RECT thumbRect = Context->ThumbRect;
+        BOOLEAN isPressed = Context->PressedPart == PhScrollNewPartThumb;
+        BOOLEAN isHot = Context->HotPart == PhScrollNewPartThumb;
+        COLORREF thumb = HighContrast ? (isHot || isPressed ? GetSysColor(COLOR_HIGHLIGHT) : text) :
+            (isPressed ? accent : PhpScrollNewBlendColor(track, text, isHot ? 176 : 128));
+
+        if (modern)
+        {
+            LONG available = Context->Horizontal ? thumbRect.bottom - thumbRect.top : thumbRect.right - thumbRect.left;
+            LONG gutter = Context->Horizontal ? Context->Rect.bottom - Context->Rect.top : Context->Rect.right - Context->Rect.left;
+            LONG thickness = __min(available, __max(2, gutter * (isPressed ? 8 : isHot ? 7 : 5) / 17));
+            LONG inset = (available - thickness) / 2;
+
+            // Derive the visible width from the allocated (DPI-scaled) gutter.
+            // The full ThumbRect remains the interaction target in every state.
+            if (Context->Horizontal)
+            {
+                thumbRect.top += inset;
+                thumbRect.bottom = thumbRect.top + thickness;
+            }
+            else
+            {
+                thumbRect.left += inset;
+                thumbRect.right = thumbRect.left + thickness;
+            }
+
+            SetDCBrushColor(Hdc, thumb);
+            RoundRect(Hdc, thumbRect.left, thumbRect.top, thumbRect.right, thumbRect.bottom, thickness, thickness);
+        }
+        else
+        {
+            SetDCBrushColor(Hdc, thumb);
+            FillRect(Hdc, &thumbRect, brush);
+        }
+    }
+
+    SetDCPenColor(Hdc, oldPenColor);
+    SetDCBrushColor(Hdc, oldBrushColor);
+    SelectPen(Hdc, oldPen);
+    SelectBrush(Hdc, oldBrush);
+}
+
 VOID PhScrollNewDraw(
     _In_ PPH_SCROLLNEW_STATE Context,
     _In_ HDC hdc
@@ -1102,35 +1229,17 @@ VOID PhScrollNewDraw(
     BOOLEAN hasThumb = Context->ThumbRect.right > Context->ThumbRect.left &&
                        Context->ThumbRect.bottom > Context->ThumbRect.top;
 
-    if (Context->Theme == PhScrollNewThemeWin11 ||
-        Context->Theme == PhScrollNewThemeWin11Overlay)
+    BOOLEAN highContrast = PhpScrollNewIsHighContrast();
+
+    if (!highContrast && (Context->Compact || Context->Theme == PhScrollNewThemeWin10 ||
+        Context->Theme == PhScrollNewThemeWin11 || Context->Theme == PhScrollNewThemeWin11Overlay))
     {
-        HBRUSH brush = PhGetStockBrush(DC_BRUSH);
-        COLORREF track = PhEnableThemeSupport ? PH_SCROLLNEW_WIN11_TRACK_DARK : PH_SCROLLNEW_WIN11_TRACK_LIGHT;
-        COLORREF thumb = PhEnableThemeSupport ? PH_SCROLLNEW_WIN11_THUMB_DARK : PH_SCROLLNEW_WIN11_THUMB_LIGHT;
-
-        if (Context->PressedPart == PhScrollNewPartThumb)
-            thumb = PhEnableThemeSupport ? PH_SCROLLNEW_WIN11_THUMB_PRESS_DARK : PH_SCROLLNEW_WIN11_THUMB_PRESS_LIGHT;
-        else if (Context->HotPart == PhScrollNewPartThumb)
-            thumb = PhEnableThemeSupport ? PH_SCROLLNEW_WIN11_THUMB_HOT_DARK : PH_SCROLLNEW_WIN11_THUMB_HOT_LIGHT;
-
-        SetDCBrushColor(hdc, track);
-        FillRect(hdc, &Context->Rect, brush);
-
-        if (hasThumb)
-        {
-            RECT thumbRect = Context->ThumbRect;
-            LONG radius = __min(thumbRect.right - thumbRect.left, thumbRect.bottom - thumbRect.top) / 2;
-            HGDIOBJ oldBrush = SelectBrush(hdc, brush);
-            HGDIOBJ oldPen = SelectPen(hdc, PhGetStockPen(NULL_PEN));
-            SetDCBrushColor(hdc, thumb);
-            RoundRect(hdc, thumbRect.left, thumbRect.top, thumbRect.right, thumbRect.bottom, radius * 2, radius * 2);
-            SelectPen(hdc, oldPen);
-            SelectBrush(hdc, oldBrush);
-        }
-
+        PhpScrollNewDrawCustom(Context, hdc, FALSE);
         return;
     }
+
+    if (highContrast)
+        FillRect(hdc, &Context->Rect, GetSysColorBrush(COLOR_WINDOW));
 
     if (Context->ThemeHandle)
     {
@@ -1146,7 +1255,7 @@ VOID PhScrollNewDraw(
         trackTrailPart = vertical ? SBP_UPPERTRACKVERT : SBP_UPPERTRACKHORZ;
         thumbPart      = vertical ? SBP_THUMBBTNVERT   : SBP_THUMBBTNHORZ;
 
-        // Arrows are only painted while the mouse is hovering anywhere inside
+        // Outside high contrast, arrows are only painted while hovering inside
         // the scrollbar's client area (or a part is captured via a press).
         // While hovering, draw the arrows in the HOT-tier context (the modern
         // Explorer::Scrollbar theme renders the chevron near-invisible in the
@@ -1154,7 +1263,7 @@ VOID PhScrollNewDraw(
         // only escalate to PRESSED when the specific button is captured.
         // While idle, fill the button rects with the gutter track so no arrow
         // glyph is drawn.
-        if (Context->MouseInClient || Context->PressedPart != PhScrollNewPartNone)
+        if (highContrast || Context->MouseInClient || Context->PressedPart != PhScrollNewPartNone)
         {
             if (vertical)
             {
@@ -1234,58 +1343,7 @@ VOID PhScrollNewDraw(
             return;
     }
 
-    {
-        // Windows 10 flat scrollbar — no 3D borders, muted grays, DC_BRUSH/DC_PEN for zero allocation.
-        HBRUSH dcBrush = PhGetStockBrush(DC_BRUSH);
-        BOOLEAN upHot   = (Context->HotPart    == PhScrollNewPartUpButton);
-        BOOLEAN upPress = (Context->PressedPart == PhScrollNewPartUpButton);
-        BOOLEAN dnHot   = (Context->HotPart    == PhScrollNewPartDownButton);
-        BOOLEAN dnPress = (Context->PressedPart == PhScrollNewPartDownButton);
-        COLORREF trackColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_TRACK : PH_SCROLLNEW_COLOR_TRACK;
-        COLORREF arrowButtonHotColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_ARROW_BTN_HOT : PH_SCROLLNEW_COLOR_ARROW_BTN_HOT;
-        COLORREF arrowButtonPressColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_ARROW_BTN_PRESS : PH_SCROLLNEW_COLOR_ARROW_BTN_PRESS;
-        COLORREF arrowNormalColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_ARROW_NORMAL : PH_SCROLLNEW_COLOR_ARROW_NORMAL;
-        COLORREF arrowHotColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_ARROW_HOT : PH_SCROLLNEW_COLOR_ARROW_HOT;
-        COLORREF thumbNormalColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_THUMB_NORMAL : PH_SCROLLNEW_COLOR_THUMB_NORMAL;
-        COLORREF thumbHotColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_THUMB_HOT : PH_SCROLLNEW_COLOR_THUMB_HOT;
-        COLORREF thumbPressedColor = PhEnableThemeSupport ? PH_SCROLLNEW_DARK_COLOR_THUMB_PRESSED : PH_SCROLLNEW_COLOR_THUMB_PRESSED;
-
-        // Track background
-        SetDCBrushColor(hdc, trackColor);
-        FillRect(hdc, &Context->GutterRect, dcBrush);
-
-        // Up / Left arrow button background
-        SetDCBrushColor(hdc, upPress ? arrowButtonPressColor : upHot ? arrowButtonHotColor : trackColor);
-        FillRect(hdc, &Context->UpButtonRect, dcBrush);
-
-        // Down / Right arrow button background
-        SetDCBrushColor(hdc, dnPress ? arrowButtonPressColor : dnHot ? arrowButtonHotColor : trackColor);
-        FillRect(hdc, &Context->DownButtonRect, dcBrush);
-
-        // Pre-select DC_BRUSH and DC_PEN once for both Polygon calls; avoids 6 redundant
-        // SelectObject round-trips (4 select + 4 restore -> 2 select + 2 restore per frame).
-        {
-            HGDIOBJ prevBrush = SelectBrush(hdc, dcBrush);
-            HGDIOBJ prevPen   = SelectPen(hdc, PhGetStockPen(DC_PEN));
-
-            PhScrollNewDrawArrow(hdc, &Context->UpButtonRect, Context->Horizontal, FALSE, (upHot || upPress) ? arrowHotColor : arrowNormalColor);
-            PhScrollNewDrawArrow(hdc, &Context->DownButtonRect, Context->Horizontal, TRUE, (dnHot || dnPress) ? arrowHotColor : arrowNormalColor);
-
-            SelectBrush(hdc, prevBrush);
-            SelectPen(hdc, prevPen);
-        }
-
-        // Thumb
-        if (hasThumb)
-        {
-            COLORREF thumbColor =
-                (Context->PressedPart == PhScrollNewPartThumb) ? thumbPressedColor :
-                (Context->HotPart     == PhScrollNewPartThumb) ? thumbHotColor     :
-                                                               thumbNormalColor;
-            SetDCBrushColor(hdc, thumbColor);
-            FillRect(hdc, &Context->ThumbRect, dcBrush);
-        }
-    }
+    PhpScrollNewDrawCustom(Context, hdc, highContrast);
 }
 
 /**
@@ -1462,6 +1520,7 @@ LRESULT PhScrollNewSendMessage(
 {
     switch (WindowMessage)
     {
+    case PH_SCROLLNEW_SETCOMPACT:
     case SBM_SETPOS:
     case SBM_GETPOS:
     case SBM_SETRANGE:

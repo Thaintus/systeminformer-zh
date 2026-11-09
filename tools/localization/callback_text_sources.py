@@ -12,7 +12,8 @@ from source_calls import calls
 from ui_strings import TOKEN,source_files
 
 MESSAGES={'SysInfoGraphDrawPanel','MiListSectionGetUsageText','MiListSectionGetTitleText'}
-FUNCTIONS={'SystemInformer/miniinfo.c':{'PhMipGraphsCreateRowNode','PhMipGraphsInitializeRows','PhMipListSectionTreeNewCallback'}}
+FUNCTIONS={'SystemInformer/miniinfo.c':{'PhMipGraphsCreateRowNode','PhMipGraphsInitializeRows',
+    'PhMipListSectionTreeNewCallback','PhpMipDrawFloatingBallGraphCard','PhMipGraphsFormatTooltipCpu'}}
 
 
 def braced(source,start):

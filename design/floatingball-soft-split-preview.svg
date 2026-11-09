@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350">
+<title>Floating monitor: static design illustration, not a runtime screenshot</title>
+<rect width="360" height="350" fill="#ffffff"/>
+<rect x="360" width="360" height="350" fill="#202020"/>
+<text x="28" y="39" font-family="Segoe UI" font-size="15" font-weight="600" fill="#303843">LIGHT</text>
+<text x="28" y="61" font-family="Segoe UI" font-size="12" font-weight="400" fill="#78808a">CPU 28%  /  Memory 64%</text>
+<text x="82" y="282" font-family="Segoe UI" font-size="12" font-weight="400" fill="#78808a">2x detail</text>
+<text x="268" y="242" font-family="Segoe UI" font-size="12" font-weight="400" fill="#78808a">84 px</text>
+<g id="widget-light" transform="translate(28 91)"><defs><clipPath id="clip-light"><circle cx="84" cy="84" r="83"/></clipPath></defs>
+<circle cx="84" cy="84" r="84" fill="#d6d6d6"/>
+<circle cx="84" cy="84" r="83" fill="#e7edeb"/>
+<path d="M0 0H168V42L0 126Z" fill="#e6eaef" clip-path="url(#clip-light)"/>
+<circle cx="84" cy="84" r="78" fill="none" stroke="#e0e0e0" stroke-width="4"/>
+<path d="M84 6A78 78 0 0 1 160.618 98.616" fill="none" stroke="#2361ae" stroke-width="4" stroke-linecap="round"/>
+<path d="M26 113L142 55" stroke="#cacaca" stroke-width="2"/>
+<text x="51.000" y="39.500" font-family="Segoe UI" font-size="13" font-weight="600" fill="#2361ae">CPU</text>
+<text x="33.500" y="71.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#000000">28</text>
+<text x="73.500" y="71.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#454545">%</text>
+<text x="92.500" y="138.500" font-family="Microsoft YaHei" font-size="12" font-weight="600" fill="#187460">内存</text>
+<text x="74.500" y="121.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#000000">64</text>
+<text x="116.500" y="121.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#454545">%</text></g>
+<g transform="translate(242 132) scale(.5)"><defs><clipPath id="clip-light-small"><circle cx="84" cy="84" r="83"/></clipPath></defs>
+<circle cx="84" cy="84" r="84" fill="#d6d6d6"/>
+<circle cx="84" cy="84" r="83" fill="#e7edeb"/>
+<path d="M0 0H168V42L0 126Z" fill="#e6eaef" clip-path="url(#clip-light-small)"/>
+<circle cx="84" cy="84" r="78" fill="none" stroke="#e0e0e0" stroke-width="4"/>
+<path d="M84 6A78 78 0 0 1 160.618 98.616" fill="none" stroke="#2361ae" stroke-width="4" stroke-linecap="round"/>
+<path d="M26 113L142 55" stroke="#cacaca" stroke-width="2"/>
+<text x="51.000" y="39.500" font-family="Segoe UI" font-size="13" font-weight="600" fill="#2361ae">CPU</text>
+<text x="33.500" y="71.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#000000">28</text>
+<text x="73.500" y="71.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#454545">%</text>
+<text x="92.500" y="138.500" font-family="Microsoft YaHei" font-size="12" font-weight="600" fill="#187460">内存</text>
+<text x="74.500" y="121.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#000000">64</text>
+<text x="116.500" y="121.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#454545">%</text></g>
+<text x="388" y="39" font-family="Segoe UI" font-size="15" font-weight="600" fill="#e5e9ef">DARK</text>
+<text x="388" y="61" font-family="Segoe UI" font-size="12" font-weight="400" fill="#9aa2ad">CPU 28%  /  Memory 64%</text>
+<text x="442" y="282" font-family="Segoe UI" font-size="12" font-weight="400" fill="#9aa2ad">2x detail</text>
+<text x="628" y="242" font-family="Segoe UI" font-size="12" font-weight="400" fill="#9aa2ad">84 px</text>
+<g id="widget-dark" transform="translate(388 91)"><defs><clipPath id="clip-dark"><circle cx="84" cy="84" r="83"/></clipPath></defs>
+<circle cx="84" cy="84" r="84" fill="#515151"/>
+<circle cx="84" cy="84" r="83" fill="#303937"/>
+<path d="M0 0H168V42L0 126Z" fill="#333a41" clip-path="url(#clip-dark)"/>
+<circle cx="84" cy="84" r="78" fill="none" stroke="#404040" stroke-width="4"/>
+<path d="M84 6A78 78 0 0 1 160.618 98.616" fill="none" stroke="#7dbeff" stroke-width="4" stroke-linecap="round"/>
+<path d="M26 113L142 55" stroke="#5a5a5a" stroke-width="2"/>
+<text x="51.000" y="39.500" font-family="Segoe UI" font-size="13" font-weight="600" fill="#7dbeff">CPU</text>
+<text x="33.500" y="71.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#ffffff">28</text>
+<text x="73.500" y="71.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#cacaca">%</text>
+<text x="92.500" y="138.500" font-family="Microsoft YaHei" font-size="12" font-weight="600" fill="#6fd6bb">内存</text>
+<text x="74.500" y="121.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#ffffff">64</text>
+<text x="116.500" y="121.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#cacaca">%</text></g>
+<g transform="translate(602 132) scale(.5)"><defs><clipPath id="clip-dark-small"><circle cx="84" cy="84" r="83"/></clipPath></defs>
+<circle cx="84" cy="84" r="84" fill="#515151"/>
+<circle cx="84" cy="84" r="83" fill="#303937"/>
+<path d="M0 0H168V42L0 126Z" fill="#333a41" clip-path="url(#clip-dark-small)"/>
+<circle cx="84" cy="84" r="78" fill="none" stroke="#404040" stroke-width="4"/>
+<path d="M84 6A78 78 0 0 1 160.618 98.616" fill="none" stroke="#7dbeff" stroke-width="4" stroke-linecap="round"/>
+<path d="M26 113L142 55" stroke="#5a5a5a" stroke-width="2"/>
+<text x="51.000" y="39.500" font-family="Segoe UI" font-size="13" font-weight="600" fill="#7dbeff">CPU</text>
+<text x="33.500" y="71.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#ffffff">28</text>
+<text x="73.500" y="71.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#cacaca">%</text>
+<text x="92.500" y="138.500" font-family="Microsoft YaHei" font-size="12" font-weight="600" fill="#6fd6bb">内存</text>
+<text x="74.500" y="121.500" font-family="Segoe UI" font-size="35" font-weight="600" fill="#ffffff">64</text>
+<text x="116.500" y="121.500" font-family="Segoe UI" font-size="23" font-weight="400" fill="#cacaca">%</text></g>
+<text x="28" y="328" font-family="Segoe UI" font-size="10" font-weight="600" fill="#7b828c">STATIC DESIGN STUDY</text>
+<text x="388" y="328" font-family="Segoe UI" font-size="10" font-weight="600" fill="#a3aab4">NOT A RUNTIME SCREENSHOT</text>
+</svg>

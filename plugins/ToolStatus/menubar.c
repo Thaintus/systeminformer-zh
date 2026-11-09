@@ -13,6 +13,15 @@
 #include <vsstyle.h>
 #include <uxtheme.h>
 
+static BOOLEAN ToolbarUseCustomTheme(VOID)
+{
+    HIGHCONTRAST highContrast = { sizeof(HIGHCONTRAST) };
+
+    return EnableThemeSupport &&
+        SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(highContrast), &highContrast, 0) &&
+        !(highContrast.dwFlags & HCF_HIGHCONTRASTON);
+}
+
 HWND TsMenuBarWindowHandle = NULL;
 HWND TsMenuBarParentWindowHandle = NULL;
 HWND TsMenuBarOldFocusWindowHandle = NULL;
@@ -309,7 +318,10 @@ VOID ToolStatusMenuBarChangeDropdown(
     TsMenuBarPressedItemIndex = ItemIndex;
     TsMenuBarSelectFromKeyboard = FromKeyboard;
     TsMenuBarContinueHotTrack = TRUE;
-    SendMessage(TsMenuBarWindowHandle, WM_CANCELMODE, 0, 0);
+
+    // The DirectComposition menu runs its own message loop and ignores
+    // WM_CANCELMODE sent to the owner window, so cancel it directly. (dmex)
+    PhCancelEMenu();
 }
 
 /**
@@ -743,6 +755,9 @@ HWND ToolStatusMenuBarCreateWindow(
     )
 {
     HWND windowHandle;
+    RECT windowRect;
+
+    ToolStatusGetBarWindowRect(ParentWindowHandle, FALSE, &windowRect);
 
     windowHandle = PhCreateWindowEx(
         TOOLBARCLASSNAME,
@@ -750,10 +765,10 @@ HWND ToolStatusMenuBarCreateWindow(
         WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | CCS_NORESIZE | CCS_NOPARENTALIGN | CCS_NODIVIDER |
         TBSTYLE_FLAT | TBSTYLE_LIST | TBSTYLE_TRANSPARENT | TBSTYLE_TOOLTIPS | TBSTYLE_AUTOSIZE,
         WS_EX_TOOLWINDOW,
-        0,
-        0,
-        0,
-        0,
+        windowRect.left,
+        windowRect.top,
+        windowRect.right - windowRect.left,
+        windowRect.bottom - windowRect.top,
         ParentWindowHandle,
         NULL,
         NULL,
@@ -893,6 +908,9 @@ LRESULT CALLBACK ToolStatusMenuBarDrawToolbar(
     _In_ LPNMTBCUSTOMDRAW DrawInfo
     )
 {
+    if (!ToolbarUseCustomTheme())
+        return CDRF_DODEFAULT;
+
     switch (DrawInfo->nmcd.dwDrawStage)
     {
     case CDDS_PREPAINT:
@@ -972,6 +990,16 @@ LRESULT CALLBACK ToolStatusMenuBarDrawToolbar(
             SelectFont(hdc, oldFont);
             SetBkMode(hdc, oldBkMode);
             SetTextColor(hdc, oldTextColor);
+
+            if (isHighlighted && TsMenuBarSelectFromKeyboard &&
+                !(SendMessage(toolBarHandle, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
+            {
+                RECT focusRect = DrawInfo->nmcd.rc;
+                LONG inset = PhScaleToDisplay(3, PhGetWindowDpi(toolBarHandle));
+
+                InflateRect(&focusRect, -inset, -inset);
+                DrawFocusRect(hdc, &focusRect);
+            }
         }
         return CDRF_SKIPDEFAULT;
     }
@@ -1318,7 +1346,7 @@ BOOLEAN ToolStatusMenuBarHandleMessage(
     return FALSE;
 }
 
-#define TOOLBAR_AERO_CORNER_RADIUS 3
+#define TOOLBAR_SURFACE_CORNER_RADIUS 4
 
 /**
  * Blends two colors at a specified position.
@@ -1361,7 +1389,7 @@ BOOLEAN ToolbarIsDarkTheme(
     COLORREF backgroundColor;
     ULONG luminance;
 
-    if (!EnableThemeSupport)
+    if (!ToolbarUseCustomTheme())
         return FALSE;
 
     palette = PhGetWindowThemePalette();
@@ -1375,149 +1403,6 @@ BOOLEAN ToolbarIsDarkTheme(
 }
 
 /**
- * Retrieves an interpolated color from a gradient profile.
- *
- * \param Colors The gradient color profile.
- * \param ColorCount The number of colors in the profile.
- * \param Position The position within the gradient.
- * \param Length The length of the gradient.
- * \return The interpolated color.
- */
-COLORREF ToolbarGetProfileColor(
-    _In_reads_(ColorCount) const COLORREF* Colors,
-    _In_ ULONG ColorCount,
-    _In_ LONG Position,
-    _In_ LONG Length
-    )
-{
-    LONG colorPosition;
-    LONG colorIndex;
-    LONG colorRemainder;
-
-    if (ColorCount == 0)
-        return RGB(0, 0, 0);
-
-    if (ColorCount == 1 || Length <= 1)
-        return Colors[0];
-
-    Position = __max(0, __min(Position, Length - 1));
-    colorPosition = Position * (LONG)(ColorCount - 1);
-    colorIndex = colorPosition / (Length - 1);
-    colorRemainder = colorPosition % (Length - 1);
-
-    if (colorIndex >= (LONG)ColorCount - 1)
-        return Colors[ColorCount - 1];
-
-    return ToolbarBlendColor(
-        Colors[colorIndex],
-        Colors[colorIndex + 1],
-        colorRemainder,
-        Length - 1
-        );
-}
-
-/**
- * Draws a vertical gradient profile.
- *
- * \param Hdc The device context to draw into.
- * \param DrawRect The rectangle to draw.
- * \param GradientRect The rectangle defining the gradient range.
- * \param Colors The gradient color profile.
- * \param ColorCount The number of colors in the profile.
- */
-VOID ToolbarDrawProfile(
-    _In_ HDC Hdc,
-    _In_ PRECT DrawRect,
-    _In_ PRECT GradientRect,
-    _In_reads_(ColorCount) const COLORREF* Colors,
-    _In_ ULONG ColorCount
-    )
-{
-    RECT lineRect;
-    LONG gradientHeight;
-    LONG y;
-
-    if (!Hdc || !DrawRect || !GradientRect || IsRectEmpty(DrawRect))
-        return;
-
-    gradientHeight = GradientRect->bottom - GradientRect->top;
-
-    if (gradientHeight <= 0)
-        return;
-
-    lineRect.left = DrawRect->left;
-    lineRect.right = DrawRect->right;
-
-    for (y = DrawRect->top; y < DrawRect->bottom; y++)
-    {
-        COLORREF color;
-
-        color = ToolbarGetProfileColor(
-            Colors,
-            ColorCount,
-            y - GradientRect->top,
-            gradientHeight
-            );
-        lineRect.top = y;
-        lineRect.bottom = y + 1;
-        SetDCBrushColor(Hdc, color);
-        FillRect(Hdc, &lineRect, PhGetStockBrush(DC_BRUSH));
-    }
-}
-
-/**
- * Draws a vertical three-color gradient.
- *
- * \param Hdc The device context to draw into.
- * \param Rect The rectangle to draw.
- * \param TopColor The top gradient color.
- * \param MiddleColor The middle gradient color.
- * \param BottomColor The bottom gradient color.
- */
-VOID ToolbarDrawThreePartGradient(
-    _In_ HDC Hdc,
-    _In_ PRECT Rect,
-    _In_ COLORREF TopColor,
-    _In_ COLORREF MiddleColor,
-    _In_ COLORREF BottomColor
-    )
-{
-    RECT lineRect;
-    LONG height;
-    LONG middle;
-    LONG y;
-
-    height = Rect->bottom - Rect->top;
-    middle = __max(1, height / 3);
-    lineRect.left = Rect->left;
-    lineRect.right = Rect->right;
-
-    for (y = 0; y < height; y++)
-    {
-        COLORREF color;
-
-        if (y <= middle)
-        {
-            color = ToolbarBlendColor(TopColor, MiddleColor, y, middle);
-        }
-        else
-        {
-            color = ToolbarBlendColor(
-                MiddleColor,
-                BottomColor,
-                y - middle,
-                __max(1, height - middle - 1)
-                );
-        }
-
-        lineRect.top = Rect->top + y;
-        lineRect.bottom = lineRect.top + 1;
-        SetDCBrushColor(Hdc, color);
-        FillRect(Hdc, &lineRect, PhGetStockBrush(DC_BRUSH));
-    }
-}
-
-/**
  * Draws the command bar menu background.
  *
  * \param Hdc The device context to draw into.
@@ -1528,144 +1413,11 @@ VOID ToolbarDrawMenuBackground(
     _In_ PRECT Rect
     )
 {
-    RECT lineRect;
-    LONG height;
-    LONG y;
+    COLORREF oldColor = SetDCBrushColor(Hdc, ToolbarUseCustomTheme() ?
+        PhGetWindowThemePalette()->BackgroundColor : GetSysColor(COLOR_BTNFACE));
 
-    height = Rect->bottom - Rect->top;
-    lineRect.left = Rect->left;
-    lineRect.right = Rect->right;
-
-    for (y = 0; y < height; y++)
-    {
-        LONG gradientPosition;
-        COLORREF color;
-
-        gradientPosition = __max(0, y - height / 3);
-        color = ToolbarBlendColor(
-            RGB(18, 28, 44),
-            RGB(54, 72, 94),
-            gradientPosition,
-            __max(1, height - height / 3 - 1)
-            );
-        lineRect.top = Rect->top + y;
-        lineRect.bottom = lineRect.top + 1;
-        SetDCBrushColor(Hdc, color);
-        FillRect(Hdc, &lineRect, PhGetStockBrush(DC_BRUSH));
-    }
-
-    SetDCPenColor(Hdc, RGB(35, 66, 97));
-    SelectPen(Hdc, PhGetStockPen(DC_PEN));
-    MoveToEx(Hdc, Rect->left, Rect->top, NULL);
-    LineTo(Hdc, Rect->right, Rect->top);
-    SetDCPenColor(Hdc, RGB(232, 243, 252));
-    MoveToEx(Hdc, Rect->left, Rect->bottom - 1, NULL);
-    LineTo(Hdc, Rect->right, Rect->bottom - 1);
-}
-
-/**
- * Draws the dark command bar background.
- *
- * \param Hdc The device context to draw into.
- * \param Rect The rectangle to draw.
- */
-VOID ToolbarDrawDarkBackground(
-    _In_ HDC Hdc,
-    _In_ PRECT Rect
-    )
-{
-    const PH_WINDOW_THEME_PALETTE* palette;
-    COLORREF topColor;
-    COLORREF middleColor;
-
-    palette = PhGetWindowThemePalette();
-    topColor = ToolbarBlendColor(palette->BackgroundColor, palette->ForegroundColor, 1, 10);
-    middleColor = ToolbarBlendColor(palette->Background2Color, palette->ForegroundColor, 1, 8);
-
-    ToolbarDrawThreePartGradient(
-        Hdc,
-        Rect,
-        topColor,
-        middleColor,
-        palette->Background2Color
-        );
-
-    SetDCPenColor(Hdc, palette->BorderColor);
-    SelectPen(Hdc, PhGetStockPen(DC_PEN));
-    MoveToEx(Hdc, Rect->left, Rect->top, NULL);
-    LineTo(Hdc, Rect->right, Rect->top);
-    SetDCPenColor(Hdc, middleColor);
-    MoveToEx(Hdc, Rect->left, Rect->bottom - 1, NULL);
-    LineTo(Hdc, Rect->right, Rect->bottom - 1);
-}
-
-/**
- * Draws a rounded rectangle outline.
- *
- * \param Hdc The device context to draw into.
- * \param Rect The rectangle bounds.
- * \param Color The outline color.
- * \param Radius The corner radius.
- */
-VOID ToolbarDrawRoundedOutline(
-    _In_ HDC Hdc,
-    _In_ PRECT Rect,
-    _In_ COLORREF Color,
-    _In_ LONG Radius
-    )
-{
-    HGDIOBJ oldBrush;
-    HGDIOBJ oldPen;
-
-    SetDCPenColor(Hdc, Color);
-    oldPen = SelectPen(Hdc, PhGetStockPen(DC_PEN));
-    oldBrush = SelectBrush(Hdc, PhGetStockBrush(NULL_BRUSH));
-    RoundRect(Hdc, Rect->left, Rect->top, Rect->right, Rect->bottom, Radius * 2, Radius * 2);
-    SelectBrush(Hdc, oldBrush);
-    SelectPen(Hdc, oldPen);
-}
-
-/**
- * Draws a rounded gradient profile with an outline.
- *
- * \param Hdc The device context to draw into.
- * \param Rect The rectangle to draw.
- * \param Colors The gradient color profile.
- * \param ColorCount The number of colors in the profile.
- * \param BorderColor The outline color.
- * \param Radius The corner radius.
- */
-VOID ToolbarDrawRoundedProfile(
-    _In_ HDC Hdc,
-    _In_ PRECT Rect,
-    _In_reads_(ColorCount) const COLORREF* Colors,
-    _In_ ULONG ColorCount,
-    _In_ COLORREF BorderColor,
-    _In_ LONG Radius
-    )
-{
-    HRGN clipRegion;
-    INT savedDc;
-
-    savedDc = SaveDC(Hdc);
-    clipRegion = CreateRoundRectRgn(
-        Rect->left,
-        Rect->top,
-        Rect->right + 1,
-        Rect->bottom + 1,
-        Radius * 2,
-        Radius * 2
-        );
-
-    if (clipRegion)
-    {
-        ExtSelectClipRgn(Hdc, clipRegion, RGN_AND);
-        ToolbarDrawProfile(Hdc, Rect, Rect, Colors, ColorCount);
-        DeleteRgn(clipRegion);
-    }
-
-    RestoreDC(Hdc, savedDc);
-    ToolbarDrawRoundedOutline(Hdc, Rect, BorderColor, Radius);
+    FillRect(Hdc, Rect, PhGetStockBrush(DC_BRUSH));
+    SetDCBrushColor(Hdc, oldColor);
 }
 
 /**
@@ -1689,64 +1441,48 @@ VOID ToolbarDrawButtonBackground(
 {
     const PH_WINDOW_THEME_PALETTE* palette;
     RECT buttonRect;
-    COLORREF colors[3];
-    COLORREF borderColor;
     LONG radius;
+    HGDIOBJ oldPen;
+    HGDIOBJ oldBrush;
+    COLORREF oldBrushColor;
+    COLORREF oldPenColor;
 
     UNREFERENCED_PARAMETER(ToolbarHandle);
+    UNREFERENCED_PARAMETER(DarkMode);
 
-    if (!DarkMode)
+    if (!ToolbarUseCustomTheme())
     {
         HTHEME themeHandle;
-        BOOLEAN drawn = FALSE;
 
         // Use the native toolbar visual style so buttons match a standard toolbar.
         // Don't pass the toolbar window; that associates the theme handle with the
         // control and closing it here would affect the control's own theme.
         if (themeHandle = PhOpenThemeData(NULL, VSCLASS_TOOLBAR, DpiValue))
         {
-            drawn = PhDrawThemeBackground(themeHandle, Hdc, TP_BUTTON, Pressed ? TS_PRESSED : TS_HOT, Rect, Rect);
+            PhDrawThemeBackground(themeHandle, Hdc, TP_BUTTON, Pressed ? TS_PRESSED : TS_HOT, Rect, Rect);
             PhCloseThemeData(themeHandle);
         }
 
-        if (drawn)
-            return;
+        return;
     }
 
     palette = PhGetWindowThemePalette();
     buttonRect = *Rect;
-    radius = __max(1, PhScaleToDisplay(TOOLBAR_AERO_CORNER_RADIUS, DpiValue));
+    InflateRect(&buttonRect, -PhScaleToDisplay(1, DpiValue), -PhScaleToDisplay(2, DpiValue));
+    if (IsRectEmpty(&buttonRect))
+        return;
 
-    if (DarkMode)
-    {
-        colors[0] = Pressed ? palette->PressedColor : palette->HighlightColor;
-        colors[1] = Pressed ? palette->HighlightColor : palette->Highlight2Color;
-        colors[2] = Pressed ? palette->Background2Color : palette->HighlightColor;
-        borderColor = palette->BorderColor;
-    }
-    else if (Pressed)
-    {
-        colors[0] = RGB(184, 215, 242);
-        colors[1] = RGB(204, 228, 247);
-        colors[2] = RGB(226, 241, 253);
-        borderColor = RGB(84, 138, 186);
-    }
-    else
-    {
-        colors[0] = RGB(255, 255, 255);
-        colors[1] = RGB(226, 241, 253);
-        colors[2] = RGB(184, 215, 242);
-        borderColor = RGB(110, 160, 204);
-    }
-
-    ToolbarDrawRoundedProfile(
-        Hdc,
-        &buttonRect,
-        colors,
-        RTL_NUMBER_OF(colors),
-        borderColor,
-        radius
-        );
+    radius = __max(1, PhScaleToDisplay(TOOLBAR_SURFACE_CORNER_RADIUS, DpiValue));
+    oldBrushColor = SetDCBrushColor(Hdc, Pressed ? palette->PressedColor : palette->HighlightColor);
+    oldPenColor = SetDCPenColor(Hdc, Pressed ? palette->BorderColor : palette->HighlightColor);
+    oldPen = SelectPen(Hdc, PhGetStockPen(DC_PEN));
+    oldBrush = SelectBrush(Hdc, PhGetStockBrush(DC_BRUSH));
+    RoundRect(Hdc, buttonRect.left, buttonRect.top, buttonRect.right,
+        buttonRect.bottom, radius * 2, radius * 2);
+    SelectBrush(Hdc, oldBrush);
+    SelectPen(Hdc, oldPen);
+    SetDCBrushColor(Hdc, oldBrushColor);
+    SetDCPenColor(Hdc, oldPenColor);
 }
 
 /**
@@ -1770,17 +1506,23 @@ VOID ToolbarDrawSplitButtonDivider(
     COLORREF dividerColor;
     LONG dividerInset;
     LONG dividerX;
+    HGDIOBJ oldPen;
+    COLORREF oldColor;
+
+    UNREFERENCED_PARAMETER(DarkMode);
+    UNREFERENCED_PARAMETER(Pressed);
 
     palette = PhGetWindowThemePalette();
-    dividerColor = DarkMode ? palette->BorderColor :
-        (Pressed ? RGB(84, 138, 186) : RGB(110, 160, 204));
-    dividerInset = PhScaleToDisplay(3, DpiValue);
+    dividerColor = ToolbarUseCustomTheme() ? palette->BorderColor : GetSysColor(COLOR_BTNSHADOW);
+    dividerInset = PhScaleToDisplay(6, DpiValue);
     dividerX = Rect->right - PhScaleToDisplay(13, DpiValue);
 
-    SelectPen(Hdc, PhGetStockPen(DC_PEN));
-    SetDCPenColor(Hdc, dividerColor);
+    oldPen = SelectPen(Hdc, PhGetStockPen(DC_PEN));
+    oldColor = SetDCPenColor(Hdc, dividerColor);
     MoveToEx(Hdc, dividerX, Rect->top + dividerInset, NULL);
     LineTo(Hdc, dividerX, Rect->bottom - dividerInset);
+    SelectPen(Hdc, oldPen);
+    SetDCPenColor(Hdc, oldColor);
 }
 
 /**
@@ -1799,33 +1541,26 @@ VOID ToolbarDrawSeparator(
     )
 {
     const PH_WINDOW_THEME_PALETTE* palette;
-    COLORREF shadowColor;
-    COLORREF highlightColor;
+    COLORREF dividerColor;
     LONG inset;
     LONG separatorX;
+    HGDIOBJ oldPen;
+    COLORREF oldColor;
+
+    UNREFERENCED_PARAMETER(DarkMode);
 
     palette = PhGetWindowThemePalette();
-    inset = PhScaleToDisplay(4, DpiValue);
+    inset = PhScaleToDisplay(6, DpiValue);
     separatorX = (Rect->left + Rect->right) / 2;
 
-    if (DarkMode)
-    {
-        shadowColor = palette->BorderColor;
-        highlightColor = palette->Highlight2Color;
-    }
-    else
-    {
-        shadowColor = RGB(180, 190, 205);
-        highlightColor = RGB(255, 255, 255);
-    }
-
-    SelectPen(Hdc, PhGetStockPen(DC_PEN));
-    SetDCPenColor(Hdc, shadowColor);
+    dividerColor = ToolbarUseCustomTheme() ?
+        ToolbarBlendColor(palette->BackgroundColor, palette->BorderColor, 3, 4) : GetSysColor(COLOR_BTNSHADOW);
+    oldPen = SelectPen(Hdc, PhGetStockPen(DC_PEN));
+    oldColor = SetDCPenColor(Hdc, dividerColor);
     MoveToEx(Hdc, separatorX, Rect->top + inset, NULL);
     LineTo(Hdc, separatorX, Rect->bottom - inset);
-    SetDCPenColor(Hdc, highlightColor);
-    MoveToEx(Hdc, separatorX + 1, Rect->top + inset, NULL);
-    LineTo(Hdc, separatorX + 1, Rect->bottom - inset);
+    SelectPen(Hdc, oldPen);
+    SetDCPenColor(Hdc, oldColor);
 }
 
 /**
@@ -1833,31 +1568,17 @@ VOID ToolbarDrawSeparator(
  *
  * \param Hdc The device context to draw into.
  * \param DrawRect The rectangle to draw.
- * \param GradientRect The rectangle defining the gradient range.
  */
 VOID ToolbarDrawCommandBarBackground(
     _In_ HDC Hdc,
-    _In_ PRECT DrawRect,
-    _In_ PRECT GradientRect
+    _In_ PRECT DrawRect
     )
 {
-    UNREFERENCED_PARAMETER(GradientRect);
-
-    if (ToolbarIsDarkTheme())
-    {
-        ToolbarDrawDarkBackground(Hdc, DrawRect);
-    }
-    else
-    {
-        // Match the rebar's default band background.
-        SetDCBrushColor(Hdc, GetSysColor(COLOR_WINDOW));
-        FillRect(Hdc, DrawRect, PhGetStockBrush(DC_BRUSH));
-    }
+    ToolbarDrawMenuBackground(Hdc, DrawRect);
 }
 
 /**
- * Draws the command bar background for a toolbar hosted in the rebar, with the
- * gradient mapped to the rebar client area so every band lines up.
+ * Draws the shared command bar surface for a toolbar hosted in the rebar.
  *
  * \param ToolbarHandle A handle to the toolbar window.
  * \param Hdc The device context to draw into.
@@ -1870,22 +1591,11 @@ VOID ToolbarDrawRebarBackground(
     _In_ PRECT Rect
     )
 {
-    HWND rebarHandle;
-    RECT gradientRect;
     INT savedDc;
 
-    rebarHandle = GetParent(ToolbarHandle);
+    UNREFERENCED_PARAMETER(ToolbarHandle);
     savedDc = SaveDC(Hdc);
-
-    if (rebarHandle && GetClientRect(rebarHandle, &gradientRect))
-    {
-        MapWindowPoints(rebarHandle, ToolbarHandle, (PPOINT)&gradientRect, 2);
-        ToolbarDrawCommandBarBackground(Hdc, Rect, &gradientRect);
-    }
-    else
-    {
-        ToolbarDrawCommandBarBackground(Hdc, Rect, Rect);
-    }
+    ToolbarDrawCommandBarBackground(Hdc, Rect);
 
     if (savedDc)
         RestoreDC(Hdc, savedDc);
@@ -1918,7 +1628,7 @@ VOID ToolbarDrawBackground(
     }
     else
     {
-        ToolbarDrawCommandBarBackground(Hdc, Rect, Rect);
+        ToolbarDrawCommandBarBackground(Hdc, Rect);
     }
 
     if (savedDc)
@@ -1964,10 +1674,10 @@ COLORREF ToolbarGetItemTextColor(
 {
     const PH_WINDOW_THEME_PALETTE* palette = PhGetWindowThemePalette();
 
-    if (ToolbarIsDarkTheme())
+    if (ToolbarUseCustomTheme())
         return Enabled ? palette->TextColor : palette->DisabledTextColor;
 
-    return Enabled ? RGB(0, 0, 0) : GetSysColor(COLOR_GRAYTEXT);
+    return GetSysColor(Enabled ? COLOR_BTNTEXT : COLOR_GRAYTEXT);
 }
 
 /**
@@ -1983,6 +1693,9 @@ LRESULT CALLBACK ToolbarDrawToolbar(
 {
     const PH_WINDOW_THEME_PALETTE* palette;
     BOOLEAN darkMode;
+
+    if (!ToolbarUseCustomTheme())
+        return CDRF_DODEFAULT;
 
     darkMode = ToolbarIsDarkTheme();
     palette = PhGetWindowThemePalette();
@@ -2099,14 +1812,49 @@ LRESULT CALLBACK ToolbarDrawToolbar(
                 }
             }
 
-            DrawInfo->clrText = darkMode ? palette->TextColor : RGB(0, 0, 0);
+            DrawInfo->clrText = isEnabled ? palette->TextColor : palette->DisabledTextColor;
             DrawInfo->clrTextHighlight = DrawInfo->clrText;
-            DrawInfo->clrBtnFace = darkMode ? palette->BackgroundColor : RGB(240, 244, 250);
-            DrawInfo->clrBtnHighlight = darkMode ? palette->HighlightColor : RGB(255, 255, 255);
-            DrawInfo->clrHighlightHotTrack = darkMode ? palette->Highlight2Color : RGB(226, 241, 253);
+            DrawInfo->clrBtnFace = palette->BackgroundColor;
+            DrawInfo->clrBtnHighlight = palette->HighlightColor;
+            DrawInfo->clrHighlightHotTrack = palette->HighlightColor;
 
-            return CDRF_DODEFAULT | TBCDRF_NOBACKGROUND | TBCDRF_USECDCOLORS;
+            return CDRF_DODEFAULT | CDRF_NOTIFYPOSTPAINT | TBCDRF_NOBACKGROUND | TBCDRF_USECDCOLORS;
         }
+    case CDDS_ITEMPOSTPAINT:
+        {
+            HWND toolbarHandle = DrawInfo->nmcd.hdr.hwndFrom;
+            LONG currentIndex;
+            BOOLEAN focused;
+
+            if ((DrawInfo->nmcd.uItemState & CDIS_DISABLED) ||
+                (SendMessage(toolbarHandle, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
+                break;
+
+            currentIndex = (LONG)SendMessage(toolbarHandle, TB_COMMANDTOINDEX, DrawInfo->nmcd.dwItemSpec, 0);
+            focused = !!(DrawInfo->nmcd.uItemState & CDIS_FOCUS) ||
+                (GetFocus() == toolbarHandle && currentIndex != INT_ERROR &&
+                    SendMessage(toolbarHandle, TB_GETHOTITEM, 0, 0) == currentIndex);
+
+            if (focused)
+            {
+                RECT focusRect = DrawInfo->nmcd.rc;
+                LONG inset = PhScaleToDisplay(4, PhGetWindowDpi(toolbarHandle));
+                INT savedDc = SaveDC(DrawInfo->nmcd.hdc);
+
+                // Paint after the native icon and label so keyboard focus remains
+                // visible for normal, hovered and checked command buttons alike.
+                InflateRect(&focusRect, -inset, -inset);
+                if (savedDc)
+                {
+                    SetTextColor(DrawInfo->nmcd.hdc, palette->TextColor);
+                    SetBkColor(DrawInfo->nmcd.hdc, palette->BackgroundColor);
+                    if (!IsRectEmpty(&focusRect))
+                        DrawFocusRect(DrawInfo->nmcd.hdc, &focusRect);
+                    RestoreDC(DrawInfo->nmcd.hdc, savedDc);
+                }
+            }
+        }
+        break;
     }
 
     return CDRF_DODEFAULT;

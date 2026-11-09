@@ -79,6 +79,7 @@ VOID CustomizeInsertToolbarButton(
                 switch (button.idCommand)
                 {
                 case PHAPP_ID_VIEW_REFRESH:
+                case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
                 case PHAPP_ID_HACKER_OPTIONS:
                 case PHAPP_ID_HACKER_FINDHANDLESORDLLS:
                 case PHAPP_ID_VIEW_SYSTEMINFORMATION:
@@ -97,6 +98,7 @@ VOID CustomizeInsertToolbarButton(
     }
 
     SendMessage(ToolBarHandle, TB_INSERTBUTTON, Index, (LPARAM)&button);
+    ToolbarUpdateRefreshState();
 }
 
 VOID CustomizeAddToolbarItem(

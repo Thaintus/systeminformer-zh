@@ -856,20 +856,17 @@ VOID TracertSetTreeNewFont(
     _In_ PNETWORK_TRACERT_CONTEXT Context
     )
 {
-    PPH_STRING fontHexString;
-    LOGFONT font;
+    HFONT font;
 
-    fontHexString = PhaGetStringSetting(L"Font");
-
-    if (
-        fontHexString->Length / sizeof(WCHAR) / 2 == sizeof(LOGFONT) &&
-        PhHexStringToBuffer(&fontHexString->sr, (PUCHAR)&font)
-        )
+    if (font = PhCreateTreeWindowFont(PhGetWindowDpi(Context->TreeNewHandle)))
     {
-        if (Context->TreeNewFont = CreateFontIndirect(&font))
-        {
-            SetWindowFont(Context->TreeNewHandle, Context->TreeNewFont, TRUE);
-        }
+        HFONT oldFont = Context->TreeNewFont;
+
+        Context->TreeNewFont = font;
+        SetWindowFont(Context->TreeNewHandle, font, TRUE);
+
+        if (oldFont)
+            DeleteFont(oldFont);
     }
 }
 

@@ -60,6 +60,7 @@ static PH_CALLBACK_REGISTRATION MainMenuInitializingCallbackRegistration;
 static PH_CALLBACK_REGISTRATION PluginShowOptionsCallbackRegistration;
 static PH_CALLBACK_REGISTRATION MainWindowShowingCallbackRegistration;
 static PH_CALLBACK_REGISTRATION ProcessesUpdatedCallbackRegistration;
+static PH_CALLBACK_REGISTRATION UpdateAutomaticallyCallbackRegistration;
 static PH_CALLBACK_REGISTRATION SettingsUpdatedCallbackRegistration;
 static PH_CALLBACK_REGISTRATION LayoutPaddingCallbackRegistration;
 static PH_CALLBACK_REGISTRATION TabPageCallbackRegistration;
@@ -73,6 +74,8 @@ VOID NTAPI ProcessesUpdatedCallback(
     _In_opt_ PVOID Context
     )
 {
+    if (!UpdateAutomatically)
+        return;
     if (PtrToUlong(Parameter) < MaxInitializationDelay)
         return;
     if (TaskbarMainWndExiting)
@@ -87,6 +90,16 @@ VOID NTAPI ProcessesUpdatedCallback(
         StatusBarUpdate(FALSE);
 
     TaskbarUpdateEvents();
+}
+
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI UpdateAutomaticallyCallback(
+    _In_opt_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    UpdateAutomatically = !!PtrToUlong(Parameter);
+    ToolbarUpdateRefreshState();
 }
 
 _Function_class_(PH_CALLBACK_FUNCTION)
@@ -952,8 +965,18 @@ VOID NTAPI SearchControlCallback(
 
     if (RestoreRowAfterSearch && RestoreSearchTreeHandle && RestoreSearchSelectedNode)
     {
-        TreeNew_FocusMarkSelectNode(RestoreSearchTreeHandle, RestoreSearchSelectedNode);
-        TreeNew_EnsureVisible(RestoreSearchTreeHandle, RestoreSearchSelectedNode);
+        // Filtering can remove a process group or replace it with a single instance.
+        ULONG count = TreeNew_GetFlatNodeCount(RestoreSearchTreeHandle);
+
+        for (ULONG i = 0; i < count; i++)
+        {
+            if (TreeNew_GetFlatNode(RestoreSearchTreeHandle, i) == RestoreSearchSelectedNode)
+            {
+                TreeNew_FocusMarkSelectNode(RestoreSearchTreeHandle, RestoreSearchSelectedNode);
+                TreeNew_EnsureVisible(RestoreSearchTreeHandle, RestoreSearchSelectedNode);
+                break;
+            }
+        }
     }
 }
 
@@ -1174,13 +1197,6 @@ LRESULT CALLBACK MainWindowCallbackProc(
                     return result;
                 }
                 break;
-            case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
-                {
-                    UpdateAutomatically = !UpdateAutomatically;
-
-                    StatusBarUpdate(TRUE);
-                }
-                break;
             }
         }
         break;
@@ -1258,6 +1274,14 @@ LRESULT CALLBACK MainWindowCallbackProc(
 
                                 switch (buttonInfo.idCommand)
                                 {
+                                case PHAPP_ID_VIEW_REFRESH:
+                                    if (!UpdateAutomatically)
+                                        PhSetDisabledEMenuItem(menuItem);
+                                    break;
+                                case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
+                                    if (!UpdateAutomatically)
+                                        menuItem->Flags |= PH_EMENU_CHECKED;
+                                    break;
                                 case TIDC_FINDWINDOW:
                                 case TIDC_FINDWINDOWTHREAD:
                                 case TIDC_FINDWINDOWKILL:
@@ -1368,6 +1392,22 @@ LRESULT CALLBACK MainWindowCallbackProc(
             {
                 switch (hdr->code)
                 {
+                case TBN_GETINFOTIP:
+                    {
+                        LPNMTBGETINFOTIP info = (LPNMTBGETINFOTIP)lParam;
+
+                        if (info->iItem == PHAPP_ID_VIEW_UPDATEAUTOMATICALLY &&
+                            info->pszText && info->cchTextMax > 0)
+                        {
+                            PCWSTR text = UpdateAutomatically ?
+                                PhLocalizeString(L"Pause refreshing (F6)") :
+                                PhLocalizeString(L"Resume refreshing (F6)");
+
+                            PhCopyStringZ(text, min(PhCountStringZ(text), (SIZE_T)info->cchTextMax - 1),
+                                info->pszText, info->cchTextMax, NULL);
+                        }
+                    }
+                    break;
                 case TBN_GETDISPINFO:
                     {
                         LPNMTBDISPINFO toolbarDisplayInfo = (LPNMTBDISPINFO)lParam;
@@ -1711,7 +1751,7 @@ LRESULT CALLBACK MainWindowCallbackProc(
 
             if (IsWindowMaximized != maximized)
             {
-                IsWindowMaximized = minimized;
+                IsWindowMaximized = maximized;
 
                 if (UpdateGraphs && RebarHandle && ToolbarGraphsEnabled())// && CheckRebarLastRedrawMessage())
                 {
@@ -1868,6 +1908,7 @@ VOID NTAPI MainWindowShowingCallback(
     _In_opt_ PVOID Context
     )
 {
+    UpdateAutomatically = SystemInformer_GetUpdateAutomatically();
     MainMenu = GetMenu(MainWindowHandle);
 
     AcceleratorTable = LoadAccelerators(PluginInstance->DllBase, MAKEINTRESOURCE(IDR_MAINWND_ACCEL));
@@ -2174,6 +2215,7 @@ LOGICAL DllMain(
                 { StringSettingType, SETTING_NAME_STATUSBAR_CONFIG, L"" },
                 { StringSettingType, SETTING_NAME_TOOLBAR_GRAPH_CONFIG, L"" },
                 { IntegerSettingType, SETTING_NAME_RESTOREROWAFTERSEARCH, L"1" },
+                { IntegerSettingType, SETTING_NAME_PAUSE_REFRESH_BUTTON_INITIALIZED, L"0" },
             };
 
             WPP_INIT_TRACING(PLUGIN_NAME);
@@ -2228,6 +2270,12 @@ LOGICAL DllMain(
                 ProcessesUpdatedCallback,
                 NULL,
                 &ProcessesUpdatedCallbackRegistration
+                );
+            PhRegisterCallback(
+                PhGetGeneralCallback(GeneralCallbackUpdateAutomatically),
+                UpdateAutomaticallyCallback,
+                NULL,
+                &UpdateAutomaticallyCallbackRegistration
                 );
             PhRegisterCallback(
                 PhGetGeneralCallback(GeneralCallbackMainWindowTabChanged),

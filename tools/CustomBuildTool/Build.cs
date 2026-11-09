@@ -619,12 +619,15 @@ namespace CustomBuildTool
                 { (BuildFlags.BuildRelease, BuildFlags.BuildArm64bit), "ReleaseARM64\\Resources" }
             };
 
-            var buildResourceFilesMap = new Dictionary<string, string>(4, StringComparer.OrdinalIgnoreCase)
+            var buildResourceFilesMap = new Dictionary<string, string>(7, StringComparer.OrdinalIgnoreCase)
             {
                 ["SystemInformer.png"] = "icon.png",
                 ["CapsList.txt"] = "CapsList.txt",
                 ["EtwGuids.txt"] = "EtwGuids.txt",
                 ["PoolTag.txt"] = "PoolTag.txt",
+                ["Fonts\\AlibabaPuHuiTi-3-55-Regular.ttf"] = "Fonts\\AlibabaPuHuiTi-3-55-Regular.ttf",
+                ["Fonts\\LICENSE.txt"] = "Fonts\\LICENSE.txt",
+                ["Fonts\\README.md"] = "Fonts\\README.md",
             };
 
             string baseDirectory = GetBuildBaseDirectory(Flags);

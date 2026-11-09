@@ -71,6 +71,43 @@ static PPH_LIST ServiceGroupNodeList; // list of synthetic group-header nodes
 static ULONG ServiceTreeListGroupMode; // 0 = None, 1 = Type, 2 = Load order group, 3 = Svchost group, 4 = Start type
 static PPH_HASHTABLE ServiceSvchostGroupMap = NULL; // service short name -> svchost group name
 static PH_TN_FILTER_SUPPORT FilterSupport;
+static PPH_APPLICATION_TREE_GROUPING ServiceApplicationGrouping;
+
+static BOOLEAN NTAPI PhpServiceApplicationIdentity(
+    _In_ PPH_TREENEW_NODE Node,
+    _Out_ PPH_STRING *Key,
+    _Out_ PPH_STRING *Name,
+    _In_opt_ PVOID Context
+    )
+{
+    return PhGetServiceApplicationIdentity(((PPH_SERVICE_NODE)Node)->ServiceItem, Key, Name);
+}
+
+static VOID NTAPI PhpServiceApplicationValue(
+    _In_ PPH_LIST Nodes,
+    _Inout_ PPH_APPLICATION_GROUP_VALUE Value,
+    _In_opt_ PVOID Context
+    )
+{
+    if (Value->Column == PHSVTLC_STATUS)
+    {
+        ULONG running = 0;
+        ULONG stopped = 0;
+
+        for (ULONG i = 0; i < Nodes->Count; i++)
+        {
+            PPH_SERVICE_ITEM service = ((PPH_SERVICE_NODE)Nodes->Items[i])->ServiceItem;
+
+            if (service->State == SERVICE_RUNNING)
+                running++;
+            else if (service->State == SERVICE_STOPPED)
+                stopped++;
+        }
+        Value->Type = PhApplicationGroupValueText;
+        Value->String = PhFormatString(PhLocalizeString(L"%lu running, %lu stopped, %lu other"),
+            running, stopped, Nodes->Count - running - stopped);
+    }
+}
 
 BOOLEAN PhServiceTreeListStateHighlighting = TRUE;
 static PPH_POINTER_LIST ServiceNodeStateList = NULL; // list of nodes which need to be processed
@@ -174,6 +211,21 @@ VOID PhInitializeServiceTreeList(
         treeNewInfo.TreeNewHandle = hwnd;
         treeNewInfo.CmData = &ServiceTreeListCm;
         PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackServiceTreeNewInitializing), &treeNewInfo);
+    }
+
+    {
+        PH_APPLICATION_TREE_CONFIG config = { 0 };
+
+        config.TreeHandle = hwnd;
+        config.View = PhApplicationGroupServices;
+        config.Nodes = ServiceNodeList;
+        config.NameColumn = PHSVTLC_NAME;
+        config.NativeColumnCount = PHSVTLC_MAXIMUM;
+        config.ColumnManager = &ServiceTreeListCm;
+        config.NativeCallback = PhpServiceTreeNewCallback;
+        config.IdentityCallback = PhpServiceApplicationIdentity;
+        config.ValueCallback = PhpServiceApplicationValue;
+        ServiceApplicationGrouping = PhCreateApplicationTreeGrouping(&config);
     }
 }
 
@@ -428,7 +480,7 @@ VOID PhTickServiceNodes(
 {
     BOOLEAN fullyInvalidated = FALSE;
 
-    if (ServiceTreeListSortOrder != NoSortOrder)
+    if (PhIsApplicationGroupingEnabled() || ServiceTreeListSortOrder != NoSortOrder)
     {
         // Force a rebuild to sort the items.
         TreeNew_NodesStructured(ServiceTreeListHandle);
@@ -635,9 +687,9 @@ BEGIN_SORT_FUNCTION(StartType)
     sortResult = uintcmp(serviceItem1->StartType, serviceItem2->StartType);
 
     if (sortResult == 0)
-        sortResult = ucharcmp(serviceItem1->DelayedStart, serviceItem2->DelayedStart);
+        sortResult = ucharcmp(!!serviceItem1->DelayedStart, !!serviceItem2->DelayedStart);
     if (sortResult == 0)
-        sortResult = ucharcmp(serviceItem1->HasTriggers, serviceItem2->HasTriggers);
+        sortResult = ucharcmp(!!serviceItem1->HasTriggers, !!serviceItem2->HasTriggers);
 }
 END_SORT_FUNCTION
 
@@ -1006,6 +1058,15 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
     )
 {
     PPH_SERVICE_NODE node;
+
+    if (Message == TreeNewDestroying && ServiceApplicationGrouping)
+    {
+        PhDeleteApplicationTreeGrouping(ServiceApplicationGrouping);
+        ServiceApplicationGrouping = NULL;
+    }
+    if (PhHandleApplicationTreeGrouping(ServiceApplicationGrouping, Message, Parameter1, Parameter2,
+        ServiceTreeListSortColumn, ServiceTreeListSortOrder))
+        return TRUE;
 
     if (PhCmForwardMessage(hwnd, Message, Parameter1, Parameter2, &ServiceTreeListCm))
         return TRUE;
@@ -1547,6 +1608,7 @@ BOOLEAN PhSelectAndEnsureVisibleServiceNode(
 
     if (ServiceNode->Node.Visible)
     {
+        PhExpandApplicationTreeNode(ServiceApplicationGrouping, &ServiceNode->Node);
         TreeNew_FocusMarkSelectNode(ServiceTreeListHandle, &ServiceNode->Node);
         return TRUE;
     }

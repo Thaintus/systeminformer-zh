@@ -25,11 +25,15 @@ set(HEADERS
     "include/memprv.h"
     "include/memsrch.h"
     "include/miniinfo.h"
+    "include/floatingball.h"
+    "include/floatingballlogic.h"
+    "include/floatingballrender.h"
     "include/miniinfop.h"
     "include/modlist.h"
     "include/modprv.h"
     "include/netlist.h"
     "include/netprv.h"
+    "include/netsup.h"
     "include/notifico.h"
     "include/notificop.h"
     "include/notiftoast.h"
@@ -89,6 +93,7 @@ set(SOURCES
     "affinity.c"
     "anawait.c"
     "appsup.c"
+    "appgroup.c"
     "chcol.c"
     "chdlg.c"
     "chproc.c"
@@ -121,6 +126,7 @@ set(SOURCES
     "main.c"
     "mainwnd.c"
     "mdump.c"
+    "memcfg.c"
     "memedit.c"
     "memlist.c"
     "memlists.c"
@@ -131,6 +137,7 @@ set(SOURCES
     "memsrch.c"
     "memsrcht.c"
     "miniinfo.c"
+    "floatingball.c"
     "modlist.c"
     "modprv.c"
     "mtgndlg.c"
@@ -186,6 +193,8 @@ set(SOURCES
     "sysscmem.c"
     "thrdlist.c"
     "thrdprv.c"
+    "thrdctx.c"
+    "thrdshstk.c"
     "thrdstk.c"
     "thrdstks.c"
     "tokprp.c"
@@ -257,3 +266,14 @@ target_link_options(SystemInformer PRIVATE
 )
 
 si_sdkbuild(SystemInformer)
+
+add_custom_command(
+    TARGET SystemInformer POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:SystemInformer>/Resources/Fonts"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${SI_ROOT}/SystemInformer/resources/Fonts/AlibabaPuHuiTi-3-55-Regular.ttf"
+        "${SI_ROOT}/SystemInformer/resources/Fonts/LICENSE.txt"
+        "${SI_ROOT}/SystemInformer/resources/Fonts/README.md"
+        "$<TARGET_FILE_DIR:SystemInformer>/Resources/Fonts"
+    VERBATIM
+)

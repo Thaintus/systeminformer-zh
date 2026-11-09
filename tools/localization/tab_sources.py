@@ -34,22 +34,22 @@ def collect():
                     evidence='Cache overview/table labels use lookup; numeric page enums retain their original values.'
             if (relative,api,expr) in {
                 ('SystemInformer/mainwnd.c','PhTabNew_InsertItem','&item'),
-                ('phlib/graphprp.c','PhTabNew_InsertItem','&item')}:
+                ('phlib/controls/propwnd.c','PhTabNew_InsertItem','&item')}:
                 state='localized-display-boundary'
-                evidence='item.Text uses lookup on the host/plugin display name. Original page.Name/Id and callback data are retained; graphprp names come from bilingual process-page resources or the WindowExplorer builder.'
+                evidence='item.Text uses lookup on the host/plugin display name. Original page.Name/Id and callback data are retained; propwnd names come from bilingual process-page resources or the WindowExplorer builder.'
             elif relative=='phlib/tabnew.c' and api=='PhTabNewInsertItem' and expr in {'&item','&ins','(PPH_TABNEW_INSERTITEM)LParam'}:
                 state='compatibility-forwarder'
                 evidence='Internal add-page and Win32/PHTNM transports copy the caller caption without changing identity. There is no built-in caller of the add-page/set-text helper; external text intentionally passes through.'
             elif relative=='plugins/WindowExplorer/prpsh.c' and api=='PhPropSheetNewBuilderAddPage' and expr=='&descriptor':
                 state='localized-display-boundary'
-                evidence='Descriptor Id is separate from Name. The fixed callers are listed below; graphprp looks up Name only when adding the display item.'
+                evidence='Descriptor Id is separate from Name. The fixed callers are listed below; propwnd looks up Name only when adding the display item.'
             yield [relative,source.count('\n',0,location)+1,api,state,expr,evidence]
         if relative=='plugins/WindowExplorer/wndprp.c':
             for api,location,args in calls(source,{'PvCreatePropPageContext'}):
                 a,b,expr=args[1]
                 literals=list(ui_literals(expr,a))
                 state='localized-caption-original-identity' if literals and all(values.get(text) for _,_,_,text,_ in literals) else 'tab-producer-pending'
-                yield [relative,source.count('\n',0,location)+1,api,state,expr,'Name is looked up at graphprp display boundary; Id, resource ID and dialog procedure stay unchanged.']
+                yield [relative,source.count('\n',0,location)+1,api,state,expr,'Name is looked up at propwnd display boundary; Id, resource ID and dialog procedure stay unchanged.']
         if relative in {'plugins/ExtendedTools/disktab.c','plugins/ExtendedTools/fwtab.c','plugins/HardwareDevices/devicetree.c'}:
             for match in re.finditer(r'(\w+PageText)\s*=\s*PH_STRINGREF_INIT\(L("(?:[^"\\]|\\.)*")\)',source):
                 import json

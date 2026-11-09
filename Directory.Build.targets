@@ -13,6 +13,16 @@
     <TargetConfigurationItem Include="$(TargetConfigurations)" Condition="'$(BuildTargetConfigurations)' == ''" />
   </ItemGroup>
 
+  <Target Name="CopyPrivateUiFontResources" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'SystemInformer' Or '$(MSBuildProjectName)' == 'peview'">
+    <ItemGroup>
+      <_PrivateUiFontResource Include="$(SystemInformerRoot)SystemInformer\resources\Fonts\AlibabaPuHuiTi-3-55-Regular.ttf" />
+      <_PrivateUiFontResource Include="$(SystemInformerRoot)SystemInformer\resources\Fonts\LICENSE.txt" />
+      <_PrivateUiFontResource Include="$(SystemInformerRoot)SystemInformer\resources\Fonts\README.md" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)Resources\Fonts" />
+    <Copy SourceFiles="@(_PrivateUiFontResource)" DestinationFolder="$(OutDir)Resources\Fonts" SkipUnchangedFiles="true" Retries="3" RetryDelayMilliseconds="100" />
+  </Target>
+
   <Target Name="All">
     <ItemGroup>
       <_AllConfigPlatforms Include="@(TargetConfigurationItem)">
@@ -26,6 +36,6 @@
       </_ProjectsToBuild>
     </ItemGroup>
 
-    <MSBuild Projects="@(_ProjectsToBuild)" Targets="$(BuildAllTarget)" BuildInParallel="true" />
+    <MSBuild Projects="@(_ProjectsToBuild)" Targets="$(BuildAllTarget)" BuildInParallel="true" ContinueOnError="ErrorAndStop" />
   </Target>
 </Project>

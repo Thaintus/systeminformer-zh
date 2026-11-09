@@ -36,6 +36,9 @@
     <ClCompile Include="appsup.c">
       <Filter>System Informer</Filter>
     </ClCompile>
+    <ClCompile Include="appgroup.c">
+      <Filter>System Informer</Filter>
+    </ClCompile>
     <ClCompile Include="chcol.c">
       <Filter>System Informer</Filter>
     </ClCompile>
@@ -223,6 +226,9 @@
       <Filter>System Informer</Filter>
     </ClCompile>
     <ClCompile Include="miniinfo.c">
+      <Filter>System Informer</Filter>
+    </ClCompile>
+    <ClCompile Include="floatingball.c">
       <Filter>System Informer</Filter>
     </ClCompile>
     <ClCompile Include="procgrp.c">
@@ -434,6 +440,15 @@
     <ClInclude Include="include\miniinfo.h">
       <Filter>Headers</Filter>
     </ClInclude>
+    <ClInclude Include="include\floatingball.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="include\floatingballlogic.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="include\floatingballrender.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
     <ClInclude Include="include\procgrp.h">
       <Filter>Headers</Filter>
     </ClInclude>
@@ -456,6 +471,9 @@
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="include\netprv.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="include\netsup.h">
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="include\modprv.h">

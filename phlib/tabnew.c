@@ -18,6 +18,23 @@
 #include <uxtheme.h>
 #include <vssym32.h>
 
+static BOOLEAN PhTabNewIsHighContrast(VOID)
+{
+    HIGHCONTRAST highContrast = { sizeof(HIGHCONTRAST) };
+
+    return SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(highContrast), &highContrast, 0) &&
+        (highContrast.dwFlags & HCF_HIGHCONTRASTON);
+}
+
+static BOOLEAN PhTabNewUseModernTheme(VOID)
+{
+    HIGHCONTRAST highContrast = { sizeof(HIGHCONTRAST) };
+
+    return PhEnableThemeSupport &&
+        SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(highContrast), &highContrast, 0) &&
+        !(highContrast.dwFlags & HCF_HIGHCONTRASTON);
+}
+
 /**
  * Initializes the tab control class.
  *
@@ -512,7 +529,7 @@ BOOLEAN PhTabNewUseDarkTheme(
     VOID
     )
 {
-    if (!PhEnableThemeSupport)
+    if (!PhTabNewUseModernTheme())
         return FALSE;
 
     return PhGetColorBrightness(PhThemeWindowBackgroundColor) < PH_TABNEW_DARK_THEME_BRIGHTNESS;
@@ -1759,6 +1776,8 @@ COLORREF PhTabNewBackgroundColor(
     _In_ PPH_TABNEW_CONTEXT Context
     )
 {
+    if (PhTabNewUseModernTheme())
+        return PhThemeWindowBackgroundColor;
     if (Context->ThemeDark)
         return PhThemeWindowBackground2Color;
     return GetSysColor(COLOR_BTNFACE);
@@ -1774,6 +1793,8 @@ COLORREF PhTabNewActiveColor(
     _In_ PPH_TABNEW_CONTEXT Context
     )
 {
+    if (PhTabNewUseModernTheme())
+        return PhThemeWindowBackground2Color;
     if (Context->ThemeDark)
         return PhThemeWindowBackgroundColor;
     return PhTabNewBackgroundColor(Context);
@@ -1789,6 +1810,8 @@ COLORREF PhTabNewTextColor(
     _In_ PPH_TABNEW_CONTEXT Context
     )
 {
+    if (PhTabNewUseModernTheme())
+        return PhThemeWindowTextColor;
     if (Context->ThemeDark)
         return PhThemeWindowTextColor;
     return GetSysColor(COLOR_BTNTEXT);
@@ -1863,21 +1886,22 @@ VOID PhTabNewUpdateCachedResources(
     COLORREF accentColor;
     COLORREF hotColor;
     COLORREF outlineColor;
+    BOOLEAN modernTheme = PhTabNewUseModernTheme();
 
     PhTabNewDeleteCachedResources(Context);
 
     backgroundColor = PhTabNewBackgroundColor(Context);
     activeColor = PhTabNewActiveColor(Context);
-    accentColor = Context->ThemeDark ? PhThemeWindowHighlightColor : GetSysColor(COLOR_HIGHLIGHT);
-    hotColor = Context->ThemeDark ? PhThemeWindowHighlightColor : PH_TABNEW_LIGHT_HOT_COLOR;
-    outlineColor = Context->ThemeDark ? PH_TABNEW_DARK_OUTLINE_COLOR : PH_TABNEW_LIGHT_OUTLINE_COLOR;
+    accentColor = modernTheme ? PhThemeWindowFocusBorderColor : GetSysColor(COLOR_HIGHLIGHT);
+    hotColor = modernTheme ? PhThemeWindowHighlightColor : GetSysColor(COLOR_HIGHLIGHT);
+    outlineColor = modernTheme ? PhThemeWindowBorderColor : GetSysColor(COLOR_BTNTEXT);
 
     Context->BackgroundBrush = CreateSolidBrush(backgroundColor);
     Context->ActiveBrush = CreateSolidBrush(activeColor);
     // Non-owned brush for the selected tab so it takes the window (white) color
     // and blends into the page area. Uses the shared theme window background when
     // theming is active, otherwise the system window brush (both non-owned).
-    Context->WindowBackgroundBrush = (PhEnableThemeSupport && PhThemeWindowBackgroundBrush) ?
+    Context->WindowBackgroundBrush = (modernTheme && PhThemeWindowBackgroundBrush) ?
         PhThemeWindowBackgroundBrush : GetSysColorBrush(COLOR_WINDOW);
     Context->AccentBrush = CreateSolidBrush(accentColor);
     Context->HotBrush = CreateSolidBrush(hotColor);
@@ -2041,6 +2065,7 @@ VOID PhTabNewPaintWin10(
     )
 {
     COLORREF text = PhTabNewTextColor(Context);
+    BOOLEAN modernTheme = PhTabNewUseModernTheme();
     ULONG i;
 
     PhTabNewFillBackground(Context, Hdc, ClientRect);
@@ -2079,8 +2104,91 @@ VOID PhTabNewPaintWin10(
             FillRect(Hdc, &itemRect, Context->HotBrush);
         }
 
+        PhTabNewDrawItemContent(Context, Hdc, item, &itemRect,
+            isHot && !selected && !modernTheme ? GetSysColor(COLOR_HIGHLIGHTTEXT) : text);
+    }
+}
+
+// Shared surface for default and flat themed tabs; explicit Win7 skins keep their renderer.
+// Item bounds, hit testing, dragging and focus cues remain owned by TabNew.
+static VOID PhTabNewPaintModern(
+    _In_ PPH_TABNEW_CONTEXT Context,
+    _In_ HDC Hdc,
+    _In_ PRECT ClientRect
+    )
+{
+    COLORREF text = PhTabNewTextColor(Context);
+    LONG gap = max(1, PhScaleToDisplay(2, Context->WindowDpi));
+    LONG radius = max(1, PhScaleToDisplay(4, Context->WindowDpi));
+    LONG thickness = max(1, PhScaleToDisplay(2, Context->WindowDpi));
+    HGDIOBJ oldPen = SelectPen(Hdc, PhGetStockPen(NULL_PEN));
+    HGDIOBJ oldBrush = SelectBrush(Hdc, Context->ActiveBrush);
+    COLORREF oldTextColor = GetTextColor(Hdc);
+    INT oldBkMode = GetBkMode(Hdc);
+
+    PhTabNewFillBackground(Context, Hdc, ClientRect);
+
+    for (ULONG i = 0; i < Context->Items->Count; i++)
+    {
+        PPH_TABNEW_INTERNAL_ITEM item = Context->Items->Items[i];
+        RECT itemRect;
+        RECT surfaceRect;
+        BOOLEAN selected = (LONG)i == Context->SelectedIndex;
+        BOOLEAN hot = (LONG)i == Context->HotIndex;
+
+        PhTabNewGetItemRectInClient(Context, item, &itemRect);
+        if (!RectVisible(Hdc, &itemRect))
+            continue;
+
+        surfaceRect = itemRect;
+        InflateRect(&surfaceRect, -gap, -gap);
+
+        if ((selected || hot) && !IsRectEmpty(&surfaceRect))
+        {
+            SelectBrush(Hdc, selected ? Context->ActiveBrush : Context->HotBrush);
+            RoundRect(Hdc, surfaceRect.left, surfaceRect.top,
+                surfaceRect.right, surfaceRect.bottom, radius * 2, radius * 2);
+        }
+
+        if (selected)
+        {
+            RECT indicator = surfaceRect;
+            LONG inset = PhScaleToDisplay(8, Context->WindowDpi);
+
+            if (Context->Side == TNS_LEFT || Context->Side == TNS_RIGHT)
+            {
+                indicator.top += inset;
+                indicator.bottom -= inset;
+                if (Context->Side == TNS_LEFT)
+                    indicator.left = indicator.right - thickness;
+                else
+                    indicator.right = indicator.left + thickness;
+            }
+            else
+            {
+                indicator.left += inset;
+                indicator.right -= inset;
+                if (Context->Side == TNS_TOP)
+                    indicator.top = indicator.bottom - thickness;
+                else
+                    indicator.bottom = indicator.top + thickness;
+            }
+
+            if (!IsRectEmpty(&indicator))
+            {
+                SelectBrush(Hdc, Context->AccentBrush);
+                RoundRect(Hdc, indicator.left, indicator.top, indicator.right,
+                    indicator.bottom, thickness, thickness);
+            }
+        }
+
         PhTabNewDrawItemContent(Context, Hdc, item, &itemRect, text);
     }
+
+    SelectBrush(Hdc, oldBrush);
+    SelectPen(Hdc, oldPen);
+    SetTextColor(Hdc, oldTextColor);
+    SetBkMode(Hdc, oldBkMode);
 }
 
 // Win7 Aero replica — classic Windows tab control look: a single horizontal
@@ -2433,7 +2541,16 @@ VOID PhTabNewPaint(
 
     oldFont = SelectFont(Hdc, Context->Font ? Context->Font : GetStockFont(DEFAULT_GUI_FONT));
 
-    switch (Context->Skin)
+    if (PhTabNewIsHighContrast())
+    {
+        // Every skin uses the same system foreground/background pairs in high contrast.
+        PhTabNewPaintWin10(Context, Hdc, ClientRect);
+    }
+    else if (Context->Skin != PhTabNewSkinWin7 && PhTabNewUseModernTheme())
+    {
+        PhTabNewPaintModern(Context, Hdc, ClientRect);
+    }
+    else switch (Context->Skin)
     {
     default:
     case PhTabNewSkinUxTheme:
@@ -2484,6 +2601,61 @@ VOID PhTabNewPaint(
     SelectFont(Hdc, oldFont);
 }
 
+/**
+ * Renders the control into the back buffer and copies an area of it to a device context.
+ *
+ * \param Context A pointer to the tab control context.
+ * \param Hdc A handle to the destination device context.
+ * \param UpdateRect The area to copy, in client coordinates.
+ */
+VOID PhTabNewPaintBuffered(
+    _In_ PPH_TABNEW_CONTEXT Context,
+    _In_ HDC Hdc,
+    _In_ PRECT UpdateRect
+    )
+{
+    RECT clientRect;
+
+    GetClientRect(Context->WindowHandle, &clientRect);
+
+    // The buffer only grows (same as TreeNew). Reallocating the DIB on every WM_SIZE
+    // churns during a live resize, and a larger buffer is simply painted partially. (dmex)
+    if (
+        Context->BufferedContextRect.right < clientRect.right ||
+        Context->BufferedContextRect.bottom < clientRect.bottom
+        )
+    {
+        PhTabNewDestroyBufferedContext(Context);
+        Context->BufferedContextRect.left = 0;
+        Context->BufferedContextRect.top = 0;
+        Context->BufferedContextRect.right = max(Context->BufferedContextRect.right, clientRect.right);
+        Context->BufferedContextRect.bottom = max(Context->BufferedContextRect.bottom, clientRect.bottom);
+    }
+
+    if (!Context->BufferedContext)
+        PhTabNewCreateBufferedContext(Context, Hdc);
+
+    if (Context->BufferedContext)
+    {
+        PhTabNewPaint(Context, Context->BufferedContext, &clientRect);
+        BitBlt(
+            Hdc,
+            UpdateRect->left,
+            UpdateRect->top,
+            UpdateRect->right - UpdateRect->left,
+            UpdateRect->bottom - UpdateRect->top,
+            Context->BufferedContext,
+            UpdateRect->left,
+            UpdateRect->top,
+            SRCCOPY
+            );
+    }
+    else
+    {
+        PhTabNewPaint(Context, Hdc, &clientRect);
+    }
+}
+
 VOID PhTabNewOnPaint(
     _In_ HWND WindowHandle,
     _In_ PPH_TABNEW_CONTEXT Context
@@ -2521,40 +2693,7 @@ VOID PhTabNewOnPaint(
 
         if (hdc = BeginPaint(WindowHandle, &paintStruct))
         {
-            RECT clientRect;
-
-            updateRect = paintStruct.rcPaint;
-            GetClientRect(WindowHandle, &clientRect);
-
-            if (!PhEqualRect(&Context->BufferedContextRect, &clientRect))
-            {
-                PhTabNewDestroyBufferedContext(Context);
-                Context->BufferedContextRect = clientRect;
-            }
-
-            if (!Context->BufferedContext)
-                PhTabNewCreateBufferedContext(Context, hdc);
-
-            if (Context->BufferedContext)
-            {
-                PhTabNewPaint(Context, Context->BufferedContext, &clientRect);
-                BitBlt(
-                    hdc,
-                    updateRect.left,
-                    updateRect.top,
-                    updateRect.right - updateRect.left,
-                    updateRect.bottom - updateRect.top,
-                    Context->BufferedContext,
-                    updateRect.left,
-                    updateRect.top,
-                    SRCCOPY
-                    );
-            }
-            else
-            {
-                PhTabNewPaint(Context, hdc, &updateRect);
-            }
-
+            PhTabNewPaintBuffered(Context, hdc, &paintStruct.rcPaint);
             EndPaint(WindowHandle, &paintStruct);
         }
     }

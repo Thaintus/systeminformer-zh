@@ -1,5 +1,36 @@
 english,zh-CN,status,format_validation
 General,常规,chinese-text,printf-and-numbered-expansion-match
+Pause refreshing,暂停刷新,chinese-text,printf-and-numbered-expansion-match
+Resume refreshing,恢复刷新,chinese-text,printf-and-numbered-expansion-match
+Pause refreshing (F6),暂停刷新（F6）,chinese-text,printf-and-numbered-expansion-match
+Resume refreshing (F6),恢复刷新（F6）,chinese-text,printf-and-numbered-expansion-match
+&Pause refreshingF6,暂停刷新(&P)F6,chinese-text,printf-and-numbered-expansion-match
+&Resume refreshingF6,恢复刷新(&R)F6,chinese-text,printf-and-numbered-expansion-match
+ (Refreshing paused),（已暂停刷新）,chinese-text,printf-and-numbered-expansion-match
+&Floating monitor,桌面悬浮球(&F),chinese-text,printf-and-numbered-expansion-match
+Floating monitor,桌面悬浮球,chinese-text,printf-and-numbered-expansion-match
+"Floating monitor - CPU %lu%%, memory %lu%%",桌面悬浮球 - CPU %lu%%，内存 %lu%%,chinese-text,printf-and-numbered-expansion-match
+CPU information,CPU 与进程信息,chinese-text,printf-and-numbered-expansion-match
+Memory information,内存与进程信息,chinese-text,printf-and-numbered-expansion-match
+Show main window,显示主窗口,chinese-text,printf-and-numbered-expansion-match
+Hide floating monitor,关闭悬浮球,chinese-text,printf-and-numbered-expansion-match
+Click for process details. Drag to move; right-click for more options.,单击展开进程信息，拖动调整位置，右键查看更多选项。,chinese-text,printf-and-numbered-expansion-match
+Unable to create the floating monitor.,无法创建桌面悬浮球。,chinese-text,printf-and-numbered-expansion-match
+&Group by application,按应用汇总(&G),chinese-text,printf-and-numbered-expansion-match
+Multiple users,多个用户,chinese-text,printf-and-numbered-expansion-match
+Statistics are unavailable. Check monitoring settings and access permissions.,当前无法取得这项统计，请检查监控设置和运行权限。,chinese-text,printf-and-numbered-expansion-match
+Expand,展开,chinese-text,printf-and-numbered-expansion-match
+"%s (%lu processes, %lu services)",%s（%lu 个进程，%lu 个服务）,chinese-text,printf-and-numbered-expansion-match
+%s (%lu services),%s（%lu 个服务）,chinese-text,printf-and-numbered-expansion-match
+%s (%lu connections),%s（%lu 个连接）,chinese-text,printf-and-numbered-expansion-match
+%s (%lu files),%s（%lu 条文件记录）,chinese-text,printf-and-numbered-expansion-match
+"%lu running, %lu stopped, %lu other",%lu 个运行，%lu 个停止，%lu 个其他状态,chinese-text,printf-and-numbered-expansion-match
+"%lu established, %lu listening, %lu other",%lu 个已连接，%lu 个侦听，%lu 个其他状态,chinese-text,printf-and-numbered-expansion-match
+all %lu selected processes,所选的全部 %lu 个进程,chinese-text,printf-and-numbered-expansion-match
+Terminating a process will cause unsaved data to be lost.,终止进程将导致未保存的数据丢失。,chinese-text,printf-and-numbered-expansion-match
+%s (%lu processes),%s（%lu 个进程）,chinese-text,printf-and-numbered-expansion-match
+%s (shared host),%s（共享宿主）,chinese-text,printf-and-numbered-expansion-match
+Terminate selected groups and processesDel,终止所选程序组和进程Del,chinese-text,printf-and-numbered-expansion-match
 Language (restart required):,语言（重启后生效）：,chinese-text,printf-and-numbered-expansion-match
 Close,关闭,chinese-text,printf-and-numbered-expansion-match
 Cancel,取消,chinese-text,printf-and-numbered-expansion-match
@@ -4019,6 +4050,12 @@ You can use an IPv4 or IPv6 address as the target or a fully qualified domain na
 Tracert the Hostname or IP Address,跟踪主机名或 IP 地址的路由,chinese-text,printf-and-numbered-expansion-match
 Whois the Hostname or IP Address,查询主机名或 IP 地址的 WHOIS 信息,chinese-text,printf-and-numbered-expansion-match
 Search Processes (Ctrl+K),搜索进程 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
+Search Services (Ctrl+K),搜索服务 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
+Search Network (Ctrl+K),搜索网络 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
+Search Devices,搜索设备,chinese-text,printf-and-numbered-expansion-match
+Search Firewall,搜索防火墙,chinese-text,printf-and-numbered-expansion-match
+Search Disk,搜索磁盘,chinese-text,printf-and-numbered-expansion-match
+Search disabled,搜索已禁用,chinese-text,printf-and-numbered-expansion-match
 Desktop Windows,桌面窗口,chinese-text,printf-and-numbered-expansion-match
 Display windows for the following desktop:,显示以下桌面的窗口：,chinese-text,printf-and-numbered-expansion-match
 Enter new Window DPI:,输入新的窗口 DPI：,chinese-text,printf-and-numbered-expansion-match
@@ -4796,8 +4833,8 @@ GPU shared bytes (resident),GPU 共享字节数 (驻留),chinese-text,printf-and
 Disk read rate,磁盘读取速率,chinese-text,printf-and-numbered-expansion-match
 Disk write rate,磁盘写入速率,chinese-text,printf-and-numbered-expansion-match
 Disk total rate,磁盘总速率,chinese-text,printf-and-numbered-expansion-match
-Network receive rate,网络接收速率,chinese-text,printf-and-numbered-expansion-match
-Network send rate,网络发送速率,chinese-text,printf-and-numbered-expansion-match
+Network receive rate,网络下行速率,chinese-text,printf-and-numbered-expansion-match
+Network send rate,网络上行速率,chinese-text,printf-and-numbered-expansion-match
 Network total rate,网络总速率,chinese-text,printf-and-numbered-expansion-match
 NPU dedicated bytes (resident),NPU 专用字节数 (驻留),chinese-text,printf-and-numbered-expansion-match
 NPU shared bytes (resident),NPU 共享字节数 (驻留),chinese-text,printf-and-numbered-expansion-match
@@ -6202,6 +6239,61 @@ Ghost count,幽灵窗口次数,chinese-text,printf-and-numbered-expansion-match
 NetworkTxRxBytes,网络收发字节数,chinese-text,printf-and-numbered-expansion-match
 Search (Ctrl+K),搜索 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
 Unable to load the following plugin(s),无法加载以下插件,chinese-text,printf-and-numbered-expansion-match
+Enable desktop floating monitor,启用桌面悬浮球,chinese-text,printf-and-numbered-expansion-match
+Display data,显示数据,chinese-text,printf-and-numbered-expansion-match
+Primary metric:,主要数据项：,chinese-text,printf-and-numbered-expansion-match
+Secondary metric:,辅助数据项：,chinese-text,printf-and-numbered-expansion-match
+Progress ring:,圆环数据：,chinese-text,printf-and-numbered-expansion-match
+"I/O includes file, device and other system operations.",I/O 包括文件、设备及其他系统操作。,chinese-text,printf-and-numbered-expansion-match
+Size (64-128):,大小（64–128）：,chinese-text,printf-and-numbered-expansion-match
+Opacity (40-100%):,不透明度（40–100%）：,chinese-text,printf-and-numbered-expansion-match
+Interaction,交互,chinese-text,printf-and-numbered-expansion-match
+Animate changes and transitions,启用数值变化和过渡动画,chinese-text,printf-and-numbered-expansion-match
+Snap to edges and hide halfway,贴边吸附，闲置时半隐藏,chinese-text,printf-and-numbered-expansion-match
+Show on click:,点击显示：,chinese-text,printf-and-numbered-expansion-match
+Physical memory usage,物理内存使用率,chinese-text,printf-and-numbered-expansion-match
+System I/O read rate,系统 I/O 读取速率,chinese-text,printf-and-numbered-expansion-match
+System I/O write rate,系统 I/O 写入速率,chinese-text,printf-and-numbered-expansion-match
+Process count,进程数,chinese-text,printf-and-numbered-expansion-match
+Do not show,不显示,chinese-text,printf-and-numbered-expansion-match
+I/O information,I/O 信息,chinese-text,printf-and-numbered-expansion-match
+Floating monitor settings...,悬浮球设置…,chinese-text,printf-and-numbered-expansion-match
+I/O read,I/O 读取,chinese-text,printf-and-numbered-expansion-match
+Appearance,外观,chinese-text,printf-and-numbered-expansion-match
+Scan failed.,扫描失败。,chinese-text,printf-and-numbered-expansion-match
+Shadow stack (thread %lu),影子栈（线程 %lu）,chinese-text,printf-and-numbered-expansion-match
+Shadow stack,影子栈,chinese-text,printf-and-numbered-expansion-match
+Shadow Stack,影子栈,chinese-text,printf-and-numbered-expansion-match
+Shadow stack...,影子栈…,chinese-text,printf-and-numbered-expansion-match
+Frame #%lu,帧 #%lu,chinese-text,printf-and-numbered-expansion-match
+New Environment Variable,新建环境变量,chinese-text,printf-and-numbered-expansion-match
+Scope,作用范围,chinese-text,printf-and-numbered-expansion-match
+&User variables,用户变量(&U),chinese-text,printf-and-numbered-expansion-match
+&System variables,系统变量(&S),chinese-text,printf-and-numbered-expansion-match
+Shadow stack - thread %lu - SSP 0x%016I64x (%s%s),影子栈 - 线程 %lu - SSP 0x%016I64x（%s%s）,chinese-text,printf-and-numbered-expansion-match
+enabled,已启用,chinese-text,printf-and-numbered-expansion-match
+disabled,已禁用,chinese-text,printf-and-numbered-expansion-match
+", write-enabled",，写入已启用,chinese-text,printf-and-numbered-expansion-match
+Restore token,恢复令牌,chinese-text,printf-and-numbered-expansion-match
+CET shadow stack,CET 影子栈,chinese-text,printf-and-numbered-expansion-match
+Scanning (%s)...,正在扫描（%s）…,chinese-text,printf-and-numbered-expansion-match
+Initializing the minidump...,正在初始化小型转储…,chinese-text,printf-and-numbered-expansion-match
+Finalizing the minidump...,正在完成小型转储…,chinese-text,printf-and-numbered-expansion-match
+Minidump complete.,小型转储已完成。,chinese-text,printf-and-numbered-expansion-match
+Cancelling... (%lu%%),正在取消…（%lu%%）,chinese-text,printf-and-numbered-expansion-match
+Run in a terminal.,在终端中运行。,chinese-text,printf-and-numbered-expansion-match
+"Run in a terminal, then confirm the install in VS Code.",在终端中运行，然后在 VS Code 中确认安装。,chinese-text,printf-and-numbered-expansion-match
+"Run in a terminal, then confirm the install in Cursor.",在终端中运行，然后在 Cursor 中确认安装。,chinese-text,printf-and-numbered-expansion-match
+Merge into %USERPROFILE%\.codeium\windsurf\mcp_config.json.,合并到 %USERPROFILE%\.codeium\windsurf\mcp_config.json。,chinese-text,printf-and-numbered-expansion-match
+"Merge into claude_desktop_config.json (Settings > Developer > Edit Config), then restart.",合并到 claude_desktop_config.json（Settings > Developer > Edit Config），然后重启。,chinese-text,printf-and-numbered-expansion-match
+Merge into %USERPROFILE%\.config\opencode\opencode.json.,合并到 %USERPROFILE%\.config\opencode\opencode.json。,chinese-text,printf-and-numbered-expansion-match
+Merge into %USERPROFILE%\.omp\agent\mcp.json. omp also reads Claude Code and Codex configs.,合并到 %USERPROFILE%\.omp\agent\mcp.json。omp 也会读取 Claude Code 和 Codex 的配置。,chinese-text,printf-and-numbered-expansion-match
+"Run in a terminal. Under WSL, use the /mnt/c/... form of the path.",在终端中运行。在 WSL 中，请使用 /mnt/c/... 格式的路径。,chinese-text,printf-and-numbered-expansion-match
+"Stop the OpenClaw gateway, then run in a terminal.",停止 OpenClaw 网关，然后在终端中运行。,chinese-text,printf-and-numbered-expansion-match
+The service returned an untrusted upload location.,服务返回了不可信的上传地址。,chinese-text,printf-and-numbered-expansion-match
+Unable to read the image.,无法读取映像。,chinese-text,printf-and-numbered-expansion-match
+Unable to read the mapped image.,无法读取已映射的映像。,chinese-text,printf-and-numbered-expansion-match
+Unable to query the thread shadow stack.,无法查询线程影子栈。,chinese-text,printf-and-numbered-expansion-match
 Select All,全选,chinese-text,printf-and-numbered-expansion-match
 remove,移除,chinese-text,printf-and-numbered-expansion-match
 &Inspect,检查(&I),chinese-text,printf-and-numbered-expansion-match
@@ -6359,7 +6451,6 @@ Refresh i&nterval,刷新间隔(&N),chinese-text,printf-and-numbered-expansion-ma
 &Below normal (2s),低于正常（2 秒）(&B),chinese-text,printf-and-numbered-expansion-match
 &Slow (5s),慢（5 秒）(&S),chinese-text,printf-and-numbered-expansion-match
 &Very slow (10s),很慢（10 秒）(&V),chinese-text,printf-and-numbered-expansion-match
-Refresh a&utomaticallyF6,自动刷新(&U)F6,chinese-text,printf-and-numbered-expansion-match
 &Create service...,创建服务...(&C),chinese-text,printf-and-numbered-expansion-match
 &Create live dump...,创建实时转储...(&C),chinese-text,printf-and-numbered-expansion-match
 Inspect e&xecutable file...,检查可执行文件...(&X),chinese-text,printf-and-numbered-expansion-match
@@ -6428,6 +6519,7 @@ Regex (case-insensitive)...,正则表达式（不区分大小写）...,chinese-t
 &Read/Write memory,读写内存(&R),chinese-text,printf-and-numbered-expansion-match
 Minimum length...,最小长度...,chinese-text,printf-and-numbered-expansion-match
 RefreshF5,刷新F5,chinese-text,printf-and-numbered-expansion-match
+Refresh a&utomaticallyF6,自动刷新(&U)F6,chinese-text,printf-and-numbered-expansion-match
 Time stamp,时间戳,chinese-text,printf-and-numbered-expansion-match
 &Hide waiting connections,隐藏等待中的连接(&H),chinese-text,printf-and-numbered-expansion-match
 &Go to processEnter,转到进程(&G)Enter,chinese-text,printf-and-numbered-expansion-match

@@ -56,24 +56,6 @@ BOOLEAN RestartRequired = FALSE;
     PhSetIntegerSetting(Name, __newValue); \
 }
 
-_Success_(return)
-static BOOLEAN GetCurrentFont(
-    _Out_ PLOGFONT Font
-    )
-{
-    BOOLEAN result;
-    PPH_STRING fontHexString;
-
-    fontHexString = PhaGetStringSetting(L"Font");
-
-    if (fontHexString->Length / sizeof(WCHAR) / 2 == sizeof(LOGFONT))
-        result = PhHexStringToBuffer(&fontHexString->sr, (PUCHAR)Font);
-    else
-        result = FALSE;
-
-    return result;
-}
-
 VOID PvAppendCommandLineArgument(
     _Inout_ PPH_STRING_BUILDER StringBuilder,
     _In_ PWSTR Name,

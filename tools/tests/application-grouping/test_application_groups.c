@@ -1,0 +1,675 @@
+#include <phapp.h>
+#undef PHAPPAPI
+#define PHAPPAPI
+#include <procgrp.h>
+#include <procprv.h>
+#include <proctree.h>
+#include <srvprv.h>
+#include <netprv.h>
+#include <netlist.h>
+#include <miniinfo.h>
+#include <phsettings.h>
+#include <settings.h>
+#include <colmgr.h>
+#include <phplug.h>
+#include <emenu.h>
+#include <cpysave.h>
+#include <stdio.h>
+#include <math.h>
+#include <evntrace.h>
+#include <evntcons.h>
+#pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+
+static ULONG Checks;
+#define CHECK(x) do { Checks++; if (!(x)) { fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #x); exit(1); } } while (0)
+static BOOLEAN TestGroupingEnabled = TRUE;
+static ULONGLONG TestClock = 100000;
+static PPH_LIST TestNodes;
+static PPH_OBJECT_TYPE TestProcessType;
+static ULONG DeletedProcesses;
+static ULONG FocusCalls, StructureCalls, IconCalls, NativeSortCalls;
+static PPH_APPLICATION_TREE_GROUPING PopupGrouping;
+static BOOLEAN DeleteInPopup;
+static PH_CALLBACK TestPluginCallback;
+
+PPH_LIST PhDuplicateProcessNodeList(VOID) { PPH_LIST copy = PhCreateList(TestNodes->Count); PhInsertItemsList(copy, 0, TestNodes->Items, TestNodes->Count); return copy; }
+PPH_PROCESS_ITEM PhReferenceProcessItem(HANDLE Pid)
+{
+    for (ULONG i = TestNodes->Count; i != 0; i--)
+    {
+        PPH_PROCESS_ITEM item = ((PPH_PROCESS_NODE)TestNodes->Items[i - 1])->ProcessItem;
+        if (item->ProcessId == Pid && !(item->State & PH_PROCESS_ITEM_REMOVED))
+            return PhReferenceObject(item);
+    }
+    return NULL;
+}
+static PPH_CALLBACK FakePluginCallback(PPH_PLUGIN Plugin, PH_PLUGIN_CALLBACK Callback) { return &TestPluginCallback; }
+static PPH_EMENU_ITEM FakeShowMenu(PPH_EMENU Menu, HWND Window, ULONG Flags, ULONG Align, LONG X, LONG Y)
+{
+    if (DeleteInPopup) PhDeleteApplicationTreeGrouping(PopupGrouping);
+    return Menu->Items->Items[0];
+}
+static VOID FakeExpanded(HWND Window, PPH_TREENEW_NODE Node, BOOLEAN Expanded) { Node->Expanded = Expanded; }
+#define PhGetIntegerSetting(Name) ((ULONG)TestGroupingEnabled)
+#define GetTickCount64() TestClock
+#define PhEnumChildWindows(Window, Callback, Context) ((VOID)0)
+#define PhGetPluginCallback FakePluginCallback
+#undef TreeNew_GetColumn
+#define TreeNew_GetColumn(Window, Id, Column) FALSE
+#undef TreeNew_SetColumn
+#define TreeNew_SetColumn(Window, Flags, Column) ((VOID)0)
+#undef TreeNew_SetFocusNode
+#define TreeNew_SetFocusNode(Window, Node) (++FocusCalls)
+#undef TreeNew_NodesStructured
+#define TreeNew_NodesStructured(Window) (++StructureCalls)
+#undef TreeNew_SetNodeExpanded
+#define TreeNew_SetNodeExpanded FakeExpanded
+#define PhShowEMenu FakeShowMenu
+#define PhGetTreeNewText(Window, Flags) PhCreateString(L"fixture copy")
+#define PhSetClipboardString(Window, Text) ((VOID)0)
+#include "procgrp.c.inc"
+#include "appgroup.c.inc"
+#include "displayhash.inc"
+#include "telemetry.inc"
+#include "mini.inc"
+
+static ULONG TestNativeVersion;
+static NTSTATUS TestNativeStatus;
+static NTSTATUS FakeNetworkCounters(HANDLE Handle, PPROCESS_NETWORK_COUNTERS Counters)
+{ memset(Counters, 0x5a, sizeof(*Counters)); return TestNativeStatus; }
+#define WindowsVersion TestNativeVersion
+#define PhGetProcessNetworkIoCounters FakeNetworkCounters
+#include "native.inc"
+#undef WindowsVersion
+static BOOLEAN EtpEtwExiting, EtpStartedSession;
+static PPH_STRING EtpActualKernelLoggerName;
+static ULONG TestTraceMode, TestTraceError, TraceStarts, TraceOpens, TraceReads, TraceCloses, TraceDelays;
+static VOID EtStartEtwSession(VOID) { TraceStarts++; EtpStartedSession = TRUE; }
+static TRACEHANDLE FakeOpenTrace(PEVENT_TRACE_LOGFILE Log)
+{ CHECK(!EtEtwConsumerActive); TraceOpens++; return TestTraceMode ? 1 : INVALID_PROCESSTRACE_HANDLE; }
+static ULONG FakeProcessTrace(PTRACEHANDLE Handles, ULONG Count, PFILETIME Start, PFILETIME End)
+{
+    CHECK(EtEtwConsumerActive); TraceReads++;
+    if (TestTraceMode == 2) EtpEtwExiting = TRUE;
+    return TestTraceMode == 2 ? ERROR_SUCCESS : TestTraceError;
+}
+static ULONG FakeCloseTrace(TRACEHANDLE Handle) { CHECK(!EtEtwConsumerActive); TraceCloses++; return ERROR_SUCCESS; }
+static VOID FakeDelay(ULONG Milliseconds) { CHECK(Milliseconds == 250); TraceDelays++; EtpEtwExiting = TRUE; }
+#define PhSetThreadName(Handle, Name) ((VOID)0)
+#define PhSetThreadBasePriority(Handle, Priority) ((VOID)0)
+#define EtpEtwBufferCallback NULL
+#define EtpEtwEventCallback NULL
+#undef OpenTrace
+#define OpenTrace FakeOpenTrace
+#define ProcessTrace FakeProcessTrace
+#define CloseTrace FakeCloseTrace
+#define PhDelayExecution FakeDelay
+#define GetLastError() TestTraceError
+#include "etw.inc"
+
+static VOID NTAPI DeleteProcess(PVOID Object, ULONG Flags)
+{
+    PPH_PROCESS_ITEM item = Object;
+    PhClearReference(&item->ProcessName);
+    PhClearReference(&item->FileName);
+    PhClearReference(&item->PackageFullName);
+    PhClearReference(&item->VersionInfo.ProductName);
+    PhClearReference(&item->VersionInfo.CompanyName);
+    PhClearReference(&item->ApplicationOwnerKey);
+    PhClearReference(&item->ApplicationOwnerName);
+    PhClearReference(&item->ApplicationOwnerDirectory);
+    PhClearReference(&item->ServiceList);
+    DeletedProcesses++;
+}
+static SID TestSid = { SID_REVISION, 1, SECURITY_NT_AUTHORITY, { 1 } };
+static SID OtherSid = { SID_REVISION, 1, SECURITY_NT_AUTHORITY, { 2 } };
+static PPH_PROCESS_NODE AddProcess(ULONG Pid, PCWSTR Path, PCWSTR Product, PCWSTR Company)
+{
+    PPH_PROCESS_NODE node = PhAllocateZero(sizeof(PH_PROCESS_NODE));
+    PPH_PROCESS_ITEM item = PhCreateObjectZero(sizeof(PH_PROCESS_ITEM), TestProcessType);
+    PhInitializeTreeNewNode(&node->Node);
+    node->ProcessId = item->ProcessId = UlongToHandle(Pid);
+    item->CreateTime.QuadPart = Pid;
+    item->SessionId = 1;
+    item->Sid = &TestSid;
+    item->FileName = Path ? PhCreateString(Path) : NULL;
+    item->ProcessName = Path ? PhGetBaseName(item->FileName) : PhCreateString(L"unknown");
+    item->VersionInfo.ProductName = Product ? PhCreateString(Product) : NULL;
+    item->VersionInfo.CompanyName = Company ? PhCreateString(Company) : NULL;
+    node->ProcessItem = item;
+    PhAddItemList(TestNodes, node);
+    return node;
+}
+static VOID ResetNodes(VOID)
+{
+    PhInvalidateApplicationGroupSnapshot();
+    for (ULONG i = 0; i < TestNodes->Count; i++)
+    {
+        PPH_PROCESS_NODE node = TestNodes->Items[i];
+        PhDereferenceObject(node->ProcessItem);
+        PhFree(node);
+    }
+    PhClearList(TestNodes);
+}
+static VOID AddInstall(PCWSTR Directory, PCWSTR Name)
+{
+    PPHP_APPLICATION_INSTALL entry = PhAllocate(sizeof(PHP_APPLICATION_INSTALL));
+    entry->Directory = PhCreateString(Directory);
+    entry->Name = PhCreateString(Name);
+    PhAddItemList(PhpApplicationInstalls, entry);
+}
+static VOID ExpectCounts(ULONG Groups, ULONG Members)
+{
+    PPH_LIST groups = PhCreateApplicationProcessGroupList(TestNodes);
+    ULONG members = 0;
+    if (groups->Count != Groups)
+    {
+        fprintf(stderr, "Expected %lu groups, got %lu for %lu nodes\n", Groups, groups->Count, TestNodes->Count);
+        for (ULONG i = 0; i < TestNodes->Count; i++)
+        {
+            PPH_PROCESS_ITEM item = ((PPH_PROCESS_NODE)TestNodes->Items[i])->ProcessItem;
+            PPH_STRING key, name;
+            PhGetProcessApplicationIdentity(item, &key, &name);
+            fwprintf(stderr, L"PID %lu path=%s key=%s\n", HandleToUlong(item->ProcessId), PhGetString(item->FileName), PhGetString(key));
+            PhDereferenceObject(key); PhDereferenceObject(name);
+        }
+    }
+    CHECK(groups->Count == Groups);
+    for (ULONG i = 0; i < groups->Count; i++)
+        members += ((PPH_PROCESS_GROUP)groups->Items[i])->Processes->Count;
+    CHECK(members == Members);
+    PhFreeProcessGroupList(groups);
+}
+static BOOLEAN SameIdentity(PPH_PROCESS_ITEM A, PPH_PROCESS_ITEM B)
+{
+    PPH_STRING ak, an, bk, bn;
+    BOOLEAN equal;
+    PhGetProcessApplicationIdentity(A, &ak, &an);
+    PhGetProcessApplicationIdentity(B, &bk, &bn);
+    equal = PhEqualString(ak, bk, TRUE);
+    PhDereferenceObject(ak); PhDereferenceObject(an); PhDereferenceObject(bk); PhDereferenceObject(bn);
+    return equal;
+}
+static VOID ClassifierTests(VOID)
+{
+    PPH_PROCESS_NODE a, b, c;
+    PPH_STRING raw, normalized, key, name;
+    raw = PhCreateString(L"  \"D:/Apps/Foo/\"  ");
+    normalized = PhpNormalizeApplicationDirectory(raw);
+    CHECK(normalized && PhEqualString2(normalized, L"D:\\Apps\\Foo", TRUE));
+    PhDereferenceObject(raw); PhDereferenceObject(normalized);
+    raw = PhCreateString(L"C:\\Program Files\\");
+    CHECK(!PhpNormalizeApplicationDirectory(raw)); PhDereferenceObject(raw);
+    a = AddProcess(10, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
+    b = AddProcess(11, L"D:\\Apps\\Foo\\service.exe", NULL, NULL);
+    b->ProcessItem->SessionId = 0; b->ProcessItem->Sid = &OtherSid;
+    c = AddProcess(12, L"D:\\Apps\\FooBar\\main.exe", NULL, NULL);
+    AddProcess(13, L"D:\\Apps\\Foo\\Nested\\main.exe", NULL, NULL);
+    ExpectCounts(3, 4);
+    CHECK(SameIdentity(a->ProcessItem, b->ProcessItem));
+    CHECK(!SameIdentity(a->ProcessItem, c->ProcessItem));
+    b->Node.Visible = FALSE;
+    ExpectCounts(3, 3);
+    CHECK(SameIdentity(a->ProcessItem, b->ProcessItem));
+    PhAddItemList(TestNodes, a); ExpectCounts(3, 3); TestNodes->Count--;
+    c->ProcessItem->State = PH_PROCESS_ITEM_REMOVED; ExpectCounts(2, 2);
+    ResetNodes();
+    a = AddProcess(20, L"D:\\Portable\\Writer\\writer.exe", L"Writer", L"Vendor");
+    b = AddProcess(21, L"D:\\Portable\\Writer\\app-1.2.3\\bin\\worker.exe", L"Writer", L"Vendor");
+    c = AddProcess(22, L"D:\\Portable\\Writer\\app-1.2.3\\bin\\alien.exe", L"Writer", L"OtherVendor");
+    ExpectCounts(2, 3); CHECK(SameIdentity(a->ProcessItem, b->ProcessItem));
+    CHECK(!SameIdentity(a->ProcessItem, c->ProcessItem)); ResetNodes();
+    a = AddProcess(30, L"C:\\Windows\\System32\\a.exe", L"Windows", L"Microsoft");
+    b = AddProcess(31, L"C:\\Windows\\System32\\b.exe", L"Windows", L"Microsoft");
+    ExpectCounts(2, 2); ResetNodes();
+    a = AddProcess(40, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
+    b = AddProcess(41, L"C:\\Runtime\\msedgewebview2.exe", NULL, NULL);
+    c = AddProcess(42, L"C:\\Runtime\\QtWebEngineProcess.exe", NULL, NULL);
+    b->Parent = a; b->ProcessItem->ParentProcessId = a->ProcessId;
+    c->Parent = b; c->ProcessItem->ParentProcessId = b->ProcessId;
+    ExpectCounts(1, 3);
+    a->ProcessItem->State = PH_PROCESS_ITEM_REMOVED; b->Parent = NULL;
+    ExpectCounts(1, 2); CHECK(SameIdentity(b->ProcessItem, c->ProcessItem));
+    ResetNodes();
+    a = AddProcess(50, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
+    b = AddProcess(51, L"C:\\Runtime\\msedgewebview2.exe", NULL, NULL);
+    b->Parent = a; b->ProcessItem->ParentProcessId = a->ProcessId;
+    b->ProcessItem->Sid = &OtherSid; ExpectCounts(2, 2);
+    b->ProcessItem->Sid = &TestSid; b->ProcessItem->SessionId = 0; ExpectCounts(2, 2);
+    b->ProcessItem->SessionId = 1; a->ProcessItem->CreateTime.QuadPart = 100; ExpectCounts(2, 2);
+    a->ProcessItem->CreateTime.QuadPart = 50; b->ProcessItem->ParentProcessId = UlongToHandle(99); ExpectCounts(2, 2);
+    b->ProcessItem->ParentProcessId = a->ProcessId; ExpectCounts(1, 2);
+    ResetNodes();
+    a = AddProcess(60, L"C:\\Windows\\System32\\svchost.exe", NULL, NULL);
+    b = AddProcess(61, L"C:\\Windows\\System32\\svchost.exe", NULL, NULL);
+    ExpectCounts(1, 2);
+    PH_SERVICE_ITEM s1 = { 0 }, s2 = { 0 };
+    s1.Name = PhCreateString(L"FooService"); s1.FileName = PhCreateString(L"D:\\Apps\\Foo\\service.dll");
+    s2.Name = PhCreateString(L"OtherService"); s2.FileName = PhCreateString(L"D:\\Apps\\FooBar\\other.dll");
+    a->ProcessItem->ServiceList = PhCreatePointerList(2); PhAddItemPointerList(a->ProcessItem->ServiceList, &s1);
+    PhInvalidateApplicationGroupSnapshot();
+    PhGetProcessApplicationIdentity(a->ProcessItem, &key, &name); CHECK(PhEqualString2(name, L"Foo", TRUE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    ExpectCounts(2, 2); CHECK(!SameIdentity(a->ProcessItem, b->ProcessItem));
+    PhAddItemPointerList(a->ProcessItem->ServiceList, &s2); PhInvalidateApplicationGroupSnapshot();
+    PhGetProcessApplicationIdentity(a->ProcessItem, &key, &name); CHECK(PhStartsWithString2(key, L"host-image:", FALSE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    ExpectCounts(1, 2); CHECK(SameIdentity(a->ProcessItem, b->ProcessItem));
+    s1.ProcessId = b->ProcessId;
+    PhGetServiceApplicationIdentity(&s1, &key, &name); CHECK(PhEqualString2(name, L"Foo", TRUE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    PhDereferenceObject(s1.Name); PhDereferenceObject(s1.FileName); PhDereferenceObject(s2.Name); PhDereferenceObject(s2.FileName);
+    ResetNodes();
+    a = AddProcess(70, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
+    PH_NETWORK_ITEM net = { 0 };
+    net.ProcessId = a->ProcessId; net.ProcessItem = a->ProcessItem; net.CreateTime.QuadPart = 71;
+    PhGetNetworkApplicationIdentity(&net, &key, &name); CHECK(PhEqualString2(name, L"Foo", TRUE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    a->ProcessItem->State = PH_PROCESS_ITEM_REMOVED;
+    b = AddProcess(70, L"D:\\Apps\\FooBar\\main.exe", NULL, NULL);
+    net.ProcessItem = b->ProcessItem; b->ProcessItem->CreateTime.QuadPart = 100;
+    PhInvalidateApplicationGroupSnapshot();
+    PhGetNetworkApplicationIdentity(&net, &key, &name); CHECK(PhEqualString2(name, L"Foo", TRUE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    PhClearReference(&net.ApplicationKey); PhClearReference(&net.ApplicationName);
+    PhGetNetworkApplicationIdentity(&net, &key, &name); CHECK(wcsstr(key->Buffer, L"connection:") == key->Buffer);
+    PhDereferenceObject(key); PhDereferenceObject(name); ResetNodes();
+}
+
+static VOID SharedHostClassifierTests(VOID)
+{
+    PPH_PROCESS_NODE a, b, c;
+    PPH_STRING path, key, name, expected;
+    PHP_APPLICATION_IDENTITY identity;
+    const PCWSTR equivalentPaths[] =
+    {
+        L"c:\\windows\\system32\\svchost.exe",
+        L"C:/Windows/System32/svchost.exe",
+        L"C:\\Windows\\System32\\.\\svchost.exe",
+        L"C:\\Windows\\Temp\\..\\System32\\svchost.exe",
+        L"\\??\\C:\\Windows\\System32\\svchost.exe",
+        L"\\\\?\\C:\\Windows\\System32\\svchost.exe"
+    };
+    const PCWSTR invalidPaths[] =
+    {
+        L"", L"svchost.exe", L"System32\\svchost.exe", L"C:svchost.exe",
+        L"\\Windows\\System32\\svchost.exe", L"\\\\server\\svchost.exe",
+        L"\\\\server\\\\svchost.exe", L"\\\\.\\pipe\\svchost.exe",
+        L"\\Device\\svchost.exe", L"\\??\\svchost.exe", L"\\\\?\\C:svchost.exe"
+    };
+
+    a = AddProcess(300, L"C:\\Windows\\System32\\svchost.exe", NULL, NULL);
+    b = AddProcess(301, L"C:\\Windows\\System32\\svchost.exe", NULL, NULL);
+    for (ULONG i = 0; i < RTL_NUMBER_OF(equivalentPaths); i++)
+    {
+        PhMoveReference(&b->ProcessItem->FileName, PhCreateString(equivalentPaths[i]));
+        PhInvalidateApplicationGroupSnapshot();
+        ExpectCounts(1, 2); CHECK(SameIdentity(a->ProcessItem, b->ProcessItem));
+    }
+    PhMoveReference(&b->ProcessItem->FileName, PhCreateString(L"C:\\Windows\\System32\\svchost.exe"));
+    PhpGetApplicationIdentity(a->ProcessItem, &identity);
+    CHECK(identity.SharedHost && !identity.Directory && !identity.Renderer);
+    CHECK(PhStartsWithString2(identity.Key, L"host-image:", FALSE));
+    expected = PhFormatString(PhLocalizeString(L"%s (shared host)"), L"svchost.exe");
+    CHECK(PhEqualString(identity.Name, expected, FALSE)); PhDereferenceObject(expected);
+    PhDereferenceObject(identity.Key); PhDereferenceObject(identity.Name);
+    CHECK(!a->ProcessItem->ApplicationOwnerKey && !a->ProcessItem->ApplicationOwnerName &&
+        !a->ProcessItem->ApplicationOwnerDirectory);
+
+    b->ProcessItem->Sid = &OtherSid;
+    PhInvalidateApplicationGroupSnapshot(); ExpectCounts(2, 2); CHECK(!SameIdentity(a->ProcessItem, b->ProcessItem));
+    b->ProcessItem->Sid = &TestSid; b->ProcessItem->SessionId = 2;
+    PhInvalidateApplicationGroupSnapshot(); ExpectCounts(2, 2); CHECK(!SameIdentity(a->ProcessItem, b->ProcessItem));
+    b->ProcessItem->SessionId = 1;
+    PhMoveReference(&b->ProcessItem->FileName, PhCreateString(L"C:\\Windows\\SysWOW64\\svchost.exe"));
+    PhInvalidateApplicationGroupSnapshot(); ExpectCounts(2, 2); CHECK(!SameIdentity(a->ProcessItem, b->ProcessItem));
+    PhMoveReference(&b->ProcessItem->FileName, PhCreateString(L"C:\\Windows\\System32\\svchost.exe"));
+    a->ProcessItem->Sid = b->ProcessItem->Sid = NULL;
+    PhInvalidateApplicationGroupSnapshot(); ExpectCounts(2, 2); CHECK(!SameIdentity(a->ProcessItem, b->ProcessItem));
+    a->ProcessItem->Sid = b->ProcessItem->Sid = &TestSid;
+    PhClearReference(&a->ProcessItem->FileName); PhClearReference(&b->ProcessItem->FileName);
+    PhInvalidateApplicationGroupSnapshot(); ExpectCounts(2, 2); CHECK(!SameIdentity(a->ProcessItem, b->ProcessItem));
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(invalidPaths); i++)
+    {
+        PhMoveReference(&a->ProcessItem->FileName, PhCreateString(invalidPaths[i]));
+        PhMoveReference(&b->ProcessItem->FileName, PhCreateString(invalidPaths[i]));
+        PhInvalidateApplicationGroupSnapshot();
+        ExpectCounts(2, 2); CHECK(!SameIdentity(a->ProcessItem, b->ProcessItem));
+    }
+    ResetNodes();
+
+    a = AddProcess(310, L"\\\\server\\share\\RuntimeBroker.exe", NULL, NULL);
+    b = AddProcess(311, L"\\??\\UNC\\SERVER\\share\\RuntimeBroker.exe", NULL, NULL);
+    c = AddProcess(312, L"\\\\?\\UNC\\server\\share\\RuntimeBroker.exe", NULL, NULL);
+    ExpectCounts(1, 3); CHECK(SameIdentity(a->ProcessItem, b->ProcessItem));
+    CHECK(SameIdentity(a->ProcessItem, c->ProcessItem)); ResetNodes();
+
+    a = AddProcess(320, L"\\Device\\FixtureVolume\\Windows\\System32\\dllhost.exe", NULL, NULL);
+    b = AddProcess(321, L"\\Device\\FixtureVolume\\Windows\\System32\\dllhost.exe", NULL, NULL);
+    ExpectCounts(1, 2); CHECK(SameIdentity(a->ProcessItem, b->ProcessItem)); ResetNodes();
+    a = AddProcess(330, L"\\SystemRoot\\System32\\dllhost.exe", NULL, NULL);
+    path = PhGetFileName(a->ProcessItem->FileName);
+    b = AddProcess(331, path->Buffer, NULL, NULL); PhDereferenceObject(path);
+    ExpectCounts(1, 2); CHECK(SameIdentity(a->ProcessItem, b->ProcessItem)); ResetNodes();
+
+    a = AddProcess(340, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
+    b = AddProcess(341, L"C:\\Runtime\\msedgewebview2.exe", NULL, NULL);
+    c = AddProcess(342, L"C:\\Runtime\\msedgewebview2.exe", NULL, NULL);
+    ExpectCounts(2, 3); CHECK(SameIdentity(b->ProcessItem, c->ProcessItem));
+    CHECK(!b->ProcessItem->ApplicationOwnerKey && !c->ProcessItem->ApplicationOwnerKey);
+    b->Parent = a; b->ProcessItem->ParentProcessId = a->ProcessId;
+    PhInvalidateApplicationGroupSnapshot(); ExpectCounts(2, 3);
+    CHECK(SameIdentity(a->ProcessItem, b->ProcessItem)); CHECK(!SameIdentity(b->ProcessItem, c->ProcessItem));
+    CHECK(b->ProcessItem->ApplicationOwnerKey &&
+        PhStartsWithString2(b->ProcessItem->ApplicationOwnerKey, L"install:", FALSE));
+    CHECK(!c->ProcessItem->ApplicationOwnerKey && !c->ProcessItem->ApplicationOwnerName &&
+        !c->ProcessItem->ApplicationOwnerDirectory);
+    a->ProcessItem->State = PH_PROCESS_ITEM_REMOVED; b->Parent = NULL;
+    PhInvalidateApplicationGroupSnapshot(); ExpectCounts(2, 2);
+    CHECK(!SameIdentity(b->ProcessItem, c->ProcessItem)); ResetNodes();
+
+    path = PhCreateString(L"C:\\Windows\\System32\\svchost.exe");
+    CHECK(!PhGetFileApplicationIdentity(path, &key, &name));
+    CHECK(PhStartsWithString2(key, L"process:", FALSE));
+    PhDereferenceObject(path); PhDereferenceObject(key); PhDereferenceObject(name);
+    path = PhCreateString(L"C:\\Runtime\\msedgewebview2.exe");
+    CHECK(!PhGetFileApplicationIdentity(path, &key, &name));
+    PhDereferenceObject(path); PhDereferenceObject(key); PhDereferenceObject(name);
+}
+
+typedef struct _TEST_RECORD { PH_TREENEW_NODE Node; ULONG App; ULONG64 Value; BOOLEAN Available; FLOAT Decimal; BOOLEAN UpperCaseKey; } TEST_RECORD;
+static BOOLEAN NTAPI RecordIdentity(PPH_TREENEW_NODE Node, PPH_STRING *Key, PPH_STRING *Name, PVOID Context)
+{
+    TEST_RECORD *record = (TEST_RECORD *)Node;
+    *Key = PhFormatString(record->UpperCaseKey ? L"APP:%lu" : L"app:%lu", record->App); *Name = PhFormatString(L"Application %lu", record->App); return TRUE;
+}
+static VOID NTAPI RecordValue(PPH_LIST Nodes, PPH_APPLICATION_GROUP_VALUE Value, PVOID Context)
+{
+    if (Value->Column == 3)
+    {
+        Value->Type = PhApplicationGroupValueText;
+        Value->Available = TRUE;
+        Value->String = PhCreateString(L"fixture text");
+        return;
+    }
+    Value->Type = Value->Column == 2 ? PhApplicationGroupValueDecimal : PhApplicationGroupValueSize;
+    Value->Available = TRUE;
+    for (ULONG i = 0; i < Nodes->Count; i++)
+    {
+        TEST_RECORD *record = Nodes->Items[i];
+        Value->Integer += record->Value; Value->Decimal += record->Decimal;
+        if (!record->Available) Value->Available = FALSE;
+    }
+}
+static BOOLEAN NTAPI NativeCallback(HWND Window, PH_TREENEW_MESSAGE Message, PVOID P1, PVOID P2, PVOID Context)
+{
+    PPH_LIST records = Context;
+    if (Message == TreeNewGetChildren) { CHECK(!((PPH_TREENEW_GET_CHILDREN)P1)->Node); NativeSortCalls++; }
+    else if (Message == TreeNewGetNodeIcon)
+    {
+        CHECK(PhFindItemList(records, ((PPH_TREENEW_GET_NODE_ICON)P1)->Node) != ULONG_MAX); IconCalls++;
+    }
+    else CHECK(FALSE);
+    return TRUE;
+}
+static VOID TreeTests(VOID)
+{
+    for (ULONG view = PhApplicationGroupServices; view <= PhApplicationGroupDisk; view++)
+    {
+        TEST_RECORD records[4] = { 0 };
+        PPH_LIST nodes = PhCreateList(5);
+        for (ULONG i = 0; i < 4; i++)
+        {
+            PhInitializeTreeNewNode(&records[i].Node); records[i].App = i < 2 ? 1 : i;
+            records[i].UpperCaseKey = i == 1;
+            records[i].Value = 0x100000000ULL + i; records[i].Available = TRUE;
+            PhAddItemList(nodes, &records[i]);
+        }
+        records[3].Node.Visible = FALSE; PhAddItemList(nodes, &records[0]);
+        PH_APPLICATION_TREE_CONFIG config = { 0 };
+        config.Nodes = nodes; config.View = view; config.NameColumn = 0; config.NativeColumnCount = 4;
+        config.NativeCallback = NativeCallback; config.IdentityCallback = RecordIdentity; config.ValueCallback = RecordValue; config.Context = nodes;
+        PPH_APPLICATION_TREE_GROUPING grouping = PhCreateApplicationTreeGrouping(&config);
+        PH_TREENEW_GET_CHILDREN roots = { 0 };
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 1, DescendingSortOrder));
+        CHECK(roots.NumberOfChildren == 2);
+        PPHP_APPLICATION_TREE_GROUP first = (PPHP_APPLICATION_TREE_GROUP)roots.Children[0];
+        CHECK(first->Children->Count == 2);
+        CHECK(PhpQueryApplicationTreeValue(grouping, first, 1)->Integer == 0x200000001ULL);
+        CHECK(!PhpQueryApplicationTreeValue(grouping, first, 1)->String);
+        PH_TREENEW_GET_NODE_ICON icon = { 0 }; icon.Node = &first->Node;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetNodeIcon, &icon, NULL, 1, DescendingSortOrder));
+        PH_TREENEW_MOUSE_EVENT click = { 0 }; click.Node = &first->Node;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewLeftDoubleClick, &click, NULL, 1, DescendingSortOrder)); CHECK(first->Node.Expanded);
+        first->Node.Expanded = FALSE; PhExpandApplicationTreeNode(grouping, first->Children->Items[0]); CHECK(first->Node.Expanded);
+        PH_TREENEW_GET_CELL_TEXT cell = { 0 }; cell.Node = &first->Node; cell.Id = 0;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, DescendingSortOrder)); CHECK(cell.Text.Length != 0);
+        cell.Id = 1;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, DescendingSortOrder));
+        PPH_STRING savedNumeric = PhReferenceObject(PhpQueryApplicationTreeValue(grouping, first, 1)->String);
+        CHECK(savedNumeric && cell.Text.Buffer == savedNumeric->Buffer && cell.Text.Length != 0);
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, DescendingSortOrder));
+        CHECK(PhpQueryApplicationTreeValue(grouping, first, 1)->String == savedNumeric);
+        PPH_STRING savedText = PhpQueryApplicationTreeValue(grouping, first, 3)->String;
+        cell.Id = 3;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, DescendingSortOrder));
+        CHECK(savedText && cell.Text.Buffer == savedText->Buffer && PhEqualString2(savedText, L"fixture text", FALSE));
+        cell.Id = 0;
+        cell.Node = &records[0].Node; CHECK(!PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, DescendingSortOrder));
+        first->Node.Selected = records[0].Node.Selected = TRUE; PhRefreshApplicationTreeGroupings();
+        CHECK(!first->Node.Selected && !records[0].Node.Selected);
+        records[0].Available = FALSE;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 1, DescendingSortOrder));
+        CHECK(((PPHP_APPLICATION_TREE_GROUP)roots.Children[0])->Children->Count == 1);
+        CHECK(savedNumeric->Length != 0); // retained consumer survives cache rebuild
+        PhDereferenceObject(savedNumeric);
+        CHECK(!PhpQueryApplicationTreeValue(grouping, first, 1)->Available && !PhpQueryApplicationTreeValue(grouping, first, 1)->String);
+        cell.Node = &first->Node; cell.Id = 1;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, DescendingSortOrder));
+        CHECK(PhEqualString2(PhpQueryApplicationTreeValue(grouping, first, 1)->String, PhLocalizeString(L"N/A"), FALSE));
+        cell.Id = 0;
+        records[0].Decimal = NAN;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 2, DescendingSortOrder));
+        CHECK(!PhpQueryApplicationTreeValue(grouping, first, 2)->Available);
+        // Every retained header, including an empty header, remains recognized
+        records[0].Node.Visible = records[1].Node.Visible = FALSE;
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 1, NoSortOrder));
+        CHECK(roots.NumberOfChildren == 1);
+        cell.Node = &first->Node; CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, NoSortOrder));
+        TestGroupingEnabled = FALSE; CHECK(!PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 1, NoSortOrder)); TestGroupingEnabled = TRUE;
+        PopupGrouping = grouping; DeleteInPopup = TRUE;
+        PH_TREENEW_CONTEXT_MENU menu = { 0 }; menu.Node = roots.Children[0];
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewContextMenu, &menu, NULL, 1, NoSortOrder));
+        CHECK(!PhpApplicationTreeViews); DeleteInPopup = FALSE;
+        PhDereferenceObject(nodes);
+    }
+    CHECK(IconCalls == 3 && FocusCalls == 3 && StructureCalls == 3 && NativeSortCalls == 9);
+}
+static VOID TelemetryTests(VOID)
+{
+    PPH_PROCESS_NODE a = AddProcess(80, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
+    PPH_PROCESS_NODE b = AddProcess(81, L"D:\\Apps\\Foo\\service.exe", NULL, NULL);
+    SampleProcesses[0] = a->ProcessItem; SampleProcesses[1] = b->ProcessItem;
+    PPH_LIST nodes = PhCreateList(2); PhAddItemList(nodes, a); PhAddItemList(nodes, b);
+    ProcessSamples[0].DiskReadRawDelta.Value = 0x100000000ULL; ProcessSamples[1].DiskWriteRawDelta.Value = 0x200000000ULL;
+    ProcessSamples[0].DiskReadRawDelta.Delta = 1200; ProcessSamples[1].DiskWriteRawDelta.Delta = 1800;
+    ProcessSamples[0].NetworkReceiveRawDelta.Delta = 900; ProcessSamples[1].NetworkSendRawDelta.Delta = 600;
+    a->Children = PhCreateList(1); PhAddItemList(a->Children, b);
+    PH_PLUGIN_APPLICATION_GROUP_VALUE query = { 0 };
+    query.Nodes = nodes; query.View = PhApplicationGroupProcesses; query.SubId = ETPRTNC_DISKTOTALBYTES;
+    EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available);
+    EtDiskCountersEnabled = TRUE; EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Available && query.Integer == 0x300000000ULL);
+    query.SubId = ETPRTNC_DISKTOTALRATE;
+    EtRateIntervalMs = 500; EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Available && query.Integer == 6000);
+    EtRateIntervalMs = 1500; EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Available && query.Integer == 2000);
+    EtRateIntervalMs = 0; EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available);
+    EtRateIntervalMs = 500; query.SubId = ETPRTNC_NETWORKTOTALRATE; EtWindowsVersion = WINDOWS_11_24H2;
+    EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available);
+    a->ProcessItem->NetworkCountersValid = TRUE; b->ProcessItem->NetworkCountersValid = TRUE;
+    EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Available && query.Integer == 3000);
+    b->ProcessItem->NetworkCountersValid = FALSE; EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available && query.Integer == 0);
+    EtEtwEnabled = TRUE; EtEtwStatus = ERROR_SUCCESS; EtEtwConsumerActive = TRUE;
+    EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Available && query.Integer == 3000);
+    query.SubId = ETPRTNC_NETWORKRECEIVES; EtEtwConsumerActive = FALSE;
+    EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available);
+    EtEtwConsumerActive = TRUE; EtEtwStatus = ERROR_ACCESS_DENIED;
+    EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available);
+    EtEtwStatus = ERROR_SUCCESS;
+    ProcessSamples[0].GpuNodeUtilization = 0.25f; ProcessSamples[1].GpuNodeUtilization = 0.125f;
+    query.SubId = ETPRTNC_GPU; EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available);
+    EtGpuEnabled = TRUE; EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Available && query.Decimal == 0.375f);
+    query.SubId = ETPRTNC_FPS; EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Type == PhApplicationGroupValueNone);
+    PH_NETWORK_ITEM net[2] = { 0 }; PH_NETWORK_NODE netNodes[2] = { 0 };
+    for (ULONG i = 0; i < 2; i++) { net[i].ProcessId = UlongToHandle(i + 1); netNodes[i].NetworkItem = &net[i]; nodes->Items[i] = &netNodes[i]; }
+    NetworkSamples[0].ReceiveRawDelta.Delta = 600; NetworkSamples[1].SendRawDelta.Delta = 900;
+    query.View = PhApplicationGroupNetwork; query.SubId = ETNETNC_TOTALRATE;
+    EtApplicationGroupValueCallback(&query, NULL); CHECK(query.Available && query.Integer == 3000);
+    EtEtwConsumerActive = FALSE; EtApplicationGroupValueCallback(&query, NULL); CHECK(!query.Available);
+    EtEtwConsumerActive = TRUE;
+    ET_DISK_ITEM disks[2] = { 0 }; ET_DISK_NODE diskNodes[2] = { 0 };
+    for (ULONG i = 0; i < 2; i++) { diskNodes[i].DiskItem = &disks[i]; nodes->Items[i] = &diskNodes[i]; disks[i].HistoryCount = 1; }
+    disks[0].ReadHistory[0] = 1000; disks[1].WriteHistory[0] = 500;
+    disks[0].ReadTotal = 0x100000000ULL; disks[1].WriteTotal = 0x200000000ULL;
+    disks[0].ResponseTimeTotal = 20; disks[0].ResponseTimeCount = 2;
+    disks[1].ResponseTimeTotal = 180; disks[1].ResponseTimeCount = 6;
+    PH_APPLICATION_GROUP_VALUE value = { 0 }; value.Column = ETDSTNC_TOTALRATE;
+    EtpDiskApplicationValue(nodes, &value, NULL); CHECK(value.Available && value.Integer == 3000);
+    memset(&value, 0, sizeof(value)); value.Column = ETDSTNC_TOTALBYTES;
+    EtpDiskApplicationValue(nodes, &value, NULL); CHECK(value.Available && value.Integer == 0x300000000ULL);
+    memset(&value, 0, sizeof(value)); value.Column = ETDSTNC_RESPONSETIME;
+    EtpDiskApplicationValue(nodes, &value, NULL); CHECK(value.Available && value.Decimal == 25.0f);
+    EtEtwConsumerActive = FALSE; EtpDiskApplicationValue(nodes, &value, NULL); CHECK(!value.Available);
+    PPH_STRING key, name;
+    disks[0].ProcessItem = a->ProcessItem;
+    EtpDiskApplicationIdentity(&diskNodes[0].Node, &key, &name, NULL); CHECK(PhEqualString2(name, L"Foo", TRUE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    a->ProcessItem->State = PH_PROCESS_ITEM_REMOVED;
+    EtpDiskApplicationIdentity(&diskNodes[0].Node, &key, &name, NULL); CHECK(PhEqualString2(name, L"Foo", TRUE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    PhClearReference(&diskNodes[0].ApplicationKey); PhClearReference(&diskNodes[0].ApplicationName);
+    PH_PROCESS_RECORD record = { 0 }; record.CreateTime.QuadPart = 1; record.ProcessId = a->ProcessId;
+    record.FileName = b->ProcessItem->FileName; record.ProcessName = b->ProcessItem->ProcessName;
+    disks[0].ProcessItem = b->ProcessItem; disks[0].ProcessRecord = &record;
+    EtpDiskApplicationIdentity(&diskNodes[0].Node, &key, &name, NULL); CHECK(PhEqualString2(name, L"Foo", TRUE));
+    PhDereferenceObject(key); PhDereferenceObject(name);
+    PhClearReference(&diskNodes[0].ApplicationKey); PhClearReference(&diskNodes[0].ApplicationName);
+    PhDereferenceObject(a->Children); a->Children = NULL;
+    PhDereferenceObject(nodes); ResetNodes();
+}
+static VOID MonitoringFaultTests(VOID)
+{
+    PH_PROCESS_ITEM item = { 0 };
+    item.NetworkCountersValid = TRUE;
+    TestNativeVersion = WINDOWS_10; TestNativeStatus = STATUS_SUCCESS;
+    PhpUpdateProcessNetworkCounters(&item); CHECK(!item.NetworkCountersValid);
+    TestNativeVersion = WINDOWS_11_24H2; PhpUpdateProcessNetworkCounters(&item); CHECK(!item.NetworkCountersValid);
+    item.QueryHandle = UlongToHandle(1); PhpUpdateProcessNetworkCounters(&item); CHECK(item.NetworkCountersValid);
+    TestNativeStatus = STATUS_ACCESS_DENIED; PhpUpdateProcessNetworkCounters(&item); CHECK(!item.NetworkCountersValid);
+    EtpActualKernelLoggerName = PhCreateString(L"fixture-only-no-trace-session");
+    const ULONG modes[] = { 0, 0, 1, 1, 2 };
+    const ULONG errors[] = { ERROR_ACCESS_DENIED, ERROR_SUCCESS, ERROR_WMI_INSTANCE_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_SUCCESS };
+    for (ULONG i = 0; i < RTL_NUMBER_OF(modes); i++)
+    {
+        TestTraceMode = modes[i]; TestTraceError = errors[i];
+        EtpEtwExiting = EtpStartedSession = FALSE; EtEtwConsumerActive = FALSE;
+        TraceStarts = TraceOpens = TraceReads = TraceCloses = TraceDelays = 0;
+        CHECK(NT_SUCCESS(EtpEtwMonitorThreadStart(NULL))); CHECK(!EtEtwConsumerActive);
+        CHECK(TraceOpens == 1); CHECK(TraceStarts == (i == 2 ? 2UL : 1UL));
+        CHECK(TraceCloses == (TestTraceMode ? 1UL : 0UL));
+        CHECK(TraceDelays == (TestTraceMode == 2 ? 0UL : 1UL));
+        CHECK(EtEtwStatus == (i == 1 ? ERROR_GEN_FAILURE : TestTraceError));
+    }
+    PhDereferenceObject(EtpActualKernelLoggerName);
+}
+static VOID NTAPI SortCpuProcesses(PPH_LIST Nodes, PVOID Context)
+{ qsort(Nodes->Items, Nodes->Count, sizeof(PVOID), PhMipCpuListSectionProcessCompareFunction); }
+static VOID MiniTotalRankingTests(VOID)
+{
+    // Fifteen individually hot applications precede the application with ten smaller workers
+    for (ULONG i = 0; i < 15; i++)
+    {
+        PPH_STRING path = PhFormatString(L"D:\\Hot%lu\\main.exe", i);
+        AddProcess(100 + i, path->Buffer, NULL, NULL)->ProcessItem->CpuUsage = 0.1f;
+        PhDereferenceObject(path);
+    }
+    for (ULONG i = 0; i < 10; i++)
+        AddProcess(200 + i, L"D:\\Apps\\Foo\\worker.exe", NULL, NULL)->ProcessItem->CpuUsage = 0.02f;
+    PPH_LIST groups = PhCreateProcessGroupList(SortCpuProcesses, NULL, ULONG_MAX, 0);
+    CHECK(groups->Count == 16);
+    PH_MINIINFO_LIST_SECTION_SORT_DATA data[16] = { 0 };
+    PPH_MINIINFO_LIST_SECTION_SORT_DATA pointers[16];
+    for (ULONG i = 0; i < groups->Count; i++)
+    {
+        PH_MINIINFO_LIST_SECTION_ASSIGN_SORT_DATA assign = { groups->Items[i], &data[i] };
+        TestCpuAssign(&assign); pointers[i] = &data[i];
+    }
+    qsort(pointers, 16, sizeof(PVOID), PhMipCpuListSectionNodeCompareFunction);
+    ULONG winner = (ULONG)(pointers[0] - data);
+    CHECK(PhEqualString2(((PPH_PROCESS_GROUP)groups->Items[winner])->ApplicationName, L"Foo", TRUE));
+    CHECK(fabsf(*(PFLOAT)pointers[0]->UserData - 0.2f) < 0.00001f);
+    PhFreeProcessGroupList(groups);
+    groups = PhCreateProcessGroupList(SortCpuProcesses, NULL, 15, PH_GROUP_PROCESSES_DONT_GROUP);
+    CHECK(groups->Count == 15);
+    for (ULONG i = 0; i < groups->Count; i++) CHECK(((PPH_PROCESS_GROUP)groups->Items[i])->Processes->Count == 1);
+    PhFreeProcessGroupList(groups); ResetNodes();
+}
+static VOID CheckHashIdentity(PPH_STRING A, PPH_STRING B)
+{
+    PH_KEY_VALUE_PAIR pairA = { A, NULL }, pairB = { B, NULL };
+    PHP_APPLICATION_GROUP_ENTRY groupA = { A, NULL }, groupB = { B, NULL };
+    CHECK(PhpApplicationGroupEqual(&groupA, &groupB));
+    CHECK(PhpApplicationGroupHash(&groupA) == PhpApplicationGroupHash(&groupB));
+    CHECK(PhpApplicationTreeKeyEqual(&pairA, &pairB));
+    CHECK(PhpApplicationTreeKeyHash(&pairA) == PhpApplicationTreeKeyHash(&pairB));
+    CHECK(PhpApplicationDisplayGroupEqual(&pairA, &pairB));
+    CHECK(PhpApplicationDisplayGroupHash(&pairA) == PhpApplicationDisplayGroupHash(&pairB));
+}
+static VOID HashIdentityTests(VOID)
+{
+    // Non-Latin letters appear throughout each key, including SIMD-sized chunks.
+    // Equality is the oracle: every grouping table must hash equal identities alike.
+    const WCHAR uppercase[] = { L'A', L'\x0391', L'\x042f' };
+    const WCHAR lowercase[] = { L'a', L'\x03b1', L'\x044f' };
+    WCHAR upper[128], lower[128];
+    for (ULONG alphabet = 0; alphabet < RTL_NUMBER_OF(uppercase); alphabet++)
+    {
+        for (ULONG length = 1; length < RTL_NUMBER_OF(upper); length++)
+        {
+            for (ULONG i = 0; i < length; i++) { upper[i] = uppercase[alphabet]; lower[i] = lowercase[alphabet]; }
+            upper[length] = lower[length] = UNICODE_NULL;
+            PPH_STRING a = PhCreateString(upper), b = PhCreateString(lower);
+            CheckHashIdentity(a, b);
+            PhDereferenceObject(a); PhDereferenceObject(b);
+        }
+    }
+
+    // The grouping key is a PH_STRING and must not truncate through a USHORT length.
+    const SIZE_T longLength = 32769;
+    PPH_STRING a = PhCreateStringEx(NULL, longLength * sizeof(WCHAR));
+    PPH_STRING b = PhCreateStringEx(NULL, longLength * sizeof(WCHAR));
+    for (SIZE_T i = 0; i < longLength; i++)
+    {
+        a->Buffer[i] = uppercase[i % RTL_NUMBER_OF(uppercase)];
+        b->Buffer[i] = lowercase[i % RTL_NUMBER_OF(lowercase)];
+    }
+    CheckHashIdentity(a, b);
+    PhDereferenceObject(a); PhDereferenceObject(b);
+}
+int __cdecl main(VOID)
+{
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
+    CHECK(NT_SUCCESS(PhInitializePhLib(L"application-grouping-fixture")));
+    PhInitializeCallback(&TestPluginCallback);
+    TestNodes = PhCreateList(20); TestProcessType = PhCreateObjectType(L"FixtureProcess", 0, DeleteProcess);
+    PhpApplicationInstalls = PhCreateList(4); PhpApplicationCatalogTick = TestClock;
+    AddInstall(L"D:\\Apps\\Foo", L"Foo"); AddInstall(L"D:\\Apps\\FooBar", L"FooBar"); AddInstall(L"D:\\Apps\\Foo\\Nested", L"Nested");
+    HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests(); TelemetryTests(); MonitoringFaultTests(); MiniTotalRankingTests();
+    PhInvalidateApplicationGroupCatalog(); PhDereferenceObject(TestNodes);
+    PH_OBJECT_TYPE_INFORMATION info;
+    PhGetObjectTypeInformation(TestProcessType, &info); CHECK(info.NumberOfObjects == 0);
+    PhGetObjectTypeInformation(PhpApplicationTreeGroupingType, &info); CHECK(info.NumberOfObjects == 0);
+    printf("Application grouping: %lu checks passed; %lu process objects released; 3 detail views exercised\n", Checks, DeletedProcesses);
+    return 0;
+}
+

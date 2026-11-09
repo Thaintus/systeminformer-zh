@@ -2,6 +2,7 @@
 import argparse
 import csv
 import io
+import json
 from functools import lru_cache
 
 from localize import ROOT
@@ -74,12 +75,17 @@ def control_producers_reviewed():
 def cell_producers_reviewed():
     from tree_cell_sources import collect
     rows=list(collect())
-    return len(rows)==44 and all(row[3]=='source-reviewed' for row in rows)
+    return len(rows)==45 and any(row[0]=='SystemInformer/appgroup.c' for row in rows) and all(row[3]=='source-reviewed' for row in rows)
 
 
 def source_review(relative, expression, literal_state, owner=''):
     # Evidence describes traced producers, not runtime visual acceptance. Generic
     # renderers deliberately retain a separate, open producer review status.
+    if relative == 'SystemInformer/floatingball.c' and owner == 'PhpFbpDrawText':
+        from graph_text_sources import review_valid
+        review = json.loads((ROOT / 'localization/graph-text-reviews.json').read_text(encoding='utf-8')).get(relative, {})
+        if expression in review.get('expressions', []) and review_valid((ROOT / relative).read_text(encoding='utf-8-sig'), review):
+            return 'source-reviewed-data', review['reason']
     if literal_state == 'technical-glyph-preserved':
         return 'source-reviewed-data', 'Fixed glyph; keep its code point and original count.'
     if literal_state == 'literal-connected':
@@ -98,7 +104,7 @@ def source_review(relative, expression, literal_state, owner=''):
         return 'source-reviewed-data', 'Country/process cells paint GeoIP or OS data; fixed missing-database caption is checked separately.'
     if relative == 'SystemInformer/plugman.c':
         return 'source-connected', 'AddPluginsNode copies plugin metadata; 24 built-in fields use lookup; external metadata falls through. PH_STRINGREF length is recalculated.'
-    if relative == 'phlib/graphbar.c':
+    if relative == 'phlib/controls/graphbar.c':
         return 'source-connected', 'PhpGraphBarBuildSegments localizes five names; legend recomputes name length; valueBuffer is a formatted byte size.'
     if relative in {'phlib/theme.c','tools/peview/pvtheme.c'} and expression=='groupInfo.pszHeader' and group_heading_producers_reviewed():
         return 'source-connected', 'group-source-inventory.csv traces Win32/IListView/context group constructors, fixed/format headings, ACPI/SMBIOS adapters, recent-file categories and raw hardware/interface descriptions. Heading names use lookup; register/PE metadata identifiers and actual device/OEM data stay raw. Painter counts the retrieved text; DPI, long names and collapse/layout still require native QA.'
@@ -107,7 +113,7 @@ def source_review(relative, expression, literal_state, owner=''):
     if relative == 'phlib/treenew.c' and expression == 'Context->EmptyText.Buffer':
         return 'source-connected', '56 built-in empty-text callers use a counted lookup adapter; 40 fixed refs and 16 dynamic status producers are tracked separately in empty-text-inventory.csv. TNM_SETEMPTYTEXT copies the reference; drawing uses its actual length. External callers pass through; layout remains untested.'
     if relative == 'phlib/treenew.c' and expression == 'text.Buffer' and cell_producers_reviewed():
-        return 'source-connected', 'tree-cell-source-inventory.csv traces all 44 first-party TreeNewGetCellText callbacks and their helper dependencies. Typed enum and fixed category labels use display adapters; arbitrary inspected file/process/network/user data and registered protocol/debug/NT identifiers remain raw. Shared handle friendly names now use paired display queries, a private provider cache and UI-owned references; source profiles describe exact consumers. Renderer uses the returned counted reference. Native cache/callback fixtures and selected Handles/search/exit GUI checks passed; full sort/copy/plugin/DPI matrix remains open.'
+        return 'source-connected', 'tree-cell-source-inventory.csv traces all 45 first-party TreeNewGetCellText callbacks, including the shared application headers, and their helper dependencies. Typed enum and fixed category labels use display adapters; arbitrary inspected file/process/network/user data and registered protocol/debug/NT identifiers remain raw. Shared handle friendly names use paired display queries, a private provider cache and UI-owned references. Application headers own their labels and typed aggregate caches. Renderer uses the returned counted reference. Native cache/callback fixtures passed; application grouping GUI interaction was declined this round, and the full sort/copy/plugin/DPI matrix remains open.'
     if relative == 'phlib/treenew.c' and expression == 'textBuffer':
         if not column_producers_reviewed():
             return 'consumer-reviewed-producer-pending', 'Column-source inventory has a new or unreviewed producer; caption coverage must be reassessed.'
@@ -133,7 +139,7 @@ def source_review(relative, expression, literal_state, owner=''):
         return 'source-connected', 'Custom button painter reads GetWindowText; built-in setup resource and TaskDialog pszButtonText/PhSetDialogItemText producers are localized; draws the retrieved NUL-terminated caption. All wizard states/layout remain untested.'
     if relative == 'SystemInformer/runas.c':
         return 'source-connected', 'Checkbox custom draw reads PhGetWindowText from run-as controls; IDD_RUNAS resource/explicit title setters are bilingual; count comes from the retrieved PH_STRING, not the English resource.'
-    if relative == 'phlib/searchbox.c':
+    if relative == 'phlib/controls/searchbox.c':
         return 'source-connected', 'CueBannerText copies BannerText from PhCreateSearchControl/2/Ex; built-in literal callers now translated. EM_SETCUEBANNER accepts caller data unchanged; draw count comes from PH_STRING.Length.'
     if relative == 'plugins/ToolStatus/menubar.c':
         return 'source-connected', 'ToolStatusMenuBarLoadMenu copies top-level SystemInformer_GetMainMenu item text through TB_ADDSTRING; host root menus are bilingual. Painter queries TB_GETBUTTONTEXT length and allocates it; external menu captions pass through.'

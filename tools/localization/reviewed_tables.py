@@ -108,7 +108,7 @@ def entries():
                 if not marked:
                     raise ValueError(f'Plugin metadata lacks lookup: {module}')
                 yield path, source.count('\n', 0, start) + 1, 'plugin.' + match[1], value
-    path = ROOT / 'phlib/graphbar.c'
+    path = ROOT / 'phlib/controls/graphbar.c'
     source = path.read_text(encoding='utf-8-sig')
     for match in re.finditer(r'Segments\[\d\]\.Name\s*=\s*([^;]+);', source):
         for _, start, _, value, marked in ui_literals(match[1], match.start(1)):

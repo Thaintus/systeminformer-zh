@@ -30,6 +30,8 @@ set(HEADERS
     "include/filestream.h"
     "include/filestreamp.h"
     "include/graph.h"
+    "include/graphbar.h"
+    "include/graphscroll.h"
     "include/guisup.h"
     "include/guisupp.h"
     "include/guisupview.h"
@@ -109,6 +111,11 @@ set(SOURCES
     "cpysave.c"
     "data.c"
     "directdraw.cpp"
+    "controls/emenudx.cpp"
+    "controls/graphbar.c"
+    "controls/propwnd.c"
+    "controls/scrollbar.c"
+    "controls/searchbox.c"
     "dspick.c"
     "emenu.c"
     "error.c"
@@ -121,7 +128,6 @@ set(SOURCES
     "format_std.cpp"
     "global.c"
     "graph.c"
-    "graphscroll.c"
     "guisup.c"
     "guisuplistview.cpp"
     "handle.c"
@@ -159,7 +165,6 @@ set(SOURCES
     "provider.c"
     "queuedlock.c"
     "ref.c"
-    "searchbox.c"
     "searchmatch.c"
     "secdata.c"
     "secedit.c"
@@ -171,7 +176,6 @@ set(SOURCES
     "symprv_std.cpp"
     "sync.c"
     "tabnew.c"
-    "graphprp.c"
     "theme.c"
     "treehdr.c"
     "treenew.c"
@@ -203,6 +207,7 @@ target_link_libraries(phlib PRIVATE
     kphlib_um
     thirdparty
     gdiplus
+    samlib
 )
 
 add_library(phlib_interface INTERFACE)

@@ -1616,6 +1616,14 @@ VOID PhInitializeAppSettings(
     PhEnableThemeAcrylicWindowSupport = WindowsVersion >= WINDOWS_11 && !!PhGetIntegerSetting(SETTING_ENABLE_THEME_ACRYLIC_WINDOW_SUPPORT);
     PhEnableThemeNativeButtons = !!PhGetIntegerSetting(SETTING_ENABLE_THEME_NATIVE_BUTTONS);
     PhEnableThemeListviewBorder = !!PhGetIntegerSetting(SETTING_TREE_LIST_BORDER_ENABLE);
+
+    // Select the saved palette before any plugin or main window initializes its theme.
+    // ThemeMode 0 follows Windows; EnableThemeSupport controls theming, not dark mode.
+    if (PhEnableThemeSupport)
+        PhApplyThemeModeWithColors(PhGetIntegerSetting(SETTING_THEME_MODE), NULL);
+    else
+        PhSetWindowThemePalette(PhWindowThemeSystem, NULL);
+
     PhEnableDeferredLayout = !!PhGetIntegerSetting(SETTING_ENABLE_DEFERRED_LAYOUT);
     PhEnableServiceNonPoll = !!PhGetIntegerSetting(SETTING_ENABLE_SERVICE_NON_POLL);
     PhEnableServiceNonPollNotify = !!PhGetIntegerSetting(SETTING_ENABLE_SERVICE_NON_POLL_NOTIFY);

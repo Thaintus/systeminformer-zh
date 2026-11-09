@@ -10,6 +10,7 @@
  */
 
 #include "toolstatus.h"
+#include <commoncontrols.h>
 
 SIZE ToolBarImageSize = { 16, 16 };
 HIMAGELIST ToolBarImageList = NULL;
@@ -20,6 +21,7 @@ TBBUTTON ToolbarButtons[MAX_TOOLBAR_ITEMS] =
 {
     // Default toolbar buttons (displayed)
     { I_IMAGECALLBACK, PHAPP_ID_VIEW_REFRESH, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
+    { I_IMAGECALLBACK, PHAPP_ID_VIEW_UPDATEAUTOMATICALLY, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, PHAPP_ID_HACKER_OPTIONS, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { 0, 0, 0, BTNS_SEP, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, PHAPP_ID_HACKER_FINDHANDLESORDLLS, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
@@ -33,6 +35,7 @@ TBBUTTON ToolbarButtons[MAX_TOOLBAR_ITEMS] =
     // Available toolbar buttons (hidden)
     { I_IMAGECALLBACK, PHAPP_ID_VIEW_ALWAYSONTOP, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, TIDC_POWERMENUDROPDOWN, TBSTATE_ENABLED, BTNS_WHOLEDROPDOWN | BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
+    // TIDC_FINDDIALOG is reserved until its command handler is connected.
 };
 
 /**
@@ -46,6 +49,9 @@ HWND ToolbarCreateWindow(
     )
 {
     HWND toolbarHandle;
+    RECT toolbarRect;
+
+    ToolStatusGetBarWindowRect(ParentWindowHandle, FALSE, &toolbarRect);
 
     toolbarHandle = PhCreateWindowEx(
         TOOLBARCLASSNAME,
@@ -53,7 +59,10 @@ HWND ToolbarCreateWindow(
         WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | CCS_NORESIZE | CCS_NOPARENTALIGN | CCS_NODIVIDER |
         TBSTYLE_FLAT | TBSTYLE_LIST | TBSTYLE_TRANSPARENT | TBSTYLE_TOOLTIPS | TBSTYLE_AUTOSIZE,
         WS_EX_TOOLWINDOW,
-        0, 0, 0, 0,
+        toolbarRect.left,
+        toolbarRect.top,
+        toolbarRect.right - toolbarRect.left,
+        toolbarRect.bottom - toolbarRect.top,
         ParentWindowHandle,
         NULL,
         NULL,
@@ -66,6 +75,9 @@ HWND ToolbarCreateWindow(
     SendMessage(toolbarHandle, TB_SETEXTENDEDSTYLE, 0, TBSTYLE_EX_DOUBLEBUFFER | TBSTYLE_EX_MIXEDBUTTONS | TBSTYLE_EX_HIDECLIPPEDBUTTONS);
     SendMessage(toolbarHandle, TB_SETMAXTEXTROWS, 1, 0);
     SendMessage(toolbarHandle, TB_SETBUTTONWIDTH, 0, MAKELONG(0, 200));
+    SendMessage(toolbarHandle, TB_SETPADDING, 0, MAKELPARAM(
+        PhScaleToDisplay(12, PhGetWindowDpi(ParentWindowHandle)),
+        PhScaleToDisplay(8, PhGetWindowDpi(ParentWindowHandle))));
 
     return toolbarHandle;
 }
@@ -80,11 +92,19 @@ HWND RebarCreateWindow(
     _In_ HWND ParentWindowHandle
     )
 {
-    HWND rebarHandle = PhCreateWindow(
+    HWND rebarHandle;
+    RECT rebarRect;
+
+    ToolStatusGetBarWindowRect(ParentWindowHandle, FALSE, &rebarRect);
+
+    rebarHandle = PhCreateWindow(
         REBARCLASSNAME,
         NULL,
         WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | CCS_NODIVIDER | CCS_TOP | RBS_VARHEIGHT,
-        0, 0, 0, 0,
+        rebarRect.left,
+        rebarRect.top,
+        rebarRect.right - rebarRect.left,
+        rebarRect.bottom - rebarRect.top,
         ParentWindowHandle,
         NULL,
         NULL,
@@ -136,6 +156,11 @@ VOID ToolbarUpdateImageList(
         }
         else
         {
+            for (ULONG i = 0; i < RTL_NUMBER_OF(ToolbarButtons); i++)
+            {
+                if (ToolbarButtons[i].idCommand == PHAPP_ID_VIEW_UPDATEAUTOMATICALLY)
+                    ToolbarButtons[i].iBitmap = I_IMAGECALLBACK;
+            }
             ToolBarImageList = PhImageListCreate(
                 ToolBarImageSize.cx,
                 ToolBarImageSize.cy,
@@ -182,8 +207,8 @@ LONG ToolbarGetCommandBarButtonHeight(
         return 0;
 
     dpiValue = PhGetWindowDpi(ToolBarHandle);
-    buttonHeight = PhScaleToDisplay(24, dpiValue);
-    contentHeight = ToolBarImageSize.cy + PhScaleToDisplay(4, dpiValue);
+    buttonHeight = PhScaleToDisplay(28, dpiValue);
+    contentHeight = ToolBarImageSize.cy + PhScaleToDisplay(8, dpiValue);
 
     if (ToolbarWindowFont)
         contentHeight = __max(contentHeight, ToolStatusGetWindowFontSize(ToolBarHandle, ToolbarWindowFont));
@@ -214,7 +239,7 @@ VOID ToolbarUpdateBandSize(
     dpiValue = PhGetWindowDpi(ToolBarHandle);
     toolbarButtonSize = (ULONG)SendMessage(ToolBarHandle, TB_GETBUTTONSIZE, 0, 0);
     buttonHeight = ToolbarGetCommandBarButtonHeight();
-    commandBarHeight = PhScaleToDisplay(24, dpiValue);
+    commandBarHeight = PhScaleToDisplay(28, dpiValue);
 
     // cyChild/cyMinChild describe the toolbar child, not the complete rebar
     // decoration. The rebar adds its own band borders around this height.
@@ -389,10 +414,6 @@ VOID SearchBoxCreate(
     VOID
     )
 {
-    ProcessTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportProcessTreeList(), ProcessTreeFilterCallback, NULL);
-    ServiceTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportServiceTreeList(), ServiceTreeFilterCallback, NULL);
-    NetworkTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportNetworkTreeList(), NetworkTreeFilterCallback, NULL);
-
     SearchboxHandle = PhCreateWindowEx(
         WC_EDIT,
         NULL,
@@ -412,6 +433,13 @@ VOID SearchBoxCreate(
         SearchControlCallback,
         NULL
         );
+
+    if (!SearchboxHandle)
+        return;
+
+    ProcessTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportProcessTreeList(), ProcessTreeFilterCallback, NULL);
+    ServiceTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportServiceTreeList(), ServiceTreeFilterCallback, NULL);
+    NetworkTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportNetworkTreeList(), NetworkTreeFilterCallback, NULL);
 }
 
 /**
@@ -470,11 +498,18 @@ VOID StatusBarCreate(
     VOID
     )
 {
+    RECT statusBarRect;
+
+    ToolStatusGetBarWindowRect(MainWindowHandle, TRUE, &statusBarRect);
+
     StatusBarHandle = PhCreateWindow(
         STATUSCLASSNAME,
         NULL,
-        WS_CHILD | CCS_BOTTOM | SBARS_SIZEGRIP,
-        0, 0, 0, 0,
+        WS_CHILD | CCS_BOTTOM | SBARS_SIZEGRIP | SBARS_TOOLTIPS,
+        statusBarRect.left,
+        statusBarRect.top,
+        statusBarRect.right - statusBarRect.left,
+        statusBarRect.bottom - statusBarRect.top,
         MainWindowHandle,
         NULL,
         NULL,
@@ -691,6 +726,9 @@ VOID ToolBarApplySettings(
         // The toolbar only ever grows its button size, so reset it before re-adding
         // the buttons; autosize widths are calculated from the current font when added.
         ToolbarRemoveButtons();
+        SendMessage(ToolBarHandle, TB_SETPADDING, 0, MAKELPARAM(
+            PhScaleToDisplay(12, PhGetWindowDpi(ToolBarHandle)),
+            PhScaleToDisplay(8, PhGetWindowDpi(ToolBarHandle))));
         SendMessage(ToolBarHandle, TB_SETBUTTONSIZE, 0, MAKELPARAM(0, 0));
         ToolbarLoadButtonSettings();
     }
@@ -724,6 +762,7 @@ VOID ToolBarApplySettings(
                 switch (buttonInfo.idCommand)
                 {
                 case PHAPP_ID_VIEW_REFRESH:
+                case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
                 case PHAPP_ID_HACKER_OPTIONS:
                 case PHAPP_ID_HACKER_FINDHANDLESORDLLS:
                 case PHAPP_ID_VIEW_SYSTEMINFORMATION:
@@ -742,6 +781,43 @@ VOID ToolBarApplySettings(
 
         switch (buttonInfo.idCommand)
         {
+        case PHAPP_ID_VIEW_REFRESH:
+            if (UpdateAutomatically)
+                SetFlag(buttonInfo.fsState, TBSTATE_ENABLED);
+            else
+                ClearFlag(buttonInfo.fsState, TBSTATE_ENABLED);
+            break;
+        case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
+            {
+                LONG imageCount = 0;
+
+                SetFlag(buttonInfo.fsState, TBSTATE_ENABLED);
+                if (UpdateAutomatically)
+                    ClearFlag(buttonInfo.fsState, TBSTATE_PRESSED);
+                else
+                    SetFlag(buttonInfo.fsState, TBSTATE_PRESSED);
+
+                if (ToolBarImageList)
+                    IImageList2_GetImageCount((IImageList2*)ToolBarImageList, &imageCount);
+                for (ULONG i = 0; i < RTL_NUMBER_OF(ToolbarButtons); i++)
+                {
+                    if (ToolbarButtons[i].idCommand == PHAPP_ID_VIEW_UPDATEAUTOMATICALLY &&
+                        ToolBarImageList && ToolbarButtons[i].iBitmap >= 0 &&
+                        ToolbarButtons[i].iBitmap < imageCount)
+                    {
+                        HBITMAP bitmap = ToolbarGetImage(PHAPP_ID_VIEW_UPDATEAUTOMATICALLY, SystemInformer_GetWindowDpi());
+
+                        if (bitmap)
+                        {
+                            // Replace the cached glyph instead of adding an image on every toggle
+                            PhImageListReplace(ToolBarImageList, ToolbarButtons[i].iBitmap, bitmap, NULL);
+                            DeleteBitmap(bitmap);
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
         case PHAPP_ID_HACKER_SHOWDETAILSFORALLPROCESSES:
             {
                 if (PhGetOwnTokenAttributes().Elevated)
@@ -788,6 +864,15 @@ VOID ToolBarApplySettings(
 
     SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
     //InvalidateRect(RebarHandle, NULL, TRUE);
+}
+
+VOID ToolbarUpdateRefreshState(VOID)
+{
+    ToolBarApplySettings(FALSE);
+    ToolbarUpdateBandSize();
+    if (ToolBarHandle)
+        InvalidateRect(ToolBarHandle, NULL, FALSE);
+    StatusBarUpdate(TRUE);
 }
 
 /**
@@ -1022,6 +1107,8 @@ static ULONG ToolbarMapStableToCommandId(
         return PHAPP_ID_VIEW_ALWAYSONTOP;
     case TOOLBAR_SAVE_ID_RUNASADMINISTRATOR:
         return PHAPP_ID_HACKER_RUNASADMINISTRATOR;
+    case TOOLBAR_SAVE_ID_PAUSEREFRESH:
+        return PHAPP_ID_VIEW_UPDATEAUTOMATICALLY;
 
     // Migration only: original historical ids from older configs
     case 40079:
@@ -1071,6 +1158,8 @@ static ULONG ToolbarMapCommandIdToStable(
         return TOOLBAR_SAVE_ID_ALWAYSONTOP;
     case PHAPP_ID_HACKER_RUNASADMINISTRATOR:
         return TOOLBAR_SAVE_ID_RUNASADMINISTRATOR;
+    case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
+        return TOOLBAR_SAVE_ID_PAUSEREFRESH;
     }
 
     return CommandID;
@@ -1090,6 +1179,8 @@ PCWSTR ToolbarGetText(
     {
     case PHAPP_ID_VIEW_REFRESH:
         return PhLocalizeString(L"Refresh");
+    case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
+        return UpdateAutomatically ? PhLocalizeString(L"Pause refreshing") : PhLocalizeString(L"Resume refreshing");
     case PHAPP_ID_HACKER_OPTIONS:
         return PhLocalizeString(L"Options");
     case PHAPP_ID_HACKER_FINDHANDLESORDLLS:
@@ -1108,6 +1199,8 @@ PCWSTR ToolbarGetText(
         return PhLocalizeString(L"Computer");
     case PHAPP_ID_HACKER_SHOWDETAILSFORALLPROCESSES:
         return PhLocalizeString(L"Show details for all processes");
+    case TIDC_FINDDIALOG:
+        return PhLocalizeString(L"Find");
     }
 
     return PhLocalizeString(L"ERROR");
@@ -1135,6 +1228,58 @@ HBITMAP ToolbarLoadImageFromIcon(
     return bitmap;
 }
 
+static HBITMAP ToolbarCreatePauseImage(VOID)
+{
+    LONG width = ToolBarImageSize.cx;
+    LONG height = ToolBarImageSize.cy;
+    PULONG pixels;
+    HBITMAP bitmap;
+    COLORREF color = ToolbarGetItemTextColor(TRUE);
+
+    if (width <= 0 || height <= 0)
+        return NULL;
+    bitmap = PhCreateDIBSection(NULL, PHBF_TOPDOWNDIB, width, height, (PVOID*)&pixels);
+    if (!bitmap)
+        return NULL;
+
+    // Supersample the glyph and write premultiplied alpha for the toolbar image list
+    for (LONG y = 0; y < height; y++)
+    {
+        for (LONG x = 0; x < width; x++)
+        {
+            ULONG coverage = 0;
+            ULONG alpha;
+
+            for (LONG sy = 0; sy < 4; sy++)
+            {
+                for (LONG sx = 0; sx < 4; sx++)
+                {
+                    FLOAT px = ((FLOAT)x + ((FLOAT)sx + 0.5f) / 4) / (FLOAT)width;
+                    FLOAT py = ((FLOAT)y + ((FLOAT)sy + 0.5f) / 4) / (FLOAT)height;
+                    BOOLEAN inside;
+
+                    if (UpdateAutomatically)
+                        inside = py >= 0.1875f && py <= 0.8125f &&
+                            ((px >= 0.25f && px <= 0.4375f) || (px >= 0.5625f && px <= 0.75f));
+                    else
+                        inside = px >= 0.3125f && px <= 0.8125f &&
+                            (py > 0.5f ? py - 0.5f : 0.5f - py) <= (0.8125f - px) * 0.625f;
+                    if (inside)
+                        coverage++;
+                }
+            }
+
+            alpha = coverage * 255 / 16;
+            pixels[y * width + x] = (alpha << 24) |
+                ((GetRValue(color) * alpha / 255) << 16) |
+                ((GetGValue(color) * alpha / 255) << 8) |
+                (GetBValue(color) * alpha / 255);
+        }
+    }
+
+    return bitmap;
+}
+
 /**
  * Gets the image associated with a toolbar command.
  *
@@ -1151,6 +1296,8 @@ HBITMAP ToolbarGetImage(
 
     switch (CommandID)
     {
+    case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
+        return ToolbarCreatePauseImage();
     case PHAPP_ID_VIEW_REFRESH:
         {
             if (ToolStatusConfig.ModernIcons)
@@ -1182,6 +1329,7 @@ HBITMAP ToolbarGetImage(
         }
         break;
     case PHAPP_ID_HACKER_FINDHANDLESORDLLS:
+    case TIDC_FINDDIALOG:
         {
             if (ToolStatusConfig.ModernIcons)
             {
@@ -1346,6 +1494,37 @@ VOID ToolbarLoadDefaultButtonSettings(
     SendMessage(ToolBarHandle, TB_ADDBUTTONS, MAX_DEFAULT_TOOLBAR_ITEMS, (LPARAM)ToolbarButtons);
 }
 
+static VOID ToolbarMigratePauseButton(VOID)
+{
+    LONG buttonCount;
+
+    if (!ToolBarHandle || PhGetIntegerSetting(SETTING_NAME_PAUSE_REFRESH_BUTTON_INITIALIZED))
+        return;
+
+    buttonCount = (LONG)SendMessage(ToolBarHandle, TB_BUTTONCOUNT, 0, 0);
+    if (buttonCount < 0)
+        return;
+
+    // Preserve explicitly empty layouts and only migrate an existing layout once
+    if (buttonCount > 0 && SendMessage(ToolBarHandle, TB_COMMANDTOINDEX, PHAPP_ID_VIEW_UPDATEAUTOMATICALLY, 0) == INT_ERROR)
+    {
+        LONG refreshIndex = (LONG)SendMessage(ToolBarHandle, TB_COMMANDTOINDEX, PHAPP_ID_VIEW_REFRESH, 0);
+        TBBUTTON button = { 0 };
+
+        button.idCommand = PHAPP_ID_VIEW_UPDATEAUTOMATICALLY;
+        button.iBitmap = I_IMAGECALLBACK;
+        button.fsState = TBSTATE_ENABLED;
+        button.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT;
+        button.iString = (INT_PTR)(PVOID)ToolbarGetText(button.idCommand);
+        if (!SendMessage(ToolBarHandle, TB_INSERTBUTTON, refreshIndex >= 0 ? refreshIndex + 1 : 0, (LPARAM)&button))
+            return;
+    }
+
+    // Save the layout and migration marker together through the normal settings save
+    ToolbarSaveButtonSettings();
+    PhSetIntegerSetting(SETTING_NAME_PAUSE_REFRESH_BUTTON_INITIALIZED, TRUE);
+}
+
 /**
  * Loads the toolbar button settings from the configuration.
  */
@@ -1371,6 +1550,13 @@ VOID ToolbarLoadButtonSettings(
     }
 
     remaining = PhGetStringRef(settingsString);
+
+    // ToolbarSaveButtonSettings serializes an explicitly empty layout as "0"
+    if (PhEqualStringRef2(&remaining, L"0", FALSE))
+    {
+        ToolbarRemoveButtons();
+        goto CleanupExit;
+    }
 
     // Query the number of buttons to insert
     if (!PhSplitStringRefAtChar(&remaining, L'|', &part, &remaining))
@@ -1478,6 +1664,7 @@ VOID ToolbarLoadButtonSettings(
     PhFreeStack(buttonArray);
 
 CleanupExit:
+    ToolbarMigratePauseButton();
     PhClearReference(&settingsString);
 }
 
@@ -1719,22 +1906,61 @@ LONG ToolStatusGetWindowFontSize(
     )
 {
     LONG height = 0;
-    TEXTMETRIC textMetrics;
+    TEXTMETRIC textMetrics = { 0 };
     HDC hdc;
 
     if (hdc = GetDC(WindowHandle))
     {
-        SelectFont(hdc, WindowFont);
+        HFONT oldFont = SelectFont(hdc, WindowFont);
+
         GetTextMetrics(hdc, &textMetrics);
 
-        // Below we try to match the height as calculated by the toolbar, even if it
-        // involves magic numbers. On Vista and above there seems to be extra padding.
-
         height = textMetrics.tmHeight;
+        SelectFont(hdc, oldFont);
         ReleaseDC(WindowHandle, hdc);
     }
 
-    height += 5; // Add magic padding
+    // Keep four logical pixels above and below the text at every display scale.
+    height += PhScaleToDisplay(8, PhGetWindowDpi(WindowHandle));
 
     return height;
+}
+
+/**
+ * Calculates the initial rectangle of a bar docked to the parent client area.
+ *
+ * \param ParentWindowHandle A handle to the parent window.
+ * \param Bottom TRUE to dock the bar to the bottom of the parent, FALSE for the top.
+ * \param BarRect The bar rectangle, in parent client coordinates.
+ */
+VOID ToolStatusGetBarWindowRect(
+    _In_ HWND ParentWindowHandle,
+    _In_ BOOLEAN Bottom,
+    _Out_ PRECT BarRect
+    )
+{
+    RECT clientRect;
+    LONG height;
+
+    if (!PhGetClientRect(ParentWindowHandle, &clientRect))
+        SetRectEmpty(&clientRect);
+
+    if (ToolbarWindowFont)
+        height = ToolStatusGetWindowFontSize(ParentWindowHandle, ToolbarWindowFont);
+    else
+        height = PhScaleToDisplay(24, PhGetWindowDpi(ParentWindowHandle));
+
+    BarRect->left = clientRect.left;
+    BarRect->right = clientRect.right;
+
+    if (Bottom)
+    {
+        BarRect->top = clientRect.bottom - height;
+        BarRect->bottom = clientRect.bottom;
+    }
+    else
+    {
+        BarRect->top = clientRect.top;
+        BarRect->bottom = clientRect.top + height;
+    }
 }

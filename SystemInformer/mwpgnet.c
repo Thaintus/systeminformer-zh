@@ -31,7 +31,6 @@ static PH_CALLBACK_REGISTRATION NetworkItemModifiedRegistration;
 static PH_CALLBACK_REGISTRATION NetworkItemRemovedRegistration;
 static PH_CALLBACK_REGISTRATION NetworkItemsUpdatedRegistration;
 
-static BOOLEAN NetworkFirstTime = TRUE;
 static BOOLEAN NetworkTreeListLoaded = FALSE;
 static PPH_TN_FILTER_ENTRY NetworkFilterEntry = NULL;
 
@@ -104,10 +103,9 @@ BOOLEAN PhMwpNetworkPageCallback(
 
                 PhSetEnabledProvider(&PhMwpNetworkProviderRegistration, PhMwpUpdateAutomatically);
 
-                if (PhMwpUpdateAutomatically || NetworkFirstTime)
+                if (PhMwpUpdateAutomatically)
                 {
                     PhBoostProvider(&PhMwpNetworkProviderRegistration, NULL);
-                    NetworkFirstTime = FALSE;
                 }
             }
             else
@@ -423,7 +421,7 @@ VOID NTAPI PhMwpNetworkItemsUpdatedHandler(
     _In_ PVOID Context
     )
 {
-    SystemInformer_Invoke(PhMwpOnNetworkItemsUpdated, PhGetRunIdProvider(&PhMwpProcessProviderRegistration));
+    SystemInformer_Invoke(PhMwpOnNetworkItemsUpdated, PhGetRunIdProvider(&PhMwpNetworkProviderRegistration));
 }
 
 /**
@@ -438,6 +436,10 @@ VOID PhMwpOnNetworkItemsUpdated(
     PPH_PROVIDER_EVENT events;
     ULONG count;
     ULONG i;
+
+    // Keep queued membership changes until the next complete refresh after resume
+    if (!PhMwpUpdateAutomatically)
+        return;
 
     events = PhFlushProviderEventQueue(&PhMwpNetworkEventQueue, RunId, &count);
 

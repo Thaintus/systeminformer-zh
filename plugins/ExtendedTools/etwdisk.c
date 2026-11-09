@@ -62,6 +62,19 @@ PH_QUEUED_LOCK EtFileNameHashtableLock = PH_QUEUED_LOCK_INIT;
 
 static LARGE_INTEGER EtpPerformanceFrequency;
 static PH_CALLBACK_REGISTRATION EtpProcessesUpdatedCallbackRegistration;
+static PH_CALLBACK_REGISTRATION EtpUpdateAutomaticallyCallbackRegistration;
+static LONG EtpDiskUpdatesPaused;
+
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI EtpDiskUpdateAutomaticallyCallback(
+    _In_opt_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    UNREFERENCED_PARAMETER(Context);
+
+    InterlockedExchange(&EtpDiskUpdatesPaused, !PtrToUlong(Parameter));
+}
 
 VOID EtInitializeDiskInformation(
     VOID
@@ -82,6 +95,14 @@ VOID EtInitializeDiskInformation(
     PhQueryPerformanceFrequency(&EtpPerformanceFrequency);
 
     EtDiskEnabled = TRUE;
+
+    InterlockedExchange(&EtpDiskUpdatesPaused, !SystemInformer_GetUpdateAutomatically());
+    PhRegisterCallback(
+        PhGetGeneralCallback(GeneralCallbackUpdateAutomatically),
+        EtpDiskUpdateAutomaticallyCallback,
+        NULL,
+        &EtpUpdateAutomaticallyCallbackRegistration
+        );
 
     // Collect all existing file names.
     EtStartEtwRundown();
@@ -191,7 +212,8 @@ VOID EtDiskProcessDiskEvent(
     PETP_DISK_PACKET packet;
     PPH_STRING fileName;
 
-    if (!EtDiskEnabled)
+    // Paused providers cannot drain this queue; keep only the bounded pre-pause packets
+    if (!EtDiskEnabled || InterlockedCompareExchange(&EtpDiskUpdatesPaused, FALSE, FALSE))
         return;
 
     fileName = EtFileObjectToFileName(Event->FileObject);

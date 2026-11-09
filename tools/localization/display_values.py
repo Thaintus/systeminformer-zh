@@ -13,6 +13,8 @@ UNITS = {'°F', '°C', 'RPM', 'mtCO2e', 'gCO2e', 'uJ', 'nJ', 'mW*s', 'J', 'Wh', 
 
 
 def technical_display(relative, value):
+    if relative == 'SystemInformer/floatingball.c' and value in {'CPU ', 'RAM ', 'CPU --', 'RAM --'}:
+        return 'Floating monitor uses CPU/RAM metric identifiers, numeric percentages and a no-sample placeholder; preserve these technical labels.'
     if relative == 'SystemInformer/memsrcht.c' and value in {'Unicode', 'ANSI'}:
         return 'Encoding tag for a matched memory string; preserve technical encoding identity.'
     if value.strip() in UNITS:

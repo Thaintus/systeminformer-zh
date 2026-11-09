@@ -24,8 +24,16 @@
     "reason": "Four graph row captions use counted lookup when copied into the display node; numeric Kind and graph/sort identities remain unchanged. CPU/I/O are technical names; Commit charge/Physical memory are localized. The original definition table is immutable."
   },
   "SystemInformer/miniinfo.c|PhMipListSectionTreeNewCallback": {
-    "sha256": "49771f3a5f477bec945ac2bb7d86b46a44be5b4c346a857dcae3307ff6e797cc",
-    "reason": "Default Title is original process FileDescription/ProcessName; Subtitle uses the localized process-count format. Hung/terminated prefixes use counted lookup before concatenation. Built-in callbacks have no MiListSectionGetTitleText handler; third-party callbacks may replace owned display references and fall through intentionally. Both usage lines and title/subtitle use actual PH_STRING lengths and are cleared after painting. UI layout and third-party runtime behavior are untested."
+    "sha256": "78efbbbd51d13bcb5179ea721ce874f95d6f7bc1275fa457271802b4a756ebab",
+    "reason": "Default Title is original process FileDescription/ProcessName; Subtitle uses the localized process-count format. Hung/terminated prefixes use counted lookup before concatenation. Built-in callbacks have no MiListSectionGetTitleText handler; third-party callbacks may replace owned display references and fall through intentionally. Both usage lines and title/subtitle use actual PH_STRING lengths and are cleared after painting. UI layout and third-party runtime behavior are untested. Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Shared-host update source review: titles retain the localized host suffix from the classifier; Delete navigates multi-member host groups without terminating the representative or restoring mini focus. Text lengths and ownership are unchanged. Static review only; new fixture cases and GUI behavior were not run."
+  },
+  "SystemInformer/miniinfo.c|PhMipGraphsFormatTooltipCpu": {
+    "sha256": "6010278f676c12f5056c76e1b79e15a16d2ac79b27f050d5edc98d44828f0594",
+    "reason": "Static source review: CPU kernel and user usage are formatted as a numeric percentage with PhFormat; no human label is introduced. The returned PH_STRING is consumed by the existing tooltip and the attached graph card, whose drawing uses its actual UTF-16 length and clears the owned value afterward. Native rendering and layout remain untested."
+  },
+  "SystemInformer/miniinfo.c|PhpMipDrawFloatingBallGraphCard": {
+    "sha256": "471ed9f7349258d4fdfa978a39c3ff09cd98567eea097b4edb7ced2eb4b93b61",
+    "reason": "Static source review: Node->Title comes from the reviewed graph row definitions and counted lookup. CPU text comes from the separately reviewed numeric formatter; commit, physical-memory and I/O headings use numeric byte-size formatting. DrawText uses the actual PH_STRING/PH_STRINGREF lengths, the temporary value is cleared after drawing, and no new fixed prose or sort identity is introduced. Native rendering, clipping, high contrast, DPI and interaction remain untested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:1": {
     "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",

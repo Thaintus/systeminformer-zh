@@ -8,7 +8,10 @@
     "InterfaceLanguage": {
       "description": "User interface language, stored as a hexadecimal LANGID string: 804 = Simplified Chinese, 409 = English. Changes take effect after restarting the application; unknown values fall back to English.",
       "type": "string",
-      "enum": ["804", "409"]
+      "enum": [
+        "804",
+        "409"
+      ]
     },
     "$schema": {
       "type": "string",
@@ -5266,6 +5269,21 @@
         }
       ]
     },
+    "ExtendedTools.ProcessNetworkRateColumnsInitialized": {
+      "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Records whether the process upload and download rate columns have been added to the saved layout. Resetting this flag shows both columns once on the next startup.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
     "ExtendedTools.EnableEtwMonitor": {
       "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Enables the ETW (Event Tracing for Windows) monitor.",
       "anyOf": [
@@ -6732,6 +6750,21 @@
       "type": "string",
       "description": "Setting: Stores the configuration of toolbar buttons."
     },
+    "ToolStatus.PauseRefreshButtonInitialized": {
+      "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Records whether the pause and resume refresh button has been added to the saved toolbar layout. Later toolbar customization is preserved.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
     "ToolStatus.StatusbarConfig": {
       "type": "string",
       "description": "Setting: Stores the configuration of the status bar."
@@ -7163,6 +7196,241 @@
         },
         {
           "type": "boolean"
+        }
+      ]
+    },
+    "GroupSameProcesses": {
+      "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Groups related processes, services, network connections and disk records by application, and applies the same application identity to mini-monitor resource rankings. Application identity uses installation directories, packages, product metadata and verified helper-process ownership. Shared hosts remain separate unless every hosted service belongs to the same application.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallEnabled": {
+      "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Shows the desktop floating monitor with the selected system metrics.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallPositionValid": {
+      "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Records whether a floating monitor position has been saved, including the screen origin.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallPosition": {
+      "description": "Fully expanded screen position of the desktop floating monitor as an integer pair. The top-left anchor stays inside its monitor work area; negative coordinates are valid on additional monitors. The attached edge is stored separately in FloatingBallDockEdge.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+,-?\\d+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "FloatingBallPrimaryMetric": {
+      "description": "Primary floating monitor metric: 0 = CPU usage, 1 = physical memory usage, 2 = system I/O read rate, 3 = system I/O write rate, 4 = process count. I/O includes file, device and other system operations.",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      ]
+    },
+    "FloatingBallSecondaryMetric": {
+      "description": "Secondary floating monitor metric: 0 = CPU usage, 1 = physical memory usage, 2 = system I/O read rate, 3 = system I/O write rate, 4 = process count, 5 = hidden.",
+      "default": "1",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      ]
+    },
+    "FloatingBallRingMetric": {
+      "description": "Floating monitor progress ring: 0 = CPU usage, 1 = physical memory usage.",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ]
+    },
+    "FloatingBallSize": {
+      "description": "Floating monitor diameter in logical pixels at 96 DPI. Valid range: 56 to 84. Presets: 56, 64, 72 and 84. Integer strings use hexadecimal; the default 54 means 84 pixels.",
+      "default": "54",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]+$"
+        },
+        {
+          "type": "integer",
+          "minimum": 56,
+          "maximum": 84
+        }
+      ]
+    },
+    "FloatingBallInfoWindowSize": {
+      "type": "string",
+      "description": "Remembered size of the floating monitor information panel, stored as '@dpi|width,height'. The default is 380 by 400 logical pixels at 96 DPI. Only user resizing updates this preference; monitor work-area constraints do not overwrite it.",
+      "default": "@96|380,400"
+    },
+    "FloatingBallInfoWindowSection": {
+      "type": "string",
+      "description": "Internal name of the last section shown in the floating monitor information panel. Normal clicks and keyboard activation restore it when reopening the panel, including after a normal application restart. An empty or unavailable section falls back to FloatingBallClickSection. An explicit section chosen from the context menu takes priority.",
+      "default": ""
+    },
+    "FloatingBallOpacity": {
+      "description": "Floating monitor opacity percentage. Valid range: 40 to 100. Integer strings use hexadecimal; the default 64 means 100 percent.",
+      "default": "64",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]+$"
+        },
+        {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 100
+        }
+      ]
+    },
+    "FloatingBallAnimation": {
+      "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Animates floating monitor readings, edge transitions and its information panel while respecting system animation preferences.",
+      "default": "1",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallSnapToEdge": {
+      "description": "Boolean-like flag stored as '0' or '1'.\n\nSetting: Snaps the floating monitor to a screen edge and hides half of it when idle.",
+      "default": "1",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "FloatingBallClickSection": {
+      "description": "Default section for the first opening of the floating monitor information panel, or when its remembered section is unavailable: 0 = CPU, 1 = physical memory, 2 = I/O.",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      ]
+    },
+    "FloatingBallDockEdge": {
+      "description": "Saved floating monitor dock edge: 0 = not docked, 1 = left, 2 = right, 3 = top, 4 = bottom. Used with the fully expanded FloatingBallPosition to restore placement and half-hidden docking on the correct monitor.",
+      "default": "0",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
         }
       ]
     }

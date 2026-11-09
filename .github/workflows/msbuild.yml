@@ -65,6 +65,10 @@ jobs:
       working-directory: ${{github.workspace}}
       run: build\build_init.cmd
 
+    - name: Github Annotations
+      shell: cmd
+      run: echo ::add-matcher::.github/msvc-matcher.json
+
     - name: Build Solution
       shell: cmd
       working-directory: ${{github.workspace}}
@@ -115,6 +119,13 @@ jobs:
       shell: cmd
       working-directory: ${{github.workspace}}
       run: build\build_init.cmd
+
+    # The localized distribution retains named exports for its display helpers
+    # and plugins. Do not apply upstream's NONAME ordinal-only export reflow.
+
+    - name: Github Annotations
+      shell: cmd
+      run: echo ::add-matcher::.github/msvc-matcher.json
 
     - name: Build Solution
       shell: cmd
@@ -168,6 +179,10 @@ jobs:
       working-directory: ${{github.workspace}}
       run: build\build_tools.cmd
 
+    - name: Github Annotations
+      shell: cmd
+      run: echo ::add-matcher::.github/msvc-matcher.json
+
     - name: Build Driver
       shell: cmd
       working-directory: ${{github.workspace}}
@@ -211,6 +226,10 @@ jobs:
       shell: cmd
       working-directory: ${{github.workspace}}
       run: build\build_tools.cmd
+
+    - name: Github Annotations
+      shell: cmd
+      run: echo ::add-matcher::.github/msvc-matcher.json
 
     - name: Build Driver
       shell: cmd

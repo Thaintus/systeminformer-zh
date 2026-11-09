@@ -71,10 +71,10 @@
     "expressions": [
       "&GraphState[i].Text->sr"
     ],
-    "reason": "Utilization/Node fallback fragment uses lookup. Known engine labels come from EtGetNodeEngineTypeString with gpu-engine context; OTHER retains driver FriendlyName; 3D stays technical. Node indices and counters stay raw.",
+    "reason": "Utilization/Node fallback fragment uses lookup. Known engine labels come from EtGetNodeEngineTypeString with gpu-engine context; OTHER retains driver FriendlyName; 3D stays technical. Node indices and counters stay raw. Runtime optimization dependency review: gpumon.c no longer eagerly allocates the process GPU column text buffers. Counter/utilization allocation, engine-name lookup, driver FriendlyName ownership and graph overlay producers are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified.",
     "dependencies": {
       "plugins/ExtendedTools/utils.c": "3db6e771c781fa5947fac19c5e1032ef7abf95030114f0be99f054df1f66c1e5",
-      "plugins/ExtendedTools/gpumon.c": "a21cfb5623ef83f61e3632791336bed925a08895419e6e22d6e71ad763690f0b"
+      "plugins/ExtendedTools/gpumon.c": "27d3144bcbaae78f207ab6913e9a0b3d714b5967ac97a19d09602bae0fd6cb90"
     }
   },
   "plugins/ExtendedTools/npunodes.c": {
@@ -112,5 +112,15 @@
       "(LPARAM)text[i]"
     ],
     "reason": "Reviewed StatusBarUpdate switch: fixed CPU/memory/count/selection/interval/KSI descriptions use lookup; dynamic process names, IDs, numbers, sizes, %, KSI and punctuation remain raw. Only two SB_SETTEXT producers exist: empty part and this formatted buffer array. Width is measured from actual formatted length. Existing 128-character producer buffers and extreme process-name layout remain runtime checks."
+  },
+  "SystemInformer/floatingball.c": {
+    "sha256": "d9d317c1011f3338112aa27d41ba8e3ed2572cc2867f2fed8f9e08fcd1127c2d",
+    "expressions": [
+      "Text"
+    ],
+    "reason": "Static source review: PhpFbpDrawText only receives primary/secondary metric labels and bounded formatted values from PhpFbpPaint. CPU remains a technical label; Memory, I/O read/write and Processes use lookup. CPU/memory are clamped percentages, I/O is scaled by actual elapsed milliseconds and counts/sizes remain raw. Fixed stack buffers are NUL-terminated by PhFormatToBuffer. DrawText uses the actual character count, a DPI-scaled width-fitted font and restored GDI objects. Native rendering, high contrast, DPI and interaction remain untested. Pause-refresh review: the provider callback, queued-update handler and value interpolation now hold the completed sample while paused. Existing metric labels, numeric formatting and counted drawing producers are unchanged. Static pause review only; this does not establish runtime or GUI acceptance. Runtime optimization draw review: each of the three text roles retains its existing localized metric or formatted-value producer. Cached normal/fitted fonts are keyed by dimensions and weight; text still uses its actual character count, width measurement and restored DC font. A single current-size back buffer and cached pens are released on resize/theme/display changes or destruction. Conditional repaint compares the displayed metrics; tooltip formatting remains bounded and stored in the persistent buffer. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified.",
+    "dependencies": {
+      "SystemInformer/include/floatingballlogic.h": "159a25d352d77b7bc43a493b726f9fdd30e6a74775f6cddf43d3413202bf6f24"
+    }
   }
 }

@@ -38,6 +38,7 @@
 #include <phsettings.h>
 #include <procprv.h>
 #include <procmtgn.h>
+#include <procgrp.h>
 #include <srvprv.h>
 
 VOID PhpRemoveProcessNode(
@@ -52,6 +53,7 @@ LONG PhpProcessTreeNewPostSortFunction(
     _In_ PVOID Node2,
     _In_ PH_SORT_ORDER SortOrder
     );
+
 
 BOOLEAN NTAPI PhpProcessTreeNewCallback(
     _In_ HWND hwnd,
@@ -75,6 +77,768 @@ static PPH_HASH_ENTRY ProcessNodeHashSet[256] = PH_HASH_SET_INIT; // hashtable o
 static PPH_LIST ProcessNodeList; // list of all nodes, used when sorting is enabled
 static PPH_LIST ProcessNodeRootList; // list of root nodes
 static PH_TN_FILTER_SUPPORT FilterSupport;
+static LARGE_INTEGER ProcessDisplaySampleTime;
+
+// Display groups never enter the provider's node list or its parent/child tree.
+typedef struct _PHP_PROCESS_DISPLAY_GROUP
+{
+    PH_PROCESS_NODE Header;
+    PPH_STRING FileName;
+    PPH_STRING ApplicationKey;
+    PPH_STRING ApplicationName;
+    PPH_STRING Tooltip;
+    PPH_LIST Values;
+    PPH_STRING Text[PHPRTLC_MAXIMUM];
+} PHP_PROCESS_DISPLAY_GROUP, *PPHP_PROCESS_DISPLAY_GROUP;
+
+static BOOLEAN ProcessGroupingEnabled;
+static PPH_LIST ProcessDisplayGroups;
+static PPH_LIST ProcessDisplayRoots;
+static PPH_HASHTABLE ProcessDisplayGroupIndex;
+
+static VOID PhpRebuildProcessDisplayGroupIndex(VOID)
+{
+    if (!ProcessDisplayGroupIndex)
+        ProcessDisplayGroupIndex = PhCreateSimpleHashtable(128);
+    else
+        PhClearHashtable(ProcessDisplayGroupIndex);
+
+    for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+    {
+        PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+
+        if (group->Header.Children->Count < 2)
+            continue;
+
+        PhAddItemSimpleHashtable(ProcessDisplayGroupIndex, &group->Header, group);
+        for (ULONG j = 0; j < group->Header.Children->Count; j++)
+            PhAddItemSimpleHashtable(ProcessDisplayGroupIndex, group->Header.Children->Items[j], group);
+    }
+}
+
+static PPHP_PROCESS_DISPLAY_GROUP PhpFindProcessDisplayGroup(_In_opt_ PPH_PROCESS_NODE Node)
+{
+    if (ProcessGroupingEnabled && Node && ProcessDisplayGroupIndex)
+    {
+        PPHP_PROCESS_DISPLAY_GROUP group = PhFindItemSimpleHashtable2(ProcessDisplayGroupIndex, Node);
+
+        if (group && &group->Header == Node)
+            return group;
+    }
+
+    return NULL;
+}
+
+static PPHP_PROCESS_DISPLAY_GROUP PhpFindProcessMemberGroup(_In_ PPH_PROCESS_NODE Node)
+{
+    if (ProcessGroupingEnabled && Node && ProcessDisplayGroupIndex)
+    {
+        PPHP_PROCESS_DISPLAY_GROUP group = PhFindItemSimpleHashtable2(ProcessDisplayGroupIndex, Node);
+
+        if (group && &group->Header != Node)
+            return group;
+    }
+
+    return NULL;
+}
+
+static BOOLEAN PhpIsProcessNodeActionable(_In_ PPH_PROCESS_NODE Node)
+{
+    return Node->Node.Visible && Node->ShState.State != RemovingItemState &&
+        !(Node->ProcessItem->State & PH_PROCESS_ITEM_REMOVED);
+}
+
+static BOOLEAN PhpIsProcessDisplayMemberSelected(_In_ PPH_PROCESS_NODE Node)
+{
+    PPHP_PROCESS_DISPLAY_GROUP group;
+
+    if (!PhpIsProcessNodeActionable(Node))
+        return FALSE;
+    if (Node->Node.Selected)
+        return TRUE;
+
+    group = PhpFindProcessMemberGroup(Node);
+    return group && group->Header.Node.Visible && group->Header.Node.Selected;
+}
+
+BOOLEAN PhIsProcessGroupSelection(VOID)
+{
+    if (ProcessGroupingEnabled && ProcessDisplayGroups)
+    {
+        for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+        {
+            PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+
+            if (group->Header.Node.Visible && group->Header.Node.Selected)
+                return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+// Only values with a meaningful sum are displayed on a group header.
+typedef enum _PHP_GROUP_VALUE_TYPE
+{
+    GroupValueNone,
+    GroupValueCount,
+    GroupValueSize,
+    GroupValueRate,
+    GroupValueCpu,
+    GroupValueRatePerSecond,
+    GroupValueDecimal
+} PHP_GROUP_VALUE_TYPE;
+
+typedef struct _PHP_PROCESS_DISPLAY_VALUE
+{
+    ULONG Column;
+    PHP_GROUP_VALUE_TYPE Type;
+    ULONG64 Integer;
+    FLOAT Decimal;
+    BOOLEAN Available;
+    PPH_STRING Text;
+} PHP_PROCESS_DISPLAY_VALUE, *PPHP_PROCESS_DISPLAY_VALUE;
+
+static PPHP_PROCESS_DISPLAY_VALUE PhpFindProcessDisplayValue(
+    _In_ PPHP_PROCESS_DISPLAY_GROUP Group,
+    _In_ ULONG Column
+    )
+{
+    for (ULONG i = 0; i < Group->Values->Count; i++)
+    {
+        PPHP_PROCESS_DISPLAY_VALUE value = Group->Values->Items[i];
+
+        if (value->Column == Column)
+            return value;
+    }
+    return NULL;
+}
+
+static PHP_GROUP_VALUE_TYPE PhpQueryProcessPluginValue(
+    _In_ PPH_PROCESS_NODE Node,
+    _In_ ULONG Column,
+    _Out_ PULONG64 Integer,
+    _Out_ PFLOAT Decimal,
+    _Out_ PBOOLEAN Available
+    )
+{
+    PH_TREENEW_COLUMN column;
+    PPH_CM_COLUMN pluginColumn;
+    PH_PLUGIN_APPLICATION_GROUP_VALUE query;
+    PH_LIST single;
+    PVOID member = Node;
+    PPHP_PROCESS_DISPLAY_GROUP group = PhpFindProcessDisplayGroup(Node);
+
+    *Integer = 0;
+    *Decimal = 0;
+    *Available = FALSE;
+    if (!PhPluginsEnabled || !TreeNew_GetColumn(ProcessTreeListHandle, Column, &column) || !column.Context)
+        return GroupValueNone;
+
+    pluginColumn = column.Context;
+    single.Count = single.AllocatedCount = 1;
+    single.Items = &member;
+    memset(&query, 0, sizeof(query));
+    query.SubId = pluginColumn->SubId;
+    query.View = PhApplicationGroupProcesses;
+    query.Nodes = group ? Node->Children : &single;
+    PhInvokeCallback(PhGetPluginCallback(pluginColumn->Plugin, PluginCallbackApplicationGroupValue), &query);
+    *Integer = query.Integer;
+    *Decimal = query.Decimal;
+    *Available = query.Available;
+
+    switch (query.Type)
+    {
+    case PhApplicationGroupValueCount: return GroupValueCount;
+    case PhApplicationGroupValueSize: return GroupValueSize;
+    case PhApplicationGroupValueRate: return GroupValueRatePerSecond;
+    case PhApplicationGroupValuePercent: return GroupValueCpu;
+    case PhApplicationGroupValueDecimal: return GroupValueDecimal;
+    default: return GroupValueNone;
+    }
+}
+
+static PHP_GROUP_VALUE_TYPE PhpGetProcessDisplayValue(
+    _In_ PPH_PROCESS_ITEM Item,
+    _In_ ULONG Column,
+    _Out_ PULONG64 Integer,
+    _Out_ PFLOAT Decimal
+    )
+{
+    *Integer = 0;
+    *Decimal = 0;
+
+    switch (Column)
+    {
+    case PHPRTLC_CPU: *Decimal = Item->CpuUsage; return GroupValueCpu;
+    case PHPRTLC_CPUKERNEL: *Decimal = Item->CpuKernelUsage; return GroupValueCpu;
+    case PHPRTLC_CPUUSER: *Decimal = Item->CpuUserUsage; return GroupValueCpu;
+    case PHPRTLC_PRIVATEBYTES: *Integer = Item->VmCounters.PagefileUsage; return GroupValueSize;
+    case PHPRTLC_WORKINGSET: *Integer = Item->VmCounters.WorkingSetSize; return GroupValueSize;
+    case PHPRTLC_PRIVATEWS: *Integer = Item->WorkingSetPrivateSize; return GroupValueSize;
+    case PHPRTLC_VIRTUALSIZE: *Integer = Item->VmCounters.VirtualSize; return GroupValueSize;
+    case PHPRTLC_COMMITSIZE: *Integer = Item->SharedCommitCharge; return GroupValueSize;
+    case PHPRTLC_PAGEDPOOL: *Integer = Item->VmCounters.QuotaPagedPoolUsage; return GroupValueSize;
+    case PHPRTLC_NONPAGEDPOOL: *Integer = Item->VmCounters.QuotaNonPagedPoolUsage; return GroupValueSize;
+    case PHPRTLC_THREADS: *Integer = Item->NumberOfThreads; return GroupValueCount;
+    case PHPRTLC_HANDLES: *Integer = Item->NumberOfHandles; return GroupValueCount;
+    case PHPRTLC_PAGEFAULTS: *Integer = Item->VmCounters.PageFaultCount; return GroupValueCount;
+    case PHPRTLC_CYCLES: *Integer = Item->CycleTimeDelta.Value; return GroupValueCount;
+    case PHPRTLC_CYCLESDELTA: *Integer = Item->CycleTimeDelta.Delta; return GroupValueCount;
+    case PHPRTLC_IOREADS: *Integer = Item->IoReadCountDelta.Value; return GroupValueCount;
+    case PHPRTLC_IOWRITES: *Integer = Item->IoWriteCountDelta.Value; return GroupValueCount;
+    case PHPRTLC_IOOTHER: *Integer = Item->IoOtherCountDelta.Value; return GroupValueCount;
+    case PHPRTLC_IOREADBYTES: *Integer = Item->IoReadDelta.Value; return GroupValueSize;
+    case PHPRTLC_IOWRITEBYTES: *Integer = Item->IoWriteDelta.Value; return GroupValueSize;
+    case PHPRTLC_IOOTHERBYTES: *Integer = Item->IoOtherDelta.Value; return GroupValueSize;
+    case PHPRTLC_IOTOTALBYTES:
+        *Integer = Item->IoReadDelta.Value + Item->IoWriteDelta.Value + Item->IoOtherDelta.Value;
+        return GroupValueSize;
+    case PHPRTLC_IOTOTALRATE:
+        if (Item->IoReadDelta.Delta != Item->IoReadDelta.Value)
+            *Integer = Item->IoReadDelta.Delta + Item->IoWriteDelta.Delta + Item->IoOtherDelta.Delta;
+        return GroupValueRate;
+    case PHPRTLC_IORORATE:
+        if (Item->IoReadDelta.Delta != Item->IoReadDelta.Value)
+            *Integer = Item->IoReadDelta.Delta + Item->IoOtherDelta.Delta;
+        return GroupValueRate;
+    case PHPRTLC_IOWRATE:
+        if (Item->IoReadDelta.Delta != Item->IoReadDelta.Value)
+            *Integer = Item->IoWriteDelta.Delta;
+        return GroupValueRate;
+    }
+
+    return GroupValueNone;
+}
+
+static PHP_GROUP_VALUE_TYPE PhpGetProcessDisplayTotal(
+    _In_ PPH_PROCESS_NODE Node,
+    _In_ ULONG Column,
+    _Out_ PULONG64 Integer,
+    _Out_ PFLOAT Decimal
+    )
+{
+    PPHP_PROCESS_DISPLAY_GROUP group = PhpFindProcessDisplayGroup(Node);
+    PHP_GROUP_VALUE_TYPE type = GroupValueNone;
+
+    *Integer = 0;
+    *Decimal = 0;
+
+    if (!group)
+    {
+        BOOLEAN available;
+
+        if (Column >= PHPRTLC_MAXIMUM)
+            return PhpQueryProcessPluginValue(Node, Column, Integer, Decimal, &available);
+        return PhpGetProcessDisplayValue(Node->ProcessItem, Column, Integer, Decimal);
+    }
+
+    {
+        PPHP_PROCESS_DISPLAY_VALUE cached = PhpFindProcessDisplayValue(group, Column);
+        BOOLEAN available = TRUE;
+
+        if (cached)
+        {
+            *Integer = cached->Integer;
+            *Decimal = cached->Decimal;
+            return cached->Type;
+        }
+
+        if (Column >= PHPRTLC_MAXIMUM)
+        {
+            type = PhpQueryProcessPluginValue(Node, Column, Integer, Decimal, &available);
+        }
+        else
+        {
+            for (ULONG i = 0; i < Node->Children->Count; i++)
+            {
+                PPH_PROCESS_NODE member = Node->Children->Items[i];
+                ULONG64 integer;
+                FLOAT decimal;
+
+                type = PhpGetProcessDisplayValue(member->ProcessItem, Column, &integer, &decimal);
+                *Integer += integer;
+                *Decimal += decimal;
+            }
+        }
+
+        cached = PhAllocateZero(sizeof(PHP_PROCESS_DISPLAY_VALUE));
+        cached->Column = Column;
+        cached->Type = type;
+        cached->Integer = *Integer;
+        cached->Decimal = *Decimal;
+        cached->Available = available;
+        PhAddItemList(group->Values, cached);
+    }
+
+    return type;
+}
+
+static _CoreCrtNonSecureSearchSortCompareFunction PhpGetProcessTreeSortFunction(_In_ ULONG Column);
+
+static int __cdecl PhpCompareProcessDisplayNodes(_In_ const void *A, _In_ const void *B)
+{
+    PPH_PROCESS_NODE a = *(PPH_PROCESS_NODE *)A;
+    PPH_PROCESS_NODE b = *(PPH_PROCESS_NODE *)B;
+    ULONG column = ProcessTreeListSortOrder == NoSortOrder ? PHPRTLC_NAME : ProcessTreeListSortColumn;
+    ULONG64 integerA, integerB;
+    FLOAT decimalA, decimalB;
+    LONG result;
+    PHP_GROUP_VALUE_TYPE type;
+    PPH_STRING textA, textB;
+    BOOLEAN groupA = PhpFindProcessDisplayGroup(a) != NULL;
+    BOOLEAN groupB = PhpFindProcessDisplayGroup(b) != NULL;
+
+    type = PhpGetProcessDisplayTotal(a, column, &integerA, &decimalA);
+    PhpGetProcessDisplayTotal(b, column, &integerB, &decimalB);
+
+    // Shared columns use the same value and tie-break rules for every row.
+    // Other columns have empty group cells and retain native member sorting.
+    if (type == GroupValueNone && !groupA && !groupB && ProcessTreeListSortOrder != NoSortOrder &&
+        column != PHPRTLC_NAME && column != PHPRTLC_USERNAME && column != PHPRTLC_DESCRIPTION &&
+        column != PHPRTLC_COMPANYNAME && column != PHPRTLC_VERSION && column != PHPRTLC_FILENAME)
+    {
+        _CoreCrtNonSecureSearchSortCompareFunction compare = PhpGetProcessTreeSortFunction(column);
+        if (compare)
+            return compare(A, B);
+    }
+
+    if (type == GroupValueCpu || type == GroupValueDecimal)
+        result = singlecmp(decimalA, decimalB);
+    else if (type != GroupValueNone)
+        result = uint64cmp(integerA, integerB);
+    else
+    {
+        switch (column)
+        {
+        case PHPRTLC_USERNAME: textA = a->ProcessItem->UserName; textB = b->ProcessItem->UserName; break;
+        case PHPRTLC_DESCRIPTION: textA = a->ProcessItem->VersionInfo.FileDescription; textB = b->ProcessItem->VersionInfo.FileDescription; break;
+        case PHPRTLC_FILENAME: textA = a->ProcessItem->FileName; textB = b->ProcessItem->FileName; break;
+        case PHPRTLC_COMPANYNAME: textA = a->ProcessItem->VersionInfo.CompanyName; textB = b->ProcessItem->VersionInfo.CompanyName; break;
+        case PHPRTLC_VERSION: textA = a->ProcessItem->VersionInfo.FileVersion; textB = b->ProcessItem->VersionInfo.FileVersion; break;
+        case PHPRTLC_NAME:
+            textA = groupA ? PhpFindProcessDisplayGroup(a)->ApplicationName : a->ProcessItem->ProcessName;
+            textB = groupB ? PhpFindProcessDisplayGroup(b)->ApplicationName : b->ProcessItem->ProcessName;
+            break;
+        default:
+            // These group cells are empty; do not query synthetic headers as real processes.
+            result = groupA == groupB ? 0 : (groupA ? -1 : 1);
+            goto TieBreak;
+
+        }
+        result = PhCompareStringWithNull(textA, textB, TRUE);
+    }
+
+TieBreak:
+    if (!result)
+        result = PhCompareStringWithNull(a->ProcessItem->ProcessName, b->ProcessItem->ProcessName, TRUE);
+    if (!result)
+        result = uintptrcmp((ULONG_PTR)a, (ULONG_PTR)b);
+    return ProcessTreeListSortOrder == DescendingSortOrder ? -result : result;
+}
+
+static VOID PhpClearProcessDisplayValues(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
+{
+    memset(Group->Header.TextCache, 0, sizeof(Group->Header.TextCache));
+    for (ULONG column = 0; column < PHPRTLC_MAXIMUM; column++)
+        PhClearReference(&Group->Text[column]);
+    for (ULONG i = 0; i < Group->Values->Count; i++)
+    {
+        PPHP_PROCESS_DISPLAY_VALUE value = Group->Values->Items[i];
+
+        PhClearReference(&value->Text);
+        PhFree(value);
+    }
+    PhClearList(Group->Values);
+    PhClearReference(&Group->Tooltip);
+}
+
+static VOID PhpDestroyProcessDisplayGroup(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
+{
+    PhpClearProcessDisplayValues(Group);
+    PhClearReference(&Group->Header.ProcessItem);
+    PhClearReference(&Group->FileName);
+    PhDereferenceObject(Group->ApplicationKey);
+    PhDereferenceObject(Group->ApplicationName);
+    PhDereferenceObject(Group->Header.Children);
+    PhDereferenceObject(Group->Values);
+    PhFree(Group);
+}
+
+static BOOLEAN NTAPI PhpApplicationDisplayGroupEqual(_In_ PVOID Entry1, _In_ PVOID Entry2)
+{
+    return PhEqualString(((PPH_KEY_VALUE_PAIR)Entry1)->Key, ((PPH_KEY_VALUE_PAIR)Entry2)->Key, TRUE);
+}
+
+static ULONG NTAPI PhpApplicationDisplayGroupHash(_In_ PVOID Entry)
+{
+    PCPH_STRINGREF key = &((PPH_STRING)((PPH_KEY_VALUE_PAIR)Entry)->Key)->sr;
+    ULONG hash = 0;
+
+    // 哈希与相等比较都忽略大小写，避免同一路径被分到不同桶
+    for (SIZE_T i = 0; i < key->Length / sizeof(WCHAR); i++)
+        hash = 65599 * hash + PhUpcaseUnicodeChar(key->Buffer[i]);
+    return hash;
+}
+
+static ULONG PhpBuildApplicationServiceText(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
+{
+    PPH_LIST names = PhCreateList(4);
+    PH_STRING_BUILDER builder;
+    ULONG count;
+
+    PhInitializeStringBuilder(&builder, 64);
+    for (ULONG i = 0; i < Group->Header.Children->Count; i++)
+    {
+        PPH_PROCESS_ITEM item = ((PPH_PROCESS_NODE)Group->Header.Children->Items[i])->ProcessItem;
+        ULONG key = 0;
+        PPH_SERVICE_ITEM service;
+
+        PhAcquireQueuedLockShared(&item->ServiceListLock);
+        if (item->ServiceList)
+        {
+            while (PhEnumPointerList(item->ServiceList, &key, &service))
+            {
+                BOOLEAN found = FALSE;
+
+                for (ULONG j = 0; j < names->Count; j++)
+                {
+                    if (PhEqualString(names->Items[j], service->Name, TRUE))
+                    {
+                        found = TRUE;
+                        break;
+                    }
+                }
+                if (!found)
+                    PhAddItemList(names, PhReferenceObject(service->Name));
+            }
+        }
+        PhReleaseQueuedLockShared(&item->ServiceListLock);
+    }
+
+    for (ULONG i = 0; i < names->Count; i++)
+    {
+        if (i)
+            PhAppendStringBuilder2(&builder, L", ");
+        PhAppendStringBuilder(&builder, &((PPH_STRING)names->Items[i])->sr);
+    }
+    count = names->Count;
+    PhDereferenceObjects(names->Items, names->Count);
+    PhDereferenceObject(names);
+    Group->Text[PHPRTLC_SERVICES] = PhFinalStringBuilderString(&builder);
+    return count;
+}
+
+static VOID PhpRebuildProcessDisplayGroups(VOID)
+{
+    PPH_LIST applications;
+    PPH_HASHTABLE nodes;
+    PPH_HASHTABLE consumed;
+    PPH_HASHTABLE groups;
+
+    if (ProcessDisplayGroupIndex)
+        PhClearHashtable(ProcessDisplayGroupIndex);
+
+    if (!ProcessDisplayGroups)
+    {
+        ProcessDisplayGroups = PhCreateList(40);
+        ProcessDisplayRoots = PhCreateList(40);
+    }
+
+    groups = PhCreateHashtable(sizeof(PH_KEY_VALUE_PAIR), PhpApplicationDisplayGroupEqual,
+        PhpApplicationDisplayGroupHash, max(ProcessDisplayGroups->Count, 1));
+    nodes = PhCreateSimpleHashtable(max(ProcessNodeList->Count, 1));
+    consumed = PhCreateSimpleHashtable(max(ProcessNodeList->Count, 1));
+    PhClearList(ProcessDisplayRoots);
+    for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+    {
+        PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+        PH_KEY_VALUE_PAIR pair = { group->ApplicationKey, group };
+
+        PhClearList(group->Header.Children);
+        PhpClearProcessDisplayValues(group);
+        PhAddEntryHashtable(groups, &pair);
+    }
+    for (ULONG i = 0; i < ProcessNodeList->Count; i++)
+    {
+        PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
+
+        PhAddItemSimpleHashtable(nodes, node->ProcessItem, node);
+    }
+
+    applications = PhCreateApplicationProcessGroupList(ProcessNodeList);
+    for (ULONG i = 0; i < applications->Count; i++)
+    {
+        PPH_PROCESS_GROUP application = applications->Items[i];
+        PH_KEY_VALUE_PAIR lookup = { application->ApplicationKey, NULL };
+        PPH_KEY_VALUE_PAIR entry = PhFindEntryHashtable(groups, &lookup);
+        PPHP_PROCESS_DISPLAY_GROUP group;
+
+        if (entry)
+        {
+            group = entry->Value;
+            PhSwapReference(&group->ApplicationName, application->ApplicationName);
+        }
+        else
+        {
+            group = PhAllocateZero(sizeof(PHP_PROCESS_DISPLAY_GROUP));
+            PhInitializeTreeNewNode(&group->Header.Node);
+            group->Header.Node.Expanded = FALSE;
+            group->Header.Node.TextCache = group->Header.TextCache;
+            group->Header.Node.TextCacheSize = PHPRTLC_MAXIMUM;
+            group->Header.Children = PhCreateList(4);
+            group->Values = PhCreateList(8);
+            group->ApplicationKey = PhReferenceObject(application->ApplicationKey);
+            group->ApplicationName = PhReferenceObject(application->ApplicationName);
+            PhAddItemList(ProcessDisplayGroups, group);
+            lookup.Value = group;
+            PhAddEntryHashtable(groups, &lookup);
+        }
+
+        PhSwapReference(&group->Header.ProcessItem, application->Representative);
+        PhSwapReference(&group->FileName, application->Representative->FileName);
+        group->Header.ProcessId = application->Representative->ProcessId;
+        for (ULONG j = 0; j < application->Processes->Count; j++)
+        {
+            PPH_PROCESS_NODE member = PhFindItemSimpleHashtable2(nodes, application->Processes->Items[j]);
+
+            if (member)
+            {
+                PhAddItemList(group->Header.Children, member);
+                PhAddItemSimpleHashtable(consumed, member, member);
+            }
+        }
+    }
+    PhFreeProcessGroupList(applications);
+
+    for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+    {
+        PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+        ULONG count = group->Header.Children->Count;
+
+        group->Header.Node.Visible = count > 1;
+        if (count > 1)
+        {
+            ULONG services = PhpBuildApplicationServiceText(group);
+
+            if (services)
+                group->Text[PHPRTLC_NAME] = PhFormatString(PhLocalizeString(L"%s (%lu processes, %lu services)"),
+                    group->ApplicationName->Buffer, count, services);
+            else
+                group->Text[PHPRTLC_NAME] = PhFormatString(PhLocalizeString(L"%s (%lu processes)"),
+                    group->ApplicationName->Buffer, count);
+            group->Tooltip = PhConcatStrings(5, group->ApplicationName->Buffer, L"\n",
+                PhGetStringOrEmpty(group->FileName), L"\n", PhGetStringOrEmpty(group->Text[PHPRTLC_SERVICES]));
+            for (ULONG j = 0; j < count; j++)
+            {
+                PPH_PROCESS_NODE member = group->Header.Children->Items[j];
+
+                if (member->Node.Selected)
+                    group->Header.Node.Expanded = TRUE;
+            }
+            PhAddItemList(ProcessDisplayRoots, &group->Header);
+        }
+        else if (count == 1)
+        {
+            PhAddItemList(ProcessDisplayRoots, group->Header.Children->Items[0]);
+            group->Header.Node.Selected = FALSE;
+        }
+        else
+        {
+            PhpDestroyProcessDisplayGroup(group);
+            PhRemoveItemList(ProcessDisplayGroups, i--);
+        }
+    }
+
+    for (ULONG i = 0; i < ProcessNodeList->Count; i++)
+    {
+        PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
+
+        if (node->Node.Visible && !PhFindItemSimpleHashtable2(consumed, node))
+            PhAddItemList(ProcessDisplayRoots, node);
+    }
+
+    PhDereferenceObject(groups);
+    PhDereferenceObject(nodes);
+    PhDereferenceObject(consumed);
+    PhpRebuildProcessDisplayGroupIndex();
+    for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+    {
+        PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+
+        if (group->Header.Children->Count > 1)
+            qsort(group->Header.Children->Items, group->Header.Children->Count, sizeof(PVOID), PhpCompareProcessDisplayNodes);
+    }
+    qsort(ProcessDisplayRoots->Items, ProcessDisplayRoots->Count, sizeof(PVOID), PhpCompareProcessDisplayNodes);
+}
+
+BOOLEAN PhGetProcessGrouping(VOID)
+{
+    return ProcessGroupingEnabled;
+}
+
+static VOID PhpShowApplicationResourceColumns(VOID)
+{
+    for (ULONG id = ProcessTreeListCm.MinId; id < ProcessTreeListCm.NextId; id++)
+    {
+        PH_TREENEW_COLUMN column;
+        PPH_CM_COLUMN pluginColumn;
+        PH_PLUGIN_APPLICATION_GROUP_VALUE query;
+
+        if (!TreeNew_GetColumn(ProcessTreeListHandle, id, &column) || column.Visible || !column.Context)
+            continue;
+        pluginColumn = column.Context;
+        memset(&query, 0, sizeof(query));
+        query.SubId = pluginColumn->SubId;
+        query.View = PhApplicationGroupProcesses;
+        PhInvokeCallback(PhGetPluginCallback(pluginColumn->Plugin, PluginCallbackApplicationGroupValue), &query);
+        if (query.DefaultVisible)
+        {
+            column.Visible = TRUE;
+            TreeNew_SetColumn(ProcessTreeListHandle, TN_COLUMN_FLAG_VISIBLE, &column);
+        }
+    }
+}
+
+VOID PhSetProcessGrouping(_In_ BOOLEAN Enabled)
+{
+    if (ProcessGroupingEnabled == Enabled)
+        return;
+
+    PhDeselectAllProcessNodes();
+    TreeNew_SetFocusNode(ProcessTreeListHandle, NULL);
+    ProcessGroupingEnabled = Enabled;
+    if (!Enabled)
+        PhClearReference(&ProcessDisplayGroupIndex);
+    PhSetIntegerSetting(SETTING_GROUP_SAME_PROCESSES, Enabled);
+    PhInvalidateApplicationGroupCatalog();
+    if (Enabled && PhPluginsEnabled)
+        PhpShowApplicationResourceColumns();
+    PhInvalidateAllProcessNodes();
+    TreeNew_NodesStructured(ProcessTreeListHandle);
+
+    if (!Enabled && ProcessDisplayGroups)
+    {
+        for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+        {
+            PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+
+            PhpDestroyProcessDisplayGroup(group);
+        }
+        PhClearReference(&ProcessDisplayGroups);
+        PhClearReference(&ProcessDisplayRoots);
+    }
+    PhRefreshMiniInformationGrouping();
+    PhRefreshApplicationTreeGroupings();
+}
+
+static BOOLEAN PhpGetProcessDisplayGroupText(
+    _In_ PPHP_PROCESS_DISPLAY_GROUP Group,
+    _Inout_ PPH_TREENEW_GET_CELL_TEXT Cell
+    )
+{
+    ULONG column = Cell->Id;
+    PPH_PROCESS_ITEM item = Group->Header.ProcessItem;
+    PPH_STRING *text;
+    ULONG64 integer;
+    FLOAT decimal;
+    PHP_GROUP_VALUE_TYPE type;
+
+    PhInitializeEmptyStringRef(&Cell->Text);
+    type = PhpGetProcessDisplayTotal(&Group->Header, column, &integer, &decimal);
+    if (column >= PHPRTLC_MAXIMUM)
+    {
+        PPHP_PROCESS_DISPLAY_VALUE value = PhpFindProcessDisplayValue(Group, column);
+
+        if (!value || type == GroupValueNone)
+            return TRUE;
+        text = &value->Text;
+        if (!value->Available && !*text)
+            *text = PhCreateString(PhLocalizeString(L"N/A"));
+    }
+    else
+    {
+        text = &Group->Text[column];
+    }
+
+    if (!*text)
+    {
+        PH_FORMAT format[2];
+
+        if (type == GroupValueCpu)
+        {
+            decimal *= 100;
+            if (decimal >= PhMaxPrecisionLimit)
+            {
+                PhInitFormatF(&format[0], decimal, PhMaxPrecisionUnit);
+                *text = PhFormat(format, 1, 0);
+            }
+            else if (decimal && PhCsShowCpuBelow001)
+            {
+                PhInitFormatS(&format[0], L"< ");
+                PhInitFormatF(&format[1], PhMaxPrecisionLimit, PhMaxPrecisionUnit);
+                *text = PhFormat(format, 2, 0);
+            }
+        }
+        else if (type == GroupValueDecimal)
+        {
+            PhInitFormatF(&format[0], decimal, 2);
+            *text = PhFormat(format, 1, 0);
+        }
+        else if (type != GroupValueNone)
+        {
+            if (type == GroupValueRate || type == GroupValueRatePerSecond)
+            {
+                if (type == GroupValueRate)
+                    integer = PhProcessProviderElapsedMilliseconds ? integer * 1000 / PhProcessProviderElapsedMilliseconds : 0;
+                PhInitFormatSize(&format[0], integer);
+                PhInitFormatS(&format[1], L"/s");
+                *text = PhFormat(format, 2, 0);
+            }
+            else if (type == GroupValueSize)
+            {
+                *text = PhFormatSize(integer, ULONG_MAX);
+            }
+            else
+            {
+                PhInitFormatI64UGroupDigits(&format[0], integer);
+                *text = PhFormat(format, 1, 0);
+            }
+        }
+        else
+        {
+            PPH_STRING value = NULL;
+
+            switch (column)
+            {
+            case PHPRTLC_USERNAME:
+                value = item->UserName;
+                for (ULONG i = 0; i < Group->Header.Children->Count; i++)
+                {
+                    PPH_PROCESS_ITEM member = ((PPH_PROCESS_NODE)Group->Header.Children->Items[i])->ProcessItem;
+
+                    if (!item->Sid || !member->Sid || !PhEqualSid(item->Sid, member->Sid))
+                    {
+                        *text = PhCreateString(PhLocalizeString(L"Multiple users"));
+                        value = NULL;
+                        break;
+                    }
+                }
+                break;
+            case PHPRTLC_DESCRIPTION: value = Group->ApplicationName; break;
+            case PHPRTLC_COMPANYNAME: value = item->VersionInfo.CompanyName; break;
+            case PHPRTLC_VERSION: value = item->VersionInfo.FileVersion; break;
+            case PHPRTLC_FILENAME: value = Group->FileName; break;
+            }
+            if (value)
+                *text = PhReferenceObject(value);
+        }
+    }
+
+    Cell->Text = PhGetStringRef(*text);
+    Cell->Flags = TN_CACHE;
+    return TRUE;
+}
 
 CONST BOOLEAN PhProcessTreeListStateHighlighting = TRUE;
 static PPH_POINTER_LIST ProcessNodeStateList = NULL; // list of nodes which need to be processed
@@ -341,6 +1105,7 @@ VOID PhLoadSettingsProcessTreeList(
         SendMessage(TreeNew_GetTooltips(ProcessTreeListHandle), TTM_SETDELAYTIME, TTDT_AUTOPOP, MAXSHORT);
 
     PhLoadSettingsProcessTreeUpdateMask();
+    PhSetProcessGrouping(!!PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES));
 }
 
 VOID PhSaveSettingsProcessTreeList(
@@ -732,6 +1497,9 @@ VOID PhTickProcessNodes(
     BOOLEAN fullyInvalidated;
     RECT rect;
 
+    PhQuerySystemTime(&ProcessDisplaySampleTime);
+    PhInvalidateApplicationGroupSnapshot();
+
     // Header text invalidation (dmex)
 
     if (PhProcessTreeColumnHeaderCache)
@@ -763,7 +1531,7 @@ VOID PhTickProcessNodes(
 
     fullyInvalidated = FALSE;
 
-    if (PhCsSortRootProcesses || PhCsSortChildProcesses || ProcessTreeListSortOrder != NoSortOrder)
+    if (ProcessGroupingEnabled || PhCsSortRootProcesses || PhCsSortChildProcesses || ProcessTreeListSortOrder != NoSortOrder)
     {
         // Force a rebuild to sort the items.
         TreeNew_NodesStructured(ProcessTreeListHandle);
@@ -804,7 +1572,7 @@ static VOID PhpNeedGraphContext(
     )
 {
     // If we already have a graph context and it's the right size, then return immediately.
-    if (GraphContextWidth == Width && GraphContextHeight == Height)
+    if (GraphContext && GraphBits && GraphContextWidth == Width && GraphContextHeight == Height)
         return;
 
     if (GraphContext)
@@ -827,20 +1595,42 @@ static VOID PhpNeedGraphContext(
         GraphContext = NULL;
     }
 
-    GraphContextWidth = Width;
-    GraphContextHeight = Height;
+    GraphBits = NULL;
+    GraphContextWidth = 0;
+    GraphContextHeight = 0;
+    if (Width <= 0 || Height <= 0)
+        return;
 
     GraphContext = CreateCompatibleDC(hdc);
     if (!GraphContext)
         return;
     GraphBitmap = PhCreateDIBSection(hdc, PHBF_DIB, Width, Height, &GraphBits);
-    if (!GraphBitmap)
+    if (!GraphBitmap || !GraphBits)
     {
+        if (GraphBitmap)
+        {
+            DeleteBitmap(GraphBitmap);
+            GraphBitmap = NULL;
+        }
         DeleteDC(GraphContext);
         GraphContext = NULL;
+        GraphBits = NULL;
         return;
     }
     GraphOldBitmap = SelectBitmap(GraphContext, GraphBitmap);
+    if (!GraphOldBitmap || GraphOldBitmap == (HBITMAP)HGDI_ERROR)
+    {
+        DeleteBitmap(GraphBitmap);
+        DeleteDC(GraphContext);
+        GraphBitmap = NULL;
+        GraphContext = NULL;
+        GraphOldBitmap = NULL;
+        GraphBits = NULL;
+        return;
+    }
+
+    GraphContextWidth = Width;
+    GraphContextHeight = Height;
 }
 
 _Success_(return)
@@ -955,7 +1745,7 @@ VOID PhAggregateProcessFieldIfNeeded(
     _Inout_ PVOID AggregatedValue
     )
 {
-    if (!PhCsPropagateCpuUsage || ProcessNode->Node.Expanded || (!PhCsSortChildProcesses && ProcessTreeListSortOrder != NoSortOrder))
+    if (ProcessGroupingEnabled || !PhCsPropagateCpuUsage || ProcessNode->Node.Expanded || (!PhCsSortChildProcesses && ProcessTreeListSortOrder != NoSortOrder))
     {
         PhpAccumulateField(AggregatedValue, PTR_ADD_OFFSET(BaseAddress, FieldOffset), Type);
     }
@@ -1096,6 +1886,21 @@ static VOID PhpUpdateProcessNodeWindow(
 
         if (ProcessNode->ProcessItem->QueryHandle && !ProcessNode->ProcessItem->IsSubsystemProcess)
         {
+            if (ProcessNode->WindowHandle)
+            {
+                CLIENT_ID clientId;
+
+                // HWNDs are recycled; drop the cached window when it is gone or no longer
+                // belongs to this process so the next query picks up the new main window.
+                if (!IsWindow(ProcessNode->WindowHandle) ||
+                    !NT_SUCCESS(PhGetWindowClientId(ProcessNode->WindowHandle, &clientId)) ||
+                    clientId.UniqueProcess != ProcessNode->ProcessId)
+                {
+                    ProcessNode->WindowHandle = NULL;
+                    ProcessNode->WindowHung = FALSE;
+                }
+            }
+
             if (!ProcessNode->WindowHandle)
             {
                 ProcessNode->WindowHandle = PhGetProcessMainWindow(
@@ -1277,26 +2082,50 @@ static VOID PhpUpdateProcessNodeImage(
             if (NT_SUCCESS(PhLoadMappedImageHeaderPageSize(&ProcessNode->ProcessItem->FileName->sr, NULL, &mappedImage)))
 #endif
             {
-                ProcessNode->ImageMachine = mappedImage.NtHeaders->FileHeader.Machine;
-                ProcessNode->ImageTimeDateStamp = mappedImage.NtHeaders->FileHeader.TimeDateStamp;
-                ProcessNode->ImageCharacteristics = mappedImage.NtHeaders->FileHeader.Characteristics;
-
-                if (mappedImage.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC)
-                {
-                    ProcessNode->ImageSubsystem = ((PIMAGE_OPTIONAL_HEADER32)&mappedImage.NtHeaders->OptionalHeader)->Subsystem;
-                    ProcessNode->ImageDllCharacteristics = ((PIMAGE_OPTIONAL_HEADER32)&mappedImage.NtHeaders->OptionalHeader)->DllCharacteristics;
-                }
-                else if (mappedImage.Magic == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
-                {
-                    ProcessNode->ImageSubsystem = ((PIMAGE_OPTIONAL_HEADER64)&mappedImage.NtHeaders->OptionalHeader)->Subsystem;
-                    ProcessNode->ImageDllCharacteristics = ((PIMAGE_OPTIONAL_HEADER64)&mappedImage.NtHeaders->OptionalHeader)->DllCharacteristics;
-                }
-
+                USHORT imageMachine = IMAGE_FILE_MACHINE_UNKNOWN;
+                ULONG imageTimeDateStamp = 0;
+                USHORT imageCharacteristics = 0;
+                USHORT imageSubsystem = IMAGE_SUBSYSTEM_UNKNOWN;
+                USHORT imageDllCharacteristics = 0;
 #ifdef _ARM64_
-                if (ProcessNode->ImageMachine == IMAGE_FILE_MACHINE_AMD64 || ProcessNode->ImageMachine == IMAGE_FILE_MACHINE_ARM64)
-                    ProcessNode->ImageCHPEVersion = PhGetMappedImageCHPEVersion(&mappedImage);
+                ULONG imageCHPEVersion = 0;
 #endif
+                __try
+                {
+                    imageMachine = mappedImage.NtHeaders->FileHeader.Machine;
+                    imageTimeDateStamp = mappedImage.NtHeaders->FileHeader.TimeDateStamp;
+                    imageCharacteristics = mappedImage.NtHeaders->FileHeader.Characteristics;
 
+                    if (mappedImage.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC)
+                    {
+                        imageSubsystem = ((PIMAGE_OPTIONAL_HEADER32)&mappedImage.NtHeaders->OptionalHeader)->Subsystem;
+                        imageDllCharacteristics = ((PIMAGE_OPTIONAL_HEADER32)&mappedImage.NtHeaders->OptionalHeader)->DllCharacteristics;
+                    }
+                    else if (mappedImage.Magic == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
+                    {
+                        imageSubsystem = ((PIMAGE_OPTIONAL_HEADER64)&mappedImage.NtHeaders->OptionalHeader)->Subsystem;
+                        imageDllCharacteristics = ((PIMAGE_OPTIONAL_HEADER64)&mappedImage.NtHeaders->OptionalHeader)->DllCharacteristics;
+                    }
+#ifdef _ARM64_
+                    if (imageMachine == IMAGE_FILE_MACHINE_AMD64 || imageMachine == IMAGE_FILE_MACHINE_ARM64)
+                    {
+                        imageCHPEVersion = PhGetMappedImageCHPEVersion(&mappedImage);
+                    }
+#endif
+                }
+                __except (EXCEPTION_EXECUTE_HANDLER)
+                {
+                    NOTHING;
+                }
+
+                ProcessNode->ImageMachine = imageMachine;
+                ProcessNode->ImageTimeDateStamp = imageTimeDateStamp;
+                ProcessNode->ImageCharacteristics = imageCharacteristics;
+                ProcessNode->ImageSubsystem = imageSubsystem;
+                ProcessNode->ImageDllCharacteristics = imageDllCharacteristics;
+#ifdef _ARM64_
+                ProcessNode->ImageCHPEVersion = imageCHPEVersion;
+#endif
                 PhUnloadMappedImage(&mappedImage);
             }
         }
@@ -1966,8 +2795,9 @@ LONG PhpProcessTreeNewPostSortFunction(
         PPH_PROCESS_NODE node1 = Node1;
         PPH_PROCESS_NODE node2 = Node2;
 
-        if (node1->ProcessItem->ProcessSequenceNumber && node2->ProcessItem->ProcessSequenceNumber)
-            Result = uint64cmp(node1->ProcessItem->ProcessSequenceNumber, node2->ProcessItem->ProcessSequenceNumber);
+        // Missing sequence numbers form one partition; mixing sequence and index
+        // comparisons depending on the pair would break transitivity.
+        Result = uint64cmp(node1->ProcessItem->ProcessSequenceNumber, node2->ProcessItem->ProcessSequenceNumber);
 
         if (Result == 0 && node1->Node.Index != node2->Node.Index)
             Result = uintcmp(node1->Node.Index, node2->Node.Index);
@@ -3062,6 +3892,124 @@ BEGIN_SORT_FUNCTION(ShortUserName)
 }
 END_SORT_FUNCTION
 
+static _CoreCrtNonSecureSearchSortCompareFunction PhpGetProcessTreeSortFunction(_In_ ULONG Column)
+{
+    static CONST _CoreCrtNonSecureSearchSortCompareFunction sortFunctions[] =
+    {
+        SORT_FUNCTION(Name),
+        SORT_FUNCTION(Pid),
+        SORT_FUNCTION(Cpu),
+        SORT_FUNCTION(IoTotalRate),
+        SORT_FUNCTION(PrivateBytes),
+        SORT_FUNCTION(UserName),
+        SORT_FUNCTION(Description),
+        SORT_FUNCTION(CompanyName),
+        SORT_FUNCTION(Version),
+        SORT_FUNCTION(FileName),
+        SORT_FUNCTION(CommandLine),
+        SORT_FUNCTION(PeakPrivateBytes),
+        SORT_FUNCTION(WorkingSet),
+        SORT_FUNCTION(PeakWorkingSet),
+        SORT_FUNCTION(PrivateWs),
+        SORT_FUNCTION(SharedWs),
+        SORT_FUNCTION(ShareableWs),
+        SORT_FUNCTION(VirtualSize),
+        SORT_FUNCTION(PeakVirtualSize),
+        SORT_FUNCTION(PageFaults),
+        SORT_FUNCTION(SessionId),
+        SORT_FUNCTION(BasePriority), // Priority Class
+        SORT_FUNCTION(BasePriority),
+        SORT_FUNCTION(Threads),
+        SORT_FUNCTION(Handles),
+        SORT_FUNCTION(GdiHandles),
+        SORT_FUNCTION(UserHandles),
+        SORT_FUNCTION(IoRoRate),
+        SORT_FUNCTION(IoWRate),
+        SORT_FUNCTION(Integrity),
+        SORT_FUNCTION(IoPriority),
+        SORT_FUNCTION(PagePriority),
+        SORT_FUNCTION(StartTime),
+        SORT_FUNCTION(TotalCpuTime),
+        SORT_FUNCTION(KernelCpuTime),
+        SORT_FUNCTION(UserCpuTime),
+        SORT_FUNCTION(VerificationStatus),
+        SORT_FUNCTION(VerifiedSigner),
+        SORT_FUNCTION(Aslr),
+        SORT_FUNCTION(RelativeStartTime),
+        SORT_FUNCTION(Bits),
+        SORT_FUNCTION(Elevation),
+        SORT_FUNCTION(WindowTitle),
+        SORT_FUNCTION(WindowStatus),
+        SORT_FUNCTION(Cycles),
+        SORT_FUNCTION(CyclesDelta),
+        SORT_FUNCTION(Cpu), // CPU History
+        SORT_FUNCTION(PrivateBytes), // Private Bytes History
+        SORT_FUNCTION(IoTotalRate), // I/O History
+        SORT_FUNCTION(Dep),
+        SORT_FUNCTION(Virtualized),
+        SORT_FUNCTION(ContextSwitches),
+        SORT_FUNCTION(ContextSwitchesDelta),
+        SORT_FUNCTION(PageFaultsDelta),
+        SORT_FUNCTION(IoReads),
+        SORT_FUNCTION(IoWrites),
+        SORT_FUNCTION(IoOther),
+        SORT_FUNCTION(IoReadBytes),
+        SORT_FUNCTION(IoWriteBytes),
+        SORT_FUNCTION(IoOtherBytes),
+        SORT_FUNCTION(IoReadsDelta),
+        SORT_FUNCTION(IoWritesDelta),
+        SORT_FUNCTION(IoOtherDelta),
+        SORT_FUNCTION(OsContext),
+        SORT_FUNCTION(PagedPool),
+        SORT_FUNCTION(PeakPagedPool),
+        SORT_FUNCTION(NonPagedPool),
+        SORT_FUNCTION(PeakNonPagedPool),
+        SORT_FUNCTION(MinimumWorkingSet),
+        SORT_FUNCTION(MaximumWorkingSet),
+        SORT_FUNCTION(PrivateBytesDelta),
+        SORT_FUNCTION(Subsystem),
+        SORT_FUNCTION(PackageName),
+        SORT_FUNCTION(AppId),
+        SORT_FUNCTION(DpiAwareness),
+        SORT_FUNCTION(CfGuard),
+        SORT_FUNCTION(TimeStamp),
+        SORT_FUNCTION(FileModifiedTime),
+        SORT_FUNCTION(FileSize),
+        SORT_FUNCTION(Subprocesses),
+        SORT_FUNCTION(JobObjectId),
+        SORT_FUNCTION(Protection),
+        SORT_FUNCTION(DesktopInfo),
+        SORT_FUNCTION(Critical),
+        SORT_FUNCTION(HexPid),
+        SORT_FUNCTION(CpuCore),
+        SORT_FUNCTION(Cet),
+        SORT_FUNCTION(ImageCoherency),
+        SORT_FUNCTION(ErrorMode),
+        SORT_FUNCTION(CodePage),
+        SORT_FUNCTION(StartTime), // Timeline
+        SORT_FUNCTION(PowerThrottling),
+        SORT_FUNCTION(Architecture),
+        SORT_FUNCTION(ParentPid),
+        SORT_FUNCTION(ParentConsolePid),
+        SORT_FUNCTION(SharedCommit),
+        SORT_FUNCTION(PriorityBoost),
+        SORT_FUNCTION(CpuAverage),
+        SORT_FUNCTION(CpuKernel),
+        SORT_FUNCTION(CpuUser),
+        SORT_FUNCTION(GrantedAccess),
+        SORT_FUNCTION(TlsBitmapDelta),
+        SORT_FUNCTION(ReferenceDelta),
+        SORT_FUNCTION(LxssPid),
+        SORT_FUNCTION(StartKey),
+        SORT_FUNCTION(MitigationPolicies),
+        SORT_FUNCTION(Services),
+        SORT_FUNCTION(ShortUserName),
+        SORT_FUNCTION(IoTotalBytes),
+    };
+    static_assert(RTL_NUMBER_OF(sortFunctions) == PHPRTLC_MAXIMUM, "SortFunctions must equal maximum.");
+    return Column < PHPRTLC_MAXIMUM ? sortFunctions[Column] : NULL;
+}
+
 BOOLEAN NTAPI PhpProcessTreeNewCallback(
     _In_ HWND hwnd,
     _In_ PH_TREENEW_MESSAGE Message,
@@ -3071,6 +4019,119 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
     )
 {
     PPH_PROCESS_NODE node;
+    PPHP_PROCESS_DISPLAY_GROUP group = NULL;
+
+    if (Message == TreeNewDestroying)
+        PhClearReference(&ProcessDisplayGroupIndex);
+
+    if (ProcessGroupingEnabled)
+    {
+        if (Message == TreeNewGetChildren)
+        {
+            PPH_TREENEW_GET_CHILDREN children = Parameter1;
+
+            if (!children->Node)
+            {
+                PhpRebuildProcessDisplayGroups();
+                children->Children = (PPH_TREENEW_NODE *)ProcessDisplayRoots->Items;
+                children->NumberOfChildren = ProcessDisplayRoots->Count;
+            }
+            else
+            {
+                group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)children->Node);
+                children->Children = group ? (PPH_TREENEW_NODE *)group->Header.Children->Items : NULL;
+                children->NumberOfChildren = group ? group->Header.Children->Count : 0;
+            }
+            return TRUE;
+        }
+
+        // Do not forward synthetic headers to plugins that own process-node extensions.
+        switch (Message)
+        {
+        case TreeNewIsLeaf: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_IS_LEAF)Parameter1)->Node); break;
+        case TreeNewGetCellText: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_GET_CELL_TEXT)Parameter1)->Node); break;
+        case TreeNewGetNodeColor: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_GET_NODE_COLOR)Parameter1)->Node); break;
+        case TreeNewGetNodeFont: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_GET_NODE_FONT)Parameter1)->Node); break;
+        case TreeNewGetNodeIcon: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_GET_NODE_ICON)Parameter1)->Node); break;
+        case TreeNewGetCellTooltip: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_GET_CELL_TOOLTIP)Parameter1)->Node); break;
+        case TreeNewCustomDraw: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_CUSTOM_DRAW)Parameter1)->Node); break;
+        case TreeNewNodeExpanding:
+        case TreeNewNodeSelecting: group = PhpFindProcessDisplayGroup(Parameter1); break;
+        case TreeNewLeftClick:
+        case TreeNewRightClick:
+        case TreeNewRightDoubleClick:
+        case TreeNewLeftDoubleClick:
+        case TreeNewMiddleClick: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_MOUSE_EVENT)Parameter1)->Node); break;
+        case TreeNewContextMenu: group = PhpFindProcessDisplayGroup((PPH_PROCESS_NODE)((PPH_TREENEW_CONTEXT_MENU)Parameter1)->Node); break;
+        case TreeNewReorderBegin:
+        case TreeNewReorderOver:
+        case TreeNewReorderCommit:
+            ((PPH_TREENEW_REORDER_EVENT)Parameter1)->Allow = FALSE; // Grouping does not edit ancestry.
+            return TRUE;
+        }
+
+        if (Message == TreeNewIsLeaf)
+        {
+            ((PPH_TREENEW_IS_LEAF)Parameter1)->IsLeaf = !group;
+            return TRUE;
+        }
+
+        if (group)
+        {
+            switch (Message)
+            {
+            case TreeNewGetCellText:
+                return PhpGetProcessDisplayGroupText(group, Parameter1);
+            case TreeNewGetNodeIcon:
+                ((PPH_TREENEW_GET_NODE_ICON)Parameter1)->Icon = (HICON)(ULONG_PTR)group->Header.ProcessItem->SmallIconIndex;
+                return TRUE;
+            case TreeNewGetCellTooltip:
+                {
+                    PPH_TREENEW_GET_CELL_TOOLTIP tooltip = Parameter1;
+
+                    tooltip->Text = group->Tooltip->sr;
+                    if (tooltip->Column && tooltip->Column->Id >= PHPRTLC_MAXIMUM)
+                    {
+                        ULONG64 integer;
+                        FLOAT decimal;
+                        PPHP_PROCESS_DISPLAY_VALUE value;
+
+                        PhpGetProcessDisplayTotal(&group->Header, tooltip->Column->Id, &integer, &decimal);
+                        value = PhpFindProcessDisplayValue(group, tooltip->Column->Id);
+                        if (value && value->Type != GroupValueNone && !value->Available)
+                            PhInitializeStringRef(&tooltip->Text,
+                                PhLocalizeString(L"Statistics are unavailable. Check monitoring settings and access permissions."));
+                    }
+                    tooltip->Unfolding = FALSE;
+                }
+                return TRUE;
+            case TreeNewLeftDoubleClick:
+                TreeNew_SetNodeExpanded(hwnd, &group->Header.Node, !group->Header.Node.Expanded);
+                return TRUE;
+            case TreeNewContextMenu:
+                PhShowProcessContextMenu(PhMainWndHandle, Parameter1);
+                return TRUE;
+            case TreeNewMiddleClick:
+                if (GetKeyState(VK_CONTROL) >= 0)
+                    PhDeselectAllProcessNodes();
+                TreeNew_FocusMarkSelectNode(hwnd, &group->Header.Node);
+                return TRUE;
+            }
+            return TRUE;
+        }
+        else if (Message == TreeNewMiddleClick)
+        {
+            PPH_TREENEW_MOUSE_EVENT mouse = Parameter1;
+
+            if (mouse->Node)
+            {
+                if (GetKeyState(VK_CONTROL) >= 0)
+                    PhDeselectAllProcessNodes();
+                TreeNew_FocusMarkSelectNode(hwnd, mouse->Node);
+            }
+            return TRUE;
+        }
+    }
 
     if (PhCmForwardMessage(hwnd, Message, Parameter1, Parameter2, &ProcessTreeListCm))
         return TRUE;
@@ -3140,121 +4201,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
 
             if (sortList)
             {
-                static CONST _CoreCrtNonSecureSearchSortCompareFunction sortFunctions[] =
-                {
-                    SORT_FUNCTION(Name),
-                    SORT_FUNCTION(Pid),
-                    SORT_FUNCTION(Cpu),
-                    SORT_FUNCTION(IoTotalRate),
-                    SORT_FUNCTION(PrivateBytes),
-                    SORT_FUNCTION(UserName),
-                    SORT_FUNCTION(Description),
-                    SORT_FUNCTION(CompanyName),
-                    SORT_FUNCTION(Version),
-                    SORT_FUNCTION(FileName),
-                    SORT_FUNCTION(CommandLine),
-                    SORT_FUNCTION(PeakPrivateBytes),
-                    SORT_FUNCTION(WorkingSet),
-                    SORT_FUNCTION(PeakWorkingSet),
-                    SORT_FUNCTION(PrivateWs),
-                    SORT_FUNCTION(SharedWs),
-                    SORT_FUNCTION(ShareableWs),
-                    SORT_FUNCTION(VirtualSize),
-                    SORT_FUNCTION(PeakVirtualSize),
-                    SORT_FUNCTION(PageFaults),
-                    SORT_FUNCTION(SessionId),
-                    SORT_FUNCTION(BasePriority), // Priority Class
-                    SORT_FUNCTION(BasePriority),
-                    SORT_FUNCTION(Threads),
-                    SORT_FUNCTION(Handles),
-                    SORT_FUNCTION(GdiHandles),
-                    SORT_FUNCTION(UserHandles),
-                    SORT_FUNCTION(IoRoRate),
-                    SORT_FUNCTION(IoWRate),
-                    SORT_FUNCTION(Integrity),
-                    SORT_FUNCTION(IoPriority),
-                    SORT_FUNCTION(PagePriority),
-                    SORT_FUNCTION(StartTime),
-                    SORT_FUNCTION(TotalCpuTime),
-                    SORT_FUNCTION(KernelCpuTime),
-                    SORT_FUNCTION(UserCpuTime),
-                    SORT_FUNCTION(VerificationStatus),
-                    SORT_FUNCTION(VerifiedSigner),
-                    SORT_FUNCTION(Aslr),
-                    SORT_FUNCTION(RelativeStartTime),
-                    SORT_FUNCTION(Bits),
-                    SORT_FUNCTION(Elevation),
-                    SORT_FUNCTION(WindowTitle),
-                    SORT_FUNCTION(WindowStatus),
-                    SORT_FUNCTION(Cycles),
-                    SORT_FUNCTION(CyclesDelta),
-                    SORT_FUNCTION(Cpu), // CPU History
-                    SORT_FUNCTION(PrivateBytes), // Private Bytes History
-                    SORT_FUNCTION(IoTotalRate), // I/O History
-                    SORT_FUNCTION(Dep),
-                    SORT_FUNCTION(Virtualized),
-                    SORT_FUNCTION(ContextSwitches),
-                    SORT_FUNCTION(ContextSwitchesDelta),
-                    SORT_FUNCTION(PageFaultsDelta),
-                    SORT_FUNCTION(IoReads),
-                    SORT_FUNCTION(IoWrites),
-                    SORT_FUNCTION(IoOther),
-                    SORT_FUNCTION(IoReadBytes),
-                    SORT_FUNCTION(IoWriteBytes),
-                    SORT_FUNCTION(IoOtherBytes),
-                    SORT_FUNCTION(IoReadsDelta),
-                    SORT_FUNCTION(IoWritesDelta),
-                    SORT_FUNCTION(IoOtherDelta),
-                    SORT_FUNCTION(OsContext),
-                    SORT_FUNCTION(PagedPool),
-                    SORT_FUNCTION(PeakPagedPool),
-                    SORT_FUNCTION(NonPagedPool),
-                    SORT_FUNCTION(PeakNonPagedPool),
-                    SORT_FUNCTION(MinimumWorkingSet),
-                    SORT_FUNCTION(MaximumWorkingSet),
-                    SORT_FUNCTION(PrivateBytesDelta),
-                    SORT_FUNCTION(Subsystem),
-                    SORT_FUNCTION(PackageName),
-                    SORT_FUNCTION(AppId),
-                    SORT_FUNCTION(DpiAwareness),
-                    SORT_FUNCTION(CfGuard),
-                    SORT_FUNCTION(TimeStamp),
-                    SORT_FUNCTION(FileModifiedTime),
-                    SORT_FUNCTION(FileSize),
-                    SORT_FUNCTION(Subprocesses),
-                    SORT_FUNCTION(JobObjectId),
-                    SORT_FUNCTION(Protection),
-                    SORT_FUNCTION(DesktopInfo),
-                    SORT_FUNCTION(Critical),
-                    SORT_FUNCTION(HexPid),
-                    SORT_FUNCTION(CpuCore),
-                    SORT_FUNCTION(Cet),
-                    SORT_FUNCTION(ImageCoherency),
-                    SORT_FUNCTION(ErrorMode),
-                    SORT_FUNCTION(CodePage),
-                    SORT_FUNCTION(StartTime), // Timeline
-                    SORT_FUNCTION(PowerThrottling),
-                    SORT_FUNCTION(Architecture),
-                    SORT_FUNCTION(ParentPid),
-                    SORT_FUNCTION(ParentConsolePid),
-                    SORT_FUNCTION(SharedCommit),
-                    SORT_FUNCTION(PriorityBoost),
-                    SORT_FUNCTION(CpuAverage),
-                    SORT_FUNCTION(CpuKernel),
-                    SORT_FUNCTION(CpuUser),
-                    SORT_FUNCTION(GrantedAccess),
-                    SORT_FUNCTION(TlsBitmapDelta),
-                    SORT_FUNCTION(ReferenceDelta),
-                    SORT_FUNCTION(LxssPid),
-                    SORT_FUNCTION(StartKey),
-                    SORT_FUNCTION(MitigationPolicies),
-                    SORT_FUNCTION(Services),
-                    SORT_FUNCTION(ShortUserName),
-                    SORT_FUNCTION(IoTotalBytes),
-                };
                 _CoreCrtNonSecureSearchSortCompareFunction sortFunction;
-
-                static_assert(RTL_NUMBER_OF(sortFunctions) == PHPRTLC_MAXIMUM, "SortFunctions must equal maximum.");
 
                 if (!PhCmForwardSort(
                     (PPH_TREENEW_NODE *)sortList->Items,
@@ -3264,10 +4211,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
                     &ProcessTreeListCm
                     ))
                 {
-                    if (sortColumn < PHPRTLC_MAXIMUM)
-                        sortFunction = sortFunctions[sortColumn];
-                    else
-                        sortFunction = NULL;
+                    sortFunction = PhpGetProcessTreeSortFunction(sortColumn);
 
                     if (sortFunction)
                     {
@@ -3797,7 +4741,10 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
                     {
                         LARGE_INTEGER currentTime;
 
-                        PhQuerySystemTime(&currentTime);
+                        // Use the displayed sample time even when this column is first shown while paused
+                        if (!ProcessDisplaySampleTime.QuadPart)
+                            PhQuerySystemTime(&ProcessDisplaySampleTime);
+                        currentTime = ProcessDisplaySampleTime;
 
                         if (PhGetIntegerSetting(SETTING_ENABLE_SHORT_RELATIVE_START_TIME))
                         {
@@ -5169,7 +6116,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
             case PHPRTLC_IOHISTORY:
                 PhpNeedGraphContext(customDraw->Dc, drawInfo.Width, drawInfo.Height);
 
-                if (GraphBits)
+                if (GraphContext && GraphBits)
                 {
                     PhDrawGraphDirect(GraphContext, GraphBits, &drawInfo);
                     BitBlt(
@@ -5382,6 +6329,8 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
             default:
                 return FALSE;
             }
+
+            getHeaderText->Flags = TN_CACHE;
 
             // NOTE: Windows Task Manager doesn't loop subitems when summing the totals but instead just returns the system totals.
             // We should do the same for some columns like CPU when/if the below loop/aggregate fields becomes a performance issue. (dmex)
@@ -5932,11 +6881,14 @@ PPH_PROCESS_ITEM PhGetSelectedProcessItem(
     PPH_PROCESS_ITEM processItem = NULL;
     ULONG i;
 
+    if (PhIsProcessGroupSelection())
+        return NULL;
+
     for (i = 0; i < ProcessNodeList->Count; i++)
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        if (node->Node.Selected)
+        if (PhpIsProcessNodeActionable(node) && node->Node.Selected)
         {
             processItem = node->ProcessItem;
             break;
@@ -5961,7 +6913,7 @@ BOOLEAN PhGetSelectedProcessItems(
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        if (node->Node.Visible && node->Node.Selected)
+        if (PhpIsProcessDisplayMemberSelected(node))
         {
             PhAddItemArray(&array, &node->ProcessItem);
         }
@@ -5989,11 +6941,14 @@ PPH_PROCESS_NODE PhGetSelectedProcessNode(
     PPH_PROCESS_NODE processNode = NULL;
     ULONG i;
 
+    if (PhIsProcessGroupSelection())
+        return NULL;
+
     for (i = 0; i < ProcessNodeList->Count; i++)
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        if (node->Node.Visible && node->Node.Selected)
+        if (PhpIsProcessNodeActionable(node) && node->Node.Selected)
         {
             processNode = node;
             break;
@@ -6018,7 +6973,7 @@ BOOLEAN PhGetSelectedProcessNodes(
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        if (node->Node.Visible && node->Node.Selected)
+        if (PhpIsProcessDisplayMemberSelected(node))
             PhAddItemArray(&array, &node);
     }
 
@@ -6102,9 +7057,9 @@ VOID PhGetSelectedAndPropagateProcessItems(
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        if (node->Node.Visible && node->Node.Selected)
+        if (PhpIsProcessDisplayMemberSelected(node))
         {
-            if (PhCsPropagateCpuUsage && !node->Node.Expanded)
+            if (!ProcessGroupingEnabled && PhCsPropagateCpuUsage && !node->Node.Expanded)
             {
                 PhpAddAndPropagateProcessItems(&array, node);
             }
@@ -6124,6 +7079,15 @@ VOID PhDeselectAllProcessNodes(
     )
 {
     TreeNew_DeselectRange(ProcessTreeListHandle, 0, -1);
+
+    // Collapsed members can retain selection even though they have no flat index.
+    for (ULONG i = 0; i < ProcessNodeList->Count; i++)
+        ((PPH_PROCESS_NODE)ProcessNodeList->Items[i])->Node.Selected = FALSE;
+    if (ProcessDisplayGroups)
+    {
+        for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+            ((PPHP_PROCESS_DISPLAY_GROUP)ProcessDisplayGroups->Items[i])->Header.Node.Selected = FALSE;
+    }
 }
 
 VOID PhExpandAllProcessNodes(
@@ -6132,6 +7096,23 @@ VOID PhExpandAllProcessNodes(
 {
     ULONG i;
     BOOLEAN needsRestructure = FALSE;
+
+    if (ProcessGroupingEnabled && ProcessDisplayGroups)
+    {
+        for (i = 0; i < ProcessDisplayGroups->Count; i++)
+        {
+            PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+
+            group->Header.Node.Expanded = Expand;
+            if (!Expand)
+            {
+                for (ULONG j = 0; j < group->Header.Children->Count; j++)
+                    ((PPH_PROCESS_NODE)group->Header.Children->Items[j])->Node.Selected = FALSE;
+            }
+        }
+        TreeNew_NodesStructured(ProcessTreeListHandle);
+        return;
+    }
 
     for (i = 0; i < ProcessNodeList->Count; i++)
     {
@@ -6166,6 +7147,18 @@ VOID PhInvalidateAllProcessNodes(
         node->CpuGraphBuffers.Valid = FALSE;
         node->PrivateGraphBuffers.Valid = FALSE;
         node->IoGraphBuffers.Valid = FALSE;
+    }
+
+    if (ProcessDisplayGroups)
+    {
+        for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
+        {
+            PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
+
+            memset(group->Header.TextCache, 0, sizeof(group->Header.TextCache));
+            for (ULONG column = 1; column < PHPRTLC_MAXIMUM; column++)
+                PhClearReference(&group->Text[column]);
+        }
     }
 
     InvalidateRect(ProcessTreeListHandle, NULL, FALSE);
@@ -6217,7 +7210,18 @@ BOOLEAN PhSelectAndEnsureVisibleProcessNodes(
         if (!ProcessNodes[i]->Node.Visible)
             continue;
 
-        node = ProcessNodes[i]->Parent;
+        if (ProcessGroupingEnabled)
+        {
+            PPHP_PROCESS_DISPLAY_GROUP group = PhpFindProcessMemberGroup(ProcessNodes[i]);
+
+            if (group && !group->Header.Node.Expanded)
+            {
+                group->Header.Node.Expanded = TRUE;
+                needsRestructure = TRUE;
+            }
+        }
+
+        node = ProcessGroupingEnabled ? NULL : ProcessNodes[i]->Parent;
 
         while (node)
         {
@@ -6382,12 +7386,15 @@ VOID PhWriteProcessTree(
     PPH_LIST lines;
     ULONG i;
 
-    lines = PhGetProcessTreeListLines(
-        ProcessTreeListHandle,
-        ProcessNodeList->Count,
-        ProcessNodeRootList,
-        Mode
-        );
+    if (ProcessGroupingEnabled)
+        lines = PhGetGenericTreeNewLines(ProcessTreeListHandle, Mode);
+    else
+        lines = PhGetProcessTreeListLines(
+            ProcessTreeListHandle,
+            ProcessNodeList->Count,
+            ProcessNodeRootList,
+            Mode
+            );
 
     for (i = 0; i < lines->Count; i++)
     {
@@ -6408,8 +7415,9 @@ PPH_LIST PhDuplicateProcessNodeList(
 {
     PPH_LIST newList;
 
-    newList = PhCreateList(ProcessNodeList->Count);
-    PhInsertItemsList(newList, 0, ProcessNodeList->Items, ProcessNodeList->Count);
+    newList = PhCreateList(ProcessNodeList ? max(ProcessNodeList->Count, 1) : 1);
+    if (ProcessNodeList)
+        PhInsertItemsList(newList, 0, ProcessNodeList->Items, ProcessNodeList->Count);
 
     return newList;
 }

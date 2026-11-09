@@ -96,9 +96,10 @@
     ]
   },
   "SystemInformer/options.c": {
-    "sha256": "f5383b221842340a345797b082d58dcc4bc72d3156e9c1f502220741e45a2dd7",
+    "sha256": "ace255479bd1646e4a1c6c25c5f62bed7404f15ede23a32f6c663c69a80af90f",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7",
+      "SystemInformer/include/floatingball.h": "f4f060d4fe70b7643915450daca6dab622585690cb8b056324d2855ee33fa3c6"
     },
     "producers": [
       [
@@ -128,6 +129,26 @@
       [
         "ComboBox_AddString",
         "PhLocalizeStringContext(L\"theme-mode\", L\"Custom\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(metricLabels[i])"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(metricLabels[i])"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(L\"Do not show\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(metricLabels[i])"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(sectionLabels[i])"
       ]
     ]
   },
@@ -466,7 +487,7 @@
     ]
   },
   "plugins/ToolStatus/customizetb.c": {
-    "sha256": "9ebec596745c5226affd2f590df8cd31b7fab2d2a858b0a96c036a2690a845ec",
+    "sha256": "c5b5316b6b5153b688a571dfa316092c9cc5cbe9ce6438b96be5861a14c41974",
     "dependencies": {
       "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
     },
@@ -479,7 +500,8 @@
         "PhAddComboBoxStringsForDisplay",
         "(PCWSTR*)CustomizeSearchDisplayStrings"
       ]
-    ]
+    ],
+    "reason": "Pause-refresh customizer review: existing display/search option arrays still use ForDisplay helpers with static original identities. Initialization and CBN_SELCHANGE persist numeric selection indices; adding pause-button selective text and refresh-state synchronization does not change combo item storage, order or readback. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ToolStatus/options.c": {
     "sha256": "c430b39dcd4f5b6bd112d18aa35c78ced662fd8523b25360679ae5763fcf600b",
@@ -514,7 +536,7 @@
     ]
   },
   "tools/peview/options.c": {
-    "sha256": "1e9843b8fe311f7cb11e0f2a0d61a444392e81c05fd5938e1168bb8587bc97ee",
+    "sha256": "17ec08119166c6b4d074eb93414b4f08d5ad184f1e2fa7e13d874547aa51ed11",
     "dependencies": {
       "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
     },

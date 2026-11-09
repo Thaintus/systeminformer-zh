@@ -32,6 +32,9 @@
     <ClCompile Include="emenu.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="controls\emenudx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="error.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -119,7 +122,7 @@
     <ClCompile Include="tabnew.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="graphprp.c">
+    <ClCompile Include="controls\propwnd.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="treenew.c">
@@ -215,7 +218,7 @@
     <ClCompile Include="nativeflt.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="searchbox.c">
+    <ClCompile Include="controls\searchbox.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="guisuplistview.cpp">
@@ -257,7 +260,10 @@
     <ClCompile Include="base64.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="graphscroll.c">
+    <ClCompile Include="controls\graphbar.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="controls\scrollbar.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -358,6 +364,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\tabnewp.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\graphprp.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\treenew.h">
@@ -502,6 +511,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\base64.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\graphbar.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\graphscroll.h">

@@ -26,6 +26,121 @@ static PPH_STRING DiskTreeErrorText = NULL;
 
 static PPH_HASHTABLE DiskNodeHashtable = NULL; // hashtable of all nodes
 static PPH_LIST DiskNodeList = NULL; // list of all nodes
+static PPH_APPLICATION_TREE_GROUPING DiskApplicationGrouping;
+
+static BOOLEAN NTAPI EtpDiskApplicationIdentity(
+    _In_ PPH_TREENEW_NODE Node,
+    _Out_ PPH_STRING *Key,
+    _Out_ PPH_STRING *Name,
+    _In_opt_ PVOID Context
+    )
+{
+    PET_DISK_NODE node = (PET_DISK_NODE)Node;
+    PET_DISK_ITEM disk = node->DiskItem;
+    PPH_PROCESS_ITEM process = disk->ProcessItem;
+    PPH_PROCESS_RECORD record = disk->ProcessRecord;
+
+    *Key = NULL;
+    *Name = NULL;
+    if (process && !(process->State & PH_PROCESS_ITEM_REMOVED) &&
+        (!record || record->CreateTime.QuadPart == process->CreateTime.QuadPart))
+    {
+        if (PhGetProcessApplicationIdentity(process, Key, Name))
+        {
+            PhSwapReference(&node->ApplicationKey, *Key);
+            PhSwapReference(&node->ApplicationName, *Name);
+            return TRUE;
+        }
+    }
+    if (node->ApplicationKey)
+    {
+        *Key = PhReferenceObject(node->ApplicationKey);
+        *Name = PhReferenceObject(node->ApplicationName);
+        return TRUE;
+    }
+    if (record && !PhIsNullOrEmptyString(record->FileName))
+    {
+        if (!PhGetFileApplicationIdentity(record->FileName, Key, Name))
+        {
+            PhMoveReference(Key, PhFormatString(L"process:%p:%I64u", record->ProcessId, record->CreateTime.QuadPart));
+            PhSwapReference(Name, record->ProcessName);
+        }
+        PhSwapReference(&node->ApplicationKey, *Key);
+        PhSwapReference(&node->ApplicationName, *Name);
+        return TRUE;
+    }
+    *Key = PhFormatString(L"disk-record:%p", disk);
+    *Name = PhReferenceObject(node->ProcessNameText);
+    return TRUE;
+}
+
+static VOID NTAPI EtpDiskApplicationValue(
+    _In_ PPH_LIST Nodes,
+    _Inout_ PPH_APPLICATION_GROUP_VALUE Value,
+    _In_opt_ PVOID Context
+    )
+{
+    ULONG64 samples = 0;
+    DOUBLE responseTime = 0;
+
+    switch (Value->Column)
+    {
+    case ETDSTNC_READRATEAVERAGE:
+    case ETDSTNC_WRITERATEAVERAGE:
+    case ETDSTNC_TOTALRATEAVERAGE:
+    case ETDSTNC_READRATE:
+    case ETDSTNC_WRITERATE:
+    case ETDSTNC_TOTALRATE:
+        Value->Type = PhApplicationGroupValueRate;
+        Value->Available = EtEtwEnabled && EtEtwStatus == ERROR_SUCCESS && EtRateIntervalMs != 0 &&
+            InterlockedCompareExchange(&EtEtwConsumerActive, FALSE, FALSE) != FALSE;
+        break;
+    case ETDSTNC_READBYTES:
+    case ETDSTNC_WRITEBYTES:
+    case ETDSTNC_TOTALBYTES:
+        Value->Type = PhApplicationGroupValueSize;
+        Value->Available = EtEtwEnabled && EtEtwStatus == ERROR_SUCCESS &&
+            InterlockedCompareExchange(&EtEtwConsumerActive, FALSE, FALSE) != FALSE;
+        break;
+    case ETDSTNC_RESPONSETIME:
+        Value->Type = PhApplicationGroupValueDecimal;
+        break;
+    default:
+        return;
+    }
+
+    for (ULONG i = 0; i < Nodes->Count; i++)
+    {
+        PET_DISK_ITEM item = ((PET_DISK_NODE)Nodes->Items[i])->DiskItem;
+        ULONG64 read = item->HistoryCount ? item->ReadHistory[item->HistoryPosition] : 0;
+        ULONG64 write = item->HistoryCount ? item->WriteHistory[item->HistoryPosition] : 0;
+
+        switch (Value->Column)
+        {
+        case ETDSTNC_READRATEAVERAGE: Value->Integer += item->ReadAverage; break;
+        case ETDSTNC_WRITERATEAVERAGE: Value->Integer += item->WriteAverage; break;
+        case ETDSTNC_TOTALRATEAVERAGE: Value->Integer += item->ReadAverage + item->WriteAverage; break;
+        case ETDSTNC_READRATE: Value->Integer += read; break;
+        case ETDSTNC_WRITERATE: Value->Integer += write; break;
+        case ETDSTNC_TOTALRATE: Value->Integer += read + write; break;
+        case ETDSTNC_READBYTES: Value->Integer += item->ReadTotal; break;
+        case ETDSTNC_WRITEBYTES: Value->Integer += item->WriteTotal; break;
+        case ETDSTNC_TOTALBYTES: Value->Integer += item->ReadTotal + item->WriteTotal; break;
+        case ETDSTNC_RESPONSETIME:
+            responseTime += item->ResponseTimeTotal;
+            samples += item->ResponseTimeCount;
+            break;
+        }
+    }
+    if (Value->Type == PhApplicationGroupValueRate)
+        Value->Integer = EtCalculateRate(Value->Integer);
+    if (Value->Column == ETDSTNC_RESPONSETIME)
+    {
+        Value->Available = samples != 0 && EtEtwEnabled && EtEtwStatus == ERROR_SUCCESS &&
+            InterlockedCompareExchange(&EtEtwConsumerActive, FALSE, FALSE) != FALSE;
+        Value->Decimal = samples ? (FLOAT)(responseTime / samples) : 0;
+    }
+}
 
 static PH_PROVIDER_EVENT_QUEUE EtpDiskEventQueue;
 static PH_CALLBACK_REGISTRATION DiskItemAddedRegistration;
@@ -85,7 +200,8 @@ BOOLEAN EtpDiskPageCallback(
             ULONG thinRows;
             ULONG treelistBorder;
             ULONG treelistCustomColors;
-            PH_TREENEW_CREATEPARAMS treelistCreateParams = { 0 };
+            PH_TREENEW_CREATEPARAMS treelistCreateParams = { sizeof(PH_TREENEW_CREATEPARAMS) };
+            RECT clientRect = { 0 };
 
             thinRows = PhGetIntegerSetting(SETTING_THIN_ROWS) ? TN_STYLE_THIN_ROWS : 0;
             treelistBorder = (PhGetIntegerSetting(SETTING_TREE_LIST_BORDER_ENABLE) && !!PhGetIntegerSetting(SETTING_TREE_LIST_BORDER_ENABLE)) ? WS_BORDER : 0;
@@ -98,14 +214,18 @@ BOOLEAN EtpDiskPageCallback(
                 treelistCreateParams.SelectionColor = PhGetIntegerSetting(SETTING_TREE_LIST_CUSTOM_COLOR_SELECTION);
             }
 
+            // Create the tree with the tab page container client area so the first layout
+            // and paint use the final size.
+            PhGetClientRect(Parameter2, &clientRect);
+
             WindowHandle = PhCreateWindow(
                 PH_TREENEW_CLASSNAME,
                 NULL,
                 WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | TN_STYLE_ICONS | TN_STYLE_DOUBLE_BUFFERED | thinRows | treelistBorder | treelistCustomColors,
-                0,
-                0,
-                0,
-                0,
+                clientRect.left,
+                clientRect.top,
+                clientRect.right - clientRect.left,
+                clientRect.bottom - clientRect.top,
                 Parameter2,
                 NULL,
                 NULL,
@@ -339,6 +459,20 @@ VOID EtInitializeDiskTreeList(
     TreeNew_SetTriState(WindowHandle, TRUE);
     TreeNew_SetRedraw(WindowHandle, TRUE);
 
+    {
+        PH_APPLICATION_TREE_CONFIG config = { 0 };
+
+        config.TreeHandle = WindowHandle;
+        config.View = PhApplicationGroupDisk;
+        config.Nodes = DiskNodeList;
+        config.NameColumn = ETDSTNC_NAME;
+        config.NativeColumnCount = ETDSTNC_MAXIMUM;
+        config.NativeCallback = EtpDiskTreeNewCallback;
+        config.IdentityCallback = EtpDiskApplicationIdentity;
+        config.ValueCallback = EtpDiskApplicationValue;
+        DiskApplicationGrouping = PhCreateApplicationTreeGrouping(&config);
+    }
+
     EtLoadSettingsDiskTreeList(WindowHandle);
 }
 
@@ -471,6 +605,8 @@ VOID EtRemoveDiskNode(
 
     if (DiskNode->ProcessNameText) PhDereferenceObject(DiskNode->ProcessNameText);
     if (DiskNode->TooltipText) PhDereferenceObject(DiskNode->TooltipText);
+    PhClearReference(&DiskNode->ApplicationKey);
+    PhClearReference(&DiskNode->ApplicationName);
 
     PhDereferenceObject(DiskNode->DiskItem);
 
@@ -493,7 +629,7 @@ VOID EtUpdateDiskNode(
     PhClearReference(&DiskNode->TooltipText);
 
     PhInvalidateTreeNewNode(&DiskNode->Node, TN_CACHE_ICON);
-    TreeNew_NodesStructured(DiskTreeNewHandle);
+    TreeNew_InvalidateNode(DiskTreeNewHandle, &DiskNode->Node);
 }
 
 /**
@@ -516,7 +652,10 @@ VOID EtTickDiskNodes(
         PhClearReference(&node->TooltipText);
     }
 
-    InvalidateRect(DiskTreeNewHandle, NULL, FALSE);
+    if (PhIsApplicationGroupingEnabled())
+        TreeNew_NodesStructured(DiskTreeNewHandle);
+    else
+        InvalidateRect(DiskTreeNewHandle, NULL, FALSE);
 }
 
 #define SORT_FUNCTION(Column) EtpDiskTreeNewCompare##Column
@@ -663,6 +802,15 @@ BOOLEAN NTAPI EtpDiskTreeNewCallback(
     )
 {
     PET_DISK_NODE node;
+
+    if (Message == TreeNewDestroying && DiskApplicationGrouping)
+    {
+        PhDeleteApplicationTreeGrouping(DiskApplicationGrouping);
+        DiskApplicationGrouping = NULL;
+    }
+    if (PhHandleApplicationTreeGrouping(DiskApplicationGrouping, Message, Parameter1, Parameter2,
+        DiskTreeNewSortColumn, DiskTreeNewSortOrder))
+        return TRUE;
 
     switch (Message)
     {
@@ -1218,6 +1366,7 @@ VOID EtSelectAndEnsureVisibleDiskNode(
     if (!DiskNode->Node.Visible)
         return;
 
+    PhExpandApplicationTreeNode(DiskApplicationGrouping, &DiskNode->Node);
     TreeNew_FocusMarkSelectNode(DiskTreeNewHandle, &DiskNode->Node);
 }
 
@@ -1599,6 +1748,10 @@ VOID NTAPI EtpOnDiskItemsUpdated(
     ULONG count;
     ULONG i;
 
+    // Preserve queued additions and removals while the displayed sample is paused
+    if (!SystemInformer_GetUpdateAutomatically())
+        return;
+
     events = PhFlushProviderEventQueue(&EtpDiskEventQueue, RunId, &count);
 
     if (events)
@@ -1674,6 +1827,22 @@ BOOLEAN NTAPI EtpSearchDiskListFilterCallback(
 
     if (!ToolStatusInterface->GetSearchMatchHandle())
         return TRUE;
+
+    if (PhIsApplicationGroupingEnabled())
+    {
+        PPH_STRING key;
+        PPH_STRING name;
+        BOOLEAN match = FALSE;
+
+        if (EtpDiskApplicationIdentity(Node, &key, &name, NULL))
+        {
+            match = !PhIsNullOrEmptyString(name) && wordMatch(&name->sr);
+            PhClearReference(&key);
+            PhClearReference(&name);
+        }
+        if (match)
+            return TRUE;
+    }
 
     if (wordMatch(&diskNode->ProcessNameText->sr))
         return TRUE;

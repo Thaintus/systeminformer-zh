@@ -15,6 +15,7 @@
 
 #include <extmgr.h>
 #include <sysinfo.h>
+#include <procgrp.h>
 #include <miniinfo.h>
 
 // begin_phapppub
@@ -98,8 +99,21 @@ typedef enum _PH_PLUGIN_CALLBACK
     PluginCallbackTreeNewMessage = 4, // PPH_PLUGIN_TREENEW_MESSAGE Message [main/properties thread]
     PluginCallbackPhSvcRequest = 5, // PPH_PLUGIN_PHSVC_REQUEST Message [phsvc thread]
     PluginCallbackMenuHook = 6, // PH_PLUGIN_MENU_HOOK_INFORMATION MenuHookInfo [menu thread]
+    PluginCallbackApplicationGroupValue, // PPH_PLUGIN_APPLICATION_GROUP_VALUE [main thread]
     PluginCallbackMaximum
 } PH_PLUGIN_CALLBACK, *PPH_PLUGIN_CALLBACK;
+
+typedef struct _PH_PLUGIN_APPLICATION_GROUP_VALUE
+{
+    ULONG SubId;
+    PH_APPLICATION_GROUP_VIEW View;
+    PPH_LIST Nodes; // Real nodes of the indicated view, borrowed during this callback
+    PH_APPLICATION_GROUP_VALUE_TYPE Type; // Numeric aggregates; text belongs to native view callbacks
+    ULONG64 Integer;
+    FLOAT Decimal;
+    BOOLEAN Available;
+    BOOLEAN DefaultVisible;
+} PH_PLUGIN_APPLICATION_GROUP_VALUE, *PPH_PLUGIN_APPLICATION_GROUP_VALUE;
 
 // Provider events
 

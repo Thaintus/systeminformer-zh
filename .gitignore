@@ -155,11 +155,15 @@ repomix-output.*
 build/output/
 plugins-extra/
 sdk/
+!SystemInformer/sdk/
+SystemInformer/sdk/*
+!SystemInformer/sdk/readme.zh-CN.txt
 target/
 tools/thirdparty/vcpkg_installed/*
 
 bin-cmake/
 build-*/
+cmake-build-*/
 **/node_modules/
 .idea/
 localization/validation/

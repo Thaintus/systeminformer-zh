@@ -211,14 +211,28 @@ PH_STRINGREF NTAPI PhLocalizeStringRef(
     return PhLocalizeStringRefContext(NULL, EnglishText);
 }
 
+static INT PhpCompareLocalizationStringRef(
+    _In_ PCPH_STRINGREF Text,
+    _In_ PCWSTR Key
+    )
+{
+    SIZE_T textLength = Text->Length / sizeof(WCHAR);
+    SIZE_T keyLength = PhCountStringZ(Key);
+    INT comparison = wmemcmp(Text->Buffer, Key, min(textLength, keyLength));
+
+    if (comparison != 0)
+        return comparison;
+    return textLength < keyLength ? -1 : textLength > keyLength ? 1 : 0;
+}
+
 PH_STRINGREF NTAPI PhLocalizeStringRefContext(
     _In_opt_ PCWSTR Context,
     _In_opt_ PCPH_STRINGREF EnglishText
     )
 {
     PH_STRINGREF result = { 0 };
-    PPH_STRING copy;
-    PCWSTR translated;
+    SIZE_T low;
+    SIZE_T high;
 
     if (!EnglishText)
         return result;
@@ -230,14 +244,46 @@ PH_STRINGREF NTAPI PhLocalizeStringRefContext(
         EnglishText->Length % sizeof(WCHAR) != 0)
         return result;
 
-    // A counted reference may point to a slice without a trailing NUL. The
-    // temporary copy bounds the dictionary lookup and is never returned.
-    copy = PhCreateString2(EnglishText);
-    translated = PhLocalizeStringContext(Context, copy->Buffer);
+    // Compare the counted slice directly; neither hits nor misses need a copy.
+    if (Context)
+    {
+        low = 0;
+        high = RTL_NUMBER_OF(PhpLocalizationContextTable);
+        while (low < high)
+        {
+            SIZE_T middle = low + (high - low) / 2;
+            INT comparison = wcscmp(Context, PhpLocalizationContextTable[middle].Context);
 
-    if (translated != copy->Buffer)
-        PhInitializeStringRefLongHint(&result, translated);
+            if (comparison == 0)
+                comparison = PhpCompareLocalizationStringRef(EnglishText, PhpLocalizationContextTable[middle].English);
+            if (comparison == 0)
+            {
+                PhInitializeStringRefLongHint(&result, PhpLocalizationContextTable[middle].Chinese);
+                return result;
+            }
+            if (comparison < 0)
+                high = middle;
+            else
+                low = middle + 1;
+        }
+    }
 
-    PhDereferenceObject(copy);
+    low = 0;
+    high = RTL_NUMBER_OF(PhpLocalizationTable);
+    while (low < high)
+    {
+        SIZE_T middle = low + (high - low) / 2;
+        INT comparison = PhpCompareLocalizationStringRef(EnglishText, PhpLocalizationTable[middle].English);
+
+        if (comparison == 0)
+        {
+            PhInitializeStringRefLongHint(&result, PhpLocalizationTable[middle].Chinese);
+            return result;
+        }
+        if (comparison < 0)
+            high = middle;
+        else
+            low = middle + 1;
+    }
     return result;
 }

@@ -1,0 +1,101 @@
+"""Compile current application grouping C with real phlib objects and fake UI endpoints."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[3]
+TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|L?"(?:[^"\\]|\\.)*"|L?\'(?:[^\'\\]|\\.)*\'|[{}]', re.S)
+
+
+def function(source, name):
+    match = re.search(r'^(?:static )?(?:VOID|BOOLEAN|ULONG64|ULONG|NTSTATUS|int __cdecl)\s+(?:NTAPI )?' + name + r'\([^;{}]*\)\s*\{', source, re.M)
+    if not match:
+        raise ValueError('Missing production definition ' + name)
+    depth = 0
+    for token in TOKEN.finditer(source, source.index('{', match.start())):
+        if token[0] == '{':
+            depth += 1
+        elif token[0] == '}':
+            depth -= 1
+            if not depth:
+                return source[match.start():token.end()]
+    raise ValueError('Unclosed production definition ' + name)
+
+
+def telemetry():
+    directory = ROOT / 'plugins/ExtendedTools'
+    header = (directory / 'exttools.h').read_text('utf-8-sig')
+    tree = (directory / 'treeext.c').read_text('utf-8-sig')
+    disk = (directory / 'disktab.c').read_text('utf-8-sig')
+    parts = ['\n'.join(re.findall(r'^#define (?:ETPRTNC_|ETNETNC_|ETDSTNC_|HISTORY_SIZE)\w*[^\n]*', header, re.M))]
+    for name in ('ET_DISK_ITEM', 'ET_DISK_NODE'):
+        parts.append(re.search(r'typedef struct _' + name + r'\s*\{.*?\} ' + name + r', \*P' + name + ';', header, re.S)[0])
+    # Telemetry sources are mocks; the classifier, node types and aggregation bodies are production code
+    for name, body in [('ET_PROCESS_BLOCK', function(tree, 'EtApplicationGroupValueCallback')),
+                       ('ET_NETWORK_BLOCK', function(tree, 'EtpQueryNetworkApplicationValue'))]:
+        fields = sorted(set(re.findall(r'block->(\w+)', body)))
+        declarations = []
+        for field in fields:
+            kind = 'PH_UINT64_DELTA' if re.search(r'block->' + field + r'\.', body) else ('FLOAT' if field.endswith('NodeUtilization') else 'ULONG64')
+            declarations.append(kind + ' ' + field + ';')
+        parts.append('typedef struct { ' + ' '.join(declarations) + ' } ' + name + ', *P' + name + ';')
+    parts.append('''static BOOLEAN EtEtwEnabled, EtDiskCountersEnabled, EtGpuEnabled, EtNpuEnabled, EtFwEnabled;
+static ULONG EtEtwStatus, EtRateIntervalMs, EtWindowsVersion;
+static volatile LONG EtEtwConsumerActive;
+static ET_PROCESS_BLOCK ProcessSamples[2];
+static ET_NETWORK_BLOCK NetworkSamples[2];
+static PPH_PROCESS_ITEM SampleProcesses[2];
+static PET_PROCESS_BLOCK EtGetProcessBlock(PPH_PROCESS_ITEM Item) { return &ProcessSamples[Item == SampleProcesses[0] ? 0 : 1]; }
+static PET_NETWORK_BLOCK EtGetNetworkBlock(PPH_NETWORK_ITEM Item) { return &NetworkSamples[Item->ProcessId == UlongToHandle(1) ? 0 : 1]; }
+''')
+    parts += [function((directory / 'utils.c').read_text('utf-8-sig'), 'EtCalculateRate'),
+              function(tree, 'EtpQueryNetworkApplicationValue'), function(tree, 'EtApplicationGroupValueCallback'),
+              function(disk, 'EtpDiskApplicationIdentity'), function(disk, 'EtpDiskApplicationValue')]
+    return '\n\n'.join(parts).encode('utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--arch', choices=('x64', 'x86'), default='x64')
+    parser.add_argument('--configuration', choices=('Debug', 'Release'), default='Release')
+    parser.add_argument('--vcvars', type=Path, default=Path('C:/BuildTools/ScrcpyGUI/VC/Auxiliary/Build/vcvarsall.bat'))
+    args = parser.parse_args()
+    captures = {name: (ROOT / 'SystemInformer' / name).read_bytes() for name in ('procgrp.c', 'appgroup.c')}
+    captures['telemetry'] = telemetry()
+    captures['native'] = function((ROOT / 'SystemInformer/procprv.c').read_text('utf-8-sig'), 'PhpUpdateProcessNetworkCounters').encode('utf-8')
+    process_tree = (ROOT / 'SystemInformer/proctree.c').read_text('utf-8-sig')
+    captures['displayhash'] = '\n\n'.join(function(process_tree, name) for name in
+        ('PhpApplicationDisplayGroupEqual', 'PhpApplicationDisplayGroupHash')).encode('utf-8')
+    captures['etw'] = function((ROOT / 'plugins/ExtendedTools/etwmon.c').read_text('utf-8-sig'), 'EtpEtwMonitorThreadStart').encode('utf-8')
+    mini = (ROOT / 'SystemInformer/miniinfo.c').read_text('utf-8-sig')
+    assign = mini[mini.index('case MiListSectionAssignSortData:', mini.index('BOOLEAN PhMipCpuListSectionCallback')):]
+    assign = assign[assign.index('{'):assign.index('\n        return TRUE;')]
+    captures['mini'] = ('static VOID TestCpuAssign(PVOID Parameter1) { do ' + assign + ' while (0); }\n' + '\n'.join(function(mini, name) for name in ('PhMipCpuListSectionProcessCompareFunction', 'PhMipCpuListSectionNodeCompareFunction'))).encode('utf-8')
+    with tempfile.TemporaryDirectory(prefix='si-application-groups-', ignore_cleanup_errors=True) as directory:
+        work = Path(directory)
+        for name, contents in captures.items():
+            (work / (name + '.inc')).write_bytes(contents)
+        (work / 'fixture.c').write_bytes((Path(__file__).parent / 'test_application_groups.c').read_bytes())
+        suffix = '64' if args.arch == 'x64' else '32'
+        command = ['cl', '/nologo', '/W3', '/std:clatest', '/utf-8', '/Gz', '/D_PHLIB_', '/DUNICODE', '/D_UNICODE']
+        command += ['/MTd', '/DDEBUG', '/D_DEBUG'] if args.configuration == 'Debug' else ['/MT']
+        command += ['/I' + str(ROOT / path) for path in ('SystemInformer/include', 'phlib/include', 'phnt/include', 'kphlib/include')]
+        command += ['fixture.c', '/link', '/LIBPATH:' + str(ROOT / ('phlib/bin/' + args.configuration + suffix))]
+        command += ['phlib.lib', 'winhttp.lib', 'ntdll.lib', 'kernel32.lib', 'user32.lib', 'gdi32.lib', 'gdiplus.lib', 'winspool.lib', 'comdlg32.lib', 'advapi32.lib', 'shell32.lib', 'ole32.lib', 'oleaut32.lib', 'uuid.lib', 'odbc32.lib', 'odbccp32.lib', '/out:fixture.exe']
+        script = '@echo off\ncall "' + str(args.vcvars) + '" ' + args.arch + ' >nul\nif errorlevel 1 exit /b %errorlevel%\n'
+        script += subprocess.list2cmdline(command) + '\nexit /b %errorlevel%\n'
+        (work / 'compile.cmd').write_text(script, encoding='utf-8')
+        subprocess.run([os.environ.get('ComSpec', 'cmd'), '/d', '/c', str(work / 'compile.cmd')], cwd=work, check=True)
+        subprocess.run([str(work / 'fixture.exe')], cwd=work, check=True)
+    for name, contents in captures.items():
+        print(name, 'SHA256:', hashlib.sha256(contents).hexdigest())
+    print('Scope: production classifier and detail grouping adapter; real phlib objects, fake UI, no application launch')
+
+
+if __name__ == '__main__':
+    main()
+

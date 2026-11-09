@@ -306,6 +306,21 @@ VOID PhAddDefaultSettings(
     PhpAddIntegerSetting(SETTING_SHOW_HEX_ID, L"0");
     PhpAddIntegerSetting(SETTING_SORT_CHILD_PROCESSES, L"0");
     PhpAddIntegerSetting(SETTING_SORT_ROOT_PROCESSES, L"0");
+    PhpAddIntegerSetting(SETTING_GROUP_SAME_PROCESSES, L"0");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_ENABLED, L"0");
+    PhpAddIntegerPairSetting(SETTING_FLOATING_BALL_POSITION, L"0,0");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_POSITION_VALID, L"0");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_DOCK_EDGE, L"0");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_PRIMARY_METRIC, L"0");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_SECONDARY_METRIC, L"1");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_RING_METRIC, L"0");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_SIZE, L"54"); // 84 logical pixels
+    PhpAddScalableIntegerPairSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SIZE, L"@96|380,400");
+    PhpAddStringSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SECTION, L"");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_OPACITY, L"64"); // 100 percent
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_ANIMATION, L"1");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_SNAP_TO_EDGE, L"1");
+    PhpAddIntegerSetting(SETTING_FLOATING_BALL_CLICK_SECTION, L"0");
     PhpAddIntegerSetting(SETTING_START_HIDDEN, L"0");
     PhpAddIntegerSetting(SETTING_SYSINFO_MINIMUM_GRAPH_HEIGHT, L"96"); // 150
     PhpAddIntegerSetting(SETTING_SYSINFO_WINDOW_SCROLL_ENABLED, L"0");

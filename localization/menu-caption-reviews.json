@@ -1,6 +1,6 @@
 {
   "SystemInformer/actions.c": {
-    "sha256": "500265d0a4ee28a8bce9712057cda41b51aebb063c07027ad544fad8e6060e89",
+    "sha256": "8f7e2e9df1abe9f94c72c95fefbf59d218902fd768c44b095fddf7dc225f80cf",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -272,7 +272,7 @@
     "dependencies": {}
   },
   "SystemInformer/mainwnd.c": {
-    "sha256": "9aabeeee646ba6fc163f0f8ffea348fb887c3d28fba3dc700189e5e25b9abe89",
+    "sha256": "e4e5c7a8d8ec0e63f2306b6c4a0bf379525903e0b521b54829460612b81ee979",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -388,6 +388,14 @@
       ],
       [
         "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Floating monitor\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Group by application\")"
+      ],
+      [
+        "PhCreateEMenuItem",
         "L\"<section placeholder>\""
       ],
       [
@@ -468,7 +476,7 @@
       ],
       [
         "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Refresh a&utomatically\\bF6\")"
+        "PhMwpUpdateAutomatically ? PhLocalizeString(L\"&Pause refreshing\\bF6\") : PhLocalizeString(L\"&Resume refreshing\\bF6\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -699,6 +707,10 @@
         "PhAllocateCopy(newText->Buffer, newText->Length + sizeof(WCHAR))"
       ],
       [
+        "PhModifyEMenuItem",
+        "PhMwpUpdateAutomatically ? (PWSTR)PhLocalizeString(L\"&Pause refreshing\\bF6\") : (PWSTR)PhLocalizeString(L\"&Resume refreshing\\bF6\")"
+      ],
+      [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"&Priority class\")"
       ],
@@ -771,7 +783,8 @@
         "escapedName->Buffer"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh menu review: creation and modification select localized Pause/Resume captions with the existing F6 shortcut and ID_VIEW_UPDATEAUTOMATICALLY identity. The paused title suffix uses lookup; refresh disabling and provider-state synchronization do not change other caption producers or menu ownership. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/memcfg.c": {
     "sha256": "8ab3aab8cf3ecccf0e877b8a2fd1fcca14c771eefd3dd80942cf82e7961a7204",
@@ -842,7 +855,7 @@
     "dependencies": {}
   },
   "SystemInformer/memmod.c": {
-    "sha256": "dfb990a09d0369dce1a66b6461be4de26238751469874c09d4bdbb8a531f6f22",
+    "sha256": "e7c4bf4b1e5710b9cfe5e049f375b0a6b0f71bfa7c5cc80018bd0b919c3f1e28",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -936,7 +949,7 @@
     "dependencies": {}
   },
   "SystemInformer/miniinfo.c": {
-    "sha256": "042c0701dbc1b3c6b542b860c65f65b5a3d87ce12ebb14bb44e9d977adc64f56",
+    "sha256": "b09b24ccfc9f0ecad2b269f2b3d794c9b317ead667909a055c86ddbb76bb490a",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1003,10 +1016,11 @@
         "(PWSTR)PhLocalizeString(L\"&Go to processes\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Shared-host mini-menu source review: multi-member host-image groups expose the existing localized navigation item only; representative-process and plugin menu actions are skipped. Caption producers are unchanged. Static review only; no runtime acceptance. Pause-refresh review: global automatic-state guards and coalesced update messages retain the existing localized mini-menu captions, numeric command IDs and section-name ownership. The refresh item is disabled while globally paused. Static pause review only; this does not establish runtime or GUI acceptance. Runtime optimization review: hidden built-in lists skip rebuilding and release their owned groups/rows; the explicit hidden-notification flag avoids relying on the previous window-visible state. Selected PID/create-time identity is retained, suspended popup ownership is respected, and third-party list callbacks keep their original update path. Menu caption producers, translated section names and command identities are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified."
   },
   "SystemInformer/mwpgnet.c": {
-    "sha256": "d7a8c511a0c0672ab5c0b49137404be3552de37f4fe85d0a48624cecd3649979",
+    "sha256": "02eb2b258ff2ab83ee0f968fe929f84131af000b1fc83c072ae75d6271794067",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1033,10 +1047,11 @@
         "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Pause-refresh review: selected-page provider boosting and queued event consumption are gated by the existing automatic-refresh state. Menu caption expressions and their command/record identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/mwpgproc.c": {
-    "sha256": "eb13d6da13c8419550f2251c29d7d9ce58a0b97044f68cb1687ad4d0ec20ab1c",
+    "sha256": "d1bcec0aecb34c99eb3061bf06b7e91f560930fb56a683f79d301063e43df946",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1353,12 +1368,17 @@
       [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
+      ],
+      [
+        "PhModifyEMenuItem",
+        "PhDuplicateStringZ(PhLocalizeString(L\"Terminate selected groups and processes\\bDel\"))"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued process events remain pending while display refresh is paused. Existing menu captions, user-defined command names and menu-context identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/mwpgsrv.c": {
-    "sha256": "d7d54187509cd5ccf0ace7df4261a56336bda8b0ab750378f707b269910a7504",
+    "sha256": "7c701c3a297e4ad3bdce45d145c7a50209dde21fa96a0d2c9fa74516d7dff6b2",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1477,7 +1497,8 @@
         "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued service events remain pending while display refresh is paused. Existing localized service action captions and numeric command/service identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/notifico.c": {
     "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
@@ -1548,7 +1569,7 @@
     "dependencies": {}
   },
   "SystemInformer/options.c": {
-    "sha256": "f5383b221842340a345797b082d58dcc4bc72d3156e9c1f502220741e45a2dd7",
+    "sha256": "ace255479bd1646e4a1c6c25c5f62bed7404f15ede23a32f6c663c69a80af90f",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1600,7 +1621,7 @@
     "dependencies": {}
   },
   "SystemInformer/plugin.c": {
-    "sha256": "410c873540d571db7c7101c8bd99a09ece9281105f48ecb348da5a516eec2c5f",
+    "sha256": "168932c5448acc7547c4437b3fcfa6c6186eb2785874e70d812338374d5332e8",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2188,7 +2209,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgstat.c": {
-    "sha256": "aff493b003e65a5bdeb6ca0e645fa8632d8f9e73e0091fb82fef670b66fdfeb9",
+    "sha256": "87b3fa5876791430423b50ac3e16e6168f460e7a327f83b4e6ec2f97923c8039",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2735,7 +2756,7 @@
     ],
     "dependencies": {}
   },
-  "phlib/graphscroll.c": {
+  "phlib/controls/scrollbar.c": {
     "sha256": "ccb5de518355409d8ae58f5434b3605755f0cd32ab7494fd341bdd3e4d294fb7",
     "producers": [
       [
@@ -2769,7 +2790,7 @@
     ],
     "dependencies": {}
   },
-  "phlib/searchbox.c": {
+  "phlib/controls/searchbox.c": {
     "sha256": "0ff205a8dba7ffecee32abf104e6158b5157548ce7da99a38cbed95a10270cc9",
     "producers": [
       [
@@ -3030,7 +3051,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/disktab.c": {
-    "sha256": "2f65bb9f932528461428306eae923ffb5e14667b81557c250242db2108c0dffb",
+    "sha256": "6914e07c49f941539760811eed8c3d27d8f31e6aa117b1d89e5a84e98d31955e",
     "producers": [
       [
         "PhModifyEMenuItem",
@@ -3057,7 +3078,8 @@
         "PhLocalizeString(L\"&Copy\\bCtrl+C\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued disk events remain pending while display refresh is paused. Disk-menu captions and raw process/file identity are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ExtendedTools/firmware.c": {
     "sha256": "d161a7e4baad5d594d0fa3006093c57b7d69b0e6e811814f52ab0227a8d7ad5d",
@@ -3206,7 +3228,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/main.c": {
-    "sha256": "3f9422d367916055612dc05951f3d990e49ba6045c8356105314a44c1c6feab4",
+    "sha256": "d3eee470672243b1274a41ae36e8772d5373b4b7b44786cb158fa22d03bc1298",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3285,7 +3307,8 @@
         "PhLocalizeString(L\"Ser&vices\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Runtime optimization review: process-block initialization defers only GPU column text-cache allocation until display. GPU counters, menu caption producers, translated labels and command identities are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified."
   },
   "plugins/ExtendedTools/npudetails.c": {
     "sha256": "1026ee3995521b460180b9cd0130aced973a75f94f2b381f2cdce98d603e6764",
@@ -3598,7 +3621,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/devicetree.c": {
-    "sha256": "4485f59780d6b39b48a88f4533f7157fd015796b6059badf496e6d3d57b255ac",
+    "sha256": "0c1fc89e67b5dfdd63ccedddbd468ff06e189835f652e416cc20b4f30b64c803",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4058,7 +4081,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/main.c": {
-    "sha256": "66497cc331add6eb2cfe2990cb43f21e45f2108a9afb5c272bb0529117b963e5",
+    "sha256": "9ce92b227a8d03202f567bac07e580ac9e1c49d34e9fef7c8398905aca1cb686",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4197,7 +4220,8 @@
         "PhLocalizeString(L\"Customize...\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Pause-refresh toolbar-menu review: overflow labels continue through ToolbarGetText, including localized Pause/Resume text for PHAPP_ID_VIEW_UPDATEAUTOMATICALLY; checked state means paused and Refresh is disabled. The F6 tooltip branches both use lookup and bounded copying. Callback synchronization changes state, not command identity or caption ownership. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ToolStatus/statusbar.c": {
     "sha256": "cd0f6de11f19053b7e907ff8b3b0a054e3c8b112b082bd7bd54a74c400b83a93",
@@ -4964,5 +4988,50 @@
       ]
     ],
     "dependencies": {}
+  },
+  "SystemInformer/floatingball.c": {
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"CPU information\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Memory information\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"I/O information\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Floating monitor settings...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Show main window\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Hide floating monitor\")"
+      ]
+    ],
+    "dependencies": {},
+    "sha256": "d9d317c1011f3338112aa27d41ba8e3ed2572cc2867f2fed8f9e08fcd1127c2d",
+    "reason": "Pause-refresh review: sample capture, posted updates and value animation honor global pause state. Menu-caption producers and numeric menu command identities are unchanged; dragging and hover remain independent of sampled values. Static pause review only; this does not establish runtime or GUI acceptance. Runtime optimization review: bounded back-buffer/font/pen caches and conditional redraw avoid rebuilding identical output. Menu caption expressions, localized metric labels and numeric command identities are unchanged. Tooltip updates first format a bounded temporary buffer, compare display text and copy into the persistent tooltip buffer; no raw settings or identifiers are translated. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified."
+  },
+  "SystemInformer/appgroup.c": {
+    "sha256": "70994a0d19fc50f89a95ba57081c171844dae7262a38dcc81aa4187b33119677",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "group->Node.Expanded ? PhLocalizeString(L\"Collapse\") : PhLocalizeString(L\"Expand\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "reason": "Header menu contains only localized Expand/Collapse and Copy. IDs 1/2 remain local commands; a retained context survives nested destruction. No header is passed to process/service/connection/file mutation actions. Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Runtime optimization review: numeric application-group values are formatted only when requested for display. The localized Expand/Collapse/Copy menu and its numeric actions, raw application names and retained context ownership are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified. Release 1.3.0 grouping fix review: technical group keys now use a WCHAR hash with PhUpcaseUnicodeChar, matching case-insensitive identity comparison for Unicode paths. Display names, translated labels, typed value formatting and cell-text ownership are unchanged. Build and native regression evidence is recorded separately."
   }
 }

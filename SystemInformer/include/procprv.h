@@ -234,7 +234,8 @@ typedef struct _PH_PROCESS_ITEM
             ULONG IsPowerThrottling : 1;
             ULONG IsSystemProcess : 1;
             ULONG IsSecureSystem : 1;
-            ULONG Spare : 3;
+            ULONG NetworkCountersValid : 1;
+            ULONG Spare : 2;
         };
     };
 
@@ -323,6 +324,11 @@ typedef struct _PH_PROCESS_ITEM
     HANDLE FreezeHandle;
     PPEB PebBaseAddress;
 
+// end_phapppub
+    PPH_STRING ApplicationOwnerKey;
+    PPH_STRING ApplicationOwnerName;
+    PPH_STRING ApplicationOwnerDirectory;
+// begin_phapppub
 } PH_PROCESS_ITEM, *PPH_PROCESS_ITEM;
 // end_phapppub
 

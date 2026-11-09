@@ -1031,16 +1031,6 @@ static VOID PhpFormatProcessStatisticsEnergyMicroJoules(
     _In_ ULONG64 Value
     );
 
-static VOID PhpFormatProcessStatisticsEnergyNanoJoules(
-    _In_ NMLVDISPINFO* Entry,
-    _In_ ULONG64 Value
-    );
-
-static VOID PhpFormatProcessStatisticsEnergyMilliWattSeconds(
-    _In_ NMLVDISPINFO* Entry,
-    _In_ ULONG64 Value
-    );
-
 static VOID PhpFormatProcessStatisticsEnergyJoules(
     _In_ NMLVDISPINFO* Entry,
     _In_ DOUBLE Joules
@@ -1219,55 +1209,6 @@ static VOID PhpFormatProcessStatisticsEnergyMicroJoules(
         wcsncpy_s(Entry->item.pszText, Entry->item.cchTextMax, string->Buffer, _TRUNCATE);
         PhDereferenceObject(string);
     }
-}
-
-static VOID PhpFormatProcessStatisticsEnergyNanoJoules(
-    _In_ NMLVDISPINFO* Entry,
-    _In_ ULONG64 Value
-    )
-{
-    PH_FORMAT format[2];
-    WCHAR buffer[PH_INT64_STR_LEN_1 + 16];
-    ULONG64 nJ;
-
-    if (Value == 0)
-    {
-        wcsncpy_s(Entry->item.pszText, Entry->item.cchTextMax, L"", _TRUNCATE);
-        return;
-    }
-
-    // Check for overflow before multiplying by 1000
-    if (Value > (MAXULONG64 / 1000))
-        nJ = MAXULONG64;
-    else
-        nJ = Value * 1000;
-
-    PhInitFormatI64UGroupDigits(&format[0], nJ);
-    PhInitFormatS(&format[1], L" nJ");
-
-    if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-        wcsncpy_s(Entry->item.pszText, Entry->item.cchTextMax, buffer, _TRUNCATE);
-}
-
-static VOID PhpFormatProcessStatisticsEnergyMilliWattSeconds(
-    _In_ NMLVDISPINFO* Entry,
-    _In_ ULONG64 Value
-    )
-{
-    PH_FORMAT format[2];
-    WCHAR buffer[PH_INT64_STR_LEN_1 + 16];
-
-    if (Value == 0)
-    {
-        wcsncpy_s(Entry->item.pszText, Entry->item.cchTextMax, L"", _TRUNCATE);
-        return;
-    }
-
-    PhInitFormatFD(&format[0], (DOUBLE)Value / 1000.0, 3);
-    PhInitFormatS(&format[1], L" mW*s");
-
-    if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-        wcsncpy_s(Entry->item.pszText, Entry->item.cchTextMax, buffer, _TRUNCATE);
 }
 
 static VOID PhpFormatProcessStatisticsEnergyJoules(

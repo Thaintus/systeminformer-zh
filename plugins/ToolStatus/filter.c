@@ -20,6 +20,16 @@ BOOLEAN SearchWordMatchStringRefCallback(
     return PhSearchControlMatch(SearchMatchHandle, Text);
 }
 
+// Consume the two references returned by the shared application identity helpers
+static BOOLEAN SearchApplicationName(_In_opt_ PPH_STRING Key, _In_opt_ PPH_STRING Name)
+{
+    BOOLEAN match = !PhIsNullOrEmptyString(Name) && PhSearchControlMatch(SearchMatchHandle, &Name->sr);
+
+    PhClearReference(&Key);
+    PhClearReference(&Name);
+    return match;
+}
+
 _Function_class_(PH_TN_FILTER_FUNCTION)
 BOOLEAN ProcessTreeFilterCallback(
     _In_ PPH_TREENEW_NODE Node,
@@ -30,6 +40,15 @@ BOOLEAN ProcessTreeFilterCallback(
 
     if (!SearchMatchHandle)
         return TRUE;
+
+    if (PhIsApplicationGroupingEnabled())
+    {
+        PPH_STRING key;
+        PPH_STRING name;
+
+        if (PhGetProcessApplicationIdentity(processNode->ProcessItem, &key, &name) && SearchApplicationName(key, name))
+            return TRUE;
+    }
 
     if (!PhIsNullOrEmptyString(processNode->ProcessItem->ProcessName))
     {
@@ -363,6 +382,15 @@ BOOLEAN ServiceTreeFilterCallback(
     if (!SearchMatchHandle)
         return TRUE;
 
+    if (PhIsApplicationGroupingEnabled())
+    {
+        PPH_STRING key;
+        PPH_STRING name;
+
+        if (PhGetServiceApplicationIdentity(serviceNode->ServiceItem, &key, &name) && SearchApplicationName(key, name))
+            return TRUE;
+    }
+
     if (PhSearchControlMatch(SearchMatchHandle, PhGetServiceTypeString(serviceNode->ServiceItem->Type)))
         return TRUE;
 
@@ -490,6 +518,15 @@ BOOLEAN NetworkTreeFilterCallback(
 
     if (!SearchMatchHandle)
         return TRUE;
+
+    if (PhIsApplicationGroupingEnabled())
+    {
+        PPH_STRING key;
+        PPH_STRING name;
+
+        if (PhGetNetworkApplicationIdentity(networkNode->NetworkItem, &key, &name) && SearchApplicationName(key, name))
+            return TRUE;
+    }
 
     if (!PhIsNullOrEmptyString(networkNode->ProcessNameText))
     {

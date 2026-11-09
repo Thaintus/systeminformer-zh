@@ -65,6 +65,7 @@ DEFINE_GUID(StackWalkGuid_I, 0xdef2fe46, 0x7bd6, 0x4b80, 0xbd, 0x94, 0xf5, 0x7f,
 
 BOOLEAN EtEtwEnabled = FALSE;
 ULONG EtEtwStatus = ERROR_SUCCESS;
+volatile LONG EtEtwConsumerActive = FALSE;
 static UNICODE_STRING EtpSharedKernelLoggerName = RTL_CONSTANT_STRING(KERNEL_LOGGER_NAME);
 static UNICODE_STRING EtpPrivateKernelLoggerName = RTL_CONSTANT_STRING(L"SiKernelTraceSession");
 static TRACEHANDLE EtpSessionHandle = INVALID_PROCESSTRACE_HANDLE;
@@ -675,11 +676,21 @@ NTSTATUS EtpEtwMonitorThreadStart(
 
         if (traceHandle != INVALID_PROCESSTRACE_HANDLE)
         {
+            EtEtwStatus = ERROR_SUCCESS;
+            InterlockedExchange(&EtEtwConsumerActive, TRUE);
             while (!EtpEtwExiting && (result = ProcessTrace(&traceHandle, 1, NULL, NULL)) == ERROR_SUCCESS)
                 NOTHING;
 
+            InterlockedExchange(&EtEtwConsumerActive, FALSE);
             CloseTrace(traceHandle);
         }
+        else
+        {
+            result = GetLastError();
+            if (result == ERROR_SUCCESS)
+                result = ERROR_GEN_FAILURE;
+        }
+        EtEtwStatus = result;
 
         if (EtpEtwExiting)
             break;
@@ -690,9 +701,8 @@ NTSTATUS EtpEtwMonitorThreadStart(
             EtStartEtwSession();
         }
 
-        // Some error occurred, so sleep for a while before trying again.
-        // Don't sleep if we just successfully started a session, though.
-        if (!EtpStartedSession)
+        // A failed consumer must back off even when its trace session still exists
+        if (result != ERROR_SUCCESS || !EtpStartedSession)
             PhDelayExecution(250);
     }
 

@@ -1077,8 +1077,13 @@ VOID Test_localization(
     {
         WCHAR bounded[] = { L'L', L'o', L'w' };
         WCHAR unknown[] = { L'x', L'y', L'z' };
+        WCHAR embedded[] = { L'L', L'o', L'w', L'\0', L'x' };
+        WCHAR prefix[] = { L'L', L'o' };
         PH_STRINGREF low = { sizeof(bounded), bounded };
         PH_STRINGREF miss = { sizeof(unknown), unknown };
+        PH_STRINGREF embeddedRef = { sizeof(embedded), embedded };
+        PH_STRINGREF prefixRef = { sizeof(prefix), prefix };
+        PH_STRINGREF oddRef = { sizeof(bounded) - 1, bounded };
         PH_STRINGREF result;
 
         PhInitializeLocalization(PH_LANGUAGE_CHINESE_SIMPLIFIED);
@@ -1086,11 +1091,75 @@ VOID Test_localization(
         assert(PhEqualStringRef2(&result, L"\x4f4e", FALSE));
         result = PhLocalizeStringRefContext(L"typed-value", &miss);
         assert(result.Buffer == unknown && result.Length == sizeof(unknown));
+        result = PhLocalizeStringRefContext(L"typed-value", &embeddedRef);
+        assert(result.Buffer == embedded && result.Length == sizeof(embedded));
+        result = PhLocalizeStringRefContext(L"typed-value", &prefixRef);
+        assert(result.Buffer == prefix && result.Length == sizeof(prefix));
+        result = PhLocalizeStringRefContext(L"typed-value", &oddRef);
+        assert(result.Buffer == bounded && result.Length == sizeof(bounded) - 1);
         result = PhLocalizeStringRefContext(L"typed-value", NULL);
         assert(!result.Buffer && !result.Length);
         PhInitializeLocalization(PH_LANGUAGE_ENGLISH);
         result = PhLocalizeStringRefContext(L"typed-value", &low);
         assert(result.Buffer == bounded && result.Length == sizeof(bounded));
+    }
+
+    // A guard page proves the counted lookup never reads a terminator beyond the slice.
+    {
+        SYSTEM_INFO systemInfo;
+        PBYTE pages;
+        DWORD oldProtect;
+        PH_STRINGREF text;
+        PH_STRINGREF result;
+
+        GetSystemInfo(&systemInfo);
+        pages = VirtualAlloc(NULL, (SIZE_T)systemInfo.dwPageSize * 2, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        assert(pages);
+        assert(VirtualProtect(pages + systemInfo.dwPageSize, systemInfo.dwPageSize, PAGE_NOACCESS, &oldProtect));
+        text.Length = 3 * sizeof(WCHAR);
+        text.Buffer = (PWSTR)(pages + systemInfo.dwPageSize - text.Length);
+        memcpy(text.Buffer, L"Low", text.Length);
+        PhInitializeLocalization(PH_LANGUAGE_CHINESE_SIMPLIFIED);
+        result = PhLocalizeStringRefContext(L"typed-value", &text);
+        assert(PhEqualStringRef2(&result, L"\x4f4e", FALSE));
+        memcpy(text.Buffer, L"xyz", text.Length);
+        result = PhLocalizeStringRefContext(L"typed-value", &text);
+        assert(result.Buffer == text.Buffer && result.Length == text.Length);
+        assert(VirtualFree(pages, 0, MEM_RELEASE));
+    }
+
+    // Exercise every dictionary key through the counted lookup and context fallback.
+    {
+        static const struct { PCWSTR English; PCWSTR Chinese; } entries[] =
+        {
+#include "../../../phlib/localization_table.h"
+        };
+#define PHP_LOCALIZATION_CONTEXT_ENTRIES
+        static const struct { PCWSTR Context; PCWSTR English; PCWSTR Chinese; } contexts[] =
+        {
+#include "../../../phlib/localization_table.h"
+        };
+#undef PHP_LOCALIZATION_CONTEXT_ENTRIES
+        PH_STRINGREF text;
+        PH_STRINGREF result;
+
+        for (ULONG i = 0; i < RTL_NUMBER_OF(entries); i++)
+        {
+            PhInitializeStringRef(&text, entries[i].English);
+            result = PhLocalizeStringRef(&text);
+            assert(PhEqualStringRef2(&result, entries[i].Chinese, FALSE));
+            result = PhLocalizeStringRefContext(L"missing-test-context", &text);
+            assert(PhEqualStringRef2(&result, entries[i].Chinese, FALSE));
+        }
+        for (ULONG i = 0; i < RTL_NUMBER_OF(contexts); i++)
+        {
+            PhInitializeStringRef(&text, contexts[i].English);
+            result = PhLocalizeStringRefContext(contexts[i].Context, &text);
+            assert(PhEqualStringRef2(&result, contexts[i].Chinese, FALSE));
+        }
+        PhInitializeLocalization(PH_LANGUAGE_ENGLISH);
+        printf("Counted localization: %zu global keys, %zu context keys, fallback and guard-page boundaries passed.\n",
+            RTL_NUMBER_OF(entries), RTL_NUMBER_OF(contexts));
     }
 
     // Round-trip both existing file formats without touching real user settings.

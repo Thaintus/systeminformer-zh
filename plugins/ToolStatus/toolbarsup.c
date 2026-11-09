@@ -11,6 +11,15 @@
 
 #include "toolstatus.h"
 
+static BOOLEAN RebarUseCustomTheme(VOID)
+{
+    HIGHCONTRAST highContrast = { sizeof(HIGHCONTRAST) };
+
+    return EnableThemeSupport &&
+        SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(highContrast), &highContrast, 0) &&
+        !(highContrast.dwFlags & HCF_HIGHCONTRASTON);
+}
+
 /**
  * Inserts a new band into the rebar control.
  *
@@ -45,16 +54,14 @@ BOOLEAN RebarBandInsert(
 
     // Color the band background so the area not covered by a transparent/auto-sized
     // child (e.g. the space to the right of the menu bar band, which the rebar
-    // stretches to fill the row) matches the dark theme instead of showing the
-    // default system band color.
-    if (EnableThemeSupport)
+    // stretches to fill the row) matches the active light, dark or custom palette.
+    if (RebarUseCustomTheme())
     {
         const PH_WINDOW_THEME_PALETTE* palette = PhGetWindowThemePalette();
 
         rebarBandInfo.fMask |= RBBIM_COLORS;
         rebarBandInfo.clrFore = palette->TextColor;
-        // Light theme: match the white command bar background drawn by the menu bar/toolbar.
-        rebarBandInfo.clrBack = ToolbarIsDarkTheme() ? palette->BackgroundColor : GetSysColor(COLOR_WINDOW);
+        rebarBandInfo.clrBack = palette->BackgroundColor;
     }
 
     ULONG index = SearchboxHandle ? RebarBandToIndex(REBAR_BAND_ID_SEARCHBOX) : ULONG_MAX;
@@ -77,6 +84,7 @@ VOID RebarUpdateBandColors(
     )
 {
     ULONG count;
+    BOOLEAN customTheme = RebarUseCustomTheme();
 
     if (!RebarHandle)
         return;
@@ -92,12 +100,12 @@ VOID RebarUpdateBandColors(
         rebarBandInfo.cbSize = sizeof(REBARBANDINFO);
         rebarBandInfo.fMask = RBBIM_COLORS;
 
-        if (EnableThemeSupport)
+        if (customTheme)
         {
             const PH_WINDOW_THEME_PALETTE* palette = PhGetWindowThemePalette();
 
             rebarBandInfo.clrFore = palette->TextColor;
-            rebarBandInfo.clrBack = ToolbarIsDarkTheme() ? palette->BackgroundColor : GetSysColor(COLOR_WINDOW);
+            rebarBandInfo.clrBack = palette->BackgroundColor;
         }
         else
         {

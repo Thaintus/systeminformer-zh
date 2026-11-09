@@ -345,6 +345,25 @@ PhGetThreadXStateFeatures(
     _Out_ PULONG64 FeatureMask
     );
 
+// IA32_U_CET MSR bits.
+#define PH_CET_U_SH_STK_EN 0x1
+#define PH_CET_U_WR_SHSTK_EN 0x2
+#define PH_CET_U_ENDBR_EN 0x4
+#define PH_CET_U_LEG_IW_EN 0x8
+#define PH_CET_U_NO_TRACK_EN 0x10
+#define PH_CET_U_SUPPRESS_DIS 0x20
+#define PH_CET_U_SUPPRESS 0x400
+#define PH_CET_U_TRACKER 0x800
+#define PH_CET_U_LEG_BITMAP_BASE_MASK 0xFFFFFFFFFFFFF000ULL
+
+PHLIBAPI
+NTSTATUS
+NTAPI
+PhGetThreadCetUserState(
+    _In_ HANDLE ThreadHandle,
+    _Out_ PXSAVE_CET_U_FORMAT CetUserState
+    );
+
 #if defined(_ARM64_)
 PHLIBAPI
 NTSTATUS
@@ -7900,7 +7919,7 @@ PhGetFileMotw(
 PHLIBAPI
 NTSTATUS
 NTAPI
-PhCreateWaitableTimer(
+PhCreateHighResolutionTimer(
     _Out_ PHANDLE TimerHandle,
     _In_ ACCESS_MASK DesiredAccess,
     _In_ TIMER_TYPE TimerType
@@ -7909,13 +7928,10 @@ PhCreateWaitableTimer(
 PHLIBAPI
 NTSTATUS
 NTAPI
-PhSetWaitableTimer(
+PhSetHighResolutionTimer(
     _In_ HANDLE TimerHandle,
     _In_ PLARGE_INTEGER DueTime,
-    _In_opt_ PLARGE_INTEGER Period,
-    _In_opt_ PTIMER_APC_ROUTINE TimerApcRoutine,
-    _In_opt_ PVOID TimerContext,
-    _In_ BOOLEAN ResumeTimer
+    _In_opt_ PLARGE_INTEGER Period
     );
 
 #define PH_WINDOW_TIMER_DEFAULT 0xF

@@ -230,6 +230,277 @@ VOID StatusBarShowMenu(
     PhDestroyEMenu(menu);
 }
 
+#define STATUSBAR_METRIC_PROC_PROPERTY L"ToolStatus.StatusBarMetricOriginalProc"
+
+static BOOLEAN StatusBarUseMetricStyle(VOID)
+{
+    HIGHCONTRAST highContrast = { sizeof(HIGHCONTRAST) };
+
+    return EnableThemeSupport &&
+        SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(highContrast), &highContrast, 0) &&
+        !(highContrast.dwFlags & HCF_HIGHCONTRASTON);
+}
+
+static COLORREF StatusBarMetricColor(
+    _In_ ULONG CommandId,
+    _In_ BOOLEAN Dark,
+    _In_ COLORREF Fallback
+    )
+{
+    // Match the CPU, memory and I/O cues used by the floating monitor.
+    switch (CommandId)
+    {
+    case ID_STATUS_CPUUSAGE:
+    case ID_STATUS_MAX_CPU_PROCESS:
+        return PhGetUiMetricColor(PhUiMetricCpu, Dark, FALSE);
+    case ID_STATUS_COMMITCHARGE:
+    case ID_STATUS_PHYSICALMEMORY:
+    case ID_STATUS_FREEMEMORY:
+    case ID_STATUS_SELECTEDWORKINGSET:
+    case ID_STATUS_SELECTEDPRIVATEBYTES:
+        return PhGetUiMetricColor(PhUiMetricMemory, Dark, FALSE);
+    case ID_STATUS_IO_RO:
+    case ID_STATUS_IO_W:
+    case ID_STATUS_MAX_IO_PROCESS:
+        return PhGetUiMetricColor(PhUiMetricIo, Dark, FALSE);
+    default:
+        return Fallback;
+    }
+}
+
+static VOID StatusBarUpdatePartWidths(
+    _In_ HWND WindowHandle
+    )
+{
+    RECT clientRect;
+    LONG availableWidth;
+    LONG right = 0;
+    LONG widths[MAX_STATUSBAR_ITEMS];
+    LONG currentWidths[MAX_STATUSBAR_ITEMS];
+    ULONG count;
+
+    if (!StatusBarItemList || !StatusBarItemList->Count || !GetClientRect(WindowHandle, &clientRect))
+        return;
+
+    availableWidth = clientRect.right;
+    if ((PhGetWindowStyle(WindowHandle) & SBARS_SIZEGRIP) && !IsZoomed(GetParent(WindowHandle)))
+        availableWidth -= PhGetSystemMetrics(SM_CXHSCROLL, PhGetWindowDpi(WindowHandle));
+    availableWidth = max(0, availableWidth);
+    count = min(StatusBarItemList->Count, MAX_STATUSBAR_ITEMS);
+
+    // Keep natural widths separately so widening the window restores every part.
+    // The real part bounds must match the visible width for native truncation
+    // tooltips and hit testing; clipping only the paint would lose that behavior.
+    for (ULONG i = 0; i < count; i++)
+    {
+        right += StatusBarMaxWidths[i];
+        widths[i] = min(right, availableWidth);
+    }
+
+    // A data refresh with unchanged geometry must not reset the tooltip's tools.
+    if ((ULONG)SendMessage(WindowHandle, SB_GETPARTS, count, (LPARAM)currentWidths) == count &&
+        memcmp(widths, currentWidths, count * sizeof(LONG)) == 0)
+        return;
+
+    SendMessage(WindowHandle, SB_SETPARTS, count, (LPARAM)widths);
+}
+
+static VOID StatusBarPaintMetrics(
+    _In_ HWND WindowHandle,
+    _In_ HDC Hdc
+    )
+{
+    const PH_WINDOW_THEME_PALETTE* palette = PhGetWindowThemePalette();
+    LONG dpi = PhGetWindowDpi(WindowHandle);
+    LONG inset = PhScaleToDisplay(8, dpi);
+    LONG markerSpace = PhScaleToDisplay(8, dpi);
+    LONG gap = PhScaleToDisplay(4, dpi);
+    BOOLEAN dark = PhGetColorBrightness(palette->BackgroundColor) < 128;
+    COLORREF labelColor = RGB(
+        (GetRValue(palette->TextColor) * 4 + GetRValue(palette->BackgroundColor)) / 5,
+        (GetGValue(palette->TextColor) * 4 + GetGValue(palette->BackgroundColor)) / 5,
+        (GetBValue(palette->TextColor) * 4 + GetBValue(palette->BackgroundColor)) / 5);
+    POINT cursorPoint;
+    BOOLEAN cursorOnStatusBar;
+    ULONG count;
+    INT savedDc;
+
+    if (!StatusBarItemList || !(savedDc = SaveDC(Hdc)))
+        return;
+
+    if ((PhGetWindowStyle(WindowHandle) & SBARS_SIZEGRIP) && !IsZoomed(GetParent(WindowHandle)))
+    {
+        RECT clientRect;
+
+        if (GetClientRect(WindowHandle, &clientRect))
+        {
+            LONG gripWidth = PhGetSystemMetrics(SM_CXHSCROLL, dpi);
+            LONG gripHeight = PhGetSystemMetrics(SM_CYVSCROLL, dpi);
+
+            ExcludeClipRect(Hdc, max(clientRect.left, clientRect.right - gripWidth),
+                max(clientRect.top, clientRect.bottom - gripHeight), clientRect.right, clientRect.bottom);
+        }
+    }
+
+    cursorOnStatusBar = GetCursorPos(&cursorPoint) && WindowFromPoint(cursorPoint) == WindowHandle;
+    if (cursorOnStatusBar)
+        cursorOnStatusBar = ScreenToClient(WindowHandle, &cursorPoint);
+
+    count = min(StatusBarItemList->Count, (ULONG)SendMessage(WindowHandle, SB_GETPARTS, 0, 0));
+    count = min(count, MAX_STATUSBAR_ITEMS);
+    SelectFont(Hdc, GetWindowFont(WindowHandle));
+    SetBkMode(Hdc, TRANSPARENT);
+
+    for (ULONG i = 0; i < count; i++)
+    {
+        WCHAR text[0x80];
+        LRESULT textInfo = SendMessage(WindowHandle, SB_GETTEXTLENGTH, i, 0);
+        ULONG length = LOWORD(textInfo);
+        PWSTR separator;
+        PWSTR value;
+        RECT partRect;
+        RECT labelRect;
+        RECT valueRect;
+        RECT markerRect;
+        RECT backgroundRect;
+        BOOLEAN hot;
+        SIZE labelSize = { 0 };
+        SIZE valueSize = { 0 };
+
+        if (!length || length >= RTL_NUMBER_OF(text) || (HIWORD(textInfo) & SBT_OWNERDRAW) ||
+            !SendMessage(WindowHandle, SB_GETRECT, i, (LPARAM)&partRect) || IsRectEmpty(&partRect))
+            continue;
+
+        SendMessage(WindowHandle, SB_GETTEXT, i, (LPARAM)text);
+        text[length] = UNICODE_NULL;
+        separator = wcschr(text, L':');
+        if (!separator)
+            separator = wcschr(text, L'\xff1a');
+        value = separator ? separator + 1 : text;
+        while (*value == L' ' || *value == L'\t')
+            value++;
+
+        // Use the same SB_GETRECT hit area and physical highlight expansion as
+        // ThemeWindowStatusBarHitTest/DrawPart in delayhook.c. The underlying
+        // hook owns mouse tracking and invalidates these margins on mouse leave.
+        hot = cursorOnStatusBar && PhPtInRect(&partRect, &cursorPoint);
+        backgroundRect = partRect;
+        if (hot)
+        {
+            backgroundRect.left -= 3;
+            backgroundRect.top -= 1;
+        }
+        SetDCBrushColor(Hdc, hot ? palette->HighlightColor : palette->BackgroundColor);
+        FillRect(Hdc, &backgroundRect, PhGetStockBrush(DC_BRUSH));
+
+        markerRect = partRect;
+        markerRect.left += PhScaleToDisplay(4, dpi);
+        markerRect.right = markerRect.left + max(1, PhScaleToDisplay(2, dpi));
+        markerRect.top += inset;
+        markerRect.bottom -= inset;
+        markerRect.right = min(markerRect.right, partRect.right);
+        SetDCBrushColor(Hdc, StatusBarMetricColor(
+            PtrToUlong(StatusBarItemList->Items[i]), dark, palette->BorderColor));
+        if (!IsRectEmpty(&markerRect))
+            FillRect(Hdc, &markerRect, PhGetStockBrush(DC_BRUSH));
+
+        labelRect = partRect;
+        labelRect.left += inset + markerSpace;
+        labelRect.right -= inset;
+        if (IsRectEmpty(&labelRect))
+            continue;
+        valueRect = labelRect;
+
+        if (separator)
+        {
+            LONG labelWidth;
+
+            GetTextExtentPoint32(Hdc, text, (INT)(separator - text + 1), &labelSize);
+            GetTextExtentPoint32(Hdc, value, (INT)PhCountStringZ(value), &valueSize);
+            // A long process name must not consume the metric's entire label.
+            // Both fields can ellipsize; the native tooltip retains the full text.
+            labelWidth = min(labelSize.cx, (labelRect.right - labelRect.left) / 3);
+            valueRect.left = min(valueRect.right, max(valueRect.left + labelWidth + gap,
+                valueRect.right - valueSize.cx));
+            labelRect.right = valueRect.left - gap;
+            if (labelRect.right > labelRect.left)
+            {
+                SetTextColor(Hdc, labelColor);
+                DrawText(Hdc, text, (INT)(separator - text + 1), &labelRect,
+                    DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+            }
+        }
+
+        SetTextColor(Hdc, palette->TextColor);
+        if (!IsRectEmpty(&valueRect))
+            DrawText(Hdc, value, -1, &valueRect,
+                DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+
+        markerRect = partRect;
+        markerRect.left = markerRect.right - 1;
+        markerRect.top += gap;
+        markerRect.bottom -= gap;
+        SetDCBrushColor(Hdc, palette->GroupBoxFrameColor);
+        if (!hot && !IsRectEmpty(&markerRect))
+            FillRect(Hdc, &markerRect, PhGetStockBrush(DC_BRUSH));
+    }
+
+    RestoreDC(Hdc, savedDc);
+}
+
+static LRESULT CALLBACK StatusBarMetricWndProc(
+    _In_ HWND WindowHandle,
+    _In_ UINT Message,
+    _In_ WPARAM WParam,
+    _In_ LPARAM LParam
+    )
+{
+    WNDPROC originalProc = (WNDPROC)GetProp(WindowHandle, STATUSBAR_METRIC_PROC_PROPERTY);
+    LRESULT result;
+
+    if (!originalProc)
+        return DefWindowProc(WindowHandle, Message, WParam, LParam);
+
+    if (Message == WM_NCDESTROY)
+    {
+        PhSetWindowProcedure(WindowHandle, originalProc);
+        RemoveProp(WindowHandle, STATUSBAR_METRIC_PROC_PROPERTY);
+        return CallWindowProc(originalProc, WindowHandle, Message, WParam, LParam);
+    }
+
+    result = CallWindowProc(originalProc, WindowHandle, Message, WParam, LParam);
+
+    if (Message == WM_SIZE)
+        StatusBarUpdatePartWidths(WindowHandle);
+
+    // Keep native strings, hit testing, sizing and accessibility intact. Repaint
+    // only the metric parts after the control has drawn its frame and size grip.
+    if ((Message == WM_PAINT || Message == WM_PRINTCLIENT) && StatusBarUseMetricStyle())
+    {
+        HDC hdc = WParam ? (HDC)WParam : GetDC(WindowHandle);
+
+        if (hdc)
+        {
+            StatusBarPaintMetrics(WindowHandle, hdc);
+            if (!WParam)
+                ReleaseDC(WindowHandle, hdc);
+        }
+    }
+
+    return result;
+}
+
+static VOID StatusBarEnsureMetricStyle(_In_ HWND WindowHandle)
+{
+    if (!GetProp(WindowHandle, STATUSBAR_METRIC_PROC_PROPERTY))
+    {
+        WNDPROC originalProc = PhGetWindowProcedure(WindowHandle);
+
+        if (SetProp(WindowHandle, STATUSBAR_METRIC_PROC_PROPERTY, (HANDLE)originalProc))
+            PhSetWindowProcedure(WindowHandle, StatusBarMetricWndProc);
+    }
+}
+
 VOID StatusBarUpdate(
     _In_ BOOLEAN ResetMaxWidths
     )
@@ -238,6 +509,8 @@ VOID StatusBarUpdate(
     ULONG count;
     ULONG i;
     HDC hdc;
+    HFONT oldFont;
+    LONG horizontalPadding;
     BOOLEAN resetMaxWidths = FALSE;
     ULONG widths[MAX_STATUSBAR_ITEMS];
     SIZE_T textLength[MAX_STATUSBAR_ITEMS];
@@ -255,6 +528,7 @@ VOID StatusBarUpdate(
         {
             SendMessage(StatusBarHandle, SB_SETPARTS, 1, (LPARAM)widths);
             SendMessage(StatusBarHandle, SB_SETTEXT, 0, (LPARAM)L"");
+            SendMessage(StatusBarHandle, SB_SETTIPTEXT, 0, (LPARAM)L"");
         }
         return;
     }
@@ -262,8 +536,15 @@ VOID StatusBarUpdate(
     if (!StatusBarHandle)
         return;
 
+    StatusBarEnsureMetricStyle(StatusBarHandle);
     hdc = GetDC(StatusBarHandle);
-    SelectFont(hdc, GetWindowFont(StatusBarHandle));
+    if (!hdc)
+        return;
+
+    oldFont = SelectFont(hdc, GetWindowFont(StatusBarHandle));
+    // Reserve both insets, the metric cue and an explicit label/value gap,
+    // including translations whose colon is not followed by a space.
+    horizontalPadding = PhScaleToDisplay(StatusBarUseMetricStyle() ? 28 : 12, PhGetWindowDpi(StatusBarHandle));
 
     // Reset max. widths for Max. CPU Process and Max. I/O Process parts once in a while.
     {
@@ -680,36 +961,35 @@ VOID StatusBarUpdate(
         if (!GetTextExtentPoint32(hdc, text[count], (UINT)(length / sizeof(WCHAR)), &size))
             size.cx = 200;
 
-        if (count != 0)
-            widths[count] = widths[count - 1];
-        else
-            widths[count] = 0;
-
-        width = size.cx + 10;
+        width = size.cx + horizontalPadding;
 
         if (resetMaxWidths)
             StatusBarMaxWidths[count] = 0;
 
-        if (width <= StatusBarMaxWidths[count])
-            width = StatusBarMaxWidths[count];
-        else
+        if (width > StatusBarMaxWidths[count])
             StatusBarMaxWidths[count] = width;
-
-        widths[count] += width;
 
         count++;
     }
 
+    SelectFont(hdc, oldFont);
     ReleaseDC(StatusBarHandle, hdc);
 
     // Note: Suspend redrawing until after updating the statusbar text
     // otherwise SB_SETTEXT repaints multiple times during our loop. (dmex)
     SendMessage(StatusBarHandle, WM_SETREDRAW, FALSE, 0);
-    SendMessage(StatusBarHandle, SB_SETPARTS, count, (LPARAM)widths);
+    StatusBarUpdatePartWidths(StatusBarHandle);
 
     for (i = 0; i < count; i++)
     {
+        WCHAR tooltipText[RTL_NUMBER_OF(text[i])] = L"";
+
         SendMessage(StatusBarHandle, SB_SETTEXT, i, (LPARAM)text[i]);
+        SendMessage(StatusBarHandle, SB_GETTIPTEXT, MAKEWPARAM(i, RTL_NUMBER_OF(tooltipText)), (LPARAM)tooltipText);
+        // SB_SETTIPTEXT copies the string. Keep the native tooltip alive across
+        // refreshes and avoid replacing unchanged text while it is visible.
+        if (wcscmp(tooltipText, text[i]) != 0)
+            SendMessage(StatusBarHandle, SB_SETTIPTEXT, i, (LPARAM)text[i]);
     }
 
     SendMessage(StatusBarHandle, WM_SETREDRAW, TRUE, 0);

@@ -52,7 +52,8 @@ typedef struct _PH_SEARCHCONTROL_CONTEXT
             ULONG Hot : 1;
             ULONG HotTrack : 1;
             ULONG WindowFocus : 1;
-            ULONG Spare : 29;
+            ULONG HighContrast : 1;
+            ULONG Spare : 28;
         };
     };
 
@@ -135,37 +136,33 @@ VOID PhSearchControlInitializeColors(
     _In_ PPH_SEARCHCONTROL_CONTEXT Context
     )
 {
-    static const COLORREF WindowBorderInnerThemeColor = RGB(60, 60, 60);
-    static const COLORREF WindowBorderInnerClassicColor = RGB(60, 60, 60);
-    static const COLORREF ButtonPushedThemeColor = RGB(99, 99, 99);
-    static const COLORREF ButtonPushedClassicColor = RGB(153, 209, 255);
-    static const COLORREF ButtonHotActiveThemeColor = RGB(54, 54, 54);
-    static const COLORREF ButtonHotActiveClassicColor = RGB(133, 199, 255);
-    static const COLORREF ButtonHotThemeColor = RGB(78, 78, 78);
-    static const COLORREF ButtonHotClassicColor = RGB(205, 232, 255);
-    static const COLORREF ButtonErrorThemeColor = RGB(100, 28, 30);
-    static const COLORREF ButtonErrorClassicColor = RGB(255, 155, 155);
-    static const COLORREF ButtonActiveThemeColor = RGB(44, 44, 44);
-    static const COLORREF ButtonActiveClassicColor = RGB(123, 189, 255);
-    static const COLORREF FrameHotClassicColor = RGB(43, 43, 43);
-    static const COLORREF CueBannerTextThemeColor = RGB(170, 170, 170);
+    const PH_WINDOW_THEME_PALETTE *palette = PhGetWindowThemePalette();
+    HIGHCONTRAST contrast = { sizeof(HIGHCONTRAST) };
+    BOOLEAN highContrast = SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
+        (contrast.dwFlags & HCF_HIGHCONTRASTON);
+    COLORREF errorColor = highContrast ? GetSysColor(COLOR_HIGHLIGHT) :
+        (PhGetColorBrightness(palette->EditColor) < 128 ? RGB(100, 28, 30) : RGB(255, 215, 217));
 
+    Context->HighContrast = highContrast;
+
+    // Use the active palette for light, dark and custom themes. Enabling theme
+    // support does not imply that the search field should use a dark background.
     Context->DcBrush = PhGetStockBrush(DC_BRUSH);
     Context->WindowBrush = GetSysColorBrush(COLOR_WINDOW);
 
-    Context->WindowBorderOuterColor = PhThemeWindowBackground2Color;
-    Context->WindowBorderInnerColor = PhSearchControlSelectColor(WindowBorderInnerThemeColor, WindowBorderInnerClassicColor);
-    Context->WindowBackgroundColor = PhSearchControlSelectColor(PhThemeWindowBackgroundColor, GetSysColor(COLOR_WINDOW));
-    Context->FrameDefaultColor = PhSearchControlSelectColor(PhThemeWindowWindowFrameColor, GetSysColor(COLOR_WINDOWFRAME));
-    Context->ButtonPushedColor = PhSearchControlSelectColor(ButtonPushedThemeColor, ButtonPushedClassicColor);
-    Context->ButtonHotActiveColor = PhSearchControlSelectColor(ButtonHotActiveThemeColor, ButtonHotActiveClassicColor);
-    Context->ButtonHotColor = PhSearchControlSelectColor(ButtonHotThemeColor, ButtonHotClassicColor);
-    Context->ButtonErrorColor = PhSearchControlSelectColor(ButtonErrorThemeColor, ButtonErrorClassicColor);
-    Context->ButtonActiveColor = PhSearchControlSelectColor(ButtonActiveThemeColor, ButtonActiveClassicColor);
-    Context->ButtonDefaultColor = PhSearchControlSelectColor(WindowBorderInnerThemeColor, GetSysColor(COLOR_WINDOW));
-    Context->FrameHotColor = PhSearchControlSelectColor(PhThemeWindowHighlight2Color, FrameHotClassicColor);
-    Context->CueBannerTextColor = PhSearchControlSelectColor(CueBannerTextThemeColor, GetSysColor(COLOR_GRAYTEXT));
-    Context->CueBannerBackgroundColor = PhSearchControlSelectColor(WindowBorderInnerThemeColor, GetSysColor(COLOR_WINDOW));
+    Context->WindowBorderOuterColor = PhSearchControlSelectColor(palette->Background2Color, GetSysColor(COLOR_BTNFACE));
+    Context->WindowBorderInnerColor = PhSearchControlSelectColor(palette->EditColor, GetSysColor(COLOR_WINDOW));
+    Context->WindowBackgroundColor = PhSearchControlSelectColor(palette->EditColor, GetSysColor(COLOR_WINDOW));
+    Context->FrameDefaultColor = PhSearchControlSelectColor(palette->EditNormalBorderColor, GetSysColor(COLOR_WINDOWFRAME));
+    Context->ButtonPushedColor = PhSearchControlSelectColor(palette->PressedColor, RGB(153, 209, 255));
+    Context->ButtonHotActiveColor = PhSearchControlSelectColor(palette->Highlight2Color, RGB(133, 199, 255));
+    Context->ButtonHotColor = PhSearchControlSelectColor(palette->HighlightColor, RGB(205, 232, 255));
+    Context->ButtonErrorColor = PhSearchControlSelectColor(errorColor, RGB(255, 155, 155));
+    Context->ButtonActiveColor = PhSearchControlSelectColor(palette->Highlight2Color, RGB(123, 189, 255));
+    Context->ButtonDefaultColor = PhSearchControlSelectColor(palette->EditColor, GetSysColor(COLOR_WINDOW));
+    Context->FrameHotColor = PhSearchControlSelectColor(palette->FocusBorderColor, GetSysColor(COLOR_HOTLIGHT));
+    Context->CueBannerTextColor = PhSearchControlSelectColor(palette->DisabledTextColor, GetSysColor(COLOR_GRAYTEXT));
+    Context->CueBannerBackgroundColor = PhSearchControlSelectColor(palette->EditColor, GetSysColor(COLOR_WINDOW));
 }
 
 /**
@@ -381,7 +378,7 @@ VOID PhSearchControlCreateTooltip(
             CW_USEDEFAULT,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
-            ParentWindow,
+            NULL,
             NULL,
             NULL,
             NULL
@@ -391,7 +388,7 @@ VOID PhSearchControlCreateTooltip(
             Context->TooltipHandle,
             HWND_TOPMOST,
             0, 0, 0, 0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER
             );
 
         memset(&toolInfo, 0, sizeof(TOOLINFO));
@@ -406,18 +403,18 @@ VOID PhSearchControlCreateTooltip(
         SendMessage(Context->TooltipHandle, TTM_SETDELAYTIME, TTDT_AUTOPOP, MAXSHORT);
         SendMessage(Context->TooltipHandle, TTM_SETMAXTIPWIDTH, 0, MAXSHORT);
     }
-    //else
-    //{
-    //    toolInfo.cbSize = sizeof(TOOLINFO);
-    //    toolInfo.hwnd = ParentWindow;
-    //    toolInfo.uId = 1;
-    //    toolInfo.lpszText = TooltipText;
-    //    toolInfo.rect = *TooltipRect;
-    //    SendMessage(Context->TooltipHandle, TTM_UPDATETIPTEXT, 0, (LPARAM)&toolInfo);
-    //    SendMessage(Context->TooltipHandle, TTM_NEWTOOLRECT, 0, (LPARAM)&toolInfo);
-    //}
+    else
+    {
+        memset(&toolInfo, 0, sizeof(TOOLINFO));
+        toolInfo.cbSize = sizeof(TOOLINFO);
+        toolInfo.hwnd = ParentWindow;
+        toolInfo.uId = 1;
+        toolInfo.lpszText = TooltipText;
+        toolInfo.rect = *TooltipRect;
+        SendMessage(Context->TooltipHandle, TTM_UPDATETIPTEXT, 0, (LPARAM)&toolInfo);
+        SendMessage(Context->TooltipHandle, TTM_NEWTOOLRECT, 0, (LPARAM)&toolInfo);
+    }
 
-    //SendMessage(Context->TooltipHandle, TTM_UPDATE, 0, 0);
     SendMessage(Context->TooltipHandle, TTM_POPUP, 0, 0);
 }
 
@@ -460,7 +457,7 @@ COLORREF PhSearchControlFrameColor(
     )
 {
     if (GetFocus() == WindowHandle)
-        return PhThemeWindowHighlightColor;
+        return PhEnableThemeSupport ? PhGetWindowThemePalette()->FocusBorderColor : GetSysColor(COLOR_HOTLIGHT);
 
     if (Context->Hot)
         return Context->FrameHotColor;
@@ -559,7 +556,12 @@ VOID PhSearchControlPaintButton(
         if (Button == &Context->FuzzyButton)
         {
             HFONT oldFont;
-            COLORREF textColor = PhEnableThemeSupport ? RGB(222, 222, 222) : GetSysColor(COLOR_BTNTEXT);
+            COLORREF textColor = PhEnableThemeSupport ? PhGetWindowThemePalette()->TextColor : GetSysColor(COLOR_BTNTEXT);
+
+            // Contrast themes may use a bright highlight with dark selected text.
+            // Match the actual button fill, including hot, active and error states.
+            if (Context->HighContrast && PhSearchControlButtonColor(Context, Button) == GetSysColor(COLOR_HIGHLIGHT))
+                textColor = GetSysColor(COLOR_HIGHLIGHTTEXT);
 
             oldFont = SelectFont(Hdc, Context->WindowFont);
             SetBkMode(Hdc, TRANSPARENT);

@@ -245,7 +245,7 @@ VOID PvpInitializeFont(
     if (PhApplicationFont)
         DeleteFont(PhApplicationFont);
 
-    // Prefer the shell message font (Segoe UI). PhCreateMessageFont also applies
+    // Use the shared Alibaba PuHuiTi UI font. PhCreateMessageFont also applies
     // PhFontQuality, which the previous local font factory ignored. (dmex)
     if (!(PhApplicationFont = PhCreateMessageFont(dpiValue)))
         PhApplicationFont = PhCreateApplicationFont(dpiValue);
