@@ -1,11 +1,10 @@
 """Fixed English identities with translated combo/trigger display labels."""
 import argparse
 import collections
-import csv
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT,preserved,resolved_catalog
 from source_calls import calls
 from ui_strings import source_files,ui_literals
@@ -43,26 +42,22 @@ def entries():
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check',action='store_true')
-    args=parser.parse_args()
-    values=resolved_catalog()
-    rows=[]
-    for relative,line,table,text in entries():
-        target=values.get(text,'')
-        state='translated-display-identity-preserved' if target and target!=text else 'technical-label' if preserved(text) else 'translation-pending'
-        rows.append([relative,line,table,state,text,target])
-    output=io.StringIO(newline='')
-    writer=csv.writer(output,lineterminator='\n')
-    writer.writerow(['file','line','producer','status','english','zh-CN'])
-    writer.writerows(rows)
-    data=output.getvalue().encode('utf-8')
-    path=ROOT/'localization/combo-label-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes()!=data:raise SystemExit('Stale combo-label-inventory.csv')
-    else:path.write_bytes(data)
-    print('Static combo labels:',dict(collections.Counter(r[3] for r in rows)))
-    print('Missing:',sorted({r[4] for r in rows if r[3]=='translation-pending'}))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    values = resolved_catalog()
+    rows = []
+    for relative, line, table, text in entries():
+        target = values.get(text, '')
+        state = 'translated-display-identity-preserved' if target and target != text else 'technical-label' if preserved(text) else 'translation-pending'
+        rows.append([relative, line, table, state, text, target])
+    write_inventory(
+        ROOT / 'localization/combo-label-inventory.csv',
+        ['file', 'line', 'producer', 'status', 'english', 'zh-CN'],
+        rows, args.check,
+    )
+    print('Static combo labels:', dict(collections.Counter((r[3] for r in rows))))
+    print('Missing:', sorted({r[4] for r in rows if r[3] == 'translation-pending'}))
 
 
 if __name__=='__main__':main()

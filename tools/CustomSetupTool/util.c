@@ -242,20 +242,21 @@ NTSTATUS SetupCreateUninstallKey(
     HANDLE keyHandle;
     PH_IMAGE_VERSION_INFO versionInfo = { 0 };
     PPH_STRING applicationPath;
+    PPH_STRING applicationNtPath;
 
     applicationPath = SetupCreateFullPath(Context->SetupInstallPath, L"\\SystemInformer.exe");
 
     if (!applicationPath)
         return STATUS_NO_MEMORY;
 
-    // The version resource loader opens an NT path rather than a Win32 drive path
-    PhMoveReference(&applicationPath, PhDosPathNameToNtPathName(&applicationPath->sr));
-
-    if (!applicationPath)
-        return STATUS_OBJECT_PATH_SYNTAX_BAD;
-
-    status = PhInitializeImageVersionInfoEx(&versionInfo, &applicationPath->sr, FALSE);
+    applicationNtPath = PhDosPathNameToNtPathName(&applicationPath->sr);
     PhDereferenceObject(applicationPath);
+
+    if (!applicationNtPath)
+        return STATUS_OBJECT_PATH_NOT_FOUND;
+
+    status = PhInitializeImageVersionInfoEx(&versionInfo, &applicationNtPath->sr, FALSE);
+    PhDereferenceObject(applicationNtPath);
 
     if (!NT_SUCCESS(status))
         return status;
@@ -1970,7 +1971,8 @@ HRESULT SetupCreateLink(
     IPropertyStore* propertyStorePtr = NULL; // Initialize to NULL for safety
     LPWSTR pwszVal = NULL; // Initialize to NULL for safety
 
-    status = PhGetClassObject(L"shell32.dll", &CLSID_ShellLink, &IID_IShellLinkW, (PVOID*)&shellLinkPtr);
+    // CLSID_ShellLink is served by windows.storage.dll, not shell32.dll, so resolve it through COM.
+    status = CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (PVOID*)&shellLinkPtr);
     if (FAILED(status))
         goto CleanupExit;
 
@@ -2804,7 +2806,7 @@ NTSTATUS SetupCommitFile(
         status = PhCreateFileWin32Ex(
             &targetHandle,
             PhGetString(FinalName),
-            FILE_GENERIC_WRITE | DELETE,
+            DELETE | SYNCHRONIZE,
             NULL,
             FILE_ATTRIBUTE_NORMAL,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
@@ -2843,7 +2845,7 @@ NTSTATUS SetupCommitFile(
     status = PhCreateFileWin32Ex(
         &fileHandle,
         PhGetString(stagingName),
-        FILE_GENERIC_WRITE | DELETE,
+        DELETE | SYNCHRONIZE,
         NULL,
         FILE_ATTRIBUTE_NORMAL,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
@@ -2915,7 +2917,7 @@ NTSTATUS SetupRollbackFile(
         if (NT_SUCCESS(PhCreateFileWin32Ex(
             &backupHandle,
             PhGetString(backupName),
-            DELETE,
+            DELETE | SYNCHRONIZE,
             NULL,
             FILE_ATTRIBUTE_NORMAL,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
@@ -2924,7 +2926,14 @@ NTSTATUS SetupRollbackFile(
             NULL
             )))
         {
-            PhSetFileRename(backupHandle, NULL, TRUE, &FinalName->sr);
+            PPH_STRING baseName;
+
+            if (baseName = PhGetBaseName(FinalName))
+            {
+                PhSetFileRename(backupHandle, NULL, TRUE, &baseName->sr);
+                PhDereferenceObject(baseName);
+            }
+
             NtClose(backupHandle);
         }
     }
@@ -3252,7 +3261,7 @@ NTSTATUS SetupHashFile(
         if (!NT_SUCCESS(status))
             goto CleanupExit;
 
-        PhUpdateHash(&hashContext, buffer, (ULONG)iosb.Information);
+        PhUpdateHash(&hashContext, buffer, iosb.Information);
         bytesRemaining -= (ULONG)iosb.Information;
     }
 

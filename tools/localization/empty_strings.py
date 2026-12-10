@@ -1,11 +1,10 @@
 """Track fixed and dynamic TreeNew empty-message producers separately."""
 import argparse
 import collections
-import csv
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import C_STRING, ROOT, resolved_catalog
 from ui_strings import source_files
 
@@ -56,25 +55,19 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     translations = resolved_catalog()
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'producer', 'status', 'english', 'zh-CN', 'source_evidence', 'runtime_layout_check'])
+    rows = []
     counts = collections.Counter()
     for relative, line, expression, value in entries():
         target = translations.get(value, '')
-        state = ('dynamic-source-reviewed' if value is None and relative in DYNAMIC_REVIEW else
-                 'dynamic-source-review' if value is None else
-                 'connected-display-entry' if target else 'needs-empty-text-translation')
+        state = 'dynamic-source-reviewed' if value is None and relative in DYNAMIC_REVIEW else 'dynamic-source-review' if value is None else 'connected-display-entry' if target else 'needs-empty-text-translation'
         counts[state] += 1
         evidence = DYNAMIC_REVIEW.get(relative, '') if value is None else 'Fixed counted reference uses lookup; original English reference remains unchanged.'
-        writer.writerow([relative, line, expression, state, value or '', target, evidence, 'not-run'])
-    path = ROOT / 'localization/empty-text-inventory.csv'
-    data = output.getvalue().encode('utf-8')
-    if args.check:
-        if not path.exists() or path.read_bytes() != data:
-            raise SystemExit('Stale empty-text-inventory.csv')
-    else:
-        path.write_bytes(data)
+        rows.append([relative, line, expression, state, value or '', target, evidence, 'not-run'])
+    write_inventory(
+        ROOT / 'localization/empty-text-inventory.csv',
+        ['file', 'line', 'producer', 'status', 'english', 'zh-CN', 'source_evidence', 'runtime_layout_check'],
+        rows, args.check,
+    )
     print('Empty-message producers:', dict(counts))
 
 

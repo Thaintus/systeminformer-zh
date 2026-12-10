@@ -1,11 +1,10 @@
 """Evidence for literal list cells and TreeNew display-output references."""
 import argparse
 import collections
-import csv
-import io
 import re
 
 from display_values import technical_display
+from csv_inventory import write_inventory
 from localize import FORMAT, ROOT, display_translation, preserved, resolved_catalog
 from ui_strings import arguments, source_files
 
@@ -41,19 +40,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'api', 'status', 'english', 'zh-CN', 'source_evidence', 'runtime_check'])
     rows = list(collect())
-    writer.writerows(rows)
-    path = ROOT / 'localization/display-value-inventory.csv'
-    data = output.getvalue().encode('utf-8')
-    if args.check:
-        if not path.exists() or path.read_bytes() != data:
-            raise SystemExit('Stale display-value-inventory.csv')
-    else:
-        path.write_bytes(data)
-    print('Literal display values:', dict(collections.Counter(row[3] for row in rows)))
+    write_inventory(
+        ROOT / 'localization/display-value-inventory.csv',
+        ['file', 'line', 'api', 'status', 'english', 'zh-CN', 'source_evidence', 'runtime_check'],
+        rows, args.check,
+    )
+    print('Literal display values:', dict(collections.Counter((row[3] for row in rows))))
 
 
 if __name__ == '__main__':

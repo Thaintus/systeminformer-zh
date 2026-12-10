@@ -38,52 +38,52 @@ plugins/ExtendedTools/fwtab.c,1452,PhInitializeStringRef,technical-value-preserv
 plugins/ExtendedTools/fwtab.c,1455,PhInitializeStringRef,technical-value-preserved,IPSECOFFLOAD,,IP protocol designator selected from the protocol number; preserve its registered name.,not-run
 plugins/ExtendedTools/fwtab.c,1458,PhInitializeStringRef,technical-value-preserved,WNV,,IP protocol designator selected from the protocol number; preserve its registered name.,not-run
 plugins/ExtendedTools/fwtab.c,1462,PhInitializeStringRef,technical-value-preserved,RAW,,IP protocol designator selected from the protocol number; preserve its registered name.,not-run
-plugins/ExtendedTools/gpudetails.c,146,PhSetListViewSubItem/format,technical-value-preserved,WDDM %lu.%lu,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/gpudetails.c,249,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/gpudetails.c,278,PhSetListViewSubItem/format,technical-value-preserved,%lu%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/ExtendedTools/gpudetails.c,295,PhSetListViewSubItem/format,technical-value-preserved,%.1f°F (%lu°C),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/gpudetails.c,315,PhSetListViewSubItem/format,technical-value-preserved,%lu°C,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/npudetails.c,148,PhSetListViewSubItem/format,technical-value-preserved,WDDM %lu.%lu,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/npudetails.c,251,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/npudetails.c,280,PhSetListViewSubItem/format,technical-value-preserved,%lu%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/ExtendedTools/npudetails.c,297,PhSetListViewSubItem/format,technical-value-preserved,%.1f°F (%lu°C),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/npudetails.c,317,PhSetListViewSubItem/format,technical-value-preserved,%lu°C,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/ExtendedTools/objprp.c,478,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/ExtendedTools/objprp.c,478,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/ExtendedTools/objprp.c,508,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/ExtendedTools/objprp.c,508,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/ExtendedTools/objprp.c,678,PhSetListViewSubItem/format,technical-value-preserved,%s%c%s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/ExtendedTools/objprp.c,1257,PhSetListViewSubItem,connected-display-literal,Protected,受保护,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/objprp.c,1261,PhSetListViewSubItem,connected-display-literal,Inherit,可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/objprp.c,1265,PhSetListViewSubItem,connected-display-literal,"Protected, Inherit",受保护、可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/objprp.c,1839,PhSetListViewSubItem,connected-display-literal,Protected,受保护,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/objprp.c,1843,PhSetListViewSubItem,connected-display-literal,Inherit,可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/objprp.c,1847,PhSetListViewSubItem,connected-display-literal,"Protected, Inherit",受保护、可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/objprp.c,1985,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/ExtendedTools/objprp.c,1985,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/ExtendedTools/objprp.c,2378,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/gpudetails.c,127,PhSetListViewSubItem/format,technical-value-preserved,WDDM %lu.%lu,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/gpudetails.c,185,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/gpudetails.c,214,PhSetListViewSubItem/format,technical-value-preserved,%lu%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/ExtendedTools/gpudetails.c,231,PhSetListViewSubItem/format,technical-value-preserved,%.1f°F (%lu°C),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/gpudetails.c,251,PhSetListViewSubItem/format,technical-value-preserved,%lu°C,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/npudetails.c,129,PhSetListViewSubItem/format,technical-value-preserved,WDDM %lu.%lu,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/npudetails.c,187,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/npudetails.c,216,PhSetListViewSubItem/format,technical-value-preserved,%lu%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/ExtendedTools/npudetails.c,233,PhSetListViewSubItem/format,technical-value-preserved,%.1f°F (%lu°C),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/npudetails.c,253,PhSetListViewSubItem/format,technical-value-preserved,%lu°C,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/ExtendedTools/objprp.c,479,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/ExtendedTools/objprp.c,479,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/ExtendedTools/objprp.c,509,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/ExtendedTools/objprp.c,509,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/ExtendedTools/objprp.c,679,PhSetListViewSubItem/format,technical-value-preserved,%s%c%s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/ExtendedTools/objprp.c,1258,PhSetListViewSubItem,connected-display-literal,Protected,受保护,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/objprp.c,1262,PhSetListViewSubItem,connected-display-literal,Inherit,可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/objprp.c,1266,PhSetListViewSubItem,connected-display-literal,"Protected, Inherit",受保护、可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/objprp.c,1854,PhSetListViewSubItem,connected-display-literal,Protected,受保护,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/objprp.c,1858,PhSetListViewSubItem,connected-display-literal,Inherit,可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/objprp.c,1862,PhSetListViewSubItem,connected-display-literal,"Protected, Inherit",受保护、可继承,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/objprp.c,2000,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/ExtendedTools/objprp.c,2000,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/ExtendedTools/objprp.c,2411,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 plugins/ExtendedTools/pooldialogbig.c,57,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 plugins/ExtendedTools/pooldialogbig.c,66,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/pwrgrid.c,730,PhSetListViewSubItem,connected-display-literal,Active,活动,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/reparse.c,1282,PhSetListViewSubItem/format,technical-value-preserved,%I64u (0x%I64x),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/ExtendedTools/reparse.c,1299,PhSetListViewSubItem/format,technical-value-preserved,%I64u (0x%I64x),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/ExtendedTools/tpm.c,858,PhSetListViewSubItem,connected-display-literal,Read/Write,读/写,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,860,PhSetListViewSubItem,connected-display-literal,Read,读取,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,862,PhSetListViewSubItem,connected-display-literal,Write,写入,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,864,PhSetListViewSubItem,connected-display-literal,None,无,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,867,PhSetListViewSubItem,connected-display-literal,Read/Write,读/写,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,869,PhSetListViewSubItem,connected-display-literal,Read,读取,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,871,PhSetListViewSubItem,connected-display-literal,Write,写入,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,873,PhSetListViewSubItem,connected-display-literal,None,无,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,876,PhSetListViewSubItem,connected-display-literal,Read/Write,读/写,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,878,PhSetListViewSubItem,connected-display-literal,Read,读取,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,880,PhSetListViewSubItem,connected-display-literal,Write,写入,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/tpm.c,882,PhSetListViewSubItem,connected-display-literal,None,无,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/ExtendedTools/treeext.c,717,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
-plugins/ExtendedTools/treeext.c,741,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
-plugins/ExtendedTools/treeext.c,2106,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
+plugins/ExtendedTools/pwrgrid.c,733,PhSetListViewSubItem,connected-display-literal,Active,活动,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/reparse.c,1314,PhSetListViewSubItem/format,technical-value-preserved,%I64u (0x%I64x),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/ExtendedTools/reparse.c,1331,PhSetListViewSubItem/format,technical-value-preserved,%I64u (0x%I64x),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/ExtendedTools/tpm.c,859,PhSetListViewSubItem,connected-display-literal,Read/Write,读/写,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,861,PhSetListViewSubItem,connected-display-literal,Read,读取,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,863,PhSetListViewSubItem,connected-display-literal,Write,写入,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,865,PhSetListViewSubItem,connected-display-literal,None,无,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,868,PhSetListViewSubItem,connected-display-literal,Read/Write,读/写,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,870,PhSetListViewSubItem,connected-display-literal,Read,读取,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,872,PhSetListViewSubItem,connected-display-literal,Write,写入,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,874,PhSetListViewSubItem,connected-display-literal,None,无,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,877,PhSetListViewSubItem,connected-display-literal,Read/Write,读/写,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,879,PhSetListViewSubItem,connected-display-literal,Read,读取,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,881,PhSetListViewSubItem,connected-display-literal,Write,写入,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/tpm.c,883,PhSetListViewSubItem,connected-display-literal,None,无,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/ExtendedTools/treeext.c,718,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
+plugins/ExtendedTools/treeext.c,742,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
+plugins/ExtendedTools/treeext.c,2188,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
 plugins/ExtendedTools/waitchain.c,782,PhInitializeStringRef,technical-value-preserved,true,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/ExtendedTools/wbcl.c,2292,PhSetListViewSubItem/format,technical-value-preserved,%s (0x%08lx),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/ExtendedTools/wbcl.c,2305,PhSetListViewSubItem/format,technical-value-preserved,%s (0x%08lx),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 plugins/HardwareDevices/diskdetails.c,187,PhSetListViewSubItem/format,technical-value-preserved,%#014x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 plugins/HardwareDevices/diskdetails.c,276,PhSetListViewSubItem,technical-value-preserved,NTFS,,Filesystem format name; preserve technical identity.,not-run
 plugins/HardwareDevices/diskdetails.c,292,PhSetListViewSubItem/format,technical-value-preserved,0x%s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
@@ -105,136 +105,136 @@ plugins/HardwareDevices/diskdetails.c,346,PhSetListViewSubItem,technical-value-p
 plugins/HardwareDevices/diskdetails.c,362,PhSetListViewSubItem/format,technical-value-preserved,0x%s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 plugins/HardwareDevices/diskdetails.c,364,PhSetListViewSubItem/format,technical-value-preserved,%lu.%lu,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 plugins/HardwareDevices/diskdetails.c,368,PhSetListViewSubItem/format,technical-value-preserved,%s (%.2f%%),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/HardwareDevices/diskdetails.c,523,PhSetListViewSubItem/format,connected-display-literal,%.2f seconds,%.2f 秒,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/HardwareDevices/diskdetails.c,534,PhSetListViewSubItem/format,connected-display-literal,%.2f seconds,%.2f 秒,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/HardwareDevices/gpudetails.c,140,PhSetListViewSubItem/format,technical-value-preserved,WDDM %lu.%lu,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/gpudetails.c,245,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/gpudetails.c,253,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/gpudetails.c,274,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/gpudetails.c,303,PhSetListViewSubItem/format,technical-value-preserved,%lu%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/HardwareDevices/gpudetails.c,340,PhSetListViewSubItem/format,technical-value-preserved,%lu°C,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/netdetails.c,544,PhSetListViewSubItem,connected-display-literal,Connected,已连接,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/HardwareDevices/netdetails.c,544,PhSetListViewSubItem,connected-display-literal,Disconnected,已断开连接,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/HardwareDevices/netdetails.c,546,PhSetListViewSubItem/format,technical-value-preserved,%s/s (%s),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/netdetails.c,554,PhSetListViewSubItem/format,technical-value-preserved,%s/s (%s),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/netdetails.c,559,PhSetListViewSubItem/format,technical-value-preserved,%s/s (%s),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
-plugins/HardwareDevices/netdetails.c,568,PhSetListViewSubItem/format,technical-value-preserved,%.2f%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/HardwareDevices/netdetails.c,572,PhSetListViewSubItem,technical-value-preserved,N/A,不可用,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/HardwareDevices/diskdetails.c,551,PhSetListViewSubItem/format,connected-display-literal,%.2f seconds,%.2f 秒,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/HardwareDevices/diskdetails.c,562,PhSetListViewSubItem/format,connected-display-literal,%.2f seconds,%.2f 秒,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/HardwareDevices/gpudetails.c,141,PhSetListViewSubItem/format,technical-value-preserved,WDDM %lu.%lu,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/gpudetails.c,246,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/gpudetails.c,254,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/gpudetails.c,275,PhSetListViewSubItem/format,technical-value-preserved,%I64u MHz,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/gpudetails.c,304,PhSetListViewSubItem/format,technical-value-preserved,%lu%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/HardwareDevices/gpudetails.c,341,PhSetListViewSubItem/format,technical-value-preserved,%lu°C,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/netdetails.c,550,PhSetListViewSubItem,connected-display-literal,Connected,已连接,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/HardwareDevices/netdetails.c,550,PhSetListViewSubItem,connected-display-literal,Disconnected,已断开连接,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/HardwareDevices/netdetails.c,552,PhSetListViewSubItem/format,technical-value-preserved,%s/s (%s),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/netdetails.c,560,PhSetListViewSubItem/format,technical-value-preserved,%s/s (%s),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/netdetails.c,565,PhSetListViewSubItem/format,technical-value-preserved,%s/s (%s),,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+plugins/HardwareDevices/netdetails.c,574,PhSetListViewSubItem/format,technical-value-preserved,%.2f%%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/HardwareDevices/netdetails.c,578,PhSetListViewSubItem,technical-value-preserved,N/A,不可用,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 plugins/UserNotes/options.c,104,PhSetListViewSubItem,connected-display-literal,File,文件,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 plugins/UserNotes/options.c,108,PhSetListViewSubItem,connected-display-literal,Service,服务,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 plugins/UserNotes/options.c,112,PhSetListViewSubItem,connected-display-literal,Commandline,命令行,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 plugins/UserNotes/options.c,138,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
 plugins/UserNotes/options.c,155,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/WindowExplorer/wndprp.c,1258,PhSetListViewSubItem/format,connected-display-literal,"%s (Source: %u, LUID: %08x-%08x)","%s (来源: %u, LUID: %08x-%08x)",Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1267,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1286,PhSetListViewSubItem/format,connected-display-literal,0x%Ix (resolving...),0x%Ix (正在解析...),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1288,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1290,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1292,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1295,PhSetListViewSubItem/format,connected-display-literal,0x%Ix (resolving...),0x%Ix (正在解析...),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1297,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1299,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1301,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1303,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1354,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1355,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1373,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1390,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1399,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1404,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1405,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1406,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1406,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1408,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1409,PhSetListViewSubItem/format,technical-value-preserved,0x%x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1411,PhSetListViewSubItem/format,connected-display-literal,%lu bytes (%s) (%s),%lu 字节 (%s) (%s),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1412,PhSetListViewSubItem/format,technical-value-preserved,%lu (0x%x),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1429,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1433,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1490,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1494,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1502,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1506,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1585,PhSetListViewSubItem/format,technical-value-preserved,%s (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1592,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1601,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1798,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1799,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1800,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1838,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1838,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1839,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1839,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1865,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1874,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1888,PhSetListViewSubItem/format,connected-display-literal,0x%Ix (resolving...),0x%Ix (正在解析...),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1895,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1903,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1909,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,1985,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1994,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1998,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,1999,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,2000,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,2001,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,2002,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-plugins/WindowExplorer/wndprp.c,2003,PhSetListViewSubItem/format,connected-display-literal,%lu bytes (%s),%lu 字节 (%s),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2034,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2036,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2065,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2077,PhSetListViewSubItem,connected-display-literal,Unaware,不感知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2086,PhSetListViewSubItem,connected-display-literal,System aware,系统感知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2095,PhSetListViewSubItem,connected-display-literal,Per-monitor aware,每显示器感知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2104,PhSetListViewSubItem,connected-display-literal,Per-monitor V2,每显示器 V2,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2113,PhSetListViewSubItem,connected-display-literal,Unaware (GDI scaled),不感知（GDI 缩放）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2119,PhSetListViewSubItem/format,connected-display-literal,Unknown (0x%Ix),未知 (0x%Ix),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,2974,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,3176,PhSetListViewSubItem,technical-value-preserved,true,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/WindowExplorer/wndprp.c,3176,PhSetListViewSubItem,technical-value-preserved,false,,Typed pointer/boolean value; preserve literal representation.,not-run
-plugins/WindowExplorer/wndprp.c,3190,PhSetListViewSubItem/format,connected-display-literal,0x%s (Failed),0x%s (失败),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,3696,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,3702,PhSetListViewSubItem,connected-display-literal,Failed to query,查询失败,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,3711,PhSetListViewSubItem,connected-display-literal,Error: No automation element,错误：没有自动化元素,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-plugins/WindowExplorer/wndprp.c,3720,PhSetListViewSubItem,connected-display-literal,Error: UIA COM creation failed,错误：创建 UIA COM 对象失败,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,519,PhSetListViewSubItem,connected-display-literal,NT Heap (Lookaside),NT 堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,522,PhSetListViewSubItem,connected-display-literal,NT Heap (LFH),NT 堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,525,PhSetListViewSubItem,connected-display-literal,NT Heap,NT 堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,535,PhSetListViewSubItem,connected-display-literal,Segment Heap (Lookaside),段堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,538,PhSetListViewSubItem,connected-display-literal,Segment Heap (LFH),段堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,541,PhSetListViewSubItem,connected-display-literal,Segment Heap,段堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,604,PhSetListViewSubItem,connected-display-literal,NT Heap (Lookaside),NT 堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,607,PhSetListViewSubItem,connected-display-literal,NT Heap (LFH),NT 堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,610,PhSetListViewSubItem,connected-display-literal,NT Heap,NT 堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,620,PhSetListViewSubItem,connected-display-literal,Segment Heap (Lookaside),段堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,623,PhSetListViewSubItem,connected-display-literal,Segment Heap (LFH),段堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,626,PhSetListViewSubItem,connected-display-literal,Segment Heap,段堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,1411,PhSetListViewSubItem,connected-display-literal,Critical section,临界区,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/heapinfo.c,1414,PhSetListViewSubItem,connected-display-literal,Resource,资源,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1272,PhSetListViewSubItem/format,connected-display-literal,"%s (Source: %u, LUID: %08x-%08x)","%s (来源: %u, LUID: %08x-%08x)",Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1281,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1300,PhSetListViewSubItem/format,connected-display-literal,0x%Ix (resolving...),0x%Ix (正在解析...),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1302,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1304,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1306,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1309,PhSetListViewSubItem/format,connected-display-literal,0x%Ix (resolving...),0x%Ix (正在解析...),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1311,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1313,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1315,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1317,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1368,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1369,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1387,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1404,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1413,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1418,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1419,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1420,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1420,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1422,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1423,PhSetListViewSubItem/format,technical-value-preserved,0x%x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1425,PhSetListViewSubItem/format,connected-display-literal,%lu bytes (%s) (%s),%lu 字节 (%s) (%s),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1426,PhSetListViewSubItem/format,technical-value-preserved,%lu (0x%x),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1443,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1447,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1504,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1508,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1516,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1520,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1599,PhSetListViewSubItem/format,technical-value-preserved,%s (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1606,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1615,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1812,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1813,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1814,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1852,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1852,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1853,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1853,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1879,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1888,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1902,PhSetListViewSubItem/format,connected-display-literal,0x%Ix (resolving...),0x%Ix (正在解析...),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1909,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1917,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,1923,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,1999,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,2008,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,2012,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,2013,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,2014,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,2015,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,2016,PhSetListViewSubItem/format,technical-value-preserved,0x%Ix,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+plugins/WindowExplorer/wndprp.c,2017,PhSetListViewSubItem/format,connected-display-literal,%lu bytes (%s),%lu 字节 (%s),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2048,PhSetListViewSubItem,connected-display-literal,Yes,是,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2050,PhSetListViewSubItem,connected-display-literal,No,否,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2079,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2091,PhSetListViewSubItem,connected-display-literal,Unaware,不感知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2100,PhSetListViewSubItem,connected-display-literal,System aware,系统感知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2109,PhSetListViewSubItem,connected-display-literal,Per-monitor aware,每显示器感知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2118,PhSetListViewSubItem,connected-display-literal,Per-monitor V2,每显示器 V2,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2127,PhSetListViewSubItem,connected-display-literal,Unaware (GDI scaled),不感知（GDI 缩放）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2133,PhSetListViewSubItem/format,connected-display-literal,Unknown (0x%Ix),未知 (0x%Ix),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,2988,PhSetListViewSubItem,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,3190,PhSetListViewSubItem,technical-value-preserved,true,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/WindowExplorer/wndprp.c,3190,PhSetListViewSubItem,technical-value-preserved,false,,Typed pointer/boolean value; preserve literal representation.,not-run
+plugins/WindowExplorer/wndprp.c,3204,PhSetListViewSubItem/format,connected-display-literal,0x%s (Failed),0x%s (失败),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,3710,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,3716,PhSetListViewSubItem,connected-display-literal,Failed to query,查询失败,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,3725,PhSetListViewSubItem,connected-display-literal,Error: No automation element,错误：没有自动化元素,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+plugins/WindowExplorer/wndprp.c,3734,PhSetListViewSubItem,connected-display-literal,Error: UIA COM creation failed,错误：创建 UIA COM 对象失败,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,520,PhSetListViewSubItem,connected-display-literal,NT Heap (Lookaside),NT 堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,523,PhSetListViewSubItem,connected-display-literal,NT Heap (LFH),NT 堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,526,PhSetListViewSubItem,connected-display-literal,NT Heap,NT 堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,536,PhSetListViewSubItem,connected-display-literal,Segment Heap (Lookaside),段堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,539,PhSetListViewSubItem,connected-display-literal,Segment Heap (LFH),段堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,542,PhSetListViewSubItem,connected-display-literal,Segment Heap,段堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,605,PhSetListViewSubItem,connected-display-literal,NT Heap (Lookaside),NT 堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,608,PhSetListViewSubItem,connected-display-literal,NT Heap (LFH),NT 堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,611,PhSetListViewSubItem,connected-display-literal,NT Heap,NT 堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,621,PhSetListViewSubItem,connected-display-literal,Segment Heap (Lookaside),段堆（后备列表）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,624,PhSetListViewSubItem,connected-display-literal,Segment Heap (LFH),段堆 (LFH),Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,627,PhSetListViewSubItem,connected-display-literal,Segment Heap,段堆,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,1424,PhSetListViewSubItem,connected-display-literal,Critical section,临界区,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/heapinfo.c,1427,PhSetListViewSubItem,connected-display-literal,Resource,资源,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 SystemInformer/hndllist.c,608,PhInitializeStringRef,connected-display-literal,Resolving...,正在解析...,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/hndllist.c,630,PhInitializeStringRef,connected-display-literal,Protected,受保护,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/hndllist.c,633,PhInitializeStringRef,connected-display-literal,Inherit,可继承,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/hndllist.c,636,PhInitializeStringRef,connected-display-literal,"Protected, Inherit",受保护、可继承,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/hndllist.c,677,PhInitializeStringRef,connected-display-literal,Resolving...,正在解析...,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/hndlprp.c,2418,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,2428,PhSetListViewSubItem,connected-display-literal,Allow,允许,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,2450,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,2527,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,2532,PhSetListViewSubItem,technical-value-preserved,NULL,,Typed pointer/boolean value; preserve literal representation.,not-run
-SystemInformer/hndlprp.c,2539,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/hndlprp.c,2551,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/hndlprp.c,2628,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,2633,PhSetListViewSubItem,technical-value-preserved,NULL,,Typed pointer/boolean value; preserve literal representation.,not-run
-SystemInformer/hndlprp.c,2640,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/hndlprp.c,2652,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/hndlprp.c,2914,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,2915,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,2916,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,3006,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,3007,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/hndlprp.c,3008,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2434,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2444,PhSetListViewSubItem,connected-display-literal,Allow,允许,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2466,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2543,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2548,PhSetListViewSubItem,technical-value-preserved,NULL,,Typed pointer/boolean value; preserve literal representation.,not-run
+SystemInformer/hndlprp.c,2555,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/hndlprp.c,2567,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/hndlprp.c,2644,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2649,PhSetListViewSubItem,technical-value-preserved,NULL,,Typed pointer/boolean value; preserve literal representation.,not-run
+SystemInformer/hndlprp.c,2656,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/hndlprp.c,2668,PhSetListViewSubItem/format,technical-value-preserved,0x%x: %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/hndlprp.c,2930,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2931,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,2932,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,3022,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,3023,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/hndlprp.c,3024,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 SystemInformer/memlist.c,990,PhInitializeStringRef,connected-display-literal,Free (Unusable),空闲（不可用）,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/memlist.c,992,PhInitializeStringRef,connected-display-literal,Free,空闲,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/memmod.c,443,PhSetListViewSubItem,connected-display-literal,Resolving symbols...,正在解析符号...,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/memmod.c,442,PhSetListViewSubItem,connected-display-literal,Resolving symbols...,正在解析符号...,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 SystemInformer/memsrcht.c,1167,PhInitializeStringRef,technical-value-preserved,Unicode,,Encoding tag for a matched memory string; preserve technical encoding identity.,not-run
 SystemInformer/memsrcht.c,1167,PhInitializeStringRef,technical-value-preserved,ANSI,,Encoding tag for a matched memory string; preserve technical encoding identity.,not-run
 SystemInformer/modlist.c,1073,PhInitializeStringRef/context=module-load-count,connected-display-literal,Static,静态,TreeNew display callback output computes reference length from the translated text.,not-run
@@ -260,64 +260,64 @@ SystemInformer/netlist.c,756,PhInitializeStringRef,connected-display-literal,Res
 SystemInformer/netlist.c,774,PhInitializeStringRef,connected-display-literal,Resolving...,正在解析...,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/netlist.c,809,PhInitializeStringRef,connected-display-literal,Connected,已连接,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/netlist.c,813,PhInitializeStringRef,connected-display-literal,Listen,监听,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3305,PhInitializeStringRef,connected-display-literal,String,字符串,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3308,PhInitializeStringRef,connected-display-literal,Integer,整数,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3311,PhInitializeStringRef,connected-display-literal,IntegerPair,整数对,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3314,PhInitializeStringRef,connected-display-literal,ScalableIntegerPair,可缩放整数对,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4717,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4725,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4733,PhInitializeStringRef,technical-value-preserved,ASLR,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4784,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4784,PhInitializeStringRef,technical-value-preserved,64,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4786,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4813,PhInitializeStringRef,connected-display-literal,Not responding,无响应,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4813,PhInitializeStringRef,connected-display-literal,Running,正在运行,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4880,PhInitializeStringRef,connected-display-literal,Virtualized,已虚拟化,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5063,PhInitializeStringRef,technical-value-preserved,Windows 10,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5066,PhInitializeStringRef,technical-value-preserved,Windows 8.1,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5069,PhInitializeStringRef,technical-value-preserved,Windows 8,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5072,PhInitializeStringRef,technical-value-preserved,Windows 7,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5075,PhInitializeStringRef,technical-value-preserved,Windows Vista,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5078,PhInitializeStringRef,technical-value-preserved,Windows XP,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5188,PhInitializeStringRef,connected-display-literal,Native,原生,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5191,PhInitializeStringRef,technical-value-preserved,Windows,窗口,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5194,PhInitializeStringRef,connected-display-literal,Console,控制台,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5197,PhInitializeStringRef,technical-value-preserved,OS/2,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5200,PhInitializeStringRef,technical-value-preserved,POSIX,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5203,PhInitializeStringRef,connected-display-literal,Unknown,未知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5226,PhInitializeStringRef,connected-display-literal,Unaware,不感知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5229,PhInitializeStringRef,connected-display-literal,System aware,系统感知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5232,PhInitializeStringRef,connected-display-literal,Per-monitor aware,每显示器感知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5235,PhInitializeStringRef,connected-display-literal,Per-monitor V2,每显示器 V2,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5238,PhInitializeStringRef,connected-display-literal,Unaware (GDI scaled),不感知（GDI 缩放）,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5246,PhInitializeStringRef,connected-display-literal,XF Guard (audit),XF Guard（审核）,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5248,PhInitializeStringRef,technical-value-preserved,XF Guard,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5250,PhInitializeStringRef,technical-value-preserved,CF Guard,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5341,PhInitializeStringRef,connected-display-literal,Critical,关键,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5387,PhInitializeStringRef,technical-value-preserved,CET,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5397,PhInitializeStringRef,connected-display-literal,Image coherency support is disabled.,映像一致性支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5403,PhInitializeStringRef,connected-display-literal,Scanning....,正在扫描...,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5422,PhInitializeStringRef,technical-value-preserved,100%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5427,PhInitializeStringRef,technical-value-preserved,>99.99%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5461,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5477,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5481,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5481,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5483,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5487,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5491,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5491,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5493,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5503,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5507,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5507,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5509,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5513,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5517,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5517,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5519,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5565,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/sessprp.c,612,PhSetListViewSubItem/format,technical-value-preserved,%ux%u@%u,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
+SystemInformer/options.c,3290,PhInitializeStringRef,connected-display-literal,String,字符串,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/options.c,3293,PhInitializeStringRef,connected-display-literal,Integer,整数,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/options.c,3296,PhInitializeStringRef,connected-display-literal,IntegerPair,整数对,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/options.c,3299,PhInitializeStringRef,connected-display-literal,ScalableIntegerPair,可缩放整数对,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4852,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4860,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4868,PhInitializeStringRef,technical-value-preserved,ASLR,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4919,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4919,PhInitializeStringRef,technical-value-preserved,64,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4921,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4948,PhInitializeStringRef,connected-display-literal,Not responding,无响应,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4948,PhInitializeStringRef,connected-display-literal,Running,正在运行,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5015,PhInitializeStringRef,connected-display-literal,Virtualized,已虚拟化,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5198,PhInitializeStringRef,technical-value-preserved,Windows 10,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5201,PhInitializeStringRef,technical-value-preserved,Windows 8.1,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5204,PhInitializeStringRef,technical-value-preserved,Windows 8,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5207,PhInitializeStringRef,technical-value-preserved,Windows 7,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5210,PhInitializeStringRef,technical-value-preserved,Windows Vista,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5213,PhInitializeStringRef,technical-value-preserved,Windows XP,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5323,PhInitializeStringRef,connected-display-literal,Native,原生,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5326,PhInitializeStringRef,technical-value-preserved,Windows,窗口,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5329,PhInitializeStringRef,connected-display-literal,Console,控制台,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5332,PhInitializeStringRef,technical-value-preserved,OS/2,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5335,PhInitializeStringRef,technical-value-preserved,POSIX,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5338,PhInitializeStringRef,connected-display-literal,Unknown,未知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5361,PhInitializeStringRef,connected-display-literal,Unaware,不感知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5364,PhInitializeStringRef,connected-display-literal,System aware,系统感知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5367,PhInitializeStringRef,connected-display-literal,Per-monitor aware,每显示器感知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5370,PhInitializeStringRef,connected-display-literal,Per-monitor V2,每显示器 V2,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5373,PhInitializeStringRef,connected-display-literal,Unaware (GDI scaled),不感知（GDI 缩放）,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5381,PhInitializeStringRef,connected-display-literal,XF Guard (audit),XF Guard（审核）,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5383,PhInitializeStringRef,technical-value-preserved,XF Guard,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5385,PhInitializeStringRef,technical-value-preserved,CF Guard,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5478,PhInitializeStringRef,connected-display-literal,Critical,关键,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5524,PhInitializeStringRef,technical-value-preserved,CET,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5534,PhInitializeStringRef,connected-display-literal,Image coherency support is disabled.,映像一致性支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5540,PhInitializeStringRef,connected-display-literal,Scanning....,正在扫描...,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5559,PhInitializeStringRef,technical-value-preserved,100%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5564,PhInitializeStringRef,technical-value-preserved,>99.99%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5598,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5614,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5618,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5618,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5620,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5624,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5628,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5628,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5630,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5640,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5644,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5644,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5646,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5650,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5654,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5654,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5656,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5702,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/sessprp.c,613,PhSetListViewSubItem/format,technical-value-preserved,%ux%u@%u,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
 SystemInformer/srvlist.c,1291,PhInitializeStringRef,connected-display-literal,Service digital signature support disabled.,服务数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/srvlist.c,1299,PhInitializeStringRef,connected-display-literal,Service digital signature support disabled.,服务数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/thrdctx.c,124,PhSetListViewSubItem,connected-display-literal,Unavailable,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
@@ -330,31 +330,32 @@ SystemInformer/thrdlist.c,2205,PhInitializeStringRef,connected-display-literal,Y
 SystemInformer/thrdlist.c,2218,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/thrdlist.c,2425,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/thrdlist.c,2445,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/thrdshstk.c,92,PhSetListViewSubItem/format,technical-value-preserved,0x%016I64x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/thrdshstk.c,93,PhSetListViewSubItem/format,technical-value-preserved,0x%016I64x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/thrdshstk.c,105,PhSetListViewSubItem,connected-display-literal,Restore token,恢复令牌,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,1091,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,1092,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,1160,PhSetListViewSubItem/default,connected-display-literal,[Unknown SID],[未知 SID],Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,1173,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,1177,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,1466,PhSetListViewSubItem,connected-display-literal,Enabled (modified),已启用（已修改）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,1466,PhSetListViewSubItem,connected-display-literal,Disabled (modified),已禁用（已修改）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3302,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3303,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3332,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/thrdshstk.c,96,PhSetListViewSubItem/format,technical-value-preserved,0x%016I64x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/thrdshstk.c,97,PhSetListViewSubItem/format,technical-value-preserved,0x%016I64x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/thrdshstk.c,109,PhSetListViewSubItem,connected-display-literal,Restore token,恢复令牌,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,1069,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,1070,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,1444,PhSetListViewSubItem,connected-display-literal,Enabled (modified),已启用（已修改）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,1444,PhSetListViewSubItem,connected-display-literal,Disabled (modified),已禁用（已修改）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,1963,PhSetListViewSubItem/default,connected-display-literal,[Unknown SID],[未知 SID],Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3335,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 SystemInformer/tokprp.c,3336,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3360,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3361,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3373,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3374,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3375,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3376,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,5122,PhSetListViewSubItem,connected-display-literal,Child,子级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,5125,PhSetListViewSubItem,connected-display-literal,Parent,父级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,5146,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
-SystemInformer/tokprp.c,5146,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
-SystemInformer/tokprp.c,5151,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3367,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3368,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3369,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3399,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3403,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3427,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3428,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3440,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3441,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3442,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3443,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,5217,PhSetListViewSubItem,connected-display-literal,Child,子级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,5220,PhSetListViewSubItem,connected-display-literal,Parent,父级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,5241,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
+SystemInformer/tokprp.c,5241,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
+SystemInformer/tokprp.c,5246,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 SystemInformer/usrlist.c,767,PhInitializeStringRef,connected-display-literal,Undefined,未定义,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/usrlist.c,770,PhInitializeStringRef,connected-display-literal,Interactive,交互式,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/usrlist.c,773,PhInitializeStringRef,connected-display-literal,Network,网络,TreeNew display callback output computes reference length from the translated text.,not-run
@@ -401,15 +402,15 @@ tools/peview/peheaderprp.c,570,PhSetListViewSubItem,technical-value-preserved,N/
 tools/peview/peheaderprp.c,668,PhSetListViewSubItem/format,technical-value-preserved,%s (%s),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 tools/peview/pepogoprp.c,423,PhSetListViewSubItem/format,technical-value-preserved,%s+0x%llx,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 tools/peview/pepogoprp.c,438,PhSetListViewSubItem,connected-display-literal,(unnamed),（未命名）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,1398,PhSetListViewSubItem,connected-display-literal,Calculating...,正在计算...,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,1491,PhSetListViewSubItem,connected-display-literal,Resolving...,正在解析...,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,1644,PhSetListViewSubItem/format,technical-value-preserved,%u.%u,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-tools/peview/peprp.c,2077,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,2354,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,2497,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,2498,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,2499,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-tools/peview/peprp.c,2500,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,1379,PhSetListViewSubItem,connected-display-literal,Calculating...,正在计算...,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,1472,PhSetListViewSubItem,connected-display-literal,Resolving...,正在解析...,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,1625,PhSetListViewSubItem/format,technical-value-preserved,%u.%u,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+tools/peview/peprp.c,2056,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,2333,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,2476,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,2477,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,2478,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+tools/peview/peprp.c,2479,PhSetListViewSubItem,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 tools/peview/perelocprp.c,53,PhSetListViewSubItem,technical-value-preserved,ABS,,PE relocation type abbreviation; preserve technical identity.,not-run
 tools/peview/perelocprp.c,56,PhSetListViewSubItem,technical-value-preserved,HIGH,,PE relocation type abbreviation; preserve technical identity.,not-run
 tools/peview/perelocprp.c,59,PhSetListViewSubItem,technical-value-preserved,LOW,,PE relocation type abbreviation; preserve technical identity.,not-run

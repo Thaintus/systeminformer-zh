@@ -26,6 +26,13 @@
 #include "CPP/7zip/Compress/PpmdDecoder.h"
 #include "CPP/7zip/Crypto/7zAes.h"
 
+#include "C/7zCrc.h"
+#include "C/LzFind.h"
+#include "C/Sha1.h"
+#include "C/Sha256.h"
+#include "C/Sha512.h"
+#include "C/XzCrc64.h"
+
 #include "si_7zip.h"
 
 #include <stdlib.h>
@@ -321,9 +328,16 @@ static const CCodecInfo Si7zDecoders[] =
 
 static bool Si7zRegisterDecoders()
 {
-    // Static-library linking can discard the CRC table's constructor-only
-    // translation unit. Initialize it explicitly before any archive reader.
+    // 7-Zip fills these tables from static initializers in translation units that define
+    // nothing else (CPP/Common/7zCRC.cpp, *Prepare.cpp, XzCrc64Init.cpp). Linked from a static
+    // library those objects are never pulled in, which leaves the CRC table zeroed and every
+    // archive failing its header CRC check.
     CrcGenerateTable();
+    Crc64GenerateTable();
+    LzFindPrepare();
+    Sha1Prepare();
+    Sha256Prepare();
+    Sha512Prepare();
 
     for (size_t i = 0; i < Z7_ARRAY_SIZE(Si7zDecoders); i++)
     {

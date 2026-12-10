@@ -961,6 +961,11 @@ Setting: Stores the column configuration for the plugin manager list.","带缩�
 
 设置：保存插件管理器列表的列配置。"
 /properties/ProcessServiceListViewColumns/description,translated-help,Setting: Stores the column configuration for the process services list.,设置：保存进程服务列表的列配置。
+/properties/ProcessTreeCollapseOnStart/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Collapses all process nodes when System Informer starts. Controlled by View > Processes > Collapse all on startup. Changes apply on the next launch and do not affect the current process tree.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：下次启动时折叠所有进程节点。可在“查看 > 进程”中切换，不影响当前进程树。"
 /properties/ProcessTreeColumnSetConfig/description,translated-help,Setting: Stores the configuration for process tree column sets.,设置：保存进程树列集合配置。
 /properties/ProcessTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
 
@@ -1097,6 +1102,7 @@ Setting: Stores the position of the service properties window.","整数对，编
 Setting: Stores the column configuration for the service tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
 
 设置：保存服务树列表的列配置。"
+/properties/ServiceTreeListGroupMode/description,translated-help,"Setting: Controls the grouping mode for the service tree list (0 = None, 1 = Type, 2 = Load order group, 3 = Svchost group, 4 = Start type).",设置：服务列表的分组方式：0 不分组，1 按类型，2 按加载顺序组，3 按服务宿主组，4 按启动类型。
 /properties/ServiceTreeListSort/description,translated-help,"Integer pair encoded as 'x,y' (decimal).
 
 Setting: Stores the sorting configuration for the service tree list.","整数对，编码为 'x,y'（十进制）。
@@ -1772,11 +1778,6 @@ Setting: Uses a randomized pool tag for driver memory allocations.","类似布�
 Setting: Protects the driver from being unloaded by unauthorized processes.","类似布尔值的标志，存储为 '0' 或 '1'。
 
 设置：防止未经授权的进程卸载驱动。"
-/properties/KsiDynDataNoEmbedded/description,translated-help,"Boolean-like flag stored as '0' or '1'.
-
-Setting: Disables the use of embedded dynamic data for kernel structures.","类似布尔值的标志，存储为 '0' 或 '1'。
-
-设置：不使用内核结构的内嵌动态数据。"
 /properties/KsiClientProcessProtectionLevel/description,translated-help,"Boolean-like flag stored as '0' or '1'.
 
 Setting: Sets the protection level required for client processes.","类似布尔值的标志，存储为 '0' 或 '1'。
@@ -1803,6 +1804,16 @@ Setting: Enables filesystem query open features.","类似布尔值的标志，�
 Setting: Enables filesystem BypassIO features.","类似布尔值的标志，存储为 '0' 或 '1'。
 
 设置：启用文件系统 BypassIO 功能。"
+/properties/KsiEnableDynDataDownload/description,translated-help,"Boolean-like flag stored as '0' or '1'.
+
+Setting: Downloads the dynamic configuration when the local one does not support the kernel.","类似布尔值的标志，存储为 '0' 或 '1'。
+
+设置：本地动态配置不支持当前内核时，下载新的动态配置。"
+/properties/KsiDynDataDownloadTime/description,translated-help,"Unsigned integer encoded as hexadecimal (up to 32-bit).
+
+Setting: Time of the last dynamic configuration download attempt, in seconds since 1970.","以十六进制编码的无符号整数（最多 32 位）。
+
+设置：上次尝试下载动态配置的时间，以自 1970 年起的秒数表示。"
 /properties/ProcessHacker.DotNetTools.AsmTreeListColumns/description,translated-help,"Scale-prefixed setting string (often starts with '@<dpi>' and may include newlines).
 
 Setting: Stores column configuration for the .NET assembly tree list.","带缩放前缀的设置字符串（通常以 '@<dpi>' 开头，可能包含换行）。
@@ -2615,7 +2626,9 @@ Setting: Records whether a floating monitor position has been saved, including t
 /properties/FloatingBallPrimaryMetric/description,translated-help,"Primary floating monitor metric: 0 = CPU usage, 1 = physical memory usage, 2 = system I/O read rate, 3 = system I/O write rate, 4 = process count. I/O includes file, device and other system operations.",主要数据项：0 为 CPU 使用率，1 为物理内存使用率，2 为系统 I/O 读取速率，3 为系统 I/O 写入速率，4 为进程数。
 /properties/FloatingBallSecondaryMetric/description,translated-help,"Secondary floating monitor metric: 0 = CPU usage, 1 = physical memory usage, 2 = system I/O read rate, 3 = system I/O write rate, 4 = process count, 5 = hidden.",辅助数据项：0 为 CPU 使用率，1 为物理内存使用率，2 为系统 I/O 读取速率，3 为系统 I/O 写入速率，4 为进程数，5 为不显示。
 /properties/FloatingBallRingMetric/description,translated-help,"Floating monitor progress ring: 0 = CPU usage, 1 = physical memory usage.",圆环显示的使用率：0 为 CPU，1 为物理内存。
-/properties/FloatingBallSize/description,translated-help,Floating monitor diameter in logical pixels at 96 DPI. Valid range: 64 to 128. Integer strings use hexadecimal; the default 54 means 84 pixels.,悬浮球直径，单位为逻辑像素，范围 64–128；默认 84，随屏幕 DPI 缩放。
+/properties/FloatingBallSize/description,translated-help,"Floating monitor diameter in logical pixels at 96 DPI. Valid range: 56 to 84. Presets: 56, 64, 72 and 84. Integer strings use hexadecimal; the default 54 means 84 pixels.",悬浮球直径，单位为逻辑像素，范围 56–84；快捷档位为 56、64、72、84，默认 84，随屏幕 DPI 缩放。
+/properties/FloatingBallInfoWindowSize/description,translated-help,"Remembered size of the floating monitor information panel, stored as '@dpi|width,height'. The default is 380 by 400 logical pixels at 96 DPI. Only user resizing updates this preference; monitor work-area constraints do not overwrite it.","记忆悬浮球详情弹窗的宽高，以 @dpi|宽,高 保存；默认在 96 DPI 下为 380×400 逻辑像素。仅手动调整窗口大小时更新，显示器工作区造成的临时缩小不会覆盖记忆尺寸。"
+/properties/FloatingBallInfoWindowSection/description,translated-help,"Internal name of the last section shown in the floating monitor information panel. Normal clicks and keyboard activation restore it when reopening the panel, including after a normal application restart. An empty or unavailable section falls back to FloatingBallClickSection. An explicit section chosen from the context menu takes priority.",记忆悬浮球详情弹窗上次显示栏目的内部名称。普通点击或键盘再次打开时优先恢复，正常重启程序后也会保留；空值或栏目不存在时回退到 FloatingBallClickSection 指定的默认栏目。右键菜单明确指定的栏目优先生效。
 /properties/FloatingBallOpacity/description,translated-help,Floating monitor opacity percentage. Valid range: 40 to 100. Integer strings use hexadecimal; the default 64 means 100 percent.,悬浮球不透明度，范围 40–100%，100 表示完全不透明；高对比度模式下保持完全不透明。
 /properties/FloatingBallAnimation/description,translated-help,"Boolean-like flag stored as '0' or '1'.
 
@@ -2627,6 +2640,6 @@ Setting: Animates floating monitor readings, edge transitions and its informatio
 Setting: Snaps the floating monitor to a screen edge and hides half of it when idle.","类似布尔值的标志，存储为 '0' 或 '1'。
 
 设置：拖动靠近工作区边缘时吸附；鼠标离开后半隐藏，悬停时展开。"
-/properties/FloatingBallClickSection/description,translated-help,"Information panel shown when the floating monitor is clicked: 0 = CPU, 1 = physical memory, 2 = I/O.",点击悬浮球打开的栏目：0 为 CPU，1 为物理内存，2 为 I/O。
+/properties/FloatingBallClickSection/description,translated-help,"Default section for the first opening of the floating monitor information panel, or when its remembered section is unavailable: 0 = CPU, 1 = physical memory, 2 = I/O.",悬浮球详情弹窗首次打开或记忆栏目无效时使用的默认栏目：0 为 CPU，1 为物理内存，2 为 I/O。
 /properties/FloatingBallDockEdge/description,translated-help,"Saved floating monitor dock edge: 0 = not docked, 1 = left, 2 = right, 3 = top, 4 = bottom. Used with the fully expanded FloatingBallPosition to restore placement and half-hidden docking on the correct monitor.",悬浮球停靠方向：0 未停靠，1 左，2 右，3 上，4 下。
 /additionalProperties/description,translated-help,"Setting value stored by System Informer. Most values are strings; some represent integers as hexadecimal or pairs as x,y.","System Informer 保存的设置值。大多数值为字符串；部分值表示十六进制整数或 x,y 格式的数值对。"

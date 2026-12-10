@@ -19,13 +19,17 @@ README.zh-CN.txt,needs-documentation-translation,,Historical changelog or other 
 SECURITY.md,translated-companion,SECURITY.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
 SECURITY.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 SystemInformer/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
+SystemInformer/resources/Fonts/LICENSE.txt,legal-or-standard-preserved,,"Original license, copyright, legal agreement or adopted Contributor Covenant text retained."
+SystemInformer/resources/Fonts/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 SystemInformer/resources/capslist.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 SystemInformer/resources/etwguids.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 SystemInformer/resources/pooltag.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
+SystemInformer/resources/systeminformer-icon.prompt.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 SystemInformer/sdk/readme.txt,translated-companion,SystemInformer/sdk/readme.zh-CN.txt,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
 SystemInformer/sdk/readme.zh-CN.txt,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 build/README.md,translated-companion,build/README.zh-CN.md,Separate Chinese companion reviewed; English original retained. Runtime/package acceptance is separate.
 build/README.zh-CN.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+design-system/system-informer/MASTER.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 kphlib/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 localization/COVERAGE.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 localization/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
@@ -85,6 +89,7 @@ tools/CustomBuildTool/NativeMethods.txt,technical-source-or-data-preserved,,"Bui
 tools/peview/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 tools/simcp/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."
 tools/tests/application-grouping/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+tools/tests/floatingball-render/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 tools/tests/floatingball-test/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 tools/tests/process-group-sort/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 tools/tests/process-runtime-logic/README.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.

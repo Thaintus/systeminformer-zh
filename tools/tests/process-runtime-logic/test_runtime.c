@@ -25,7 +25,9 @@ typedef struct {
     ULONG (*Hash)(PVOID);
 } PH_HASHTABLE, *PPH_HASHTABLE;
 typedef struct { PPH_HASHTABLE Table; ULONG Index; } PH_HASHTABLE_ENUM_CONTEXT;
-typedef struct { LONG Width, Height; } PH_GRAPH_DRAW_INFO;
+typedef struct { LONG Width, Height; ULONG Step; } PH_GRAPH_DRAW_INFO;
+typedef struct { FLOAT Offset; } PH_GRAPH_SCROLL_STATE;
+static PH_GRAPH_SCROLL_STATE ProcessTreeGraphScroll = { 0.75f };
 typedef struct { HDC Dc; } PH_TREENEW_CUSTOM_DRAW;
 static __declspec(thread) ULONG SharedDepth, ExclusiveDepth;
 static volatile LONG NamesAlive, TablesAlive, SidsAlive, ArraysAlive, SlowQueries, BulkQueries;
@@ -209,6 +211,17 @@ static void PhDrawGraphDirect(HDC context, PVOID bits, PH_GRAPH_DRAW_INFO *info)
     assert(dc->Selected->Width == info->Width && dc->Selected->Height == info->Height);
     memset(bits, 0, (SIZE_T)info->Width * info->Height * 4); DrawCalls++;
 }
+static BOOLEAN PhGetGraphScrollOffset(PH_GRAPH_SCROLL_STATE *state, ULONG step, PFLOAT offset)
+{
+    assert(state == &ProcessTreeGraphScroll && step == 2);
+    *offset = state->Offset;
+    return *offset != 0.0f;
+}
+static void PhDrawGraphDirectEx(HDC context, PVOID bits, PH_GRAPH_DRAW_INFO *info, FLOAT offset)
+{
+    assert(offset == ProcessTreeGraphScroll.Offset);
+    PhDrawGraphDirect(context, bits, info);
+}
 static void MockBitBlt(HDC target, LONG x, LONG y, LONG width, LONG height, HDC source, LONG sx, LONG sy, DWORD rop)
 { (void)target; (void)x; (void)y; assert(width > 0 && height > 0 && source == (HDC)LiveDc && !sx && !sy && rop == SRCCOPY); }
 #define CreateCompatibleDC MockCreateCompatibleDC
@@ -225,7 +238,7 @@ static void MockBitBlt(HDC target, LONG x, LONG y, LONG width, LONG height, HDC 
 static void DrawGraph(LONG width, LONG height)
 {
     PH_TREENEW_CUSTOM_DRAW draw = { NULL }, *customDraw = &draw;
-    PH_GRAPH_DRAW_INFO drawInfo = { width, height };
+    PH_GRAPH_DRAW_INFO drawInfo = { width, height, 2 };
     RECT rect = { 0 };
     /* CAPTURED_GRAPH_DRAW */
 }
@@ -235,6 +248,7 @@ static void GraphCases(void)
 {
     LONG width = 30, before;
     DrawGraph(width, 20); assert(DrawCalls == 1 && DcAlive == 1 && BitmapAlive == 1);
+    ProcessTreeGraphScroll.Offset = 0.0f;
     before = CreateCalls; DrawGraph(width, 20); assert(CreateCalls == before && DrawCalls == 2);
     for (LONG failure = 1; failure <= 5; failure++)
     {

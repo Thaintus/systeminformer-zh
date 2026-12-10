@@ -58,8 +58,17 @@ def fixture(source_root):
         'static PH_FBP_RENDER_CACHE PhFbpRender;',
         function(floating, 'PhpFbpReleaseRenderCache'),
         function(floating, 'PhpFbpPrepareRenderCache')])
-    begin = tree.index('PhpNeedGraphContext(customDraw->Dc, drawInfo.Width, drawInfo.Height);')
-    draw = tree[begin:block(tree, begin)]
+    allocate = 'PhpNeedGraphContext(customDraw->Dc, drawInfo.Width, drawInfo.Height);'
+    begin = tree.index(allocate)
+    graph_case = tree[begin:tree.index('case PHPRTLC_TIMELINE:', begin)]
+    # Drawing and allocation share a fixture. Row-color selection uses a separate UI path.
+    guards = re.finditer(r'\bif\s*\([^\n{}]*\bGraphBits\b[^\n{}]*\)\s*\{', graph_case)
+    draw_blocks = [graph_case[m.start():block(graph_case, m.start())] for m in guards]
+    draw_blocks = [body for body in draw_blocks if re.search(r'\bPhDrawGraphDirect(?:Ex)?\s*\(', body)
+                   and re.search(r'\bBitBlt\s*\(', body)]
+    if len(draw_blocks) != 1:
+        raise ValueError('Expected one guarded graph draw and blit in the history columns')
+    draw = allocate + '\n' + draw_blocks[0]
     support = (Path(__file__).parent / 'test_runtime.c').read_text('utf-8')
     generated = support.replace('/* CAPTURED_GLOBALS */', globals_text) \
         .replace('/* CAPTURED_PRODUCTION */', captured) \

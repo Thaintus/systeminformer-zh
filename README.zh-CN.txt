@@ -1,5 +1,10 @@
 System Informer 是免费、开源的系统资源监视与进程管理工具。
 
+本地发行版 1.6.0
+
+进程列表可添加“当前目录”列，日志窗口可搜索记录。右键单击 System
+Informer 托盘图标，可直接开启或关闭桌面悬浮球。
+
 入门
 
 运行与 Windows 体系结构匹配的 SystemInformer.exe。当前源码 README.md

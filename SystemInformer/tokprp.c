@@ -11,11 +11,15 @@
  */
 
 #include <phapp.h>
+
+static VOID PhpRegisterMultiSortFunctions(_In_ HWND TreeNewHandle);
 #include <apiimport.h>
 #include <appresolver.h>
 #include <appmodel.h>
+#include <colmgr.h>
 #include <cpysave.h>
 #include <emenu.h>
+#include <graphprp.h>
 #include <hndlinfo.h>
 #include <lsasup.h>
 #include <mapldr.h>
@@ -64,19 +68,33 @@ typedef struct _PHP_TOKEN_PAGE_LISTVIEW_ITEM
     BOOLEAN ItemFlagState;
 } PHP_TOKEN_PAGE_LISTVIEW_ITEM, *PPHP_TOKEN_PAGE_LISTVIEW_ITEM;
 
+#define WM_PH_TOKEN_USER_RESOLVED (WM_APP + 331)
+
 typedef struct _PHP_TOKEN_USER_RESOLVE_CONTEXT
 {
-    HWND WindowHandle;
+    HWND WindowHandle; // The page dialog; the resolved name is posted to it and applied on the UI thread.
     PSID TokenUserSid;
 } PHP_TOKEN_USER_RESOLVE_CONTEXT, *PPHP_TOKEN_USER_RESOLVE_CONTEXT;
 
+#define WM_PH_TOKEN_GROUP_RESOLVED (WM_APP + 330)
+
 typedef struct _PHP_TOKEN_GROUP_RESOLVE_CONTEXT
 {
-    HWND ListViewHandle;
-    PPHP_TOKEN_PAGE_LISTVIEW_ITEM LvItem;
+    HWND DialogHandle;
+    PPHP_TOKEN_PAGE_LISTVIEW_ITEM LvItem; // Lookup key only; never dereferenced off the UI thread.
+    LONG Generation;
     LONG GroupId;
     PSID TokenGroupSid;
 } PHP_TOKEN_GROUP_RESOLVE_CONTEXT, *PPHP_TOKEN_GROUP_RESOLVE_CONTEXT;
+
+typedef struct _PHP_TOKEN_GROUP_RESOLVE_RESULT
+{
+    PPHP_TOKEN_PAGE_LISTVIEW_ITEM LvItem;
+    LONG Generation;
+    PPH_STRING Name;
+    PCWSTR Type;
+    PCWSTR Use;
+} PHP_TOKEN_GROUP_RESOLVE_RESULT, *PPHP_TOKEN_GROUP_RESOLVE_RESULT;
 
 typedef struct _PH_TOKEN_ATTRIBUTE_NODE
 {
@@ -103,10 +121,13 @@ typedef struct _TOKEN_PAGE_CONTEXT
     DLGPROC HookProc;
     HANDLE ProcessId;
 
+    HWND DialogHandle;
     HWND ListViewHandle;
+    HFONT WindowFont;
     HIMAGELIST ListViewImageList;
     PH_LAYOUT_MANAGER LayoutManager;
     BOOLEAN SinglePageContext;
+    LONG RefreshGeneration; // Bumped whenever the list view entries are freed; stale resolver results are dropped.
 
     PTOKEN_GROUPS Groups;
     PTOKEN_GROUPS RestrictedSids;
@@ -541,88 +562,45 @@ PPH_STRING PhGetGroupAttributesString(
 }
 
 /**
- * Gets the dark theme display color for token group attributes.
+ * Converts a token highlight color to a dark theme equivalent.
  *
- * \param Attributes The SID attributes flags.
- * \return COLORREF The display color.
+ * \param Color The configured highlight color.
+ * \return COLORREF The dark theme color.
+ * \remarks The default token colors are light pastels intended for a light background. Light colors
+ * are shifted down so the hue is preserved while the background stays dark and the text remains
+ * readable. Colors that are already dark are returned unmodified.
  */
-COLORREF PhGetGroupAttributesColorDark(
-    _In_ ULONG Attributes
+COLORREF PhGetTokenColorDark(
+    _In_ COLORREF Color
     )
 {
-    COLORREF backgroundColor = PhEnableThemeSupport ? PhThemeWindowBackgroundColor : GetSysColor(COLOR_WINDOW);
+    UCHAR r;
+    UCHAR g;
+    UCHAR b;
 
-    if (FlagOn(Attributes, SE_GROUP_INTEGRITY | SE_GROUP_INTEGRITY_ENABLED))
-    {
-        if (!FlagOn(Attributes, SE_GROUP_ENABLED))
-            return PhCsUseColorTokenEnabledDefault ? PhCsColorTokenEnabledDefault : backgroundColor;
-    }
+    if (PhGetColorBrightness(Color) <= 128)
+        return Color;
 
-    if (FlagOn(Attributes, SE_GROUP_ENABLED))
-    {
-        if (FlagOn(Attributes, SE_GROUP_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenEnabledDefault ? PhCsColorTokenEnabledDefault : backgroundColor;
-        else
-            return PhCsUseColorTokenEnabled ? PhCsColorTokenEnabled : backgroundColor;
-    }
-    else
-    {
-        if (FlagOn(Attributes, SE_GROUP_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenDisabledDefault ? PhCsColorTokenDisabledDefault : backgroundColor;
-        else
-            return PhCsUseColorTokenDisabled ? PhCsColorTokenDisabled : backgroundColor;
-    }
+    r = (UCHAR)Color;
+    g = (UCHAR)(Color >> 8);
+    b = (UCHAR)(Color >> 16);
+
+    r = r > 0xA0 ? r - 0xA0 : 0;
+    g = g > 0xA0 ? g - 0xA0 : 0;
+    b = b > 0xA0 ? b - 0xA0 : 0;
+
+    return RGB(r, g, b);
 }
 
-/**
- * Gets the dark theme display color for token privilege attributes.
- *
- * \param Attributes The privilege attributes flags.
- * \return COLORREF The display color.
- */
-COLORREF PhGetPrivilegeAttributesColorDark(
-    _In_ ULONG Attributes
+static COLORREF PhpGetTokenHighlightColor(
+    _In_ ULONG Enabled,
+    _In_ COLORREF Color,
+    _In_ COLORREF Background
     )
 {
-    COLORREF backgroundColor = PhEnableThemeSupport ? PhThemeWindowBackgroundColor : GetSysColor(COLOR_WINDOW);
-
-    if (FlagOn(Attributes, SE_PRIVILEGE_REMOVED))
-    {
-        return PhCsUseColorTokenRemoved ? PhCsColorTokenRemoved : backgroundColor;
-    }
-
-    if (FlagOn(Attributes, SE_PRIVILEGE_ENABLED))
-    {
-        if (FlagOn(Attributes, SE_PRIVILEGE_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenEnabledDefault ? PhCsColorTokenEnabledDefault : backgroundColor;
-        else
-            return PhCsUseColorTokenEnabled ? PhCsColorTokenEnabled : backgroundColor;
-    }
-    else
-    {
-        if (FlagOn(Attributes, SE_PRIVILEGE_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenDisabledDefault ? PhCsColorTokenDisabledDefault : backgroundColor;
-        else
-            return PhCsUseColorTokenDisabled ? PhCsColorTokenDisabled : backgroundColor;
-    }
-}
-
-/**
- * Gets the dark theme display color for a dangerous token flag.
- *
- * \param FlagState The state of the flag.
- * \return COLORREF The display color.
- */
-COLORREF PhGetDangerousFlagColorDark(
-    _In_ BOOLEAN FlagState
-    )
-{
-    COLORREF backgroundColor = PhEnableThemeSupport ? PhThemeWindowBackgroundColor : GetSysColor(COLOR_WINDOW);
-
-    if (FlagState)
-        return PhCsUseColorTokenDangerousFlag ? PhCsColorTokenDangerousFlag : backgroundColor;
-    else
-        return PhCsUseColorTokenNormalFlag ? PhCsColorTokenNormalFlag : backgroundColor;
+    if (!Enabled)
+        return Background;
+    return PhEnableThemeSupport ? PhGetTokenColorDark(Color) : Color;
 }
 
 /**
@@ -637,25 +615,28 @@ COLORREF PhGetGroupAttributesColor(
 {
     COLORREF backgroundColor = PhEnableThemeSupport ? PhThemeWindowBackgroundColor : GetSysColor(COLOR_WINDOW);
 
+    if (PhEnableThemeSupport && FlagOn(Attributes, SE_GROUP_ENABLED | SE_GROUP_INTEGRITY | SE_GROUP_INTEGRITY_ENABLED))
+        return backgroundColor;
+
     if (FlagOn(Attributes, SE_GROUP_INTEGRITY | SE_GROUP_INTEGRITY_ENABLED))
     {
         if (!FlagOn(Attributes, SE_GROUP_ENABLED))
-            return PhCsUseColorTokenEnabledDefault ? PhCsColorTokenEnabledDefault : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenEnabledDefault, PhCsColorTokenEnabledDefault, backgroundColor);
     }
 
     if (FlagOn(Attributes, SE_GROUP_ENABLED))
     {
         if (FlagOn(Attributes, SE_GROUP_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenEnabledDefault ? PhCsColorTokenEnabledDefault : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenEnabledDefault, PhCsColorTokenEnabledDefault, backgroundColor);
         else
-            return PhCsUseColorTokenEnabled ? PhCsColorTokenEnabled : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenEnabled, PhCsColorTokenEnabled, backgroundColor);
     }
     else
     {
         if (FlagOn(Attributes, SE_GROUP_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenDisabledDefault ? PhCsColorTokenDisabledDefault : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenDisabledDefault, PhCsColorTokenDisabledDefault, backgroundColor);
         else
-            return PhCsUseColorTokenDisabled ? PhCsColorTokenDisabled : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenDisabled, PhCsColorTokenDisabled, backgroundColor);
     }
 }
 
@@ -673,22 +654,25 @@ COLORREF PhGetPrivilegeAttributesColor(
 
     if (FlagOn(Attributes, SE_PRIVILEGE_REMOVED))
     {
-        return PhCsUseColorTokenRemoved ? PhCsColorTokenRemoved : backgroundColor;
+        return PhpGetTokenHighlightColor(PhCsUseColorTokenRemoved, PhCsColorTokenRemoved, backgroundColor);
     }
 
     if (FlagOn(Attributes, SE_PRIVILEGE_ENABLED))
     {
+        if (PhEnableThemeSupport)
+            return backgroundColor;
+
         if (FlagOn(Attributes, SE_PRIVILEGE_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenEnabledDefault ? PhCsColorTokenEnabledDefault : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenEnabledDefault, PhCsColorTokenEnabledDefault, backgroundColor);
         else
-            return PhCsUseColorTokenEnabled ? PhCsColorTokenEnabled : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenEnabled, PhCsColorTokenEnabled, backgroundColor);
     }
     else
     {
         if (FlagOn(Attributes, SE_PRIVILEGE_ENABLED_BY_DEFAULT))
-            return PhCsUseColorTokenDisabledDefault ? PhCsColorTokenDisabledDefault : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenDisabledDefault, PhCsColorTokenDisabledDefault, backgroundColor);
         else
-            return PhCsUseColorTokenDisabled ? PhCsColorTokenDisabled : backgroundColor;
+            return PhpGetTokenHighlightColor(PhCsUseColorTokenDisabled, PhCsColorTokenDisabled, backgroundColor);
     }
 }
 
@@ -814,9 +798,9 @@ COLORREF PhGetDangerousFlagColor(
     COLORREF backgroundColor = PhEnableThemeSupport ? PhThemeWindowBackgroundColor : GetSysColor(COLOR_WINDOW);
 
     if (FlagState)
-        return PhCsUseColorTokenDangerousFlag ? PhCsColorTokenDangerousFlag : backgroundColor;
+        return PhpGetTokenHighlightColor(PhCsUseColorTokenDangerousFlag, PhCsColorTokenDangerousFlag, backgroundColor);
     else
-        return PhCsUseColorTokenNormalFlag ? PhCsColorTokenNormalFlag : backgroundColor;
+        return PhpGetTokenHighlightColor(PhCsUseColorTokenNormalFlag, PhCsColorTokenNormalFlag, backgroundColor);
 }
 
 /**
@@ -830,7 +814,10 @@ COLORREF PhGetTokenElevatedColor(
 {
     COLORREF backgroundColor = PhEnableThemeSupport ? PhThemeWindowBackgroundColor : GetSysColor(COLOR_WINDOW);
 
-    return PhCsUseColorTokenElevated ? PhCsColorTokenElevated : backgroundColor;
+    if (!PhCsUseColorTokenElevated)
+        return backgroundColor;
+
+    return PhEnableThemeSupport ? PhGetTokenColorDark(PhCsColorTokenElevated) : PhCsColorTokenElevated;
 }
 
 /**
@@ -867,24 +854,12 @@ static COLORREF NTAPI PhpTokenGroupColorFunction(
         }
     }
 
-    if (PhEnableThemeSupport)
-    {
-        if (entry->GroupId == PH_PROCESS_TOKEN_CATEGORY_FLAGS)
-            return PhGetDangerousFlagColorDark(entry->ItemFlagState);
-        else if (entry->GroupId == PH_PROCESS_TOKEN_CATEGORY_PRIVILEGES)
-            return PhGetPrivilegeAttributesColorDark(entry->TokenPrivilege->Attributes);
-        else
-            return PhGetGroupAttributesColorDark(entry->TokenGroup->Attributes);
-    }
+    if (entry->GroupId == PH_PROCESS_TOKEN_CATEGORY_FLAGS)
+        return PhGetDangerousFlagColor(entry->ItemFlagState);
+    else if (entry->GroupId == PH_PROCESS_TOKEN_CATEGORY_PRIVILEGES)
+        return PhGetPrivilegeAttributesColor(entry->TokenPrivilege->Attributes);
     else
-    {
-        if (entry->GroupId == PH_PROCESS_TOKEN_CATEGORY_FLAGS)
-            return PhGetDangerousFlagColor(entry->ItemFlagState);
-        else if (entry->GroupId == PH_PROCESS_TOKEN_CATEGORY_PRIVILEGES)
-            return PhGetPrivilegeAttributesColor(entry->TokenPrivilege->Attributes);
-        else
-            return PhGetGroupAttributesColor(entry->TokenGroup->Attributes);
-    }
+        return PhGetGroupAttributesColor(entry->TokenGroup->Attributes);
 }
 
 /**
@@ -1012,6 +987,9 @@ VOID PhpTokenPageFreeListViewEntries(
 {
     LONG index = INT_ERROR;
 
+    // Resolver results queued for the entries freed below must not be applied to new entries.
+    InterlockedIncrement(&TokenPageContext->RefreshGeneration);
+
     while ((index = PhFindListViewItemByFlags(
         TokenPageContext->ListViewHandle,
         index,
@@ -1105,17 +1083,12 @@ static NTSTATUS NTAPI PhpTokenGroupResolveWorker(
     )
 {
     PPHP_TOKEN_GROUP_RESOLVE_CONTEXT context = ThreadParameter;
-    PPH_STRING sidString;
+    PPH_STRING sidString = NULL;
     SID_NAME_USE sidUse;
-    LONG ItemIndex;
+    PPHP_TOKEN_GROUP_RESOLVE_RESULT result;
 
-    ItemIndex = PhFindListViewItemByParam(
-        context->ListViewHandle,
-        INT_ERROR,
-        context->LvItem
-        );
-
-    if (ItemIndex != INT_ERROR)
+    // N.B. This thread must not read or write the list view. Rows can be rebuilt at any time, so
+    // the row is looked up on the UI thread when the result is applied.
     {
         if (sidString = PhGetSidFullName(context->TokenGroupSid, TRUE, NULL))
         {
@@ -1157,24 +1130,28 @@ static NTSTATUS NTAPI PhpTokenGroupResolveWorker(
             }
         }
 
-        PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_NAME, PhGetStringOrDefault(sidString, PhLocalizeString(L"[Unknown SID]")));
-        PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_TYPE, PhGetSidAccountTypeString(context->TokenGroupSid));
-
-        PhClearReference(&sidString);
     }
+
+    result = PhAllocateZero(sizeof(PHP_TOKEN_GROUP_RESOLVE_RESULT));
+    result->LvItem = context->LvItem;
+    result->Generation = context->Generation;
+    result->Name = sidString; // Takes ownership (may be NULL).
+    result->Type = PhGetSidAccountTypeString(context->TokenGroupSid);
+    result->Use = L"N/A";
 
     if (NT_SUCCESS(PhLookupSid(context->TokenGroupSid, NULL, NULL, &sidUse)))
     {
-        PWSTR tokenSidType;
+        PCWSTR tokenSidType;
 
         if (PhGetTokenSidTypeString(sidUse, &tokenSidType))
-            PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, tokenSidType);
-        else
-            PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, PhLocalizeString(L"N/A"));
+            result->Use = tokenSidType;
     }
-    else
+
+    if (!PostMessage(context->DialogHandle, WM_PH_TOKEN_GROUP_RESOLVED, 0, (LPARAM)result))
     {
-        PhSetListViewSubItem(context->ListViewHandle, ItemIndex, PH_PROCESS_TOKEN_INDEX_USE, PhLocalizeString(L"N/A"));
+        // The page is gone and nobody will apply the result.
+        PhClearReference(&result->Name);
+        PhFree(result);
     }
 
     PhFree(context->TokenGroupSid);
@@ -1255,7 +1232,8 @@ VOID PhpUpdateSidsFromTokenGroups(
             PPHP_TOKEN_GROUP_RESOLVE_CONTEXT tokenGroupResolve;
 
             tokenGroupResolve = PhAllocateZero(sizeof(PHP_TOKEN_GROUP_RESOLVE_CONTEXT));
-            tokenGroupResolve->ListViewHandle = TokenPageContext->ListViewHandle;
+            tokenGroupResolve->DialogHandle = TokenPageContext->DialogHandle;
+            tokenGroupResolve->Generation = ReadAcquire(&TokenPageContext->RefreshGeneration);
             tokenGroupResolve->LvItem = lvitem;
             tokenGroupResolve->GroupId = lvitem->GroupId;
             tokenGroupResolve->TokenGroupSid = PhAllocateCopy(Groups->Groups[i].Sid, PhLengthSid(Groups->Groups[i].Sid));
@@ -1336,7 +1314,7 @@ NTSTATUS NTAPI PhpEnumeratePrivilegesCallback(
                 break;
             }
         }
-                
+
         if (found)
         {
             continue;
@@ -1568,18 +1546,16 @@ static NTSTATUS NTAPI PhpTokenUserResolveWorker(
     PPHP_TOKEN_USER_RESOLVE_CONTEXT context = ThreadParameter;
     PPH_STRING fullUserName;
 
-    if (fullUserName = PhGetSidFullName(context->TokenUserSid, TRUE, NULL))
+    fullUserName = PhGetSidFullName(context->TokenUserSid, TRUE, NULL);
+
+    if (!fullUserName)
+        fullUserName = PhGetAzureDirectoryObjectSid(context->TokenUserSid);
+
+    // N.B. Never touch the controls from this thread; the page applies the name on the UI thread.
+    if (fullUserName)
     {
-        PhSetWindowText(context->WindowHandle, PhGetString(fullUserName));
-        PhDereferenceObject(fullUserName);
-    }
-    else
-    {
-        if (fullUserName = PhGetAzureDirectoryObjectSid(context->TokenUserSid))
-        {
-            PhSetWindowText(context->WindowHandle, PhGetString(fullUserName));
+        if (!PostMessage(context->WindowHandle, WM_PH_TOKEN_USER_RESOLVED, 0, (LPARAM)fullUserName))
             PhDereferenceObject(fullUserName);
-        }
     }
 
     PhFree(context->TokenUserSid);
@@ -1778,10 +1754,14 @@ INT_PTR CALLBACK PhpTokenPageProc(
         {
             HANDLE tokenHandle;
 
+            tokenPageContext->DialogHandle = hwndDlg;
             tokenPageContext->ListViewHandle = GetDlgItem(hwndDlg, IDC_GROUPS);
+
+            tokenPageContext->WindowFont = PhCreateTreeWindowFont(PhGetWindowDpi(hwndDlg));
 
             PhSetListViewStyle(tokenPageContext->ListViewHandle, TRUE, TRUE);
             PhSetControlTheme(tokenPageContext->ListViewHandle, L"explorer");
+            SetWindowFont(tokenPageContext->ListViewHandle, tokenPageContext->WindowFont, FALSE);
             PhAddListViewColumn(tokenPageContext->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 100, PhLocalizeString(L"Name"));
             PhAddListViewColumn(tokenPageContext->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 100, PhLocalizeString(L"Status"));
             PhAddListViewColumn(tokenPageContext->ListViewHandle, 2, 2, 2, LVCFMT_LEFT, 170, PhLocalizeString(L"Description"));
@@ -1840,7 +1820,7 @@ INT_PTR CALLBACK PhpTokenPageProc(
                         PhSetDialogItemText(hwndDlg, IDC_USER, PhLocalizeString(L"Resolving..."));
 
                         tokenUserResolve = PhAllocateZero(sizeof(PHP_TOKEN_USER_RESOLVE_CONTEXT));
-                        tokenUserResolve->WindowHandle = GetDlgItem(hwndDlg, IDC_USER);
+                        tokenUserResolve->WindowHandle = hwndDlg;
                         tokenUserResolve->TokenUserSid = PhAllocateCopy(tokenUser.User.Sid, PhLengthSid(tokenUser.User.Sid));
 
                         PhQueueItemWorkQueue(PhGetGlobalWorkQueue(), PhpTokenUserResolveWorker, tokenUserResolve);
@@ -1955,6 +1935,41 @@ INT_PTR CALLBACK PhpTokenPageProc(
             PhSetDialogFocus(hwndDlg, GetDlgItem(hwndDlg, IDC_SESSIONID));
         }
         break;
+    case WM_PH_TOKEN_USER_RESOLVED:
+        {
+            PPH_STRING userName = (PPH_STRING)lParam;
+
+            PhSetDialogItemText(hwndDlg, IDC_USER, PhGetString(userName));
+            PhDereferenceObject(userName);
+        }
+        break;
+    case WM_PH_TOKEN_GROUP_RESOLVED:
+        {
+            PPHP_TOKEN_GROUP_RESOLVE_RESULT result = (PPHP_TOKEN_GROUP_RESOLVE_RESULT)lParam;
+
+            // Results for rows that were freed by a refresh are stale and must be dropped.
+            if (result->Generation == ReadAcquire(&tokenPageContext->RefreshGeneration))
+            {
+                LONG itemIndex;
+
+                itemIndex = PhFindListViewItemByParam(
+                    tokenPageContext->ListViewHandle,
+                    INT_ERROR,
+                    result->LvItem
+                    );
+
+                if (itemIndex != INT_ERROR)
+                {
+                    PhSetListViewSubItem(tokenPageContext->ListViewHandle, itemIndex, PH_PROCESS_TOKEN_INDEX_NAME, PhGetStringOrDefault(result->Name, PhLocalizeString(L"[Unknown SID]")));
+                    PhSetListViewSubItem(tokenPageContext->ListViewHandle, itemIndex, PH_PROCESS_TOKEN_INDEX_TYPE, PhLocalizeString(result->Type));
+                    PhSetListViewSubItem(tokenPageContext->ListViewHandle, itemIndex, PH_PROCESS_TOKEN_INDEX_USE, PhLocalizeString(result->Use));
+                }
+            }
+
+            PhClearReference(&result->Name);
+            PhFree(result);
+        }
+        break;
     case WM_DESTROY:
         {
             PhSaveListViewSortColumnsToSetting(SETTING_TOKEN_GROUPS_LIST_VIEW_SORT, tokenPageContext->ListViewHandle);
@@ -1979,6 +1994,12 @@ INT_PTR CALLBACK PhpTokenPageProc(
             if (tokenPageContext->Groups) PhFree(tokenPageContext->Groups);
             if (tokenPageContext->RestrictedSids) PhFree(tokenPageContext->RestrictedSids);
             if (tokenPageContext->Privileges) PhFree(tokenPageContext->Privileges);
+
+            if (tokenPageContext->WindowFont)
+            {
+                DeleteFont(tokenPageContext->WindowFont);
+                tokenPageContext->WindowFont = NULL;
+            }
         }
         break;
     case WM_SIZE:
@@ -1992,6 +2013,11 @@ INT_PTR CALLBACK PhpTokenPageProc(
     case WM_DPICHANGED:
     case WM_DPICHANGED_AFTERPARENT:
         {
+            HFONT windowFont;
+
+            if (windowFont = PhCreateTreeWindowFont(uMsg == WM_DPICHANGED ? LOWORD(wParam) : PhGetWindowDpi(hwndDlg)))
+                PhSwapReferenceFont(&tokenPageContext->WindowFont, tokenPageContext->ListViewHandle, windowFont, TRUE);
+
             PhpTokenSetImageList(hwndDlg, tokenPageContext);
         }
         break;
@@ -2800,6 +2826,61 @@ INT_PTR CALLBACK PhpTokenPageProc(
 }
 
 /**
+ * Appends a page to the advanced token property sheet.
+ *
+ * \param Pages The sheet's page array.
+ * \param PageParameters Storage parallel to Pages; each page receives its entry
+ * as the WM_INITDIALOG parameter, which PhpTokenPageHeader reads as a
+ * PROPSHEETPAGE. Must outlive the sheet.
+ * \param NumberOfPages The number of pages added so far; incremented.
+ * \param Name The tab label.
+ * \param TemplateId The dialog template resource ID.
+ * \param DialogProc The page dialog procedure.
+ * \param Context The token page context.
+ */
+static VOID PhpAddTokenAdvancedPage(
+    _Inout_ PPH_PROPSHEETNEW_PAGE Pages,
+    _Inout_ LPPROPSHEETPAGE PageParameters,
+    _Inout_ PULONG NumberOfPages,
+    _In_ PCWSTR Name,
+    _In_ USHORT TemplateId,
+    _In_ DLGPROC DialogProc,
+    _In_ PTOKEN_PAGE_CONTEXT Context
+    )
+{
+    PPH_PROPSHEETNEW_PAGE page = &Pages[*NumberOfPages];
+    LPPROPSHEETPAGE pageParameter = &PageParameters[*NumberOfPages];
+
+    pageParameter->dwSize = sizeof(PROPSHEETPAGE);
+    pageParameter->lParam = (LPARAM)Context;
+
+    page->Name = PhLocalizeString(Name);
+    page->Instance = NtCurrentImageBase();
+    page->Template = MAKEINTRESOURCE(TemplateId);
+    page->DialogProc = DialogProc;
+    page->Parameter = pageParameter;
+
+    (*NumberOfPages)++;
+}
+
+/**
+ * Themes the advanced token property sheet host once it is created.
+ *
+ * \param HostHandle A handle to the sheet host window.
+ * \param Context Unused.
+ */
+static VOID NTAPI PhpTokenAdvancedPropertiesInitialized(
+    _In_ HWND HostHandle,
+    _In_opt_ PVOID Context
+    )
+{
+    UNREFERENCED_PARAMETER(Context);
+
+    if (PhEnableThemeSupport)
+        PhInitializeWindowTheme(HostHandle, PhEnableThemeSupport);
+}
+
+/**
  * Displays the advanced token property sheet containing extended token pages.
  *
  * \param ParentWindowHandle A handle to the parent window.
@@ -2812,107 +2893,46 @@ VOID PhpShowTokenAdvancedProperties(
     _In_ BOOLEAN ShowAppContainerPage
     )
 {
-    PROPSHEETHEADER propSheetHeader = { sizeof(propSheetHeader) };
-    HPROPSHEETPAGE pages[7];
-    PROPSHEETPAGE page;
+    PH_PROPSHEETNEW sheet;
+    PH_PROPSHEETNEW_PAGE pages[7];
+    PROPSHEETPAGE pageParameters[RTL_NUMBER_OF(pages)];
     ULONG numberOfPages;
 
-    propSheetHeader.dwFlags =
-        PSH_NOAPPLYNOW |
-        PSH_NOCONTEXTHELP |
-        PSH_PROPTITLE;
-    propSheetHeader.hInstance = NtCurrentImageBase();
-    propSheetHeader.hwndParent = ParentWindowHandle;
-    propSheetHeader.pszCaption = L"Token";
-    propSheetHeader.nStartPage = 0;
-    propSheetHeader.phpage = pages;
-
+    memset(pages, 0, sizeof(pages));
+    memset(pageParameters, 0, sizeof(pageParameters));
     numberOfPages = 0;
 
-    // General
-
-    memset(&page, 0, sizeof(PROPSHEETPAGE));
-    page.dwSize = sizeof(PROPSHEETPAGE);
-    page.pszTemplate = MAKEINTRESOURCE(IDD_TOKGENERAL);
-    page.hInstance = NtCurrentImageBase();
-    page.pfnDlgProc = PhpTokenGeneralPageProc;
-    page.lParam = (LPARAM)Context;
-    pages[numberOfPages++] = CreatePropertySheetPage(&page);
-
-    // Advanced
-
-    memset(&page, 0, sizeof(PROPSHEETPAGE));
-    page.dwSize = sizeof(PROPSHEETPAGE);
-    page.pszTemplate = MAKEINTRESOURCE(IDD_TOKADVANCED);
-    page.hInstance = NtCurrentImageBase();
-    page.pfnDlgProc = PhpTokenAdvancedPageProc;
-    page.lParam = (LPARAM)Context;
-    pages[numberOfPages++] = CreatePropertySheetPage(&page);
+    PhpAddTokenAdvancedPage(pages, pageParameters, &numberOfPages, L"General", IDD_TOKGENERAL, PhpTokenGeneralPageProc, Context);
+    PhpAddTokenAdvancedPage(pages, pageParameters, &numberOfPages, L"Advanced", IDD_TOKADVANCED, PhpTokenAdvancedPageProc, Context);
 
     if (WindowsVersion >= WINDOWS_8)
     {
         if (ShowAppContainerPage)
-        {
-            memset(&page, 0, sizeof(PROPSHEETPAGE));
-            page.dwSize = sizeof(PROPSHEETPAGE);
-            page.dwFlags = PSP_USETITLE;
-            page.pszTemplate = MAKEINTRESOURCE(IDD_TOKADVANCED);
-            page.hInstance = NtCurrentImageBase();
-            page.pszTitle = PhLocalizeString(L"Container");
-            page.pfnDlgProc = PhpTokenContainerPageProc;
-            page.lParam = (LPARAM)Context;
-            pages[numberOfPages++] = CreatePropertySheetPage(&page);
-        }
+            PhpAddTokenAdvancedPage(pages, pageParameters, &numberOfPages, L"Container", IDD_TOKADVANCED, PhpTokenContainerPageProc, Context);
 
-        // Capabilities
-
-        memset(&page, 0, sizeof(PROPSHEETPAGE));
-        page.dwSize = sizeof(PROPSHEETPAGE);
-        page.pszTemplate = MAKEINTRESOURCE(IDD_TOKCAPABILITIES);
-        page.hInstance = NtCurrentImageBase();
-        page.pfnDlgProc = PhpTokenCapabilitiesPageProc;
-        page.lParam = (LPARAM)Context;
-        pages[numberOfPages++] = CreatePropertySheetPage(&page);
-
-        // Claims
-
-        memset(&page, 0, sizeof(PROPSHEETPAGE));
-        page.dwSize = sizeof(PROPSHEETPAGE);
-        page.dwFlags = PSP_USETITLE;
-        page.pszTemplate = MAKEINTRESOURCE(IDD_TOKATTRIBUTES);
-        page.hInstance = NtCurrentImageBase();
-        page.pszTitle = PhLocalizeString(L"Claims");
-        page.pfnDlgProc = PhpTokenClaimsPageProc;
-        page.lParam = (LPARAM)Context;
-        pages[numberOfPages++] = CreatePropertySheetPage(&page);
-
-        // AppModel Policy
-
-        memset(&page, 0, sizeof(PROPSHEETPAGE));
-        page.dwSize = sizeof(PROPSHEETPAGE);
-        page.dwFlags = PSP_USETITLE;
-        page.pszTemplate = MAKEINTRESOURCE(IDD_TOKAPPPOLICY);
-        page.hInstance = NtCurrentImageBase();
-        page.pszTitle = PhLocalizeString(L"Policy");
-        page.pfnDlgProc = PhpTokenAppPolicyPageProc;
-        page.lParam = (LPARAM)Context;
-        pages[numberOfPages++] = CreatePropertySheetPage(&page);
-
-        // (Token) Attributes
-
-        memset(&page, 0, sizeof(PROPSHEETPAGE));
-        page.dwSize = sizeof(PROPSHEETPAGE);
-        page.dwFlags = PSP_USETITLE;
-        page.pszTemplate = MAKEINTRESOURCE(IDD_TOKATTRIBUTES);
-        page.hInstance = NtCurrentImageBase();
-        page.pszTitle = PhLocalizeString(L"Attributes");
-        page.pfnDlgProc = PhpTokenAttributesPageProc;
-        page.lParam = (LPARAM)Context;
-        pages[numberOfPages++] = CreatePropertySheetPage(&page);
+        PhpAddTokenAdvancedPage(pages, pageParameters, &numberOfPages, L"Capabilities", IDD_TOKCAPABILITIES, PhpTokenCapabilitiesPageProc, Context);
+        PhpAddTokenAdvancedPage(pages, pageParameters, &numberOfPages, L"Claims", IDD_TOKATTRIBUTES, PhpTokenClaimsPageProc, Context);
+        PhpAddTokenAdvancedPage(pages, pageParameters, &numberOfPages, L"Policy", IDD_TOKAPPPOLICY, PhpTokenAppPolicyPageProc, Context);
+        PhpAddTokenAdvancedPage(pages, pageParameters, &numberOfPages, L"Attributes", IDD_TOKATTRIBUTES, PhpTokenAttributesPageProc, Context);
     }
 
-    propSheetHeader.nPages = numberOfPages;
-    PhModalPropertySheet(&propSheetHeader);
+    memset(&sheet, 0, sizeof(PH_PROPSHEETNEW));
+    sheet.Caption = PhLocalizeString(L"Token Properties");
+    sheet.ParentWindow = GetAncestor(ParentWindowHandle, GA_ROOT);
+    sheet.Layout = PhPropSheetNewLayoutTop;
+    sheet.Skin = PhTabNewSkinUxTheme;
+    sheet.Flags =
+        PH_PROPSHEETNEW_RESIZABLE |
+        PH_PROPSHEETNEW_CENTER |
+        PH_PROPSHEETNEW_SAVE_PLACEMENT |
+        PH_PROPSHEETNEW_CLOSE_BUTTON;
+    sheet.SettingNamePosition = SETTING_TOKEN_ADVANCED_WINDOW_POSITION;
+    sheet.SettingNameSize = SETTING_TOKEN_ADVANCED_WINDOW_SIZE;
+    sheet.PageCount = numberOfPages;
+    sheet.Pages = pages;
+    sheet.Initialized = PhpTokenAdvancedPropertiesInitialized;
+
+    PhPropSheetNewShowModal(&sheet);
 }
 
 /**
@@ -2994,9 +3014,6 @@ INT_PTR CALLBACK PhpTokenGeneralPageProc(
             PWSTR tokenUIAccess = L"Unknown";
             WCHAR tokenSourceName[TOKEN_SOURCE_LENGTH + 1] = { L"Unknown" };
             WCHAR tokenSourceLuid[PH_INT64_STR_LEN_1] = { L"Unknown" };
-
-            // HACK
-            PhCenterWindow(GetParent(hwndDlg), GetParent(GetParent(hwndDlg)));
 
             if (NT_SUCCESS(tokenPageContext->OpenObject(
                 &tokenHandle,
@@ -3113,10 +3130,20 @@ INT_PTR CALLBACK PhpTokenGeneralPageProc(
 
             EnableWindow(GetDlgItem(hwndDlg, IDC_LINKEDTOKEN), !!hasLinkedToken);
 
-            if (PhEnableThemeSupport) // TODO: Required for compat (dmex)
-                PhInitializeWindowTheme(GetParent(hwndDlg), PhEnableThemeSupport);  // HACK (GetParent)
-            else
-                PhInitializeWindowTheme(hwndDlg, FALSE);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_TOKENGROUP), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_USER), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_USERSID), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_OWNER), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_PRIMARYGROUP), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_ELEVATED), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_LINKEDTOKEN), NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_VIRTUALIZATION), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_UIACCESS), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_SOURCEGROUP), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_SOURCENAME), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_SOURCELUID), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+
+            PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
 
             PhSetDialogFocus(hwndDlg, GetDlgItem(hwndDlg, IDC_LINKEDTOKEN));
         }
@@ -3165,6 +3192,7 @@ typedef struct _PHP_TOKEN_ADVANCED_CONTEXT
 {
     HWND WindowHandle;
     HWND ListViewHandle;
+    HFONT WindowFont;
     PH_LAYOUT_MANAGER LayoutManager;
 } PHP_TOKEN_ADVANCED_CONTEXT, *PPHP_TOKEN_ADVANCED_CONTEXT;
 
@@ -3229,11 +3257,15 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
 
             context->ListViewHandle = GetDlgItem(hwndDlg, IDC_LIST);
 
+            context->WindowFont = PhCreateTreeWindowFont(PhGetWindowDpi(hwndDlg));
+
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
+            SetWindowFont(context->ListViewHandle, context->WindowFont, FALSE);
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
             PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 280, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
+            PhLoadListViewColumnsFromSetting(SETTING_TOKEN_ADVANCED_LIST_VIEW_COLUMNS, context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
@@ -3262,6 +3294,7 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
             {
                 TOKEN_STATISTICS statistics;
                 TOKEN_ORIGIN origin;
+                BOOLEAN tokenIsTamperProtected;
 
                 if (NT_SUCCESS(PhGetTokenStatistics(tokenHandle, &statistics)))
                 {
@@ -3304,6 +3337,40 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
 
                     PhClearReference(&tokenTrustLevelNameString);
                     PhClearReference(&tokenTrustLevelSidString);
+                }
+
+                if (NT_SUCCESS(PhGetTokenIsTamperProtected(tokenHandle, &tokenIsTamperProtected)) && tokenIsTamperProtected)
+                {
+                    PH_TOKEN_APPCONTAINER tokenAppSid;
+                    LONG tamperGroupIndex;
+                    LONG tamperIdentityIndex;
+                    LONG tamperInstanceIndex;
+                    LONG tamperSuiteIndex;
+                    PPH_STRING tamperIdentitySidString = NULL;
+                    PPH_STRING tamperInstanceSidString = NULL;
+                    PPH_STRING tamperSuiteSidString = NULL;
+
+                    tamperGroupIndex = PhAddListViewGroup(context->ListViewHandle, listViewGroupIndex++, PhLocalizeString(L"Anti-tamper"));
+                    tamperIdentityIndex = PhAddListViewGroupItem(context->ListViewHandle, tamperGroupIndex, MAXINT, PhLocalizeString(L"App identity SID"), NULL);
+                    tamperInstanceIndex = PhAddListViewGroupItem(context->ListViewHandle, tamperGroupIndex, MAXINT, PhLocalizeString(L"App instance SID"), NULL);
+                    tamperSuiteIndex = PhAddListViewGroupItem(context->ListViewHandle, tamperGroupIndex, MAXINT, PhLocalizeString(L"App suite SID"), NULL);
+
+                    if (NT_SUCCESS(PhGetTokenAppIdentitySid(tokenHandle, &tokenAppSid)))
+                        tamperIdentitySidString = PhSidToStringSid(tokenAppSid.AppContainer.Sid);
+
+                    if (NT_SUCCESS(PhGetTokenAppInstanceSid(tokenHandle, &tokenAppSid)))
+                        tamperInstanceSidString = PhSidToStringSid(tokenAppSid.AppContainer.Sid);
+
+                    if (NT_SUCCESS(PhGetTokenAppSuiteSid(tokenHandle, &tokenAppSid)))
+                        tamperSuiteSidString = PhSidToStringSid(tokenAppSid.AppContainer.Sid);
+
+                    PhSetListViewSubItem(context->ListViewHandle, tamperIdentityIndex, 1, PhGetStringOrDefault(tamperIdentitySidString, PhLocalizeString(L"N/A")));
+                    PhSetListViewSubItem(context->ListViewHandle, tamperInstanceIndex, 1, PhGetStringOrDefault(tamperInstanceSidString, PhLocalizeString(L"N/A")));
+                    PhSetListViewSubItem(context->ListViewHandle, tamperSuiteIndex, 1, PhGetStringOrDefault(tamperSuiteSidString, PhLocalizeString(L"N/A")));
+
+                    PhClearReference(&tamperIdentitySidString);
+                    PhClearReference(&tamperInstanceSidString);
+                    PhClearReference(&tamperSuiteSidString);
                 }
 
                 //PTOKEN_GROUPS tokenLogonGroups;
@@ -3387,15 +3454,30 @@ INT_PTR CALLBACK PhpTokenAdvancedPageProc(
         {
             PhRemoveWindowContext(hwndDlg, PH_WINDOW_CONTEXT_DEFAULT);
 
+            PhSaveListViewColumnsToSetting(SETTING_TOKEN_ADVANCED_LIST_VIEW_COLUMNS, context->ListViewHandle);
+
             PhDeleteLayoutManager(&context->LayoutManager);
+
+            if (context->WindowFont)
+                DeleteFont(context->WindowFont);
+
             PhFree(context);
+        }
+        break;
+    case WM_DPICHANGED:
+    case WM_DPICHANGED_AFTERPARENT:
+        {
+            HFONT windowFont;
+
+            if (windowFont = PhCreateTreeWindowFont(uMsg == WM_DPICHANGED ? LOWORD(wParam) : PhGetWindowDpi(hwndDlg)))
+                PhSwapReferenceFont(&context->WindowFont, context->ListViewHandle, windowFont, TRUE);
         }
         break;
     case WM_SIZE:
         {
             PhLayoutManagerLayout(&context->LayoutManager);
 
-            ExtendedListView_SetColumnWidth(context->ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
+            ExtendedListView_SetColumnWidth(context->ListViewHandle, 1, ELVSCW_AUTOSIZE_REMAININGSPACE);
         }
         break;
     case WM_CONTEXTMENU:
@@ -3888,6 +3970,8 @@ INT_PTR CALLBACK PhpTokenCapabilitiesPageProc(
             TreeNew_NodesStructured(tnHandle);
             TreeNew_SetRedraw(tnHandle, TRUE);
 
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, tnHandle, NULL, PH_ANCHOR_ALL);
+
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
         }
         break;
@@ -3903,6 +3987,7 @@ INT_PTR CALLBACK PhpTokenCapabilitiesPageProc(
         }
         break;
     case WM_SHOWWINDOW:
+    case WM_SIZE:
         {
             TreeNew_AutoSizeColumn(tnHandle, 0, TN_AUTOSIZE_REMAINING_SPACE);
         }
@@ -4482,6 +4567,8 @@ INT_PTR CALLBACK PhpTokenClaimsPageProc(
             TreeNew_NodesStructured(tnHandle);
             TreeNew_SetRedraw(tnHandle, TRUE);
 
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, tnHandle, NULL, PH_ANCHOR_ALL);
+
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
         }
         break;
@@ -4491,6 +4578,7 @@ INT_PTR CALLBACK PhpTokenClaimsPageProc(
         }
         break;
     case WM_SHOWWINDOW:
+    case WM_SIZE:
         {
             TreeNew_AutoSizeColumn(tnHandle, 0, TN_AUTOSIZE_REMAINING_SPACE);
         }
@@ -4658,6 +4746,8 @@ INT_PTR CALLBACK PhpTokenAttributesPageProc(
             TreeNew_NodesStructured(tnHandle);
             TreeNew_SetRedraw(tnHandle, TRUE);
 
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, tnHandle, NULL, PH_ANCHOR_ALL);
+
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
         }
         break;
@@ -4667,6 +4757,7 @@ INT_PTR CALLBACK PhpTokenAttributesPageProc(
         }
         break;
     case WM_SHOWWINDOW:
+    case WM_SIZE:
         {
             TreeNew_AutoSizeColumn(tnHandle, 0, TN_AUTOSIZE_REMAINING_SPACE);
         }
@@ -5055,11 +5146,15 @@ INT_PTR CALLBACK PhpTokenContainerPageProc(
 
             context->ListViewHandle = GetDlgItem(hwndDlg, IDC_LIST);
 
+            context->WindowFont = PhCreateTreeWindowFont(PhGetWindowDpi(hwndDlg));
+
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
+            SetWindowFont(context->ListViewHandle, context->WindowFont, FALSE);
             PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 120, PhLocalizeString(L"Name"));
             PhAddListViewColumn(context->ListViewHandle, 1, 1, 1, LVCFMT_LEFT, 280, PhLocalizeString(L"Value"));
             PhSetExtendedListView(context->ListViewHandle);
+            PhLoadListViewColumnsFromSetting(SETTING_TOKEN_CONTAINER_LIST_VIEW_COLUMNS, context->ListViewHandle);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
@@ -5240,15 +5335,30 @@ INT_PTR CALLBACK PhpTokenContainerPageProc(
         {
             PhRemoveWindowContext(hwndDlg, PH_WINDOW_CONTEXT_DEFAULT);
 
+            PhSaveListViewColumnsToSetting(SETTING_TOKEN_CONTAINER_LIST_VIEW_COLUMNS, context->ListViewHandle);
+
             PhDeleteLayoutManager(&context->LayoutManager);
+
+            if (context->WindowFont)
+                DeleteFont(context->WindowFont);
+
             PhFree(context);
+        }
+        break;
+    case WM_DPICHANGED:
+    case WM_DPICHANGED_AFTERPARENT:
+        {
+            HFONT windowFont;
+
+            if (windowFont = PhCreateTreeWindowFont(uMsg == WM_DPICHANGED ? LOWORD(wParam) : PhGetWindowDpi(hwndDlg)))
+                PhSwapReferenceFont(&context->WindowFont, context->ListViewHandle, windowFont, TRUE);
         }
         break;
     case WM_SIZE:
         {
             PhLayoutManagerLayout(&context->LayoutManager);
 
-            ExtendedListView_SetColumnWidth(context->ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
+            ExtendedListView_SetColumnWidth(context->ListViewHandle, 1, ELVSCW_AUTOSIZE_REMAININGSPACE);
         }
         break;
     case WM_CONTEXTMENU:
@@ -6810,6 +6920,8 @@ INT_PTR CALLBACK PhpTokenAppPolicyPageProc(
     {
     case WM_INITDIALOG:
         {
+            PPH_STRING settings;
+
             tokenPageContext->AppPolicyTreeContext.WindowHandle = hwndDlg;
             tokenPageContext->AppPolicyTreeContext.NodeList = PhCreateList(10);
             tokenPageContext->AppPolicyTreeContext.RootList = PhCreateList(10);
@@ -6820,16 +6932,27 @@ INT_PTR CALLBACK PhpTokenAppPolicyPageProc(
             TreeNew_SetCallback(tnHandle, PhpAppPolicyTreeNewCallback, &tokenPageContext->AppPolicyTreeContext);
             PhAddTreeNewColumnEx2(tnHandle, 0, TRUE, PhLocalizeString(L"Policy"), 220, PH_ALIGN_LEFT, 0, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
             PhAddTreeNewColumnEx2(tnHandle, 1, TRUE, PhLocalizeString(L"Value"), 150, PH_ALIGN_LEFT, 1, 0, TN_COLUMN_FLAG_NODPISCALEONADD);
+            settings = PhGetStringSetting(SETTING_TOKEN_POLICY_TREE_LIST_COLUMNS);
+            PhCmLoadSettings(tnHandle, &settings->sr);
+            PhDereferenceObject(settings);
             TreeNew_SetTriState(tnHandle, TRUE);
             TreeNew_SetRedraw(tnHandle, TRUE);
 
             PhCreateThread2(PhGetAppModelPolicySymbolDownloadThread, hwndDlg);
+
+            PhPropSheetNewPageAddLayoutItem(hwndDlg, tnHandle, NULL, PH_ANCHOR_ALL);
 
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
         }
         break;
     case WM_DESTROY:
         {
+            PPH_STRING settings;
+
+            settings = PhCmSaveSettings(tnHandle);
+            PhSetStringSetting2(SETTING_TOKEN_POLICY_TREE_LIST_COLUMNS, &settings->sr);
+            PhDereferenceObject(settings);
+
             PhpDeleteAttributeTreeContext(&tokenPageContext->AppPolicyTreeContext);
         }
         break;

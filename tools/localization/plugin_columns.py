@@ -1,10 +1,9 @@
 """Inventory reviewed built-in plugin header producers; IDs remain unchanged."""
 import argparse
 import collections
-import csv
-import io
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT, preserved, resolved_catalog
 from ui_strings import arguments, ui_literals
 
@@ -36,24 +35,18 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     translations = resolved_catalog()
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'producer', 'status', 'english', 'zh-CN'])
+    rows = []
     counts = collections.Counter()
     for relative, line, producer, value in entries():
         target = translations.get(value, '')
-        state = ('connected-display-entry' if target and target != value else
-                 'technical-preserved' if target == value or preserved(value) or value in {'AppDomain'} else
-                 'needs-header-context-review')
+        state = 'connected-display-entry' if target and target != value else 'technical-preserved' if target == value or preserved(value) or value in {'AppDomain'} else 'needs-header-context-review'
         counts[state] += 1
-        writer.writerow([relative, line, producer, state, value, target])
-    data = output.getvalue().encode('utf-8')
-    path = ROOT / 'localization/plugin-column-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes() != data:
-            raise SystemExit('Stale plugin-column-inventory.csv')
-    else:
-        path.write_bytes(data)
+        rows.append([relative, line, producer, state, value, target])
+    write_inventory(
+        ROOT / 'localization/plugin-column-inventory.csv',
+        ['file', 'line', 'producer', 'status', 'english', 'zh-CN'],
+        rows, args.check,
+    )
     print('Plugin header producers:', dict(counts))
 
 

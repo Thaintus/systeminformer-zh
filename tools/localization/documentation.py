@@ -1,9 +1,8 @@
 """Inventory project documentation separately from licenses and technical data."""
 import argparse
 import collections
-import csv
-import io
 
+from csv_inventory import write_inventory
 from localize import ROOT, tracked
 
 COMPANIONS = {
@@ -69,19 +68,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['source', 'status', 'zh-CN-companion', 'evidence'])
     rows = list(entries())
-    writer.writerows(rows)
-    path = ROOT / 'localization/documentation-inventory.csv'
-    data = output.getvalue().encode('utf-8')
-    if args.check:
-        if not path.exists() or path.read_bytes() != data:
-            raise SystemExit('Stale documentation-inventory.csv')
-    else:
-        path.write_bytes(data)
-    print('Documentation scope:', dict(collections.Counter(row[1] for row in rows)))
+    write_inventory(
+        ROOT / 'localization/documentation-inventory.csv',
+        ['source', 'status', 'zh-CN-companion', 'evidence'],
+        rows, args.check,
+    )
+    print('Documentation scope:', dict(collections.Counter((row[1] for row in rows))))
 
 
 if __name__ == '__main__':

@@ -1,5 +1,6 @@
 """Track every first-party TreeNewGetCellText callback with its display producers."""
-import argparse,collections,csv,hashlib,io,json,re
+import argparse, collections, hashlib, json, re
+from csv_inventory import write_inventory
 from localize import ROOT
 from ui_strings import source_files
 from callback_text_sources import braced
@@ -20,12 +21,15 @@ def collect():
         yield [relative,line,key,'source-reviewed' if valid else 'cell-producer-review-pending',review.get('reason','Trace typed labels, actual external values, formatters and cache ownership before accepting this callback.')]
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    rows=list(collect());out=io.StringIO(newline='');writer=csv.writer(out,lineterminator='\n');writer.writerow(['file','line','callback_number','source_review','source_evidence']);writer.writerows(rows)
-    data=out.getvalue().encode('utf-8');path=ROOT/'localization/tree-cell-source-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes()!=data:raise SystemExit('Stale tree-cell-source-inventory.csv')
-    else:path.write_bytes(data)
-    print('TreeNew cell callbacks:',dict(collections.Counter(r[3] for r in rows)))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    rows = list(collect())
+    write_inventory(
+        ROOT / 'localization/tree-cell-source-inventory.csv',
+        ['file', 'line', 'callback_number', 'source_review', 'source_evidence'],
+        rows, args.check,
+    )
+    print('TreeNew cell callbacks:', dict(collections.Counter((r[3] for r in rows))))
 
 if __name__=='__main__':main()

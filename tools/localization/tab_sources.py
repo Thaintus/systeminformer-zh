@@ -1,10 +1,9 @@
 """Trace the custom tab's concrete inputs and compatibility forwarding paths."""
 import argparse
 import collections
-import csv
-import io
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT,resolved_catalog
 from source_calls import calls
 from ui_strings import source_files,ui_literals
@@ -59,24 +58,18 @@ def collect():
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check',action='store_true')
-    args=parser.parse_args()
-    rows=list(collect())
-    output=io.StringIO(newline='')
-    writer=csv.writer(output,lineterminator='\n')
-    writer.writerow(['file','line','api','source_review','caption_expression','source_evidence'])
-    writer.writerows(rows)
-    data=output.getvalue().encode('utf-8')
-    path=ROOT/'localization/tab-source-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes()!=data:
-            raise SystemExit('Stale tab-source-inventory.csv')
-    else:
-        path.write_bytes(data)
-    print('Custom tab sources:',dict(collections.Counter(r[3] for r in rows)))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    rows = list(collect())
+    write_inventory(
+        ROOT / 'localization/tab-source-inventory.csv',
+        ['file', 'line', 'api', 'source_review', 'caption_expression', 'source_evidence'],
+        rows, args.check,
+    )
+    print('Custom tab sources:', dict(collections.Counter((r[3] for r in rows))))
     for row in rows:
-        if row[3]=='tab-producer-pending':
+        if row[3] == 'tab-producer-pending':
             print(row)
 
 

@@ -16,7 +16,6 @@
   "KsiUnloadOnExit": "应用退出时卸载内核驱动。",
   "KsiRandomizedPoolTag": "为驱动内存分配使用随机池标记。",
   "KsiEnableUnloadProtection": "防止未经授权的进程卸载驱动。",
-  "KsiDynDataNoEmbedded": "不使用内核结构的内嵌动态数据。",
   "KsiClientProcessProtectionLevel": "设置客户端进程所需的保护级别。",
   "KsiPreviousTemporaryDriverFile": "保存之前使用的临时驱动文件路径。",
   "KsiEnableFsFeatureOffloadRead": "启用文件系统卸载读取功能。",
@@ -270,5 +269,9 @@
   "FloatingBallAnimation": "启用悬浮球数值、悬停、贴边和信息面板过渡动画；同时遵循系统动画及高对比度设置。",
   "FloatingBallSnapToEdge": "拖动靠近工作区边缘时吸附；鼠标离开后半隐藏，悬停时展开。",
   "FloatingBallClickSection": "悬浮球详情弹窗首次打开或记忆栏目无效时使用的默认栏目：0 为 CPU，1 为物理内存，2 为 I/O。",
-  "FloatingBallDockEdge": "悬浮球停靠方向：0 未停靠，1 左，2 右，3 上，4 下。"
+  "FloatingBallDockEdge": "悬浮球停靠方向：0 未停靠，1 左，2 右，3 上，4 下。",
+  "ProcessTreeCollapseOnStart": "下次启动时折叠所有进程节点。可在“查看 > 进程”中切换，不影响当前进程树。",
+  "ServiceTreeListGroupMode": "服务列表的分组方式：0 不分组，1 按类型，2 按加载顺序组，3 按服务宿主组，4 按启动类型。",
+  "KsiEnableDynDataDownload": "本地动态配置不支持当前内核时，下载新的动态配置。",
+  "KsiDynDataDownloadTime": "上次尝试下载动态配置的时间，以自 1970 年起的秒数表示。"
 }

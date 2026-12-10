@@ -1,11 +1,10 @@
 """Inventory HardwareDevices column captions separately from device model data."""
 import argparse
 import collections
-import csv
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT, preserved, resolved_catalog
 
 
@@ -21,24 +20,20 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     translations = resolved_catalog()
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'property_class', 'status', 'english', 'zh-CN'])
+    rows = []
     counts = collections.Counter()
     for relative, line, prop, value in entries():
         target = translations.get(value, '')
         state = 'translated-caption' if target and target != value else 'technical-caption-preserved' if target == value or preserved(value) else 'pending-caption'
         counts[state] += 1
-        writer.writerow([relative, line, prop, state, value, target])
-    data = output.getvalue().encode('utf-8')
-    path = ROOT / 'localization/device-caption-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes() != data:
-            raise SystemExit('Stale device-caption-inventory.csv')
-    else:
-        path.write_bytes(data)
+        rows.append([relative, line, prop, state, value, target])
+    write_inventory(
+        ROOT / 'localization/device-caption-inventory.csv',
+        ['file', 'line', 'property_class', 'status', 'english', 'zh-CN'],
+        rows, args.check,
+    )
     print('Device column captions:', dict(counts))
-    pending = [value for _, _, _, value in entries() if value not in translations and not preserved(value)]
+    pending = [value for _, _, _, value in entries() if value not in translations and (not preserved(value))]
     if pending:
         print('Pending captions: ' + json.dumps(pending, ensure_ascii=False))
 

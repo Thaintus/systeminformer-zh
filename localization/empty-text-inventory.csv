@@ -1,5 +1,5 @@
 file,line,producer,status,english,zh-CN,source_evidence,runtime_layout_check
-plugins/AgentTools/options.c,1350,&emptyText,connected-display-entry,No agents connected.,没有已连接的智能体。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+plugins/AgentTools/options.c,1357,&emptyText,connected-display-entry,No agents connected.,没有已连接的智能体。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 plugins/DotNetTools/asmpage.c,2240,&Context->TreeErrorMessage->sr,dynamic-source-reviewed,,,Loading/empty state and ETW error prefix use lookup; Win32 error message preserved.,not-run
 plugins/DotNetTools/asmpage.c,2540,&context->TreeErrorMessage->sr,dynamic-source-reviewed,,,Loading/empty state and ETW error prefix use lookup; Win32 error message preserved.,not-run
 plugins/DotNetTools/asmpage.c,2553,&context->TreeErrorMessage->sr,dynamic-source-reviewed,,,Loading/empty state and ETW error prefix use lookup; Win32 error message preserved.,not-run
@@ -9,8 +9,8 @@ plugins/ExtendedTools/fwtab.c,192,&EtFwStatusText->sr,dynamic-source-reviewed,,,
 plugins/ExtendedTools/fwtab.c,196,&FwTreeEmptyText,connected-display-entry,Firewall monitoring requires System Informer to be restarted with administrative privileges.,防火墙监视需要以管理员权限重新启动 System Informer。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 plugins/ExtendedTools/waitchain.c,1091,&Context->StatusMessage->sr,dynamic-source-reviewed,,,Empty/querying fixed states use lookup at PH_STRING construction.,not-run
 plugins/ExtendedTools/waitchain.c,1096,&Context->StatusMessage->sr,dynamic-source-reviewed,,,Empty/querying fixed states use lookup at PH_STRING construction.,not-run
-plugins/WindowExplorer/wnddlg.c,1103,&WepEmptyWindowsText,connected-display-entry,There are no windows to display.,没有可显示的窗口。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
-plugins/WindowExplorer/wnddlg.c,2129,&WepEmptyWindowsText,connected-display-entry,There are no windows to display.,没有可显示的窗口。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+plugins/WindowExplorer/wnddlg.c,1072,&WepEmptyWindowsText,connected-display-entry,There are no windows to display.,没有可显示的窗口。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+plugins/WindowExplorer/wnddlg.c,2074,&WepEmptyWindowsText,connected-display-entry,There are no windows to display.,没有可显示的窗口。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 SystemInformer/informerwnd.c,3648,&PhpInformerEmptyText,connected-display-entry,No events to display.,没有可显示的事件。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 SystemInformer/memsrcht.c,946,&LoadingStringsText,connected-display-entry,Loading strings...,正在加载字符串...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 SystemInformer/memsrcht.c,1690,&EmptyStringsText,connected-display-entry,There are no strings to display.,没有可显示的字符串。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
@@ -31,12 +31,12 @@ SystemInformer/prpgthrd.c,1048,&EmptyThreadsText,connected-display-entry,There a
 SystemInformer/prpgwmi.c,1796,&Context->StatusMessage->sr,dynamic-source-reviewed,,,Display-only empty state and query prefix use lookup; MI/Windows messages preserved.,not-run
 SystemInformer/prpgwmi.c,2702,&context->StatusMessage->sr,dynamic-source-reviewed,,,Display-only empty state and query prefix use lookup; MI/Windows messages preserved.,not-run
 SystemInformer/runaspkg.c,607,&PhRunAsPackageLoadingText,connected-display-entry,Loading package information...,正在加载程序包信息...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
-SystemInformer/tokprp.c,3884,&PhpEmptyTokenCapabilitiesText,connected-display-entry,There are no capabilities to display.,没有可显示的功能。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
-SystemInformer/tokprp.c,4460,&PhpEmptyTokenClaimsText,connected-display-entry,There are no claims to display.,没有可显示的声明。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
-SystemInformer/tokprp.c,4650,&PhpEmptyTokenAttributesText,connected-display-entry,There are no attributes to display.,没有可显示的属性。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
-SystemInformer/tokprp.c,6819,&PhAppPolicyLoadingText,connected-display-entry,Initializing kernelbase symbols...,正在初始化 kernelbase 符号...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
-SystemInformer/tokprp.c,6842,&PhAppPolicyEmptyText,connected-display-entry,There are no policies to display.,没有可显示的策略。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
-SystemInformer/tokprp.c,6851,&PhAppPolicyEmptyText,connected-display-entry,There are no policies to display.,没有可显示的策略。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+SystemInformer/tokprp.c,3966,&PhpEmptyTokenCapabilitiesText,connected-display-entry,There are no capabilities to display.,没有可显示的功能。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+SystemInformer/tokprp.c,4545,&PhpEmptyTokenClaimsText,connected-display-entry,There are no claims to display.,没有可显示的声明。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+SystemInformer/tokprp.c,4738,&PhpEmptyTokenAttributesText,connected-display-entry,There are no attributes to display.,没有可显示的属性。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+SystemInformer/tokprp.c,6931,&PhAppPolicyLoadingText,connected-display-entry,Initializing kernelbase symbols...,正在初始化 kernelbase 符号...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+SystemInformer/tokprp.c,6965,&PhAppPolicyEmptyText,connected-display-entry,There are no policies to display.,没有可显示的策略。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+SystemInformer/tokprp.c,6974,&PhAppPolicyEmptyText,connected-display-entry,There are no policies to display.,没有可显示的策略。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/expprp.c,471,&LoadingExportsText,connected-display-entry,Loading exports from image...,正在从映像加载导出项...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/expprp.c,580,&EmptyExportsText,connected-display-entry,There are no exports to display.,没有可显示的导出项。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/impprp.c,485,&LoadingImportsText,connected-display-entry,Loading imports from image...,正在从映像加载导入项...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
@@ -49,6 +49,12 @@ tools/peview/pedirprp.c,511,&EmptyDirectoriesText,connected-display-entry,There 
 tools/peview/pedynrelocprp.c,1543,&LoadingDynRelocText,connected-display-entry,Loading dynamic relocations from image...,正在从映像加载动态重定位项...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/pedynrelocprp.c,1553,&EmptyDynRelocText,connected-display-entry,There are no dynamic relocations to display.,没有可显示的动态重定位项。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/pedynrelocprp.c,1606,&EmptyDynRelocText,connected-display-entry,There are no dynamic relocations to display.,没有可显示的动态重定位项。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+tools/peview/pehotpatchprp.c,753,&LoadingHotPatchText,connected-display-entry,Loading hot patch table from image...,正在从映像加载热补丁表…,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+tools/peview/pehotpatchprp.c,762,&EmptyHotPatchText,connected-display-entry,There are no hot patch entries to display.,没有可显示的热补丁条目。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+tools/peview/pehotpatchprp.c,800,&EmptyHotPatchText,connected-display-entry,There are no hot patch entries to display.,没有可显示的热补丁条目。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+tools/peview/pehotswapprp.c,611,&LoadingHotSwapText,connected-display-entry,Loading hot swap endpoints from image...,正在从映像加载热替换端点…,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+tools/peview/pehotswapprp.c,620,&EmptyHotSwapText,connected-display-entry,There are no hot swap endpoints to display.,没有可显示的热替换端点。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
+tools/peview/pehotswapprp.c,658,&EmptyHotSwapText,connected-display-entry,There are no hot swap endpoints to display.,没有可显示的热替换端点。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/pesectionprp.c,491,&LoadingSectionsText,connected-display-entry,Loading sections from image...,正在从映像加载节...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/pesectionprp.c,634,&EmptySectionsText,connected-display-entry,There are no sections to display.,没有可显示的节。,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run
 tools/peview/resprp.c,536,&LoadingResourcesText,connected-display-entry,Loading resources from image...,正在从映像加载资源...,Fixed counted reference uses lookup; original English reference remains unchanged.,not-run

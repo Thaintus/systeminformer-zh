@@ -13,7 +13,16 @@ FORCEINLINE PPH_STRING PhpFormatUiCommandStatus(PCWSTR Message, NTSTATUS Status)
     PPH_STRING result;
     if (systemMessage)
     {
-        result = PhFormatString(L"%s %s", PhLocalizeString(Message), systemMessage->Buffer);
+        static const PH_STRINGREF trimCharSet = PH_STRINGREF_INIT(L"\r\n ");
+        PH_FORMAT format[3];
+        PH_STRINGREF statusText = systemMessage->sr;
+
+        PhTrimStringRef(&statusText, &trimCharSet, PH_TRIM_END_ONLY);
+        PhInitFormatS(&format[0], PhLocalizeString(Message));
+        PhInitFormatC(&format[1], L' ');
+        PhInitFormatSR(&format[2], statusText);
+        result = PhFormat(format, RTL_NUMBER_OF(format), 10);
+
         PhDereferenceObject(systemMessage);
     }
     else result = PhCreateString(PhLocalizeString(Message));

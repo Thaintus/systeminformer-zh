@@ -1,6 +1,10 @@
 # 构建与验证
 
-当前本地发行版本为 **1.5.13**，包含共享指标配色、主窗口与悬浮详情的键盘焦点、高对比显示、窄窗状态栏、尺寸滑条及输入反馈优化，保留悬浮球排版、`#FFA500` 和逐像素抗锯齿。本轮构建与安装包校验结果见 [1.5.13 打包记录](../localization/validation/release-1.5.13-20261109/release-summary.json)，未运行逻辑回归、安装或实窗测试。
+**1.6.0** 整合上游 `d6fcff543`，加入托盘悬浮球开关。上次 1.5.14 的验证结果仅适用于旧包。1.6.0 随包组件和文件哈希以本次生成的发行清单为准。
+
+此前的 **1.5.14** 包含 Ponytail 精简：移除无调用代码，合并 Token 配色、图表布局和工具脚本的重复逻辑。构建与安装包校验范围见 [1.5.14 打包记录](../localization/validation/release-1.5.14-20261125/release-summary.json)。
+
+此前 **1.5.13** 包含共享指标配色、主窗口与悬浮详情的键盘焦点、高对比显示、窄窗状态栏、尺寸滑条及输入反馈优化，保留悬浮球排版、`#FFA500` 和逐像素抗锯齿。该轮构建与安装包校验结果见 [1.5.13 打包记录](../localization/validation/release-1.5.13-20261109/release-summary.json)，未运行逻辑回归、安装或实窗测试。
 
 此前 **1.5.12** 将悬浮球橙色警戒色统一为 `#FFA500`，构建与安装包校验结果见 [1.5.12 打包记录](../localization/validation/release-1.5.12-20261109/release-summary.json)。
 
@@ -24,7 +28,7 @@
 
 上游基本流程是在仓库根目录运行 `build\build_init.cmd`，然后运行 `build\build_release.cmd`；也可以在 Visual Studio 中打开 `SystemInformer.sln` 和 `plugins\Plugins.sln`。初始化脚本会构建工具与第三方库，并可能需要恢复依赖，因此应先检查本机环境及脚本。不要为了验证汉化安装内核驱动或更改系统安全设置。
 
-上游 README 标注 Visual Studio 2022 或更高版本；项目使用 `$(DefaultPlatformToolset)`，没有固定 MSVC 小版本。当前 CI 使用 VS 2026。构建工具需要 .NET 10；仓库固定的 Windows SDK/WDK NuGet 包版本为 `10.0.28000.2526`，见根目录 `packages.config`。
+上游 README 标注 Visual Studio 2022 或更高版本；项目使用 `$(DefaultPlatformToolset)`，没有固定 MSVC 小版本。当前 CI 使用 VS 2026。构建工具需要 .NET 10；仓库固定的 Windows SDK/WDK NuGet 包版本为 `10.0.28000.3231`，见根目录 `packages.config`。
 
 仅验证 x64 用户态主程序时，需要可用的 VS MSBuild、MSVC x86/x64 C++ 工具集及 C++ targets、Windows SDK 和仓库第三方库。完整多架构 Release 还需要 ARM64 工具集、对应 Spectre 运行库等。`.vsconfig` 和 `tools/CustomBuildTool/BuildVisualStudio.cs` 列出了仓库使用的工作负载与组件；其中对 WDK 的要求不等于需要安装或运行本项目驱动。
 

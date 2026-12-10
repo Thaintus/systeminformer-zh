@@ -863,7 +863,7 @@ VOID ToolBarApplySettings(
     }
 
     SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
-    //InvalidateRect(RebarHandle, NULL, TRUE);
+    RedrawWindow(RebarHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN);
 }
 
 VOID ToolbarUpdateRefreshState(VOID)
@@ -885,6 +885,7 @@ VOID SearchBoxApplySettings(
     if (ToolStatusConfig.SearchBoxEnabled && RebarHandle && SearchboxHandle)
     {
         ShowWindow(SearchboxHandle, SW_SHOW);
+        PhUpdateWindow(SearchboxHandle);
 
         if (SearchBoxDisplayMode == SEARCHBOX_DISPLAY_MODE_HIDEINACTIVE)
         {
@@ -924,6 +925,7 @@ VOID StatusBarApplySettings(
         if (StatusBarHandle && !IsWindowVisible(StatusBarHandle))
         {
             ShowWindow(StatusBarHandle, SW_SHOW);
+            PhUpdateWindow(StatusBarHandle);
         }
     }
     else
@@ -1792,7 +1794,7 @@ VOID ReBarLoadLayoutSettings(
     }
 
     SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
-    //InvalidateRect(RebarHandle, NULL, TRUE);
+    RedrawWindow(RebarHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN);
 }
 
 /**
@@ -1848,7 +1850,7 @@ VOID ReBarSaveLayoutSettings(
         }
 
         SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
-        //InvalidateRect(RebarHandle, NULL, TRUE);
+        RedrawWindow(RebarHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN);
 
         if (stringBuilder.String->Length != 0)
             PhRemoveEndStringBuilder(&stringBuilder, 1);
@@ -1917,7 +1919,7 @@ LONG ToolStatusGetWindowFontSize(
 
         height = textMetrics.tmHeight;
         SelectFont(hdc, oldFont);
-        ReleaseDC(WindowHandle, hdc);
+        PhReleaseDC(WindowHandle, hdc);
     }
 
     // Keep four logical pixels above and below the text at every display scale.
@@ -1943,7 +1945,7 @@ VOID ToolStatusGetBarWindowRect(
     LONG height;
 
     if (!PhGetClientRect(ParentWindowHandle, &clientRect))
-        SetRectEmpty(&clientRect);
+        PhSetRectEmpty(&clientRect);
 
     if (ToolbarWindowFont)
         height = ToolStatusGetWindowFontSize(ParentWindowHandle, ToolbarWindowFont);

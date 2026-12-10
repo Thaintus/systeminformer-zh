@@ -11,6 +11,27 @@ from reviewed_tables import entries
 
 
 class LocalizationTests(unittest.TestCase):
+    def test_csv_inventory_preserves_encoding_and_check_is_read_only(self):
+        import tempfile
+        from pathlib import Path
+        from csv_inventory import write_inventory
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'inventory.csv'
+            header, rows = ['label', 'value'], [['中文', 'a,"b"\nc']]
+            with self.assertRaisesRegex(SystemExit, 'Stale inventory.csv'):
+                write_inventory(path, header, rows, check=True)
+            self.assertFalse(path.exists())
+            write_inventory(path, header, rows)
+            expected = 'label,value\n中文,"a,""b""\nc"\n'.encode('utf-8')
+            self.assertEqual(path.read_bytes(), expected)
+            modified = path.stat().st_mtime_ns
+            write_inventory(path, header, rows, check=True)
+            self.assertEqual(path.stat().st_mtime_ns, modified)
+            with self.assertRaisesRegex(SystemExit, 'Stale inventory.csv'):
+                write_inventory(path, header, [], check=True)
+            self.assertEqual(path.read_bytes(), expected)
+
     def test_worktree_inventory_handles_unstaged_renames_and_new_files(self):
         import subprocess
         import tempfile

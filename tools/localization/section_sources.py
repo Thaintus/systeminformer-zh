@@ -1,5 +1,6 @@
 """Review stable options/PE section identities separately from visible titles."""
-import argparse,collections,csv,io,json
+import argparse, collections, json
+from csv_inventory import write_inventory
 from localize import ROOT,resolved_catalog,context_catalog
 from source_calls import calls
 from ui_strings import source_files,ui_literals
@@ -21,11 +22,17 @@ def collect():
     reason='Original Name remains the lookup/restore identity; only the tree/tab caption is translated. Unknown plugin names fall back unchanged.'
     yield [relative,source.count('\n',0,location)+1,api,state,text,target or text,reason]
 def main():
- p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args();rows=list(collect());out=io.StringIO(newline='');w=csv.writer(out,lineterminator='\n');w.writerow(['file','line','api','status','original_identity','display_title','source_evidence']);w.writerows(rows);data=out.getvalue().encode('utf-8');path=ROOT/'localization/section-source-inventory.csv'
- if a.check:
-  if not path.exists() or path.read_bytes()!=data:raise SystemExit('Stale section-source-inventory.csv')
- else:path.write_bytes(data)
- print('Options/PE section sources:',dict(collections.Counter(r[3] for r in rows)))
- for r in rows:
-  if r[3]=='section-title-pending':print(r[:6])
+    p = argparse.ArgumentParser()
+    p.add_argument('--check', action='store_true')
+    a = p.parse_args()
+    rows = list(collect())
+    write_inventory(
+        ROOT / 'localization/section-source-inventory.csv',
+        ['file', 'line', 'api', 'status', 'original_identity', 'display_title', 'source_evidence'],
+        rows, a.check,
+    )
+    print('Options/PE section sources:', dict(collections.Counter((r[3] for r in rows))))
+    for r in rows:
+        if r[3] == 'section-title-pending':
+            print(r[:6])
 if __name__=='__main__':main()

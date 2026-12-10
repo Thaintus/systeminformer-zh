@@ -340,8 +340,10 @@ BOOLEAN EtwDiskGraphMessageCallback(
     return TRUE;
 }
 
-VOID EtwDiskGetGraphRects(
-    _In_ PET_DISK_CONTEXT Context,
+static VOID EtwGetGraphRects(
+    _In_ HWND WindowHandle,
+    _In_opt_ HWND PanelHandle,
+    _In_ LONG WindowDpi,
     _Out_writes_(2) RECT GroupRects[2],
     _Out_writes_(2) RECT GraphRects[2]
     )
@@ -354,17 +356,17 @@ VOID EtwDiskGetGraphRects(
     LONG graphWidth;
     LONG graphHeight;
 
-    margin.left = margin.top = margin.right = margin.bottom = PhScaleToDisplay(13, Context->WindowDpi);
-    innerMargin.left = innerMargin.right = innerMargin.bottom = PhScaleToDisplay(10, Context->WindowDpi);
-    innerMargin.top = PhScaleToDisplay(20, Context->WindowDpi);
-    between = PhScaleToDisplay(3, Context->WindowDpi);
+    margin.left = margin.top = margin.right = margin.bottom = PhScaleToDisplay(13, WindowDpi);
+    innerMargin.left = innerMargin.right = innerMargin.bottom = PhScaleToDisplay(10, WindowDpi);
+    innerMargin.top = PhScaleToDisplay(20, WindowDpi);
+    between = PhScaleToDisplay(3, WindowDpi);
 
-    PhGetClientRect(Context->WindowHandle, &clientRect);
+    PhGetClientRect(WindowHandle, &clientRect);
 
     // Limit the rectangle bottom to the top of the panel.
-    if (Context->PanelHandle && PhGetWindowRect(Context->PanelHandle, &panelRect))
+    if (PanelHandle && PhGetWindowRect(PanelHandle, &panelRect))
     {
-        MapWindowRect(NULL, Context->WindowHandle, &panelRect);
+        MapWindowRect(NULL, WindowHandle, &panelRect);
         clientRect.bottom = panelRect.top + 10; // +10 removing extra spacing
     }
 
@@ -393,7 +395,7 @@ VOID EtwDiskCreateGraphs(
     RECT groupRects[2];
     RECT graphRects[2];
 
-    EtwDiskGetGraphRects(Context, groupRects, graphRects);
+    EtwGetGraphRects(Context->WindowHandle, Context->PanelHandle, Context->WindowDpi, groupRects, graphRects);
 
     memset(&graphCreateParams, 0, sizeof(PH_GRAPH_CREATEPARAMS));
     graphCreateParams.Size = sizeof(PH_GRAPH_CREATEPARAMS);
@@ -662,51 +664,6 @@ BOOLEAN EtwNetworkGraphMessageCallback(
     return TRUE;
 }
 
-VOID EtwNetworkGetGraphRects(
-    _In_ PET_NET_CONTEXT Context,
-    _Out_writes_(2) RECT GroupRects[2],
-    _Out_writes_(2) RECT GraphRects[2]
-    )
-{
-    RECT clientRect;
-    RECT panelRect;
-    RECT margin;
-    RECT innerMargin;
-    LONG between;
-    LONG graphWidth;
-    LONG graphHeight;
-
-    margin.left = margin.top = margin.right = margin.bottom = PhScaleToDisplay(13, Context->WindowDpi);
-    innerMargin.left = innerMargin.right = innerMargin.bottom = PhScaleToDisplay(10, Context->WindowDpi);
-    innerMargin.top = PhScaleToDisplay(20, Context->WindowDpi);
-    between = PhScaleToDisplay(3, Context->WindowDpi);
-
-    PhGetClientRect(Context->WindowHandle, &clientRect);
-
-    // Limit the rectangle bottom to the top of the panel.
-    if (Context->PanelHandle && PhGetWindowRect(Context->PanelHandle, &panelRect))
-    {
-        MapWindowRect(NULL, Context->WindowHandle, &panelRect);
-        clientRect.bottom = panelRect.top + 10; // +10 removing extra spacing
-    }
-
-    graphWidth = clientRect.right - margin.left - margin.right;
-    graphHeight = (clientRect.bottom - margin.top - margin.bottom - between * 2) / 2;
-
-    for (ULONG i = 0; i < 2; i++)
-    {
-        GroupRects[i].left = margin.left;
-        GroupRects[i].top = margin.top + (graphHeight + between) * i;
-        GroupRects[i].right = GroupRects[i].left + graphWidth;
-        GroupRects[i].bottom = GroupRects[i].top + graphHeight;
-
-        GraphRects[i].left = GroupRects[i].left + innerMargin.left;
-        GraphRects[i].top = GroupRects[i].top + innerMargin.top;
-        GraphRects[i].right = GroupRects[i].right - innerMargin.right;
-        GraphRects[i].bottom = GroupRects[i].bottom - innerMargin.bottom;
-    }
-}
-
 VOID EtwNetworkCreateGraphs(
     _In_ PET_NET_CONTEXT Context
     )
@@ -715,7 +672,7 @@ VOID EtwNetworkCreateGraphs(
     RECT groupRects[2];
     RECT graphRects[2];
 
-    EtwNetworkGetGraphRects(Context, groupRects, graphRects);
+    EtwGetGraphRects(Context->WindowHandle, Context->PanelHandle, Context->WindowDpi, groupRects, graphRects);
 
     memset(&graphCreateParams, 0, sizeof(PH_GRAPH_CREATEPARAMS));
     graphCreateParams.Size = sizeof(PH_GRAPH_CREATEPARAMS);
@@ -775,6 +732,7 @@ VOID EtwDiskCreatePanel(
         );
 
     ShowWindow(Context->PanelHandle, SW_SHOW);
+    PhUpdateWindow(Context->PanelHandle);
 
     margin.left = 0;
     margin.top = 0;
@@ -815,6 +773,7 @@ VOID EtwNetworkCreatePanel(
         );
 
     ShowWindow(Context->PanelHandle, SW_SHOW);
+    PhUpdateWindow(Context->PanelHandle);
 
     margin.left = 0;
     margin.top = 0;
@@ -848,7 +807,7 @@ VOID EtwDiskLayoutGraphs(
     Context->DiskWriteGraphState.Valid = FALSE;
     Context->DiskWriteGraphState.TooltipIndex = ULONG_MAX;
 
-    EtwDiskGetGraphRects(Context, groupRects, graphRects);
+    EtwGetGraphRects(Context->WindowHandle, Context->PanelHandle, Context->WindowDpi, groupRects, graphRects);
 
     deferHandle = BeginDeferWindowPos(4);
 
@@ -912,7 +871,7 @@ VOID EtwNetworkLayoutGraphs(
     Context->NetworkReceiveGraphState.Valid = FALSE;
     Context->NetworkReceiveGraphState.TooltipIndex = ULONG_MAX;
 
-    EtwNetworkGetGraphRects(Context, groupRects, graphRects);
+    EtwGetGraphRects(Context->WindowHandle, Context->PanelHandle, Context->WindowDpi, groupRects, graphRects);
 
     deferHandle = BeginDeferWindowPos(4);
 

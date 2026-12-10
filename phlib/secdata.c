@@ -903,7 +903,12 @@ static PPH_STRING PhpGetAccessString(
     }
     else
     {
-        matched = PhAllocateZero(NumberOfAccessEntries * sizeof(BOOLEAN));
+        SIZE_T matchedAllocationSize;
+
+        if (!NT_SUCCESS(RtlSizeTMult(NumberOfAccessEntries, sizeof(BOOLEAN), &matchedAllocationSize)))
+            PhRaiseStatus(STATUS_INTEGER_OVERFLOW);
+
+        matched = PhAllocateZero(matchedAllocationSize);
     }
 
     for (i = 0; i < NumberOfAccessEntries; i++)

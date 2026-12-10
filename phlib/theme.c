@@ -48,6 +48,8 @@ typedef struct _PHP_THEME_WINDOW_STATUSBAR_CONTEXT
 } PHP_THEME_WINDOW_STATUSBAR_CONTEXT, *PPHP_THEME_WINDOW_STATUSBAR_CONTEXT;
 
 #define PHP_THEME_STATUSBAR_FLAG_HOT (1u << 3)
+#define PHP_THEME_LISTBOX_FLAG_COMBO (1u << 4) // ComboLBox: the drop-down list of a combo box
+#define PHP_THEME_LISTBOX_FLAG_REDRAW_OFF (1u << 5) // the owner turned redraw off with WM_SETREDRAW
 
 typedef struct _PHP_THEME_WINDOW_COMBO_CONTEXT
 {
@@ -163,6 +165,13 @@ LRESULT CALLBACK PhpThemeWindowTabControlWndSubclassProc(
     );
 
 LRESULT CALLBACK PhpThemeWindowListBoxControlSubclassProc(
+    _In_ HWND WindowHandle,
+    _In_ UINT uMsg,
+    _In_ WPARAM wParam,
+    _In_ LPARAM lParam
+    );
+
+LRESULT CALLBACK PhpThemeWindowListViewControlSubclassProc(
     _In_ HWND WindowHandle,
     _In_ UINT uMsg,
     _In_ WPARAM wParam,
@@ -340,34 +349,33 @@ BOOLEAN PhEnableThemeSupport = FALSE;
 BOOLEAN PhEnableThemeAcrylicSupport = FALSE;
 BOOLEAN PhEnableThemeAcrylicWindowSupport = FALSE;
 BOOLEAN PhEnableThemeNativeButtons = FALSE;
-BOOLEAN PhEnableThemeListviewBorder = FALSE;
 BOOLEAN PhEnableWindowBorderColor = TRUE;
 HBRUSH PhThemeWindowBackgroundBrush = NULL;
 COLORREF PhThemeWindowForegroundColor = RGB(28, 28, 28);
-COLORREF PhThemeWindowBackgroundColor = RGB(0, 0, 0); // RGB(43, 43, 43);
-COLORREF PhThemeWindowBackground2Color = RGB(65, 65, 65);
-COLORREF PhThemeWindowHighlightColor = RGB(128, 128, 128);
+COLORREF PhThemeWindowBackgroundColor = RGB(18, 18, 18); // RGB(43, 43, 43);
+COLORREF PhThemeWindowBackground2Color = RGB(26, 26, 26);
+COLORREF PhThemeWindowHighlightColor = RGB(52, 52, 52);
 COLORREF PhThemeWindowHighlight2Color = RGB(143, 143, 143);
 COLORREF PhThemeWindowTextColor = RGB(255, 255, 255);
 COLORREF PhThemeWindowDisabledTextColor = RGB(155, 155, 155);
 COLORREF PhThemeWindowBorderColor = RGB(95, 95, 95);
-COLORREF PhThemeWindowEditColor = RGB(60, 60, 60);
+COLORREF PhThemeWindowEditColor = RGB(26, 26, 26);
 COLORREF PhThemeWindowScrollbarColor = RGB(23, 23, 23);
 COLORREF PhThemeWindowFilteredBorderColor = RGB(255, 0, 0);
 COLORREF PhThemeWindowProtectedBorderColor = RGB(255, 128, 0);
 COLORREF PhThemeWindowFocusBorderColor = RGB(0, 120, 215);
-COLORREF PhThemeWindowGroupBoxFrameColor = RGB(95, 95, 95);
+COLORREF PhThemeWindowGroupBoxFrameColor = RGB(45, 45, 45);
 COLORREF PhThemeWindowWindowFrameColor = RGB(95, 95, 95);
-COLORREF PhThemeWindowEditHotBorderColor = RGB(143, 143, 143);
-COLORREF PhThemeWindowEditNormalBorderColor = RGB(208, 208, 208);
+COLORREF PhThemeWindowEditHotBorderColor = RGB(52, 52, 52);
+COLORREF PhThemeWindowEditNormalBorderColor = RGB(45, 45, 45);
 COLORREF PhThemeWindowMenuSelectedTextColor = RGB(255, 255, 255);
 COLORREF PhThemeWindowMenuDisabledTextColor = RGB(155, 155, 155);
 
 // Cached NULL brush returned by PhGetStockBrush(NULL_BRUSH)
-static HBRUSH PhpStockNullBrush = NULL;
+HBRUSH PhStockNullBrush = NULL;
 
 // Cached DC brush returned by PhGetStockBrush(DC_BRUSH)
-static HBRUSH PhpStockDCBrush = NULL;
+HBRUSH PhStockDcBrush = NULL;
 
 // Set once a palette has been explicitly selected (e.g. via PhApplyThemeMode at
 // startup) so PhInitializeWindowTheme's default-palette InitOnce does not clobber
@@ -698,7 +706,7 @@ static BOOLEAN CALLBACK PhpUpdateThemeWindowClassBrushEnumChildWindows(
             if (editContext->WindowBrush == context->PreviousBrush)
                 editContext->WindowBrush = PhThemeWindowBackgroundBrush;
 
-            editContext->FrameBrush = PhpStockDCBrush;
+            editContext->FrameBrush = PhStockDcBrush;
         }
     }
 
@@ -727,10 +735,29 @@ static VOID PhpUpdateThemeWindowClassBrushes(
 
             if (UlongToHandle(processID) == NtCurrentProcessId())
             {
+                HMENU menuHandle;
+
                 PhpUpdateThemeWindowClassBrushEnumChildWindows(
                     currentWindow,
                     &context
                     );
+
+                // A menu bar keeps the brush handle from PhInitializeWindowThemeMainMenu and
+                // paints its empty area white once that brush is deleted.
+                if (menuHandle = GetMenu(currentWindow))
+                {
+                    MENUINFO menuInfo;
+
+                    memset(&menuInfo, 0, sizeof(MENUINFO));
+                    menuInfo.cbSize = sizeof(MENUINFO);
+                    menuInfo.fMask = MIM_BACKGROUND;
+
+                    if (GetMenuInfo(menuHandle, &menuInfo) && menuInfo.hbrBack == PreviousBrush)
+                    {
+                        PhInitializeWindowThemeMainMenu(menuHandle);
+                        DrawMenuBar(currentWindow);
+                    }
+                }
             }
         }
     } while (currentWindow);
@@ -833,7 +860,41 @@ static VOID PhpThemeFillRect(
     )
 {
     SetDCBrushColor(Hdc, Color);
-    FillRect(Hdc, Rect, PhpStockDCBrush);
+    FillRect(Hdc, Rect, PhStockDcBrush);
+}
+
+/**
+ * Blends two colors.
+ *
+ * \param Color The dominant color.
+ * \param OtherColor The color blended in.
+ * \param Eighths The weight of Color in eighths, 0 to 8.
+ * \return The blended color.
+ */
+static COLORREF PhpThemeBlendColor(
+    _In_ COLORREF Color,
+    _In_ COLORREF OtherColor,
+    _In_ ULONG Eighths
+    )
+{
+    ULONG otherEighths = 8 - Eighths;
+
+    return RGB(
+        (GetRValue(Color) * Eighths + GetRValue(OtherColor) * otherEighths) / 8,
+        (GetGValue(Color) * Eighths + GetGValue(OtherColor) * otherEighths) / 8,
+        (GetBValue(Color) * Eighths + GetBValue(OtherColor) * otherEighths) / 8
+        );
+}
+
+/**
+ * Returns the color of a list view group header's label, rule and collapse button, midway
+ * between the text and background colors.
+ */
+static COLORREF PhpThemeListViewGroupColor(
+    VOID
+    )
+{
+    return PhpThemeBlendColor(PhThemeWindowTextColor, PhThemeWindowBackgroundColor, 4);
 }
 
 static VOID PhpThemeFrameRect(
@@ -843,7 +904,7 @@ static VOID PhpThemeFrameRect(
     )
 {
     SetDCBrushColor(Hdc, Color);
-    FrameRect(Hdc, Rect, PhpStockDCBrush);
+    FrameRect(Hdc, Rect, PhStockDcBrush);
 }
 
 static VOID PhpThemeDrawRoundedSurface(
@@ -878,12 +939,14 @@ static VOID PhpThemeDrawRoundedSurface(
     SelectObject(Hdc, oldPen);
 }
 
-typedef VOID (CALLBACK *PPHP_THEME_PAINT_CALLBACK)(
+typedef _Function_class_(PHP_THEME_PAINT_CALLBACK)
+VOID CALLBACK PHP_THEME_PAINT_CALLBACK(
     _In_ HWND WindowHandle,
     _In_ HDC PaintDc,
     _In_ PRECT ClientRect,
     _In_opt_ PVOID Context
     );
+typedef PHP_THEME_PAINT_CALLBACK* PPHP_THEME_PAINT_CALLBACK;
 
 typedef struct _PHP_THEME_TAB_PAINT_CONTEXT
 {
@@ -923,8 +986,9 @@ BOOLEAN PhThemeWindowUseDarkBackground(
 /**
  * Retrieves the brush that paints the background of a themed top-level window.
  *
- * \return The themed background brush, or the system COLOR_BTNFACE brush when the
- * palette is light or theme support is disabled.
+ * \return The themed background brush, or a brush of the system COLOR_BTNFACE color
+ * when the palette is light or theme support is disabled. The handle is owned by the
+ * theme and must not be deleted.
  * \remarks Never returns NULL, so callers can use the result as a window class
  * background without leaving the client area unpainted (a white first frame).
  */
@@ -1082,14 +1146,49 @@ static LRESULT PhpThemeWindowHandleCustomDraw(
     return CDRF_DODEFAULT;
 }
 
-static VOID CALLBACK PhpThemePaintGroupBoxCallback(
+/**
+ * Excludes the visible sibling windows that overlap a window from its paint DC, as
+ * WS_CLIPSIBLINGS would, but only within an interior rectangle. Siblings that enclose the
+ * window, such as an outer group box, are not excluded.
+ *
+ * \param WindowHandle A handle to the window being painted.
+ * \param Hdc The window's client-area device context.
+ * \param InteriorRect The client-area rectangle sibling clipping is limited to. A group box
+ * passes the area inside its frame so a control that overlaps the frame does not cut it.
+ */
+static VOID PhpThemeExcludeSiblingWindows(
     _In_ HWND WindowHandle,
-    _In_ HDC PaintDc,
-    _In_ PRECT ClientRect,
-    _In_opt_ PVOID Context
+    _In_ HDC Hdc,
+    _In_ PRECT InteriorRect
     )
 {
-    ThemeWindowRenderClippedGroupBoxControl(WindowHandle, PaintDc, ClientRect);
+    RECT windowRect;
+    HWND siblingHandle;
+
+    if (!PhGetWindowRect(WindowHandle, &windowRect))
+        return;
+
+    for (siblingHandle = GetWindow(WindowHandle, GW_HWNDFIRST); siblingHandle; siblingHandle = GetWindow(siblingHandle, GW_HWNDNEXT))
+    {
+        RECT siblingRect;
+        RECT intersectRect;
+
+        if (siblingHandle == WindowHandle || !IsWindowVisible(siblingHandle))
+            continue;
+        if (!PhGetWindowRect(siblingHandle, &siblingRect))
+            continue;
+        if (!IntersectRect(&intersectRect, &windowRect, &siblingRect))
+            continue;
+        if (EqualRect(&intersectRect, &windowRect))
+            continue;
+
+        MapWindowRect(HWND_DESKTOP, WindowHandle, &siblingRect);
+
+        if (!IntersectRect(&siblingRect, &siblingRect, InteriorRect))
+            continue;
+
+        ExcludeClipRect(Hdc, siblingRect.left, siblingRect.top, siblingRect.right, siblingRect.bottom);
+    }
 }
 
 static VOID CALLBACK PhpThemePaintProgressBarCallback(
@@ -1215,12 +1314,6 @@ static VOID PhpInitializeWindowTheme(
 
     PhpThemeEnsureBackgroundBrush();
 
-    if (!PhpStockNullBrush)
-        PhpStockNullBrush = PhGetStockBrush(NULL_BRUSH);
-
-    if (!PhpStockDCBrush)
-        PhpStockDCBrush = PhGetStockBrush(DC_BRUSH);
-
     if (EnableThemeSupport)
     {
         WNDPROC defaultWindowProc;
@@ -1329,7 +1422,6 @@ VOID PhpUninitializeWindowTheme(
         }
 
         //PhSetControlTheme(WindowHandle, L"");
-        PhSetWindowExStyle(WindowHandle, WS_EX_CLIENTEDGE, WS_EX_CLIENTEDGE);
         PhSetWindowFrameChanged(WindowHandle);
     }
     else if (PhEqualStringZ(windowClassName, WC_TABCONTROL, FALSE))
@@ -1363,6 +1455,10 @@ VOID PhpUninitializeWindowTheme(
         PhAllowDarkModeForWindow(WindowHandle, FALSE);
         SendMessage(WindowHandle, WM_THEMECHANGED, 0, 0);
     }
+    else if (PhEqualStringZ(windowClassName, L"PhGraph", FALSE))
+    {
+        PhSetWindowFrameChanged(WindowHandle);
+    }
     else if (PhEqualStringZ(windowClassName, WC_LISTVIEW, FALSE))
     {
         if (WindowsVersion >= WINDOWS_10_RS5)
@@ -1374,8 +1470,6 @@ VOID PhpUninitializeWindowTheme(
             PhWindowThemeSetDarkMode(tooltipWindow, FALSE);
         }
 
-        PhSetWindowStyle(WindowHandle, WS_BORDER, WS_BORDER);
-        PhSetWindowExStyle(WindowHandle, WS_EX_CLIENTEDGE, WS_EX_CLIENTEDGE);
         PhSetWindowFrameChanged(WindowHandle);
 
         ListView_SetBkColor(WindowHandle, CLR_NONE);
@@ -1398,7 +1492,6 @@ VOID PhpUninitializeWindowTheme(
     else if (PhEqualStringZ(windowClassName, L"RICHEDIT50W", FALSE))
     {
         SendMessage(WindowHandle, WM_USER + 67, TRUE, 0);
-        PhSetWindowStyle(WindowHandle, WS_BORDER, WS_BORDER);
         PhWindowThemeSetDarkMode(WindowHandle, FALSE);
         PhSetWindowFrameChanged(WindowHandle);
     }
@@ -2001,6 +2094,9 @@ VOID PhInitializeThemeWindowFrame(
                 PhpWindowThemeCurrentId == PhWindowThemeExplorer) ? 2 : 1;
             PhSetWindowThemeAttribute(WindowHandle, DWMWA_SYSTEMBACKDROP_TYPE, &ulongAttribute, sizeof(ULONG));
         }
+
+        // Fill the DWM redirection bitmap with the theme background (avoids white flashes before paint).
+        PhSetWindowRedirectionBitmapFillColor(WindowHandle, PhEnableThemeSupport ? PhThemeWindowBackgroundColor : 0); // GetSysColor(COLOR_WINDOW))
     }
 
     PhpUpdateThemeWindowBorderColor(WindowHandle, GetActiveWindow() == WindowHandle);
@@ -2066,7 +2162,7 @@ HBRUSH PhWindowThemeControlColor(
             SetBkColor(Hdc, PHP_THEME_WINDOW_EDIT_COLOR);
             SetTextColor(Hdc, PhThemeWindowTextColor);
             SetDCBrushColor(Hdc, PHP_THEME_WINDOW_EDIT_COLOR);
-            return PhpStockDCBrush;
+            return PhStockDcBrush;
         }
     }
 
@@ -2077,7 +2173,7 @@ HBRUSH PhWindowThemeControlColor(
             SetBkColor(Hdc, PHP_THEME_WINDOW_EDIT_COLOR);
             SetTextColor(Hdc, PhThemeWindowTextColor);
             SetDCBrushColor(Hdc, PHP_THEME_WINDOW_EDIT_COLOR);
-            return PhpStockDCBrush;
+            return PhStockDcBrush;
         }
         break;
     case CTLCOLOR_SCROLLBAR:
@@ -2323,7 +2419,27 @@ BOOLEAN PhThemeWindowUahWndProc(
             // columns and use the popup metrics, so keep the default measurement
             // and only resize the menu bar items.
             if (item->um.dwFlags & UAHMENU_FLAG_POPUP)
+            {
+                // Give text items the row height of the DirectComposition menu so both
+                // menu renderers have the same spacing.
+                memset(&menuItemInfo, 0, sizeof(menuItemInfo));
+                menuItemInfo.cbSize = sizeof(menuItemInfo);
+                menuItemInfo.fMask = MIIM_FTYPE;
+
+                if (GetMenuItemInfo(item->um.hmenu, item->umi.iPosition, TRUE, &menuItemInfo) &&
+                    !(menuItemInfo.fType & (MFT_SEPARATOR | MFT_OWNERDRAW)))
+                {
+                    LONG itemHeight;
+
+                    dpiValue = PhGetWindowDpi(WindowHandle);
+                    itemHeight = PhScaleToDisplay(PhGetEMenuDxItemHeight(), dpiValue);
+
+                    if (item->mis.itemHeight < (UINT)itemHeight)
+                        item->mis.itemHeight = itemHeight;
+                }
+
                 return TRUE;
+            }
 
             memset(&menuItemInfo, 0, sizeof(menuItemInfo));
             menuItemInfo.cbSize = sizeof(menuItemInfo);
@@ -2591,7 +2707,7 @@ BOOLEAN PhThemeWindowUahWndProc(
                 else if (item->dis.itemState & ODS_HOTLIGHT)
                 {
                     SetDCBrushColor(item->dis.hDC, PhThemeWindowHighlightColor);
-                    FillRect(item->dis.hDC, &itemRect, PhpStockDCBrush);
+                    FillRect(item->dis.hDC, &itemRect, PhStockDcBrush);
                 }
                 else
                 {
@@ -2633,6 +2749,16 @@ VOID PhInitializeWindowThemeListboxControl(
     context->WindowDpi = PhGetWindowDpi(ListBoxControl);
     context->CursorPos.x = LONG_MIN;
     context->CursorPos.y = LONG_MIN;
+
+    {
+        WCHAR className[MAX_PATH];
+
+        if (NT_SUCCESS(PhGetClassName(ListBoxControl, className, RTL_NUMBER_OF(className), NULL)) &&
+            PhEqualStringZ(className, L"ComboLBox", FALSE))
+        {
+            context->Flags |= PHP_THEME_LISTBOX_FLAG_COMBO;
+        }
+    }
 
     PhSetWindowContext(ListBoxControl, LONG_MAX, context);
     SetWindowLongPtr(ListBoxControl, GWLP_WNDPROC, (LONG_PTR)PhpThemeWindowListBoxControlSubclassProc);
@@ -2778,6 +2904,10 @@ VOID PhpApplyThemeWindow(
 
         SendMessage(WindowHandle, WM_THEMECHANGED, 0, 0);
     }
+    else if (PhEqualStringZ(windowClassName, L"PhGraph", FALSE))
+    {
+        PhSetWindowFrameChanged(WindowHandle);
+    }
     else if (PhEqualStringZ(windowClassName, WC_LISTVIEW, FALSE))
     {
         if (WindowsVersion >= WINDOWS_10_RS5)
@@ -2789,15 +2919,10 @@ VOID PhpApplyThemeWindow(
             PhWindowThemeSetDarkMode(tooltipWindow, TRUE);
         }
 
-        if (PhEnableThemeListviewBorder)
+        if (!PhGetWindowContext(WindowHandle, LONG_MAX))
         {
-            PhSetWindowStyle(WindowHandle, WS_BORDER, WS_BORDER);
-            PhSetWindowExStyle(WindowHandle, WS_EX_CLIENTEDGE, WS_EX_CLIENTEDGE);
-        }
-        else
-        {
-            PhSetWindowStyle(WindowHandle, WS_BORDER, 0);
-            PhSetWindowExStyle(WindowHandle, WS_EX_CLIENTEDGE, 0);
+            PhSetWindowContext(WindowHandle, LONG_MAX, PhGetWindowProcedure(WindowHandle));
+            PhSetWindowProcedure(WindowHandle, PhpThemeWindowListViewControlSubclassProc);
         }
 
         PhSetWindowFrameChanged(WindowHandle);
@@ -2823,13 +2948,6 @@ VOID PhpApplyThemeWindow(
     }
     else if (PhEqualStringZ(windowClassName, L"RICHEDIT50W", FALSE))
     {
-        if (PhEnableThemeListviewBorder)
-            PhSetWindowStyle(WindowHandle, WS_BORDER, WS_BORDER);
-        else
-            PhSetWindowStyle(WindowHandle, WS_BORDER, 0);
-
-        PhSetWindowFrameChanged(WindowHandle);
-
         #define EM_SETBKGNDCOLOR (WM_USER + 67)
         SendMessage(WindowHandle, EM_SETBKGNDCOLOR, 0, PhThemeWindowBackgroundColor);
         PhWindowThemeSetDarkMode(WindowHandle, TRUE);
@@ -2845,11 +2963,6 @@ VOID PhpApplyThemeWindow(
             PhWindowThemeSetDarkMode(WindowHandle, TRUE);
             PhAllowDarkModeForWindow(WindowHandle, darkMode);
         }
-
-        if (PhEnableThemeListviewBorder)
-            PhSetWindowExStyle(WindowHandle, WS_EX_CLIENTEDGE, WS_EX_CLIENTEDGE);
-        else
-            PhSetWindowExStyle(WindowHandle, WS_EX_CLIENTEDGE, 0);
 
         PhSetWindowFrameChanged(WindowHandle);
 
@@ -3117,7 +3230,7 @@ BOOLEAN PhThemeWindowDrawItem(
                 //    );
 
                 SetDCBrushColor(DrawInfo->hDC, PHP_THEME_WINDOW_BORDER_COLOR);
-                SelectBrush(DrawInfo->hDC, PhpStockDCBrush);
+                SelectBrush(DrawInfo->hDC, PhStockDcBrush);
                 PatBlt(DrawInfo->hDC, DrawInfo->rcItem.left, DrawInfo->rcItem.top + cyEdge, DrawInfo->rcItem.right - DrawInfo->rcItem.left, 1, PATCOPY);
 
                 //DrawEdge(drawInfo->hDC, &drawInfo->rcItem, BDR_RAISEDINNER, BF_TOP);
@@ -3132,7 +3245,7 @@ BOOLEAN PhThemeWindowDrawItem(
                 PhSplitStringRefAtLastChar(&part, L'\b', &firstPart, &secondPart);
 
                 //SetDCBrushColor(DrawInfo->hDC, PhThemeWindowForegroundColor);
-                //FillRect(DrawInfo->hDC, &DrawInfo->rcItem, PhGetStockBrush(DC_BRUSH));
+                //FillRect(DrawInfo->hDC, &DrawInfo->rcItem, PhStockDcBrush);
 
                 if (menuItemInfo->Bitmap)
                 {
@@ -3670,7 +3783,7 @@ LRESULT CALLBACK PhThemeWindowDrawButton(
                     else if (isHighlighted)
                     {
                         SetTextColor(DrawInfo->hdc, PhThemeWindowTextColor);
-                        PhpThemeFillRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowBackground2Color);
+                        PhpThemeFillRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowHighlightColor);
                     }
                     else
                     {
@@ -3679,7 +3792,7 @@ LRESULT CALLBACK PhThemeWindowDrawButton(
                         FillRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowBackgroundBrush);
                     }
 
-                    PhpThemeFrameRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowBackground2Color);
+                    PhpThemeFrameRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowEditNormalBorderColor);
 
                     PhThemeDrawButtonIcon(DrawInfo, buttonIcon, &bufferRect, dpiValue);
                 }
@@ -3897,12 +4010,116 @@ LRESULT CALLBACK PhThemeWindowDrawRebar(
     {
     case CDDS_PREPAINT:
         {
-            // Note: The background is erased by the WM_PAINT in PhRebarWindowHookProcedure
-            SetTextColor(DrawInfo->hdc, PhThemeWindowTextColor); 
-            FillRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowBackgroundBrush);
+            if (PhEnableThemeSupport)
+            {
+                // Note: The background is erased by the WM_PAINT in PhRebarWindowHookProcedure
+                SetTextColor(DrawInfo->hdc, PhThemeWindowTextColor);
+                FillRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowBackgroundBrush);
+            }
         }
-        return CDRF_NOTIFYITEMDRAW;
+        return CDRF_NOTIFYITEMDRAW | CDRF_NOTIFYPOSTPAINT;
     case CDDS_ITEMPREPAINT:
+        return CDRF_DODEFAULT;
+    case CDDS_POSTPAINT:
+        {
+            HWND rebarHandle = DrawInfo->hdr.hwndFrom;
+            ULONG bandCount = (ULONG)SendMessage(rebarHandle, RB_GETBANDCOUNT, 0, 0);
+            LONG dpiValue = PhGetWindowDpi(rebarHandle);
+            LONG penWidth = PhScaleToDisplay(1, dpiValue);
+            LONG chevronSize = PhScaleToDisplay(3, dpiValue);
+            LONG chevronGap = PhScaleToDisplay(4, dpiValue);
+            COLORREF textColor;
+            COLORREF normalFill;
+            COLORREF hotFill;
+            COLORREF pressedFill;
+            HPEN chevronPen;
+
+            if (PhEnableThemeSupport)
+            {
+                textColor = PhThemeWindowTextColor;
+                normalFill = PhThemeWindowBackgroundColor;
+                hotFill = PhThemeWindowHighlightColor;
+                pressedFill = PHP_THEME_WINDOW_PRESSED_COLOR;
+            }
+            else
+            {
+                textColor = GetSysColor(COLOR_WINDOWTEXT);
+                normalFill = GetSysColor(COLOR_WINDOW);
+                hotFill = RGB(0xe5, 0xf3, 0xff);
+                pressedFill = RGB(0xcc, 0xe8, 0xff);
+            }
+
+            if (penWidth <= 0)
+                penWidth = 1;
+
+            chevronPen = CreatePen(PS_SOLID, penWidth, textColor);
+
+            if (!chevronPen)
+                break;
+
+            HPEN oldPen = SelectPen(DrawInfo->hdc, chevronPen);
+
+            for (ULONG i = 0; i < bandCount; i++)
+            {
+                REBARBANDINFO bandInfo =
+                {
+                    sizeof(REBARBANDINFO),
+                    RBBIM_STYLE | RBBIM_CHEVRONLOCATION | RBBIM_CHEVRONSTATE
+                };
+                RECT chevronRect;
+                COLORREF fillColor;
+                LONG totalWidth;
+                LONG startX;
+                LONG centerY;
+                POINT chevron1[3];
+                POINT chevron2[3];
+
+                if (!SendMessage(rebarHandle, RB_GETBANDINFO, i, (LPARAM)&bandInfo))
+                    continue;
+
+                if (!FlagOn(bandInfo.fStyle, RBBS_USECHEVRON) ||
+                    FlagOn(bandInfo.uChevronState, STATE_SYSTEM_INVISIBLE) ||
+                    IsRectEmpty(&bandInfo.rcChevronLocation))
+                {
+                    continue;
+                }
+
+                chevronRect = bandInfo.rcChevronLocation;
+
+                if (FlagOn(bandInfo.uChevronState, STATE_SYSTEM_PRESSED))
+                    fillColor = pressedFill;
+                else if (FlagOn(bandInfo.uChevronState, STATE_SYSTEM_HOTTRACKED))
+                    fillColor = hotFill;
+                else
+                    fillColor = normalFill;
+
+                PhpThemeFillRect(DrawInfo->hdc, &chevronRect, fillColor);
+
+                totalWidth = chevronSize + chevronGap;
+                startX = chevronRect.left + ((chevronRect.right - chevronRect.left) - totalWidth) / 2;
+                centerY = chevronRect.top + (chevronRect.bottom - chevronRect.top) / 2;
+
+                chevron1[0].x = startX;
+                chevron1[0].y = centerY - chevronSize;
+                chevron1[1].x = startX + chevronSize;
+                chevron1[1].y = centerY;
+                chevron1[2].x = startX;
+                chevron1[2].y = centerY + chevronSize;
+
+                chevron2[0].x = startX + chevronGap;
+                chevron2[0].y = centerY - chevronSize;
+                chevron2[1].x = startX + chevronGap + chevronSize;
+                chevron2[1].y = centerY;
+                chevron2[2].x = startX + chevronGap;
+                chevron2[2].y = centerY + chevronSize;
+
+                Polyline(DrawInfo->hdc, chevron1, RTL_NUMBER_OF(chevron1));
+                Polyline(DrawInfo->hdc, chevron2, RTL_NUMBER_OF(chevron2));
+            }
+
+            SelectPen(DrawInfo->hdc, oldPen);
+            DeletePen(chevronPen);
+        }
         return CDRF_DODEFAULT;
     }
 
@@ -4051,7 +4268,7 @@ LRESULT CALLBACK PhThemeWindowDrawToolbar(
                         SetDCPenColor(hdc, glyphColor);
                         SetDCBrushColor(hdc, glyphColor);
                         SelectPen(hdc, PhGetStockPen(DC_PEN));
-                        SelectBrush(hdc, PhpStockDCBrush);
+                        SelectBrush(hdc, PhStockDcBrush);
                         Polygon(hdc, vertices, _countof(vertices));
                     }
 
@@ -4114,6 +4331,7 @@ LRESULT CALLBACK PhThemeWindowDrawToolbar(
 }
 
 VOID PhpThemeWindowDrawListViewGroupButton(
+    _In_ HWND WindowHandle,
     _In_ HDC Hdc,
     _In_ PRECT HeaderRect,
     _In_ LONG DpiValue,
@@ -4121,26 +4339,33 @@ VOID PhpThemeWindowDrawListViewGroupButton(
     )
 {
     INT savedDc;
+    POINT cursorPoint;
+    BOOLEAN hot = FALSE;
     RECT buttonRect;
-    POINT arrow[3];
+    POINT chevron[3];
+    HPEN chevronPen;
     LONG buttonSize;
     LONG buttonMargin;
-    LONG arrowWidth;
-    LONG arrowHeight;
+    LONG chevronHalfWidth;
+    LONG chevronHalfHeight;
+    LONG penWidth;
     LONG centerX;
     LONG centerY;
 
-    buttonSize = PhScaleToDisplay(14, DpiValue);
+    buttonSize = PhScaleToDisplay(16, DpiValue);
     buttonMargin = PhScaleToDisplay(6, DpiValue);
-    arrowWidth = PhScaleToDisplay(6, DpiValue);
-    arrowHeight = PhScaleToDisplay(7, DpiValue);
+    chevronHalfWidth = PhScaleToDisplay(4, DpiValue);
+    chevronHalfHeight = PhScaleToDisplay(2, DpiValue);
+    penWidth = PhScaleToDisplay(1, DpiValue);
 
-    if (buttonSize < 10)
-        buttonSize = 10;
-    if (arrowWidth < 4)
-        arrowWidth = 4;
-    if (arrowHeight < 5)
-        arrowHeight = 5;
+    if (buttonSize < 12)
+        buttonSize = 12;
+    if (chevronHalfWidth < 3)
+        chevronHalfWidth = 3;
+    if (chevronHalfHeight < 2)
+        chevronHalfHeight = 2;
+    if (penWidth < 1)
+        penWidth = 1;
 
     if (HeaderRect->right - HeaderRect->left < buttonSize + buttonMargin)
         return;
@@ -4150,42 +4375,54 @@ VOID PhpThemeWindowDrawListViewGroupButton(
     buttonRect.top = HeaderRect->top + ((HeaderRect->bottom - HeaderRect->top) - buttonSize) / 2;
     buttonRect.bottom = buttonRect.top + buttonSize;
 
+    // Hit-test the cursor against the button (CDIS_HOT isn't set for group headers).
+    if (GetCursorPos(&cursorPoint) && ScreenToClient(WindowHandle, &cursorPoint))
+    {
+        hot = !!PtInRect(&buttonRect, cursorPoint);
+    }
+
     savedDc = SaveDC(Hdc);
     if (!savedDc)
         return;
 
-    SelectPen(Hdc, PhGetStockPen(DC_PEN));
-    SelectBrush(Hdc, PhpStockDCBrush);
-
-    SetDCPenColor(Hdc, PhThemeWindowTextColor);
-    SetDCBrushColor(Hdc, PhThemeWindowBackground2Color);
-    Ellipse(Hdc, buttonRect.left, buttonRect.top, buttonRect.right, buttonRect.bottom);
+    if (hot)
+    {
+        // Outlined circle on hover (matches the light listview group button).
+        SelectPen(Hdc, PhGetStockPen(DC_PEN));
+        SelectBrush(Hdc, PhGetStockBrush(NULL_BRUSH));
+        SetDCPenColor(Hdc, PhpThemeListViewGroupColor());
+        Ellipse(Hdc, buttonRect.left, buttonRect.top, buttonRect.right, buttonRect.bottom);
+    }
 
     centerX = buttonRect.left + (buttonRect.right - buttonRect.left) / 2;
     centerY = buttonRect.top + (buttonRect.bottom - buttonRect.top) / 2;
 
+    // Collapsed: "v" (expand), expanded: "^" (collapse).
+    chevron[0].x = centerX - chevronHalfWidth;
+    chevron[1].x = centerX;
+    chevron[2].x = centerX + chevronHalfWidth;
+
     if (Collapsed)
     {
-        arrow[0].x = centerX + arrowWidth / 2;
-        arrow[0].y = centerY;
-        arrow[1].x = centerX - arrowWidth / 2;
-        arrow[1].y = centerY - arrowHeight / 2;
-        arrow[2].x = centerX - arrowWidth / 2;
-        arrow[2].y = centerY + arrowHeight / 2;
+        chevron[0].y = centerY - chevronHalfHeight;
+        chevron[1].y = centerY + chevronHalfHeight;
+        chevron[2].y = centerY - chevronHalfHeight;
     }
     else
     {
-        arrow[0].x = centerX;
-        arrow[0].y = centerY + arrowHeight / 2;
-        arrow[1].x = centerX - arrowWidth / 2;
-        arrow[1].y = centerY - arrowHeight / 2;
-        arrow[2].x = centerX + arrowWidth / 2;
-        arrow[2].y = centerY - arrowHeight / 2;
+        chevron[0].y = centerY + chevronHalfHeight;
+        chevron[1].y = centerY - chevronHalfHeight;
+        chevron[2].y = centerY + chevronHalfHeight;
     }
 
-    SetDCPenColor(Hdc, PhThemeWindowTextColor);
-    SetDCBrushColor(Hdc, PhThemeWindowTextColor);
-    Polygon(Hdc, arrow, RTL_NUMBER_OF(arrow));
+    if (chevronPen = CreatePen(PS_SOLID, penWidth + 1, PhpThemeListViewGroupColor()))
+    {
+        SelectPen(Hdc, chevronPen);
+        Polyline(Hdc, chevron, RTL_NUMBER_OF(chevron));
+        RestoreDC(Hdc, savedDc);
+        DeletePen(chevronPen);
+        return;
+    }
 
     RestoreDC(Hdc, savedDc);
 }
@@ -4231,18 +4468,27 @@ LRESULT CALLBACK PhpThemeWindowDrawListViewGroup(
             {
                 RECT textRect;
                 BOOLEAN collapsible;
+                BOOLEAN hot = FALSE;
+                POINT cursorPoint;
 
-                SetTextColor(DrawInfo->nmcd.hdc, PhThemeWindowTextColor);
-                SetDCBrushColor(DrawInfo->nmcd.hdc, PhThemeWindowBackground2Color);
+                collapsible = !!(groupInfo.state & LVGS_COLLAPSIBLE);
 
-                DrawInfo->rcText.top += PhScaleToDisplay(2, dpiValue);
-                DrawInfo->rcText.bottom -= PhScaleToDisplay(2, dpiValue);
-                FillRect(DrawInfo->nmcd.hdc, &DrawInfo->rcText, PhpStockDCBrush);
-                DrawInfo->rcText.top -= PhScaleToDisplay(2, dpiValue);
-                DrawInfo->rcText.bottom += PhScaleToDisplay(2, dpiValue);
+                // CDIS_HOT isn't set for group headers, so hit-test the cursor. Only a collapsible
+                // header can be clicked, so only it shows the hover.
+                if (collapsible && GetCursorPos(&cursorPoint) && ScreenToClient(DrawInfo->nmcd.hdr.hwndFrom, &cursorPoint))
+                {
+                    hot = !!PtInRect(&DrawInfo->rcText, cursorPoint);
+                }
+
+                // A bold heading followed by a rule in the same color, like the native light group header.
+                SetTextColor(DrawInfo->nmcd.hdc, PhpThemeListViewGroupColor());
+
+                if (hot)
+                    PhpThemeFillRect(DrawInfo->nmcd.hdc, &DrawInfo->rcText, PhMakeColorBrighter(PhThemeWindowBackground2Color, 8));
+                else
+                    FillRect(DrawInfo->nmcd.hdc, &DrawInfo->rcText, PhThemeWindowBackgroundBrush);
 
                 textRect = DrawInfo->rcText;
-                collapsible = !!(groupInfo.state & LVGS_COLLAPSIBLE);
 
                 if (collapsible)
                 {
@@ -4254,19 +4500,43 @@ LRESULT CALLBACK PhpThemeWindowDrawListViewGroup(
 
                 if (groupInfo.pszHeader)
                 {
+                    UINT headerLength = (UINT)PhCountStringZ(groupInfo.pszHeader);
+                    RECT measureRect;
+                    RECT lineRect;
+
                     textRect.left += PhScaleToDisplay(10, dpiValue);
                     DrawText(
                         DrawInfo->nmcd.hdc,
                         groupInfo.pszHeader,
-                        (UINT)PhCountStringZ(groupInfo.pszHeader),
+                        headerLength,
                         &textRect,
-                        DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX
+                        DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX | DT_END_ELLIPSIS
                         );
+
+                    measureRect = textRect;
+                    DrawText(
+                        DrawInfo->nmcd.hdc,
+                        groupInfo.pszHeader,
+                        headerLength,
+                        &measureRect,
+                        DT_LEFT | DT_SINGLELINE | DT_HIDEPREFIX | DT_CALCRECT
+                        );
+
+                    lineRect.left = measureRect.right + PhScaleToDisplay(2, dpiValue);
+                    lineRect.right = textRect.right;
+                    lineRect.top = textRect.top + (textRect.bottom - textRect.top) / 2;
+                    lineRect.bottom = lineRect.top + 1;
+
+                    if (lineRect.left < lineRect.right)
+                    {
+                        PhpThemeFillRect(DrawInfo->nmcd.hdc, &lineRect, PhpThemeListViewGroupColor());
+                    }
                 }
 
                 if (collapsible)
                 {
                     PhpThemeWindowDrawListViewGroupButton(
+                        DrawInfo->nmcd.hdr.hwndFrom,
                         DrawInfo->nmcd.hdc,
                         &DrawInfo->rcText,
                         dpiValue,
@@ -4378,7 +4648,7 @@ LRESULT CALLBACK PhpThemeWindowSubclassProc(
             SetBkColor(hdc, PhThemeWindowBackground2Color);
             SetTextColor(hdc, PhThemeWindowTextColor);
             SetDCBrushColor(hdc, PhThemeWindowBackground2Color);
-            return (INT_PTR)PhpStockDCBrush;
+            return (INT_PTR)PhStockDcBrush;
         }
         break;
     case WM_CTLCOLORBTN:
@@ -4441,7 +4711,7 @@ VOID ThemeWindowRenderGroupBoxControl(
     SetBkMode(bufferDc, TRANSPARENT);
     SelectFont(bufferDc, GetWindowFont(WindowHandle));
     SetDCBrushColor(bufferDc, PhThemeWindowBackground2Color);
-    FrameRect(bufferDc, clientRect, PhpStockDCBrush);
+    FrameRect(bufferDc, clientRect, PhStockDcBrush);
 
     dpiValue = PhGetWindowDpi(WindowHandle);
 
@@ -4466,7 +4736,7 @@ VOID ThemeWindowRenderGroupBoxControl(
 
         SetTextColor(bufferDc, PhThemeWindowTextColor);
         SetDCBrushColor(bufferDc, PhThemeWindowBackground2Color);
-        FillRect(bufferDc, &bufferRect, PhpStockDCBrush);
+        FillRect(bufferDc, &bufferRect, PhStockDcBrush);
 
         bufferRect.left += PhScaleToDisplay(10, dpiValue);
         DrawText(
@@ -4523,9 +4793,9 @@ VOID ThemeWindowRenderClippedGroupBoxControl(
 
         frameRect.top += textSize.cy / 2;
 
-        framePen = CreatePen(PS_SOLID, 1, PhThemeWindowBackground2Color);
+        framePen = CreatePen(PS_SOLID, 1, PhThemeWindowGroupBoxFrameColor);
         oldPen = framePen ? SelectPen(BufferDc, framePen) : NULL;
-        oldBrush = SelectBrush(BufferDc, PhpStockNullBrush);
+        oldBrush = SelectBrush(BufferDc, PhStockNullBrush);
 
         if (framePen)
             Rectangle(BufferDc, frameRect.left, frameRect.top, frameRect.right, frameRect.bottom);
@@ -4546,7 +4816,7 @@ VOID ThemeWindowRenderClippedGroupBoxControl(
 
         SetTextColor(BufferDc, PhThemeWindowTextColor);
         SetDCBrushColor(BufferDc, PhThemeWindowBackgroundColor);
-        FillRect(BufferDc, &textRect, PhpStockDCBrush);
+        FillRect(BufferDc, &textRect, PhStockDcBrush);
 
         TextOut(BufferDc, textOffsetX + textPadding, 0, text->Buffer, returnLength);
     }
@@ -4598,11 +4868,53 @@ LRESULT CALLBACK PhpThemeWindowGroupBoxSubclassProc(
             return 0;
         break;
     case WM_PAINT:
-        PhpThemePaintBufferedWindow(
-            WindowHandle,
-            FlagOn(PhGetWindowStyle(WindowHandle), WS_CLIPSIBLINGS) ? PhpThemePaintGroupBoxCallback : NULL,
-            NULL
-            );
+        {
+            PAINTSTRUCT paintStruct;
+            RECT clientRect;
+            HDC hdc;
+            HDC bufferDc;
+            PH_BUFFERED_PAINT paintBuffer;
+
+            if (!(hdc = BeginPaint(WindowHandle, &paintStruct)))
+                return 0;
+
+            if (PhGetClientRect(WindowHandle, &clientRect))
+            {
+                RECT interiorRect;
+                TEXTMETRIC textMetric;
+                HFONT oldFont;
+
+                // The frame's top edge runs through the middle of the caption.
+                oldFont = SelectFont(hdc, GetWindowFont(WindowHandle));
+
+                if (!GetTextMetrics(hdc, &textMetric))
+                    textMetric.tmHeight = 0;
+
+                SelectFont(hdc, oldFont);
+
+                interiorRect = clientRect;
+                interiorRect.left += 1;
+                interiorRect.top += textMetric.tmHeight / 2 + 1;
+                interiorRect.right -= 1;
+                interiorRect.bottom -= 1;
+
+                // Dialog group boxes usually lack WS_CLIPSIBLINGS and sit above the controls
+                // they contain, so clip those out by hand before painting the whole box.
+                PhpThemeExcludeSiblingWindows(WindowHandle, hdc, &interiorRect);
+
+                if (PhBeginBufferedPaint(hdc, &paintStruct.rcPaint, PHBF_TOPDOWNDIB, NULL, &paintBuffer, &bufferDc))
+                {
+                    ThemeWindowRenderClippedGroupBoxControl(WindowHandle, bufferDc, &clientRect);
+                    PhEndBufferedPaint(&paintBuffer, TRUE);
+                }
+                else
+                {
+                    ThemeWindowRenderClippedGroupBoxControl(WindowHandle, hdc, &clientRect);
+                }
+            }
+
+            EndPaint(WindowHandle, &paintStruct);
+        }
         return 0;
     }
 
@@ -4761,7 +5073,7 @@ VOID ThemeWindowRenderProgressBarControl(
 
     SetBkMode(BufferDc, TRANSPARENT);
     SetDCBrushColor(BufferDc, PhThemeWindowBackground2Color);
-    FillRect(BufferDc, ClientRect, PhpStockDCBrush);
+    FillRect(BufferDc, ClientRect, PhStockDcBrush);
 
     borderSize = 1;
     fillRect = *ClientRect;
@@ -4787,7 +5099,7 @@ VOID ThemeWindowRenderProgressBarControl(
         // Marquee mode animates via the control's own timer/PBM_SETMARQUEE;
         // draw a static highlighted bar since we own WM_PAINT entirely.
         SetDCBrushColor(BufferDc, fillColor);
-        FillRect(BufferDc, &fillRect, PhpStockDCBrush);
+        FillRect(BufferDc, &fillRect, PhStockDcBrush);
     }
     else
     {
@@ -4810,13 +5122,13 @@ VOID ThemeWindowRenderProgressBarControl(
             if (barRect.right > barRect.left)
             {
                 SetDCBrushColor(BufferDc, fillColor);
-                FillRect(BufferDc, &barRect, PhpStockDCBrush);
+                FillRect(BufferDc, &barRect, PhStockDcBrush);
             }
         }
     }
 
     SetDCBrushColor(BufferDc, PhThemeWindowBorderColor);
-    FrameRect(BufferDc, ClientRect, PhpStockDCBrush);
+    FrameRect(BufferDc, ClientRect, PhStockDcBrush);
 }
 
 LRESULT CALLBACK PhpThemeWindowProgressBarSubclassProc(
@@ -4920,10 +5232,10 @@ VOID ThemeWindowRenderTabControl(
     contentRect.top -= cyEdge;
 
     SetDCBrushColor(bufferDc, PhThemeWindowBackground2Color);
-    FrameRect(bufferDc, &contentRect, PhpStockDCBrush);
+    FrameRect(bufferDc, &contentRect, PhStockDcBrush);
     PhInflateRect(&contentRect, -1, -1);
     SetDCBrushColor(bufferDc, PhThemeWindowBackgroundColor);
-    FillRect(bufferDc, &contentRect, PhpStockDCBrush);
+    FillRect(bufferDc, &contentRect, PhStockDcBrush);
 
     currentSelection = TabCtrl_GetCurSel(WindowHandle);
     count = TabCtrl_GetItemCount(WindowHandle);
@@ -5061,14 +5373,14 @@ VOID ThemeWindowRenderTabControlOld(
     clientRect->top += (itemRect.bottom - itemRect.top) * TabCtrl_GetRowCount(WindowHandle) + 2;
 
     //SetDCBrushColor(bufferDc, PhThemeWindowBackground2Color);
-    //FrameRect(bufferDc, clientRect, PhGetStockBrush(DC_BRUSH));
+    //FrameRect(bufferDc, clientRect, PhStockDcBrush);
     headerBottom = clientRect->top;
     clientRect->top = oldTop;
 
 
 
 
-    HBRUSH dcBrush = PhpStockDCBrush;
+    HBRUSH dcBrush = PhStockDcBrush;
 
     for (INT i = 0; i < count; i++)
     {
@@ -5278,6 +5590,203 @@ LRESULT CALLBACK PhpThemeWindowTabControlWndSubclassProc(
     return CallWindowProc(oldWndProc, WindowHandle, uMsg, wParam, lParam);
 }
 
+/**
+ * Returns whether a list box is painted by the theme instead of by the control.
+ */
+static BOOLEAN PhpThemeListBoxIsCustomPainted(
+    _In_ HWND WindowHandle
+    )
+{
+    if (!PhEnableThemeSupport)
+        return FALSE;
+
+    // Owner-drawn list boxes are painted by their owner, and LBS_NODATA ones hold no text.
+    return !(PhGetWindowStyle(WindowHandle) & (LBS_OWNERDRAWFIXED | LBS_OWNERDRAWVARIABLE | LBS_NODATA));
+}
+
+/**
+ * Returns the index of the list box item under the cursor, or -1.
+ */
+static INT PhpThemeListBoxHotItem(
+    _In_ PPHP_THEME_WINDOW_STATUSBAR_CONTEXT Context,
+    _In_ HWND WindowHandle,
+    _In_ WNDPROC WindowProcedure
+    )
+{
+    ULONG result;
+
+    if (Context->CursorPos.x == LONG_MIN)
+        return -1;
+
+    result = (ULONG)CallWindowProc(WindowProcedure, WindowHandle, LB_ITEMFROMPOINT, 0, MAKELPARAM(Context->CursorPos.x, Context->CursorPos.y));
+
+    // The high word is set when the point is outside the client area of the item.
+    if (HIWORD(result))
+        return -1;
+
+    return LOWORD(result);
+}
+
+/**
+ * Paints a list box with the theme's hover and selection colors, which the control would
+ * otherwise draw with the system highlight color.
+ */
+static VOID PhpThemeWindowRenderListBox(
+    _In_ PPHP_THEME_WINDOW_STATUSBAR_CONTEXT Context,
+    _In_ HWND WindowHandle,
+    _In_ WNDPROC WindowProcedure,
+    _In_ HDC Hdc,
+    _In_ PRECT ClientRect
+    )
+{
+    ULONG style = PhGetWindowStyle(WindowHandle);
+    BOOLEAN multiColumn = !!(style & LBS_MULTICOLUMN);
+    BOOLEAN multiSelect = !!(style & (LBS_MULTIPLESEL | LBS_EXTENDEDSEL));
+    BOOLEAN focused;
+    BOOLEAN enabled;
+    HBRUSH backgroundBrush;
+    HFONT oldFont;
+    ULONG textFlags;
+    LONG textPadding;
+    INT count;
+    INT caretIndex;
+    INT hotIndex;
+
+    // The drop-down list never takes the focus; its combo box does.
+    focused = (Context->Flags & PHP_THEME_LISTBOX_FLAG_COMBO) || GetFocus() == WindowHandle;
+    enabled = !!IsWindowEnabled(WindowHandle);
+
+    if (!(backgroundBrush = (HBRUSH)SendMessage(GetParent(WindowHandle), WM_CTLCOLORLISTBOX, (WPARAM)Hdc, (LPARAM)WindowHandle)))
+        backgroundBrush = PhThemeWindowBackgroundBrush;
+
+    FillRect(Hdc, ClientRect, backgroundBrush);
+    SetBkMode(Hdc, TRANSPARENT);
+    oldFont = SelectFont(Hdc, GetWindowFont(WindowHandle));
+
+    textFlags = DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX;
+
+    if (style & LBS_USETABSTOPS)
+        textFlags |= DT_EXPANDTABS;
+
+    textPadding = PhScaleToDisplay(2, Context->WindowDpi);
+    count = (INT)CallWindowProc(WindowProcedure, WindowHandle, LB_GETCOUNT, 0, 0);
+    caretIndex = (INT)CallWindowProc(WindowProcedure, WindowHandle, LB_GETCARETINDEX, 0, 0);
+    hotIndex = PhpThemeListBoxHotItem(Context, WindowHandle, WindowProcedure);
+
+    for (INT i = (INT)CallWindowProc(WindowProcedure, WindowHandle, LB_GETTOPINDEX, 0, 0); i >= 0 && i < count; i++)
+    {
+        RECT itemRect;
+        BOOLEAN selected;
+        BOOLEAN hot;
+        COLORREF fillColor;
+        BOOLEAN fill = TRUE;
+        INT textLength;
+        WCHAR textBuffer[0x100];
+        PWSTR text;
+
+        if (CallWindowProc(WindowProcedure, WindowHandle, LB_GETITEMRECT, i, (LPARAM)&itemRect) == LB_ERR)
+            break;
+        if (itemRect.left >= ClientRect->right)
+            break;
+        if (itemRect.top >= ClientRect->bottom)
+        {
+            if (!multiColumn)
+                break;
+            continue;
+        }
+        if (!RectVisible(Hdc, &itemRect))
+            continue;
+
+        selected = CallWindowProc(WindowProcedure, WindowHandle, LB_GETSEL, i, 0) > 0;
+        hot = enabled && i == hotIndex;
+
+        // Same states and colors as the themed tree and list view items.
+        if (selected && hot)
+            fillColor = PhMakeColorBrighter(PhThemeWindowHighlightColor, 8);
+        else if (selected && focused)
+            fillColor = PhThemeWindowHighlightColor;
+        else if (selected)
+            fillColor = PhMakeColorBrighter(PhThemeWindowBackground2Color, 16);
+        else if (hot)
+            fillColor = PhMakeColorBrighter(PhThemeWindowBackground2Color, 8);
+        else
+            fill = FALSE;
+
+        if (fill)
+            PhpThemeFillRect(Hdc, &itemRect, fillColor);
+
+        // Multiple selection moves the caret independently of the selection, so show it.
+        if (multiSelect && focused && i == caretIndex)
+            PhpThemeFrameRect(Hdc, &itemRect, PhThemeWindowBorderColor);
+
+        textLength = (INT)CallWindowProc(WindowProcedure, WindowHandle, LB_GETTEXTLEN, i, 0);
+
+        if (textLength <= 0)
+            continue;
+
+        if ((ULONG)textLength < RTL_NUMBER_OF(textBuffer))
+            text = textBuffer;
+        else
+            text = PhAllocate((textLength + 1) * sizeof(WCHAR));
+
+        textLength = (INT)CallWindowProc(WindowProcedure, WindowHandle, LB_GETTEXT, i, (LPARAM)text);
+
+        if (textLength > 0)
+        {
+            RECT textRect = itemRect;
+            COLORREF textColor;
+
+            if (enabled)
+                textColor = PhThemeWindowTextColor;
+            else
+                textColor = PhThemeWindowDisabledTextColor;
+
+            textRect.left += textPadding;
+            textRect.right -= textPadding;
+            SetTextColor(Hdc, textColor);
+            DrawText(Hdc, text, textLength, &textRect, textFlags);
+        }
+
+        if (text != textBuffer)
+            PhFree(text);
+    }
+
+    if (oldFont)
+        SelectFont(Hdc, oldFont);
+}
+
+/**
+ * Passes a message to the list box with its own drawing turned off, then repaints it. The
+ * list box draws selection and focus changes straight to the screen in the system
+ * highlight color instead of through WM_PAINT.
+ */
+static LRESULT PhpThemeListBoxCallWithoutDrawing(
+    _In_ PPHP_THEME_WINDOW_STATUSBAR_CONTEXT Context,
+    _In_ HWND WindowHandle,
+    _In_ WNDPROC WindowProcedure,
+    _In_ UINT uMsg,
+    _In_ WPARAM wParam,
+    _In_ LPARAM lParam
+    )
+{
+    LRESULT result;
+
+    if (Context->Flags & PHP_THEME_LISTBOX_FLAG_REDRAW_OFF)
+        return CallWindowProc(WindowProcedure, WindowHandle, uMsg, wParam, lParam);
+
+    CallWindowProc(WindowProcedure, WindowHandle, WM_SETREDRAW, FALSE, 0);
+    result = CallWindowProc(WindowProcedure, WindowHandle, uMsg, wParam, lParam);
+
+    // The message can destroy the window, such as a click that closes a drop-down.
+    if (!IsWindow(WindowHandle))
+        return result;
+
+    CallWindowProc(WindowProcedure, WindowHandle, WM_SETREDRAW, TRUE, 0);
+    InvalidateRect(WindowHandle, NULL, FALSE);
+
+    return result;
+}
+
 LRESULT CALLBACK PhpThemeWindowListBoxControlSubclassProc(
     _In_ HWND WindowHandle,
     _In_ UINT uMsg,
@@ -5301,6 +5810,117 @@ LRESULT CALLBACK PhpThemeWindowListBoxControlSubclassProc(
             PhDeleteScratchRegion(&context->NcPaintRegion);
 
             PhFree(context);
+        }
+        break;
+    case WM_SETREDRAW:
+        {
+            if (wParam)
+                context->Flags &= ~PHP_THEME_LISTBOX_FLAG_REDRAW_OFF;
+            else
+                context->Flags |= PHP_THEME_LISTBOX_FLAG_REDRAW_OFF;
+        }
+        break;
+    case WM_ERASEBKGND:
+        {
+            if (PhpThemeListBoxIsCustomPainted(WindowHandle))
+                return TRUE;
+        }
+        break;
+    case WM_PAINT:
+        {
+            PAINTSTRUCT paintStruct;
+            RECT clientRect;
+            HDC hdc;
+            HDC bufferDc;
+            PH_BUFFERED_PAINT paintBuffer;
+
+            if (!PhpThemeListBoxIsCustomPainted(WindowHandle))
+                break;
+
+            if (!(hdc = BeginPaint(WindowHandle, &paintStruct)))
+                return 0;
+
+            if (PhGetClientRect(WindowHandle, &clientRect))
+            {
+                if (PhBeginBufferedPaint(hdc, &paintStruct.rcPaint, PHBF_TOPDOWNDIB, NULL, &paintBuffer, &bufferDc))
+                {
+                    PhpThemeWindowRenderListBox(context, WindowHandle, oldWndProc, bufferDc, &clientRect);
+                    PhEndBufferedPaint(&paintBuffer, TRUE);
+                }
+                else
+                {
+                    PhpThemeWindowRenderListBox(context, WindowHandle, oldWndProc, hdc, &clientRect);
+                }
+            }
+
+            EndPaint(WindowHandle, &paintStruct);
+        }
+        return 0;
+    case WM_MOUSEMOVE:
+        {
+            INT oldHotIndex;
+            INT newHotIndex;
+
+            if (!PhpThemeListBoxIsCustomPainted(WindowHandle))
+                break;
+
+            if (!context->MouseActive)
+            {
+                TRACKMOUSEEVENT trackEvent = { sizeof(TRACKMOUSEEVENT), TME_LEAVE, WindowHandle, 0 };
+
+                TrackMouseEvent(&trackEvent);
+                context->MouseActive = TRUE;
+            }
+
+            oldHotIndex = PhpThemeListBoxHotItem(context, WindowHandle, oldWndProc);
+            context->CursorPos.x = GET_X_LPARAM(lParam);
+            context->CursorPos.y = GET_Y_LPARAM(lParam);
+            newHotIndex = PhpThemeListBoxHotItem(context, WindowHandle, oldWndProc);
+
+            // A captured move is a drag selection, which the list box draws itself.
+            if (GetCapture() == WindowHandle)
+                return PhpThemeListBoxCallWithoutDrawing(context, WindowHandle, oldWndProc, uMsg, wParam, lParam);
+
+            if (oldHotIndex != newHotIndex)
+            {
+                RECT itemRect;
+
+                if (oldHotIndex >= 0 && CallWindowProc(oldWndProc, WindowHandle, LB_GETITEMRECT, oldHotIndex, (LPARAM)&itemRect) != LB_ERR)
+                    InvalidateRect(WindowHandle, &itemRect, FALSE);
+                if (newHotIndex >= 0 && CallWindowProc(oldWndProc, WindowHandle, LB_GETITEMRECT, newHotIndex, (LPARAM)&itemRect) != LB_ERR)
+                    InvalidateRect(WindowHandle, &itemRect, FALSE);
+            }
+        }
+        break;
+    case WM_MOUSELEAVE:
+        {
+            context->MouseActive = FALSE;
+            context->CursorPos.x = LONG_MIN;
+            context->CursorPos.y = LONG_MIN;
+
+            if (PhpThemeListBoxIsCustomPainted(WindowHandle))
+                InvalidateRect(WindowHandle, NULL, FALSE);
+        }
+        break;
+    case WM_LBUTTONDOWN:
+    case WM_LBUTTONUP:
+    case WM_LBUTTONDBLCLK:
+    case WM_KEYDOWN:
+    case WM_CHAR:
+    case WM_SETFOCUS:
+    case WM_KILLFOCUS:
+    case WM_ENABLE:
+    case WM_TIMER:
+    case WM_CAPTURECHANGED:
+    case LB_SETSEL:
+    case LB_SETCURSEL:
+    case LB_SELITEMRANGE:
+    case LB_SELITEMRANGEEX:
+    case LB_SETCARETINDEX:
+    case LB_SELECTSTRING:
+        {
+            if (PhpThemeListBoxIsCustomPainted(WindowHandle))
+                return PhpThemeListBoxCallWithoutDrawing(context, WindowHandle, oldWndProc, uMsg, wParam, lParam);
         }
         break;
     //case WM_MOUSEMOVE:
@@ -5440,11 +6060,11 @@ LRESULT CALLBACK PhpThemeWindowListBoxControlSubclassProc(
                 if (context->Flags & PHP_THEME_STATUSBAR_FLAG_HOT)
                 {
                     SetDCBrushColor(hdc, PhThemeWindowHighlightColor);
-                    FrameRect(hdc, &windowRect, PhpStockDCBrush);
+                    FrameRect(hdc, &windowRect, PhStockDcBrush);
                 }
                 else
                 {
-                    PhpThemeFrameRect(hdc, &windowRect, PhThemeWindowBackground2Color);
+                    PhpThemeFrameRect(hdc, &windowRect, PhThemeWindowEditNormalBorderColor);
                 }
 
                 ReleaseDC(WindowHandle, hdc);
@@ -5458,6 +6078,102 @@ LRESULT CALLBACK PhpThemeWindowListBoxControlSubclassProc(
             context->WindowDpi = PhGetWindowDpi(WindowHandle);
         }
         break;
+    }
+
+    return CallWindowProc(oldWndProc, WindowHandle, uMsg, wParam, lParam);
+}
+
+BOOLEAN NTAPI PhThemeWindowDrawControlBorder(
+    _In_ HWND WindowHandle,
+    _In_opt_ HRGN UpdateRegion
+    )
+{
+    ULONG style;
+    ULONG exStyle;
+    LONG dpiValue;
+    LONG borderX = 0;
+    LONG borderY = 0;
+    RECT windowRect;
+    RECT innerRect;
+    ULONG flags;
+    HDC hdc;
+
+    style = PhGetWindowStyle(WindowHandle);
+    exStyle = PhGetWindowStyleEx(WindowHandle);
+    dpiValue = PhGetWindowDpi(WindowHandle);
+
+    if (style & WS_BORDER)
+    {
+        borderX += PhGetSystemMetrics(SM_CXBORDER, dpiValue);
+        borderY += PhGetSystemMetrics(SM_CYBORDER, dpiValue);
+    }
+
+    if (exStyle & WS_EX_CLIENTEDGE)
+    {
+        borderX += PhGetSystemMetrics(SM_CXEDGE, dpiValue);
+        borderY += PhGetSystemMetrics(SM_CYEDGE, dpiValue);
+    }
+
+    if (!borderX && !borderY)
+        return FALSE;
+    if (!PhGetWindowRect(WindowHandle, &windowRect))
+        return FALSE;
+
+    PhOffsetRect(&windowRect, -windowRect.left, -windowRect.top);
+    innerRect = windowRect;
+    innerRect.left += borderX;
+    innerRect.top += borderY;
+    innerRect.right -= borderX;
+    innerRect.bottom -= borderY;
+
+    if (UpdateRegion == HRGN_FULL)
+        UpdateRegion = NULL;
+
+    flags = DCX_WINDOW | DCX_CACHE | DCX_USESTYLE;
+
+    if (UpdateRegion)
+        flags |= DCX_INTERSECTRGN | DCX_NODELETERGN;
+
+    if (!(hdc = GetDCEx(WindowHandle, UpdateRegion, flags)))
+        return FALSE;
+
+    ExcludeClipRect(hdc, innerRect.left, innerRect.top, innerRect.right, innerRect.bottom);
+    FillRect(hdc, &windowRect, PhThemeWindowBackgroundBrush);
+    PhpThemeFrameRect(hdc, &windowRect, PhThemeWindowEditNormalBorderColor);
+
+    ReleaseDC(WindowHandle, hdc);
+    return TRUE;
+}
+
+LRESULT CALLBACK PhpThemeWindowListViewControlSubclassProc(
+    _In_ HWND WindowHandle,
+    _In_ UINT uMsg,
+    _In_ WPARAM wParam,
+    _In_ LPARAM lParam
+    )
+{
+    WNDPROC oldWndProc;
+
+    if (!(oldWndProc = PhGetWindowContext(WindowHandle, LONG_MAX)))
+        return FALSE;
+
+    switch (uMsg)
+    {
+    case WM_NCDESTROY:
+        PhpThemeRestoreSubclassWindowProcedure(WindowHandle, oldWndProc, LONG_MAX);
+        break;
+    case WM_NCPAINT:
+        {
+            LRESULT result;
+
+            // The default handler paints the scrollbars; the border band is repainted over it.
+            result = CallWindowProc(oldWndProc, WindowHandle, uMsg, wParam, lParam);
+
+            if (PhEnableThemeSupport)
+                PhThemeWindowDrawControlBorder(WindowHandle, (HRGN)wParam);
+
+            return result;
+        }
     }
 
     return CallWindowProc(oldWndProc, WindowHandle, uMsg, wParam, lParam);
@@ -5843,13 +6559,13 @@ VOID PhTheme_PaintControlBorder(
     // Keep a single crisp outline. The inner band matches the editable surface
     // instead of looking like a second raised frame.
     SetDCBrushColor(Hdc, outerColor);
-    FrameRect(Hdc, Rect, PhpStockDCBrush);
+    FrameRect(Hdc, Rect, PhStockDcBrush);
 
     PhInflateRect(&rcInner, -1, -1);
     if (!PhRectEmpty(&rcInner))
     {
         SetDCBrushColor(Hdc, PhEnableThemeSupport ? PHP_THEME_WINDOW_EDIT_COLOR : PhThemeWindowBackgroundColor);
-        FrameRect(Hdc, &rcInner, PhpStockDCBrush);
+        FrameRect(Hdc, &rcInner, PhStockDcBrush);
     }
 
     if (Focused && PhEnableThemeSupport && !PhpThemeHighContrast && PhpWindowThemeCurrentId != PhWindowThemeSystem)
@@ -5879,8 +6595,8 @@ VOID PhpThemeWindowEditThemeChanged(
     Context->Multiline = !!(style & ES_MULTILINE);
     Context->WindowFocus = GetFocus() == WindowHandle;
 
-    Context->WindowBrush = PhpStockDCBrush;
-    Context->FrameBrush = PhpStockDCBrush;
+    Context->WindowBrush = PhStockDcBrush;
+    Context->FrameBrush = PhStockDcBrush;
     // Match the non-client band actually reserved by WS_EX_CLIENTEDGE so the
     // painted frame and the client exclusion stay in sync across DPI changes.
     Context->BorderSize = PhGetSystemMetrics(SM_CXEDGE, Context->WindowDpi);
@@ -6220,8 +6936,9 @@ LRESULT CALLBACK PhEditBorderWndSubclassProc(
 
             context->HotTrack = FALSE;
 
+            // Note: Ignore the rect test when another window overlapping the edit is under the cursor. (dmex)
             if (PhGetMessagePos(&windowPoint) && PhGetWindowRect(WindowHandle, &windowRect))
-                hot = PhPtInRect(&windowRect, &windowPoint);
+                hot = PhPtInRect(&windowRect, &windowPoint) && WindowFromPoint(windowPoint) == WindowHandle;
 
             hotChanged = context->Hot != hot;
             context->Hot = hot;

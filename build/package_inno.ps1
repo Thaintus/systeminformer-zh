@@ -1,7 +1,7 @@
 param(
     [string]$CompilerPath = '',
     [ValidatePattern('^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')]
-    [string]$BuildVersion = '1.5.13',
+    [string]$BuildVersion = '1.6.0',
     [switch]$KeepStaging
 )
 
@@ -49,12 +49,18 @@ $files = [ordered]@{
     'SystemInformer.exe' = 'bin/Release64/SystemInformer.exe'
     'SystemInformer.sys' = 'bin/Release64/SystemInformer.sys'
     'ksi.dll' = 'bin/Release64/ksi.dll'
-    'ksidyn.bin' = 'bin/Release64/ksidyn.bin'
     'peview.exe' = 'bin/Release64/peview.exe'
     'simcp.exe' = 'bin/Release64/simcp.exe'
     'x86/SystemInformer.exe' = 'bin/Release32/SystemInformer.exe'
     'x86/plugins/DotNetTools.dll' = 'bin/Release32/plugins/DotNetTools.dll'
     'x86/plugins/ExtendedTools.dll' = 'bin/Release32/plugins/ExtendedTools.dll'
+}
+# A local build may have only the data file. Leave it out so the normal cache and
+# configured upstream download can supply a pair. Never combine files from different locations.
+$includeDynData = Test-Path -LiteralPath (Join-Path $repoRoot 'bin/Release64/ksidyn.sig') -PathType Leaf
+if ($includeDynData) {
+    $files['ksidyn.bin'] = 'bin/Release64/ksidyn.bin'
+    $files['ksidyn.sig'] = 'bin/Release64/ksidyn.sig'
 }
 foreach ($plugin in @('AgentTools', 'DotNetTools', 'ExtendedNotifications', 'ExtendedServices',
     'ExtendedTools', 'HardwareDevices', 'NetworkTools', 'OnlineChecks', 'ToolStatus',
@@ -118,6 +124,30 @@ foreach ($entry in $files.GetEnumerator()) {
         sha256 = $targetHash
     }
 }
+# Verify the exact staged bytes against the KPH production public key. KphVerifyBuffer
+# uses RSA-PSS with a SHA-512 digest and a 64-byte salt, as does RSACng.VerifyData here.
+# Production and test keys coexist in verify.c; only the named production key is eligible.
+$dynDataInfo = '未内置动态数据。程序可使用有效缓存，或在相应设置启用时从上游下载。'
+if ($includeDynData) {
+    $keySource = [IO.File]::ReadAllText((Join-Path $repoRoot 'KSystemInformer/verify.c'))
+    $prodKey = [regex]::Match($keySource, 'KphKeyTypeProd,\s*// kph[^\S\r\n]*\r?\n\s*\{(?<bytes>(?:\s*0x[0-9A-Fa-f]{2}\s*,?)+)\s*\}')
+    if (-not $prodKey.Success) { throw 'Cannot identify the KPH production verification key.' }
+    [byte[]]$blob = @([regex]::Matches($prodKey.Groups['bytes'].Value, '0x([0-9A-Fa-f]{2})') |
+        ForEach-Object { [Convert]::ToByte($_.Groups[1].Value, 16) })
+    $key = [Security.Cryptography.CngKey]::Import($blob, [Security.Cryptography.CngKeyBlobFormat]::GenericPublicBlob)
+    try {
+        $rsa = [Security.Cryptography.RSACng]::new($key)
+        try {
+            $verified = $rsa.VerifyData(
+                [IO.File]::ReadAllBytes((Join-Path $stageRoot 'ksidyn.bin')),
+                [IO.File]::ReadAllBytes((Join-Path $stageRoot 'ksidyn.sig')),
+                [Security.Cryptography.HashAlgorithmName]::SHA512,
+                [Security.Cryptography.RSASignaturePadding]::Pss)
+            if (-not $verified) { throw 'KPH production signature verification failed for the staged ksidyn.bin and ksidyn.sig.' }
+        } finally { $rsa.Dispose() }
+    } finally { $key.Dispose() }
+    $dynDataInfo = '内置动态数据已通过 KPH 生产公钥验签，适用的内核版本及驱动激活结果由运行时确认。'
+}
 $buildInfo = @"
 SystemInformer-zh 本地发行版 $distributionVersion
 安装器：Inno Setup 6.7.3，简体中文，Windows 10 或更高版本的 x64 系统
@@ -125,8 +155,10 @@ SystemInformer-zh 本地发行版 $distributionVersion
 安装包版本用于识别本地发行包，不代表上游版本。
 打包脚本仅封装文件，本身不执行源码编译、安装或回归测试。
 驱动和 ksi 组件使用仓库已有的二进制依赖。
+$dynDataInfo
 上游源码：https://github.com/winsiderss/systeminformer
 本地功能：中文界面、全局应用汇总、共享宿主折叠、进程网络上下行速率、暂停与恢复刷新和可配置桌面悬浮球
+右键单击 System Informer 托盘图标可开启或关闭桌面悬浮球。
 本版移除官方更新插件，后续使用本地完整安装包手动升级。
 使用方法与验证范围请参阅 README.zh-CN.md。
 "@

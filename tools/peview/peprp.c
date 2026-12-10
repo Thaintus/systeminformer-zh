@@ -761,29 +761,12 @@ VERIFY_RESULT PvpVerifyFileWithAdditionalCatalog(
     status = PhCreateFileWin32(
         &fileHandle,
         PhGetString(FileName),
-        FILE_READ_DATA | FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES | SYNCHRONIZE,
+        FILE_READ_DATA | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
         FILE_ATTRIBUTE_NORMAL,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
         FILE_OPEN,
         FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT
         );
-
-    // FILE_WRITE_ATTRIBUTES is only needed to stop the access time being updated, and
-    // standard users don't hold it on protected files (System32 is owned by
-    // TrustedInstaller). Failing the open there reported every inbox binary as
-    // unverified, so fall back to read-only access. (dmex)
-    if (status == STATUS_ACCESS_DENIED)
-    {
-        status = PhCreateFileWin32(
-            &fileHandle,
-            PhGetString(FileName),
-            FILE_READ_DATA | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
-            FILE_ATTRIBUTE_NORMAL,
-            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-            FILE_OPEN,
-            FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT
-            );
-    }
 
     if (!NT_SUCCESS(status))
     {
@@ -791,8 +774,6 @@ VERIFY_RESULT PvpVerifyFileWithAdditionalCatalog(
         numberOfSignatures = 0;
         return VrNoSignature;
     }
-
-    PvDisableFileTimestampUpdates(fileHandle);
 
     memset(&info, 0, sizeof(PH_VERIFY_FILE_INFO));
     info.FileHandle = fileHandle;
@@ -1755,6 +1736,18 @@ VOID PvpSetPeImageCharacteristics(
     PhDeleteStringBuilder(&stringBuilder);
 }
 
+static VOID PvpSetPeImageLastAccessTime(
+    _In_ HWND ListViewHandle
+    )
+{
+    if (PvFileLastAccessTime.QuadPart != 0)
+    {
+        PPH_STRING string = PvGetRelativeTimeString(&PvFileLastAccessTime);
+        PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_FILELASTACCESSTIME, 1, PhGetString(string));
+        PhDereferenceObject(string);
+    }
+}
+
 VOID PvpSetPeImageFileProperties(
     _In_ HWND ListViewHandle
     )
@@ -1764,6 +1757,8 @@ VOID PvpSetPeImageFileProperties(
     FILE_INTERNAL_INFORMATION internalInfo;
     FILE_OBJECTID_BUFFER objectInfo;
     FILE_ID_INFORMATION fileIdInfo;
+
+    PvpSetPeImageLastAccessTime(ListViewHandle);
 
     if (NT_SUCCESS(PhCreateFileWin32(
         &fileHandle,
@@ -1775,21 +1770,12 @@ VOID PvpSetPeImageFileProperties(
         FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT
         )))
     {
-        PvDisableFileTimestampUpdates(fileHandle);
-
         if (NT_SUCCESS(PhGetFileBasicInformation(fileHandle, &basicInfo)))
         {
             if (basicInfo.CreationTime.QuadPart != 0)
             {
                 PPH_STRING string = PvGetRelativeTimeString(&basicInfo.CreationTime);
                 PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_FILECREATEDTIME, 1, PhGetString(string));
-                PhDereferenceObject(string);
-            }
-
-            if (basicInfo.LastAccessTime.QuadPart != 0)
-            {
-                PPH_STRING string = PvGetRelativeTimeString(&basicInfo.LastAccessTime);
-                PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_FILELASTACCESSTIME, 1, PhGetString(string));
                 PhDereferenceObject(string);
             }
 
@@ -1965,31 +1951,24 @@ VOID PvUpdatePeFileTimes(
     HANDLE fileHandle;
     FILE_BASIC_INFORMATION basicInfo;
 
+    PvpSetPeImageLastAccessTime(ListViewHandle);
+
     if (NT_SUCCESS(PhCreateFileWin32(
         &fileHandle,
         PhGetString(PvFileName),
-        FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES | SYNCHRONIZE,
+        FILE_READ_ATTRIBUTES | SYNCHRONIZE,
         FILE_ATTRIBUTE_NORMAL,
         FILE_SHARE_READ | FILE_SHARE_WRITE,
         FILE_OPEN,
         FILE_SYNCHRONOUS_IO_NONALERT | FILE_OPEN_FOR_BACKUP_INTENT
         )))
     {
-        PvDisableFileTimestampUpdates(fileHandle);
-
         if (NT_SUCCESS(PhGetFileBasicInformation(fileHandle, &basicInfo)))
         {
             if (basicInfo.CreationTime.QuadPart != 0)
             {
                 PPH_STRING string = PvGetRelativeTimeString(&basicInfo.CreationTime);
                 PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_FILECREATEDTIME, 1, PhGetString(string));
-                PhDereferenceObject(string);
-            }
-
-            if (basicInfo.LastAccessTime.QuadPart != 0)
-            {
-                PPH_STRING string = PvGetRelativeTimeString(&basicInfo.LastAccessTime);
-                PhSetListViewSubItem(ListViewHandle, PVP_IMAGE_GENERAL_INDEX_FILELASTACCESSTIME, 1, PhGetString(string));
                 PhDereferenceObject(string);
             }
 
@@ -2817,11 +2796,6 @@ NTSTATUS PhpOpenFileSecurity(
         }
     }
 
-    if (NT_SUCCESS(status))
-    {
-        PvDisableFileTimestampUpdates(*Handle);
-    }
-
     return status;
 }
 
@@ -2894,7 +2868,13 @@ INT_PTR CALLBACK PvPeGeneralDlgProc(
             // of the card. (dmex)
             if (!PvThemeEnabled())
             {
-                PhInitializeThemeWindowGroupBoxEx(GetDlgItem(hwndDlg, IDC_FILE));
+                HWND groupBoxHandle = GetDlgItem(hwndDlg, IDC_FILE);
+
+                // The page clips its children, so nothing else paints the inside of the
+                // box. The icon and the edits are above it in the z-order, and clipping
+                // siblings keeps the fill from covering them.
+                PhSetWindowStyle(groupBoxHandle, WS_CLIPSIBLINGS, WS_CLIPSIBLINGS);
+                PhInitializeThemeWindowGroupBoxEx(groupBoxHandle);
             }
             else
             {
@@ -3175,6 +3155,15 @@ INT_PTR CALLBACK PvPeGeneralDlgProc(
                     // right default here rather than the window background. (dmex)
                     return (INT_PTR)PvThemeHandleCtlColorEx((HDC)wParam, colors->WindowText, colors->CardBackground);
                 }
+            }
+
+            // Unthemed, the File group box is filled with the window color, so the
+            // read-only edits and the signer link on it would otherwise show the dialog
+            // color as bands behind their text.
+            if (!PvThemeEnabled() && uMsg != WM_CTLCOLORDLG)
+            {
+                SetBkColor((HDC)wParam, GetSysColor(COLOR_WINDOW));
+                return (INT_PTR)GetSysColorBrush(COLOR_WINDOW);
             }
 
             if (brush = PvThemeHandleCtlColor((HDC)wParam, uMsg != WM_CTLCOLOREDIT))

@@ -58,9 +58,15 @@ VOID PhShowMemoryListsDialog(
     }
 
     if (!IsWindowVisible(PhMemoryListsWindowHandle))
+    {
         ShowWindow(PhMemoryListsWindowHandle, SW_SHOW);
+        PhUpdateWindow(PhMemoryListsWindowHandle);
+    }
     else if (IsMinimized(PhMemoryListsWindowHandle))
+    {
         ShowWindow(PhMemoryListsWindowHandle, SW_RESTORE);
+        PhUpdateWindow(PhMemoryListsWindowHandle);
+    }
     else
         SetForegroundWindow(PhMemoryListsWindowHandle);
 }
@@ -195,7 +201,7 @@ NTSTATUS PhpMemoryListCommandCommon(
             else
             {
                 // User cancelled elevation.
-                status = STATUS_SUCCESS;
+                status = STATUS_CANCELLED;
             }
         }
     }
@@ -602,7 +608,7 @@ VOID PhShowMemoryListCommand(
         PhGetClientRect(ButtonWindow, &buttonRect);
         point.x = 0;
         point.y = buttonRect.bottom;
-        ClientToScreen(ButtonWindow, &point);
+        PhClientToScreen(ButtonWindow, &point);
 
         selectedItem = PhShowEMenu(
             menu,

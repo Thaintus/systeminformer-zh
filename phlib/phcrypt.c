@@ -13,7 +13,6 @@
 #include <phcrypt.h>
 #include "..\tools\thirdparty\SymCrypt\inc\symcrypt.h"
 #include <bcrypt.h>
-#include <ntintsafe.h>
 
 #ifndef BCRYPT_SHA3_224_ALGORITHM
 #define BCRYPT_SHA3_224_ALGORITHM L"SHA3-224"
@@ -119,8 +118,8 @@ static NTSTATUS PhpQueryCryptoProvider(
 {
     PH_CRYPTO_PROVIDER_INFO information;
 
-    RtlZeroMemory(&information, sizeof(information));
-    information.Size = sizeof(information);
+    RtlZeroMemory(&information, sizeof(PH_CRYPTO_PROVIDER_INFO));
+    information.Size = sizeof(PH_CRYPTO_PROVIDER_INFO);
     information.Available = TRUE;
 
     if (ProviderId == PhCryptoProviderDefault)
@@ -1382,13 +1381,13 @@ NTSTATUS NTAPI PhSymCryptGetProperty(
     {
         if (PhEqualStringZ(Property, BCRYPT_HASH_LENGTH, TRUE))
         {
-            return PhpSymCryptWriteProperty(&value, sizeof(value), Output, OutputLength, ResultLength);
+            return PhpSymCryptWriteProperty(&value, sizeof(ULONG), Output, OutputLength, ResultLength);
         }
 
         if (PhEqualStringZ(Property, BCRYPT_OBJECT_LENGTH, TRUE))
         {
             value = sizeof(PH_SYMCRYPT_HASH_CONTEXT);
-            return PhpSymCryptWriteProperty(&value, sizeof(value), Output, OutputLength, ResultLength);
+            return PhpSymCryptWriteProperty(&value, sizeof(ULONG), Output, OutputLength, ResultLength);
         }
 
         if (PhEqualStringZ(Property, BCRYPT_ALGORITHM_NAME, TRUE))
@@ -1403,19 +1402,19 @@ NTSTATUS NTAPI PhSymCryptGetProperty(
         if (PhEqualStringZ(Property, BCRYPT_BLOCK_LENGTH, TRUE))
         {
             value = SYMCRYPT_AES_BLOCK_SIZE;
-            return PhpSymCryptWriteProperty(&value, sizeof(value), Output, OutputLength, ResultLength);
+            return PhpSymCryptWriteProperty(&value, sizeof(ULONG), Output, OutputLength, ResultLength);
         }
 
         if (PhEqualStringZ(Property, BCRYPT_KEY_LENGTH, TRUE))
         {
             value = 256;
-            return PhpSymCryptWriteProperty(&value, sizeof(value), Output, OutputLength, ResultLength);
+            return PhpSymCryptWriteProperty(&value, sizeof(ULONG), Output, OutputLength, ResultLength);
         }
 
         if (PhEqualStringZ(Property, BCRYPT_OBJECT_LENGTH, TRUE))
         {
             value = sizeof(SYMCRYPT_AES_EXPANDED_KEY);
-            return PhpSymCryptWriteProperty(&value, sizeof(value), Output, OutputLength, ResultLength);
+            return PhpSymCryptWriteProperty(&value, sizeof(ULONG), Output, OutputLength, ResultLength);
         }
     }
 
@@ -1532,6 +1531,8 @@ NTSTATUS NTAPI PhSymCryptHmac(
     PH_SYMCRYPT_HASH_ALGORITHM hashAlgorithm;
     PCSYMCRYPT_HASH symcryptHash;
     ULONG macResultSize;
+    SIZE_T inputBlockSize;
+    SIZE_T hashResultSize;
     SYMCRYPT_HMAC_EXPANDED_KEY expandedKey;
     SYMCRYPT_ERROR error;
     NTSTATUS status;
@@ -1544,14 +1545,36 @@ NTSTATUS NTAPI PhSymCryptHmac(
     if (!NT_SUCCESS(status))
         return status;
 
+    if (hashAlgorithm == PH_SYMCRYPT_SHAKE128_ALGORITHM ||
+        hashAlgorithm == PH_SYMCRYPT_SHAKE256_ALGORITHM)
+    {
+        return STATUS_NOT_SUPPORTED;
+    }
+
+    if (!PhSymCryptResolveHashAlgorithm(hashAlgorithm, &symcryptHash, &macResultSize))
+        return STATUS_NOT_SUPPORTED;
+
+    // SymCryptHmacExpandKey uses a SYMCRYPT_SHA3_224_INPUT_BLOCK_SIZE stack
+    // buffer with 8-byte XOR steps, and SymCryptHmacResult uses a 64-byte
+    // inner digest buffer; SymCrypt only checks these with debug asserts.
+    inputBlockSize = SymCryptHashInputBlockSize(symcryptHash);
+    hashResultSize = SymCryptHashResultSize(symcryptHash);
+
+    if (inputBlockSize == 0 ||
+        inputBlockSize > SYMCRYPT_SHA3_224_INPUT_BLOCK_SIZE ||
+        (inputBlockSize % 8) != 0 ||
+        hashResultSize == 0 ||
+        hashResultSize > SYMCRYPT_SHA3_224_INPUT_BLOCK_SIZE ||
+        hashResultSize > SYMCRYPT_SHA512_RESULT_SIZE)
+    {
+        return STATUS_NOT_SUPPORTED;
+    }
+
     if (ResultLength < macResultSize)
         return STATUS_BUFFER_TOO_SMALL;
 
     if (BytesWritten)
         *BytesWritten = macResultSize;
-
-    if (!PhSymCryptResolveHashAlgorithm(hashAlgorithm, &symcryptHash, &macResultSize))
-        return STATUS_NOT_SUPPORTED;
 
     error = SymCryptHmacExpandKey(symcryptHash, &expandedKey, (PCBYTE)Key, KeyLength);
 
@@ -1560,7 +1583,7 @@ NTSTATUS NTAPI PhSymCryptHmac(
         SymCryptHmac(&expandedKey, (PCBYTE)Data, DataLength, (PBYTE)Result);
     }
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_HMAC_EXPANDED_KEY));
 
     return PhSymCryptErrorToStatus(error);
 }
@@ -1665,7 +1688,7 @@ NTSTATUS NTAPI PhSymCryptAesCmac(
     if (error == SYMCRYPT_NO_ERROR)
         SymCryptAesCmac(&expandedKey, (PCBYTE)Data, DataLength, (PBYTE)Result);
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_CMAC_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -1738,7 +1761,7 @@ NTSTATUS NTAPI PhSymCryptKmac128(
     if (error == SYMCRYPT_NO_ERROR)
         SymCryptKmac128Ex(&expandedKey, (PCBYTE)Data, DataLength, (PBYTE)Result, ResultLength);
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_KMAC128_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -1773,7 +1796,7 @@ NTSTATUS NTAPI PhSymCryptKmac256(
     if (error == SYMCRYPT_NO_ERROR)
         SymCryptKmac256Ex(&expandedKey, (PCBYTE)Data, DataLength, (PBYTE)Result, ResultLength);
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_KMAC256_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -2317,7 +2340,7 @@ NTSTATUS NTAPI PhSymCryptAesGcmEncrypt(
         // Bail out, but wipe the expanded key first.
         //
 
-        SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+        SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_GCM_EXPANDED_KEY));
 
         return PhSymCryptErrorToStatus(error);
     }
@@ -2343,7 +2366,7 @@ NTSTATUS NTAPI PhSymCryptAesGcmEncrypt(
     // Scrub the expanded key before returning.
     //
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_GCM_EXPANDED_KEY));
 
     return STATUS_SUCCESS;
 }
@@ -2434,7 +2457,7 @@ NTSTATUS NTAPI PhSymCryptAesGcmDecrypt(
     // Scrub the expanded key regardless of success / failure.
     //
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_GCM_EXPANDED_KEY));
 
     return PhSymCryptErrorToStatus(error);
 }
@@ -2502,7 +2525,7 @@ NTSTATUS NTAPI PhSymCryptAesCcmEncrypt(
             );
     }
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -2569,15 +2592,18 @@ NTSTATUS NTAPI PhSymCryptAesCcmDecrypt(
             );
     }
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
 #define PH_SYMCRYPT_GCM_STATE_MAGIC 'gSyP'
+#define PH_SYMCRYPT_GCM_MIN_TAG_SIZE 12
+#define PH_SYMCRYPT_GCM_MAX_TAG_SIZE 16
 
 typedef struct _PH_SYMCRYPT_GCM_STATE
 {
     ULONG Magic;
+    BOOLEAN Finalized;
     SYMCRYPT_GCM_EXPANDED_KEY ExpandedKey;
     SYMCRYPT_GCM_STATE State;
 } PH_SYMCRYPT_GCM_STATE, *PPH_SYMCRYPT_GCM_STATE;
@@ -2657,7 +2683,7 @@ NTSTATUS NTAPI PhSymCryptGcmAuthPart(
 {
     PPH_SYMCRYPT_GCM_STATE state = PhpSymCryptGetGcmState(StateHandle);
 
-    if (!state)
+    if (!state || state->Finalized)
         return STATUS_INVALID_PARAMETER;
 
     SymCryptGcmAuthPart(&state->State, (PCBYTE)AuthData, AuthDataLength);
@@ -2682,7 +2708,7 @@ NTSTATUS NTAPI PhSymCryptGcmEncryptPart(
 {
     PPH_SYMCRYPT_GCM_STATE state = PhpSymCryptGetGcmState(StateHandle);
 
-    if (!state)
+    if (!state || state->Finalized)
         return STATUS_INVALID_PARAMETER;
 
     SymCryptGcmEncryptPart(&state->State, (PCBYTE)Plaintext, (PBYTE)Ciphertext, DataLength);
@@ -2707,7 +2733,7 @@ NTSTATUS NTAPI PhSymCryptGcmDecryptPart(
 {
     PPH_SYMCRYPT_GCM_STATE state = PhpSymCryptGetGcmState(StateHandle);
 
-    if (!state)
+    if (!state || state->Finalized)
         return STATUS_INVALID_PARAMETER;
 
     SymCryptGcmDecryptPart(&state->State, (PCBYTE)Ciphertext, (PBYTE)Plaintext, DataLength);
@@ -2719,7 +2745,7 @@ NTSTATUS NTAPI PhSymCryptGcmDecryptPart(
  *
  * \param[in,out] Context GCM context.
  * \param[out] Tag Authentication tag.
- * \param[in] TagLength Tag size.
+ * \param[in] TagLength Tag size (12 to 16 bytes).
  * \return STATUS_SUCCESS on success.
  */
 NTSTATUS NTAPI PhSymCryptGcmEncryptFinal(
@@ -2730,10 +2756,15 @@ NTSTATUS NTAPI PhSymCryptGcmEncryptFinal(
 {
     PPH_SYMCRYPT_GCM_STATE state = PhpSymCryptGetGcmState(StateHandle);
 
-    if (!state)
+    if (!state || state->Finalized || !Tag)
+        return STATUS_INVALID_PARAMETER;
+
+    // SymCrypt only guards the 12-16 byte GCM tag range with debug asserts.
+    if (TagLength < PH_SYMCRYPT_GCM_MIN_TAG_SIZE || TagLength > PH_SYMCRYPT_GCM_MAX_TAG_SIZE)
         return STATUS_INVALID_PARAMETER;
 
     SymCryptGcmEncryptFinal(&state->State, (PBYTE)Tag, TagLength);
+    state->Finalized = TRUE;
     return STATUS_SUCCESS;
 }
 
@@ -2742,7 +2773,7 @@ NTSTATUS NTAPI PhSymCryptGcmEncryptFinal(
  *
  * \param[in,out] Context GCM context.
  * \param[in] Tag Authentication tag.
- * \param[in] TagLength Tag size.
+ * \param[in] TagLength Tag size (12 to 16 bytes).
  * \return STATUS_SUCCESS on success.
  */
 NTSTATUS NTAPI PhSymCryptGcmDecryptFinal(
@@ -2752,11 +2783,17 @@ NTSTATUS NTAPI PhSymCryptGcmDecryptFinal(
     )
 {
     PPH_SYMCRYPT_GCM_STATE state = PhpSymCryptGetGcmState(StateHandle);
+    SYMCRYPT_ERROR error;
 
-    if (!state)
+    if (!state || state->Finalized || !Tag)
         return STATUS_INVALID_PARAMETER;
 
-    return PhSymCryptErrorToStatus(SymCryptGcmDecryptFinal(&state->State, (PCBYTE)Tag, TagLength));
+    if (TagLength < PH_SYMCRYPT_GCM_MIN_TAG_SIZE || TagLength > PH_SYMCRYPT_GCM_MAX_TAG_SIZE)
+        return STATUS_INVALID_PARAMETER;
+
+    error = SymCryptGcmDecryptFinal(&state->State, (PCBYTE)Tag, TagLength);
+    state->Finalized = TRUE;
+    return PhSymCryptErrorToStatus(error);
 }
 
 /**
@@ -2943,7 +2980,7 @@ NTSTATUS PhSymCryptAesCbcEncryptRaw(
     // Scrub key schedule and chaining state before returning.
     //
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     SymCryptWipeKnownSize(chainingValue, sizeof(chainingValue));
     return STATUS_SUCCESS;
 }
@@ -3015,7 +3052,7 @@ NTSTATUS PhSymCryptAesCbcDecryptRaw(
     // Scrub key schedule and chaining state.
     //
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     SymCryptWipeKnownSize(chainingValue, sizeof(chainingValue));
 
     return STATUS_SUCCESS;
@@ -3318,7 +3355,7 @@ NTSTATUS NTAPI PhSymCryptAesEcbEncrypt(
     if (error == SYMCRYPT_NO_ERROR)
         SymCryptAesEcbEncrypt(&expandedKey, (PCBYTE)Plaintext, (PBYTE)Ciphertext, DataLength);
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -3357,7 +3394,7 @@ NTSTATUS NTAPI PhSymCryptAesEcbDecrypt(
         SymCryptAesEcbDecrypt(&expandedKey, (PCBYTE)Ciphertext, (PBYTE)Plaintext, DataLength);
     }
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -3395,7 +3432,7 @@ NTSTATUS NTAPI PhSymCryptAesCtr(
         SymCryptAesCtrMsb64(&expandedKey, (PBYTE)Counter, (PCBYTE)Input, (PBYTE)Output, DataLength);
     }
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -3453,7 +3490,7 @@ static NTSTATUS PhpSymCryptAesCfb(
             );
     }
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));
     SymCryptWipeKnownSize(chainingValue, sizeof(chainingValue));
     return STATUS_SUCCESS;
 }
@@ -3546,7 +3583,7 @@ NTSTATUS NTAPI PhSymCryptXtsAesEncrypt(
             );
     }
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_XTS_AES_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -3578,7 +3615,7 @@ NTSTATUS NTAPI PhSymCryptXtsAesDecrypt(
     if (error == SYMCRYPT_NO_ERROR)
         SymCryptXtsAesDecryptWith128bTweak(&expandedKey, DataUnitLength, (PCBYTE)Tweak, (PCBYTE)Ciphertext, (PBYTE)Plaintext, DataLength);
 
-    SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));
+    SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_XTS_AES_EXPANDED_KEY));
     return PhSymCryptErrorToStatus(error);
 }
 
@@ -3601,7 +3638,7 @@ NTSTATUS NTAPI PhSymCryptXtsAesDecrypt(
         error = SymCryptAesExpandKey(&expandedKey, (PCBYTE)Key, KeyLength);   \
         if (error == SYMCRYPT_NO_ERROR)                                       \
             error = FunctionName(&expandedKey, (PCBYTE)Input, InputLength, (PBYTE)Output, OutputCapacity, OutputLength); \
-        SymCryptWipeKnownSize(&expandedKey, sizeof(expandedKey));             \
+        SymCryptWipeKnownSize(&expandedKey, sizeof(SYMCRYPT_AES_EXPANDED_KEY));             \
         return PhSymCryptErrorToStatus(error);                                \
     }
 
@@ -3743,10 +3780,12 @@ NTSTATUS PhSymCryptRsaImportPublicKey(
         SIZE_T bitLength;
         UINT32 bitLength32;
 
-        if (
-            !NT_SUCCESS(RtlSIZETMult(ModulusLength, 8, &bitLength)) ||
-            !NT_SUCCESS(RtlSIZETToUInt(bitLength, &bitLength32))
-            )
+        if (!NT_SUCCESS(RtlSIZETMult(ModulusLength, 8, &bitLength)))
+        {
+            return STATUS_INTEGER_OVERFLOW;
+        }
+
+        if (!NT_SUCCESS(RtlSIZETToUInt(bitLength, &bitLength32)))
         {
             return STATUS_INTEGER_OVERFLOW;
         }
@@ -4160,10 +4199,12 @@ NTSTATUS PhpSymCryptRsaImportPublicKeyBlob(
     if (header->cbPublicExp == 0 || header->cbPublicExp > sizeof(ULONG64) || header->cbModulus == 0)
         return STATUS_INVALID_PARAMETER;
 
-    if (
-        !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize))
-        )
+    if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize)))
     {
         return STATUS_INTEGER_OVERFLOW;
     }
@@ -4747,10 +4788,12 @@ NTSTATUS NTAPI PhSymCryptRsaVerifyBlob(
     // Validate the full blob length holds exponent + modulus.
     //
 
-    if (
-        !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize))
-        )
+    if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize)))
     {
         return STATUS_INTEGER_OVERFLOW;
     }
@@ -5049,11 +5092,22 @@ NTSTATUS PhSymCryptRsaImportPrivateKey(
     // Compute the minimum byte count for the fields we need (PublicExp..Prime2).
     //
 
-    if (
-        !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(expectedSize, cbPrime1, &expectedSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(expectedSize, cbPrime2, &expectedSize)))
+    if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(expectedSize, cbPrime1, &expectedSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(expectedSize, cbPrime2, &expectedSize)))
     {
         return STATUS_INTEGER_OVERFLOW;
     }
@@ -5089,8 +5143,10 @@ NTSTATUS PhSymCryptRsaImportPrivateKey(
         SIZE_T bitLength;
         UINT32 bitLength32;
 
-        if (!NT_SUCCESS(RtlSIZETMult(header->cbModulus, 8, &bitLength)) ||
-            !NT_SUCCESS(RtlSIZETToUInt(bitLength, &bitLength32)))
+        if (!NT_SUCCESS(RtlSIZETMult(header->cbModulus, 8, &bitLength)))
+            return STATUS_INTEGER_OVERFLOW;
+
+        if (!NT_SUCCESS(RtlSIZETToUInt(bitLength, &bitLength32)))
             return STATUS_INTEGER_OVERFLOW;
 
         params.version = 1;
@@ -5599,10 +5655,14 @@ NTSTATUS NTAPI PhSymCryptInitializeMultiHash(
     // Allocate scratch buffer: fixed portion + per-state portion
     //
 
-    if (
-        !NT_SUCCESS(RtlSIZETMult(perStateScratchSize, NumberOfHashes, &scratchSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(fixedScratchSize, scratchSize, &scratchSize))
-        )
+    if (!NT_SUCCESS(RtlSIZETMult(perStateScratchSize, NumberOfHashes, &scratchSize)))
+    {
+        PhFree(ParallelHashContext->pHashStates);
+        ParallelHashContext->pHashStates = NULL;
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(fixedScratchSize, scratchSize, &scratchSize)))
     {
         PhFree(ParallelHashContext->pHashStates);
         ParallelHashContext->pHashStates = NULL;
@@ -6312,13 +6372,27 @@ NTSTATUS NTAPI PhSymCryptExportKey(
             SIZE_T privBlobSize;
             ULONG resultLength;
 
-            if (
-                !NT_SUCCESS(RtlSIZETMult(primeLength, 2, &primeBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), publicExpLength, &privBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETAdd(privBlobSize, modulusLength, &privBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETAdd(privBlobSize, primeBlobSize, &privBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETToULong(privBlobSize, &resultLength))
-                )
+            if (!NT_SUCCESS(RtlSIZETMult(primeLength, 2, &primeBlobSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), publicExpLength, &privBlobSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETAdd(privBlobSize, modulusLength, &privBlobSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETAdd(privBlobSize, primeBlobSize, &privBlobSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETToULong(privBlobSize, &resultLength)))
             {
                 return STATUS_INTEGER_OVERFLOW;
             }
@@ -6379,11 +6453,17 @@ NTSTATUS NTAPI PhSymCryptExportKey(
             SIZE_T pubBlobSize;
             ULONG resultLength;
 
-            if (
-                !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), publicExpLength, &pubBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETAdd(pubBlobSize, modulusLength, &pubBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETToULong(pubBlobSize, &resultLength))
-                )
+            if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), publicExpLength, &pubBlobSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETAdd(pubBlobSize, modulusLength, &pubBlobSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETToULong(pubBlobSize, &resultLength)))
             {
                 return STATUS_INTEGER_OVERFLOW;
             }
@@ -6443,11 +6523,17 @@ NTSTATUS NTAPI PhSymCryptExportKey(
             SIZE_T privBlobSize;
             ULONG resultLength;
 
-            if (
-                !NT_SUCCESS(RtlSIZETMult(32, 3, &privateKeyMaterialSize)) ||
-                !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_ECCKEY_BLOB), privateKeyMaterialSize, &privBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETToULong(privBlobSize, &resultLength))
-                )
+            if (!NT_SUCCESS(RtlSIZETMult(32, 3, &privateKeyMaterialSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_ECCKEY_BLOB), privateKeyMaterialSize, &privBlobSize)))
+            {
+                return STATUS_INTEGER_OVERFLOW;
+            }
+
+            if (!NT_SUCCESS(RtlSIZETToULong(privBlobSize, &resultLength)))
             {
                 return STATUS_INTEGER_OVERFLOW;
             }
@@ -6488,9 +6574,13 @@ NTSTATUS NTAPI PhSymCryptExportKey(
             SIZE_T pubBlobSize;
             ULONG resultLength;
 
-            if (!NT_SUCCESS(RtlSIZETMult(32, 2, &publicKeyMaterialSize)) ||
-                !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_ECCKEY_BLOB), publicKeyMaterialSize, &pubBlobSize)) ||
-                !NT_SUCCESS(RtlSIZETToULong(pubBlobSize, &resultLength)))
+            if (!NT_SUCCESS(RtlSIZETMult(32, 2, &publicKeyMaterialSize)))
+                return STATUS_INTEGER_OVERFLOW;
+
+            if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_ECCKEY_BLOB), publicKeyMaterialSize, &pubBlobSize)))
+                return STATUS_INTEGER_OVERFLOW;
+
+            if (!NT_SUCCESS(RtlSIZETToULong(pubBlobSize, &resultLength)))
                 return STATUS_INTEGER_OVERFLOW;
 
             *ResultLength = resultLength;
@@ -6612,10 +6702,13 @@ NTSTATUS NTAPI PhSymCryptImportKeyPair(
                     return STATUS_INVALID_PARAMETER;
                 }
 
-                if (
-                    !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)) ||
-                    !NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize))
-                    )
+                if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), header->cbPublicExp, &expectedSize)))
+                {
+                    PhFree(key);
+                    return STATUS_INTEGER_OVERFLOW;
+                }
+
+                if (!NT_SUCCESS(RtlSIZETAdd(expectedSize, header->cbModulus, &expectedSize)))
                 {
                     PhFree(key);
                     return STATUS_INTEGER_OVERFLOW;
@@ -7066,12 +7159,22 @@ NTSTATUS NTAPI PhSymCryptGenerateRsaKeyBlobs(
     primeLength = modulusLength / 2;
     publicExpLength = sizeof(ULONG64);
 
-    if (
-        !NT_SUCCESS(RtlSIZETMult(primeLength, 2, &primeBlobSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), publicExpLength, &pubBlobSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(pubBlobSize, modulusLength, &pubBlobSize)) ||
-        !NT_SUCCESS(RtlSIZETAdd(pubBlobSize, primeBlobSize, &privBlobSize))
-        )
+    if (!NT_SUCCESS(RtlSIZETMult(primeLength, 2, &primeBlobSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(sizeof(BCRYPT_RSAKEY_BLOB), publicExpLength, &pubBlobSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(pubBlobSize, modulusLength, &pubBlobSize)))
+    {
+        return STATUS_INTEGER_OVERFLOW;
+    }
+
+    if (!NT_SUCCESS(RtlSIZETAdd(pubBlobSize, primeBlobSize, &privBlobSize)))
     {
         return STATUS_INTEGER_OVERFLOW;
     }

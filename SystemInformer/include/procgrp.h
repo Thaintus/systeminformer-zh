@@ -121,10 +121,12 @@ PHAPPAPI VOID NTAPI PhExpandApplicationTreeNode(
     );
 // end_phapppub
 
-typedef VOID (NTAPI *PPH_SORT_LIST_FUNCTION)(
+typedef _Function_class_(PH_SORT_LIST_FUNCTION)
+VOID NTAPI PH_SORT_LIST_FUNCTION(
     _In_ PPH_LIST List,
     _In_opt_ PVOID Context
     );
+typedef PH_SORT_LIST_FUNCTION* PPH_SORT_LIST_FUNCTION;
 
 #define PH_GROUP_PROCESSES_DONT_GROUP 0x1
 #define PH_GROUP_PROCESSES_FILE_PATH 0x2

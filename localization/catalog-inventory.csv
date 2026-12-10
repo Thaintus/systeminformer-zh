@@ -6245,7 +6245,10 @@ Primary metric:,主要数据项：,chinese-text,printf-and-numbered-expansion-ma
 Secondary metric:,辅助数据项：,chinese-text,printf-and-numbered-expansion-match
 Progress ring:,圆环数据：,chinese-text,printf-and-numbered-expansion-match
 "I/O includes file, device and other system operations.",I/O 包括文件、设备及其他系统操作。,chinese-text,printf-and-numbered-expansion-match
-Size (64-128):,大小（64–128）：,chinese-text,printf-and-numbered-expansion-match
+"I/O includes file, device and other system operations.
+Size previews live; other changes apply when options close.","I/O 包括文件、设备及其他系统操作。
+大小实时预览；其他设置关闭窗口后生效。",chinese-text,printf-and-numbered-expansion-match
+Size (56-84):,大小（56–84）：,chinese-text,printf-and-numbered-expansion-match
 Opacity (40-100%):,不透明度（40–100%）：,chinese-text,printf-and-numbered-expansion-match
 Interaction,交互,chinese-text,printf-and-numbered-expansion-match
 Animate changes and transitions,启用数值变化和过渡动画,chinese-text,printf-and-numbered-expansion-match
@@ -6294,6 +6297,112 @@ The service returned an untrusted upload location.,服务返回了不可信的�
 Unable to read the image.,无法读取映像。,chinese-text,printf-and-numbered-expansion-match
 Unable to read the mapped image.,无法读取已映射的映像。,chinese-text,printf-and-numbered-expansion-match
 Unable to query the thread shadow stack.,无法查询线程影子栈。,chinese-text,printf-and-numbered-expansion-match
+Background and grid,背景和网格,chinese-text,printf-and-numbered-expansion-match
+Cells:,单元格：,chinese-text,printf-and-numbered-expansion-match
+Classic,经典,chinese-text,printf-and-numbered-expansion-match
+Drawing,绘制,chinese-text,printf-and-numbered-expansion-match
+Duplicate,创建副本,chinese-text,printf-and-numbered-expansion-match
+Duplicate to customize,创建副本后自定义,chinese-text,printf-and-numbered-expansion-match
+Edit graph style,编辑图表样式,chinese-text,printf-and-numbered-expansion-match
+Fill:,填充：,chinese-text,printf-and-numbered-expansion-match
+Grid,网格,chinese-text,printf-and-numbered-expansion-match
+Icons:,图标：,chinese-text,printf-and-numbered-expansion-match
+List cell:,列表单元格：,chinese-text,printf-and-numbered-expansion-match
+Opacity:,不透明度：,chinese-text,printf-and-numbered-expansion-match
+Panels:,面板：,chinese-text,printf-and-numbered-expansion-match
+Renderer:,渲染器：,chinese-text,printf-and-numbered-expansion-match
+Scale label:,刻度标签：,chinese-text,printf-and-numbered-expansion-match
+Series colors,数据系列颜色,chinese-text,printf-and-numbered-expansion-match
+Smooth,平滑,chinese-text,printf-and-numbered-expansion-match
+Smooth scrolling,平滑滚动,chinese-text,printf-and-numbered-expansion-match
+Text box:,文本框：,chinese-text,printf-and-numbered-expansion-match
+Transparent,透明,chinese-text,printf-and-numbered-expansion-match
+Tray icon:,托盘图标：,chinese-text,printf-and-numbered-expansion-match
+Use for dark mode,用于深色模式,chinese-text,printf-and-numbered-expansion-match
+Use for light mode,用于浅色模式,chinese-text,printf-and-numbered-expansion-match
+DPI:,DPI：,technical-or-format-only-not-translated,printf-and-numbered-expansion-match
+Window DPI,窗口 DPI,chinese-text,printf-and-numbered-expansion-match
+Downloading %s...,正在下载 %s...,chinese-text,printf-and-numbered-expansion-match
+Theme:,主题：,chinese-text,printf-and-numbered-expansion-match
+Light,浅色,chinese-text,printf-and-numbered-expansion-match
+Dark,深色,chinese-text,printf-and-numbered-expansion-match
+Collapse &all on startup,启动时全部折叠(&A),chinese-text,printf-and-numbered-expansion-match
+Hot Patch,热补丁,chinese-text,printf-and-numbered-expansion-match
+Hot Swap,热替换,chinese-text,printf-and-numbered-expansion-match
+Hot swap,热替换,chinese-text,printf-and-numbered-expansion-match
+Hot patch information,热补丁信息,chinese-text,printf-and-numbered-expansion-match
+Loading hot patch table from image...,正在从映像加载热补丁表…,chinese-text,printf-and-numbered-expansion-match
+There are no hot patch entries to display.,没有可显示的热补丁条目。,chinese-text,printf-and-numbered-expansion-match
+Loading hot swap endpoints from image...,正在从映像加载热替换端点…,chinese-text,printf-and-numbered-expansion-match
+There are no hot swap endpoints to display.,没有可显示的热替换端点。,chinese-text,printf-and-numbered-expansion-match
+Search Hot Patch (Ctrl+K),搜索热补丁 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
+Search Hot Swap (Ctrl+K),搜索热替换端点 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
+Search DVRT (Ctrl+K),搜索动态重定位 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
+Base image list,基础映像列表,chinese-text,printf-and-numbered-expansion-match
+Base image count,基础映像数,chinese-text,printf-and-numbered-expansion-match
+Buffer offset,缓冲区偏移,chinese-text,printf-and-numbered-expansion-match
+Extra patch size,附加补丁大小,chinese-text,printf-and-numbered-expansion-match
+Minimum sequence number,最小序列号,chinese-text,printf-and-numbered-expansion-match
+Original time stamp,原始时间戳,chinese-text,printf-and-numbered-expansion-match
+Original checksum,原始校验和,chinese-text,printf-and-numbered-expansion-match
+Code integrity info,代码完整性信息,chinese-text,printf-and-numbered-expansion-match
+Code integrity size,代码完整性数据大小,chinese-text,printf-and-numbered-expansion-match
+Patch table,补丁表,chinese-text,printf-and-numbered-expansion-match
+Patch RVA,补丁 RVA,chinese-text,printf-and-numbered-expansion-match
+Base RVA,基址 RVA,chinese-text,printf-and-numbered-expansion-match
+Base image %lu (%s),基础映像 %lu (%s),chinese-text,printf-and-numbered-expansion-match
+Patch records (%lu),补丁记录 (%lu),chinese-text,printf-and-numbered-expansion-match
+"%lu integer, %lu floating point",%lu 个整数，%lu 个浮点数,chinese-text,printf-and-numbered-expansion-match
+"%s, inverse",%s，反向,chinese-text,printf-and-numbered-expansion-match
+Patch order critical,补丁顺序关键,chinese-text,printf-and-numbered-expansion-match
+Can roll back,可回滚,chinese-text,printf-and-numbered-expansion-match
+Obligatory,必需,chinese-text,printf-and-numbered-expansion-match
+No call target,无调用目标,chinese-text,printf-and-numbered-expansion-match
+Call target,调用目标,chinese-text,printf-and-numbered-expansion-match
+Indirect,间接,chinese-text,printf-and-numbered-expansion-match
+Dynamic value,动态值,chinese-text,printf-and-numbered-expansion-match
+Absolute,绝对,chinese-text,printf-and-numbered-expansion-match
+Current directory,当前目录,chinese-text,printf-and-numbered-expansion-match
+"Now in dark mode, so graphs use %s.",当前为深色模式，图表使用“%s”样式。,chinese-text,printf-and-numbered-expansion-match
+"Now in light mode, so graphs use %s.",当前为浅色模式，图表使用“%s”样式。,chinese-text,printf-and-numbered-expansion-match
+Default Light,默认浅色,chinese-text,printf-and-numbered-expansion-match
+Default Dark,默认深色,chinese-text,printf-and-numbered-expansion-match
+Classic Light,经典浅色,chinese-text,printf-and-numbered-expansion-match
+Classic Dark,经典深色,chinese-text,printf-and-numbered-expansion-match
+Microsoft Light,微软浅色,chinese-text,printf-and-numbered-expansion-match
+Microsoft Dark,微软深色,chinese-text,printf-and-numbered-expansion-match
+Hacker,黑客风格,chinese-text,printf-and-numbered-expansion-match
+"Light, Dark",浅色、深色,chinese-text,printf-and-numbered-expansion-match
+Used for,适用模式,chinese-text,printf-and-numbered-expansion-match
+Built-in,内置,chinese-text,printf-and-numbered-expansion-match
+Series,数据系列,chinese-text,printf-and-numbered-expansion-match
+Power,功耗,chinese-text,printf-and-numbered-expansion-match
+I/O read and other,I/O 读取及其他,chinese-text,printf-and-numbered-expansion-match
+Solid,纯色,chinese-text,printf-and-numbered-expansion-match
+Translucent,半透明,chinese-text,printf-and-numbered-expansion-match
+Gradient,渐变,chinese-text,printf-and-numbered-expansion-match
+CPU 37.20%,CPU 使用率 37.20%,chinese-text,printf-and-numbered-expansion-match
+"R+O 12 MB/s, W 3 MB/s",读及其他 12 MB/s，写 3 MB/s,chinese-text,printf-and-numbered-expansion-match
+Physical memory 52%,物理内存 52%,chinese-text,printf-and-numbered-expansion-match
+Copied from %s,复制自“%s”,chinese-text,printf-and-numbered-expansion-match
+Reset to %s,重置为“%s”,chinese-text,printf-and-numbered-expansion-match
+Unable to rename the style.,无法重命名样式。,chinese-text,printf-and-numbered-expansion-match
+Unable to save the style.,无法保存样式。,chinese-text,printf-and-numbered-expansion-match
+The name must not be empty or the same as another style's name.,请填写样式名称，并确保它与现有样式名称不同。,chinese-text,printf-and-numbered-expansion-match
+Anti-tamper,防篡改,chinese-text,printf-and-numbered-expansion-match
+"    Process is anti-tamper protected.
+","    进程受防篡改保护。
+",chinese-text,printf-and-numbered-expansion-match
+S&hadow stack...,影子栈(&H)…,chinese-text,printf-and-numbered-expansion-match
+Search Log,搜索日志,chinese-text,printf-and-numbered-expansion-match
+App identity SID,应用标识 SID,chinese-text,printf-and-numbered-expansion-match
+App instance SID,应用实例 SID,chinese-text,printf-and-numbered-expansion-match
+App suite SID,应用套件 SID,chinese-text,printf-and-numbered-expansion-match
+Arguments,参数,chinese-text,printf-and-numbered-expansion-match
+Stack size,栈大小,chinese-text,printf-and-numbered-expansion-match
+Return,返回值,chinese-text,printf-and-numbered-expansion-match
+Unable to change memory protection.,无法更改内存保护。,chinese-text,printf-and-numbered-expansion-match
+DPI: %ld (%lu%%),DPI：%ld (%lu%%),technical-or-format-only-not-translated,printf-and-numbered-expansion-match
 Select All,全选,chinese-text,printf-and-numbered-expansion-match
 remove,移除,chinese-text,printf-and-numbered-expansion-match
 &Inspect,检查(&I),chinese-text,printf-and-numbered-expansion-match

@@ -105,25 +105,6 @@ VOID EtpGpuQueryAdapterDeviceProperties(
     }
 }
 
-VOID EtpGpuQueryAdapterRegistryInfo(
-    _In_ D3DKMT_HANDLE AdapterHandle,
-    _In_ HWND ListViewHandle)
-{
-    D3DKMT_ADAPTERREGISTRYINFO adapterInfo;
-
-    memset(&adapterInfo, 0, sizeof(D3DKMT_ADAPTERREGISTRYINFO));
-
-    if (NT_SUCCESS(EtQueryAdapterInformation(
-        AdapterHandle,
-        KMTQAITYPE_ADAPTERREGISTRYINFO,
-        &adapterInfo,
-        sizeof(D3DKMT_ADAPTERREGISTRYINFO)
-        )))
-    {
-        NOTHING;
-    }
-}
-
 VOID EtpGpuQueryAdapterDriverModel(
     _In_ D3DKMT_HANDLE AdapterHandle,
     _In_ HWND ListViewHandle)
@@ -144,51 +125,6 @@ VOID EtpGpuQueryAdapterDriverModel(
 
         PhSetListViewSubItem(ListViewHandle, GPUADAPTER_DETAILS_INDEX_WDDMVERSION, 1,
             PhaFormatString(L"WDDM %lu.%lu", majorVersion, minorVersion)->Buffer);
-    }
-}
-
-VOID EtpGpuQueryAdapterDriverVersion(
-    _In_ D3DKMT_HANDLE AdapterHandle,
-    _In_ HWND ListViewHandle)
-{
-    D3DKMT_UMD_DRIVER_VERSION driverUserVersion;
-    D3DKMT_KMD_DRIVER_VERSION driverKernelVersion;
-
-    memset(&driverUserVersion, 0, sizeof(D3DKMT_UMD_DRIVER_VERSION));
-    memset(&driverKernelVersion, 0, sizeof(D3DKMT_KMD_DRIVER_VERSION));
-
-    if (NT_SUCCESS(EtQueryAdapterInformation(
-        AdapterHandle,
-        KMTQAITYPE_UMD_DRIVER_VERSION,
-        &driverUserVersion,
-        sizeof(D3DKMT_UMD_DRIVER_VERSION)
-        )))
-    {
-        PPH_STRING driverVersionString = PhFormatString(
-            L"%hu.%hu.%hu.%hu",
-            HIWORD(driverUserVersion.DriverVersion.HighPart),
-            LOWORD(driverUserVersion.DriverVersion.HighPart),
-            HIWORD(driverUserVersion.DriverVersion.LowPart),
-            LOWORD(driverUserVersion.DriverVersion.LowPart)
-            );
-        PhDereferenceObject(driverVersionString);
-    }
-
-    if (NT_SUCCESS(EtQueryAdapterInformation(
-        AdapterHandle,
-        KMTQAITYPE_KMD_DRIVER_VERSION,
-        &driverKernelVersion,
-        sizeof(D3DKMT_KMD_DRIVER_VERSION)
-        )))
-    {
-        PPH_STRING driverVersionString = PhFormatString(
-            L"%hu.%hu.%hu.%hu",
-            HIWORD(driverKernelVersion.DriverVersion.HighPart),
-            LOWORD(driverKernelVersion.DriverVersion.HighPart),
-            HIWORD(driverKernelVersion.DriverVersion.LowPart),
-            LOWORD(driverKernelVersion.DriverVersion.LowPart)
-            );
-        PhDereferenceObject(driverVersionString);
     }
 }
 
@@ -375,6 +311,7 @@ typedef struct _ET_GPU_DETAILS_CONTEXT
 {
     HWND DialogHandle;
     HWND ListViewHandle;
+    HFONT WindowFont;
     PH_CALLBACK_REGISTRATION ProcessesUpdatedCallbackRegistration;
     PH_LAYOUT_MANAGER LayoutManager;
 } ET_GPU_DETAILS_CONTEXT, *PET_GPU_DETAILS_CONTEXT;
@@ -418,6 +355,9 @@ INT_PTR CALLBACK EtpGpuDetailsDlgProc(
             //PhSetExtendedListView(context->ListViewHandle);
             ListView_EnableGroupView(context->ListViewHandle, TRUE);
 
+            context->WindowFont = PhCreateTreeWindowFont(PhGetWindowDpi(WindowHandle));
+            SetWindowFont(context->ListViewHandle, context->WindowFont, FALSE);
+
             PhInitializeLayoutManager(&context->LayoutManager, WindowHandle);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
 
@@ -449,6 +389,9 @@ INT_PTR CALLBACK EtpGpuDetailsDlgProc(
 
             PhDeleteLayoutManager(&context->LayoutManager);
 
+            if (context->WindowFont)
+                DeleteFont(context->WindowFont);
+
             PostQuitMessage(0);
 
             PhFree(context);
@@ -472,6 +415,11 @@ INT_PTR CALLBACK EtpGpuDetailsDlgProc(
         break;
     case WM_DPICHANGED:
         {
+            HFONT windowFont;
+
+            if (windowFont = PhCreateTreeWindowFont(LOWORD(wParam)))
+                PhSwapReferenceFont(&context->WindowFont, context->ListViewHandle, windowFont, TRUE);
+
             PhLayoutManagerUpdate(&context->LayoutManager, LOWORD(wParam));
             PhLayoutManagerLayout(&context->LayoutManager);
         }
@@ -487,6 +435,7 @@ INT_PTR CALLBACK EtpGpuDetailsDlgProc(
                 ShowWindow(WindowHandle, SW_RESTORE);
             else
                 ShowWindow(WindowHandle, SW_SHOW);
+            PhUpdateWindow(WindowHandle);
 
             SetForegroundWindow(WindowHandle);
         }
@@ -575,6 +524,7 @@ NTSTATUS EtGpuDetailsDialogThreadStart(
     PhSetEvent(&EtGpuDetailsInitializedEvent);
 
     ShowWindow(EtGpuDetailsDialogHandle, SW_SHOW);
+    PhUpdateWindow(EtGpuDetailsDialogHandle);
     SetForegroundWindow(EtGpuDetailsDialogHandle);
 
     while (result = GetMessage(&message, NULL, 0, 0))

@@ -1,5 +1,6 @@
 """Trace GUI-only AgentTools tool labels, access text and listener status."""
-import argparse,csv,hashlib,io,json,re
+import argparse, hashlib, json, re
+from csv_inventory import write_inventory
 from localize import ROOT,context_catalog,resolved_catalog
 from callback_text_sources import braced
 from ui_strings import TOKEN
@@ -24,9 +25,14 @@ def collect():
  return rows
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args();rows=collect();out=io.StringIO(newline='');w=csv.writer(out,lineterminator='\n');w.writerow(['file','producer','original_identity','english','display','status','evidence']);w.writerows(rows);data=out.getvalue().encode('utf-8');p=ROOT/'localization/agent-options-inventory.csv'
- if a.check:
-  if not p.exists() or p.read_bytes()!=data:raise SystemExit('Stale agent-options-inventory.csv')
- else:p.write_bytes(data)
- print('AgentTools GUI:',len(rows),'rows;',sum(r[5]=='review-required' for r in rows),'require review')
+    p = argparse.ArgumentParser()
+    p.add_argument('--check', action='store_true')
+    a = p.parse_args()
+    rows = collect()
+    write_inventory(
+        ROOT / 'localization/agent-options-inventory.csv',
+        ['file', 'producer', 'original_identity', 'english', 'display', 'status', 'evidence'],
+        rows, a.check,
+    )
+    print('AgentTools GUI:', len(rows), 'rows;', sum((r[5] == 'review-required' for r in rows)), 'require review')
 if __name__=='__main__':main()

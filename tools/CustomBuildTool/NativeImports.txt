@@ -1,7 +1,5 @@
 CertCloseStore
 CertOpenStore
-CreateEnvironmentBlock
-DestroyEnvironmentBlock
 ExitProcess
 SetFileInformationByHandle
 GetFileInformationByHandleEx
@@ -30,6 +28,3 @@ CreateDeltaB
 ApplyDeltaB
 GetDeltaInfoB
 DeltaFree
-CreatePatchFileW
-ApplyPatchToFileW
-TestApplyPatchToFileByBuffers

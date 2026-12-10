@@ -119,7 +119,7 @@ INT_PTR CALLBACK PhpSessionSendMessageDlgProc(
                     }
                     else
                     {
-                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to send the message"), 0, GetLastError());
+                        PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to send the message"), 0, PhGetLastError());
                     }
                 }
                 break;

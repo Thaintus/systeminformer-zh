@@ -452,7 +452,6 @@
 #define IDC_IMAGEDESC                   1500
 #define IDC_MAPPED                      1240
 #define IDC_EXTENDEDUNICODE             1241
-#define IDC_SHOWTEXT                    1245
 #define IDC_ICONPROCESSES               1248
 #define IDC_CLEANUP                     1251
 #define IDC_CONVERT                     1252
@@ -469,7 +468,6 @@
 #define IDC_LOGONTIME                   1272
 #define IDC_ZPEAKHANDLES_V              1273
 #define IDC_SHIFT                       1274
-#define IDC_USEOLDCOLORS                1274
 #define IDC_OPENURL                     1279
 #define IDC_COMPANYNAME_LINK            1279
 #define IDC_SAMPLECOUNT                 1280
@@ -1030,25 +1028,73 @@
 #define ID_MENUBAR_ELEVATE              10336
 #define ID_VIEW_GROUPSAMEPROCESSES      10337
 #define ID_VIEW_FLOATINGBALL            10338
+#define ID_VIEW_COLLAPSEALLONSTART      10356
 
-#define IDC_INTERFACE_LANGUAGE          1570
-#define IDC_FLOATING_ENABLED            1571
-#define IDC_FLOATING_PRIMARY            1572
-#define IDC_FLOATING_SECONDARY          1573
-#define IDC_FLOATING_RING               1574
-#define IDC_FLOATING_SIZE               1575
-#define IDC_FLOATING_SIZE_VALUE         1576
-#define IDC_FLOATING_OPACITY            1577
-#define IDC_FLOATING_OPACITY_SPIN       1578
-#define IDC_FLOATING_ANIMATION          1579
-#define IDC_FLOATING_SNAP               1580
-#define IDC_FLOATING_CLICK_SECTION      1581
-#define IDC_FLOATING_DATA_GROUP         1582
-#define IDC_FLOATING_APPEARANCE_GROUP   1583
-#define IDC_FLOATING_INTERACTION_GROUP  1584
-#define IDC_FLOATING_IO_HINT            1585
+#define IDC_INTERFACE_LANGUAGE          1632
+#define IDC_FLOATING_ENABLED            1633
+#define IDC_FLOATING_PRIMARY            1634
+#define IDC_FLOATING_SECONDARY          1635
+#define IDC_FLOATING_RING               1636
+#define IDC_FLOATING_SIZE               1637
+#define IDC_FLOATING_SIZE_VALUE         1638
+#define IDC_FLOATING_OPACITY            1639
+#define IDC_FLOATING_OPACITY_SPIN       1640
+#define IDC_FLOATING_ANIMATION          1641
+#define IDC_FLOATING_SNAP               1642
+#define IDC_FLOATING_CLICK_SECTION      1643
+#define IDC_FLOATING_DATA_GROUP         1644
+#define IDC_FLOATING_APPEARANCE_GROUP   1645
+#define IDC_FLOATING_INTERACTION_GROUP  1646
+#define IDC_FLOATING_IO_HINT            1647
 
 #define IDD_THRDSHADOWSTACK             298
+#define IDC_GRAPHSTYLESTATUS            1571
+#define IDC_GRAPHSTYLELIST              1572
+#define IDC_GRAPHSTYLEPREVIEWCPU        1574
+#define IDC_GRAPHSTYLEPREVIEWIO         1575
+#define IDC_GRAPHSTYLEPREVIEWMEMORY     1576
+#define IDC_GRAPHSTYLEUSELIGHT          1578
+#define IDC_GRAPHSTYLEUSEDARK           1579
+#define IDC_GRAPHSTYLEEDIT              1580
+#define IDC_GRAPHSTYLEDUPLICATE         1581
+#define IDC_GRAPHSTYLERENAME            1582
+#define IDC_GRAPHSTYLEDELETE            1583
+#define IDD_GRAPHSTYLEEDIT              299
+#define IDC_GSE_NAME                    1584
+#define IDC_GSE_BASE                    1585
+#define IDC_GSE_RESET                   1586
+#define IDC_GSE_SMOOTH                  1587
+#define IDC_GSE_CLASSIC                 1588
+#define IDC_GSE_MOTION                  1589
+#define IDC_GSE_FILL                    1590
+#define IDC_GSE_PANELAUTO               1591
+#define IDC_GSE_PANELCOLOR              1592
+#define IDC_GSE_ICONAUTO                1593
+#define IDC_GSE_ICONTRANSPARENT         1594
+#define IDC_GSE_ICONCOLOR               1595
+#define IDC_GSE_CELLAUTO                1596
+#define IDC_GSE_CELLCOLOR               1597
+#define IDC_GSE_SHOWGRID                1598
+#define IDC_GSE_GRIDAUTO                1599
+#define IDC_GSE_GRIDCOLOR               1600
+#define IDC_GSE_SHOWTEXT                1601
+#define IDC_GSE_TEXTAUTO                1602
+#define IDC_GSE_TEXTCOLOR               1603
+#define IDC_GSE_TEXTBOXAUTO             1604
+#define IDC_GSE_TEXTBOXCOLOR            1605
+#define IDC_GSE_OPACITY                 1606
+#define IDC_GSE_OPACITYTEXT             1607
+#define IDC_GSE_LABELAUTO               1608
+#define IDC_GSE_LABELCOLOR              1609
+#define IDC_GSE_SERIESLIST              1610
+#define IDC_GSE_CELLTRANSPARENT         1629
+#define IDC_TOKENGROUP                  1630
+#define IDC_SOURCEGROUP                 1631
+#define IDC_GSE_PREVIEWCPU              1619
+#define IDC_GSE_PREVIEWIO               1620
+#define IDC_GSE_PREVIEWMEMORY           1621
+#define IDC_GSE_PREVIEWICON             1622
+#define IDC_GSE_PREVIEWCELL             1623
 #define IDDYNAMIC                       50000
 #define IDPLUGINS                       55000
 
@@ -1056,9 +1102,9 @@
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        299
-#define _APS_NEXT_COMMAND_VALUE         10356
-#define _APS_NEXT_CONTROL_VALUE         1586
+#define _APS_NEXT_RESOURCE_VALUE        301
+#define _APS_NEXT_COMMAND_VALUE         10357
+#define _APS_NEXT_CONTROL_VALUE         1648
 #define _APS_NEXT_SYMED_VALUE           170
 #endif
 #endif

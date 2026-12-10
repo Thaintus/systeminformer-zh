@@ -212,7 +212,7 @@ INT_PTR CALLBACK PhpSessionShadowDlgProc(
                         }
                         else
                         {
-                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to remote control the session"), 0, GetLastError());
+                            PhShowStatus(hwndDlg, PhLocalizeString(L"Unable to remote control the session"), 0, PhGetLastError());
                         }
 
                         PhDereferenceObject(computerName);

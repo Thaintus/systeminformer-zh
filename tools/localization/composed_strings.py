@@ -6,11 +6,10 @@ Other format calls stay in the human review queue even when English-looking.
 """
 import argparse
 import collections
-import csv
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import FORMAT, ROOT, display_translation, resolved_catalog
 from display_values import technical_display
 from ui_strings import CONCAT_ARGUMENTS, arguments, mark_ranges, source_files
@@ -251,18 +250,12 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     rows = collect(args.mark_reviewed)
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'formatter', 'status', 'context', 'english', 'zh-CN'])
-    writer.writerows(rows)
-    data = output.getvalue().encode('utf-8')
-    target = ROOT / 'localization/composed-inventory.csv'
-    if args.check:
-        if not target.exists() or target.read_bytes() != data:
-            raise SystemExit('Stale composed-inventory.csv')
-    else:
-        target.write_bytes(data)
-    print('Composed string review queue:', dict(collections.Counter(r[3] for r in rows)))
+    write_inventory(
+        ROOT / 'localization/composed-inventory.csv',
+        ['file', 'line', 'formatter', 'status', 'context', 'english', 'zh-CN'],
+        rows, args.check,
+    )
+    print('Composed string review queue:', dict(collections.Counter((r[3] for r in rows))))
 
 
 if __name__ == '__main__':

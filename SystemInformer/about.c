@@ -151,10 +151,14 @@ VOID PhShowAboutDialog(
             );
         PhRegisterDialog(PhAboutWindowHandle);
         ShowWindow(PhAboutWindowHandle, SW_SHOW);
+        PhUpdateWindow(PhAboutWindowHandle);
     }
 
     if (IsMinimized(PhAboutWindowHandle))
+    {
         ShowWindow(PhAboutWindowHandle, SW_RESTORE);
+        PhUpdateWindow(PhAboutWindowHandle);
+    }
     else
         SetForegroundWindow(PhAboutWindowHandle);
 }

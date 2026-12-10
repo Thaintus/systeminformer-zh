@@ -1,12 +1,11 @@
 """Trace button/group captions from resources, concrete factories and setters."""
 import argparse
 import collections
-import csv
 import hashlib
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT,blocks,resource_files,text_tokens,translate_ui,resolved_catalog,preserved
 from source_calls import calls
 from ui_strings import source_files,ui_literals
@@ -95,14 +94,16 @@ def collect():
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    rows=list(collect());out=io.StringIO(newline='');writer=csv.writer(out,lineterminator='\n')
-    writer.writerow(['file','line','producer','source_review','caption','source_evidence']);writer.writerows(rows)
-    data=out.getvalue().encode('utf-8');path=ROOT/'localization/control-caption-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes()!=data:raise SystemExit('Stale control-caption-inventory.csv')
-    else:path.write_bytes(data)
-    print('Button/group/toolbar captions:',dict(collections.Counter(r[3] for r in rows)))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    rows = list(collect())
+    write_inventory(
+        ROOT / 'localization/control-caption-inventory.csv',
+        ['file', 'line', 'producer', 'source_review', 'caption', 'source_evidence'],
+        rows, args.check,
+    )
+    print('Button/group/toolbar captions:', dict(collections.Counter((r[3] for r in rows))))
 
 
 if __name__=='__main__':main()

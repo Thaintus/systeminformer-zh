@@ -25,6 +25,7 @@
 #include <netprv.h>
 #include <phconsole.h>
 #include <phsettings.h>
+#include <graphstyles.h>
 #include <phsvc.h>
 #include <procprv.h>
 #include <devprv.h>
@@ -1591,6 +1592,7 @@ VOID PhInitializeAppSettings(
     }
 
     PhInitializeLocalization(PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE));
+    PhGsInitialize();
     PhUpdateCachedSettings();
 
     // Apply basic global settings.
@@ -1615,8 +1617,6 @@ VOID PhInitializeAppSettings(
     PhEnableThemeAcrylicSupport = WindowsVersion >= WINDOWS_11 && !!PhGetIntegerSetting(SETTING_ENABLE_THEME_ACRYLIC_SUPPORT);
     PhEnableThemeAcrylicWindowSupport = WindowsVersion >= WINDOWS_11 && !!PhGetIntegerSetting(SETTING_ENABLE_THEME_ACRYLIC_WINDOW_SUPPORT);
     PhEnableThemeNativeButtons = !!PhGetIntegerSetting(SETTING_ENABLE_THEME_NATIVE_BUTTONS);
-    PhEnableThemeListviewBorder = !!PhGetIntegerSetting(SETTING_TREE_LIST_BORDER_ENABLE);
-
     // Select the saved palette before any plugin or main window initializes its theme.
     // ThemeMode 0 follows Windows; EnableThemeSupport controls theming, not dark mode.
     if (PhEnableThemeSupport)

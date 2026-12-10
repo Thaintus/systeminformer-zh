@@ -1,11 +1,10 @@
 """Friendly enum labels translated only by explicit TreeNew display adapters."""
 import argparse
 import collections
-import csv
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT,context_catalog
 from ui_strings import TOKEN
 from callback_text_sources import braced
@@ -64,18 +63,22 @@ def entries():
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
-    values=context_catalog()['typed-value'];rows=[]
-    for relative,line,producer,text in entries():
-        target=values.get(text,'');state='technical-name-preserved' if text in TECHNICAL and target==text else 'technical-typo-corrected' if text=='APLC' and target=='ALPC' else 'translated-display-only' if target and target!=text else 'translation-pending'
-        rows.append([relative,line,producer,state,text,target,'Raw SDK/provider table and numeric enum remain original; UI adapters translate only the borrowed display result.'])
-    out=io.StringIO(newline='');writer=csv.writer(out,lineterminator='\n');writer.writerow(['file','line','producer','status','english','zh-CN','source_evidence']);writer.writerows(rows)
-    path=ROOT/'localization/typed-value-label-inventory.csv';data=out.getvalue().encode('utf-8')
-    if args.check:
-        if not path.exists() or path.read_bytes()!=data:raise SystemExit('Stale typed-value-label-inventory.csv')
-    else:path.write_bytes(data)
-    print('Typed enum display labels:',dict(collections.Counter(r[3] for r in rows)))
-    print('Missing:',sorted({r[4] for r in rows if r[3]=='translation-pending'}))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    values = context_catalog()['typed-value']
+    rows = []
+    for relative, line, producer, text in entries():
+        target = values.get(text, '')
+        state = 'technical-name-preserved' if text in TECHNICAL and target == text else 'technical-typo-corrected' if text == 'APLC' and target == 'ALPC' else 'translated-display-only' if target and target != text else 'translation-pending'
+        rows.append([relative, line, producer, state, text, target, 'Raw SDK/provider table and numeric enum remain original; UI adapters translate only the borrowed display result.'])
+    write_inventory(
+        ROOT / 'localization/typed-value-label-inventory.csv',
+        ['file', 'line', 'producer', 'status', 'english', 'zh-CN', 'source_evidence'],
+        rows, args.check,
+    )
+    print('Typed enum display labels:', dict(collections.Counter((r[3] for r in rows))))
+    print('Missing:', sorted({r[4] for r in rows if r[3] == 'translation-pending'}))
 
 
 if __name__=='__main__':main()

@@ -216,7 +216,7 @@ static VOID PhpColumnsSetHotItem(
     if (Context->HotListHandle && Context->HotListIndex != LB_ERR)
     {
         if (ListBox_GetItemRect(Context->HotListHandle, Context->HotListIndex, &itemRect) != LB_ERR)
-            InvalidateRect(Context->HotListHandle, &itemRect, FALSE);
+            PhInvalidateRect(Context->HotListHandle, &itemRect, FALSE);
     }
 
     Context->HotListHandle = ListBoxHandle;
@@ -225,7 +225,7 @@ static VOID PhpColumnsSetHotItem(
     if (ListBoxHandle && ItemIndex != LB_ERR)
     {
         if (ListBox_GetItemRect(ListBoxHandle, ItemIndex, &itemRect) != LB_ERR)
-            InvalidateRect(ListBoxHandle, &itemRect, FALSE);
+            PhInvalidateRect(ListBoxHandle, &itemRect, FALSE);
     }
 }
 
@@ -287,19 +287,19 @@ static VOID PhpColumnsSetDragInsert(
         PhImageListDragShowNolock(FALSE);
 
     if (PhpColumnsGetDragInsertRect(Context->DragInsertHandle, Context->DragInsertIndex, &itemRect))
-        InvalidateRect(Context->DragInsertHandle, &itemRect, FALSE);
+        PhInvalidateRect(Context->DragInsertHandle, &itemRect, FALSE);
 
     Context->DragInsertHandle = ListBoxHandle;
     Context->DragInsertIndex = ItemIndex;
 
     if (PhpColumnsGetDragInsertRect(Context->DragInsertHandle, Context->DragInsertIndex, &itemRect))
-        InvalidateRect(Context->DragInsertHandle, &itemRect, FALSE);
+        PhInvalidateRect(Context->DragInsertHandle, &itemRect, FALSE);
 
     if (oldListBoxHandle)
-        UpdateWindow(oldListBoxHandle);
+        PhUpdateWindow(oldListBoxHandle);
 
     if (Context->DragInsertHandle && Context->DragInsertHandle != oldListBoxHandle)
-        UpdateWindow(Context->DragInsertHandle);
+        PhUpdateWindow(Context->DragInsertHandle);
 
     if (dragImageActive)
         PhImageListDragShowNolock(TRUE);
@@ -357,7 +357,7 @@ static HIMAGELIST PhpColumnsCreateDragImage(
 
     clientPoint = CursorPosition;
 
-    if (!ScreenToClient(ListBoxHandle, &clientPoint))
+    if (!PhScreenToClient(ListBoxHandle, &clientPoint))
         return NULL;
 
     Hotspot->x = clientPoint.x - itemRect.left;
@@ -378,7 +378,7 @@ static HIMAGELIST PhpColumnsCreateDragImage(
         if (bufferDc)
             DeleteDC(bufferDc);
 
-        ReleaseDC(ListBoxHandle, windowDc);
+        PhReleaseDC(ListBoxHandle, windowDc);
         return NULL;
     }
 
@@ -398,7 +398,7 @@ static HIMAGELIST PhpColumnsCreateDragImage(
 
     SelectBitmap(bufferDc, oldBitmap);
     DeleteDC(bufferDc);
-    ReleaseDC(ListBoxHandle, windowDc);
+    PhReleaseDC(ListBoxHandle, windowDc);
 
     imageList = PhImageListCreate(width, height, ILC_COLOR32, 1, 0);
 
@@ -470,7 +470,7 @@ static VOID PhpColumnsConstrainDragWindowPoint(
 
     if (!GetWindowRect(WindowHandle, &windowRect) ||
         !GetClientRect(WindowHandle, &clientRect) ||
-        !ClientToScreen(WindowHandle, &clientOrigin))
+        !PhClientToScreen(WindowHandle, &clientOrigin))
     {
         return;
     }
@@ -576,7 +576,7 @@ static VOID PhpColumnsDrawDragInsert(
         DrawInfo->hDC,
         PhEnableThemeSupport ? PhThemeWindowHighlightColor : GetSysColor(COLOR_HIGHLIGHT)
         );
-    FillRect(DrawInfo->hDC, &lineRect, PhGetStockBrush(DC_BRUSH));
+    FillRect(DrawInfo->hDC, &lineRect, PhStockDcBrush);
     SetDCBrushColor(DrawInfo->hDC, oldColor);
 }
 
@@ -862,10 +862,12 @@ static LONG PhpColumnsDragTargetIndex(
 
     if (index == INT_ERROR)
     {
-        GetWindowRect(ListBoxHandle, &rect);
+        PhGetWindowRect(ListBoxHandle, &rect);
 
-        if (PtInRect(&rect, Point))
+        if (PhPtInRect(&rect, &Point))
+        {
             index = ListBox_GetCount(ListBoxHandle);
+        }
     }
 
     return index;
@@ -1153,7 +1155,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
             {
                 for (i = 0; i < displayOrderList->Count; i++)
                 {
-                    if (context->Type == PH_CONTROL_TYPE_TREE_NEW)
+                    if (context->Type == PH_CONTROL_TYPE_TREE_NEW || !context->Type)
                     {
                         PPH_TREENEW_COLUMN copy = displayOrderList->Items[i];
 
@@ -1255,7 +1257,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
 
                         TreeNew_SetRedraw(context->ControlHandle, TRUE);
 
-                        InvalidateRect(context->ControlHandle, NULL, FALSE);
+                        PhInvalidateRect(context->ControlHandle, NULL, FALSE);
 
                         PhFreeStack(orderArray);
                     }
@@ -1471,9 +1473,9 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
                     context->DragItemIndex = index;
                     ListBox_SetCurSel(dragInfo->hWnd, index);
 
-                    UpdateWindow(dragInfo->hWnd);
-                    UpdateWindow(context->InactiveWindowHandle);
-                    UpdateWindow(context->ActiveWindowHandle);
+                    PhUpdateWindow(dragInfo->hWnd);
+                    PhUpdateWindow(context->InactiveWindowHandle);
+                    PhUpdateWindow(context->ActiveWindowHandle);
 
                     if ((imageList = PhpColumnsCreateDragImage(
                         dragInfo->hWnd,

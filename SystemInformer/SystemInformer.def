@@ -29,12 +29,16 @@ EXPORTS
     PhAggregateProcessFieldIfNeeded
     PhApplyTreeNewFilters
     PhApplyTreeNewFiltersToNode
+    PhCancelMibChangeNotify2
     PhChoiceDialog
     PhCmLoadSettings
     PhCmSaveSettings
+    PhConvertInterfaceLuidToAlias
+    PhConvertInterfaceLuidToNameW
     PhCopyListView
     PhCopyListViewInfoTip
     PhCreateHandleItem
+    PhCreateKsiPlatformSupportString
     PhCreateKsiSettingsBlob
     PhCreateProcessPropContext
     PhCreateProcessPropPageContext
@@ -74,7 +78,10 @@ EXPORTS
     PhFormatLogEntry
     PhFormatLogType
     PhFreezeThread
+    PhGetAdaptersAddresses
     PhGetApplicationIcon
+    PhGetBestInterfaceEx
+    PhGetBestRoute2
     PhGetBuildCommit
     PhGetBuildReleaseChannel
     PhGetBuildReleaseChannelString
@@ -88,7 +95,10 @@ EXPORTS
     PhGetFilterSupportProcessTreeList
     PhGetFilterSupportServiceTreeList
     PhGetGeneralCallback
+    PhGetIfEntry2
+    PhGetIfEntry2Ex
     PhGetImageListIcon
+    PhGetIpErrorString
     PhGetListViewContextMenuPoint
     PhGetMemoryRegionUseText
     PhGetNetworkConnections
@@ -119,6 +129,13 @@ EXPORTS
     PhHandleListViewNotifyBehaviors
     PhHandleListViewNotifyForCopy
     PhHandleTreeNewColumnMenu
+    PhIcmp6CreateFile
+    PhIcmp6ParseReplies
+    PhIcmp6SendEcho2
+    PhIcmpCloseHandle
+    PhIcmpCreateFile
+    PhIcmpParseReplies
+    PhIcmpSendEcho2Ex
     PhImageListExtractIcon
     PhImageListFlushCache
     PhInitializeTreeNewColumnMenu
@@ -140,6 +157,11 @@ EXPORTS
     PhLookupDeviceItemByHash
     PhLookupDevicePropertyClass
     PhLookupMemoryItemList
+    PhNhGetInterfaceDescriptionFromGuid
+    PhNhGetInterfaceNameFromDeviceGuid
+    PhNhGetInterfaceNameFromGuid
+    PhNotifyIpInterfaceChange
+    PhParseNetworkString
     PhProcessImageListInitialization
     PhProcessWindowTargetingMessage
     PhPropPageDlgProcHeader
@@ -205,6 +227,7 @@ EXPORTS
     PhShowToastEx2
     PhSiDoubleLabelYFunction
     PhSiSetColorsGraphDrawInfo
+    PhSiSetGraphStyleColors
     PhSiSizeLabelYFunction
     PhSiUInt64LabelYFunction
     PhThawThread
@@ -1040,13 +1063,18 @@ EXPORTS
 
 ; graph
     PhDeleteGraphState
+    PhDrawGraphBar
     PhDrawGraphDirect
+    PhDrawGraphDirectEx
+    PhDrawGraphTextBox
     PhDrawTrayIconText
     PhGetDrawInfoGraphBuffers
+    PhGetGraphScrollOffset
     PhGraphStateGetDrawInfo
     PhInitializeGraphState
     PhNfGetTrayIconFont
     PhSetGraphText
+    PhStartGraphScroll
 
 ; graphprp
     PhPropSheetNewBuilderAddPage
@@ -1098,6 +1126,7 @@ EXPORTS
     PhFindListViewItemByParam
     PhGetClassName
     PhGetComboBoxString
+    PhGetDC
     PhGetDialogContext
     PhGetDialogItemValue
     PhGetListBoxString
@@ -1156,6 +1185,7 @@ EXPORTS
     PhQueryDirectXExclusiveOwnership
     PhRegisterWindowCallback
     PhReInitializeWindowTheme
+    PhReleaseDC
     PhRemoveDialogContext
     PhRemoveListViewItem
     PhRemoveWindowContext

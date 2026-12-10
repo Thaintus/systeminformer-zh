@@ -1,11 +1,10 @@
 """Inventory ACPI UI labels without translating firmware values or signatures."""
 import argparse
 import collections
-import csv
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT,preserved,resolved_catalog
 from ui_strings import arguments
 
@@ -29,27 +28,22 @@ def entries():
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check',action='store_true')
-    args=parser.parse_args()
-    values=resolved_catalog()
-    rows=[]
-    for line,api,text in entries():
-        target=values.get(text,'')
-        state='translated-label' if target and target!=text else 'technical-label' if preserved(text) or text in TECHNICAL else 'label-review-pending'
-        rows.append(['plugins/ExtendedTools/acpitable.c',line,api,state,text,target])
-    output=io.StringIO(newline='')
-    writer=csv.writer(output,lineterminator='\n')
-    writer.writerow(['file','line','producer','status','english','zh-CN'])
-    writer.writerows(rows)
-    data=output.getvalue().encode('utf-8');path=ROOT/'localization/acpi-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes()!=data:
-            raise SystemExit('Stale acpi-inventory.csv')
-    else:
-        path.write_bytes(data)
-    print('ACPI labels:',dict(collections.Counter(r[3] for r in rows)))
-    print('Pending:',sorted({r[4] for r in rows if r[3]=='label-review-pending'}))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    values = resolved_catalog()
+    rows = []
+    for line, api, text in entries():
+        target = values.get(text, '')
+        state = 'translated-label' if target and target != text else 'technical-label' if preserved(text) or text in TECHNICAL else 'label-review-pending'
+        rows.append(['plugins/ExtendedTools/acpitable.c', line, api, state, text, target])
+    write_inventory(
+        ROOT / 'localization/acpi-inventory.csv',
+        ['file', 'line', 'producer', 'status', 'english', 'zh-CN'],
+        rows, args.check,
+    )
+    print('ACPI labels:', dict(collections.Counter((r[3] for r in rows))))
+    print('Pending:', sorted({r[4] for r in rows if r[3] == 'label-review-pending'}))
 
 
 if __name__=='__main__':

@@ -16,10 +16,10 @@
 #if __has_include (<corhdr.h>)
 #include <corhdr.h>
 #else
-#include "metahost/corhdr.h"
+#include "metahost/CorHdr.h"
 #endif
 #else
-#include "metahost/corhdr.h"
+#include "metahost/CorHdr.h"
 #endif
 
 typedef struct _PVP_PE_CLR_CONTEXT
@@ -904,7 +904,7 @@ INT_PTR CALLBACK PvPeClrTablePreviewDlgProc(
             SetBkMode((HDC)wParam, TRANSPARENT);
             SetTextColor((HDC)wParam, RGB(0, 0, 0));
             SetDCBrushColor((HDC)wParam, RGB(255, 255, 255));
-            return (INT_PTR)PhGetStockBrush(DC_BRUSH);
+            return (INT_PTR)PhStockDcBrush;
         }
         break;
     }
@@ -1216,7 +1216,7 @@ INT_PTR CALLBACK PvPeClrTablesDlgProc(
             SetBkMode((HDC)wParam, TRANSPARENT);
             SetTextColor((HDC)wParam, RGB(0, 0, 0));
             SetDCBrushColor((HDC)wParam, RGB(255, 255, 255));
-            return (INT_PTR)PhGetStockBrush(DC_BRUSH);
+            return (INT_PTR)PhStockDcBrush;
         }
         break;
     }

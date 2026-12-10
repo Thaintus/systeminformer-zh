@@ -1,10 +1,9 @@
 """List native drawing text arguments, including variables needing dataflow review."""
 import argparse
-import csv
-import io
 import json
 from functools import lru_cache
 
+from csv_inventory import write_inventory
 from localize import ROOT
 from ui_strings import TOKEN, source_files, ui_literals
 
@@ -212,18 +211,11 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     rows = list(collect())
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'draw_api', 'status', 'text_argument',
-                     'source_review', 'source_evidence', 'runtime_layout_check'])
-    writer.writerows(rows)
-    data = output.getvalue().encode('utf-8')
-    path = ROOT / 'localization/drawn-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes() != data:
-            raise SystemExit('Stale drawn-inventory.csv')
-    else:
-        path.write_bytes(data)
+    write_inventory(
+        ROOT / 'localization/drawn-inventory.csv',
+        ['file', 'line', 'draw_api', 'status', 'text_argument', 'source_review', 'source_evidence', 'runtime_layout_check'],
+        rows, args.check,
+    )
     print(f'Native draw calls inventoried: {len(rows)}; variables require producer and layout review.')
 
 

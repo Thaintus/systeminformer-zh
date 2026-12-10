@@ -4,11 +4,10 @@ These constants stay in English; localization is applied at their display sites.
 This is an explicit scope list, not a claim about other arrays in the repository.
 """
 import argparse
-import csv
-import io
 import json
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT, catalog, context_catalog
 from ui_strings import arguments, ui_literals
 
@@ -167,25 +166,19 @@ def main():
     args = parser.parse_args()
     translations = catalog()
     contexts = context_catalog()
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'table', 'status', 'english', 'zh-CN'])
+    rows = []
     count = 0
     pending = 0
     for path, line, table, value in entries():
-        translated = (contexts[table[:-len('/context')]].get(value, '') if table.endswith('/context')
-                      else translations.get(value, ''))
+        translated = contexts[table[:-len('/context')]].get(value, '') if table.endswith('/context') else translations.get(value, '')
         pending += not bool(translated)
         count += 1
-        writer.writerow([path.relative_to(ROOT).as_posix(), line, table,
-                         'connected-at-display' if translated else 'pending', value, translated])
-    target = ROOT / 'localization/reviewed-tables.csv'
-    data = output.getvalue().encode('utf-8')
-    if args.check:
-        if not target.exists() or target.read_bytes() != data:
-            raise SystemExit('Stale reviewed-tables.csv')
-    else:
-        target.write_bytes(data)
+        rows.append([path.relative_to(ROOT).as_posix(), line, table, 'connected-at-display' if translated else 'pending', value, translated])
+    write_inventory(
+        ROOT / 'localization/reviewed-tables.csv',
+        ['file', 'line', 'table', 'status', 'english', 'zh-CN'],
+        rows, args.check,
+    )
     print(f'Reviewed static tables and selectors: {count} entries, {pending} pending translations')
     if pending:
         raise SystemExit(1)

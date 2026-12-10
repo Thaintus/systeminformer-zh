@@ -1351,9 +1351,13 @@ BOOLEAN PhTnpOnNcPaint(
 {
     PhTnpInitializeThemeData(Context);
 
-    // Themed border. The visual style border follows the system light/dark setting, so when the
-    // control carries our own theme it has to be drawn from the palette instead. (dmex)
-    if ((Context->ExtendedStyle & WS_EX_CLIENTEDGE) && (Context->ThemeSupport || Context->ThemeData))
+    // The visual style border follows the system light/dark setting, so when the control carries
+    // our own theme it has to be drawn from the palette instead. (dmex)
+    if (Context->ThemeSupport)
+        return PhThemeWindowDrawControlBorder(WindowHandle, UpdateRegion);
+
+    // Themed border.
+    if ((Context->ExtendedStyle & WS_EX_CLIENTEDGE) && Context->ThemeData)
     {
         HDC hdc;
         ULONG flags;
@@ -3393,6 +3397,7 @@ VOID PhTnpUpdateSystemMetrics(
     Context->IconRightPadding = PhScaleToDisplay(TNP_ICON_RIGHT_PADDING, Context->WindowDpi);
     Context->TextMarginPadding = PhScaleToDisplay(6 + 6, Context->WindowDpi);
     Context->HeaderTextPadding = PhScaleToDisplay(5, Context->WindowDpi);
+    Context->HeaderTextInset = PhScaleToDisplay(3, Context->WindowDpi);
     Context->HeaderTextMargin = PhScaleToDisplay(2, Context->WindowDpi);
     Context->HeaderRowMargin = PhScaleToDisplay(1, Context->WindowDpi);
 
@@ -8805,15 +8810,6 @@ VOID PhTnpDrawThemedBorder(
     // Make sure we don't paint in the client area.
     ExcludeClipRect(hdc, clientRect.left, clientRect.top, clientRect.right, clientRect.bottom);
 
-    if (Context->ThemeSupport)
-    {
-        // The visual style border is drawn from the system palette and stays light while the
-        // control is dark, so use the theme border color instead. (dmex)
-        SetDCBrushColor(hdc, PhThemeWindowBorderColor);
-        FillRect(hdc, &windowRect, PhGetStockBrush(DC_BRUSH));
-        return;
-    }
-
     if (!Context->ThemeData)
         return;
 
@@ -9505,6 +9501,7 @@ BOOLEAN TnHeaderCustomPaint(
         PCWSTR textBuffer;
         LONG textLength;
         RECT textRect;
+        ULONG textVerticalFlag;
         HFONT oldFont;
         PH_STRINGREF headerString;
         ULONG fmt = 0;
@@ -9534,10 +9531,21 @@ BOOLEAN TnHeaderCustomPaint(
         textLength = (LONG)PhCountStringZ(column->Text);
 
         textRect = CustomDraw->rc;
-        textRect.left += Context->HeaderTextPadding;
-        textRect.right -= Context->HeaderTextPadding;
-        textRect.bottom -= Context->HeaderTextPadding;
-        textRect.top += Context->HeaderTextMargin;
+        textRect.left += Context->HeaderTextInset;
+        textRect.right -= Context->HeaderTextInset;
+
+        // The column totals take the top of the header, so the title sits at the bottom. Without
+        // them the title is centered like the native header.
+        if (Context->HeaderCustomDraw)
+        {
+            textRect.bottom -= Context->HeaderTextPadding;
+            textRect.top += Context->HeaderTextMargin;
+            textVerticalFlag = DT_BOTTOM;
+        }
+        else
+        {
+            textVerticalFlag = DT_VCENTER;
+        }
 
         // Give the active sort/hover column a clear label while totals retain their bold hierarchy.
         SetTextColor(CustomDraw->hdc, highContrast || systemHighlight ? systemTextColor : Context->ThemeSupport ?
@@ -9549,12 +9557,12 @@ BOOLEAN TnHeaderCustomPaint(
         {
             DrawText(
                 CustomDraw->hdc, textBuffer, textLength, &textRect,
-                DT_SINGLELINE | DT_HIDEPREFIX | DT_WORD_ELLIPSIS | DT_BOTTOM | DT_RIGHT);
+                DT_SINGLELINE | DT_HIDEPREFIX | DT_WORD_ELLIPSIS | textVerticalFlag | DT_RIGHT);
         }
         else
         {
             DrawText(CustomDraw->hdc, textBuffer, textLength, &textRect,
-                DT_SINGLELINE | DT_HIDEPREFIX | DT_WORD_ELLIPSIS | DT_BOTTOM | DT_LEFT);
+                DT_SINGLELINE | DT_HIDEPREFIX | DT_WORD_ELLIPSIS | textVerticalFlag | DT_LEFT);
         }
         SelectFont(CustomDraw->hdc, oldFont);
 

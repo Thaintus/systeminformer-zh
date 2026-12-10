@@ -3,7 +3,7 @@
   #error This installer must be built with Inno Setup 6.7.3.
 #endif
 #ifndef BuildVersion
-  #define BuildVersion "1.5.13"
+  #define BuildVersion "1.6.0"
 #endif
 #ifndef PayloadDir
   #define PayloadDir SourcePath + "output\inno-stage"

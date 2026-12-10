@@ -107,7 +107,7 @@ static RECT testAnchorRect, panelRect, workRect;
 static unsigned positionCalls, postCalls, killedTimers, settingWrites, actionCalls, terminateCalls, navigateCalls;
 static UINT positionFlags;
 static BOOLEAN reenterPosition, manualSetting;
-static int controlPressed;
+static BOOLEAN controlPressed;
 static LONG testDpi = 96, PhMipParametersFontDpi, PhMipFloatingBallFontDpi, PhMipFloatingBallFontHeight;
 static LONG PhMipFloatingBallOriginalDpi;
 static LONG PhMipFloatingBallValueFontHeight, PhMipFloatingBallValueLineHeight;
@@ -182,7 +182,7 @@ static TEST_NODE testGroupNodes[16];
 
 static PH_MIP_ADJUST_PIN_RESULT PhMipAdjustPin(PH_MINIINFO_PIN_TYPE type, LONG count);
 VOID PhMoveFloatingBallInformation(HWND anchor);
-static int GetWindowRect(HWND window, PRECT rect)
+static BOOLEAN PhGetWindowRect(HWND window, PRECT rect)
 { *rect = window == PhMipFloatingBallAnchor ? testAnchorRect : panelRect; return window != NULL; }
 static HWND MonitorFromWindow(HWND window, ULONG flags)
 { (void)window; (void)flags; return (HWND)(uintptr_t)3; }
@@ -217,8 +217,8 @@ static void DeleteFont(HFONT font)
     assert(font && font != PhApplicationFont && !font->deleted && testDc.selected != font && sectionFont != font && quickSectionFont != font);
     font->deleted = TRUE; fontDeletes++;
 }
-static HDC GetDC(HWND window) { (void)window; return failDc ? NULL : &testDc; }
-static void ReleaseDC(HWND window, HDC dc) { (void)window; (void)dc; }
+static HDC PhGetDC(HWND window) { (void)window; return failDc ? NULL : &testDc; }
+static void PhReleaseDC(HWND window, HDC dc) { (void)window; (void)dc; }
 static HFONT SelectFont(HDC dc, HFONT font)
 { HFONT old = dc->selected; assert(font && !font->deleted); dc->selected = font; return old; }
 static BOOLEAN GetTextMetrics(HDC dc, TEXTMETRIC *metrics)
@@ -299,7 +299,7 @@ static void PhUiTerminateProcesses(HWND window, PPH_PROCESS_ITEM *items, ULONG c
     actionCalls++; terminateCalls++;
 }
 static void SetFocus(HWND window) { (void)window; }
-static int GetKeyState(int key) { (void)key; return controlPressed ? -1 : 0; }
+static BOOLEAN PhGetKeyState(LONG key) { assert(key == VK_CONTROL); return controlPressed; }
 static void PhMipHandleListSectionCommand(TEST_LIST_SECTION *section, TEST_GROUP *value, ULONG command)
 { (void)section; (void)value; (void)command; assert(PhMipPinCounts[MiniInfoChildControlPinType] == 1); actionCalls++; navigateCalls++; }
 static void PhShellExecuteUserString(HWND window, const wchar_t *setting, const wchar_t *file, BOOLEAN flag, const wchar_t *error)

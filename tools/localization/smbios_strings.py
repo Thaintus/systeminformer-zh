@@ -1,10 +1,9 @@
 """Track SMBIOS display-table entries without changing constant initializers."""
 import argparse
 import collections
-import csv
-import io
 import re
 
+from csv_inventory import write_inventory
 from localize import ROOT, preserved, resolved_catalog
 from ui_strings import SMBIOS_TABLE_ARGUMENTS, arguments
 
@@ -60,18 +59,12 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     rows = list(collect())
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'table_macro', 'status', 'english', 'zh-CN', 'consumer'])
-    writer.writerows(rows)
-    data = output.getvalue().encode('utf-8')
-    path = ROOT / 'localization/smbios-inventory.csv'
-    if args.check:
-        if not path.exists() or path.read_bytes() != data:
-            raise SystemExit('Stale smbios-inventory.csv')
-    else:
-        path.write_bytes(data)
-    print('SMBIOS display tables:', dict(collections.Counter(row[3] for row in rows)))
+    write_inventory(
+        ROOT / 'localization/smbios-inventory.csv',
+        ['file', 'line', 'table_macro', 'status', 'english', 'zh-CN', 'consumer'],
+        rows, args.check,
+    )
+    print('SMBIOS display tables:', dict(collections.Counter((row[3] for row in rows))))
 
 
 if __name__ == '__main__':

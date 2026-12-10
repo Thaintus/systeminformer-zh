@@ -23,7 +23,6 @@ namespace CustomBuildTool
     /// resources concurrently.</remarks>
     public static unsafe partial class Utils
     {
-        private static readonly Dictionary<string, string> EnvironmentBlock = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public static readonly Encoding UTF8NoBOM = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
         private static string GitFilePath;
         private static string VsWhereFilePath;
@@ -34,105 +33,6 @@ namespace CustomBuildTool
         public static int GetRandomNumberOneToSeven()
         {
             return RandomNumberGenerator.GetInt32(1, 8);
-        }
-
-        /// <summary>
-        /// Splits a string into key-value pairs.
-        /// </summary>
-        public static Dictionary<string, string> ParseArgs(string[] args)
-        {
-            var dict = new Dictionary<string, string>(args.Length, StringComparer.OrdinalIgnoreCase);
-            string argPending = null;
-
-            foreach (string s in args)
-            {
-                if (s.StartsWith('-'))
-                {
-                    dict[s] = string.Empty;
-                    argPending = s;
-                }
-                else if (!string.IsNullOrWhiteSpace(argPending))
-                {
-                    dict[argPending] = s;
-                    argPending = null;
-                }
-                else
-                {
-                    dict[string.Empty] = s;
-                }
-            }
-
-            return dict;
-        }
-
-        /// <summary>
-        /// Splits a string into key-value pairs.
-        /// </summary>
-        public static Dictionary<string, string> ParseArguments(string[] Args)
-        {
-            // 2. Track the current key (string) if it starts with "-".
-            // 3. For each string in args:
-            //    a. If it starts with "-", set as current key, add to dict if not present.
-            //    b. Else, if the current key is set, append a value to its list.
-            //    c. If no current key, ignore or add to a special key (optional).
-            // 4. Return the dictionary.
-
-            var kvp = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            var key = string.Empty;
-
-            foreach (string s in Args)
-            {
-                if (s.StartsWith('-'))
-                {
-                    key = s;
-
-                    if (!kvp.ContainsKey(key))
-                    {
-                        kvp[key] = string.Empty;
-                    }
-                }
-                else if (!string.IsNullOrWhiteSpace(key))
-                {
-                    kvp[key] += s;
-                }
-                // else: ignore values before any key
-            }
-
-            return kvp;
-        }
-
-        /// <summary>
-        /// Parses arguments from a file. Each line should contain a key-value pair in the format: key=value
-        /// Lines starting with # are treated as comments and ignored.
-        /// </summary>
-        public static void ParseArgumentsFromFile(Dictionary<string, string> Kvp, string FileName)
-        {
-            if (!File.Exists(FileName))
-            {
-                Program.PrintColorMessage($"Arguments file not found: {FileName}", ConsoleColor.Red);
-                return;
-            }
-
-            var args = File.ReadLines(FileName);
-            var key = string.Empty;
-
-            foreach (string s in args)
-            {
-                if (s.StartsWith('-'))
-                {
-                    key = s;
-
-                    if (!Kvp.ContainsKey(key))
-                    {
-                        Kvp[key] = string.Empty;
-                    }
-                }
-                else if (!string.IsNullOrWhiteSpace(key))
-                {
-                    Kvp[key] += s;
-                }
-                // else: ignore values before any key
-            }
         }
 
         /// <summary>
@@ -174,21 +74,6 @@ namespace CustomBuildTool
         }
 
         /// <summary>
-        /// Splits a string into a dictionary.
-        /// </summary>
-        public static Dictionary<string, string> ParseInput(string[] args)
-        {
-            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-            foreach (string s in args)
-            {
-                dict.TryAdd(s, string.Empty);
-            }
-
-            return dict;
-        }
-
-        /// <summary>
         /// Executes an MSBuild command using the specified build flags and returns the process exit code.
         /// </summary>
         /// <remarks>If the MSBuild executable cannot be located based on the provided flags and system
@@ -213,6 +98,42 @@ namespace CustomBuildTool
             }
 
             return Win32.CreateProcess(file, Arguments, out OutputString, false, RedirectOutput);
+        }
+
+        private static string MsbuildMultiThreadedSwitch;
+
+        /// <summary>
+        /// Returns the MSBuild multithreaded switch ("-mt ") when the resolved MSBuild supports it (version 18 or later),
+        /// otherwise an empty string. Older MSBuild versions fail with MSB1001 (Unknown switch) when passed -mt.
+        /// </summary>
+        /// <param name="Flags">The build flags used to resolve the MSBuild executable.</param>
+        /// <returns>"-mt " or an empty string.</returns>
+        public static string GetMsbuildMultiThreadedSwitch(BuildFlags Flags)
+        {
+            if (MsbuildMultiThreadedSwitch != null)
+                return MsbuildMultiThreadedSwitch;
+
+            string result = string.Empty;
+
+            try
+            {
+                string file = GetMsbuildFilePath(Flags, RuntimeInformation.ProcessArchitecture);
+
+                if (!string.IsNullOrWhiteSpace(file) && File.Exists(file))
+                {
+                    var version = System.Diagnostics.FileVersionInfo.GetVersionInfo(file);
+
+                    if (version.FileMajorPart >= 18)
+                        result = "-mt ";
+                }
+            }
+            catch (Exception)
+            {
+                result = string.Empty;
+            }
+
+            MsbuildMultiThreadedSwitch = result;
+            return result;
         }
 
         /// <summary>
@@ -242,8 +163,8 @@ namespace CustomBuildTool
         /// <summary>
         /// Attempts to set the current working directory to the nearest parent directory containing the specified file.
         /// </summary>
-        /// <remarks>If the specified file is found in a parent directory, the current working directory
-        /// is changed to that directory. If the file is not found or an error occurs, the current directory remains
+        /// <remarks>The search starts at the current directory, then falls back to the directory of this
+        /// executable. If the file is not found or an error occurs, the current directory remains
         /// unchanged and the method returns false.</remarks>
         /// <param name="FileName">The name of the file to search for in parent directories. Cannot be null or empty.</param>
         /// <returns>true if the current directory contains the specified file after the operation; otherwise, false.</returns>
@@ -251,16 +172,20 @@ namespace CustomBuildTool
         {
             try
             {
-                DirectoryInfo info = new DirectoryInfo(".");
+                string[] searchRoots = [Environment.CurrentDirectory, Path.GetDirectoryName(Environment.ProcessPath)];
 
-                while (info.Parent?.Parent != null)
+                foreach (string searchRoot in searchRoots)
                 {
-                    info = info.Parent;
+                    if (string.IsNullOrWhiteSpace(searchRoot))
+                        continue;
 
-                    if (File.Exists($"{info.FullName}\\{FileName}"))
+                    for (DirectoryInfo info = new DirectoryInfo(searchRoot); info != null; info = info.Parent)
                     {
-                        Directory.SetCurrentDirectory(info.FullName);
-                        break;
+                        if (File.Exists($"{info.FullName}\\{FileName}"))
+                        {
+                            Directory.SetCurrentDirectory(info.FullName);
+                            return true;
+                        }
                     }
                 }
             }
@@ -530,7 +455,7 @@ namespace CustomBuildTool
             if (string.IsNullOrWhiteSpace(DirectoryPath))
                 return null;
 
-            if (!Directory.Exists($"{DirectoryPath}\\.git"))
+            if (!Path.Exists($"{DirectoryPath}\\.git"))
                 return null;
 
             return $"--git-dir=\"{DirectoryPath}\\.git\" --work-tree=\"{DirectoryPath}\" ";
@@ -768,51 +693,6 @@ namespace CustomBuildTool
             }
 
             return null;
-        }
-
-        /// <summary>
-        /// Retrieves the Visual Studio product version associated with the specified build flags and architecture.
-        /// </summary>
-        /// <remarks>Returns an empty string if the MSBuild path cannot be resolved or if the Visual
-        /// Studio installation is not found. This method does not throw exceptions; errors are logged and an empty
-        /// string is returned.</remarks>
-        /// <param name="Flags">The build flags that determine the MSBuild configuration and location.</param>
-        /// <param name="Architecture">The target architecture for which to locate the Visual Studio version.</param>
-        /// <returns>A string containing the Visual Studio product version, or an empty string if the version cannot be
-        /// determined.</returns>
-        public static string GetVisualStudioVersion(BuildFlags Flags, Architecture Architecture)
-        {
-            string msbuild = GetMsbuildFilePath(Flags, Architecture);
-
-            if (string.IsNullOrWhiteSpace(msbuild))
-                return string.Empty;
-
-            try
-            {
-                var directory = Path.GetDirectoryName(msbuild);
-
-                if (string.IsNullOrWhiteSpace(directory))
-                    return string.Empty;
-
-                DirectoryInfo info = new DirectoryInfo(directory);
-
-                while (info.Parent != null && info.Parent.Parent != null)
-                {
-                    info = info.Parent;
-
-                    if (File.Exists(Path.Join([info.FullName, "\\Common7\\IDE\\devenv.exe"])))
-                    {
-                        FileVersionInfo currentInfo = FileVersionInfo.GetVersionInfo(Path.Join([info.FullName, "\\Common7\\IDE\\devenv.exe"]));
-                        return currentInfo.ProductVersion ?? string.Empty;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Program.PrintColorMessage($"Unable to find devenv directory: {ex}", ConsoleColor.Red);
-            }
-
-            return string.Empty;
         }
 
         /// <summary>
@@ -1653,51 +1533,6 @@ namespace CustomBuildTool
         }
 
         /// <summary>
-        /// Retrieves the system environment variables as a dictionary of key-value pairs.
-        /// </summary>
-        /// <remarks>The environment block is cached after the first retrieval. Subsequent calls return
-        /// the cached dictionary.</remarks>
-        /// <returns>A dictionary containing the system environment variables.</returns>
-        public static Dictionary<string, string> GetSystemEnvironmentBlock()
-        {
-            if (EnvironmentBlock.Count == 0)
-            {
-                if (PInvoke.CreateEnvironmentBlock(out var block, null, false))
-                {
-                    char* offset = (char*)block;
-
-                    while (*offset != '\0')
-                    {
-                        string variable = new string(offset);
-
-                        if (string.IsNullOrWhiteSpace(variable))
-                            break;
-
-                        ReadOnlySpan<char> varSpan = variable.AsSpan();
-                        int eqIndex = varSpan.IndexOf('=');
-
-                        if (eqIndex != -1)
-                        {
-                            string key = varSpan[..eqIndex].Trim().ToString();
-                            string val = varSpan[(eqIndex + 1)..].Trim().ToString();
-                            EnvironmentBlock.Add(key, val);
-                        }
-                        else
-                        {
-                            EnvironmentBlock.Add(variable.Trim(), string.Empty);
-                        }
-
-                        offset += variable.Length + 1;
-                    }
-
-                    PInvoke.DestroyEnvironmentBlock(block);
-                }
-            }
-
-            return EnvironmentBlock;
-        }
-
-        /// <summary>
         /// Generates a build log file name based on the solution name, build configuration, and platform.
         /// </summary>
         /// <param name="Solution">The path to the solution file.</param>
@@ -1707,31 +1542,6 @@ namespace CustomBuildTool
         public static string GetBuildLogPath(string Solution, string Platform, BuildFlags Flags)
         {
             return $"{Path.GetFileNameWithoutExtension(Solution)}{(Flags.HasFlag(BuildFlags.BuildDebug) ? "Debug" : "Release")}{Platform}";
-        }
-
-        /// <summary>
-        /// Converts a FILETIME structure to an equivalent DateTime value.
-        /// </summary>
-        /// <param name="FileTime">The FILETIME structure to convert.</param>
-        /// <returns>A DateTime value that represents the same point in time as the specified FILETIME.</returns>
-        public static DateTime FileTimeToDateTime(this System.Runtime.InteropServices.ComTypes.FILETIME FileTime)
-        {
-            long fileTime = ((long)FileTime.dwHighDateTime << 32) + FileTime.dwLowDateTime;
-
-            return DateTime.FromFileTime(fileTime);
-        }
-
-        /// <summary>
-        /// Converts a FILETIME structure to a 64-bit file time value representing the number of 100-nanosecond
-        /// intervals since January 1, 1601 (UTC).
-        /// </summary>
-        /// <param name="FileTime">The FILETIME structure to convert.</param>
-        /// <returns>A 64-bit signed integer representing the file time.</returns>
-        public static long FileTimeFromFileTime(this System.Runtime.InteropServices.ComTypes.FILETIME FileTime)
-        {
-            long fileTime = ((long)FileTime.dwHighDateTime << 32) + FileTime.dwLowDateTime;
-
-            return fileTime;
         }
 
         /// <summary>

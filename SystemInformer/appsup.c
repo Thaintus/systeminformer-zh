@@ -212,6 +212,7 @@ static_assert(RTL_NUMBER_OF(PhProtectedSignerStrings) == PsProtectedSignerMax, "
 static PPH_STRING PhpGetProcessProtectionString(
     _In_ PS_PROTECTION Protection,
     _In_ BOOLEAN IsSecureProcess,
+    _In_ BOOLEAN IsTamperProtected,
     _In_ BOOLEAN ForDisplay
     )
 {
@@ -272,6 +273,11 @@ static PPH_STRING PhpGetProcessProtectionString(
         {
             return PhCreateString(ForDisplay ? PhLocalizeStringContext(L"process-protection", L"Secure (IUM)") : L"Secure (IUM)");
         }
+
+        if (IsTamperProtected)
+        {
+            return PhCreateString(ForDisplay ? PhLocalizeString(L"Anti-tamper") : L"Anti-tamper");
+        }
     }
 
     return NULL;
@@ -279,18 +285,20 @@ static PPH_STRING PhpGetProcessProtectionString(
 
 PPH_STRING PhGetProcessProtectionString(
     _In_ PS_PROTECTION Protection,
-    _In_ BOOLEAN IsSecureProcess
+    _In_ BOOLEAN IsSecureProcess,
+    _In_ BOOLEAN IsTamperProtected
     )
 {
-    return PhpGetProcessProtectionString(Protection, IsSecureProcess, FALSE);
+    return PhpGetProcessProtectionString(Protection, IsSecureProcess, IsTamperProtected, FALSE);
 }
 
 PPH_STRING PhGetProcessProtectionStringForDisplay(
     _In_ PS_PROTECTION Protection,
-    _In_ BOOLEAN IsSecureProcess
+    _In_ BOOLEAN IsSecureProcess,
+    _In_ BOOLEAN IsTamperProtected
     )
 {
-    return PhpGetProcessProtectionString(Protection, IsSecureProcess, TRUE);
+    return PhpGetProcessProtectionString(Protection, IsSecureProcess, IsTamperProtected, TRUE);
 }
 
 

@@ -11,6 +11,7 @@
 
 #include "nettools.h"
 #include <richedit.h>
+#include <ntstrsafe.h>
 
 PPH_OBJECT_TYPE WhoisContextType = NULL;
 PH_INITONCE WhoisContextTypeInitOnce = PH_INITONCE_INIT;
@@ -49,7 +50,7 @@ BOOLEAN WhoisIsPublicDnsRecord(
     {
         IN_ADDR address;
 
-        memcpy(&address, &DnsRecord->Data.A.IpAddress, sizeof(IN_ADDR));
+        RtlCopyMemory(&address, &DnsRecord->Data.A.IpAddress, sizeof(IN_ADDR));
 
         if (IN4_IS_ADDR_LOOPBACK(&address) ||
             IN4_IS_ADDR_LINKLOCAL(&address) ||
@@ -68,7 +69,7 @@ BOOLEAN WhoisIsPublicDnsRecord(
     {
         IN6_ADDR address;
 
-        memcpy(&address, DnsRecord->Data.AAAA.Ip6Address.IP6Byte, sizeof(IN6_ADDR));
+        RtlCopyMemory(&address, DnsRecord->Data.AAAA.Ip6Address.IP6Byte, sizeof(IN6_ADDR));
 
         if (IN6_IS_ADDR_LOOPBACK(&address) ||
             IN6_IS_ADDR_LINKLOCAL(&address) ||
@@ -106,15 +107,8 @@ VOID RichEditSetText(
         cf.cbSize = sizeof(CHARFORMAT);
         cf.dwMask = CFM_COLOR;
 
-        switch (PhGetIntegerSetting(SETTING_GRAPH_COLOR_MODE))
-        {
-        case 0: // New colors
-            cf.crTextColor = RGB(0x0, 0x0, 0x0);
-            break;
-        case 1: // Old colors
-            cf.crTextColor = RGB(0xff, 0xff, 0xff);
-            break;
-        }
+        cf.crTextColor = RGB(0xff, 0xff, 0xff);
+
 
         SendMessage(RichEditHandle, EM_SETCHARFORMAT, SCF_DEFAULT, (LPARAM)&cf);
     }
@@ -126,7 +120,7 @@ VOID RichEditSetText(
     SendMessage(RichEditHandle, WM_VSCROLL, SB_TOP, 0); // requires SetFocus()
     SendMessage(RichEditHandle, WM_SETREDRAW, TRUE, 0);
 
-    InvalidateRect(RichEditHandle, NULL, FALSE);
+    PhInvalidateRect(RichEditHandle, NULL, FALSE);
 }
 
 PPH_STRING TrimString(
@@ -192,7 +186,7 @@ BOOLEAN ReadSocketString(
         }
 
         // Copy the returned buffer into our pointer
-        memcpy(data + dataLength, buffer, returnLength);
+        RtlCopyMemory(data + dataLength, buffer, returnLength);
         // Zero the returned buffer for the next loop
         //memset(buffer, 0, returnLength);
 
@@ -433,7 +427,12 @@ BOOLEAN WhoisDualStackSocketConnectByAddressList(
         dnsRecordListCount += 1;
     }
 
-    socketAddressArray = PhAllocate(dnsRecordListCount * sizeof(SOCKADDR_IN6));
+    SIZE_T socketAddressArrayAllocationSize;
+
+    if (!NT_SUCCESS(RtlSizeTMult(dnsRecordListCount, sizeof(SOCKADDR_IN6), &socketAddressArrayAllocationSize)))
+        PhRaiseStatus(STATUS_INTEGER_OVERFLOW);
+
+    socketAddressArray = PhAllocate(socketAddressArrayAllocationSize);
     memset(socketAddressArray, 0, dnsRecordListCount * sizeof(SOCKADDR_IN6));
 
     socketAddressListSize = SIZEOF_SOCKET_ADDRESS_LIST(dnsRecordListCount) + (dnsRecordListCount * sizeof(SOCKADDR_STORAGE));
@@ -595,7 +594,7 @@ BOOLEAN WhoisConnectByAddressList(
 
                 WhoisConfigureSocketTimeouts(socketHandle);
 
-                if (GetBestInterfaceEx((PSOCKADDR)&remoteAddr, &bestInterfaceIndex) == ERROR_SUCCESS)
+                if (NT_SUCCESS(PhGetBestInterfaceEx((PSOCKADDR)&remoteAddr, &bestInterfaceIndex)))
                 {
                     MIB_IPFORWARD_ROW2 bestAddressRoute = { 0 };
                     SOCKADDR_INET destinationAddress = { 0 };
@@ -604,7 +603,7 @@ BOOLEAN WhoisConnectByAddressList(
                     destinationAddress.si_family = AF_INET;
                     destinationAddress.Ipv4 = remoteAddr;
 
-                    if (GetBestRoute2(
+                    if (NT_SUCCESS(PhGetBestRoute2(
                         NULL,
                         bestInterfaceIndex,
                         NULL,
@@ -612,7 +611,7 @@ BOOLEAN WhoisConnectByAddressList(
                         0,
                         &bestAddressRoute,
                         &bestSourceAddress
-                        ) == ERROR_SUCCESS)
+                        )))
                     {
                         bind(socketHandle, (PSOCKADDR)&bestSourceAddress.Ipv4, sizeof(bestSourceAddress.Ipv4));
                     }
@@ -645,7 +644,7 @@ BOOLEAN WhoisConnectByAddressList(
 
                 WhoisConfigureSocketTimeouts(socketHandle);
 
-                if (GetBestInterfaceEx((PSOCKADDR)&remoteAddr, &bestInterfaceIndex) == ERROR_SUCCESS)
+                if (NT_SUCCESS(PhGetBestInterfaceEx((PSOCKADDR)&remoteAddr, &bestInterfaceIndex)))
                 {
                     MIB_IPFORWARD_ROW2 bestAddressRoute = { 0 };
                     SOCKADDR_INET destinationAddress = { 0 };
@@ -654,7 +653,7 @@ BOOLEAN WhoisConnectByAddressList(
                     destinationAddress.si_family = AF_INET6;
                     destinationAddress.Ipv6 = remoteAddr;
 
-                    if (GetBestRoute2(
+                    if (NT_SUCCESS(PhGetBestRoute2(
                         NULL,
                         bestInterfaceIndex,
                         NULL,
@@ -662,7 +661,7 @@ BOOLEAN WhoisConnectByAddressList(
                         0,
                         &bestAddressRoute,
                         &bestSourceAddress
-                        ) == ERROR_SUCCESS)
+                        )))
                     {
                         bind(socketHandle, (PSOCKADDR)&bestSourceAddress.Ipv6, sizeof(bestSourceAddress.Ipv6));
                     }
@@ -776,11 +775,11 @@ BOOLEAN WhoisQueryServer(
 
         if (PhEqualStringZ(WhoisServerAddress, L"whois.arin.net", TRUE))
         {
-            _snprintf_s(formatBuffer, RTL_NUMBER_OF(formatBuffer), _TRUNCATE, "n %ls\r\n", WhoisQueryAddress);
+            RtlStringCchPrintfA(formatBuffer, RTL_NUMBER_OF(formatBuffer), "n %ls\r\n", WhoisQueryAddress);
         }
         else
         {
-            _snprintf_s(formatBuffer, RTL_NUMBER_OF(formatBuffer), _TRUNCATE, "%ls\r\n", WhoisQueryAddress);
+            RtlStringCchPrintfA(formatBuffer, RTL_NUMBER_OF(formatBuffer), "%ls\r\n", WhoisQueryAddress);
         }
 
         // WHOIS requests end with CRLF; the C string terminator is not part of the packet.
@@ -1352,6 +1351,7 @@ NTSTATUS NetworkWhoisDialogThreadStart(
         );
 
     ShowWindow(windowHandle, SW_SHOW);
+    PhUpdateWindow(windowHandle);
     SetForegroundWindow(windowHandle);
 
     while (result = GetMessage(&message, NULL, 0, 0))
@@ -1422,7 +1422,7 @@ VOID ShowWhoisWindow(
 
 VOID ShowWhoisWindowFromAddress(
     _In_ HWND ParentWindowHandle,
-    _In_ PH_IP_ENDPOINT RemoteEndpoint
+    _In_ PPH_IP_ENDPOINT RemoteEndpoint
     )
 {
     PNETWORK_WHOIS_CONTEXT context;

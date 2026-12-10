@@ -713,7 +713,7 @@ VOID PhInvalidateAllThreadNodes(
         node->ValidMask = 0;
     }
 
-    InvalidateRect(ThreadsContext->TreeNewHandle, NULL, FALSE);
+    PhInvalidateRect(ThreadsContext->TreeNewHandle, NULL, FALSE);
 }
 
 static VOID PhDeselectAllThreadNodes(
@@ -1778,7 +1778,7 @@ INT_PTR CALLBACK PhpProcessThreadsDlgProc(
         {
             if (LOWORD(wParam) == 'K')
             {
-                if (GetKeyState(VK_CONTROL) < 0)
+                if (PhGetKeyState(VK_CONTROL))
                 {
                     SetFocus(threadsContext->SearchboxHandle);
                     return TRUE;

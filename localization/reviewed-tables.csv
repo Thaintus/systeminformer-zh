@@ -145,68 +145,68 @@ phlib/symprv.c,3979,DIA attribute display branch,connected-at-display,"Has Secur
 phlib/symprv.c,3984,DIA attribute display branch,connected-at-display,"Has CFG, ","包含 CFG, "
 phlib/symprv.c,3989,DIA attribute display branch,connected-at-display,"OptimizedForSpeed, ","针对速度优化, "
 phlib/symprv.c,3999,DIA attribute display branch,connected-at-display,"Has exception handler (0x%p), ","包含异常处理程序 (0x%p), "
-plugins/ExtendedTools/pwrgrid.c,284,power forecast relative time,connected-at-display,in moments,即将到来
-plugins/ExtendedTools/pwrgrid.c,284,power forecast relative time,connected-at-display,just now,刚刚
-plugins/ExtendedTools/pwrgrid.c,290,power forecast relative time,connected-at-display,in %u h %u m %u s,%u 小时 %u 分 %u 秒后
-plugins/ExtendedTools/pwrgrid.c,290,power forecast relative time,connected-at-display,%u h %u m %u s ago,%u 小时 %u 分 %u 秒前
-plugins/ExtendedTools/pwrgrid.c,292,power forecast relative time,connected-at-display,in %u h %u m,%u 小时 %u 分后
-plugins/ExtendedTools/pwrgrid.c,292,power forecast relative time,connected-at-display,%u h %u m ago,%u 小时 %u 分前
-plugins/ExtendedTools/pwrgrid.c,294,power forecast relative time,connected-at-display,in %u h %u s,%u 小时 %u 秒后
-plugins/ExtendedTools/pwrgrid.c,294,power forecast relative time,connected-at-display,%u h %u s ago,%u 小时 %u 秒前
-plugins/ExtendedTools/pwrgrid.c,296,power forecast relative time,connected-at-display,in %u h,%u 小时后
-plugins/ExtendedTools/pwrgrid.c,296,power forecast relative time,connected-at-display,%u h ago,%u 小时前
-plugins/ExtendedTools/pwrgrid.c,302,power forecast relative time,connected-at-display,in %u m %u s,%u 分 %u 秒后
-plugins/ExtendedTools/pwrgrid.c,302,power forecast relative time,connected-at-display,%u m %u s ago,%u 分 %u 秒前
-plugins/ExtendedTools/pwrgrid.c,304,power forecast relative time,connected-at-display,in %u m,%u 分钟后
-plugins/ExtendedTools/pwrgrid.c,304,power forecast relative time,connected-at-display,%u m ago,%u 分钟前
-plugins/ExtendedTools/pwrgrid.c,307,power forecast relative time,connected-at-display,in %u s,%u 秒后
-plugins/ExtendedTools/pwrgrid.c,307,power forecast relative time,connected-at-display,%u s ago,%u 秒前
-SystemInformer/log.c,658,log type display reference,connected-at-display,Unknown,未知
-SystemInformer/log.c,659,log type display reference,connected-at-display,Process created,进程已创建
-SystemInformer/log.c,660,log type display reference,connected-at-display,Process terminated,进程已终止
-SystemInformer/log.c,661,log type display reference,connected-at-display,Service created,服务已创建
-SystemInformer/log.c,662,log type display reference,connected-at-display,Service terminated,服务已终止
-SystemInformer/log.c,663,log type display reference,connected-at-display,Service started,服务已启动
-SystemInformer/log.c,664,log type display reference,connected-at-display,Service terminated,服务已终止
-SystemInformer/log.c,665,log type display reference,connected-at-display,Service continued,服务已继续
-SystemInformer/log.c,666,log type display reference,connected-at-display,Service paused,服务已暂停
-SystemInformer/log.c,667,log type display reference,connected-at-display,Service modified,服务已修改
-SystemInformer/log.c,668,log type display reference,connected-at-display,Unknown,未知
-SystemInformer/log.c,669,log type display reference,connected-at-display,Device removed,设备已移除
-SystemInformer/log.c,670,log type display reference,connected-at-display,Device arrived,设备已连接
-SystemInformer/log.c,671,log type display reference,connected-at-display,Message,消息
-SystemInformer/log.c,426,log message display branch,connected-at-display,) started by ,) 启动者：
-SystemInformer/log.c,430,log message display branch,connected-at-display,Unknown process,未知进程
-SystemInformer/log.c,453,log message display branch,connected-at-display,); exit status ,)；退出状态：
-SystemInformer/log.c,624,log message display branch,connected-at-display,%s [Extra: %s],%s [附加信息：%s]
-SystemInformer/log.c,634,log message display branch,connected-at-display,[Extra: %s],[附加信息：%s]
-plugins/NetworkTools/whois.c,861,WHOIS display branch,connected-at-display,"Windows sockets could not be started.
+plugins/ExtendedTools/pwrgrid.c,285,power forecast relative time,connected-at-display,in moments,即将到来
+plugins/ExtendedTools/pwrgrid.c,285,power forecast relative time,connected-at-display,just now,刚刚
+plugins/ExtendedTools/pwrgrid.c,291,power forecast relative time,connected-at-display,in %u h %u m %u s,%u 小时 %u 分 %u 秒后
+plugins/ExtendedTools/pwrgrid.c,291,power forecast relative time,connected-at-display,%u h %u m %u s ago,%u 小时 %u 分 %u 秒前
+plugins/ExtendedTools/pwrgrid.c,293,power forecast relative time,connected-at-display,in %u h %u m,%u 小时 %u 分后
+plugins/ExtendedTools/pwrgrid.c,293,power forecast relative time,connected-at-display,%u h %u m ago,%u 小时 %u 分前
+plugins/ExtendedTools/pwrgrid.c,295,power forecast relative time,connected-at-display,in %u h %u s,%u 小时 %u 秒后
+plugins/ExtendedTools/pwrgrid.c,295,power forecast relative time,connected-at-display,%u h %u s ago,%u 小时 %u 秒前
+plugins/ExtendedTools/pwrgrid.c,297,power forecast relative time,connected-at-display,in %u h,%u 小时后
+plugins/ExtendedTools/pwrgrid.c,297,power forecast relative time,connected-at-display,%u h ago,%u 小时前
+plugins/ExtendedTools/pwrgrid.c,303,power forecast relative time,connected-at-display,in %u m %u s,%u 分 %u 秒后
+plugins/ExtendedTools/pwrgrid.c,303,power forecast relative time,connected-at-display,%u m %u s ago,%u 分 %u 秒前
+plugins/ExtendedTools/pwrgrid.c,305,power forecast relative time,connected-at-display,in %u m,%u 分钟后
+plugins/ExtendedTools/pwrgrid.c,305,power forecast relative time,connected-at-display,%u m ago,%u 分钟前
+plugins/ExtendedTools/pwrgrid.c,308,power forecast relative time,connected-at-display,in %u s,%u 秒后
+plugins/ExtendedTools/pwrgrid.c,308,power forecast relative time,connected-at-display,%u s ago,%u 秒前
+SystemInformer/log.c,685,log type display reference,connected-at-display,Unknown,未知
+SystemInformer/log.c,686,log type display reference,connected-at-display,Process created,进程已创建
+SystemInformer/log.c,687,log type display reference,connected-at-display,Process terminated,进程已终止
+SystemInformer/log.c,688,log type display reference,connected-at-display,Service created,服务已创建
+SystemInformer/log.c,689,log type display reference,connected-at-display,Service terminated,服务已终止
+SystemInformer/log.c,690,log type display reference,connected-at-display,Service started,服务已启动
+SystemInformer/log.c,691,log type display reference,connected-at-display,Service terminated,服务已终止
+SystemInformer/log.c,692,log type display reference,connected-at-display,Service continued,服务已继续
+SystemInformer/log.c,693,log type display reference,connected-at-display,Service paused,服务已暂停
+SystemInformer/log.c,694,log type display reference,connected-at-display,Service modified,服务已修改
+SystemInformer/log.c,695,log type display reference,connected-at-display,Unknown,未知
+SystemInformer/log.c,696,log type display reference,connected-at-display,Device removed,设备已移除
+SystemInformer/log.c,697,log type display reference,connected-at-display,Device arrived,设备已连接
+SystemInformer/log.c,698,log type display reference,connected-at-display,Message,消息
+SystemInformer/log.c,453,log message display branch,connected-at-display,) started by ,) 启动者：
+SystemInformer/log.c,457,log message display branch,connected-at-display,Unknown process,未知进程
+SystemInformer/log.c,480,log message display branch,connected-at-display,); exit status ,)；退出状态：
+SystemInformer/log.c,651,log message display branch,connected-at-display,%s [Extra: %s],%s [附加信息：%s]
+SystemInformer/log.c,661,log message display branch,connected-at-display,[Extra: %s],[附加信息：%s]
+plugins/NetworkTools/whois.c,860,WHOIS display branch,connected-at-display,"Windows sockets could not be started.
 ","无法启动 Windows 套接字。
 "
-plugins/NetworkTools/whois.c,868,WHOIS display branch,connected-at-display,Connecting to whois.iana.org...,正在连接 whois.iana.org...
-plugins/NetworkTools/whois.c,872,WHOIS display branch,connected-at-display,"Connection to whois.iana.org failed.
+plugins/NetworkTools/whois.c,867,WHOIS display branch,connected-at-display,Connecting to whois.iana.org...,正在连接 whois.iana.org...
+plugins/NetworkTools/whois.c,871,WHOIS display branch,connected-at-display,"Connection to whois.iana.org failed.
 ","连接 whois.iana.org 失败。
 "
-plugins/NetworkTools/whois.c,878,WHOIS display branch,connected-at-display,"Error parsing whois.iana.org response:
+plugins/NetworkTools/whois.c,877,WHOIS display branch,connected-at-display,"Error parsing whois.iana.org response:
 %s
 ","解析 whois.iana.org 响应时出错：
 %s
 "
-plugins/NetworkTools/whois.c,884,WHOIS display branch,connected-at-display,Connecting to %s...,正在连接 %s...
-plugins/NetworkTools/whois.c,907,WHOIS display branch,connected-at-display,"%s referred the request to %s
+plugins/NetworkTools/whois.c,883,WHOIS display branch,connected-at-display,Connecting to %s...,正在连接 %s...
+plugins/NetworkTools/whois.c,906,WHOIS display branch,connected-at-display,"%s referred the request to %s
 ","%s 将请求转交给 %s
 "
-plugins/NetworkTools/whois.c,918,WHOIS display branch,connected-at-display,"%s referred the request to %s
+plugins/NetworkTools/whois.c,917,WHOIS display branch,connected-at-display,"%s referred the request to %s
 ","%s 将请求转交给 %s
 "
-plugins/NetworkTools/whois.c,932,WHOIS display branch,connected-at-display,"
+plugins/NetworkTools/whois.c,931,WHOIS display branch,connected-at-display,"
 Original request to %s:
 %s
 ","
 向 %s 发送的原始请求：
 %s
 "
-plugins/NetworkTools/whois.c,940,WHOIS display branch,connected-at-display,"Connection to %s failed.
+plugins/NetworkTools/whois.c,939,WHOIS display branch,connected-at-display,"Connection to %s failed.
 ","连接 %s 失败。
 "
 phlib/util.c,3003,relative time display branch,connected-at-display,century,世纪
@@ -277,165 +277,147 @@ SystemInformer/thrdlist.c,2734,COM flag display copy,connected-at-display,ASTA-t
 SystemInformer/thrdlist.c,2735,COM flag display copy,connected-at-display,Detected user initialized,检测到用户初始化
 SystemInformer/thrdlist.c,2736,COM flag display copy,connected-at-display,Bridge STA,桥接 STA
 SystemInformer/thrdlist.c,2737,COM flag display copy,connected-at-display,NTA initializing,NTA 正在初始化
-SystemInformer/options.c,3964,COLOR_ITEM.name,connected-at-display,Own processes,当前用户进程
-SystemInformer/options.c,3964,COLOR_ITEM.description,connected-at-display,Processes running under the same user account as System Informer.,与 System Informer 使用同一用户账户运行的进程。
-SystemInformer/options.c,3965,COLOR_ITEM.name,connected-at-display,System processes,系统进程
-SystemInformer/options.c,3965,COLOR_ITEM.description,connected-at-display,Processes running under the NT AUTHORITY\SYSTEM user account.,以 NT AUTHORITY\SYSTEM 用户账户运行的进程。
-SystemInformer/options.c,3966,COLOR_ITEM.name,connected-at-display,Service processes,服务进程
-SystemInformer/options.c,3966,COLOR_ITEM.description,connected-at-display,Processes which host one or more services.,承载一个或多个服务的进程。
-SystemInformer/options.c,3967,COLOR_ITEM.name,connected-at-display,Background processes,后台进程
-SystemInformer/options.c,3967,COLOR_ITEM.description,connected-at-display,Processes with a background scheduling priority.,具有后台调度优先级的进程。
-SystemInformer/options.c,3968,COLOR_ITEM.name,connected-at-display,Job processes,作业进程
-SystemInformer/options.c,3968,COLOR_ITEM.description,connected-at-display,Processes associated with a job.,与作业关联的进程。
-SystemInformer/options.c,3970,COLOR_ITEM.name,connected-at-display,32-bit processes,32 位进程
-SystemInformer/options.c,3970,COLOR_ITEM.description,connected-at-display,"Processes running under WOW64, i.e. 32-bit.",在 WOW64 下运行的 32 位进程。
-SystemInformer/options.c,3972,COLOR_ITEM.name,connected-at-display,Debugged processes,被调试的进程
-SystemInformer/options.c,3972,COLOR_ITEM.description,connected-at-display,Processes that are currently being debugged.,当前正在被调试的进程。
-SystemInformer/options.c,3973,COLOR_ITEM.name,connected-at-display,Elevated processes,已提升权限的进程
-SystemInformer/options.c,3973,COLOR_ITEM.description,connected-at-display,Processes with full privileges on a system with UAC enabled.,在启用 UAC 的系统上具有完整权限的进程。
-SystemInformer/options.c,3974,COLOR_ITEM.name,connected-at-display,UIAccess processes,UIAccess 进程
-SystemInformer/options.c,3974,COLOR_ITEM.description,connected-at-display,Processes with UIAccess privileges.,具有 UIAccess 权限的进程。
-SystemInformer/options.c,3975,COLOR_ITEM.name,connected-at-display,Pico processes,Pico 进程
-SystemInformer/options.c,3975,COLOR_ITEM.description,connected-at-display,Processes that belong to the Windows subsystem for Linux.,属于适用于 Linux 的 Windows 子系统的进程。
-SystemInformer/options.c,3976,COLOR_ITEM.name,connected-at-display,Immersive processes and DLLs,沉浸式进程和 DLL
-SystemInformer/options.c,3976,COLOR_ITEM.description,connected-at-display,Processes and DLLs that belong to a Modern UI app.,属于 Modern UI 应用的进程和 DLL。
-SystemInformer/options.c,3977,COLOR_ITEM.name,connected-at-display,Suspended processes and threads,已挂起的进程和线程
-SystemInformer/options.c,3977,COLOR_ITEM.description,connected-at-display,Processes and threads that are suspended from execution.,已暂停执行的进程和线程。
-SystemInformer/options.c,3978,COLOR_ITEM.name,connected-at-display,Partially suspended processes and threads,部分挂起的进程和线程
-SystemInformer/options.c,3978,COLOR_ITEM.description,connected-at-display,Processes and threads that are partially suspended from execution.,部分暂停执行的进程和线程。
-SystemInformer/options.c,3979,COLOR_ITEM.name,connected-at-display,.NET processes and DLLs,.NET 进程和 DLL
-SystemInformer/options.c,3979,COLOR_ITEM.description,connected-at-display,.NET (i.e. managed) processes and DLLs.,.NET（托管）进程和 DLL。
-SystemInformer/options.c,3980,COLOR_ITEM.name,connected-at-display,Packed processes,加壳进程
-SystemInformer/options.c,3980,COLOR_ITEM.description,connected-at-display,"Executables are sometimes ""packed"" to reduce their size.",某些可执行文件会通过“加壳”缩小体积。
-SystemInformer/options.c,3981,COLOR_ITEM.name,connected-at-display,Low process image coherency,进程映像一致性低
-SystemInformer/options.c,3981,COLOR_ITEM.description,connected-at-display,The image file backing the process has low coherency when compared to the mapped image.,进程对应的映像文件与已映射映像相比一致性较低。
-SystemInformer/options.c,3982,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
-SystemInformer/options.c,3982,COLOR_ITEM.description,connected-at-display,Threads that have made at least one GUI-related system call.,至少执行过一次图形界面相关系统调用的线程。
-SystemInformer/options.c,3983,COLOR_ITEM.name,connected-at-display,Suspended,已挂起
-SystemInformer/options.c,3983,COLOR_ITEM.description,connected-at-display,Highlight suspended threads in the Threads list.,在线程列表中高亮已挂起线程。
-SystemInformer/options.c,3984,COLOR_ITEM.name,connected-at-display,Delay execution,延迟执行
-SystemInformer/options.c,3984,COLOR_ITEM.description,connected-at-display,Highlight delay-execution waits in the Threads list.,在线程列表中高亮延迟执行等待。
-SystemInformer/options.c,3985,COLOR_ITEM.name,connected-at-display,User request,用户请求
-SystemInformer/options.c,3985,COLOR_ITEM.description,connected-at-display,Highlight user-request waits in the Threads list.,在线程列表中高亮用户请求等待。
-SystemInformer/options.c,3986,COLOR_ITEM.name,connected-at-display,Alert by thread ID,按线程 ID 警报
-SystemInformer/options.c,3986,COLOR_ITEM.description,connected-at-display,Highlight alert-by-thread-ID waits in the Threads list.,在线程列表中高亮按线程 ID 警报等待。
-SystemInformer/options.c,3987,COLOR_ITEM.name,connected-at-display,Queue,队列
-SystemInformer/options.c,3987,COLOR_ITEM.description,connected-at-display,Highlight queue waits in the Threads list.,在线程列表中高亮队列等待。
-SystemInformer/options.c,3988,COLOR_ITEM.name,connected-at-display,Executive,执行体
-SystemInformer/options.c,3988,COLOR_ITEM.description,connected-at-display,Highlight executive waits in the Threads list.,在线程列表中高亮执行体等待。
-SystemInformer/options.c,3989,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
-SystemInformer/options.c,3989,COLOR_ITEM.description,connected-at-display,Highlight GUI threads in the Threads list.,在线程列表中高亮图形界面线程。
-SystemInformer/options.c,3990,COLOR_ITEM.name,connected-at-display,Unknown process,未知进程
-SystemInformer/options.c,3990,COLOR_ITEM.description,connected-at-display,Highlight network items whose owning process is unknown.,高亮所属进程未知的网络项目。
-SystemInformer/options.c,3991,COLOR_ITEM.name,connected-at-display,Subsystem process,子系统进程
-SystemInformer/options.c,3991,COLOR_ITEM.description,connected-at-display,Highlight network items owned by subsystem processes.,高亮子系统进程拥有的网络项目。
-SystemInformer/options.c,3992,COLOR_ITEM.name,connected-at-display,Process environment,进程环境变量
-SystemInformer/options.c,3992,COLOR_ITEM.description,connected-at-display,Highlight process environment variables in the Environment page.,在环境页面中高亮进程环境变量。
-SystemInformer/options.c,3993,COLOR_ITEM.name,connected-at-display,User environment,用户环境变量
-SystemInformer/options.c,3993,COLOR_ITEM.description,connected-at-display,Highlight user environment variables in the Environment page.,在环境页面中高亮用户环境变量。
-SystemInformer/options.c,3994,COLOR_ITEM.name,connected-at-display,System environment,系统环境变量
-SystemInformer/options.c,3994,COLOR_ITEM.description,connected-at-display,Highlight system environment variables in the Environment page.,在环境页面中高亮系统环境变量。
-SystemInformer/options.c,3995,COLOR_ITEM.name,connected-at-display,CMD variables,CMD 变量
-SystemInformer/options.c,3995,COLOR_ITEM.description,connected-at-display,Highlight CMD-style environment variables in the Environment page.,在环境页面中高亮 CMD 风格的环境变量。
-SystemInformer/options.c,3996,COLOR_ITEM.name,connected-at-display,Default namespace,默认命名空间
-SystemInformer/options.c,3996,COLOR_ITEM.description,connected-at-display,Highlight providers in the default WMI namespace.,高亮默认 WMI 命名空间中的提供程序。
-SystemInformer/options.c,3997,COLOR_ITEM.name,connected-at-display,Enabled by default,默认启用
-SystemInformer/options.c,3997,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled by default.,默认启用的令牌组或特权。
-SystemInformer/options.c,3998,COLOR_ITEM.name,connected-at-display,Enabled,已启用
-SystemInformer/options.c,3998,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled.,已启用的令牌组或特权。
-SystemInformer/options.c,3999,COLOR_ITEM.name,connected-at-display,Disabled by default,默认禁用
-SystemInformer/options.c,3999,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled but enabled by default.,当前禁用但默认启用的令牌组或特权。
-SystemInformer/options.c,4000,COLOR_ITEM.name,connected-at-display,Disabled,已禁用
-SystemInformer/options.c,4000,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled.,已禁用的令牌组或特权。
-SystemInformer/options.c,4001,COLOR_ITEM.name,connected-at-display,Removed privilege,已移除特权
-SystemInformer/options.c,4001,COLOR_ITEM.description,connected-at-display,Token privileges that have been removed.,已移除的令牌特权。
-SystemInformer/options.c,4002,COLOR_ITEM.name,connected-at-display,Elevated,已提升权限
-SystemInformer/options.c,4002,COLOR_ITEM.description,connected-at-display,Token groups or privileges that cause the token to report as elevated.,使令牌报告为已提升权限的组或特权。
-SystemInformer/options.c,4003,COLOR_ITEM.name,connected-at-display,Dangerous flag,危险标志
-SystemInformer/options.c,4003,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are enabled.,令牌中已启用的危险标志。
-SystemInformer/options.c,4004,COLOR_ITEM.name,connected-at-display,Normal flag,正常标志
-SystemInformer/options.c,4004,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are disabled.,令牌中已禁用的危险标志。
-SystemInformer/options.c,4005,COLOR_ITEM.name,connected-at-display,Private pages,私有页面
-SystemInformer/options.c,4005,COLOR_ITEM.description,connected-at-display,Highlight private pages in the Memory list.,在内存列表中高亮私有页面。
-SystemInformer/options.c,4006,COLOR_ITEM.name,connected-at-display,System pages,系统页面
-SystemInformer/options.c,4006,COLOR_ITEM.description,connected-at-display,Highlight system image pages in the Memory list.,在内存列表中高亮系统映像页面。
-SystemInformer/options.c,4007,COLOR_ITEM.name,connected-at-display,CFG pages,CFG 页面
-SystemInformer/options.c,4007,COLOR_ITEM.description,connected-at-display,Highlight CFG bitmap pages in the Memory list.,在内存列表中高亮 CFG 位图页面。
-SystemInformer/options.c,4008,COLOR_ITEM.name,connected-at-display,Execute pages,可执行页面
-SystemInformer/options.c,4008,COLOR_ITEM.description,connected-at-display,Highlight executable pages in the Memory list.,在内存列表中高亮可执行页面。
-SystemInformer/options.c,4009,COLOR_ITEM.name,connected-at-display,Untrusted modules,不可信模块
-SystemInformer/options.c,4009,COLOR_ITEM.description,connected-at-display,Modules that are not digitally signed or otherwise untrusted.,没有数字签名或因其他原因不可信的模块。
-SystemInformer/options.c,4010,COLOR_ITEM.name,connected-at-display,Low image coherency,映像一致性低
-SystemInformer/options.c,4010,COLOR_ITEM.description,connected-at-display,Modules whose backing image file has low coherency.,对应映像文件一致性较低的模块。
-SystemInformer/options.c,4011,COLOR_ITEM.name,connected-at-display,.NET modules,.NET 模块
-SystemInformer/options.c,4011,COLOR_ITEM.description,connected-at-display,Modules that contain managed .NET code.,包含托管 .NET 代码的模块。
-SystemInformer/options.c,4012,COLOR_ITEM.name,connected-at-display,Immersive modules,沉浸式模块
-SystemInformer/options.c,4012,COLOR_ITEM.description,connected-at-display,Modules associated with app-container or immersive applications.,与应用容器或沉浸式应用关联的模块。
-SystemInformer/options.c,4013,COLOR_ITEM.name,connected-at-display,Relocated modules,已重定位模块
-SystemInformer/options.c,4013,COLOR_ITEM.description,connected-at-display,Modules that were not loaded at their preferred image base.,未加载到首选映像基址的模块。
-SystemInformer/options.c,4014,COLOR_ITEM.name,connected-at-display,Known DLLs,已知 DLL
-SystemInformer/options.c,4014,COLOR_ITEM.description,connected-at-display,Modules loaded from the KnownDLLs image set.,从 KnownDLLs 映像集合加载的模块。
-SystemInformer/options.c,4015,COLOR_ITEM.name,connected-at-display,Native modules,原生模块
-SystemInformer/options.c,4015,COLOR_ITEM.description,connected-at-display,"Standard loaded native modules, including trusted Microsoft modules.",标准的已加载原生模块，包括可信的 Microsoft 模块。
-SystemInformer/options.c,4016,COLOR_ITEM.name,connected-at-display,Mapped modules,映射模块
-SystemInformer/options.c,4016,COLOR_ITEM.description,connected-at-display,"Mapped files, mapped images, and enclave modules.",映射文件、映射映像和安全区模块。
-SystemInformer/options.c,4017,COLOR_ITEM.name,connected-at-display,Relocated DLLs,已重定位 DLL
-SystemInformer/options.c,4017,COLOR_ITEM.description,connected-at-display,DLLs that were not loaded at their preferred image bases.,未加载到首选映像基址的 DLL。
-SystemInformer/options.c,4018,COLOR_ITEM.name,connected-at-display,Protected handles,受保护句柄
-SystemInformer/options.c,4018,COLOR_ITEM.description,connected-at-display,Handles that are protected from being closed.,受到关闭保护的句柄。
-SystemInformer/options.c,4019,COLOR_ITEM.name,connected-at-display,Protected processes,受保护进程
-SystemInformer/options.c,4019,COLOR_ITEM.description,connected-at-display,Processes with built-in protection levels.,具有内置保护级别的进程。
-SystemInformer/options.c,4020,COLOR_ITEM.name,connected-at-display,Inheritable handles,可继承句柄
-SystemInformer/options.c,4020,COLOR_ITEM.description,connected-at-display,Handles that can be inherited by child processes.,可由子进程继承的句柄。
-SystemInformer/options.c,4021,COLOR_ITEM.name,connected-at-display,Filtered processes,受筛选进程
-SystemInformer/options.c,4021,COLOR_ITEM.description,connected-at-display,Processes that are protected by handle object callbacks.,受句柄对象回调保护的进程。
-SystemInformer/options.c,4022,COLOR_ITEM.name,connected-at-display,Untrusted DLLs and Services,不可信 DLL 和服务
-SystemInformer/options.c,4022,COLOR_ITEM.description,connected-at-display,Services and DLLs which are not digitally signed.,没有数字签名的服务和 DLL。
-SystemInformer/options.c,4023,COLOR_ITEM.name,connected-at-display,Disabled Services,已禁用服务
-SystemInformer/options.c,4023,COLOR_ITEM.description,connected-at-display,Services which have been disabled.,已禁用的服务。
-SystemInformer/options.c,4025,COLOR_ITEM.name,connected-at-display,Power efficiency,能效
-SystemInformer/options.c,4025,COLOR_ITEM.description,connected-at-display,Processes and threads with power efficiency.,使用能效模式的进程和线程。
-SystemInformer/options.c,4620,COLOR_ITEM.name,connected-at-display,CPU kernel,CPU 内核
-SystemInformer/options.c,4620,COLOR_ITEM.description,connected-at-display,CPU kernel,CPU 内核
-SystemInformer/options.c,4621,COLOR_ITEM.name,connected-at-display,CPU user,CPU 用户
-SystemInformer/options.c,4621,COLOR_ITEM.description,connected-at-display,CPU user,CPU 用户
-SystemInformer/options.c,4622,COLOR_ITEM.name,connected-at-display,I/O R+O,I/O 读取及其他
-SystemInformer/options.c,4622,COLOR_ITEM.description,connected-at-display,I/O R+O,I/O 读取及其他
-SystemInformer/options.c,4623,COLOR_ITEM.name,connected-at-display,I/O W,I/O 写入
-SystemInformer/options.c,4623,COLOR_ITEM.description,connected-at-display,I/O W,I/O 写入
-SystemInformer/options.c,4624,COLOR_ITEM.name,connected-at-display,Private bytes,私有字节数
-SystemInformer/options.c,4624,COLOR_ITEM.description,connected-at-display,Private bytes,私有字节数
-SystemInformer/options.c,4625,COLOR_ITEM.name,connected-at-display,Physical memory,物理内存
-SystemInformer/options.c,4625,COLOR_ITEM.description,connected-at-display,Physical memory,物理内存
-SystemInformer/options.c,4626,COLOR_ITEM.name,connected-at-display,Power usage,功耗
-SystemInformer/options.c,4626,COLOR_ITEM.description,connected-at-display,Power usage,功耗
-SystemInformer/options.c,4627,COLOR_ITEM.name,connected-at-display,Temperature,温度
-SystemInformer/options.c,4627,COLOR_ITEM.description,connected-at-display,Temperature,温度
-SystemInformer/options.c,4628,COLOR_ITEM.name,connected-at-display,Fan RPM,风扇转速
-SystemInformer/options.c,4628,COLOR_ITEM.description,connected-at-display,Fan RPM,风扇转速
-SystemInformer/options.c,4374,TrayIconNotifyItems,connected-at-display,New processes,新建进程
-SystemInformer/options.c,4375,TrayIconNotifyItems,connected-at-display,Terminated processes,已终止进程
-SystemInformer/options.c,4376,TrayIconNotifyItems,connected-at-display,New services,新建服务
-SystemInformer/options.c,4377,TrayIconNotifyItems,connected-at-display,Started services,已启动服务
-SystemInformer/options.c,4378,TrayIconNotifyItems,connected-at-display,Stopped services,已停止服务
-SystemInformer/options.c,4379,TrayIconNotifyItems,connected-at-display,Deleted services,已删除服务
-SystemInformer/options.c,4380,TrayIconNotifyItems,connected-at-display,Modified services,已修改服务
-SystemInformer/options.c,4381,TrayIconNotifyItems,connected-at-display,Arrived devices,已连接设备
-SystemInformer/options.c,4382,TrayIconNotifyItems,connected-at-display,Removed devices,已移除设备
-plugins/ToolStatus/toolbar.c,1175,ToolbarGetText,connected-at-display,Refresh,刷新
-plugins/ToolStatus/toolbar.c,1177,ToolbarGetText,connected-at-display,Pause refreshing,暂停刷新
-plugins/ToolStatus/toolbar.c,1177,ToolbarGetText,connected-at-display,Resume refreshing,恢复刷新
-plugins/ToolStatus/toolbar.c,1179,ToolbarGetText,connected-at-display,Options,选项
-plugins/ToolStatus/toolbar.c,1181,ToolbarGetText,connected-at-display,Find handles or DLLs,查找句柄或 DLL
-plugins/ToolStatus/toolbar.c,1183,ToolbarGetText,connected-at-display,System information,系统信息
-plugins/ToolStatus/toolbar.c,1185,ToolbarGetText,connected-at-display,Find window,查找窗口
-plugins/ToolStatus/toolbar.c,1187,ToolbarGetText,connected-at-display,Find window and thread,查找窗口及线程
-plugins/ToolStatus/toolbar.c,1189,ToolbarGetText,connected-at-display,Find window and kill,查找窗口并终止进程
-plugins/ToolStatus/toolbar.c,1191,ToolbarGetText,connected-at-display,Always on top,窗口置顶
-plugins/ToolStatus/toolbar.c,1193,ToolbarGetText,connected-at-display,Computer,计算机
-plugins/ToolStatus/toolbar.c,1195,ToolbarGetText,connected-at-display,Show details for all processes,显示所有进程的详细信息
-plugins/ToolStatus/toolbar.c,1197,ToolbarGetText,connected-at-display,Find,查找
-plugins/ToolStatus/toolbar.c,1200,ToolbarGetText,connected-at-display,ERROR,错误
+SystemInformer/options.c,3949,COLOR_ITEM.name,connected-at-display,Own processes,当前用户进程
+SystemInformer/options.c,3949,COLOR_ITEM.description,connected-at-display,Processes running under the same user account as System Informer.,与 System Informer 使用同一用户账户运行的进程。
+SystemInformer/options.c,3950,COLOR_ITEM.name,connected-at-display,System processes,系统进程
+SystemInformer/options.c,3950,COLOR_ITEM.description,connected-at-display,Processes running under the NT AUTHORITY\SYSTEM user account.,以 NT AUTHORITY\SYSTEM 用户账户运行的进程。
+SystemInformer/options.c,3951,COLOR_ITEM.name,connected-at-display,Service processes,服务进程
+SystemInformer/options.c,3951,COLOR_ITEM.description,connected-at-display,Processes which host one or more services.,承载一个或多个服务的进程。
+SystemInformer/options.c,3952,COLOR_ITEM.name,connected-at-display,Background processes,后台进程
+SystemInformer/options.c,3952,COLOR_ITEM.description,connected-at-display,Processes with a background scheduling priority.,具有后台调度优先级的进程。
+SystemInformer/options.c,3953,COLOR_ITEM.name,connected-at-display,Job processes,作业进程
+SystemInformer/options.c,3953,COLOR_ITEM.description,connected-at-display,Processes associated with a job.,与作业关联的进程。
+SystemInformer/options.c,3955,COLOR_ITEM.name,connected-at-display,32-bit processes,32 位进程
+SystemInformer/options.c,3955,COLOR_ITEM.description,connected-at-display,"Processes running under WOW64, i.e. 32-bit.",在 WOW64 下运行的 32 位进程。
+SystemInformer/options.c,3957,COLOR_ITEM.name,connected-at-display,Debugged processes,被调试的进程
+SystemInformer/options.c,3957,COLOR_ITEM.description,connected-at-display,Processes that are currently being debugged.,当前正在被调试的进程。
+SystemInformer/options.c,3958,COLOR_ITEM.name,connected-at-display,Elevated processes,已提升权限的进程
+SystemInformer/options.c,3958,COLOR_ITEM.description,connected-at-display,Processes with full privileges on a system with UAC enabled.,在启用 UAC 的系统上具有完整权限的进程。
+SystemInformer/options.c,3959,COLOR_ITEM.name,connected-at-display,UIAccess processes,UIAccess 进程
+SystemInformer/options.c,3959,COLOR_ITEM.description,connected-at-display,Processes with UIAccess privileges.,具有 UIAccess 权限的进程。
+SystemInformer/options.c,3960,COLOR_ITEM.name,connected-at-display,Pico processes,Pico 进程
+SystemInformer/options.c,3960,COLOR_ITEM.description,connected-at-display,Processes that belong to the Windows subsystem for Linux.,属于适用于 Linux 的 Windows 子系统的进程。
+SystemInformer/options.c,3961,COLOR_ITEM.name,connected-at-display,Immersive processes and DLLs,沉浸式进程和 DLL
+SystemInformer/options.c,3961,COLOR_ITEM.description,connected-at-display,Processes and DLLs that belong to a Modern UI app.,属于 Modern UI 应用的进程和 DLL。
+SystemInformer/options.c,3962,COLOR_ITEM.name,connected-at-display,Suspended processes and threads,已挂起的进程和线程
+SystemInformer/options.c,3962,COLOR_ITEM.description,connected-at-display,Processes and threads that are suspended from execution.,已暂停执行的进程和线程。
+SystemInformer/options.c,3963,COLOR_ITEM.name,connected-at-display,Partially suspended processes and threads,部分挂起的进程和线程
+SystemInformer/options.c,3963,COLOR_ITEM.description,connected-at-display,Processes and threads that are partially suspended from execution.,部分暂停执行的进程和线程。
+SystemInformer/options.c,3964,COLOR_ITEM.name,connected-at-display,.NET processes and DLLs,.NET 进程和 DLL
+SystemInformer/options.c,3964,COLOR_ITEM.description,connected-at-display,.NET (i.e. managed) processes and DLLs.,.NET（托管）进程和 DLL。
+SystemInformer/options.c,3965,COLOR_ITEM.name,connected-at-display,Packed processes,加壳进程
+SystemInformer/options.c,3965,COLOR_ITEM.description,connected-at-display,"Executables are sometimes ""packed"" to reduce their size.",某些可执行文件会通过“加壳”缩小体积。
+SystemInformer/options.c,3966,COLOR_ITEM.name,connected-at-display,Low process image coherency,进程映像一致性低
+SystemInformer/options.c,3966,COLOR_ITEM.description,connected-at-display,The image file backing the process has low coherency when compared to the mapped image.,进程对应的映像文件与已映射映像相比一致性较低。
+SystemInformer/options.c,3967,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
+SystemInformer/options.c,3967,COLOR_ITEM.description,connected-at-display,Threads that have made at least one GUI-related system call.,至少执行过一次图形界面相关系统调用的线程。
+SystemInformer/options.c,3968,COLOR_ITEM.name,connected-at-display,Suspended,已挂起
+SystemInformer/options.c,3968,COLOR_ITEM.description,connected-at-display,Highlight suspended threads in the Threads list.,在线程列表中高亮已挂起线程。
+SystemInformer/options.c,3969,COLOR_ITEM.name,connected-at-display,Delay execution,延迟执行
+SystemInformer/options.c,3969,COLOR_ITEM.description,connected-at-display,Highlight delay-execution waits in the Threads list.,在线程列表中高亮延迟执行等待。
+SystemInformer/options.c,3970,COLOR_ITEM.name,connected-at-display,User request,用户请求
+SystemInformer/options.c,3970,COLOR_ITEM.description,connected-at-display,Highlight user-request waits in the Threads list.,在线程列表中高亮用户请求等待。
+SystemInformer/options.c,3971,COLOR_ITEM.name,connected-at-display,Alert by thread ID,按线程 ID 警报
+SystemInformer/options.c,3971,COLOR_ITEM.description,connected-at-display,Highlight alert-by-thread-ID waits in the Threads list.,在线程列表中高亮按线程 ID 警报等待。
+SystemInformer/options.c,3972,COLOR_ITEM.name,connected-at-display,Queue,队列
+SystemInformer/options.c,3972,COLOR_ITEM.description,connected-at-display,Highlight queue waits in the Threads list.,在线程列表中高亮队列等待。
+SystemInformer/options.c,3973,COLOR_ITEM.name,connected-at-display,Executive,执行体
+SystemInformer/options.c,3973,COLOR_ITEM.description,connected-at-display,Highlight executive waits in the Threads list.,在线程列表中高亮执行体等待。
+SystemInformer/options.c,3974,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
+SystemInformer/options.c,3974,COLOR_ITEM.description,connected-at-display,Highlight GUI threads in the Threads list.,在线程列表中高亮图形界面线程。
+SystemInformer/options.c,3975,COLOR_ITEM.name,connected-at-display,Unknown process,未知进程
+SystemInformer/options.c,3975,COLOR_ITEM.description,connected-at-display,Highlight network items whose owning process is unknown.,高亮所属进程未知的网络项目。
+SystemInformer/options.c,3976,COLOR_ITEM.name,connected-at-display,Subsystem process,子系统进程
+SystemInformer/options.c,3976,COLOR_ITEM.description,connected-at-display,Highlight network items owned by subsystem processes.,高亮子系统进程拥有的网络项目。
+SystemInformer/options.c,3977,COLOR_ITEM.name,connected-at-display,Process environment,进程环境变量
+SystemInformer/options.c,3977,COLOR_ITEM.description,connected-at-display,Highlight process environment variables in the Environment page.,在环境页面中高亮进程环境变量。
+SystemInformer/options.c,3978,COLOR_ITEM.name,connected-at-display,User environment,用户环境变量
+SystemInformer/options.c,3978,COLOR_ITEM.description,connected-at-display,Highlight user environment variables in the Environment page.,在环境页面中高亮用户环境变量。
+SystemInformer/options.c,3979,COLOR_ITEM.name,connected-at-display,System environment,系统环境变量
+SystemInformer/options.c,3979,COLOR_ITEM.description,connected-at-display,Highlight system environment variables in the Environment page.,在环境页面中高亮系统环境变量。
+SystemInformer/options.c,3980,COLOR_ITEM.name,connected-at-display,CMD variables,CMD 变量
+SystemInformer/options.c,3980,COLOR_ITEM.description,connected-at-display,Highlight CMD-style environment variables in the Environment page.,在环境页面中高亮 CMD 风格的环境变量。
+SystemInformer/options.c,3981,COLOR_ITEM.name,connected-at-display,Default namespace,默认命名空间
+SystemInformer/options.c,3981,COLOR_ITEM.description,connected-at-display,Highlight providers in the default WMI namespace.,高亮默认 WMI 命名空间中的提供程序。
+SystemInformer/options.c,3982,COLOR_ITEM.name,connected-at-display,Enabled by default,默认启用
+SystemInformer/options.c,3982,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled by default.,默认启用的令牌组或特权。
+SystemInformer/options.c,3983,COLOR_ITEM.name,connected-at-display,Enabled,已启用
+SystemInformer/options.c,3983,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled.,已启用的令牌组或特权。
+SystemInformer/options.c,3984,COLOR_ITEM.name,connected-at-display,Disabled by default,默认禁用
+SystemInformer/options.c,3984,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled but enabled by default.,当前禁用但默认启用的令牌组或特权。
+SystemInformer/options.c,3985,COLOR_ITEM.name,connected-at-display,Disabled,已禁用
+SystemInformer/options.c,3985,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled.,已禁用的令牌组或特权。
+SystemInformer/options.c,3986,COLOR_ITEM.name,connected-at-display,Removed privilege,已移除特权
+SystemInformer/options.c,3986,COLOR_ITEM.description,connected-at-display,Token privileges that have been removed.,已移除的令牌特权。
+SystemInformer/options.c,3987,COLOR_ITEM.name,connected-at-display,Elevated,已提升权限
+SystemInformer/options.c,3987,COLOR_ITEM.description,connected-at-display,Token groups or privileges that cause the token to report as elevated.,使令牌报告为已提升权限的组或特权。
+SystemInformer/options.c,3988,COLOR_ITEM.name,connected-at-display,Dangerous flag,危险标志
+SystemInformer/options.c,3988,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are enabled.,令牌中已启用的危险标志。
+SystemInformer/options.c,3989,COLOR_ITEM.name,connected-at-display,Normal flag,正常标志
+SystemInformer/options.c,3989,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are disabled.,令牌中已禁用的危险标志。
+SystemInformer/options.c,3990,COLOR_ITEM.name,connected-at-display,Private pages,私有页面
+SystemInformer/options.c,3990,COLOR_ITEM.description,connected-at-display,Highlight private pages in the Memory list.,在内存列表中高亮私有页面。
+SystemInformer/options.c,3991,COLOR_ITEM.name,connected-at-display,System pages,系统页面
+SystemInformer/options.c,3991,COLOR_ITEM.description,connected-at-display,Highlight system image pages in the Memory list.,在内存列表中高亮系统映像页面。
+SystemInformer/options.c,3992,COLOR_ITEM.name,connected-at-display,CFG pages,CFG 页面
+SystemInformer/options.c,3992,COLOR_ITEM.description,connected-at-display,Highlight CFG bitmap pages in the Memory list.,在内存列表中高亮 CFG 位图页面。
+SystemInformer/options.c,3993,COLOR_ITEM.name,connected-at-display,Execute pages,可执行页面
+SystemInformer/options.c,3993,COLOR_ITEM.description,connected-at-display,Highlight executable pages in the Memory list.,在内存列表中高亮可执行页面。
+SystemInformer/options.c,3994,COLOR_ITEM.name,connected-at-display,Untrusted modules,不可信模块
+SystemInformer/options.c,3994,COLOR_ITEM.description,connected-at-display,Modules that are not digitally signed or otherwise untrusted.,没有数字签名或因其他原因不可信的模块。
+SystemInformer/options.c,3995,COLOR_ITEM.name,connected-at-display,Low image coherency,映像一致性低
+SystemInformer/options.c,3995,COLOR_ITEM.description,connected-at-display,Modules whose backing image file has low coherency.,对应映像文件一致性较低的模块。
+SystemInformer/options.c,3996,COLOR_ITEM.name,connected-at-display,.NET modules,.NET 模块
+SystemInformer/options.c,3996,COLOR_ITEM.description,connected-at-display,Modules that contain managed .NET code.,包含托管 .NET 代码的模块。
+SystemInformer/options.c,3997,COLOR_ITEM.name,connected-at-display,Immersive modules,沉浸式模块
+SystemInformer/options.c,3997,COLOR_ITEM.description,connected-at-display,Modules associated with app-container or immersive applications.,与应用容器或沉浸式应用关联的模块。
+SystemInformer/options.c,3998,COLOR_ITEM.name,connected-at-display,Relocated modules,已重定位模块
+SystemInformer/options.c,3998,COLOR_ITEM.description,connected-at-display,Modules that were not loaded at their preferred image base.,未加载到首选映像基址的模块。
+SystemInformer/options.c,3999,COLOR_ITEM.name,connected-at-display,Known DLLs,已知 DLL
+SystemInformer/options.c,3999,COLOR_ITEM.description,connected-at-display,Modules loaded from the KnownDLLs image set.,从 KnownDLLs 映像集合加载的模块。
+SystemInformer/options.c,4000,COLOR_ITEM.name,connected-at-display,Native modules,原生模块
+SystemInformer/options.c,4000,COLOR_ITEM.description,connected-at-display,"Standard loaded native modules, including trusted Microsoft modules.",标准的已加载原生模块，包括可信的 Microsoft 模块。
+SystemInformer/options.c,4001,COLOR_ITEM.name,connected-at-display,Mapped modules,映射模块
+SystemInformer/options.c,4001,COLOR_ITEM.description,connected-at-display,"Mapped files, mapped images, and enclave modules.",映射文件、映射映像和安全区模块。
+SystemInformer/options.c,4002,COLOR_ITEM.name,connected-at-display,Relocated DLLs,已重定位 DLL
+SystemInformer/options.c,4002,COLOR_ITEM.description,connected-at-display,DLLs that were not loaded at their preferred image bases.,未加载到首选映像基址的 DLL。
+SystemInformer/options.c,4003,COLOR_ITEM.name,connected-at-display,Protected handles,受保护句柄
+SystemInformer/options.c,4003,COLOR_ITEM.description,connected-at-display,Handles that are protected from being closed.,受到关闭保护的句柄。
+SystemInformer/options.c,4004,COLOR_ITEM.name,connected-at-display,Protected processes,受保护进程
+SystemInformer/options.c,4004,COLOR_ITEM.description,connected-at-display,Processes with built-in protection levels.,具有内置保护级别的进程。
+SystemInformer/options.c,4005,COLOR_ITEM.name,connected-at-display,Inheritable handles,可继承句柄
+SystemInformer/options.c,4005,COLOR_ITEM.description,connected-at-display,Handles that can be inherited by child processes.,可由子进程继承的句柄。
+SystemInformer/options.c,4006,COLOR_ITEM.name,connected-at-display,Filtered processes,受筛选进程
+SystemInformer/options.c,4006,COLOR_ITEM.description,connected-at-display,Processes that are protected by handle object callbacks.,受句柄对象回调保护的进程。
+SystemInformer/options.c,4007,COLOR_ITEM.name,connected-at-display,Untrusted DLLs and Services,不可信 DLL 和服务
+SystemInformer/options.c,4007,COLOR_ITEM.description,connected-at-display,Services and DLLs which are not digitally signed.,没有数字签名的服务和 DLL。
+SystemInformer/options.c,4008,COLOR_ITEM.name,connected-at-display,Disabled Services,已禁用服务
+SystemInformer/options.c,4008,COLOR_ITEM.description,connected-at-display,Services which have been disabled.,已禁用的服务。
+SystemInformer/options.c,4010,COLOR_ITEM.name,connected-at-display,Power efficiency,能效
+SystemInformer/options.c,4010,COLOR_ITEM.description,connected-at-display,Processes and threads with power efficiency.,使用能效模式的进程和线程。
+SystemInformer/options.c,4359,TrayIconNotifyItems,connected-at-display,New processes,新建进程
+SystemInformer/options.c,4360,TrayIconNotifyItems,connected-at-display,Terminated processes,已终止进程
+SystemInformer/options.c,4361,TrayIconNotifyItems,connected-at-display,New services,新建服务
+SystemInformer/options.c,4362,TrayIconNotifyItems,connected-at-display,Started services,已启动服务
+SystemInformer/options.c,4363,TrayIconNotifyItems,connected-at-display,Stopped services,已停止服务
+SystemInformer/options.c,4364,TrayIconNotifyItems,connected-at-display,Deleted services,已删除服务
+SystemInformer/options.c,4365,TrayIconNotifyItems,connected-at-display,Modified services,已修改服务
+SystemInformer/options.c,4366,TrayIconNotifyItems,connected-at-display,Arrived devices,已连接设备
+SystemInformer/options.c,4367,TrayIconNotifyItems,connected-at-display,Removed devices,已移除设备
+plugins/ToolStatus/toolbar.c,1183,ToolbarGetText,connected-at-display,Refresh,刷新
+plugins/ToolStatus/toolbar.c,1185,ToolbarGetText,connected-at-display,Pause refreshing,暂停刷新
+plugins/ToolStatus/toolbar.c,1185,ToolbarGetText,connected-at-display,Resume refreshing,恢复刷新
+plugins/ToolStatus/toolbar.c,1187,ToolbarGetText,connected-at-display,Options,选项
+plugins/ToolStatus/toolbar.c,1189,ToolbarGetText,connected-at-display,Find handles or DLLs,查找句柄或 DLL
+plugins/ToolStatus/toolbar.c,1191,ToolbarGetText,connected-at-display,System information,系统信息
+plugins/ToolStatus/toolbar.c,1193,ToolbarGetText,connected-at-display,Find window,查找窗口
+plugins/ToolStatus/toolbar.c,1195,ToolbarGetText,connected-at-display,Find window and thread,查找窗口及线程
+plugins/ToolStatus/toolbar.c,1197,ToolbarGetText,connected-at-display,Find window and kill,查找窗口并终止进程
+plugins/ToolStatus/toolbar.c,1199,ToolbarGetText,connected-at-display,Always on top,窗口置顶
+plugins/ToolStatus/toolbar.c,1201,ToolbarGetText,connected-at-display,Computer,计算机
+plugins/ToolStatus/toolbar.c,1203,ToolbarGetText,connected-at-display,Show details for all processes,显示所有进程的详细信息
+plugins/ToolStatus/toolbar.c,1205,ToolbarGetText,connected-at-display,Find,查找
+plugins/ToolStatus/toolbar.c,1208,ToolbarGetText,connected-at-display,ERROR,错误
 plugins/ToolStatus/statusbar.c,160,StatusBarGetText,connected-at-display,CPU usage,CPU 使用率
 plugins/ToolStatus/statusbar.c,162,StatusBarGetText,connected-at-display,Physical memory,物理内存
 plugins/ToolStatus/statusbar.c,164,StatusBarGetText,connected-at-display,Number of processes,进程数
@@ -466,35 +448,35 @@ plugins/ExtendedTools/main.c,1727,plugin.DisplayName,connected-at-display,Extend
 plugins/ExtendedTools/main.c,1728,plugin.Description,connected-at-display,"Extended functionality for Windows 7 and above, including ETW, GPU, Disk and Firewall monitoring tabs.",提供 Windows 7 及以上版本的扩展功能，包括 ETW、GPU、磁盘和防火墙监控页面。
 plugins/HardwareDevices/main.c,880,plugin.DisplayName,connected-at-display,Hardware Devices,硬件设备
 plugins/HardwareDevices/main.c,881,plugin.Description,connected-at-display,Plugin for monitoring hardware devices like Disk drives and Network adapters via the System Information window.,通过系统信息窗口监控磁盘驱动器、网络适配器等硬件设备。
-plugins/NetworkTools/main.c,1066,plugin.DisplayName,connected-at-display,Network Tools,网络工具
-plugins/NetworkTools/main.c,1067,plugin.Description,connected-at-display,"Provides ping, traceroute and whois for network connections.",为网络连接提供 Ping、路由跟踪和 Whois 功能。
-plugins/OnlineChecks/main.c,1222,plugin.DisplayName,connected-at-display,Online Checks,在线检查
-plugins/OnlineChecks/main.c,1223,plugin.Description,connected-at-display,Allows files to be checked with online services.,使用在线服务检查文件。
-plugins/ToolStatus/main.c,2228,plugin.DisplayName,connected-at-display,Toolbar and Status Bar,工具栏和状态栏
-plugins/ToolStatus/main.c,2229,plugin.Description,connected-at-display,"Adds a Toolbar, Status Bar and Search box.",添加工具栏、状态栏和搜索框。
+plugins/NetworkTools/main.c,1089,plugin.DisplayName,connected-at-display,Network Tools,网络工具
+plugins/NetworkTools/main.c,1090,plugin.Description,connected-at-display,"Provides ping, traceroute and whois for network connections.",为网络连接提供 Ping、路由跟踪和 Whois 功能。
+plugins/OnlineChecks/main.c,1265,plugin.DisplayName,connected-at-display,Online Checks,在线检查
+plugins/OnlineChecks/main.c,1266,plugin.Description,connected-at-display,Allows files to be checked with online services.,使用在线服务检查文件。
+plugins/ToolStatus/main.c,2229,plugin.DisplayName,connected-at-display,Toolbar and Status Bar,工具栏和状态栏
+plugins/ToolStatus/main.c,2230,plugin.Description,connected-at-display,"Adds a Toolbar, Status Bar and Search box.",添加工具栏、状态栏和搜索框。
 plugins/Updater/main.c,230,plugin.DisplayName,connected-at-display,Update Checker,更新检查器
 plugins/Updater/main.c,231,plugin.Description,connected-at-display,Plugin for checking new System Informer releases via the Help menu.,通过帮助菜单检查 System Informer 的新版本。
 plugins/UserNotes/main.c,2992,plugin.DisplayName,connected-at-display,User Notes,用户备注
 plugins/UserNotes/main.c,2993,plugin.Description,connected-at-display,"Allows the user to add comments for processes and services, save process priority and affinity, highlight individual processes and show processes collapsed by default.",为进程和服务添加备注，保存进程优先级与关联性，高亮单个进程，并设置进程默认折叠。
 plugins/WindowExplorer/main.c,299,plugin.DisplayName,connected-at-display,Window Explorer,窗口浏览器
 plugins/WindowExplorer/main.c,300,plugin.Description,connected-at-display,View and manipulate windows.,查看和操作窗口。
-phlib/controls/graphbar.c,60,memory graph legend,connected-at-display,Hardware Reserved,硬件保留
-phlib/controls/graphbar.c,63,memory graph legend,connected-at-display,In Use,使用中
-phlib/controls/graphbar.c,66,memory graph legend,connected-at-display,Modified,已修改
-phlib/controls/graphbar.c,69,memory graph legend,connected-at-display,Standby,备用
-phlib/controls/graphbar.c,72,memory graph legend,connected-at-display,Free,空闲
+phlib/controls/graphbar.c,61,memory graph legend,connected-at-display,Hardware Reserved,硬件保留
+phlib/controls/graphbar.c,64,memory graph legend,connected-at-display,In Use,使用中
+phlib/controls/graphbar.c,67,memory graph legend,connected-at-display,Modified,已修改
+phlib/controls/graphbar.c,70,memory graph legend,connected-at-display,Standby,备用
+phlib/controls/graphbar.c,73,memory graph legend,connected-at-display,Free,空闲
 plugins/AgentTools/consent.c,689,session policy selector,connected-at-display,Authorization this session:,本次会话授权：
 plugins/AgentTools/consent.c,690,session policy selector,connected-at-display,This session:,本次会话：
 plugins/AgentTools/consent.c,691,session policy selector,connected-at-display,Ask every time,每次询问
 plugins/AgentTools/consent.c,691,session policy selector,connected-at-display,Allow for this session,在本次会话中允许
 plugins/AgentTools/consent.c,691,session policy selector,connected-at-display,Delegate to client,交由客户端确认
-plugins/OnlineChecks/main.c,704,online scan display state,connected-at-display,Scanning...,正在扫描...
-plugins/OnlineChecks/main.c,704,online scan display state,connected-at-display,Unauthorized,未授权
-plugins/OnlineChecks/main.c,704,online scan display state,connected-at-display,Clean,未检出威胁
-plugins/OnlineChecks/main.c,704,online scan display state,connected-at-display,Unknown,未知
-plugins/OnlineChecks/main.c,705,online scan display state,connected-at-display,Rate limited...,请求频率受限...
-plugins/OnlineChecks/main.c,705,online scan display state,connected-at-display,File too large,文件过大
-plugins/OnlineChecks/main.c,705,online scan display state,connected-at-display,Submitting...,正在提交...
+plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Scanning...,正在扫描...
+plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Unauthorized,未授权
+plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Clean,未检出威胁
+plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Unknown,未知
+plugins/OnlineChecks/main.c,749,online scan display state,connected-at-display,Rate limited...,请求频率受限...
+plugins/OnlineChecks/main.c,749,online scan display state,connected-at-display,File too large,文件过大
+plugins/OnlineChecks/main.c,749,online scan display state,connected-at-display,Submitting...,正在提交...
 plugins/AgentTools/schema.c,18,agent action.Verb,connected-at-display,connect,连接
 plugins/AgentTools/schema.c,18,agent action.Headline,connected-at-display,Allow this agent to connect to System Informer,允许此智能体连接到 System Informer
 plugins/AgentTools/schema.c,23,agent action.Verb,connected-at-display,list processes,列出进程
@@ -790,13 +772,13 @@ SystemInformer/memlist.c,655,memory UI adapter,connected-at-display,Silo shared 
 SystemInformer/memlist.c,657,memory UI adapter,connected-at-display,Telemetry coverage map,遥测覆盖映射
 SystemInformer/memlist.c,663,memory UI adapter,connected-at-display,Desktop heap,桌面堆
 SystemInformer/memlist.c,665,memory UI adapter,connected-at-display,Shadow stack (thread %lu),影子栈（线程 %lu）
-SystemInformer/heapinfo.c,371,heap class display,connected-at-display,Process Heap,进程堆
-SystemInformer/heapinfo.c,373,heap class display,connected-at-display,Private Heap,私有堆
-SystemInformer/heapinfo.c,375,heap class display,connected-at-display,Kernel Heap,内核堆
-SystemInformer/heapinfo.c,377,heap class display,connected-at-display,GDI Heap,GDI 堆
-SystemInformer/heapinfo.c,379,heap class display,connected-at-display,User Heap,用户堆
-SystemInformer/heapinfo.c,381,heap class display,connected-at-display,Console Heap,控制台堆
-SystemInformer/heapinfo.c,383,heap class display,connected-at-display,Desktop Heap,桌面堆
-SystemInformer/heapinfo.c,385,heap class display,connected-at-display,CSRSS Shared Heap,CSRSS 共享堆
-SystemInformer/heapinfo.c,387,heap class display,connected-at-display,CSRSS Port Heap,CSRSS 端口堆
-SystemInformer/heapinfo.c,390,heap class display,connected-at-display,Unknown Heap,未知堆
+SystemInformer/heapinfo.c,372,heap class display,connected-at-display,Process Heap,进程堆
+SystemInformer/heapinfo.c,374,heap class display,connected-at-display,Private Heap,私有堆
+SystemInformer/heapinfo.c,376,heap class display,connected-at-display,Kernel Heap,内核堆
+SystemInformer/heapinfo.c,378,heap class display,connected-at-display,GDI Heap,GDI 堆
+SystemInformer/heapinfo.c,380,heap class display,connected-at-display,User Heap,用户堆
+SystemInformer/heapinfo.c,382,heap class display,connected-at-display,Console Heap,控制台堆
+SystemInformer/heapinfo.c,384,heap class display,connected-at-display,Desktop Heap,桌面堆
+SystemInformer/heapinfo.c,386,heap class display,connected-at-display,CSRSS Shared Heap,CSRSS 共享堆
+SystemInformer/heapinfo.c,388,heap class display,connected-at-display,CSRSS Port Heap,CSRSS 端口堆
+SystemInformer/heapinfo.c,391,heap class display,connected-at-display,Unknown Heap,未知堆

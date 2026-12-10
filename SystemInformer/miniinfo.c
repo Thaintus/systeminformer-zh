@@ -221,13 +221,13 @@ static VOID PhpMipUpdateFloatingBallFonts(_In_ LONG Dpi)
     // Cache this font with the regular fonts so painting never creates fonts.
     logFont.lfHeight = MulDiv(logFont.lfHeight, 5, 4);
     valueFont = CreateFontIndirect(&logFont);
-    hdc = GetDC(PhMipWindow);
+    hdc = PhGetDC(PhMipWindow);
     if (!font || !titleFont || !valueFont || !hdc)
     {
         if (font) DeleteFont(font);
         if (titleFont) DeleteFont(titleFont);
         if (valueFont) DeleteFont(valueFont);
-        if (hdc) ReleaseDC(PhMipWindow, hdc);
+        if (hdc) PhReleaseDC(PhMipWindow, hdc);
         return;
     }
     oldFont = SelectFont(hdc, font);
@@ -243,7 +243,7 @@ static VOID PhpMipUpdateFloatingBallFonts(_In_ LONG Dpi)
     PhMipFloatingBallTextBaselineOffset = max(metrics.tmAscent, valueMetrics.tmAscent) - metrics.tmAscent;
     PhMipFloatingBallValueBaselineOffset = max(metrics.tmAscent, valueMetrics.tmAscent) - valueMetrics.tmAscent;
     SelectFont(hdc, oldFont);
-    ReleaseDC(PhMipWindow, hdc);
+    PhReleaseDC(PhMipWindow, hdc);
 
     SetWindowFont(GetDlgItem(PhMipWindow, IDC_SECTION), titleFont, FALSE);
     PhpMipSetQuickSectionFont(font);
@@ -260,7 +260,7 @@ FontMetricsFailed:
     {
         if (oldFont && oldFont != (HFONT)HGDI_ERROR)
             SelectFont(hdc, oldFont);
-        ReleaseDC(PhMipWindow, hdc);
+        PhReleaseDC(PhMipWindow, hdc);
         DeleteFont(font);
         DeleteFont(titleFont);
         DeleteFont(valueFont);
@@ -300,7 +300,7 @@ static VOID PhpMipSizeFloatingBallWindow(VOID)
     LONG dpi;
     PH_INTEGER_PAIR size;
 
-    if (PhMipFloatingBallOriginalDpi || !GetWindowRect(PhMipContainerWindow, &rect) ||
+    if (PhMipFloatingBallOriginalDpi || !PhGetWindowRect(PhMipContainerWindow, &rect) ||
         !GetMonitorInfo(MonitorFromWindow(PhMipFloatingBallAnchor, MONITOR_DEFAULTTONEAREST), &monitor))
         return;
 
@@ -505,6 +505,7 @@ VOID PhPinMiniInformation(
                 return;
             }
             ShowWindow(PhMipWindow, SW_SHOW);
+            PhUpdateWindow(PhMipWindow);
 
             if (PhGetIntegerSetting(SETTING_MINI_INFO_WINDOW_PINNED))
                 PhMipSetPinned(TRUE, TRUE);
@@ -558,6 +559,7 @@ VOID PhPinMiniInformation(
         }
 
         ShowWindow(PhMipContainerWindow, (Flags & PH_MINIINFO_ACTIVATE_WINDOW) ? SW_SHOW : SW_SHOWNOACTIVATE);
+        PhUpdateWindow(PhMipContainerWindow);
     }
     else if (adjustPinResult == HideAdjustPinResult)
     {
@@ -819,7 +821,7 @@ VOID PhMoveFloatingBallInformation(_In_ HWND AnchorWindow)
         PhpMipPostFloatingBallMove();
         return;
     }
-    if (!GetWindowRect(AnchorWindow, &anchorRect) || !GetWindowRect(PhMipContainerWindow, &windowRect) ||
+    if (!PhGetWindowRect(AnchorWindow, &anchorRect) || !PhGetWindowRect(PhMipContainerWindow, &windowRect) ||
         !GetMonitorInfo(MonitorFromWindow(AnchorWindow, MONITOR_DEFAULTTONEAREST), &monitor))
     {
         return;
@@ -866,7 +868,7 @@ VOID PhShowFloatingBallInformation(_In_ HWND AnchorWindow, _In_opt_ PCWSTR Secti
         PhHideFloatingBallInformation();
         return;
     }
-    if (!IsWindow(AnchorWindow) || !GetWindowRect(AnchorWindow, &rect))
+    if (!IsWindow(AnchorWindow) || !PhGetWindowRect(AnchorWindow, &rect))
         return;
 
     if (PhMipPinned)
@@ -1009,7 +1011,7 @@ LRESULT CALLBACK PhMipContainerWndProc(
         {
             RECT rect;
 
-            PhMipFloatingBallSizeMove = PhMipFloatingBallAnchor && GetWindowRect(hWnd, &rect);
+            PhMipFloatingBallSizeMove = PhMipFloatingBallAnchor && PhGetWindowRect(hWnd, &rect);
             PhMipFloatingBallResizeAxes = 0;
             if (PhMipFloatingBallSizeMove)
             {
@@ -1244,7 +1246,7 @@ VOID PhMipContainerOnSize(
     if (PhMipWindow)
     {
         PhMipLayout();
-        InvalidateRect(PhMipWindow, NULL, FALSE);
+        PhInvalidateRect(PhMipWindow, NULL, FALSE);
     }
 }
 
@@ -1300,7 +1302,7 @@ VOID PhMipContainerOnExitSizeMove(
     // WM_EXITSIZEMOVE also follows a position-only drag. Only an actual user resize
     // may replace the preferred size, and capture it before automatic positioning.
     if (PhMipFloatingBallAnchor && PhMipFloatingBallSizeMove && PhMipFloatingBallResizeAxes &&
-        GetWindowRect(PhMipContainerWindow, &rect))
+        PhGetWindowRect(PhMipContainerWindow, &rect))
     {
         LONG dpi = PhGetWindowDpi(PhMipContainerWindow);
         PH_INTEGER_PAIR size = PhGetScalableIntegerPairSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SIZE, TRUE, dpi).Pair;
@@ -1911,12 +1913,12 @@ static BOOLEAN PhpMipUpdateParametersFonts(_In_ LONG Dpi)
     font = CreateFontIndirect(&logFont);
     logFont.lfHeight -= PhMultiplyDivideSigned(2, Dpi, 72);
     mediumFont = CreateFontIndirect(&logFont);
-    hdc = GetDC(PhMipWindow);
+    hdc = PhGetDC(PhMipWindow);
     if (!font || !mediumFont || !hdc)
     {
         if (font) DeleteFont(font);
         if (mediumFont) DeleteFont(mediumFont);
-        if (hdc) ReleaseDC(PhMipWindow, hdc);
+        if (hdc) PhReleaseDC(PhMipWindow, hdc);
         return FALSE;
     }
 
@@ -1925,7 +1927,7 @@ static BOOLEAN PhpMipUpdateParametersFonts(_In_ LONG Dpi)
     SelectFont(hdc, mediumFont);
     measured = measured && GetTextMetrics(hdc, &mediumMetrics);
     SelectFont(hdc, originalFont);
-    ReleaseDC(PhMipWindow, hdc);
+    PhReleaseDC(PhMipWindow, hdc);
     if (!measured)
     {
         DeleteFont(font);
@@ -1975,7 +1977,7 @@ VOID PhMipInitializeParameters(
     CurrentParameters.FontAverageWidth = CurrentParameters.MediumFontAverageWidth = max(PhScaleToDisplay(6, dpiValue), 1);
 
     // Keep a measured, borrowed fallback if creating the DPI-specific fonts fails
-    hdc = GetDC(PhMipWindow);
+    hdc = PhGetDC(PhMipWindow);
     if (hdc)
     {
         originalFont = SelectFont(hdc, PhApplicationFont);
@@ -1985,7 +1987,7 @@ VOID PhMipInitializeParameters(
             CurrentParameters.FontAverageWidth = CurrentParameters.MediumFontAverageWidth = metrics.tmAveCharWidth;
         }
         SelectFont(hdc, originalFont);
-        ReleaseDC(PhMipWindow, hdc);
+        PhReleaseDC(PhMipWindow, hdc);
     }
     PhpMipUpdateParametersFonts(dpiValue);
 }
@@ -2294,7 +2296,7 @@ VOID PhMipLayout(
             );
     }
 
-    //GetWindowRect(GetDlgItem(PhMipWindow, IDC_PINWINDOW), &windowRect);
+    //PhGetWindowRect(GetDlgItem(PhMipWindow, IDC_PINWINDOW), &windowRect);
     //MapWindowPoints(NULL, PhMipWindow, (POINT *)&rect, 2);
 }
 
@@ -2399,13 +2401,13 @@ VOID PhMipShowSectionMenu(
         PhInsertEMenuItem(menu, menuItem, ULONG_MAX);
     }
 
-    if (PhMipFloatingBallAnchor && GetWindowRect(GetDlgItem(PhMipWindow, IDC_SECTION), &sectionRect))
+    if (PhMipFloatingBallAnchor && PhGetWindowRect(GetDlgItem(PhMipWindow, IDC_SECTION), &sectionRect))
     {
         point.x = sectionRect.left;
         point.y = sectionRect.bottom;
     }
     else
-        GetCursorPos(&point);
+        PhGetCursorPos(&point);
     menuItem = PhShowEMenu(menu, PhMipWindow, PH_EMENU_SHOW_LEFTRIGHT,
         PH_ALIGN_LEFT | PH_ALIGN_TOP, point.x, point.y);
 
@@ -3629,7 +3631,7 @@ BOOLEAN PhMipListSectionTreeNewCallback(
 
                     if (node = PhMipGetSelectedGroupNode(listSection))
                     {
-                        if (GetKeyState(VK_CONTROL) >= 0)
+                        if (!PhGetKeyState(VK_CONTROL))
                         {
                             PhMipHandleListSectionCommand(listSection, node->ProcessGroup, ID_PROCESS_GOTOPROCESS);
                         }
@@ -4652,7 +4654,7 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
             if (graphsSection && graphsSection->TreeNewHandle)
             {
                 PhMipGraphsInvalidateStates(graphsSection);
-                InvalidateRect(graphsSection->TreeNewHandle, NULL, FALSE);
+                PhInvalidateRect(graphsSection->TreeNewHandle, NULL, FALSE);
             }
         }
         return TRUE;
@@ -5171,7 +5173,18 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
             graphRect.right -= padding;
 
             graphHeight = graphRect.bottom - graphRect.top;
-            borderColor = PhCsGraphColorMode == 0 ? RGB(0xc7, 0xc7, 0xc7) : RGB(0x00, 0x57, 0x00);
+            switch (PhSiGetGraphPalette())
+            {
+            case PhSiGraphPaletteLight:
+                borderColor = RGB(0xc7, 0xc7, 0xc7);
+                break;
+            case PhSiGraphPaletteDark:
+                borderColor = PhThemeWindowBorderColor;
+                break;
+            default:
+                borderColor = RGB(0x00, 0x57, 0x00);
+                break;
+            }
 
             textRect = graphRect;
             textRect.left += padding;
@@ -5180,7 +5193,7 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
             if (graphRect.right > graphRect.left && graphRect.bottom > graphRect.top)
             {
                 memset(&drawInfo, 0, sizeof(PH_GRAPH_DRAW_INFO));
-                drawInfo.BackColor = (PhCsGraphColorMode == 0) ? RGB(0xef, 0xef, 0xef) : RGB(0x00, 0x00, 0x00);
+                drawInfo.BackColor = PhSiGetGraphPalette() == PhSiGraphPaletteLight ? RGB(0xef, 0xef, 0xef) : RGB(0x00, 0x00, 0x00);
                 drawInfo.Width = graphRect.right - graphRect.left;
                 drawInfo.Height = graphHeight;
                 drawInfo.Step = 2;
@@ -5223,8 +5236,8 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
             }
 
             SetDCBrushColor(hdc, borderColor);
-            oldBrush = SelectBrush(hdc, PhGetStockBrush(DC_BRUSH));
-            FrameRect(hdc, &graphRect, PhGetStockBrush(DC_BRUSH));
+            oldBrush = SelectBrush(hdc, PhStockDcBrush);
+            FrameRect(hdc, &graphRect, PhStockDcBrush);
             SelectBrush(hdc, oldBrush);
 
             SetBkMode(hdc, TRANSPARENT);

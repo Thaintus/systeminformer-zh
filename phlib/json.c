@@ -1101,7 +1101,7 @@ static mxml_node_t* PhXmlLoadString(
 
 static PPH_BYTES PhXmlSaveString(
     _In_ PVOID XmlRootObject,
-    _In_opt_ PVOID XmlSaveCallback
+    _In_opt_ mxml_ws_cb_t XmlSaveCallback
     )
 {
     mxml_options_t* options;
@@ -1229,7 +1229,7 @@ NTSTATUS PhSaveXmlObjectToFile(
     LARGE_INTEGER allocationSize;
     PPH_BYTES string;
 
-    string = PhXmlSaveString(XmlRootObject, XmlSaveCallback);
+    string = PhXmlSaveString(XmlRootObject, (mxml_ws_cb_t)XmlSaveCallback);
 
     if (!string)
     {
@@ -1459,10 +1459,12 @@ SIZE_T PhGetXmlNodeAttributeCount(
     return mxmlElementGetAttrCount(XmlNodeObject);
 }
 
-typedef BOOLEAN (NTAPI* PPH_ENUM_XML_NODE_CALLBACK)(
+typedef _Function_class_(PH_ENUM_XML_NODE_CALLBACK)
+BOOLEAN NTAPI PH_ENUM_XML_NODE_CALLBACK(
     _In_ PVOID XmlNodeObject,
     _In_opt_ PVOID Context
     );
+typedef PH_ENUM_XML_NODE_CALLBACK* PPH_ENUM_XML_NODE_CALLBACK;
 
 BOOLEAN PhEnumXmlNode(
     _In_ PVOID XmlNodeObject,
