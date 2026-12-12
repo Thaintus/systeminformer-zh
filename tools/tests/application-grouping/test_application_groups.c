@@ -50,9 +50,17 @@ static PPH_EMENU_ITEM FakeShowMenu(PPH_EMENU Menu, HWND Window, ULONG Flags, ULO
     return Menu->Items->Items[0];
 }
 static VOID FakeExpanded(HWND Window, PPH_TREENEW_NODE Node, BOOLEAN Expanded) { Node->Expanded = Expanded; }
-#define PhGetIntegerSetting(Name) ((ULONG)TestGroupingEnabled)
+#define PhGetProcessGrouping() TestGroupingEnabled
 #define GetTickCount64() TestClock
-#define PhEnumChildWindows(Window, Callback, Context) ((VOID)0)
+// Model two visible windows for the same worker. The first title wins.
+#define IsWindowVisible(Window) TRUE
+#define GetParent(Window) NULL
+#define PhGetWindowClientId(Window, Id) (((Id)->UniqueProcess = UlongToHandle(207)), STATUS_SUCCESS)
+#define PhGetWindowTextEx(Window, Flags, Text) 1
+#define PhEnumChildWindows(Window, Callback, Context) do { \
+    Callback((HWND)UlongToHandle(1), Context); \
+    Callback((HWND)UlongToHandle(2), Context); \
+} while (0)
 #define PhGetPluginCallback FakePluginCallback
 #undef TreeNew_GetColumn
 #define TreeNew_GetColumn(Window, Id, Column) FALSE
@@ -68,6 +76,11 @@ static VOID FakeExpanded(HWND Window, PPH_TREENEW_NODE Node, BOOLEAN Expanded) {
 #define PhGetTreeNewText(Window, Flags) PhCreateString(L"fixture copy")
 #define PhSetClipboardString(Window, Text) ((VOID)0)
 #include "procgrp.c.inc"
+#undef IsWindowVisible
+#undef GetParent
+#undef PhGetWindowClientId
+#undef PhGetWindowTextEx
+#undef PhEnumChildWindows
 #include "appgroup.c.inc"
 #include "displayhash.inc"
 #include "telemetry.inc"
@@ -307,7 +320,7 @@ static VOID SharedHostClassifierTests(VOID)
         ExpectCounts(1, 2); CHECK(SameIdentity(a->ProcessItem, b->ProcessItem));
     }
     PhMoveReference(&b->ProcessItem->FileName, PhCreateString(L"C:\\Windows\\System32\\svchost.exe"));
-    PhpGetApplicationIdentity(a->ProcessItem, &identity);
+    PhpGetApplicationIdentity(a->ProcessItem, FALSE, &identity);
     CHECK(identity.SharedHost && !identity.Directory && !identity.Renderer);
     CHECK(PhStartsWithString2(identity.Key, L"host-image:", FALSE));
     expected = PhFormatString(PhLocalizeString(L"%s (shared host)"), L"svchost.exe");
@@ -486,6 +499,78 @@ static VOID TreeTests(VOID)
     }
     CHECK(IconCalls == 3 && FocusCalls == 3 && StructureCalls == 3 && NativeSortCalls == 9);
 }
+static VOID GpuCounterTests(VOID)
+{
+    ETP_GPU_ADAPTER first = { { 10 }, 1, 0 }, second = { { 20 }, 1, 1 }, npu = { { 30 }, 1, 0 };
+    PVOID items[] = { &first, &second };
+    PH_LIST adapters = { 2, 2, items };
+    PVOID npuItems[] = { &npu, &second };
+    PH_LIST npus = { 2, 2, npuItems };
+    HANDLE pid = UlongToHandle(4);
+    ET_GPU_ENGINE_PERFCOUNTER engines[] = {
+        // Instance, process, engine, adapter, raw time fields, percentage.
+        { 1, 4, 0, 10, 0, 0, 50 },
+        { 2, 4, 0, 10, 0, 0, 0 }, // Last instance wins for this process/engine.
+        { 3, 8, 0, 10, 0, 0, 25 },
+        { 4, 12, 0, 10, 0, 0, 12.5 },
+        { 5, 4, 1, 10, 0, 0, 12.5 },
+        { 6, 4, 0, 20, 0, 0, 25 },
+        { 7, 4, 0, 30, 0, 0, 99 } // Outside the selected adapter list.
+    };
+    ET_GPU_PROCESS_PERFCOUNTER memory = { .ProcessId = 4, .AdapterLuid = 10 };
+    ULONG64 shared, dedicated, commit, dedicatedCommitted, sharedCommitted;
+
+    EtGpuCreatePerfCounterHashTables();
+    PhAcquireQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+    for (ULONG i = 0; i < RTL_NUMBER_OF(engines); i++)
+        EtPerfCounterProcessGpuEngineUtilizationCounter(&engines[i]);
+    EtpSummarizeGpuEngines();
+    // Zero usage cannot establish a memory row, even when an engine row exists.
+    EtPerfCounterGpuProcessUtilizationCounter(&memory);
+    memory.DedicatedCommitted = 9; // Only observable if the first sample wrongly created a row.
+    EtPerfCounterGpuProcessUtilizationCounter(&memory);
+    PhReleaseQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+
+    CHECK(EtpLookupTotalGpuUtilization(&adapters) == 0.875f); // Raw total includes the replaced 50.
+    // Both adapters report eng_0. History uses global nodes, not the sum of matching local IDs.
+    EtpGpuAdapterList = &adapters;
+    EtpNpuAdapterList = &npus;
+    CHECK(EtLookupTotalGpuEngineUtilization(0) == 0.375f);
+    CHECK(EtLookupTotalGpuEngineUtilization(1) == 0.25f);
+    CHECK(EtLookupTotalGpuEngineUtilization(0) + EtLookupTotalGpuEngineUtilization(1) == 0.625f);
+    CHECK(EtLookupTotalGpuEngineUtilization(2) == 0);
+    CHECK(EtLookupTotalNpuEngineUtilization(0) == 0.99f);
+    CHECK(EtLookupTotalNpuEngineUtilization(1) == 0.25f);
+    CHECK(EtLookupTotalNpuEngineUtilization(2) == 0);
+    first.NodeCount = 2;
+    second.FirstNodeIndex = 2;
+    CHECK(EtLookupTotalGpuEngineUtilization(1) == 0.125f);
+    CHECK(EtLookupTotalGpuEngineUtilization(2) == 0.25f);
+    EtpGpuAdapterList = EtpNpuAdapterList = NULL;
+    CHECK(EtLookupTotalGpuAdapterUtilization(first.AdapterLuid) == 0.25f);
+    CHECK(EtLookupTotalGpuAdapterEngineUtilization(first.AdapterLuid, 0) == 0.25f);
+    CHECK(EtLookupProcessGpuEngineUtilization(pid, first.AdapterLuid, 0) == 0.0f);
+    CHECK(EtpLookupProcessGpuUtilization(&adapters, pid) == 0.375f);
+    CHECK(!EtpLookupProcessGpuMemoryCounters(&adapters, pid, &shared, &dedicated, &commit, &dedicatedCommitted, &sharedCommitted));
+
+    PhAcquireQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+    memory.SharedUsage = 0x100000000ULL;
+    EtPerfCounterGpuProcessUtilizationCounter(&memory);
+    memory.AdapterLuid = 20;
+    memory.SharedUsage = 7;
+    EtPerfCounterGpuProcessUtilizationCounter(&memory);
+    PhReleaseQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+    CHECK(EtpLookupProcessGpuMemoryCounters(&adapters, pid, &shared, &dedicated, &commit, &dedicatedCommitted, &sharedCommitted));
+    CHECK(shared == 0x100000007ULL && dedicatedCommitted == 18);
+    CHECK(EtpLookupProcessGpuUtilization(&adapters, pid) == 0.375f);
+
+    PhAcquireQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+    EtGpuResetHashtables(FALSE);
+    PhReleaseQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+    CHECK(EtpLookupProcessGpuUtilization(&adapters, pid) == 0);
+    EtGpuDeletePerfCounterHashTables();
+}
+
 static VOID TelemetryTests(VOID)
 {
     PPH_PROCESS_NODE a = AddProcess(80, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
@@ -608,6 +693,11 @@ static VOID MiniTotalRankingTests(VOID)
     ULONG winner = (ULONG)(pointers[0] - data);
     CHECK(PhEqualString2(((PPH_PROCESS_GROUP)groups->Items[winner])->ApplicationName, L"Foo", TRUE));
     CHECK(fabsf(*(PFLOAT)pointers[0]->UserData - 0.2f) < 0.00001f);
+    CHECK(((PPH_PROCESS_GROUP)groups->Items[winner])->WindowHandle == (HWND)UlongToHandle(1));
+    CHECK(((PPH_PROCESS_GROUP)groups->Items[winner])->Representative->ProcessId == UlongToHandle(207));
+    PhFreeProcessGroupList(groups);
+    groups = PhCreateProcessGroupList(SortCpuProcesses, NULL, 0, 0);
+    CHECK(groups->Count == 0);
     PhFreeProcessGroupList(groups);
     groups = PhCreateProcessGroupList(SortCpuProcesses, NULL, 15, PH_GROUP_PROCESSES_DONT_GROUP);
     CHECK(groups->Count == 15);
@@ -664,7 +754,7 @@ int __cdecl main(VOID)
     TestNodes = PhCreateList(20); TestProcessType = PhCreateObjectType(L"FixtureProcess", 0, DeleteProcess);
     PhpApplicationInstalls = PhCreateList(4); PhpApplicationCatalogTick = TestClock;
     AddInstall(L"D:\\Apps\\Foo", L"Foo"); AddInstall(L"D:\\Apps\\FooBar", L"FooBar"); AddInstall(L"D:\\Apps\\Foo\\Nested", L"Nested");
-    HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests(); TelemetryTests(); MonitoringFaultTests(); MiniTotalRankingTests();
+    HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests(); TelemetryTests(); GpuCounterTests(); MonitoringFaultTests(); MiniTotalRankingTests();
     PhInvalidateApplicationGroupCatalog(); PhDereferenceObject(TestNodes);
     PH_OBJECT_TYPE_INFORMATION info;
     PhGetObjectTypeInformation(TestProcessType, &info); CHECK(info.NumberOfObjects == 0);

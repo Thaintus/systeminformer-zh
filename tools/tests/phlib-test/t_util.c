@@ -10,6 +10,48 @@
  */
 
 #include "tests.h"
+#include <graph.h>
+
+static VOID Test_graph_buffers(VOID)
+{
+    PH_GRAPH_BUFFERS buffers;
+    PH_GRAPH_DRAW_INFO drawInfo = { 0 };
+    PH_GRAPH_RENDER_OPTIONS savedOptions = PhGraphRenderOptions;
+    ULONG pixels[32] = { 0 };
+
+    drawInfo.Width = 101;
+    drawInfo.Height = 31;
+    drawInfo.Step = 2;
+    PhInitializeGraphBuffers(&buffers);
+    PhGetDrawInfoGraphBuffers(&buffers, &drawInfo, 20);
+    assert(drawInfo.LineData1 && !drawInfo.LineData2 && drawInfo.LineDataCount == 20);
+    buffers.Valid = TRUE;
+    drawInfo.Flags = PH_GRAPH_USE_LINE_2;
+    PhGetDrawInfoGraphBuffers(&buffers, &drawInfo, 20);
+    assert(!buffers.Valid && drawInfo.LineData2 && drawInfo.LineDataCount == 20);
+    drawInfo.Flags = 0;
+    PhGetDrawInfoGraphBuffers(&buffers, &drawInfo, 49);
+    assert(drawInfo.LineData1 && !drawInfo.LineData2 && drawInfo.LineDataCount == 49);
+    drawInfo.Flags = PH_GRAPH_USE_LINE_2;
+    PhGetDrawInfoGraphBuffers(&buffers, &drawInfo, 49);
+    assert(drawInfo.LineData2 && drawInfo.LineDataCount == 49);
+    PhDeleteGraphBuffers(&buffers);
+    assert(!buffers.Data1 && !buffers.Data2 && !buffers.AllocatedCount && !buffers.Valid);
+
+    // A zero-height surface has no first row. Never write even the background.
+    memset(&drawInfo, 0, sizeof(drawInfo));
+    drawInfo.Width = 11;
+    drawInfo.Step = 2;
+    drawInfo.BackColor = RGB(20, 21, 33);
+    for (ULONG i = 0; i < 2; i++)
+    {
+        PhGraphRenderOptions.Smooth = (BOOLEAN)i;
+        PhDrawGraphDirectEx(NULL, pixels + 16, &drawInfo, 0);
+        for (ULONG j = 0; j < RTL_NUMBER_OF(pixels); j++)
+            assert(pixels[j] == 0);
+    }
+    PhGraphRenderOptions = savedOptions;
+}
 
 static VOID Test_rectangle(
     VOID
@@ -260,6 +302,7 @@ VOID Test_util(
     VOID
     )
 {
+    Test_graph_buffers();
     Test_rectangle();
     Test_guid();
     Test_ellipsis();

@@ -112,7 +112,7 @@ BOOLEAN PhNetworkProviderInitialization(
     PhInitializeSListHead(&PhNetworkItemQueryListHead);
 
     PhpResolveCacheHashtable = PhCreateHashtable(
-        sizeof(PPHP_RESOLVE_CACHE_ITEM),
+        sizeof(PHP_RESOLVE_CACHE_ITEM),
         PhpResolveCacheHashtableEqualFunction,
         PhpResolveCacheHashtableHashFunction,
         20
@@ -180,40 +180,29 @@ VOID NTAPI PhpNetworkItemDeleteProcedure(
         PhDereferenceObject(networkItem->ProcessItem);
 }
 
-/**
- * Compares two network items.
- *
- * \param[in] Value1 The first network item.
- * \param[in] Value2 The second network item.
- * \return TRUE if the network items are equal, FALSE otherwise.
- */
-FORCEINLINE BOOLEAN PhCompareNetworkItem(
-    _In_ PPH_NETWORK_ITEM Value1,
-    _In_ PPH_NETWORK_ITEM Value2
+FORCEINLINE BOOLEAN PhpMatchesNetworkItem(
+    _In_ PPH_NETWORK_ITEM Item,
+    _In_ ULONG ProtocolType,
+    _In_ PPH_IP_ENDPOINT LocalEndpoint,
+    _In_ PPH_IP_ENDPOINT RemoteEndpoint,
+    _In_ HANDLE ProcessId
     )
 {
-    return
-        Value1->ProtocolType == Value2->ProtocolType &&
-        PhEqualIpEndpoint(&Value1->LocalEndpoint, &Value2->LocalEndpoint) &&
-        PhEqualIpEndpoint(&Value1->RemoteEndpoint, &Value2->RemoteEndpoint) &&
-        Value1->ProcessId == Value2->ProcessId;
+    return Item->ProtocolType == ProtocolType &&
+        Item->ProcessId == ProcessId &&
+        PhEqualIpEndpoint(&Item->LocalEndpoint, LocalEndpoint) &&
+        PhEqualIpEndpoint(&Item->RemoteEndpoint, RemoteEndpoint);
 }
 
-/**
- * Hashes a network item.
- *
- * \param[in] Value The network item.
- * \return The hash of the network item.
- */
-FORCEINLINE ULONG PhHashNetworkItem(
-    _In_ PPH_NETWORK_ITEM Value
+FORCEINLINE ULONG PhpHashNetworkKey(
+    _In_ ULONG ProtocolType,
+    _In_ PPH_IP_ENDPOINT LocalEndpoint,
+    _In_ PPH_IP_ENDPOINT RemoteEndpoint,
+    _In_ HANDLE ProcessId
     )
 {
-    return
-        Value->ProtocolType ^
-        PhHashIpEndpoint(&Value->LocalEndpoint) ^
-        PhHashIpEndpoint(&Value->RemoteEndpoint) ^
-        (HandleToUlong(Value->ProcessId) / 4);
+    return ProtocolType ^ PhHashIpEndpoint(LocalEndpoint) ^ PhHashIpEndpoint(RemoteEndpoint) ^
+        (HandleToUlong(ProcessId) / 4);
 }
 
 /**
@@ -232,26 +221,16 @@ PPH_NETWORK_ITEM PhpLookupNetworkItem(
     _In_ HANDLE ProcessId
     )
 {
-    PH_NETWORK_ITEM lookupNetworkItem;
+    ULONG hash = PhpHashNetworkKey(ProtocolType, LocalEndpoint, RemoteEndpoint, ProcessId);
     PPH_HASH_ENTRY entry;
-    PPH_NETWORK_ITEM networkItem;
 
-    lookupNetworkItem.ProtocolType = ProtocolType;
-    lookupNetworkItem.LocalEndpoint = *LocalEndpoint;
-    lookupNetworkItem.RemoteEndpoint = *RemoteEndpoint;
-    lookupNetworkItem.ProcessId = ProcessId;
-
-    entry = PhFindEntryHashSet(
-        PhNetworkHashSet,
-        PH_HASH_SET_SIZE(PhNetworkHashSet),
-        PhHashNetworkItem(&lookupNetworkItem)
-        );
+    entry = PhFindEntryHashSet(PhNetworkHashSet, PH_HASH_SET_SIZE(PhNetworkHashSet), hash);
 
     for (; entry; entry = entry->Next)
     {
-        networkItem = CONTAINING_RECORD(entry, PH_NETWORK_ITEM, HashEntry);
+        PPH_NETWORK_ITEM networkItem = CONTAINING_RECORD(entry, PH_NETWORK_ITEM, HashEntry);
 
-        if (PhCompareNetworkItem(&lookupNetworkItem, networkItem))
+        if (entry->Hash == hash && PhpMatchesNetworkItem(networkItem, ProtocolType, LocalEndpoint, RemoteEndpoint, ProcessId))
             return networkItem;
     }
 
@@ -316,7 +295,7 @@ VOID PhEnumNetworkItems(
 
     count = PhNetworkHashSetCount;
 
-    if (count == 0)
+    if (!NetworkItems || count == 0)
     {
         PhReleaseQueuedLockShared(&PhNetworkHashSetLock);
 
@@ -381,7 +360,7 @@ VOID PhEnumNetworkItemsByProcessId(
         }
     }
 
-    if (count == 0)
+    if (!NetworkItems || count == 0)
     {
         PhReleaseQueuedLockShared(&PhNetworkHashSetLock);
 
@@ -441,8 +420,8 @@ BOOLEAN NTAPI PhpResolveCacheHashtableEqualFunction(
     _In_ PVOID Entry2
     )
 {
-    PPHP_RESOLVE_CACHE_ITEM cacheItem1 = *(PPHP_RESOLVE_CACHE_ITEM *)Entry1;
-    PPHP_RESOLVE_CACHE_ITEM cacheItem2 = *(PPHP_RESOLVE_CACHE_ITEM *)Entry2;
+    PPHP_RESOLVE_CACHE_ITEM cacheItem1 = Entry1;
+    PPHP_RESOLVE_CACHE_ITEM cacheItem2 = Entry2;
 
     return PhEqualIpAddress(&cacheItem1->Address, &cacheItem2->Address);
 }
@@ -458,108 +437,30 @@ ULONG NTAPI PhpResolveCacheHashtableHashFunction(
     _In_ PVOID Entry
     )
 {
-    PPHP_RESOLVE_CACHE_ITEM cacheItem = *(PPHP_RESOLVE_CACHE_ITEM *)Entry;
+    PPHP_RESOLVE_CACHE_ITEM cacheItem = Entry;
 
     return PhHashIpAddress(&cacheItem->Address);
 }
 
-/**
- * Looks up an item in the resolve cache.
- *
- * \param[in] Address The IP address to look up.
- * \return A pointer to the cache item, or NULL if not found.
- */
-PPHP_RESOLVE_CACHE_ITEM PhpLookupResolveCacheItem(
+// Reference the string while locked. The cache stores items inline and may resize.
+static PPH_STRING PhpReferenceResolvedHost(
     _In_ PPH_IP_ADDRESS Address
     )
 {
-    PHP_RESOLVE_CACHE_ITEM lookupCacheItem;
-    PPHP_RESOLVE_CACHE_ITEM lookupCacheItemPtr = &lookupCacheItem;
-    PPHP_RESOLVE_CACHE_ITEM *cacheItemPtr;
+    PHP_RESOLVE_CACHE_ITEM lookup;
+    PPHP_RESOLVE_CACHE_ITEM entry;
+    PPH_STRING hostString = NULL;
 
-    // Construct a temporary cache item for the lookup.
-    lookupCacheItem.Address = *Address;
+    lookup.Address = *Address;
 
-    cacheItemPtr = (PPHP_RESOLVE_CACHE_ITEM *)PhFindEntryHashtable(
-        PhpResolveCacheHashtable,
-        &lookupCacheItemPtr
-        );
+    PhAcquireQueuedLockShared(&PhpResolveCacheHashtableLock);
+    entry = PhFindEntryHashtable(PhpResolveCacheHashtable, &lookup);
+    if (entry)
+        hostString = PhReferenceObject(entry->HostString);
+    PhReleaseQueuedLockShared(&PhpResolveCacheHashtableLock);
 
-    if (cacheItemPtr)
-        return *cacheItemPtr;
-    else
-        return NULL;
+    return hostString;
 }
-
-//PPH_STRING PhGetHostNameFromAddress(
-//    _In_ PPH_IP_ADDRESS Address
-//    )
-//{
-//    SOCKADDR_IN ipv4Address;
-//    SOCKADDR_IN6 ipv6Address;
-//    PSOCKADDR address;
-//    socklen_t length;
-//    PPH_STRING hostName;
-//
-//    if (Address->Type == PH_NETWORK_TYPE_IPV4)
-//    {
-//        ipv4Address.sin_family = AF_INET;
-//        ipv4Address.sin_port = 0;
-//        ipv4Address.sin_addr = Address->InAddr;
-//        address = (PSOCKADDR)&ipv4Address;
-//        length = sizeof(ipv4Address);
-//    }
-//    else if (Address->Type == PH_NETWORK_TYPE_IPV6)
-//    {
-//        ipv6Address.sin6_family = AF_INET6;
-//        ipv6Address.sin6_port = 0;
-//        ipv6Address.sin6_flowinfo = 0;
-//        ipv6Address.sin6_addr = Address->In6Addr;
-//        ipv6Address.sin6_scope_id = 0;
-//        address = (PSOCKADDR)&ipv6Address;
-//        length = sizeof(ipv6Address);
-//    }
-//    else
-//    {
-//        return NULL;
-//    }
-//
-//    hostName = PhCreateStringEx(NULL, 128);
-//
-//    if (GetNameInfo(
-//        address,
-//        length,
-//        hostName->Buffer,
-//        (ULONG)hostName->Length / sizeof(WCHAR) + 1,
-//        NULL,
-//        0,
-//        NI_NAMEREQD
-//        ) != 0)
-//    {
-//        // Try with the maximum host name size.
-//        PhDereferenceObject(hostName);
-//        hostName = PhCreateStringEx(NULL, NI_MAXHOST * sizeof(WCHAR));
-//
-//        if (GetNameInfo(
-//            address,
-//            length,
-//            hostName->Buffer,
-//            (ULONG)hostName->Length / sizeof(WCHAR) + 1,
-//            NULL,
-//            0,
-//            NI_NAMEREQD
-//            ) != 0)
-//        {
-//            PhDereferenceObject(hostName);
-//
-//            return NULL;
-//        }
-//    }
-//
-//    PhTrimToNullTerminatorString(hostName);
-//
-//    return hostName;
-//}
 
 /**
  * Gets the DNS reverse name from an IP address.
@@ -772,7 +673,7 @@ VOID PhFlushNetworkItemResolveCache(
     )
 {
     PH_HASHTABLE_ENUM_CONTEXT enumContext;
-    PPHP_RESOLVE_CACHE_ITEM* entry;
+    PPHP_RESOLVE_CACHE_ITEM entry;
 
     if (!PhpResolveCacheHashtable)
         return;
@@ -783,17 +684,12 @@ VOID PhFlushNetworkItemResolveCache(
 
     while (entry = PhNextEnumHashtable(&enumContext))
     {
-        if ((*entry)->HostString)
-        {
-            PhDereferenceObject((*entry)->HostString);
-        }
-
-        PhFree((*entry));
+        PhDereferenceObject(entry->HostString);
     }
 
     PhDereferenceObject(PhpResolveCacheHashtable);
     PhpResolveCacheHashtable = PhCreateHashtable(
-        sizeof(PPHP_RESOLVE_CACHE_ITEM),
+        sizeof(PHP_RESOLVE_CACHE_ITEM),
         PhpResolveCacheHashtableEqualFunction,
         PhpResolveCacheHashtableHashFunction,
         20
@@ -814,44 +710,28 @@ NTSTATUS PhpNetworkItemQueryWorker(
     )
 {
     PPH_NETWORK_ITEM_QUERY_DATA data = (PPH_NETWORK_ITEM_QUERY_DATA)Parameter;
-    PPH_STRING hostString;
-    PPHP_RESOLVE_CACHE_ITEM cacheItem;
 
-    // Last minute check of the cache.
+    data->HostString = PhpReferenceResolvedHost(&data->Address);
 
-    PhAcquireQueuedLockShared(&PhpResolveCacheHashtableLock);
-    cacheItem = PhpLookupResolveCacheItem(&data->Address);
-    if (cacheItem)
-        data->HostString = PhReferenceObject(cacheItem->HostString);
-    PhReleaseQueuedLockShared(&PhpResolveCacheHashtableLock);
-
-    if (!cacheItem)
+    if (!data->HostString)
     {
-        hostString = PhGetHostNameFromAddressEx(&data->Address);
+        data->HostString = PhGetHostNameFromAddressEx(&data->Address);
 
-        if (hostString)
+        if (data->HostString)
         {
-            data->HostString = hostString;
+            PHP_RESOLVE_CACHE_ITEM entry;
 
-            // Update the cache.
+            entry.Address = data->Address;
+            entry.HostString = data->HostString;
 
+            // Another worker may have inserted this address while DNS was in flight.
             PhAcquireQueuedLockExclusive(&PhpResolveCacheHashtableLock);
-
-            cacheItem = PhpLookupResolveCacheItem(&data->Address);
-
-            if (!cacheItem)
-            {
-                cacheItem = PhAllocate(sizeof(PHP_RESOLVE_CACHE_ITEM));
-                cacheItem->Address = data->Address;
-                cacheItem->HostString = hostString;
-                PhReferenceObject(hostString);
-
-                PhAddEntryHashtable(PhpResolveCacheHashtable, &cacheItem);
-            }
-
+            if (PhAddEntryHashtable(PhpResolveCacheHashtable, &entry))
+                PhReferenceObject(entry.HostString);
             PhReleaseQueuedLockExclusive(&PhpResolveCacheHashtableLock);
         }
     }
+
     RtlInterlockedPushEntrySList(&PhNetworkItemQueryListHead, &data->ListEntry);
 
     return STATUS_SUCCESS;
@@ -908,64 +788,30 @@ VOID PhNetworkItemResolveHostname(
     _In_ PPH_NETWORK_ITEM NetworkItem
     )
 {
-    PPHP_RESOLVE_CACHE_ITEM cacheItem;
+    PPH_STRING hostString;
 
     if (!FlagOn(PhNetworkProviderFlagsMask, PH_NETWORK_PROVIDER_FLAG_HOSTNAME))
         return;
 
-    // Local
-
-    if (!PhIsNullIpAddress(&NetworkItem->LocalEndpoint.Address))
+    if (PhIsNullIpAddress(&NetworkItem->LocalEndpoint.Address))
+        NetworkItem->LocalHostnameResolved = TRUE;
+    else if (hostString = PhpReferenceResolvedHost(&NetworkItem->LocalEndpoint.Address))
     {
-        PhAcquireQueuedLockShared(&PhpResolveCacheHashtableLock);
-        cacheItem = PhpLookupResolveCacheItem(&NetworkItem->LocalEndpoint.Address);
-        if (cacheItem)
-        {
-            PhReferenceObject(cacheItem->HostString);
-            PhMoveReference(&NetworkItem->LocalHostString, cacheItem->HostString);
-        }
-        PhReleaseQueuedLockShared(&PhpResolveCacheHashtableLock);
-
-        if (cacheItem)
-        {
-            NetworkItem->LocalHostnameResolved = TRUE;
-        }
-        else
-        {
-            PhpQueueNetworkItemQuery(NetworkItem, FALSE);
-        }
-    }
-    else
-    {
+        PhMoveReference(&NetworkItem->LocalHostString, hostString);
         NetworkItem->LocalHostnameResolved = TRUE;
     }
-
-    // Remote
-
-    if (!PhIsNullIpAddress(&NetworkItem->RemoteEndpoint.Address))
-    {
-        PhAcquireQueuedLockShared(&PhpResolveCacheHashtableLock);
-        cacheItem = PhpLookupResolveCacheItem(&NetworkItem->RemoteEndpoint.Address);
-        if (cacheItem)
-        {
-            PhReferenceObject(cacheItem->HostString);
-            PhMoveReference(&NetworkItem->RemoteHostString, cacheItem->HostString);
-        }
-        PhReleaseQueuedLockShared(&PhpResolveCacheHashtableLock);
-
-        if (cacheItem)
-        {
-            NetworkItem->RemoteHostnameResolved = TRUE;
-        }
-        else
-        {
-            PhpQueueNetworkItemQuery(NetworkItem, TRUE);
-        }
-    }
     else
+        PhpQueueNetworkItemQuery(NetworkItem, FALSE);
+
+    if (PhIsNullIpAddress(&NetworkItem->RemoteEndpoint.Address))
+        NetworkItem->RemoteHostnameResolved = TRUE;
+    else if (hostString = PhpReferenceResolvedHost(&NetworkItem->RemoteEndpoint.Address))
     {
+        PhMoveReference(&NetworkItem->RemoteHostString, hostString);
         NetworkItem->RemoteHostnameResolved = TRUE;
     }
+    else
+        PhpQueueNetworkItemQuery(NetworkItem, TRUE);
 }
 
 /**
@@ -977,17 +823,8 @@ VOID PhNetworkItemInvalidateHostname(
     _In_ PPH_NETWORK_ITEM NetworkItem
     )
 {
-    if (NetworkItem->LocalHostString)
-    {
-        PhDereferenceObject(NetworkItem->LocalHostString);
-        NetworkItem->LocalHostString = NULL;
-    }
-
-    if (NetworkItem->RemoteHostString)
-    {
-        PhDereferenceObject(NetworkItem->RemoteHostString);
-        NetworkItem->RemoteHostString = NULL;
-    }
+    PhClearReference(&NetworkItem->LocalHostString);
+    PhClearReference(&NetworkItem->RemoteHostString);
 
     NetworkItem->LocalHostnameResolved = FALSE;
     NetworkItem->RemoteHostnameResolved = FALSE;
@@ -1084,12 +921,26 @@ VOID PhNetworkProviderUpdate(
         return;
     }
 
-    // Look for closed connections.
+    // This provider is the only writer. Index the snapshot before taking the shared lock.
+    if (PhNetworkHashSetCount)
     {
         PPH_LIST connectionsToRemove = NULL;
-        ULONG j;
+        ULONG bucketCount = PhRoundUpToPowerOfTwo(max(numberOfConnections, 1));
+        PPH_HASH_ENTRY *buckets = PhCreateHashSet(bucketCount);
+        PPH_HASH_ENTRY entries = numberOfConnections ? PhAllocate(sizeof(PH_HASH_ENTRY) * numberOfConnections) : NULL;
         PPH_HASH_ENTRY entry;
-        PPH_NETWORK_ITEM networkItem;
+#ifdef DEBUG
+        BOOLEAN checked = FALSE;
+#endif
+
+        for (i = 0; i < numberOfConnections; i++)
+        {
+            PPH_NETWORK_CONNECTION connection = &connections[i];
+            ULONG hash = PhpHashNetworkKey(connection->ProtocolType, &connection->LocalEndpoint,
+                &connection->RemoteEndpoint, connection->ProcessId);
+
+            PhAddEntryHashSet(buckets, bucketCount, &entries[i], hash);
+        }
 
         PhAcquireQueuedLockShared(&PhNetworkHashSetLock);
 
@@ -1097,26 +948,42 @@ VOID PhNetworkProviderUpdate(
         {
             for (entry = PhNetworkHashSet[i]; entry; entry = entry->Next)
             {
-                BOOLEAN found = FALSE;
+                PPH_NETWORK_ITEM networkItem = CONTAINING_RECORD(entry, PH_NETWORK_ITEM, HashEntry);
+                PPH_HASH_ENTRY candidate = PhFindEntryHashSet(buckets, bucketCount, entry->Hash);
 
-                networkItem = CONTAINING_RECORD(entry, PH_NETWORK_ITEM, HashEntry);
-
-                for (j = 0; j < numberOfConnections; j++)
+                for (; candidate; candidate = candidate->Next)
                 {
-                    if (
-                        networkItem->ProtocolType == connections[j].ProtocolType &&
-                        PhEqualIpEndpoint(&networkItem->LocalEndpoint, &connections[j].LocalEndpoint) &&
-                        PhEqualIpEndpoint(&networkItem->RemoteEndpoint, &connections[j].RemoteEndpoint) &&
-                        networkItem->ProcessId == connections[j].ProcessId &&
-                        networkItem->CreateTime.QuadPart == connections[j].CreateTime.QuadPart
-                        )
+                    PPH_NETWORK_CONNECTION connection = &connections[candidate - entries];
+
+                    // Endpoints can be reused between snapshots. Match creation time as well.
+                    if (candidate->Hash == entry->Hash &&
+                        networkItem->CreateTime.QuadPart == connection->CreateTime.QuadPart &&
+                        PhpMatchesNetworkItem(networkItem, connection->ProtocolType, &connection->LocalEndpoint,
+                            &connection->RemoteEndpoint, connection->ProcessId))
                     {
-                        found = TRUE;
                         break;
                     }
                 }
 
-                if (!found)
+#ifdef DEBUG
+                // Check one lookup per snapshot against the original linear scan.
+                if (!checked)
+                {
+                    ULONG j;
+
+                    for (j = 0; j < numberOfConnections; j++)
+                    {
+                        if (networkItem->CreateTime.QuadPart == connections[j].CreateTime.QuadPart &&
+                            PhpMatchesNetworkItem(networkItem, connections[j].ProtocolType, &connections[j].LocalEndpoint,
+                                &connections[j].RemoteEndpoint, connections[j].ProcessId))
+                            break;
+                    }
+
+                    assert((candidate != NULL) == (j != numberOfConnections));
+                    checked = TRUE;
+                }
+#endif
+                if (!candidate)
                 {
                     if (!connectionsToRemove)
                         connectionsToRemove = PhCreateList(2);
@@ -1127,6 +994,10 @@ VOID PhNetworkProviderUpdate(
         }
 
         PhReleaseQueuedLockShared(&PhNetworkHashSetLock);
+
+        if (entries)
+            PhFree(entries);
+        PhFree(buckets);
 
         if (connectionsToRemove)
         {
@@ -1360,7 +1231,8 @@ VOID PhNetworkProviderUpdate(
                 PhNetworkHashSet,
                 PH_HASH_SET_SIZE(PhNetworkHashSet),
                 &networkItem->HashEntry,
-                PhHashNetworkItem(networkItem)
+                PhpHashNetworkKey(networkItem->ProtocolType, &networkItem->LocalEndpoint,
+                    &networkItem->RemoteEndpoint, networkItem->ProcessId)
                 );
             PhNetworkHashSetCount++;
             PhReleaseQueuedLockExclusive(&PhNetworkHashSetLock);
@@ -1891,8 +1763,7 @@ BOOLEAN PhGetNetworkConnections(
         boundTcp6Table = NULL;
     }
 
-    connections = PhAllocate(sizeof(PH_NETWORK_CONNECTION) * count);
-    memset(connections, 0, sizeof(PH_NETWORK_CONNECTION) * count);
+    connections = PhAllocateZero(sizeof(PH_NETWORK_CONNECTION) * max(count, 1));
 
     if (tcp4Table)
     {

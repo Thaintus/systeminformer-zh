@@ -47,8 +47,8 @@ VOID EtpUpdateProcessInformation(
 BOOLEAN EtDiskCountersEnabled = FALSE;
 static PH_CALLBACK_REGISTRATION EtpProcessesUpdatedCallbackRegistration;
 static PH_CALLBACK_REGISTRATION EtpNetworkItemsUpdatedCallbackRegistration;
-static PVOID EtpProcessInformation = NULL;
-static PH_QUEUED_LOCK EtpProcessInformationLock = PH_QUEUED_LOCK_INIT;
+static PPH_HASHTABLE EtpThreadProcessTable = NULL;
+static PH_QUEUED_LOCK EtpThreadProcessTableLock = PH_QUEUED_LOCK_INIT;
 
 ULONG EtpDiskReadRaw;
 ULONG EtpDiskWriteRaw;
@@ -135,6 +135,19 @@ VOID EtEtwStatisticsUninitialization(
     )
 {
     EtEtwMonitorUninitialization();
+
+    // PhSvc skips initialization. Disk counters still register process updates without ETW.
+    if (EtpProcessesUpdatedCallbackRegistration.Function)
+        PhUnregisterCallback(PhGetGeneralCallback(GeneralCallbackProcessProviderUpdatedEvent), &EtpProcessesUpdatedCallbackRegistration);
+
+    if (EtpNetworkItemsUpdatedCallbackRegistration.Function)
+    {
+        PhUnregisterCallback(PhGetGeneralCallback(GeneralCallbackNetworkProviderUpdatedEvent), &EtpNetworkItemsUpdatedCallbackRegistration);
+
+        PhAcquireQueuedLockExclusive(&EtpThreadProcessTableLock);
+        PhClearReference(&EtpThreadProcessTable);
+        PhReleaseQueuedLockExclusive(&EtpThreadProcessTableLock);
+    }
 }
 
 // EXTENDEDTOOLS_INTERFACE
@@ -573,8 +586,6 @@ VOID NTAPI EtEtwProcessesUpdatedCallback(
             ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->DiskWriteHistory, block->CurrentDiskWrite);
             ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->NetworkSendHistory, block->CurrentNetworkSend);
             ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->NetworkReceiveHistory, block->CurrentNetworkReceive);
-            ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->FirewallAllowHistory, block->FirewallAllowDelta.Delta);
-            ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->FirewallBlockHistory, block->FirewallBlockDelta.Delta);
         }
 
         listEntry = listEntry->Flink;
@@ -688,17 +699,44 @@ VOID EtpUpdateProcessInformation(
     VOID
     )
 {
-    PhAcquireQueuedLockExclusive(&EtpProcessInformationLock);
+    PVOID processes;
+    PPH_HASHTABLE table = NULL;
+    PPH_HASHTABLE oldTable;
 
-    if (EtpProcessInformation)
+    // This callback runs after the process provider publishes its snapshot. Only the IDs
+    // are needed by the ETW thread, so release the full snapshot before publishing.
+    if (PhDuplicateProcessInformation(&processes) || NT_SUCCESS(PhEnumProcesses(&processes)))
     {
-        PhFree(EtpProcessInformation);
-        EtpProcessInformation = NULL;
+        PH_PLUGIN_SYSTEM_STATISTICS statistics;
+        PSYSTEM_PROCESS_INFORMATION process = PH_FIRST_PROCESS(processes);
+
+        PhPluginGetSystemStatistics(&statistics);
+        table = PhCreateSimpleHashtable(statistics.NumberOfThreads);
+
+        do
+        {
+            // The idle thread view can assign per-CPU display IDs that overlap real TIDs.
+            if (process->UniqueProcessId == SYSTEM_IDLE_PROCESS_ID)
+            {
+                if (process->NumberOfThreads)
+                    PhAddItemSimpleHashtable(table, NULL, SYSTEM_IDLE_PROCESS_ID);
+                continue;
+            }
+
+            for (ULONG i = 0; i < process->NumberOfThreads; i++)
+                PhAddItemSimpleHashtable(table, process->Threads[i].ClientId.UniqueThread, process->UniqueProcessId);
+        } while (process = PH_NEXT_PROCESS(process));
+
+        PhFree(processes);
     }
 
-    PhEnumProcesses(&EtpProcessInformation);
+    PhAcquireQueuedLockExclusive(&EtpThreadProcessTableLock);
+    oldTable = EtpThreadProcessTable;
+    EtpThreadProcessTable = table;
+    PhReleaseQueuedLockExclusive(&EtpThreadProcessTableLock);
 
-    PhReleaseQueuedLockExclusive(&EtpProcessInformationLock);
+    if (oldTable)
+        PhDereferenceObject(oldTable);
 }
 
 /**
@@ -711,36 +749,21 @@ HANDLE EtThreadIdToProcessId(
     _In_ HANDLE ThreadId
     )
 {
-    PSYSTEM_PROCESS_INFORMATION process;
-    ULONG i;
-    HANDLE processId;
+    HANDLE processId = SYSTEM_PROCESS_ID;
 
-    PhAcquireQueuedLockShared(&EtpProcessInformationLock);
+    PhAcquireQueuedLockShared(&EtpThreadProcessTableLock);
 
-    if (!EtpProcessInformation)
+    if (EtpThreadProcessTable)
     {
-        PhReleaseQueuedLockShared(&EtpProcessInformationLock);
-        return SYSTEM_PROCESS_ID;
+        // The idle process has a NULL ID, distinct from an unknown thread.
+        PHANDLE entry = PhFindItemSimpleHashtable(EtpThreadProcessTable, ThreadId);
+
+        if (entry)
+            processId = *entry;
     }
 
-    process = PH_FIRST_PROCESS(EtpProcessInformation);
+    PhReleaseQueuedLockShared(&EtpThreadProcessTableLock);
 
-    do
-    {
-        for (i = 0; i < process->NumberOfThreads; i++)
-        {
-            if (process->Threads[i].ClientId.UniqueThread == ThreadId)
-            {
-                processId = process->UniqueProcessId;
-                PhReleaseQueuedLockShared(&EtpProcessInformationLock);
-
-                return processId;
-            }
-        }
-    } while (process = PH_NEXT_PROCESS(process));
-
-    PhReleaseQueuedLockShared(&EtpProcessInformationLock);
-
-    return SYSTEM_PROCESS_ID;
+    return processId;
 }
 

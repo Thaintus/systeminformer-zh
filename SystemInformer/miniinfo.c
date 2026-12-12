@@ -2627,11 +2627,8 @@ typedef struct _PH_MIP_GRAPH_ROW_DEFINITION
 
 typedef struct _PH_MIP_GRAPHS_SECTION
 {
-    PPH_MINIINFO_LIST_SECTION ListSection;
-
     HWND DialogHandle;
     HWND TreeNewHandle;
-    PH_LAYOUT_MANAGER LayoutManager;
 
     PPH_LIST NodeList;
 
@@ -2655,7 +2652,8 @@ static VOID PhMipGraphsDeleteGraphContext(
     );
 
 static VOID PhMipGraphsInvalidateStates(
-    _In_ PPH_MIP_GRAPHS_SECTION GraphsSection
+    _In_ PPH_MIP_GRAPHS_SECTION GraphsSection,
+    _In_ BOOLEAN ReleaseBuffers
     );
 
 static PPH_MIP_GRAPH_ROW_NODE PhMipGraphsCreateRowNode(
@@ -4361,9 +4359,6 @@ static VOID PhMipGraphsEnsureGraphContext(
         return;
 
     PhMipGraphsDeleteGraphContext(GraphsSection);
-    GraphsSection->GraphContextWidth = Width;
-    GraphsSection->GraphContextHeight = Height;
-
     GraphsSection->GraphContext = CreateCompatibleDC(ReferenceHdc);
     if (!GraphsSection->GraphContext)
         return;
@@ -4376,6 +4371,16 @@ static VOID PhMipGraphsEnsureGraphContext(
     }
 
     GraphsSection->GraphOldBitmap = SelectBitmap(GraphsSection->GraphContext, GraphsSection->GraphBitmap);
+    if (!GraphsSection->GraphOldBitmap || GraphsSection->GraphOldBitmap == (HBITMAP)HGDI_ERROR)
+    {
+        GraphsSection->GraphOldBitmap = NULL;
+        PhMipGraphsDeleteGraphContext(GraphsSection);
+        return;
+    }
+
+    // Cache the dimensions only when a retry at the same size can be skipped.
+    GraphsSection->GraphContextWidth = Width;
+    GraphsSection->GraphContextHeight = Height;
 }
 
 static VOID PhMipGraphsDeleteGraphContext(
@@ -4406,14 +4411,18 @@ static VOID PhMipGraphsDeleteGraphContext(
 }
 
 static VOID PhMipGraphsInvalidateStates(
-    _In_ PPH_MIP_GRAPHS_SECTION GraphsSection
+    _In_ PPH_MIP_GRAPHS_SECTION GraphsSection,
+    _In_ BOOLEAN ReleaseBuffers
     )
 {
     for (ULONG i = 0; i < GraphsSection->NodeList->Count; i++)
     {
         PPH_MIP_GRAPH_ROW_NODE node = GraphsSection->NodeList->Items[i];
 
-        node->GraphState.Valid = FALSE;
+        if (ReleaseBuffers)
+            PhDeleteGraphBuffers(&node->GraphState.Buffers);
+        else
+            node->GraphState.Valid = FALSE;
         node->GraphState.TooltipIndex = ULONG_MAX;
 
         PhClearReference(&node->TooltipText);
@@ -4544,14 +4553,21 @@ static VOID PhMipGraphsUpdateRowHeight(
 }
 #endif
 
+static VOID PhMipGraphsInitCpuFormat(
+    _Out_writes_(2) PPH_FORMAT Format
+    )
+{
+    PhInitFormatF(&Format[0], (PhCpuKernelUsage + PhCpuUserUsage) * 100, PhMaxPrecisionUnit);
+    PhInitFormatC(&Format[1], L'%');
+}
+
 VOID PhMipGraphsFormatTooltipCpu(
     _Out_ PPH_STRING *TooltipText
     )
 {
     PH_FORMAT format[2];
 
-    PhInitFormatF(&format[0], (PhCpuKernelUsage + PhCpuUserUsage) * 100, PhMaxPrecisionUnit);
-    PhInitFormatC(&format[1], L'%');
+    PhMipGraphsInitCpuFormat(format);
     *TooltipText = PhFormat(format, RTL_NUMBER_OF(format), 32);
 }
 
@@ -4615,7 +4631,6 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
     case MiListSectionCreate:
         {
             graphsSection = PhAllocateZero(sizeof(PH_MIP_GRAPHS_SECTION));
-            graphsSection->ListSection = ListSection;
             ListSection->Context = graphsSection;
             PhMipGraphsInitializeRows(graphsSection);
         }
@@ -4653,7 +4668,7 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
         {
             if (graphsSection && graphsSection->TreeNewHandle)
             {
-                PhMipGraphsInvalidateStates(graphsSection);
+                PhMipGraphsInvalidateStates(graphsSection, FALSE);
                 PhInvalidateRect(graphsSection->TreeNewHandle, NULL, FALSE);
             }
         }
@@ -4663,13 +4678,15 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
             if (!graphsSection)
                 break;
 
-            if (!Parameter1) // Showing
+            if (!Parameter1) // Hidden
             {
-                PhMipGraphsInvalidateStates(graphsSection);
-
                 if (PhMipDeferUpdateIfWindowThreadMismatch(graphsSection->TreeNewHandle))
                     break;
 
+                // The mini window is hidden, not destroyed. Drop its potentially
+                // large DIB and per-row samples; both are rebuilt on demand.
+                PhMipGraphsDeleteGraphContext(graphsSection);
+                PhMipGraphsInvalidateStates(graphsSection, TRUE);
                 if (graphsSection->TreeNewHandle)
                     TreeNew_NodesStructured(graphsSection->TreeNewHandle);
             }
@@ -4833,8 +4850,8 @@ static BOOLEAN PhMipGraphsFillDrawInfoMemory(
     _In_ BOOLEAN UseCommit
     )
 {
-    ULONG i;
-    ULONG dataCount;
+    PPH_CIRCULAR_BUFFER_ULONG history = UseCommit ? &PhCommitHistory : &PhPhysicalHistory;
+    ULONG totalPages = UseCommit ? PhPerfInformation.CommitLimit : PhSystemBasicInformation.NumberOfPhysicalPages;
 
     DrawInfo->Flags = PH_GRAPH_USE_GRID_X | PH_GRAPH_USE_GRID_Y | (PhCsEnableGraphMaxText ? PH_GRAPH_LABEL_MAX_Y : 0);
     DrawInfo->GridWidth = 20;
@@ -4842,70 +4859,31 @@ static BOOLEAN PhMipGraphsFillDrawInfoMemory(
     DrawInfo->GridXOffset = 0;
     DrawInfo->GridYThreshold = 10;
     DrawInfo->GridBase = 2.0f;
+    PhSiSetColorsGraphDrawInfo(DrawInfo, UseCommit ? PhCsColorPrivate : PhCsColorPhysical, 0, WindowDpi);
+    PhGetDrawInfoGraphBuffers(&GraphState->Buffers, DrawInfo, history->Count);
 
-    if (UseCommit)
+    if (PhCsEnableGraphMaxText)
     {
-        PhSiSetColorsGraphDrawInfo(DrawInfo, PhCsColorPrivate, 0, WindowDpi);
-        dataCount = PhCommitHistory.Count;
-        PhGetDrawInfoGraphBuffers(&GraphState->Buffers, DrawInfo, dataCount);
-
-        if (PhCsEnableGraphMaxText)
-        {
-            DrawInfo->LabelYFunction = PhSiSizeLabelYFunction;
-            DrawInfo->LabelYFunctionParameter = (FLOAT)UInt32x32To64(PhPerfInformation.CommitLimit, PAGE_SIZE);
-        }
-
-        if (!GraphState->Valid)
-        {
-            if (PhCsEnableAvxSupport)
-            {
-                PhCopyConvertCircularBufferULONG(&PhCommitHistory, GraphState->Data1, DrawInfo->LineDataCount);
-            }
-            else
-            {
-                for (i = 0; i < DrawInfo->LineDataCount; i++)
-                    GraphState->Data1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(&PhCommitHistory, i);
-            }
-
-            if (PhPerfInformation.CommitLimit != 0)
-            {
-                PhDivideSinglesBySingle(GraphState->Data1, (FLOAT)PhPerfInformation.CommitLimit, DrawInfo->LineDataCount);
-            }
-
-            GraphState->Valid = TRUE;
-        }
+        DrawInfo->LabelYFunction = PhSiSizeLabelYFunction;
+        DrawInfo->LabelYFunctionParameter = (FLOAT)UInt32x32To64(totalPages, PAGE_SIZE);
     }
-    else
+
+    if (!GraphState->Valid)
     {
-        PhSiSetColorsGraphDrawInfo(DrawInfo, PhCsColorPhysical, 0, WindowDpi);
-        dataCount = PhPhysicalHistory.Count;
-        PhGetDrawInfoGraphBuffers(&GraphState->Buffers, DrawInfo, dataCount);
-
-        if (PhCsEnableGraphMaxText)
+        if (PhCsEnableAvxSupport)
         {
-            DrawInfo->LabelYFunction = PhSiSizeLabelYFunction;
-            DrawInfo->LabelYFunctionParameter = (FLOAT)UInt32x32To64(PhSystemBasicInformation.NumberOfPhysicalPages, PAGE_SIZE);
+            PhCopyConvertCircularBufferULONG(history, GraphState->Data1, DrawInfo->LineDataCount);
+        }
+        else
+        {
+            for (ULONG i = 0; i < DrawInfo->LineDataCount; i++)
+                GraphState->Data1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(history, i);
         }
 
-        if (!GraphState->Valid)
-        {
-            if (PhCsEnableAvxSupport)
-            {
-                PhCopyConvertCircularBufferULONG(&PhPhysicalHistory, GraphState->Data1, DrawInfo->LineDataCount);
-            }
-            else
-            {
-                for (i = 0; i < DrawInfo->LineDataCount; i++)
-                    GraphState->Data1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(&PhPhysicalHistory, i);
-            }
+        if (totalPages != 0)
+            PhDivideSinglesBySingle(GraphState->Data1, (FLOAT)totalPages, DrawInfo->LineDataCount);
 
-            if (PhSystemBasicInformation.NumberOfPhysicalPages != 0)
-            {
-                PhDivideSinglesBySingle(GraphState->Data1, (FLOAT)PhSystemBasicInformation.NumberOfPhysicalPages, DrawInfo->LineDataCount);
-            }
-
-            GraphState->Valid = TRUE;
-        }
+        GraphState->Valid = TRUE;
     }
 
     return TRUE;
@@ -4944,7 +4922,11 @@ static VOID PhpMipDrawFloatingBallGraphCard(
     LONG valueHeight = PhMipFloatingBallValueFont ? PhMipFloatingBallValueLineHeight : fontHeight;
     COLORREF metricColor;
     COLORREF cardColor;
-    PPH_STRING value = NULL;
+    PH_FORMAT format[2];
+    ULONG formatCount = 1;
+    WCHAR valueText[256];
+    SIZE_T length;
+    ULONG valueLength = 0;
 
     if (!savedDc)
         return;
@@ -4993,25 +4975,32 @@ static VOID PhpMipDrawFloatingBallGraphCard(
     case MipGraphRowMiniInfoCpu:
         metricColor = colors.Cpu;
         PhMipGraphsFillDrawInfoCpu(&drawInfo, &Node->GraphState, &Node->LabelYFunctionParameter, dpi);
-        PhMipGraphsFormatTooltipCpu(&value);
+        // The tooltip can outlive a repaint when mini-window updates are paused.
+        PhMipGraphsInitCpuFormat(format);
+        formatCount = RTL_NUMBER_OF(format);
         break;
     case MipGraphRowMiniInfoCommit:
         metricColor = colors.Memory;
         PhMipGraphsFillDrawInfoMemory(&drawInfo, &Node->GraphState, dpi, TRUE);
-        value = PhFormatSize(UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE), ULONG_MAX);
+        PhInitFormatSize(&format[0], UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE));
         break;
     case MipGraphRowMiniInfoPhysical:
         metricColor = colors.Memory;
         PhMipGraphsFillDrawInfoMemory(&drawInfo, &Node->GraphState, dpi, FALSE);
-        value = PhFormatSize(UInt32x32To64(PhSystemBasicInformation.NumberOfPhysicalPages -
-            min(PhPerfInformation.AvailablePages, PhSystemBasicInformation.NumberOfPhysicalPages), PAGE_SIZE), ULONG_MAX);
+        PhInitFormatSize(&format[0], UInt32x32To64(PhSystemBasicInformation.NumberOfPhysicalPages -
+            min(PhPerfInformation.AvailablePages, PhSystemBasicInformation.NumberOfPhysicalPages), PAGE_SIZE));
         break;
     case MipGraphRowMiniInfoIo:
         metricColor = colors.Io;
         PhMipGraphsFillDrawInfoIo(&drawInfo, &Node->GraphState, &Node->LabelYFunctionParameter, dpi);
-        value = PhFormatSize(PhIoReadDelta.Delta + PhIoOtherDelta.Delta + PhIoWriteDelta.Delta, ULONG_MAX);
+        PhInitFormatSize(&format[0], PhIoReadDelta.Delta + PhIoOtherDelta.Delta + PhIoWriteDelta.Delta);
         break;
+    default:
+        goto Cleanup;
     }
+
+    if (PhFormatToBuffer(format, formatCount, valueText, sizeof(valueText), &length))
+        valueLength = (ULONG)(length / sizeof(WCHAR)) - 1;
 
     // The numeric heading carries the current value; the sparkline needs no axis labels.
     drawInfo.Flags &= PH_GRAPH_USE_LINE_2;
@@ -5034,7 +5023,7 @@ static VOID PhpMipDrawFloatingBallGraphCard(
 
     SetBkMode(hdc, TRANSPARENT);
     valueRect = titleRect;
-    if (value)
+    if (valueLength)
     {
         SIZE titleSize = { 0 };
         SIZE valueSize = { 0 };
@@ -5045,7 +5034,7 @@ static VOID PhpMipDrawFloatingBallGraphCard(
         SelectFont(hdc, PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font);
         GetTextExtentPoint32(hdc, Node->Title.Buffer, (ULONG)Node->Title.Length / sizeof(WCHAR), &titleSize);
         SelectFont(hdc, PhMipFloatingBallValueFont ? PhMipFloatingBallValueFont : CurrentParameters.Font);
-        GetTextExtentPoint32(hdc, value->Buffer, (ULONG)value->Length / sizeof(WCHAR), &valueSize);
+        GetTextExtentPoint32(hdc, valueText, valueLength, &valueSize);
         // Let short labels return space to the value, while preserving a readable title.
         valueWidth = min(valueSize.cx, max(contentWidth - min(titleSize.cx, PhScaleToDisplay(96, dpi)) - textGap, 0));
         valueRect.left = valueRect.right - valueWidth;
@@ -5057,16 +5046,15 @@ static VOID PhpMipDrawFloatingBallGraphCard(
     SetTextColor(hdc, colors.SecondaryText);
     DrawText(hdc, Node->Title.Buffer, (ULONG)Node->Title.Length / sizeof(WCHAR), &titleRect,
         DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-    if (value)
+    if (valueLength)
     {
         SelectFont(hdc, PhMipFloatingBallValueFont ? PhMipFloatingBallValueFont : CurrentParameters.Font);
         SetTextColor(hdc, metricColor);
-        DrawText(hdc, value->Buffer, (ULONG)value->Length / sizeof(WCHAR), &valueRect,
+        DrawText(hdc, valueText, valueLength, &valueRect,
             DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS | DT_RIGHT);
     }
 
 Cleanup:
-    PhClearReference(&value);
     if (savedDc) RestoreDC(hdc, savedDc);
 }
 

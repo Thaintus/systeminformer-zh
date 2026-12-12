@@ -4308,10 +4308,11 @@ BOOLEAN PhTnpAddColumn(
         realColumn->s.ViewIndex = -1;
     }
 
-    PhTnpUpdateColumnMaps(Context);
-
     if (realColumn->Visible)
+    {
+        PhTnpUpdateColumnMaps(Context);
         PhTnpLayout(Context);
+    }
 
     // Column mutation is self-invalidating; callers need not issue a second
     // repaint. The shared helper coalesces this while redraw is suspended.
@@ -5489,7 +5490,7 @@ VOID PhTnpRestructureNodes(
 }
 
 /**
- * Inserts child nodes into the flat list recursively.
+ * Inserts child nodes into the flat list in depth-first order.
  *
  * \param Context Pointer to the treenew context structure.
  * \param Node Pointer to the parent node.
@@ -5511,11 +5512,13 @@ VOID PhTnpInsertNodeChildren(
         ULONG ChildLevel;
         BOOLEAN Entered;
     } TN_WALK_FRAME;
-    TN_WALK_FRAME *stack;
+    // This walk runs once per root, including every row of a flat list.
+    TN_WALK_FRAME localStack[16];
+    TN_WALK_FRAME *stack = localStack;
     ULONG depth = 1;
-    ULONG capacity = 32;
+    ULONG capacity = RTL_NUMBER_OF(localStack);
 
-    if (!Node || !(stack = PhAllocateSafe(capacity * sizeof(TN_WALK_FRAME))))
+    if (!Node)
     {
         Context->PendingFullInvalidate = TRUE;
         return;
@@ -5623,7 +5626,8 @@ VOID PhTnpInsertNodeChildren(
                 }
 
                 memcpy(newStack, stack, capacity * sizeof(TN_WALK_FRAME));
-                PhFree(stack);
+                if (stack != localStack)
+                    PhFree(stack);
 
                 stack = newStack;
                 capacity = newCapacity;
@@ -5649,7 +5653,8 @@ VOID PhTnpInsertNodeChildren(
         depth--;
     }
     
-    PhFree(stack);
+    if (stack != localStack)
+        PhFree(stack);
 }
 
 /**

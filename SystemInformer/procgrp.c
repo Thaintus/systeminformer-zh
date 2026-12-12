@@ -55,8 +55,8 @@ static BOOLEAN PhpApplicationPathContains(
     SIZE_T length = Directory->Length / sizeof(WCHAR);
 
     return length && FileName->Length > Directory->Length &&
-        _wcsnicmp(Directory->Buffer, FileName->Buffer, length) == 0 &&
-        FileName->Buffer[length] == L'\\';
+        FileName->Buffer[length] == L'\\' &&
+        _wcsnicmp(Directory->Buffer, FileName->Buffer, length) == 0;
 }
 
 static BOOLEAN PhpIsBroadApplicationDirectory(_In_ PPH_STRING Directory)
@@ -292,8 +292,8 @@ static PPHP_APPLICATION_INSTALL PhpFindApplicationInstall(_In_ PPH_STRING FileNa
     {
         PPHP_APPLICATION_INSTALL candidate = PhpApplicationInstalls->Items[i];
 
-        if (PhpApplicationPathContains(candidate->Directory, FileName) &&
-            (!install || candidate->Directory->Length > install->Directory->Length))
+        if ((!install || candidate->Directory->Length > install->Directory->Length) &&
+            PhpApplicationPathContains(candidate->Directory, FileName))
             install = candidate;
     }
     return install;
@@ -437,6 +437,7 @@ static VOID PhpSetSharedHostDisplayIdentity(
 
 static VOID PhpGetApplicationIdentity(
     _In_ PPH_PROCESS_ITEM Item,
+    _In_ BOOLEAN FileOnly,
     _Out_ PPHP_APPLICATION_IDENTITY Identity
     )
 {
@@ -455,11 +456,10 @@ static VOID PhpGetApplicationIdentity(
 
     memset(Identity, 0, sizeof(PHP_APPLICATION_IDENTITY));
     Identity->Name = PhReferenceObject(Item->ProcessName);
-    Identity->Key = PhFormatString(L"process:%p:%I64u", Item->ProcessId, Item->CreateTime.QuadPart);
 
     if (!PH_IS_REAL_PROCESS_ID(Item->ProcessId) || Item->ProcessId == SYSTEM_PROCESS_ID ||
         Item->IsSubsystemProcess || PhIsNullOrEmptyString(Item->FileName))
-        return;
+        goto Cleanup;
 
     for (ULONG i = 0; i < RTL_NUMBER_OF(sharedHosts); i++)
     {
@@ -489,7 +489,7 @@ static VOID PhpGetApplicationIdentity(
             }
             if (Identity->SharedHost)
                 PhpSetSharedHostDisplayIdentity(Item, Identity);
-            return;
+            goto Cleanup;
         }
     }
 
@@ -519,6 +519,14 @@ static VOID PhpGetApplicationIdentity(
         PhSwapReference(&Identity->Name, install->Name);
         Identity->Directory = PhReferenceObject(install->Directory);
         goto Cleanup;
+    }
+
+    // File-only callers own a temporary item. Resolve its version only after the
+    // shared-host, package and install-directory fast paths have all missed.
+    if (FileOnly && !systemImage)
+    {
+        PhInitializeImageVersionInfoCached(&Item->VersionInfo, Item->FileName, FALSE, TRUE);
+        product = Item->VersionInfo.ProductName;
     }
 
     directory = PhGetBaseDirectory(fileName);
@@ -562,8 +570,10 @@ static VOID PhpGetApplicationIdentity(
         Identity->Directory = PhReferenceObject(directory);
 
 Cleanup:
+    if (!Identity->Key)
+        Identity->Key = PhFormatString(L"process:%p:%I64u", Item->ProcessId, Item->CreateTime.QuadPart);
     PhClearReference(&directory);
-    PhDereferenceObject(fileName);
+    PhClearReference(&fileName);
 }
 
 static BOOLEAN NTAPI PhpApplicationGroupEqual(_In_ PVOID Entry1, _In_ PVOID Entry2)
@@ -575,12 +585,8 @@ static BOOLEAN NTAPI PhpApplicationGroupEqual(_In_ PVOID Entry1, _In_ PVOID Entr
 static ULONG NTAPI PhpApplicationGroupHash(_In_ PVOID Entry)
 {
     PCPH_STRINGREF key = &((PPHP_APPLICATION_GROUP_ENTRY)Entry)->Key->sr;
-    ULONG hash = 0;
 
-    // 哈希与相等比较都忽略大小写，避免同一路径被分到不同桶
-    for (SIZE_T i = 0; i < key->Length / sizeof(WCHAR); i++)
-        hash = 65599 * hash + PhUpcaseUnicodeChar(key->Buffer[i]);
-    return hash;
+    return PhHashStringRefEx(key, TRUE, PH_STRING_HASH_X65599);
 }
 
 static PPH_LIST PhpCreateApplicationProcessGroupList(_In_ PPH_LIST ProcessNodes, _In_ BOOLEAN IncludeHidden)
@@ -588,13 +594,11 @@ static PPH_LIST PhpCreateApplicationProcessGroupList(_In_ PPH_LIST ProcessNodes,
     PPH_LIST groups = PhCreateList(40);
     PPH_HASHTABLE index;
     PPH_HASHTABLE nodeIndex;
-    PPH_HASHTABLE members;
     PHP_APPLICATION_IDENTITY *identities;
 
     PhpRefreshApplicationGroupCatalog();
     identities = PhAllocateZero(sizeof(PHP_APPLICATION_IDENTITY) * max(ProcessNodes->Count, 1));
     nodeIndex = PhCreateSimpleHashtable(max(ProcessNodes->Count, 1));
-    members = PhCreateSimpleHashtable(max(ProcessNodes->Count, 1));
     index = PhCreateHashtable(sizeof(PHP_APPLICATION_GROUP_ENTRY), PhpApplicationGroupEqual, PhpApplicationGroupHash,
         max(ProcessNodes->Count, 1));
 
@@ -602,7 +606,7 @@ static PPH_LIST PhpCreateApplicationProcessGroupList(_In_ PPH_LIST ProcessNodes,
     {
         PPH_PROCESS_NODE node = ProcessNodes->Items[i];
 
-        PhpGetApplicationIdentity(node->ProcessItem, &identities[i]);
+        PhpGetApplicationIdentity(node->ProcessItem, FALSE, &identities[i]);
         PhAddItemSimpleHashtable(nodeIndex, node, &identities[i]);
     }
 
@@ -647,6 +651,8 @@ static PPH_LIST PhpCreateApplicationProcessGroupList(_In_ PPH_LIST ProcessNodes,
         }
     }
 
+    // Parent resolution is complete. Reuse the table to deduplicate process items.
+    PhClearHashtable(nodeIndex);
     for (ULONG i = 0; i < ProcessNodes->Count; i++)
     {
         PPH_PROCESS_NODE node = ProcessNodes->Items[i];
@@ -658,21 +664,20 @@ static PPH_LIST PhpCreateApplicationProcessGroupList(_In_ PPH_LIST ProcessNodes,
         if ((!IncludeHidden && !node->Node.Visible) || PH_IS_FAKE_PROCESS_ID(item->ProcessId) || item->ProcessId == SYSTEM_IDLE_PROCESS_ID ||
             (item->State & PH_PROCESS_ITEM_REMOVED) || node->ShState.State == RemovingItemState)
             continue;
-        if (PhFindItemSimpleHashtable2(members, item))
+        if (!PhAddItemSimpleHashtable(nodeIndex, item, item))
             continue;
-        PhAddItemSimpleHashtable(members, item, item);
 
         lookup.Key = identities[i].Key;
-        entry = PhFindEntryHashtable(index, &lookup);
-        if (!entry)
+        lookup.Group = NULL;
+        entry = PhAddEntryHashtableEx(index, &lookup, NULL);
+        if (!entry->Group)
         {
             group = PhAllocateZero(sizeof(PH_PROCESS_GROUP));
             group->Processes = PhCreateList(4);
             group->Representative = item;
             group->ApplicationKey = PhReferenceObject(identities[i].Key);
             group->ApplicationName = PhReferenceObject(identities[i].Name);
-            lookup.Group = group;
-            PhAddEntryHashtable(index, &lookup);
+            entry->Group = group;
             PhAddItemList(groups, group);
         }
         else
@@ -696,7 +701,6 @@ static PPH_LIST PhpCreateApplicationProcessGroupList(_In_ PPH_LIST ProcessNodes,
     }
     PhFree(identities);
     PhDereferenceObject(nodeIndex);
-    PhDereferenceObject(members);
     PhDereferenceObject(index);
     return groups;
 }
@@ -708,7 +712,7 @@ PPH_LIST PhCreateApplicationProcessGroupList(_In_ PPH_LIST ProcessNodes)
 
 BOOLEAN NTAPI PhIsApplicationGroupingEnabled(VOID)
 {
-    return !!PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES);
+    return PhGetProcessGrouping();
 }
 
 VOID PhInvalidateApplicationGroupSnapshot(VOID)
@@ -760,7 +764,7 @@ BOOLEAN NTAPI PhGetProcessApplicationIdentity(
     {
         PHP_APPLICATION_IDENTITY identity;
 
-        PhpGetApplicationIdentity(ProcessItem, &identity);
+        PhpGetApplicationIdentity(ProcessItem, FALSE, &identity);
         *Key = identity.Key;
         *Name = identity.Name;
         PhClearReference(&identity.Directory);
@@ -776,29 +780,18 @@ BOOLEAN NTAPI PhGetFileApplicationIdentity(
 {
     PH_PROCESS_ITEM item;
     PHP_APPLICATION_IDENTITY identity;
-    PPH_STRING path;
-    PH_STRINGREF systemRoot;
-    BOOLEAN systemFile;
 
     PhpRefreshApplicationGroupCatalog();
     memset(&item, 0, sizeof(item));
     item.ProcessId = UlongToHandle(1);
     item.FileName = FileName;
     item.ProcessName = PhGetBaseName(FileName);
-    path = PhGetFileName(FileName);
-    PhGetSystemRoot(&systemRoot);
-    systemFile = path->Length > systemRoot.Length &&
-        _wcsnicmp(path->Buffer, systemRoot.Buffer, systemRoot.Length / sizeof(WCHAR)) == 0 &&
-        path->Buffer[systemRoot.Length / sizeof(WCHAR)] == L'\\';
-    if (!systemFile && !PhpFindApplicationInstall(path))
-        PhInitializeImageVersionInfoCached(&item.VersionInfo, FileName, FALSE, TRUE);
-    PhpGetApplicationIdentity(&item, &identity);
+    PhpGetApplicationIdentity(&item, TRUE, &identity);
     *Key = identity.Key;
     *Name = identity.Name;
     PhClearReference(&identity.Directory);
     PhDeleteImageVersionInfo(&item.VersionInfo);
     PhDereferenceObject(item.ProcessName);
-    PhDereferenceObject(path);
     return !identity.SharedHost;
 }
 
@@ -881,86 +874,23 @@ BOOLEAN NTAPI PhGetServiceApplicationIdentity(
 }
 
 
-typedef struct _PHP_PROCESS_DATA
+static VOID PhpFreeProcessGroup(_In_ PPH_PROCESS_GROUP Group)
 {
-    PPH_PROCESS_NODE Process;
-    HWND WindowHandle;
-} PHP_PROCESS_DATA, *PPHP_PROCESS_DATA;
-
-PPH_LIST PhpCreateProcessDataList(
-    _In_ PPH_LIST Processes
-    )
-{
-    PPH_LIST processDataList;
-    ULONG i;
-
-    processDataList = PhCreateList(Processes->Count);
-
-    for (i = 0; i < Processes->Count; i++)
-    {
-        PPH_PROCESS_NODE process = Processes->Items[i];
-        PPHP_PROCESS_DATA processData;
-
-        if (PH_IS_FAKE_PROCESS_ID(process->ProcessId) || process->ProcessId == SYSTEM_IDLE_PROCESS_ID)
-            continue;
-
-        processData = PhAllocate(sizeof(PHP_PROCESS_DATA));
-        memset(processData, 0, sizeof(PHP_PROCESS_DATA));
-        processData->Process = process;
-        PhAddItemList(processDataList, processData);
-    }
-
-    return processDataList;
+    PhDereferenceObjects(Group->Processes->Items, Group->Processes->Count);
+    PhDereferenceObject(Group->Processes);
+    PhClearReference(&Group->ApplicationKey);
+    PhClearReference(&Group->ApplicationName);
+    PhFree(Group);
 }
-
-VOID PhpDestroyProcessDataList(
-    _In_ PPH_LIST List
-    )
-{
-    ULONG i;
-
-    for (i = 0; i < List->Count; i++)
-    {
-        PPHP_PROCESS_DATA processData = List->Items[i];
-        PhFree(processData);
-    }
-
-    PhDereferenceObject(List);
-}
-
-VOID PhpProcessDataListToHashtable(
-    _In_ PPH_LIST List,
-    _Out_ PPH_HASHTABLE *Hashtable
-    )
-{
-    PPH_HASHTABLE hashtable;
-    ULONG i;
-
-    hashtable = PhCreateSimpleHashtable(List->Count);
-
-    for (i = 0; i < List->Count; i++)
-    {
-        PPHP_PROCESS_DATA processData = List->Items[i];
-        PhAddItemSimpleHashtable(hashtable, processData->Process->ProcessId, processData);
-    }
-
-    *Hashtable = hashtable;
-}
-
-typedef struct _QUERY_WINDOWS_CONTEXT
-{
-    PPH_HASHTABLE ProcessDataHashtable;
-} QUERY_WINDOWS_CONTEXT, *PQUERY_WINDOWS_CONTEXT;
 
 _Function_class_(PH_WINDOW_ENUM_CALLBACK)
-BOOLEAN CALLBACK PhpQueryWindowsEnumWindowsProc(
+static BOOLEAN CALLBACK PhpQueryWindowsEnumWindowsProc(
     _In_ HWND WindowHandle,
     _In_opt_ PVOID Context
     )
 {
-    PQUERY_WINDOWS_CONTEXT context = (PQUERY_WINDOWS_CONTEXT)Context;
     CLIENT_ID clientId;
-    PPHP_PROCESS_DATA processData;
+    PVOID *window;
     HWND parentWindow;
 
     if (!IsWindowVisible(WindowHandle))
@@ -968,9 +898,9 @@ BOOLEAN CALLBACK PhpQueryWindowsEnumWindowsProc(
     if (!NT_SUCCESS(PhGetWindowClientId(WindowHandle, &clientId)))
         return TRUE;
 
-    processData = PhFindItemSimpleHashtable2(context->ProcessDataHashtable, clientId.UniqueProcess);
+    window = PhFindItemSimpleHashtable(Context, clientId.UniqueProcess);
 
-    if (!processData || processData->WindowHandle)
+    if (!window || *window)
         return TRUE;
 
     parentWindow = GetParent(WindowHandle);
@@ -978,7 +908,7 @@ BOOLEAN CALLBACK PhpQueryWindowsEnumWindowsProc(
     if (!(parentWindow && IsWindowVisible(parentWindow)) && // Skip windows with a visible parent
         PhGetWindowTextEx(WindowHandle, PH_GET_WINDOW_TEXT_INTERNAL | PH_GET_WINDOW_TEXT_LENGTH_ONLY, NULL) != 0) // Skip windows with no title
     {
-        processData->WindowHandle = WindowHandle;
+        *window = WindowHandle;
     }
 
     return TRUE;
@@ -991,16 +921,18 @@ PPH_LIST PhCreateProcessGroupList(
     _In_ ULONG Flags
     )
 {
-    PPH_LIST processList = PhDuplicateProcessNodeList();
-    PPH_LIST processDataList;
-    PPH_HASHTABLE processDataHashtable;
-    QUERY_WINDOWS_CONTEXT queryWindowsContext;
+    PPH_LIST processList;
+    PPH_HASHTABLE windows;
     PPH_LIST processGroupList;
 
+    if (!MaximumGroups)
+        return PhCreateList(1);
+
+    processList = PhDuplicateProcessNodeList();
     if (SortListFunction)
         SortListFunction(processList, Context);
 
-    if (PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES) && !(Flags & PH_GROUP_PROCESSES_DONT_GROUP))
+    if (PhGetProcessGrouping() && !(Flags & PH_GROUP_PROCESSES_DONT_GROUP))
     {
         processGroupList = PhCreateApplicationProcessGroupList(processList);
     }
@@ -1024,10 +956,22 @@ PPH_LIST PhCreateProcessGroupList(
         }
     }
 
-    processDataList = PhpCreateProcessDataList(processList);
-    PhpProcessDataListToHashtable(processDataList, &processDataHashtable);
-    queryWindowsContext.ProcessDataHashtable = processDataHashtable;
-    PhEnumChildWindows(NULL, PhpQueryWindowsEnumWindowsProc, &queryWindowsContext);
+    PhDereferenceObject(processList);
+    while (processGroupList->Count > MaximumGroups)
+        PhpFreeProcessGroup(processGroupList->Items[--processGroupList->Count]);
+    if (!processGroupList->Count)
+        return processGroupList;
+
+    // Only the returned groups need a representative window. All insertions precede enumeration.
+    windows = PhCreateSimpleHashtable(processGroupList->Count);
+    for (ULONG i = 0; i < processGroupList->Count; i++)
+    {
+        PPH_PROCESS_GROUP group = processGroupList->Items[i];
+
+        for (ULONG j = 0; j < group->Processes->Count; j++)
+            PhAddItemSimpleHashtable(windows, ((PPH_PROCESS_ITEM)group->Processes->Items[j])->ProcessId, NULL);
+    }
+    PhEnumChildWindows(NULL, PhpQueryWindowsEnumWindowsProc, windows);
 
     for (ULONG i = 0; i < processGroupList->Count; i++)
     {
@@ -1036,30 +980,18 @@ PPH_LIST PhCreateProcessGroupList(
         for (ULONG j = 0; j < group->Processes->Count; j++)
         {
             PPH_PROCESS_ITEM item = group->Processes->Items[j];
-            PPHP_PROCESS_DATA data = PhFindItemSimpleHashtable2(processDataHashtable, item->ProcessId);
+            HWND window = PhFindItemSimpleHashtable2(windows, item->ProcessId);
 
-            if (data && data->WindowHandle)
+            if (window)
             {
-                group->WindowHandle = data->WindowHandle;
+                group->WindowHandle = window;
                 group->Representative = item;
                 break;
             }
         }
     }
 
-    // Rank all application totals before limiting a mini-monitor to its top N
-    if (processGroupList->Count > MaximumGroups)
-    {
-        PPH_LIST excess = PhCreateList(processGroupList->Count - MaximumGroups);
-
-        PhInsertItemsList(excess, 0, &processGroupList->Items[MaximumGroups], processGroupList->Count - MaximumGroups);
-        processGroupList->Count = MaximumGroups;
-        PhFreeProcessGroupList(excess);
-    }
-
-    PhDereferenceObject(processList);
-    PhDereferenceObject(processDataHashtable);
-    PhpDestroyProcessDataList(processDataList);
+    PhDereferenceObject(windows);
     return processGroupList;
 }
 
@@ -1069,13 +1001,7 @@ VOID PhFreeProcessGroupList(
 {
     for (ULONG i = 0; i < List->Count; i++)
     {
-        PPH_PROCESS_GROUP processGroup = List->Items[i];
-
-        PhDereferenceObjects(processGroup->Processes->Items, processGroup->Processes->Count);
-        PhClearReference(&processGroup->Processes);
-        PhClearReference(&processGroup->ApplicationKey);
-        PhClearReference(&processGroup->ApplicationName);
-        PhFree(processGroup);
+        PhpFreeProcessGroup(List->Items[i]);
     }
 
     PhClearList(List);

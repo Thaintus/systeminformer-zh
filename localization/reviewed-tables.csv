@@ -40,19 +40,19 @@ phlib/nativesocket.c,1568,socket-value/context,connected-at-display,Closing,正�
 phlib/nativesocket.c,1570,socket-value/context,connected-at-display,Last ACK,最后 ACK
 phlib/nativesocket.c,1572,socket-value/context,connected-at-display,Time wait,时间等待
 phlib/nativesocket.c,1143,socket flag/interface display branch,connected-at-display,None,无
-phlib/nativesocket.c,1150,socket flag/interface display branch,connected-at-display,"Listening, ","正在侦听, "
-phlib/nativesocket.c,1152,socket flag/interface display branch,connected-at-display,"Broadcast, ","广播, "
-phlib/nativesocket.c,1154,socket flag/interface display branch,connected-at-display,"Debug, ","调试, "
-phlib/nativesocket.c,1156,socket flag/interface display branch,connected-at-display,"OOB in line, ","带外数据内联, "
-phlib/nativesocket.c,1158,socket flag/interface display branch,connected-at-display,"Reuse addresses, ","重用地址, "
-phlib/nativesocket.c,1160,socket flag/interface display branch,connected-at-display,"Exclusive address use, ","独占使用地址, "
-phlib/nativesocket.c,1162,socket flag/interface display branch,connected-at-display,"Non-blocking, ","非阻塞, "
-phlib/nativesocket.c,1164,socket flag/interface display branch,connected-at-display,"Don't use wildcard, ","不使用通配符, "
-phlib/nativesocket.c,1166,socket flag/interface display branch,connected-at-display,"Receive shutdown, ","接收已关闭, "
-phlib/nativesocket.c,1168,socket flag/interface display branch,connected-at-display,"Send shutdown, ","发送已关闭, "
-phlib/nativesocket.c,1170,socket flag/interface display branch,connected-at-display,"Conditional accept, ","有条件接受连接, "
-phlib/nativesocket.c,1178,socket flag/interface display branch,connected-at-display,"Receive buffer size set, ","已设置接收缓冲区大小, "
-phlib/nativesocket.c,1180,socket flag/interface display branch,connected-at-display,"Send buffer size set, ","已设置发送缓冲区大小, "
+"phlib/nativesocket.c","1150","socket flag/interface display branch","connected-at-display","Listening, ","正在侦听, "
+"phlib/nativesocket.c","1152","socket flag/interface display branch","connected-at-display","Broadcast, ","广播, "
+"phlib/nativesocket.c","1154","socket flag/interface display branch","connected-at-display","Debug, ","调试, "
+"phlib/nativesocket.c","1156","socket flag/interface display branch","connected-at-display","OOB in line, ","带外数据内联, "
+"phlib/nativesocket.c","1158","socket flag/interface display branch","connected-at-display","Reuse addresses, ","重用地址, "
+"phlib/nativesocket.c","1160","socket flag/interface display branch","connected-at-display","Exclusive address use, ","独占使用地址, "
+"phlib/nativesocket.c","1162","socket flag/interface display branch","connected-at-display","Non-blocking, ","非阻塞, "
+"phlib/nativesocket.c","1164","socket flag/interface display branch","connected-at-display","Don't use wildcard, ","不使用通配符, "
+"phlib/nativesocket.c","1166","socket flag/interface display branch","connected-at-display","Receive shutdown, ","接收已关闭, "
+"phlib/nativesocket.c","1168","socket flag/interface display branch","connected-at-display","Send shutdown, ","发送已关闭, "
+"phlib/nativesocket.c","1170","socket flag/interface display branch","connected-at-display","Conditional accept, ","有条件接受连接, "
+"phlib/nativesocket.c","1178","socket flag/interface display branch","connected-at-display","Receive buffer size set, ","已设置接收缓冲区大小, "
+"phlib/nativesocket.c","1180","socket flag/interface display branch","connected-at-display","Send buffer size set, ","已设置发送缓冲区大小, "
 phlib/nativesocket.c,1636,socket flag/interface display branch,connected-at-display,Error: %lu,错误：%lu
 phlib/nativesocket.c,1650,socket flag/interface display branch,connected-at-display,Default,默认
 SystemInformer/devprv.c,3748,device-flags/context,connected-at-display,Lock supported,支持锁定
@@ -117,34 +117,34 @@ SystemInformer/devprv.c,3814,device-flags/context,connected-at-display,Virtual S
 SystemInformer/devprv.c,3815,device-flags/context,connected-at-display,Require security check,要求安全检查
 SystemInformer/devprv.c,3820,device-flags/context,connected-at-display,Retrieved from device,从设备获取
 SystemInformer/devprv.c,3821,device-flags/context,connected-at-display,User assigned name,用户指定的名称
-SystemInformer/devprv.c,3074,device power display branch,connected-at-display,"Line based, ","基于线路, "
-SystemInformer/devprv.c,3177,device power display branch,connected-at-display,"Ok, ","正常, "
-SystemInformer/devprv.c,3179,device power display branch,connected-at-display,"MissingAcs, ","缺少 ACS, "
-SystemInformer/devprv.c,3181,device power display branch,connected-at-display,"MissingPfDriver, ","缺少物理功能驱动程序, "
-SystemInformer/devprv.c,3183,device power display branch,connected-at-display,"NoBusResource, ","没有总线资源, "
-SystemInformer/devprv.c,3185,device power display branch,connected-at-display,"DidntGetVfBarSpace, ","未获得虚拟功能 BAR 空间, "
+"SystemInformer/devprv.c","3074","device power display branch","connected-at-display","Line based, ","基于线路, "
+"SystemInformer/devprv.c","3177","device power display branch","connected-at-display","Ok, ","正常, "
+"SystemInformer/devprv.c","3179","device power display branch","connected-at-display","MissingAcs, ","缺少 ACS, "
+"SystemInformer/devprv.c","3181","device power display branch","connected-at-display","MissingPfDriver, ","缺少物理功能驱动程序, "
+"SystemInformer/devprv.c","3183","device power display branch","connected-at-display","NoBusResource, ","没有总线资源, "
+"SystemInformer/devprv.c","3185","device power display branch","connected-at-display","DidntGetVfBarSpace, ","未获得虚拟功能 BAR 空间, "
 SystemInformer/devprv.c,3615,device power display branch,connected-at-display, D1 latency, D1 延迟
 SystemInformer/devprv.c,3621,device power display branch,connected-at-display, D2 latency, D2 延迟
 SystemInformer/devprv.c,3627,device power display branch,connected-at-display, D3 latency, D3 延迟
-SystemInformer/devprv.c,3655,device power display branch,connected-at-display,", Deepest wake ",", 最深唤醒状态 "
+"SystemInformer/devprv.c","3655","device power display branch","connected-at-display",", Deepest wake ",", 最深唤醒状态 "
 SystemInformer/devprv.c,3597,device power flag display copy,connected-at-display,Wake from D0,从 D0 唤醒
 SystemInformer/devprv.c,3598,device power flag display copy,connected-at-display,Wake from D1,从 D1 唤醒
 SystemInformer/devprv.c,3599,device power flag display copy,connected-at-display,Wake from D2,从 D2 唤醒
 SystemInformer/devprv.c,3600,device power flag display copy,connected-at-display,Wake from D3,从 D3 唤醒
 SystemInformer/devprv.c,3601,device power flag display copy,connected-at-display,Warm eject,温态弹出
-phlib/symprv.c,3934,DIA attribute display branch,connected-at-display,"Stripped, ","已剥离, "
-phlib/symprv.c,3939,DIA attribute display branch,connected-at-display,"Static, ","静态, "
-phlib/symprv.c,3944,DIA attribute display branch,connected-at-display,"Inline, ","内联, "
-phlib/symprv.c,3949,DIA attribute display branch,connected-at-display,"Hotpatchable, ","支持热补丁, "
-phlib/symprv.c,3954,DIA attribute display branch,connected-at-display,"Has Alloca, ","使用 Alloca, "
-phlib/symprv.c,3959,DIA attribute display branch,connected-at-display,"Has Inline ASM, ","包含内联汇编, "
-phlib/symprv.c,3964,DIA attribute display branch,connected-at-display,"Has SetJump, ","使用 SetJump, "
-phlib/symprv.c,3969,DIA attribute display branch,connected-at-display,"Has LongJump, ","使用 LongJump, "
-phlib/symprv.c,3974,DIA attribute display branch,connected-at-display,"Has SEH, ","包含 SEH, "
-phlib/symprv.c,3979,DIA attribute display branch,connected-at-display,"Has SecurityChecks, ","包含安全检查, "
-phlib/symprv.c,3984,DIA attribute display branch,connected-at-display,"Has CFG, ","包含 CFG, "
-phlib/symprv.c,3989,DIA attribute display branch,connected-at-display,"OptimizedForSpeed, ","针对速度优化, "
-phlib/symprv.c,3999,DIA attribute display branch,connected-at-display,"Has exception handler (0x%p), ","包含异常处理程序 (0x%p), "
+"phlib/symprv.c","3934","DIA attribute display branch","connected-at-display","Stripped, ","已剥离, "
+"phlib/symprv.c","3939","DIA attribute display branch","connected-at-display","Static, ","静态, "
+"phlib/symprv.c","3944","DIA attribute display branch","connected-at-display","Inline, ","内联, "
+"phlib/symprv.c","3949","DIA attribute display branch","connected-at-display","Hotpatchable, ","支持热补丁, "
+"phlib/symprv.c","3954","DIA attribute display branch","connected-at-display","Has Alloca, ","使用 Alloca, "
+"phlib/symprv.c","3959","DIA attribute display branch","connected-at-display","Has Inline ASM, ","包含内联汇编, "
+"phlib/symprv.c","3964","DIA attribute display branch","connected-at-display","Has SetJump, ","使用 SetJump, "
+"phlib/symprv.c","3969","DIA attribute display branch","connected-at-display","Has LongJump, ","使用 LongJump, "
+"phlib/symprv.c","3974","DIA attribute display branch","connected-at-display","Has SEH, ","包含 SEH, "
+"phlib/symprv.c","3979","DIA attribute display branch","connected-at-display","Has SecurityChecks, ","包含安全检查, "
+"phlib/symprv.c","3984","DIA attribute display branch","connected-at-display","Has CFG, ","包含 CFG, "
+"phlib/symprv.c","3989","DIA attribute display branch","connected-at-display","OptimizedForSpeed, ","针对速度优化, "
+"phlib/symprv.c","3999","DIA attribute display branch","connected-at-display","Has exception handler (0x%p), ","包含异常处理程序 (0x%p), "
 plugins/ExtendedTools/pwrgrid.c,285,power forecast relative time,connected-at-display,in moments,即将到来
 plugins/ExtendedTools/pwrgrid.c,285,power forecast relative time,connected-at-display,just now,刚刚
 plugins/ExtendedTools/pwrgrid.c,291,power forecast relative time,connected-at-display,in %u h %u m %u s,%u 小时 %u 分 %u 秒后
@@ -444,8 +444,8 @@ plugins/ExtendedNotifications/main.c,95,plugin.DisplayName,connected-at-display,
 plugins/ExtendedNotifications/main.c,96,plugin.Description,connected-at-display,Filters notifications.,筛选通知。
 plugins/ExtendedServices/main.c,592,plugin.DisplayName,connected-at-display,Extended Services,扩展服务
 plugins/ExtendedServices/main.c,593,plugin.Description,connected-at-display,Extends service management capabilities.,扩展服务管理功能。
-plugins/ExtendedTools/main.c,1727,plugin.DisplayName,connected-at-display,Extended Tools,扩展工具
-plugins/ExtendedTools/main.c,1728,plugin.Description,connected-at-display,"Extended functionality for Windows 7 and above, including ETW, GPU, Disk and Firewall monitoring tabs.",提供 Windows 7 及以上版本的扩展功能，包括 ETW、GPU、磁盘和防火墙监控页面。
+plugins/ExtendedTools/main.c,1728,plugin.DisplayName,connected-at-display,Extended Tools,扩展工具
+plugins/ExtendedTools/main.c,1729,plugin.Description,connected-at-display,"Extended functionality for Windows 7 and above, including ETW, GPU, Disk and Firewall monitoring tabs.",提供 Windows 7 及以上版本的扩展功能，包括 ETW、GPU、磁盘和防火墙监控页面。
 plugins/HardwareDevices/main.c,880,plugin.DisplayName,connected-at-display,Hardware Devices,硬件设备
 plugins/HardwareDevices/main.c,881,plugin.Description,connected-at-display,Plugin for monitoring hardware devices like Disk drives and Network adapters via the System Information window.,通过系统信息窗口监控磁盘驱动器、网络适配器等硬件设备。
 plugins/NetworkTools/main.c,1089,plugin.DisplayName,connected-at-display,Network Tools,网络工具

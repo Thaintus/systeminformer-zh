@@ -68,5 +68,10 @@
     "file": "plugins/HardwareDevices/powergraph.c",
     "sha256": "6bac97c939c95ce63c644fad84033f69ace07116c8c93f2ebc9f84b478aa7031",
     "reason": "Manually reviewed callback definition: numeric values with percent, byte-size, FPS, watts, RPM, temperature or milliseconds; no explanatory user prose. Body hash must match before classifying its output as technical data."
+  },
+  "PhpGsLabelYFunction": {
+    "file": "SystemInformer/graphstyledlg.c",
+    "sha256": "a68f02d52cf1d593b89143749ae3805b1517e7fb42a66e2360174f1c3b61662a",
+    "reason": "The graph style preview axis converts a normalized sample to a whole percentage, with no prose or data labels."
   }
 }

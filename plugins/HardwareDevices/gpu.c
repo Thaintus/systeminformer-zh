@@ -17,6 +17,41 @@ BOOLEAN GraphicsEnableScaleGraph = FALSE;
 BOOLEAN GraphicsEnableScaleText = FALSE;
 BOOLEAN GraphicsPropagateCpuUsage = FALSE;
 
+static VOID GraphicsDeleteNodeBuffers(
+    _In_ PDV_GPU_ENTRY Entry
+    )
+{
+    if (Entry->GpuNodesHistory)
+    {
+        for (ULONG node = 0; node < Entry->NumberOfNodes; node++)
+            PhDeleteCircularBuffer_FLOAT(&Entry->GpuNodesHistory[node]);
+
+        PhFree(Entry->GpuNodesHistory);
+        Entry->GpuNodesHistory = NULL;
+    }
+
+    if (Entry->TotalRunningTimeNodesDelta)
+        PhFree(Entry->TotalRunningTimeNodesDelta);
+    if (Entry->SystemRunningTimeNodesDelta)
+        PhFree(Entry->SystemRunningTimeNodesDelta);
+
+    Entry->TotalRunningTimeNodesDelta = NULL;
+    Entry->SystemRunningTimeNodesDelta = NULL;
+    Entry->NumberOfNodes = 0;
+}
+
+// The provider is the only writer. Do not hold this lock over adapter or plugin queries.
+static VOID GraphicsAddNodeSample(
+    _In_ PDV_GPU_ENTRY Entry,
+    _In_ ULONG Node,
+    _In_ FLOAT Value
+    )
+{
+    PhAcquireQueuedLockExclusive(&Entry->GpuNodesHistoryLock);
+    PhAddItemCircularBuffer_FLOAT(&Entry->GpuNodesHistory[Node], Value);
+    PhReleaseQueuedLockExclusive(&Entry->GpuNodesHistoryLock);
+}
+
 /**
  * Deletes a graphics device entry and releases its resources.
  *
@@ -46,17 +81,7 @@ VOID GraphicsDeviceEntryDeleteProcedure(
     PhDeleteCircularBuffer_FLOAT(&entry->TemperatureHistory);
     PhDeleteCircularBuffer_ULONG(&entry->FanHistory);
 
-    if (entry->GpuNodesHistory)
-    {
-        for (ULONG node = 0; node < entry->NumberOfNodes; node++)
-            PhDeleteCircularBuffer_FLOAT(&entry->GpuNodesHistory[node]);
-        PhFree(entry->GpuNodesHistory);
-    }
-
-    if (entry->TotalRunningTimeNodesDelta)
-        PhFree(entry->TotalRunningTimeNodesDelta);
-    if (entry->SystemRunningTimeNodesDelta)
-        PhFree(entry->SystemRunningTimeNodesDelta);
+    GraphicsDeleteNodeBuffers(entry);
 }
 
 /**
@@ -174,42 +199,30 @@ VOID GraphicsDevicesUpdate(
                         &dedicatedTotal
                         )))
                     {
+                        ULONG sampleCount = PhGetIntegerSetting(SETTING_SAMPLE_COUNT);
+
                         entry->NumberOfSegments = numberOfSegments;
-                        entry->NumberOfNodes = numberOfNodes;
                         entry->SharedLimit = sharedTotal;
                         entry->DedicatedLimit = dedicatedTotal;
                         entry->CommitLimit = sharedCommitTotal + dedicatedCommitTotal;
 
-                        if (entry->TotalRunningTimeNodesDelta)
-                        {
-                            PhFree(entry->TotalRunningTimeNodesDelta);
-                            entry->TotalRunningTimeNodesDelta = NULL;
-                        }
-                        if (entry->SystemRunningTimeNodesDelta)
-                        {
-                            PhFree(entry->SystemRunningTimeNodesDelta);
-                            entry->SystemRunningTimeNodesDelta = NULL;
-                        }
-                        if (entry->GpuNodesHistory)
-                        {
-                            PhFree(entry->GpuNodesHistory);
-                            entry->GpuNodesHistory = NULL;
-                        }
+                        // Readers may still be displaying the previous adapter topology.
+                        PhAcquireQueuedLockExclusive(&entry->GpuNodesHistoryLock);
+                        GraphicsDeleteNodeBuffers(entry);
+                        entry->CurrentGpuUsage = 0;
 
-                        entry->TotalRunningTimeNodesDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * numberOfNodes);
-                        entry->SystemRunningTimeNodesDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * numberOfNodes);
-                        entry->GpuNodesHistory = PhAllocateZero(sizeof(PH_CIRCULAR_BUFFER_FLOAT) * numberOfNodes);
-
+                        if (numberOfNodes)
                         {
-                            ULONG sampleCount = PhGetIntegerSetting(SETTING_SAMPLE_COUNT);
+                            entry->NumberOfNodes = numberOfNodes;
+                            entry->TotalRunningTimeNodesDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * numberOfNodes);
+                            entry->SystemRunningTimeNodesDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * numberOfNodes);
+                            entry->GpuNodesHistory = PhAllocateZero(sizeof(PH_CIRCULAR_BUFFER_FLOAT) * numberOfNodes);
 
-                            for (ULONG node = 0; node < entry->NumberOfNodes; node++)
-                            {
-                                PhDeleteCircularBuffer_FLOAT(&entry->GpuNodesHistory[node]);
+                            for (ULONG node = 0; node < numberOfNodes; node++)
                                 PhInitializeCircularBuffer_FLOAT(&entry->GpuNodesHistory[node], sampleCount);
-                            }
                         }
 
+                        PhReleaseQueuedLockExclusive(&entry->GpuNodesHistoryLock);
                         initialized = TRUE;
                     }
                 }
@@ -296,14 +309,7 @@ VOID GraphicsDevicesUpdate(
             }
             else
             {
-                entry->CurrentSharedUsage = 0;
-                entry->CurrentDedicatedUsage = 0;
-                entry->CurrentCommitUsage = 0;
-                entry->CurrentPowerUsage = 0;
-                entry->CurrentTemperature = 0;
-                entry->CurrentFanRPM = 0;
                 entry->DeviceSupported = FALSE;
-                entry->DevicePresent = FALSE;
             }
 
             if (entry->DeviceSupported && entry->TotalRunningTimeNodesDelta)
@@ -314,10 +320,13 @@ VOID GraphicsDevicesUpdate(
                 {
                     entry->CurrentGpuUsage = value;
 
-                    for (ULONG n = 0; n < entry->NumberOfNodes; n++)
+                    if (RunCount != 0)
                     {
-                        value = GraphicsDevicePluginInterfaceGetGpuAdapterEngineUtilization(adapterLuid, n);
-                        PhAddItemCircularBuffer_FLOAT(&entry->GpuNodesHistory[n], value);
+                        for (ULONG n = 0; n < entry->NumberOfNodes; n++)
+                        {
+                            value = GraphicsDevicePluginInterfaceGetGpuAdapterEngineUtilization(adapterLuid, n);
+                            GraphicsAddNodeSample(entry, n, value);
+                        }
                     }
                 }
                 else
@@ -353,7 +362,7 @@ VOID GraphicsDevicesUpdate(
 
                             if (RunCount != 0)
                             {
-                                PhAddItemCircularBuffer_FLOAT(&entry->GpuNodesHistory[node], usage);
+                                GraphicsAddNodeSample(entry, node, usage);
                             }
                         }
 
@@ -365,7 +374,7 @@ VOID GraphicsDevicesUpdate(
                         {
                             for (ULONG node = 0; node < entry->NumberOfNodes; node++)
                             {
-                                PhAddItemCircularBuffer_FLOAT(&entry->GpuNodesHistory[node], 0);
+                                GraphicsAddNodeSample(entry, node, 0);
                             }
                         }
 
@@ -373,16 +382,17 @@ VOID GraphicsDevicesUpdate(
                     }
                 }
             }
-
-            entry->DevicePresent = entry->DeviceSupported;
         }
-        else
+
+        // An adapter can disappear after discovery but before this sample.
+        entry->DevicePresent = entry->DeviceSupported;
+        if (!entry->DeviceSupported)
         {
             if (RunCount != 0)
             {
                 for (ULONG node = 0; node < entry->NumberOfNodes; node++)
                 {
-                    PhAddItemCircularBuffer_FLOAT(&entry->GpuNodesHistory[node], 0);
+                    GraphicsAddNodeSample(entry, node, 0);
                 }
             }
 
@@ -393,7 +403,6 @@ VOID GraphicsDevicesUpdate(
             entry->CurrentPowerUsage = 0.f;
             entry->CurrentTemperature = 0.f;
             entry->CurrentFanRPM = 0;
-            entry->DevicePresent = FALSE;
         }
 
         if (RunCount != 0)
@@ -485,6 +494,7 @@ PDV_GPU_ENTRY CreateGraphicsDeviceEntry(
     ULONG sampleCount;
 
     entry = PhCreateObjectZero(sizeof(DV_GPU_ENTRY), GraphicsDeviceEntryType);
+    PhInitializeQueuedLock(&entry->GpuNodesHistoryLock);
 
     CopyGraphicsDeviceId(&entry->Id, Id);
 

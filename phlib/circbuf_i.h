@@ -12,6 +12,7 @@
 #ifdef T
 
 #include <templ.h>
+#include <ntintsafe.h>
 
 VOID T___(PhInitializeCircularBuffer, T)(
     _Out_ T___(PPH_CIRCULAR_BUFFER, T) Buffer,
@@ -43,49 +44,31 @@ VOID T___(PhResizeCircularBuffer, T)(
     )
 {
     T *newData;
-    ULONG tailSize;
-    ULONG headSize;
+    SIZE_T bytes;
+    ULONG count;
 
 #ifdef PH_CIRCULAR_BUFFER_POWER_OF_TWO_SIZE
     NewSize = PhRoundUpToPowerOfTwo(NewSize);
 #endif
 
-    // If we're not actually resizing it, return.
-    if (NewSize == Buffer->Size)
+    // A zero capacity cannot be indexed, including when rounding overflows.
+    if (!NewSize || NewSize == Buffer->Size)
         return;
 
-    newData = PhAllocate(sizeof(T) * NewSize);
-    tailSize = (ULONG)(Buffer->Size - Buffer->Index);
-    headSize = Buffer->Count - tailSize;
+    if (!NT_SUCCESS(RtlSIZETMult(NewSize, sizeof(T), &bytes)))
+        PhRaiseStatus(STATUS_INTEGER_OVERFLOW);
 
-    if (NewSize > Buffer->Size)
-    {
-        // Copy the tail, then the head.
-        memcpy(newData, &Buffer->Data[Buffer->Index], sizeof(T) * tailSize);
-        memcpy(&newData[tailSize], Buffer->Data, sizeof(T) * headSize);
-        Buffer->Index = 0;
-    }
-    else
-    {
-        if (tailSize >= NewSize)
-        {
-            // Copy only a part of the tail.
-            memcpy(newData, &Buffer->Data[Buffer->Index], sizeof(T) * NewSize);
-            Buffer->Index = 0;
-        }
-        else
-        {
-            // Copy the tail, then only part of the head.
-            memcpy(newData, &Buffer->Data[Buffer->Index], sizeof(T) * tailSize);
-            memcpy(&newData[tailSize], Buffer->Data, sizeof(T) * (NewSize - tailSize));
-            Buffer->Index = 0;
-        }
+    // Copy only live items, newest first. AddItemCircularBuffer2 reads unused slots too.
+    count = min(Buffer->Count, NewSize);
+    newData = PhAllocateZeroSafe(bytes);
 
-        // Since we're making the circular buffer smaller, limit the count.
-        if (Buffer->Count > NewSize)
-            Buffer->Count = NewSize;
-    }
+    if (!newData)
+        PhRaiseStatus(STATUS_NO_MEMORY);
 
+    T___(PhCopyCircularBuffer, T)(Buffer, newData, count);
+    PhFree(Buffer->Data);
+    Buffer->Count = count;
+    Buffer->Index = 0;
     Buffer->Data = newData;
     Buffer->Size = NewSize;
 #ifdef PH_CIRCULAR_BUFFER_POWER_OF_TWO_SIZE
@@ -107,26 +90,19 @@ VOID T___(PhCopyCircularBuffer, T)(
     _In_ ULONG Count
     )
 {
+    ULONG index;
     ULONG tailSize;
-    ULONG headSize;
 
-    tailSize = (ULONG)(Buffer->Size - Buffer->Index);
-    headSize = Buffer->Count - tailSize;
+    Count = min(Count, Buffer->Count);
+    if (!Count)
+        return;
 
-    if (Count > Buffer->Count)
-        Count = Buffer->Count;
+    index = Buffer->Index;
+    tailSize = min(Count, Buffer->Size - index);
+    memcpy(Destination, &Buffer->Data[index], sizeof(T) * tailSize);
 
-    if (tailSize >= Count)
-    {
-        // Copy only a part of the tail.
-        memcpy(Destination, &Buffer->Data[Buffer->Index], sizeof(T) * Count);
-    }
-    else
-    {
-        // Copy the tail, then only part of the head.
-        memcpy(Destination, &Buffer->Data[Buffer->Index], sizeof(T) * tailSize);
+    if (tailSize < Count)
         memcpy(&Destination[tailSize], Buffer->Data, sizeof(T) * (Count - tailSize));
-    }
 }
 
 #endif

@@ -66,8 +66,18 @@ def observations():
                 state='localized-caption-input';reason='Fixed/conditional caption uses lookup at the setter/factory; control/command IDs remain original. Generic painters retrieve the actual caption length.'
             elif expr in {'NULL','0','L""'} or (literals and all(preserved(text) for _,_,_,text,_ in literals)):
                 state='empty-or-technical-input';reason='No human caption, or a reviewed technical glyph/unit/product label.'
+            elif (relative=='SystemInformer/graphstyledlg.c' and kind=='setter:IDC_GRAPHSTYLEEDIT' and
+                    expr=='PhLocalizeString(style->BuiltIn ? L"Duplicate to customize" : L"Edit...")' and
+                    values.get('Duplicate to customize') and values.get('Edit...')):
+                state='localized-caption-input';reason='The built-in flag selects one of two localized captions for the same edit command.'
+            elif (relative=='SystemInformer/graphstyledlg.c' and kind=='setter:IDC_GSE_RESET' and
+                    expr=='text->Buffer' and values.get('Reset to %s')):
+                state='localized-caption-input';reason='The localized reset format receives the base style display name. The reset action uses the style ID.'
+            elif (relative=='SystemInformer/miniinfo.c' and kind=='factory:WC_BUTTON' and
+                    expr=='PhLocalizeString(PhMipQuickSections[i].Label)' and values.get('Overview') and values.get('Memory')):
+                state='localized-caption-input';reason='Quick section buttons display Overview, CPU, Memory and I/O. The numeric command selects the original section name.'
             elif relative=='SystemInformer/chdlg.c' and expr=='context->Option':
-                state='choice-option-forwarder';reason='Optional checkbox label comes from PhChoiceDialog/PhaChoiceDialog argument 5. All 16 first-party callers are listed in the choice inventory and fixed human option labels use lookup at their input; the checkbox state is a separate boolean. Caller-owned external option labels retain their value.'
+                state='choice-option-forwarder';reason='Optional checkbox label comes from PhChoiceDialog/PhaChoiceDialog argument 5. The choice inventory lists the first-party callers. Fixed human option labels use lookup at their input and the checkbox state is a separate boolean. Caller-owned external option labels retain their value.'
             yield [relative,source.count('\n',0,location)+1,api+':'+kind,state,expr,reason]
         for match in re.finditer(r'(?m)^.*\biString\s*=\s*([^;]+);',source):
             expr=match[1].strip()

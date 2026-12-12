@@ -694,9 +694,7 @@ VOID NTAPI ProcessItemsUpdatedCallback(
         // Invalidate all text.
 
         PhAcquireQueuedLockExclusive(&block->TextCacheLock);
-        memset(block->TextCacheValid, 0, sizeof(block->TextCacheValid));
-        if (block->GpuNodesTextCacheValid)
-            memset(block->GpuNodesTextCacheValid, 0, sizeof(BOOLEAN) * (EtGetGpuAdapterCount() + EtGpuTotalNodeCount));
+        EtInvalidateProcessTextCache(block);
         PhReleaseQueuedLockExclusive(&block->TextCacheLock);
 
         listEntry = listEntry->Flink;
@@ -1450,12 +1448,6 @@ VOID EtInitializeProcessBlock(
     Block->ProcessItem = ProcessItem;
     PhInitializeQueuedLock(&Block->TextCacheLock);
 
-    if (EtGpuEnabled && EtGpuTotalNodeCount)
-    {
-        Block->GpuNodesRunningTimeDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * EtGpuTotalNodeCount);
-        Block->GpuNodesUtilization = PhAllocateZero(sizeof(FLOAT) * EtGpuTotalNodeCount);
-    }
-
     InsertTailList(&EtProcessBlockListHead, &Block->ListEntry);
 }
 
@@ -1483,9 +1475,6 @@ VOID EtDeleteProcessBlock(
     PhDeleteCircularBuffer_ULONG(&Block->NpuMemoryHistory);
     PhDeleteCircularBuffer_FLOAT(&Block->NpuHistory);
 
-    PhDeleteCircularBuffer_ULONG64(&Block->FirewallAllowHistory);
-    PhDeleteCircularBuffer_ULONG64(&Block->FirewallBlockHistory);
-
     if (EtFramesEnabled)
     {
         PhDeleteCircularBuffer_FLOAT(&Block->FramesPerSecondHistory);
@@ -1495,6 +1484,12 @@ VOID EtDeleteProcessBlock(
         PhDeleteCircularBuffer_FLOAT(&Block->FramesMsInPresentApiHistory);
         PhDeleteCircularBuffer_FLOAT(&Block->FramesMsUntilRenderCompleteHistory);
         PhDeleteCircularBuffer_FLOAT(&Block->FramesMsUntilDisplayedHistory);
+    }
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(Block->TextCache); i++)
+    {
+        if (Block->TextCache[i])
+            PhFree(Block->TextCache[i]);
     }
 
     RemoveEntryList(&Block->ListEntry);
@@ -1515,6 +1510,12 @@ VOID EtDeleteNetworkBlock(
     _In_ PET_NETWORK_BLOCK Block
     )
 {
+    for (ULONG i = 0; i < RTL_NUMBER_OF(Block->TextCache); i++)
+    {
+        if (Block->TextCache[i])
+            PhFree(Block->TextCache[i]);
+    }
+
     RemoveEntryList(&Block->ListEntry);
 }
 

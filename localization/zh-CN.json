@@ -5674,5 +5674,15 @@
   "Stack size": "栈大小",
   "Return": "返回值",
   "Unable to change memory protection.": "无法更改内存保护。",
-  "DPI: %ld (%lu%%)": "DPI：%ld (%lu%%)"
+  "DPI: %ld (%lu%%)": "DPI：%ld (%lu%%)",
+  "DVRT": "动态重定位表 (DVRT)",
+  "Any": "任意",
+  "Sequence number": "序列号",
+  "GPU engine": "GPU 引擎",
+  " - Node ": " - 节点 ",
+  "Unknown Adapter": "未知适配器",
+  "Allowed, not restricted": "允许，未限制",
+  "Allowed, restricted": "允许，受限",
+  "Not allowed, not restricted": "不允许，未限制",
+  "Not allowed, restricted": "不允许，受限"
 }

@@ -219,7 +219,7 @@ BOOLEAN EtpGpuNodesGraphMessageCallback(
                             }
                             else
                             {
-                                adapterDescription = PhCreateString(L"Unknown Adapter");
+                                adapterDescription = PhCreateString(PhLocalizeString(L"Unknown Adapter"));
                             }
 
                             if (!PhIsNullOrEmptyString(adapterEngineName))
@@ -255,6 +255,7 @@ BOOLEAN EtpGpuNodesGraphMessageCallback(
                                 PhMoveReference(&GraphState[i].TooltipText, PhFormat(format, RTL_NUMBER_OF(format), 0));
                             }
 
+                            GraphState[i].TooltipIndex = getTooltipText->Index;
                             PhDereferenceObject(adapterDescription);
                         }
 
@@ -403,7 +404,7 @@ INT_PTR CALLBACK EtpGpuNodesDlgProc(
 
             EtpGpuNodesUpdateDpiCache(WindowHandle);
 
-            GraphHandle = PhAllocate(sizeof(HWND) * EtGpuTotalNodeCount);
+            GraphHandle = PhAllocateZero(sizeof(HWND) * EtGpuTotalNodeCount);
             GraphState = PhAllocate(sizeof(PH_GRAPH_STATE) * EtGpuTotalNodeCount);
 
             for (i = 0; i < EtGpuTotalNodeCount; i++)
@@ -417,6 +418,7 @@ INT_PTR CALLBACK EtpGpuNodesDlgProc(
 
                 EtpGpuNodesGetGraphRect(WindowHandle, i, &graphRect);
 
+                PhInitializeGraphState(&GraphState[i]);
                 GraphHandle[i] = PhCreateWindow(
                     PH_GRAPH_CLASSNAME,
                     NULL,
@@ -431,7 +433,6 @@ INT_PTR CALLBACK EtpGpuNodesDlgProc(
                     &graphCreateParams
                     );
                 Graph_SetTooltip(GraphHandle[i], TRUE);
-                PhInitializeGraphState(&GraphState[i]);
             }
 
             // Calculate the minimum size.

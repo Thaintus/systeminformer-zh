@@ -693,6 +693,21 @@ VOID PhpThreadProviderCallbackHandler(
     }
 }
 
+static PSYSTEM_THREAD_INFORMATION PhpFindSnapshotThread(
+    _In_reads_(Count) PSYSTEM_THREAD_INFORMATION Threads,
+    _In_ ULONG Count,
+    _In_opt_ HANDLE ThreadId
+    )
+{
+    for (ULONG i = 0; i < Count; i++)
+    {
+        if (Threads[i].ClientId.UniqueThread == ThreadId)
+            return &Threads[i];
+    }
+
+    return NULL;
+}
+
 VOID PhpThreadProviderUpdate(
     _In_ PPH_THREAD_PROVIDER ThreadProvider,
     _In_ PVOID ProcessInformation
@@ -751,28 +766,45 @@ VOID PhpThreadProviderUpdate(
     }
 
     // Look for dead threads.
+    if (threadProvider->ThreadHashtable->Count)
     {
         PPH_LIST threadsToRemove = NULL;
+        PPH_HASHTABLE threadIds = NULL;
         ULONG enumerationKey = 0;
         PPH_THREAD_ITEM *threadItem;
+#ifdef DEBUG
+        BOOLEAN checked = FALSE;
+#endif
+
+        // Avoid building a second table for small snapshots and for the initial update.
+        if (numberOfThreads >= 32 && threadProvider->ThreadHashtable->Count >= 32)
+        {
+            threadIds = PhCreateSimpleHashtable(numberOfThreads);
+
+            for (i = 0; i < numberOfThreads; i++)
+                PhAddItemSimpleHashtable(threadIds, threads[i].ClientId.UniqueThread, &threads[i]);
+        }
 
         while (PhEnumHashtable(threadProvider->ThreadHashtable, (PVOID *)&threadItem, &enumerationKey))
         {
-            BOOLEAN found = FALSE;
+            HANDLE threadId = (*threadItem)->ThreadId;
+            PSYSTEM_THREAD_INFORMATION thread = threadIds ?
+                PhFindItemSimpleHashtable2(threadIds, threadId) :
+                PhpFindSnapshotThread(threads, numberOfThreads, threadId);
 
-            // Check if the thread still exists.
-            for (i = 0; i < numberOfThreads; i++)
+#ifdef DEBUG
+            if (threadIds && !checked)
             {
-                PSYSTEM_THREAD_INFORMATION thread = &threads[i];
-
-                if ((*threadItem)->ThreadId == thread->ClientId.UniqueThread)
-                {
-                    found = TRUE;
-                    break;
-                }
+                assert(thread == PhpFindSnapshotThread(threads, numberOfThreads, threadId));
+                checked = TRUE;
             }
+#endif
 
-            if (!found)
+            // A TID can be reused between samples. Idle IDs are synthetic and some
+            // snapshots omit creation times, so only compare known times for real processes.
+            if (!thread || (PH_IS_REAL_PROCESS_ID(threadProvider->ProcessId) &&
+                (*threadItem)->CreateTime.QuadPart > 0 && thread->CreateTime.QuadPart > 0 &&
+                (*threadItem)->CreateTime.QuadPart != thread->CreateTime.QuadPart))
             {
                 // Raise the thread removed event.
                 PhInvokeCallback(&threadProvider->ThreadRemovedEvent, *threadItem);
@@ -783,6 +815,9 @@ VOID PhpThreadProviderUpdate(
                 PhAddItemList(threadsToRemove, *threadItem);
             }
         }
+
+        if (threadIds)
+            PhDereferenceObject(threadIds);
 
         if (threadsToRemove)
         {

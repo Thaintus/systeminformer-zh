@@ -11,7 +11,7 @@ from ui_strings import TOKEN, source_files
 
 
 def definition(source, name):
-    match = re.search(r'PPH_STRING\s+' + re.escape(name) + r'\([^;{}]*\)\s*\{', source)
+    match = re.search(r'PPH_STRING\s+(?:NTAPI\s+)?' + re.escape(name) + r'\([^;{}]*\)\s*\{', source)
     if not match:
         return None
     depth = 1

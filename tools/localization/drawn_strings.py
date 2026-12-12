@@ -74,7 +74,8 @@ def control_producers_reviewed():
 def cell_producers_reviewed():
     from tree_cell_sources import collect
     rows=list(collect())
-    return len(rows)==45 and any(row[0]=='SystemInformer/appgroup.c' for row in rows) and all(row[3]=='source-reviewed' for row in rows)
+    required = {'SystemInformer/appgroup.c', 'tools/peview/pehotpatchprp.c', 'tools/peview/pehotswapprp.c'}
+    return len(rows) == 47 and required <= {row[0] for row in rows} and all(row[3] == 'source-reviewed' for row in rows)
 
 
 def source_review(relative, expression, literal_state, owner=''):
@@ -112,7 +113,7 @@ def source_review(relative, expression, literal_state, owner=''):
     if relative == 'phlib/treenew.c' and expression == 'Context->EmptyText.Buffer':
         return 'source-connected', '56 built-in empty-text callers use a counted lookup adapter; 40 fixed refs and 16 dynamic status producers are tracked separately in empty-text-inventory.csv. TNM_SETEMPTYTEXT copies the reference; drawing uses its actual length. External callers pass through; layout remains untested.'
     if relative == 'phlib/treenew.c' and expression == 'text.Buffer' and cell_producers_reviewed():
-        return 'source-connected', 'tree-cell-source-inventory.csv traces all 45 first-party TreeNewGetCellText callbacks, including the shared application headers, and their helper dependencies. Typed enum and fixed category labels use display adapters; arbitrary inspected file/process/network/user data and registered protocol/debug/NT identifiers remain raw. Shared handle friendly names use paired display queries, a private provider cache and UI-owned references. Application headers own their labels and typed aggregate caches. Renderer uses the returned counted reference. Native cache/callback fixtures passed; application grouping GUI interaction was declined this round, and the full sort/copy/plugin/DPI matrix remains open.'
+        return 'source-connected', 'tree-cell-source-inventory.csv traces all 47 first-party TreeNewGetCellText callbacks, including shared application headers and the PE hot patch and hot swap pages, and their helper dependencies. Typed enum and fixed category labels use display adapters; arbitrary inspected file/process/network/user data and registered protocol/debug/NT identifiers remain raw. Shared handle friendly names use paired display queries, a private provider cache and UI-owned references. Application headers own their labels and typed aggregate caches. Renderer uses the returned counted reference. Native cache/callback fixtures passed; application grouping GUI interaction was declined this round, and the full sort/copy/plugin/DPI matrix remains open.'
     if relative == 'phlib/treenew.c' and expression == 'textBuffer':
         if not column_producers_reviewed():
             return 'consumer-reviewed-producer-pending', 'Column-source inventory has a new or unreviewed producer; caption coverage must be reassessed.'

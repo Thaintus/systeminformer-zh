@@ -25,6 +25,9 @@ static uint64_t testAssertions;
 #endif
 #define VOID void
 #define NTAPI
+#define FORCEINLINE static inline
+#undef ULONG_MAX
+#define ULONG_MAX UINT32_MAX
 #define TRUE 1
 #define FALSE 0
 #ifndef min
@@ -37,6 +40,8 @@ static uint64_t testAssertions;
 typedef int32_t LONG, *PLONG;
 typedef uint32_t ULONG, UINT;
 typedef uint64_t ULONGLONG;
+typedef double DOUBLE;
+typedef struct { LONG x, y; } POINT;
 typedef uint64_t ULONG64;
 typedef uintptr_t UINT_PTR;
 typedef unsigned char BOOLEAN;
@@ -338,22 +343,41 @@ static PPH_MIP_GROUP_NODE PhMipAddGroupNode(TEST_LIST_SECTION *section, void *va
 static void TreeNew_NodesStructured(HWND window) { (void)window; nodesStructured++; }
 static void TreeNew_AutoSizeColumn(HWND window, ULONG column, ULONG flags) { (void)window; (void)column; (void)flags; }
 
+typedef struct { BOOLEAN Valid; ULONG AllocatedCount; } TEST_GRAPH_BUFFERS;
+typedef struct {
+    struct {
+        union { BOOLEAN Valid; TEST_GRAPH_BUFFERS Buffers; };
+        ULONG TooltipIndex;
+    } GraphState;
+    TEST_STRING *TooltipText;
+} TEST_GRAPH_ROW, *PPH_MIP_GRAPH_ROW_NODE;
+typedef struct {
+    HWND TreeNewHandle;
+    PPH_LIST NodeList;
+    BOOLEAN HasContext;
+} TEST_GRAPHS_SECTION, *PPH_MIP_GRAPHS_SECTION;
+static void PhDeleteGraphBuffers(TEST_GRAPH_BUFFERS *buffers) { *buffers = (TEST_GRAPH_BUFFERS){ 0 }; }
+static void PhClearReference(TEST_STRING **text) { *text = NULL; }
+static void PhMipGraphsDeleteGraphContext(PPH_MIP_GRAPHS_SECTION section) { section->HasContext = FALSE; }
+static void PhInvalidateRect(HWND window, void *rect, BOOLEAN erase) { assert(window && !rect && !erase); }
+
 typedef struct { LONG Cpu, Memory; ULONG64 IoRead, IoWrite; ULONG Processes; BOOLEAN Ready; } PH_FBP_SAMPLE;
 static struct { ULONG Ring; BOOLEAN Snap; } PhFbpConfig;
 static LONG PhFbpCpuFrom, PhFbpMemoryFrom, PhFbpCpuTo, PhFbpMemoryTo, PhFbpCpuDraw, PhFbpMemoryDraw;
-static LONG PhFbpHoverDraw, PhFbpHoverTo;
-static ULONGLONG PhFbpValuesStarted;
+static LONG PhFbpHoverDraw, PhFbpHoverFrom, PhFbpHoverTo;
+static POINT PhFbpMoveFrom, PhFbpMoveTo;
+static ULONGLONG PhFbpValuesStarted, PhFbpHoverStarted, PhFbpMoveStarted, testTime;
 static BOOLEAN PhFbpAnimatingValues, PhFbpAnimatingHover, PhFbpMoving, PhFbpHidden;
 static HWND PhFbpWindow = (HWND)(uintptr_t)5;
 static PH_FBP_SAMPLE testSample;
 static ULONG nextRing;
-static unsigned animationStarts, sampleReads, textUpdates;
+static unsigned animationStarts, animationStops, sampleReads, textUpdates;
 static struct { BOOLEAN Valid; } PhFbpRender;
-static ULONGLONG GetTickCount64(void) { return 100; }
+static ULONGLONG GetTickCount64(void) { return testTime; }
 static void PhpFbpStartTimer(void) { animationStarts++; }
 static void PhpFbpReadConfig(void) { PhFbpConfig.Ring = nextRing; }
 static void PhSetFloatingBallEnabled(BOOLEAN enabled) { (void)enabled; }
-static void KillTimer(HWND window, ULONG timer) { (void)window; (void)timer; }
+static void KillTimer(HWND window, ULONG timer) { assert(window == PhFbpWindow && timer == FBP_TIMER_ANIMATION); animationStops++; }
 static void PhpFbpReadSample(PH_FBP_SAMPLE *sample) { *sample = testSample; sampleReads++; }
 static void PhpFbpAccessibility(void) { }
 static void PhpFbpConstrain(BOOLEAN snap, BOOLEAN hidden) { (void)snap; (void)hidden; }
@@ -449,7 +473,8 @@ static void Reset(void)
     PhFbpCpuFrom = PhFbpCpuDraw = PhFbpCpuTo = 1000;
     PhFbpMemoryFrom = PhFbpMemoryDraw = PhFbpMemoryTo = 5000;
     PhFbpAnimatingValues = PhFbpAnimatingHover = PhFbpMoving = FALSE;
-    animationStarts = sampleReads = textUpdates = 0;
+    animationStarts = animationStops = sampleReads = textUpdates = 0;
+    testTime = 100;
     testAnchorRect = (RECT){ 10, 200, 70, 260 };
     panelRect = (RECT){ 0, 0, 400, 300 };
     workRect = (RECT){ 0, 0, 1920, 1040 };
@@ -504,8 +529,8 @@ static void KeyboardCases(void)
                     assert(PhMipPinCounts[MiniInfoFloatingBallPinType] == 1);
                     assert(PhMipDelayedPinAdjustments[MiniInfoChildControlPinType] == -1);
                     assert(actionCalls == selected);
-                    assert(terminateCalls == (selected && mode == 0 && !(host && members > 1)));
-                    assert(navigateCalls == (selected && (mode == 1 || (mode == 0 && host && members > 1))));
+                    assert(terminateCalls == (unsigned)(selected && mode == 0 && !(host && members > 1)));
+                    assert(navigateCalls == (unsigned)(selected && (mode == 1 || (mode == 0 && host && members > 1))));
                     PhMipAdjustPin(MiniInfoChildControlPinType, -1);
                     assert(PhMipPinCounts[MiniInfoChildControlPinType] == 0);
                 }
@@ -738,6 +763,36 @@ static void RefreshCases(void)
     assert(section.NodeList == &nodes && groupFrees == 100 && nodesDestroyed == 200);
 }
 
+static void GraphBufferCases(void)
+{
+    TEST_GRAPH_ROW rows[2] = { 0 };
+    PH_LIST nodes = { 2, { &rows[0], &rows[1] } };
+    Reset();
+    TEST_GRAPHS_SECTION graphs = { PhMipWindow, &nodes, TRUE };
+    for (ULONG i = 0; i < nodes.Count; i++)
+    {
+        rows[i].GraphState.Buffers = (TEST_GRAPH_BUFFERS){ TRUE, 128 };
+        rows[i].TooltipText = &processFile;
+    }
+    assert(TestGraphMessage(&graphs, MiListSectionTick, NULL));
+    for (ULONG i = 0; i < nodes.Count; i++)
+    {
+        assert(!rows[i].GraphState.Valid && rows[i].GraphState.Buffers.AllocatedCount == 128);
+        assert(rows[i].GraphState.TooltipIndex == ULONG_MAX && !rows[i].TooltipText);
+        rows[i].GraphState.Valid = TRUE;
+        rows[i].TooltipText = &processFile;
+    }
+    assert(TestGraphMessage(&graphs, MiListSectionShowing, PhMipWindow));
+    deferListUpdate = TRUE;
+    assert(!TestGraphMessage(&graphs, MiListSectionShowing, NULL));
+    assert(graphs.HasContext && !nodesStructured && rows[0].GraphState.Valid && rows[0].TooltipText);
+    deferListUpdate = FALSE;
+    assert(TestGraphMessage(&graphs, MiListSectionShowing, NULL));
+    assert(!graphs.HasContext && nodesStructured == 1);
+    for (ULONG i = 0; i < nodes.Count; i++)
+        assert(!rows[i].GraphState.Valid && !rows[i].GraphState.Buffers.AllocatedCount && !rows[i].TooltipText);
+}
+
 static void RingCases(void)
 {
     unsigned cases = 0;
@@ -779,6 +834,41 @@ static void RingCases(void)
     testSample = (PH_FBP_SAMPLE){ 2300, 6100, 0, 0, 0, TRUE };
     PhpFbpUpdateValues(&testSample, TRUE);
     assert(!PhFbpAnimatingValues && !animationStarts && PhFbpCpuDraw == 2300);
+}
+
+static void AnimationFrameCases(void)
+{
+    for (ULONG ring = 0; ring < 2; ring++)
+    {
+        Reset();
+        PhMwpUpdateAutomatically = TRUE;
+        PhFbpConfig.Ring = ring;
+        testSample = (PH_FBP_SAMPLE){ 1800, 5800, 0, 0, 0, TRUE };
+        PhpFbpUpdateValues(&testSample, TRUE);
+        PhpFbpAnimateFrame();
+        assert(PhFbpRender.Valid && PhFbpAnimatingValues && !animationStops);
+        testTime += FBP_SAMPLE_DURATION / 2;
+        PhpFbpAnimateFrame();
+        assert(!PhFbpRender.Valid && PhFbpAnimatingValues && !animationStops);
+        assert(PhFbpCpuDraw == (ring ? 1800 : 1700) && PhFbpMemoryDraw == (ring ? 5700 : 5800));
+        testTime = PhFbpValuesStarted + FBP_SAMPLE_DURATION;
+        PhpFbpAnimateFrame();
+        assert(!PhFbpAnimatingValues && animationStops == 1 && PhFbpCpuDraw == 1800 && PhFbpMemoryDraw == 5800);
+    }
+
+    Reset();
+    PhMwpUpdateAutomatically = FALSE;
+    PhFbpMoving = PhFbpAnimatingValues = PhFbpAnimatingHover = TRUE;
+    PhFbpMoveStarted = PhFbpHoverStarted = testTime;
+    PhFbpMoveFrom = (POINT){ 0, 0 };
+    PhFbpMoveTo = (POINT){ 80, 40 };
+    PhFbpHoverDraw = PhFbpHoverFrom = 0;
+    PhFbpHoverTo = 1000;
+    testTime += FBP_ANIMATION_DURATION;
+    PhpFbpAnimateFrame();
+    assert(!PhFbpAnimatingValues && PhFbpCpuDraw == 1000 && PhFbpMemoryDraw == 5000);
+    assert(!PhFbpMoving && !PhFbpAnimatingHover && PhFbpHoverDraw == 1000 && animationStops == 1);
+    assert(positionCalls == 1 && panelRect.left == 80 && panelRect.top == 40 && !PhFbpRender.Valid);
 }
 
 static void InactiveSectionCases(void)
@@ -957,12 +1047,15 @@ int main(void)
     PreferredSizeCases();
     FontCases();
     RefreshCases();
+    GraphBufferCases();
     RingCases();
+    AnimationFrameCases();
     InactiveSectionCases();
     FloatingRefreshCases();
     PauseCases();
     puts("miniinfo captured-C logic passed: pin lifecycle; 48 keyboard cases; 10000 geometry cases; reentrant movement; 6 font failure/recovery paths; borrowed font fallback; DPI detach; 100 graph/process refreshes; 32 ring cases; 2 settings snapshot cases");
     puts("Optimization: visible-only built-in grouping; plugin compatibility; early hidden notification; suspended/thread-mismatched cleanup; lazy rebuild; hidden animation and render-cache invalidation passed");
+    puts("Graph buffers retained on tick and released on hide, CPU and memory ring interpolation and paused movement passed");
     puts("Pause: 8 plugin/network/window combinations, idempotent toggles, ordered notifications, enabled-provider resume boosts and paused manual-refresh suppression passed");
     puts("Floating refresh: default live view; local F6 and reopen; global pause suppresses sampling; tray settings preserved; detached font lifetime passed");
     puts("Panel sizing: stored size restoration across monitor/DPI changes; tiny work area clamp; drag suppression; value font detach lifetime passed");

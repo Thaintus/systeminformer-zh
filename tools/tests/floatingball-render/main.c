@@ -159,9 +159,9 @@ static void TestKnownAveragesAndClipping(void)
     for (x = 0; x < 64; x++) CHECK(output[x] == ReferencePixel(poisoned, 8, x % 8, x / 8));
 }
 
-static void TestRandomPixels(void)
+static void TestRandomPixels(LONG diameter)
 {
-    const LONG diameter = 57, width = diameter * 4;
+    const LONG width = diameter * 4;
     size_t count = (size_t)diameter * diameter;
     ULONG *source = (ULONG *)malloc(count * 16 * sizeof(ULONG));
     ULONG *output = (ULONG *)malloc(count * sizeof(ULONG));
@@ -290,7 +290,12 @@ int main(void)
     size_t i;
     TestInvalidAndGuardedBuffers();
     TestKnownAveragesAndClipping();
-    TestRandomPixels();
+    // Compare every channel with the original per-sample coverage rule for
+    // tiny blocks, odd/even centres, and the largest 300% DPI preset.
+    for (LONG diameter = 1; diameter <= 8; diameter++) TestRandomPixels(diameter);
+    TestRandomPixels(57);
+    TestRandomPixels(84);
+    TestRandomPixels(252);
     for (i = 0; i < ARRAYSIZE(oddSizes); i++) TestDiameter(oddSizes[i], oddSizes[i] >= 8);
     TestSizeDpiMatrix();
     TestOffscreenGdi();

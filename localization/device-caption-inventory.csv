@@ -28,7 +28,7 @@ plugins/HardwareDevices/devicetree.c,1209,PhDevicePropertyDevNodeStatus,translat
 plugins/HardwareDevices/devicetree.c,1210,PhDevicePropertyDevCapabilities,translated-caption,Capabilities,能力
 plugins/HardwareDevices/devicetree.c,1211,PhDevicePropertyUpperFilters,translated-caption,Upper filters,上层筛选器
 plugins/HardwareDevices/devicetree.c,1212,PhDevicePropertyLowerFilters,translated-caption,Lower filters,下层筛选器
-plugins/HardwareDevices/devicetree.c,1213,PhDevicePropertyHardwareIds,translated-caption,Hardware IDs ,硬件 ID 
+"plugins/HardwareDevices/devicetree.c","1213","PhDevicePropertyHardwareIds","translated-caption","Hardware IDs ","硬件 ID "
 plugins/HardwareDevices/devicetree.c,1214,PhDevicePropertyCompatibleIds,translated-caption,Compatible IDs,兼容 ID
 plugins/HardwareDevices/devicetree.c,1215,PhDevicePropertyConfigFlags,translated-caption,Configuration flags,配置标志
 plugins/HardwareDevices/devicetree.c,1216,PhDevicePropertyUINumber,translated-caption,Number,编号

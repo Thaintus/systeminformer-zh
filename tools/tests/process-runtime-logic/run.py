@@ -40,6 +40,8 @@ def fixture(source_root):
     tree = (source_root / 'SystemInformer/proctree.c').read_text('utf-8-sig')
     provider = (source_root / 'SystemInformer/procprv.c').read_text('utf-8-sig')
     floating = (source_root / 'SystemInformer/floatingball.c').read_text('utf-8-sig')
+    render = (source_root / 'SystemInformer/include/floatingballrender.h').read_text('utf-8-sig')
+    mini = (source_root / 'SystemInformer/miniinfo.c').read_text('utf-8-sig')
     globals_text = '\n'.join(re.findall(
         r'^static (?:PPH_HASHTABLE PhpSidFullNameCacheHashtable|'
         r'PH_QUEUED_LOCK PhpSidFullNameCacheLock|HDC GraphContext|'
@@ -47,15 +49,22 @@ def fixture(source_root):
         r'HBITMAP GraphBitmap|PVOID GraphBits)\s*=.*?;', tree + '\n' + provider, re.M))
     captured = '\n\n'.join([
         function(tree, 'PhpNeedGraphContext'),
+        re.search(r'typedef struct _PH_MIP_GRAPHS_SECTION\s*\{.*?\} PH_MIP_GRAPHS_SECTION, \*PPH_MIP_GRAPHS_SECTION;', mini, re.S)[0],
+        function(mini, 'PhMipGraphsDeleteGraphContext'),
+        function(mini, 'PhMipGraphsEnsureGraphContext'),
         function(provider, 'PhpSidFullNameCacheHashtableEqualFunction'),
         function(provider, 'PhpSidFullNameCacheHashtableHashFunction'),
         function(provider, 'PhpGetSidFullNameCached'),
         function(provider, 'PhpGetSidFullNameCachedSlow'),
         function(provider, 'PhpBulkResolveSidsToCache'),
         function(provider, 'PhpFlushSidFullNameCache'),
+        re.search(r'^#define PH_FBP_RENDER_SCALE \d+', render, re.M)[0],
+        re.search(r'^#define FBP_RENDER_SCALE \w+', floating, re.M)[0],
+        re.search(r'typedef struct _PH_FBP_INK_CACHE\s*\{.*?\} PH_FBP_INK_CACHE;', floating, re.S)[0],
         re.search(r'typedef struct _PH_FBP_FONT_CACHE\s*\{.*?\} PH_FBP_FONT_CACHE;', floating, re.S)[0],
         re.search(r'typedef struct _PH_FBP_RENDER_CACHE\s*\{.*?\} PH_FBP_RENDER_CACHE;', floating, re.S)[0],
         'static PH_FBP_RENDER_CACHE PhFbpRender;',
+        function(floating, 'PhpFbpDeleteRenderCache'),
         function(floating, 'PhpFbpReleaseRenderCache'),
         function(floating, 'PhpFbpPrepareRenderCache')])
     allocate = 'PhpNeedGraphContext(customDraw->Dc, drawInfo.Width, drawInfo.Height);'

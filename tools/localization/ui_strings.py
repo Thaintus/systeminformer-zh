@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import argparse
 import collections
-import csv
-import io
 import json
 import re
 from pathlib import Path
 
 from localize import C_STRING, FORMAT, ROOT, display_translation, resolved_catalog, tracked, preserved
+from csv_inventory import write_inventory
 from display_values import technical_display
 
 ARGUMENTS = {
@@ -324,17 +323,11 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     rows = inventory(args.mark)
-    output = io.StringIO(newline='')
-    writer = csv.writer(output, lineterminator='\n')
-    writer.writerow(['file', 'line', 'api', 'argument', 'status', 'english', 'zh-CN'])
-    writer.writerows(rows)
-    target = ROOT / 'localization/dynamic-inventory.csv'
-    value = output.getvalue()
-    if args.check:
-        if not target.exists() or target.read_bytes().decode('utf-8') != value:
-            raise SystemExit('Stale dynamic-inventory.csv; run ui_strings.py')
-    else:
-        target.write_text(value, encoding='utf-8', newline='\n')
+    write_inventory(
+        ROOT / 'localization/dynamic-inventory.csv',
+        ['file', 'line', 'api', 'argument', 'status', 'english', 'zh-CN'],
+        rows, args.check,
+    )
     print(f'Reviewed UI API literal arguments: {dict(collections.Counter(r[4] for r in rows))}')
 
 

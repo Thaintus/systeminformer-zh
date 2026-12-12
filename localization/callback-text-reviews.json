@@ -24,44 +24,48 @@
     "reason": "Four graph row captions use counted lookup when copied into the display node; numeric Kind and graph/sort identities remain unchanged. CPU/I/O are technical names; Commit charge/Physical memory are localized. The original definition table is immutable."
   },
   "SystemInformer/miniinfo.c|PhMipListSectionTreeNewCallback": {
-    "sha256": "78efbbbd51d13bcb5179ea721ce874f95d6f7bc1275fa457271802b4a756ebab",
-    "reason": "Default Title is original process FileDescription/ProcessName; Subtitle uses the localized process-count format. Hung/terminated prefixes use counted lookup before concatenation. Built-in callbacks have no MiListSectionGetTitleText handler; third-party callbacks may replace owned display references and fall through intentionally. Both usage lines and title/subtitle use actual PH_STRING lengths and are cleared after painting. UI layout and third-party runtime behavior are untested. Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Shared-host update source review: titles retain the localized host suffix from the classifier; Delete navigates multi-member host groups without terminating the representative or restoring mini focus. Text lengths and ownership are unchanged. Static review only; new fixture cases and GUI behavior were not run."
+    "sha256": "f6434ab0debdd77d16fb5af34da318e1a706c7d1b4b299a5e79ba2c7bdfc2fed",
+    "reason": "Uses the original application name, file description or process name. The group subtitle localizes the process-count format while retaining its name and count. Both status prefixes use counted lookup and concatenation. The renderer draws by UTF-16 length and releases both usage and title lines after the callback. The keyboard fixture checks shared-host navigation. Native layout and third-party callbacks remain untested."
+  },
+  "SystemInformer/miniinfo.c|PhMipGraphsInitCpuFormat": {
+    "sha256": "fc6f25692dc301d195ce69411b85491112ded4de08524ceedb4a44018b037c75",
+    "reason": "The two PH_FORMAT entries contain the current kernel and user CPU sum as a number with the configured precision and one percent sign. Both consumers use the same numeric format. No label is added. Static review only."
   },
   "SystemInformer/miniinfo.c|PhMipGraphsFormatTooltipCpu": {
-    "sha256": "6010278f676c12f5056c76e1b79e15a16d2ac79b27f050d5edc98d44828f0594",
-    "reason": "Static source review: CPU kernel and user usage are formatted as a numeric percentage with PhFormat; no human label is introduced. The returned PH_STRING is consumed by the existing tooltip and the attached graph card, whose drawing uses its actual UTF-16 length and clears the owned value afterward. Native rendering and layout remain untested."
+    "sha256": "84974c1b1e5059e2cf8c2f13e74a6696ed21bff45087bf727f2d4bc1e5329e47",
+    "reason": "The tooltip uses the reviewed CPU percentage formatter and returns an owned PH_STRING. The graph card formats its own current sample so a paused tooltip cannot supply stale text. Native rendering remains untested."
   },
   "SystemInformer/miniinfo.c|PhpMipDrawFloatingBallGraphCard": {
-    "sha256": "471ed9f7349258d4fdfa978a39c3ff09cd98567eea097b4edb7ced2eb4b93b61",
-    "reason": "Static source review: Node->Title comes from the reviewed graph row definitions and counted lookup. CPU text comes from the separately reviewed numeric formatter; commit, physical-memory and I/O headings use numeric byte-size formatting. DrawText uses the actual PH_STRING/PH_STRINGREF lengths, the temporary value is cleared after drawing, and no new fixed prose or sort identity is introduced. Native rendering, clipping, high contrast, DPI and interaction remain untested."
+    "sha256": "cdae1a8d65466bdbe516f06a9c1a34913f4546ff8ce9c617f7a941ac2562de37",
+    "reason": "Node->Title still uses the localized row definition and its counted length. CPU uses the reviewed percentage formatter. Memory and I/O use numeric byte sizes. PhFormatToBuffer returns a byte count including the terminator. The stack text is measured and drawn with the same UTF-16 length excluding that terminator. A failed format skips the value. DPI, high contrast and native layout remain untested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:1": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "reason": "The icon draws only a numeric value for CPU utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:2": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "reason": "The icon draws only a numeric value for relative I/O volume. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:3": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "reason": "The icon draws only a numeric value for relative I/O volume. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:4": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "reason": "The icon draws only a numeric value for commit utilization. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:5": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "reason": "The icon draws only a numeric value for commit utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:6": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "reason": "The icon draws only a numeric value for physical memory utilization. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:7": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "reason": "The icon draws only a numeric value for physical memory utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/syssccpu.c|SysInfoGraphDrawPanel:1": {
     "sha256": "0c22b62c25bd14939a51eccf9e04b5aa7b8ff1eb9d839131cef0b3d86cc4c045",
@@ -104,24 +108,24 @@
     "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
   },
   "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:1": {
-    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
+    "reason": "The icon draws only a numeric value for GPU utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:2": {
-    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
+    "reason": "The icon draws only a numeric value for relative disk transfer volume. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:3": {
-    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
+    "reason": "The icon draws only a numeric value for relative network volume. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:4": {
-    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
+    "reason": "The icon draws only a numeric value for dedicated GPU memory utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:5": {
-    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
-    "reason": "Manually traced this PhDrawTrayIconText caller to numeric CPU/I/O/commit/physical/GPU/network/memory/temperature formats. Both stack-buffer and allocated fallbacks preserve their actual counted length. No human label or external name is translated in icon pixels; tooltip labels are separate UI sinks. Complete producer file hash invalidates any edit. DPI/rendering not run."
+    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
+    "reason": "The icon draws only a numeric value for GPU temperature in the configured unit. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "plugins/ExtendedTools/npumini.c|MiListSectionGetUsageText:1": {
     "sha256": "2dc512fd06a98a04d137740e57a34a9ccf087bb26ebbafa9da908f05685061a2",

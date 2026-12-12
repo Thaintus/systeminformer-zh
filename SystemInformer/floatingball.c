@@ -212,11 +212,6 @@ static VOID PhpFbpReadSample(_Out_ PH_FBP_SAMPLE *Sample)
     *Sample = PhFbpDisplaySample;
 }
 
-static LONG PhpFbpEase(_In_ LONG From, _In_ LONG To, _In_ ULONGLONG Started, _In_ ULONG Duration)
-{
-    return PhFbpEaseValue(From, To, GetTickCount64() - Started, Duration);
-}
-
 static VOID PhpFbpStartTimer(VOID)
 {
     SetTimer(PhFbpWindow, FBP_TIMER_ANIMATION, 16, NULL);
@@ -883,7 +878,6 @@ static VOID PhpFbpDrawMetricValue(_In_ HDC Dc, _In_ ULONG Metric, _In_ PH_FBP_SA
         unitY = min(numberY, Rect->bottom - unitExtent.cy);
         unitRect.left = x + numberExtent.cx + gap;
         unitRect.right = unitRect.left + unitWidth;
-        SelectObject(Dc, numberFont);
         SetTextColor(Dc, Foreground);
         ExtTextOut(Dc, x, numberY - numberTop,
             ETO_CLIPPED, Rect, text, (UINT)PhCountStringZ(text), NULL);
@@ -1344,16 +1338,17 @@ static VOID PhpFbpAnimateFrame(VOID)
     LONG previousHover = PhFbpHoverDraw;
 
     // Freezing data must not freeze dragging, hover or edge transitions
-    if (!SystemInformer_GetUpdateAutomatically())
+    if (PhFbpAnimatingValues && !SystemInformer_GetUpdateAutomatically())
         PhFbpAnimatingValues = FALSE;
 
     if (PhFbpMoving)
     {
-        BOOLEAN finished = GetTickCount64() - PhFbpMoveStarted >= FBP_ANIMATION_DURATION;
-        LONG x = finished ? PhFbpMoveTo.x : PhpFbpEase(PhFbpMoveFrom.x, PhFbpMoveTo.x, PhFbpMoveStarted, FBP_ANIMATION_DURATION);
-        LONG y = finished ? PhFbpMoveTo.y : PhpFbpEase(PhFbpMoveFrom.y, PhFbpMoveTo.y, PhFbpMoveStarted, FBP_ANIMATION_DURATION);
+        ULONGLONG elapsed = GetTickCount64() - PhFbpMoveStarted;
+        LONG x = PhFbpEaseValue(PhFbpMoveFrom.x, PhFbpMoveTo.x, elapsed, FBP_ANIMATION_DURATION);
+        LONG y = PhFbpEaseValue(PhFbpMoveFrom.y, PhFbpMoveTo.y, elapsed, FBP_ANIMATION_DURATION);
+
         SetWindowPos(PhFbpWindow, NULL, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-        if (finished)
+        if (elapsed >= FBP_ANIMATION_DURATION)
         {
             PhFbpMoving = FALSE;
             PhSaveFloatingBallSettings();
@@ -1361,23 +1356,23 @@ static VOID PhpFbpAnimateFrame(VOID)
     }
     if (PhFbpAnimatingValues)
     {
-        PhFbpCpuDraw = PhpFbpEase(PhFbpCpuFrom, PhFbpCpuTo, PhFbpValuesStarted, FBP_SAMPLE_DURATION);
-        PhFbpMemoryDraw = PhpFbpEase(PhFbpMemoryFrom, PhFbpMemoryTo, PhFbpValuesStarted, FBP_SAMPLE_DURATION);
-        if (GetTickCount64() - PhFbpValuesStarted >= FBP_SAMPLE_DURATION)
-        {
-            PhFbpCpuDraw = PhFbpCpuTo;
-            PhFbpMemoryDraw = PhFbpMemoryTo;
+        ULONGLONG elapsed = GetTickCount64() - PhFbpValuesStarted;
+
+        // PhpFbpUpdateValues already snapped the non-ring metric to its target.
+        if (PhFbpConfig.Ring)
+            PhFbpMemoryDraw = PhFbpEaseValue(PhFbpMemoryFrom, PhFbpMemoryTo, elapsed, FBP_SAMPLE_DURATION);
+        else
+            PhFbpCpuDraw = PhFbpEaseValue(PhFbpCpuFrom, PhFbpCpuTo, elapsed, FBP_SAMPLE_DURATION);
+        if (elapsed >= FBP_SAMPLE_DURATION)
             PhFbpAnimatingValues = FALSE;
-        }
     }
     if (PhFbpAnimatingHover)
     {
-        PhFbpHoverDraw = PhpFbpEase(PhFbpHoverFrom, PhFbpHoverTo, PhFbpHoverStarted, FBP_ANIMATION_DURATION);
-        if (GetTickCount64() - PhFbpHoverStarted >= FBP_ANIMATION_DURATION)
-        {
-            PhFbpHoverDraw = PhFbpHoverTo;
+        ULONGLONG elapsed = GetTickCount64() - PhFbpHoverStarted;
+
+        PhFbpHoverDraw = PhFbpEaseValue(PhFbpHoverFrom, PhFbpHoverTo, elapsed, FBP_ANIMATION_DURATION);
+        if (elapsed >= FBP_ANIMATION_DURATION)
             PhFbpAnimatingHover = FALSE;
-        }
     }
     // 单纯移动窗口或插值取整未变时，不重复绘制相同内容
     if (previousRing != (PhFbpConfig.Ring ? PhFbpMemoryDraw : PhFbpCpuDraw) ||
@@ -1623,7 +1618,9 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
                 PhpFbpUpdateValues(&sample, PhFbpAnimate);
             if (textChanged)
                 PhpFbpUpdateText();
-            if (textChanged || ringChanged)
+            // An animated ring still shows its old value until the first
+            // timer tick that advances it. Text and instant updates draw now.
+            if (textChanged || (ringChanged && !PhFbpAnimatingValues))
                 PhpFbpInvalidate(WindowHandle);
         }
         return 0;

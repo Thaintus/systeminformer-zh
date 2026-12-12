@@ -1,6 +1,6 @@
 {
   "SystemInformer/SystemInformer.rc": {
-    "sha256": "868ec07a68f874e9229383e38b945829c9e64a9ed3361469fe1932fc3c05b36d",
+    "sha256": "1afe1314ae347fff5c7d9c998c6ec8eee2ad6a383e0bdb4551073e843d019851",
     "producers": [
       [
         "resource:IDC_FILE",
@@ -251,7 +251,7 @@
         "Close"
       ],
       [
-        "resource:IDC_STATIC",
+        "resource:IDC_TOKENGROUP",
         "Token"
       ],
       [
@@ -259,7 +259,7 @@
         "Linked token"
       ],
       [
-        "resource:IDC_STATIC",
+        "resource:IDC_SOURCEGROUP",
         "Source"
       ],
       [
@@ -867,8 +867,144 @@
         "Extended Unicode"
       ],
       [
-        "resource:IDC_SHOWTEXT",
+        "resource:IDC_GRAPHSTYLEUSELIGHT",
+        "Use for light mode"
+      ],
+      [
+        "resource:IDC_GRAPHSTYLEUSEDARK",
+        "Use for dark mode"
+      ],
+      [
+        "resource:IDC_GRAPHSTYLEEDIT",
+        "Duplicate to customize"
+      ],
+      [
+        "resource:IDC_GRAPHSTYLEDUPLICATE",
+        "Duplicate"
+      ],
+      [
+        "resource:IDC_GRAPHSTYLERENAME",
+        "Rename"
+      ],
+      [
+        "resource:IDC_GRAPHSTYLEDELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDC_GSE_RESET",
+        "Reset"
+      ],
+      [
+        "resource:IDC_GSE_SMOOTH",
+        "Smooth"
+      ],
+      [
+        "resource:IDC_GSE_CLASSIC",
+        "Classic"
+      ],
+      [
+        "resource:IDC_GSE_MOTION",
+        "Smooth scrolling"
+      ],
+      [
+        "resource:IDC_GSE_PANELAUTO",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_GSE_PANELCOLOR",
+        ""
+      ],
+      [
+        "resource:IDC_GSE_ICONAUTO",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_GSE_ICONTRANSPARENT",
+        "Transparent"
+      ],
+      [
+        "resource:IDC_GSE_ICONCOLOR",
+        ""
+      ],
+      [
+        "resource:IDC_GSE_CELLAUTO",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_GSE_CELLTRANSPARENT",
+        "Transparent"
+      ],
+      [
+        "resource:IDC_GSE_CELLCOLOR",
+        ""
+      ],
+      [
+        "resource:IDC_GSE_SHOWGRID",
+        "Grid"
+      ],
+      [
+        "resource:IDC_GSE_GRIDAUTO",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_GSE_GRIDCOLOR",
+        ""
+      ],
+      [
+        "resource:IDC_GSE_SHOWTEXT",
         "Show text"
+      ],
+      [
+        "resource:IDC_GSE_TEXTAUTO",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_GSE_TEXTCOLOR",
+        ""
+      ],
+      [
+        "resource:IDC_GSE_TEXTBOXAUTO",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_GSE_TEXTBOXCOLOR",
+        ""
+      ],
+      [
+        "resource:IDC_GSE_LABELAUTO",
+        "Automatic"
+      ],
+      [
+        "resource:IDC_GSE_LABELCOLOR",
+        ""
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Drawing"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Background and grid"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Text"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Series colors"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Preview"
+      ],
+      [
+        "resource:IDOK",
+        "Save"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
       ],
       [
         "resource:IDC_FLOATING_ENABLED",
@@ -1091,20 +1227,28 @@
         "Close"
       ],
       [
-        "resource:IDC_ENV_ADD",
-        "Add"
-      ],
-      [
-        "resource:IDC_ENV_EDIT",
-        "Edit"
-      ],
-      [
-        "resource:IDC_ENV_DELETE",
-        "Delete"
+        "resource:IDOK",
+        "Close"
       ],
       [
         "resource:IDOK",
-        "Close"
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
+      ],
+      [
+        "resource:IDC_ENV_SCOPE",
+        "Scope"
+      ],
+      [
+        "resource:IDC_ENV_USER",
+        "&User variables"
+      ],
+      [
+        "resource:IDC_ENV_SYSTEM",
+        "&System variables"
       ],
       [
         "resource:IDOK",
@@ -1149,6 +1293,22 @@
       [
         "resource:IDCANCEL",
         "Cancel"
+      ],
+      [
+        "resource:IDC_ENV_ADD",
+        "Add"
+      ],
+      [
+        "resource:IDC_ENV_EDIT",
+        "Edit"
+      ],
+      [
+        "resource:IDC_ENV_DELETE",
+        "Delete"
+      ],
+      [
+        "resource:IDOK",
+        "Close"
       ],
       [
         "resource:IDOK",
@@ -1402,7 +1562,7 @@
     "dependencies": {}
   },
   "SystemInformer/chdlg.c": {
-    "sha256": "99d4fad061f140e52ee9ce1e086618d20da7e890bda2c496bd2f61a509946ebe",
+    "sha256": "9bdf0e322bef182a6f8c76bf9c0da022aba11258a677389c5c88351b6f55cc69",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_OPTION",
@@ -1410,22 +1570,22 @@
       ]
     ],
     "dependencies": {
-      "SystemInformer/actions.c": "8f7e2e9df1abe9f94c72c95fefbf59d218902fd768c44b095fddf7dc225f80cf",
+      "SystemInformer/actions.c": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
       "SystemInformer/envdlg.c": "4043c38c74533aabb482e68226559ddf8abed5a5be540a6748bd004b83b86fc3",
-      "SystemInformer/mainwnd.c": "e4e5c7a8d8ec0e63f2306b6c4a0bf379525903e0b521b54829460612b81ee979",
-      "SystemInformer/memedit.c": "7e55b1ddb6726491d1aa7598055c20688bba29bff71c04ffa69e655284e439ac",
-      "SystemInformer/memrslt.c": "1e8724054b6771f9e6b54120c9a3f6253e8bf74acdc9fa434fb6bafa370cd158",
-      "SystemInformer/prpgmem.c": "67db97b0154c793551a4d976a57a0e074bffd3f7f1b584368230e32217613393",
-      "SystemInformer/tokprp.c": "6ecd71de0e296323ce85ccaf20bd2c43394ce82c5a6e0f0c2a4df81780659aa3",
-      "plugins/ExtendedServices/other.c": "854c46be453ffdbab95409cbf1ebfce3b985aad2f7b35813c294f9f00d9c5e36",
-      "plugins/NetworkTools/main.c": "5cf02af50b29956e510136b5eb1c3fbddc83d41480de3255206cff2c8cf4c673",
+      "SystemInformer/mainwnd.c": "09c1b7e24c04da372c33f9cee73539f6f40c597cecc3cd139e2c13577967c9c9",
+      "SystemInformer/memedit.c": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
+      "SystemInformer/memrslt.c": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
+      "SystemInformer/prpgmem.c": "834e3af42fb3b221b30c730eabf67d2c0c2ace2b51cf8fa251af7b8214f6cf3a",
+      "SystemInformer/tokprp.c": "0e25ca16ff40273ffba583505fe22fd53a82bf45b53e55c13c7b82642b74938d",
+      "plugins/ExtendedServices/other.c": "efbaba009c32c5d9fef9bdfe6fe7ba7d0f757fe9e7be81f5b196c3c32117660d",
+      "plugins/NetworkTools/main.c": "ca726aa7b77151dc1288e3061cc588731ef90df33002931d0e82bc2daeb32033",
       "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
-      "plugins/WindowExplorer/wnddlg.c": "6a574263015c5746a83471cd28388816e33ab3ddba142d8cd8491143f06a2955"
+      "plugins/WindowExplorer/wnddlg.c": "5e3ed5d204edf76b2802de7d7c859e71302541b3acd9d37fb25a447725fd5278"
     },
-    "reason": "Pause-refresh dependency review: mainwnd.c retains the localized Column Set Name prompt, NULL optional checkbox and raw user-entered column-set name. New pause/menu handling does not alter this choice-dialog producer or readback. Static pause review only; this does not establish runtime or GUI acceptance."
+    "reason": "Fixed option captions use lookup at the caller. User entries, passwords, privilege and desktop identifiers and the option state remain separate. Window Explorer moved DPI input to a numeric slider."
   },
   "SystemInformer/findobj.c": {
-    "sha256": "5f5c69b0ee164fa8ebc4c353d8edec2f1c496eca27660054d3f7ffeb035e3147",
+    "sha256": "9c3279d3cd204bc1a4a837a11396d6585f0accfe2e8475d500b6b1fe78a146b6",
     "producers": [
       [
         "PhSetDialogItemText:setter:IDOK",
@@ -1438,8 +1598,36 @@
     ],
     "dependencies": {}
   },
+  "SystemInformer/graphstyledlg.c": {
+    "sha256": "eee7e0247f6dcc0b49ec4f53809988bb041664fea0ac6f44fc10d2658f286837",
+    "producers": [
+      [
+        "PhSetDialogItemText:setter:IDC_GRAPHSTYLEEDIT",
+        "PhLocalizeString(style->BuiltIn ? L\"Duplicate to customize\" : L\"Edit...\")"
+      ],
+      [
+        "PhSetDialogItemText:setter:IDC_GSE_RESET",
+        "text->Buffer"
+      ]
+    ],
+    "dependencies": {
+      "SystemInformer/SystemInformer.rc": "1afe1314ae347fff5c7d9c998c6ec8eee2ad6a383e0bdb4551073e843d019851"
+    },
+    "reason": "Edit and duplicate share one control. Reset text is formatted from a localized template and a display name. Reset resolves the base by ID."
+  },
+  "SystemInformer/miniinfo.c": {
+    "sha256": "3aa427552370817cb2347139781acdc6907cda724c68885740faac9b19f207c5",
+    "producers": [
+      [
+        "CreateWindowEx:factory:WC_BUTTON",
+        "PhLocalizeString(PhMipQuickSections[i].Label)"
+      ]
+    ],
+    "dependencies": {},
+    "reason": "The quick section buttons display localized labels while commands use their numeric IDs to select the original section names."
+  },
   "SystemInformer/options.c": {
-    "sha256": "ace255479bd1646e4a1c6c25c5f62bed7404f15ede23a32f6c663c69a80af90f",
+    "sha256": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_REPLACETASKMANAGER",
@@ -1453,7 +1641,7 @@
     "dependencies": {}
   },
   "SystemInformer/plugman.c": {
-    "sha256": "866d161549809b44c5a656982494543ea210507ee20fef7d79e95db9b0245f74",
+    "sha256": "d6ca7e9511d00369d93df7546a0a2974130f33f2d143034f54d7f41403d48eb4",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_DISABLED",
@@ -1471,7 +1659,7 @@
     "dependencies": {}
   },
   "SystemInformer/procprp.c": {
-    "sha256": "45329c8dfdbf2fe30e7ab9d35d5def2dbbfaf24591b7270b9796f285696bd7e3",
+    "sha256": "656ee64c9e443c2a0eb09b1005c0a4ab7896cd815095d058ec01d314d1708f72",
     "producers": [
       [
         "CreateWindowEx:factory:WC_BUTTON",
@@ -1485,7 +1673,7 @@
     "dependencies": {}
   },
   "SystemInformer/srvctl.c": {
-    "sha256": "54f32a36975304b742e4dca173fa714a257b8c43624408ea92dffc1cc345125e",
+    "sha256": "b71ca5622e61ced22d7062b9b4ef9d798b86043e7d6f369775fea9957b12e9af",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_START",
@@ -1531,7 +1719,7 @@
     "dependencies": {}
   },
   "phlib/controls/propwnd.c": {
-    "sha256": "a1ee1ff61b2c5718f2bd005870a4c827007244dad9fb8ec6c04fa7716e9e0b53",
+    "sha256": "5e72b91c8f7cd743d68f630b53fb5ccae08aa48a857c1bc2c48d5fca4e15c01e",
     "producers": [
       [
         "PhCreateWindow:factory:WC_BUTTON",
@@ -1541,7 +1729,7 @@
     "dependencies": {}
   },
   "plugins/AgentTools/AgentTools.rc": {
-    "sha256": "540610d3cc10e392b9e296ac80e6e4cd7603bb61a9d8ceb0fdfb27e7b058e38d",
+    "sha256": "617c26ecc0a3f3c0f841a526ff68dfde30810ae3fcc0b0b77544b557c7482980",
     "producers": [
       [
         "resource:IDC_AGENTS_GROUP",
@@ -1567,7 +1755,7 @@
     "dependencies": {}
   },
   "plugins/DotNetTools/DotNetTools.rc": {
-    "sha256": "0b2ef1fc4d6ab6d2d40ff86e68a579ff3c7f269a243a6d7ec42520fc6ad8cce5",
+    "sha256": "057df24f95041d8e74243758c59a2b0f6b5b853944cbd9c0c761d7b2f250a7b0",
     "producers": [
       [
         "resource:IDC_OPTIONS",
@@ -1581,7 +1769,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedNotifications/ExtendedNotifications.rc": {
-    "sha256": "57fb2cae07977ebd4c8242ce8df0fd4af4fd621411f9768f6089d4a64c2d274a",
+    "sha256": "73961dc850953207d54981352422981e6200cc697583778d7d8f221b9fea2d2b",
     "producers": [
       [
         "resource:IDC_MOVEUP",
@@ -1667,7 +1855,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedServices/ExtendedServices.rc": {
-    "sha256": "00931f2a8fd3a6758a72b5b3e1193c32977438bf443b023db0b7af07192ef6b8",
+    "sha256": "86347a647573d829d7738c9d8faba48aa4064a88fb2cf10a2c72f7d538f555ce",
     "producers": [
       [
         "resource:IDC_RESTARTCOMPUTEROPTIONS",
@@ -1753,7 +1941,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/ExtendedTools.rc": {
-    "sha256": "f4f5c1a6fd7de08fabe34060da096fb3b3167978a942c3b7c3ef4027993ad233",
+    "sha256": "7d9196f06f1757f95d4b75a76b321607729facc2b45c4205d182a91962b92374",
     "producers": [
       [
         "resource:IDC_ENV_ADD",
@@ -1880,22 +2068,6 @@
         "Details"
       ],
       [
-        "resource:IDC_GROUPGPU",
-        "GPU"
-      ],
-      [
-        "resource:IDC_GROUPMEM",
-        "Dedicated memory"
-      ],
-      [
-        "resource:IDC_GROUPSHARED",
-        "Shared memory"
-      ],
-      [
-        "resource:IDC_GROUPCOMMIT",
-        "Commit memory"
-      ],
-      [
         "resource:IDC_STATIC",
         "Dedicated memory"
       ],
@@ -1910,22 +2082,6 @@
       [
         "resource:IDC_DETAILS",
         "Details"
-      ],
-      [
-        "resource:IDC_GROUPNPU",
-        "NPU"
-      ],
-      [
-        "resource:IDC_GROUPMEM",
-        "Dedicated memory"
-      ],
-      [
-        "resource:IDC_GROUPSHARED",
-        "Shared memory"
-      ],
-      [
-        "resource:IDC_GROUPCOMMIT",
-        "Commit memory"
       ],
       [
         "resource:IDC_STATIC",
@@ -2150,8 +2306,52 @@
     ],
     "dependencies": {}
   },
+  "plugins/ExtendedTools/gpuprprp.c": {
+    "sha256": "477201cdc414c0239e5783395dc3344aad42d199da02207b7f01ab41b6cb1cf1",
+    "producers": [
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "L\"GPU\""
+      ],
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Dedicated memory\")"
+      ],
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Shared memory\")"
+      ],
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Commit memory\")"
+      ]
+    ],
+    "dependencies": {}
+  },
+  "plugins/ExtendedTools/npuprprp.c": {
+    "sha256": "f8ae7bb89aea32326d57b1957616e874c6f4d2c97ecd8662186a851f62f0a0cf",
+    "producers": [
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "L\"NPU\""
+      ],
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Dedicated memory\")"
+      ],
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Shared memory\")"
+      ],
+      [
+        "PhCreateWindow:factory:WC_BUTTON",
+        "PhLocalizeString(L\"Commit memory\")"
+      ]
+    ],
+    "dependencies": {}
+  },
   "plugins/HardwareDevices/HardwareDevices.rc": {
-    "sha256": "fbefeca429617eba0aa75d1289200e9b06629c6de1d2a79b76e4c650d5e2de06",
+    "sha256": "c27794e9ff50f079859fa679ba617e3bbbeb8c0e6a15ace3b8418b475a3f41e9",
     "producers": [
       [
         "resource:IDC_SHOW_HIDDEN_DEVICES",
@@ -2221,7 +2421,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/prpsh.c": {
-    "sha256": "43f478fa1a7fa54bbacc4b8f36d20b403ec7f4c8c9ff6dd07f0655e97e4175eb",
+    "sha256": "06a882dfbb31d3e26de7af78c4224b3c5a1e7df14bc77930ad4ecca572ce82df",
     "producers": [
       [
         "PhCreateWindowEx:factory:WC_BUTTON",
@@ -2231,7 +2431,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/NetworkTools.rc": {
-    "sha256": "59b14911aac6e5f37556ea513a85653aecaf4cbaddb330a83277fcb7dd345fd5",
+    "sha256": "bb3d43cae679f9be94219ad7c265abc1ad1652131ef6bd7772876222b1681b7d",
     "producers": [
       [
         "resource:IDC_GEOCONF",
@@ -2285,7 +2485,7 @@
     "dependencies": {}
   },
   "plugins/OnlineChecks/OnlineChecks.rc": {
-    "sha256": "234931870a353662f2d48d03e32edcaa79bd622d873589382fe5d11fe960e1a6",
+    "sha256": "3968d93e9e021057e374a239946bf76d6ab9390ab3e10746e47fc4ae85079ae5",
     "producers": [
       [
         "resource:IDC_ENABLE_SCANNING",
@@ -2355,7 +2555,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/ToolStatus.rc": {
-    "sha256": "54c0acba908ca5431b3e0958dee0c080a056de1083296ae279aa85743322eb81",
+    "sha256": "bdc05af01a56cd616b9ba21939c5ab5cab5d520aee3c5c7941dec9abef2af9e3",
     "producers": [
       [
         "resource:IDC_ENABLE_TOOLBAR",
@@ -2433,7 +2633,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/customizetb.c": {
-    "sha256": "c5b5316b6b5153b688a571dfa316092c9cc5cbe9ce6438b96be5861a14c41974",
+    "sha256": "3971f761494a5b261de966f5a0180c95c84ec4850ce1be931b450338a9b7892f",
     "producers": [
       [
         "toolbar.iString",
@@ -2444,7 +2644,7 @@
     "reason": "Pause-refresh toolbar review: customizer labels still use ToolbarGetText and numeric idCommand. The pause command participates in selective text and state synchronization after button movement or insertion; string storage and action identity remain separate. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ToolStatus/menubar.c": {
-    "sha256": "4cb42303853848518e8a64b0fe310aaea2e2a12d53e1a70e5bc952490bbca457",
+    "sha256": "27e5204e7a7ee50510fcadb2ad2f216d79eb0542b135d1861508b1731a2fdc7a",
     "producers": [
       [
         "toolbar.iString",
@@ -2454,7 +2654,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/toolbar.c": {
-    "sha256": "9ac34432b0951eac63687e009c1a22bafeda5c2a35d700bd5c4883f7fa7b4a44",
+    "sha256": "78a7b0d710691d5b000e9b7e6190b24c68cc71bcbccb37c65a43bbe3e39dbd56",
     "producers": [
       [
         "toolbar.iString",
@@ -2473,7 +2673,7 @@
     "reason": "Pause-refresh toolbar review: default and migrated buttons resolve their caption through ToolbarGetText; Pause/Resume labels use lookup with the existing command ID. One-time layout migration persists stable ID +8, preserves empty layouts and respects later removal. Dynamic checked/enabled states and image replacement do not reinterpret localized strings as settings or command IDs. Static pause review only; this does not establish runtime or GUI acceptance. Release 1.3.0 build-fix review: the toolbar queries the image count through the equivalent SDK IImageList2 method; localized toolbar text and numeric command IDs are unchanged."
   },
   "plugins/Updater/Updater.rc": {
-    "sha256": "6e72a6f3ec41611486bde9815a01ef1c83b9c7f6c56a29f9224ce670b12ea8ae",
+    "sha256": "206f4a73a60039db6351d6e37696434438d6bb8794756e5def7387f5116d4067",
     "producers": [
       [
         "resource:IDCANCEL",
@@ -2483,7 +2683,7 @@
     "dependencies": {}
   },
   "plugins/UserNotes/UserNotes.rc": {
-    "sha256": "b4cd4b0441d8decceacb79fd497f8a602f953a041338feb71b9dee02160d7271",
+    "sha256": "c3f84de18b4aceddb8e287da49baea1b7a2d2e6b4cf65f4a7567c89af96ab4cc",
     "producers": [
       [
         "resource:IDC_REVERT",
@@ -2493,7 +2693,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/WindowExplorer.rc": {
-    "sha256": "95cbf1ee95c51fb7ac5d7da621b2d83da4163fc2eb69240b95866085f2509515",
+    "sha256": "5555237c54c5d713eeef5ff38f2dc83f6c1f750a640d69aafabcf55c8783a767",
     "producers": [
       [
         "resource:IDC_OPTIONS",
@@ -2518,34 +2718,43 @@
       [
         "resource:IDCANCEL",
         "Cancel"
+      ],
+      [
+        "resource:IDOK",
+        "OK"
+      ],
+      [
+        "resource:IDCANCEL",
+        "Cancel"
       ]
     ],
     "dependencies": {}
   },
   "plugins/WindowExplorer/wnddlg.c": {
-    "sha256": "6a574263015c5746a83471cd28388816e33ab3ddba142d8cd8491143f06a2955",
+    "sha256": "5e3ed5d204edf76b2802de7d7c859e71302541b3acd9d37fb25a447725fd5278",
     "producers": [
       [
-        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhSetWindowText:setter:IDC_PAUSERESUME",
         "PhLocalizeString(L\"Resume\")"
       ],
       [
-        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhSetWindowText:setter:IDC_PAUSERESUME",
         "PhLocalizeString(L\"Pause\")"
       ],
       [
-        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhSetWindowText:setter:IDC_PAUSERESUME",
         "PhLocalizeString(L\"Resume\")"
       ],
       [
-        "SetWindowText:setter:IDC_PAUSERESUME",
+        "PhSetWindowText:setter:IDC_PAUSERESUME",
         "PhLocalizeString(L\"Pause\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The same two pause/resume buttons use PhSetWindowText with localized captions and unchanged control IDs."
   },
   "plugins/WindowExplorer/wndprp.c": {
-    "sha256": "fb54f0d0b43590f7e5c47a2bac301bc715284baa81ed3fafcc433a4908666e63",
+    "sha256": "2d6e19390415399283c51c11f74b02174eb2b1d65627a3f9ec2742fc3f0ba8f7",
     "producers": [
       [
         "PhCreateWindow:factory:WC_BUTTON",
@@ -2581,7 +2790,7 @@
     "dependencies": {}
   },
   "tools/peview/peview.rc": {
-    "sha256": "6c835a40223ea40c2c3f272ea268d5605e748bf68e6b5fe8a8c4cd4c4a15fc31",
+    "sha256": "e58b3b63f9f97bc073a520fe0adb114d2bb6c4906dfd92d2546f27b0a8880792",
     "producers": [
       [
         "resource:IDOK",
@@ -2711,7 +2920,7 @@
     "dependencies": {}
   },
   "tools/peview/prpsh.c": {
-    "sha256": "b8ac1ccbb41a2e8fbea84eee3a08568b00a6620444a1b1f71ed13b30a5136133",
+    "sha256": "c4938c4f8726d409f3afd0e315bc1e860e2a66a17f2eba12e1caf6751d063bfc",
     "producers": [
       [
         "CreateWindowEx:factory:WC_BUTTON",
@@ -2729,12 +2938,12 @@
     "dependencies": {}
   },
   "_consumers": {
-    "phlib/theme.c": "f409bff566069805c4d621de7e2a7aa887419831e07029279f93f19da5dae86e",
-    "tools/peview/pvtheme.c": "1ce11cc635b312a269835988a2ef76bad817cb0ffb725f8d60129d04732a5387",
-    "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+    "phlib/theme.c": "16302eea32ae76099a6957c540a986abe20ff20aa2be1e8ea11931497060f605",
+    "tools/peview/pvtheme.c": "6f9c531fd1f54f640a33510804eba07cdc27a710a07960e8bea5df464264259b",
+    "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
   },
   "tools/CustomSetupTool/wizard.c": {
-    "sha256": "343f68ac2ff7ded377eaa393197b1333a2d95590d6c40fe0a8da2906b5b722ea",
+    "sha256": "1d5bad7a9d83ef018a3355b2072799e4097f683c1d5abfacfde02c2a30eea91d",
     "producers": [
       [
         "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_BACK",

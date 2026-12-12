@@ -37,7 +37,7 @@ def braced(source, start):
 
 
 def function(source, name):
-    match = re.search(r'^(?:static )?(?:VOID|BOOLEAN|PH_MIP_ADJUST_PIN_RESULT|PH_INTEGER_PAIR)\s+(?:NTAPI\s+)?'
+    match = re.search(r'^(?:(?:static|FORCEINLINE) )?(?:VOID|LONG|BOOLEAN|PH_MIP_ADJUST_PIN_RESULT|PH_INTEGER_PAIR)\s+(?:NTAPI\s+)?'
                       + name + r'\([^;{}]*\)\s*\{', source, re.M)
     if not match:
         raise ValueError('Missing production function ' + name)
@@ -74,6 +74,11 @@ def fixture():
     section_cases = section_callback[section_callback.index('case MiniInfoTick:'):section_callback.index('case MiniInfoCreateDialog:')]
     parts.append('static VOID TestMiniMessage(TEST_MINI_SECTION *Section, ULONG Message, PVOID Parameter1, PVOID Parameter2)\n'
                  '{ TEST_LIST_SECTION *listSection = Section->Context; switch (Message) {\n' + section_cases + '\n} }')
+    graphs = function(source, 'PhMipGraphsListSectionCallback')
+    graph_cases = graphs[graphs.index('case MiListSectionTick:'):graphs.index('case MiListSectionDialogCreated:')]
+    parts.append(function(source, 'PhMipGraphsInvalidateStates'))
+    parts.append('static BOOLEAN TestGraphMessage(PPH_MIP_GRAPHS_SECTION graphsSection, ULONG Message, PVOID Parameter1)\n'
+                 '{ switch (Message) {\n' + graph_cases + '\n} return FALSE; }')
     keyboard = source[source.index('case TreeNewKeyDown:', source.index('BOOLEAN PhMipListSectionTreeNewCallback')):]
     cases = []
     for name in ('VK_DELETE', 'VK_RETURN'):
@@ -82,7 +87,11 @@ def fixture():
     parts.append('static VOID TestKeyboard(ULONG key, TEST_LIST_SECTION *listSection)\n'
                  '{ switch (key) {\n' + '\n'.join(cases) + '\n} }')
     floating = (ROOT / 'SystemInformer/floatingball.c').read_text('utf-8-sig')
-    parts.extend(function(floating, name) for name in ('PhpFbpInvalidate', 'PhpFbpUpdateValues', 'PhApplyFloatingBallSettings'))
+    logic = (ROOT / 'SystemInformer/include/floatingballlogic.h').read_text('utf-8-sig')
+    parts.extend(re.findall(r'^#define FBP_(?:ANIMATION|SAMPLE)_DURATION \d+', floating, re.M))
+    parts.append(function(logic, 'PhFbpEaseValue'))
+    parts.extend(function(floating, name) for name in (
+        'PhpFbpInvalidate', 'PhpFbpUpdateValues', 'PhpFbpAnimateFrame', 'PhApplyFloatingBallSettings'))
     main_window = (ROOT / 'SystemInformer/mainwnd.c').read_text('utf-8-sig')
     parts.extend([function(main_window, 'PhMwpSetUpdateAutomatically'), function(source, 'PhMipRefresh')])
     if 'PhIsFloatingBallInformationActive' in source or 'PhIsFloatingBallInformationActive' in header:

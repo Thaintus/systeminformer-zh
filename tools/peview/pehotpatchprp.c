@@ -125,7 +125,7 @@ PPH_STRING PvpHotPatchFormatFlags(
     PPH_STRING string;
     PPH_STRING result;
 
-    string = PhGetAccessString(Value, Entries, NumberOfEntries);
+    string = PhGetAccessStringForDisplay(Value, Entries, NumberOfEntries);
     result = PhFormatString(L"0x%lx (%s)", Value, string->Buffer);
     PhDereferenceObject(string);
 

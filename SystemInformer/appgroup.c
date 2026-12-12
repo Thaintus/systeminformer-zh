@@ -20,7 +20,7 @@ typedef struct _PHP_APPLICATION_TREE_GROUP
 typedef struct _PH_APPLICATION_TREE_GROUPING
 {
     PH_APPLICATION_TREE_CONFIG Config;
-    PPH_LIST Groups;
+    PPH_HASHTABLE Groups;
     PPH_LIST Roots;
     PPH_HASHTABLE Index;
     ULONG SortColumn;
@@ -194,12 +194,8 @@ static BOOLEAN NTAPI PhpApplicationTreeKeyEqual(_In_ PVOID A, _In_ PVOID B)
 static ULONG NTAPI PhpApplicationTreeKeyHash(_In_ PVOID Entry)
 {
     PCPH_STRINGREF key = &((PPH_STRING)((PPH_KEY_VALUE_PAIR)Entry)->Key)->sr;
-    ULONG hash = 0;
 
-    // 哈希与相等比较都忽略大小写，避免同一路径被分到不同桶
-    for (SIZE_T i = 0; i < key->Length / sizeof(WCHAR); i++)
-        hash = 65599 * hash + PhUpcaseUnicodeChar(key->Buffer[i]);
-    return hash;
+    return PhHashStringRefEx(key, TRUE, PH_STRING_HASH_X65599);
 }
 
 static VOID PhpShowApplicationTreeResourceColumns(_In_ PPH_APPLICATION_TREE_GROUPING Grouping)
@@ -232,8 +228,9 @@ static VOID PhpShowApplicationTreeResourceColumns(_In_ PPH_APPLICATION_TREE_GROU
 
 static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING Grouping)
 {
-    PPH_HASHTABLE keys = PhCreateHashtable(sizeof(PH_KEY_VALUE_PAIR), PhpApplicationTreeKeyEqual,
-        PhpApplicationTreeKeyHash, max(Grouping->Groups->Count, 1));
+    PH_HASHTABLE_ENUM_CONTEXT enumerator;
+    PPH_KEY_VALUE_PAIR entry;
+    PCWSTR pattern;
 
     PhpShowApplicationTreeResourceColumns(Grouping);
 
@@ -250,14 +247,13 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
 
     PhClearHashtable(Grouping->Index);
     PhClearList(Grouping->Roots);
-    for (ULONG i = 0; i < Grouping->Groups->Count; i++)
+    PhBeginEnumHashtable(Grouping->Groups, &enumerator);
+    while (entry = PhNextEnumHashtable(&enumerator))
     {
-        PPHP_APPLICATION_TREE_GROUP group = Grouping->Groups->Items[i];
-        PH_KEY_VALUE_PAIR entry = { group->Key, group };
+        PPHP_APPLICATION_TREE_GROUP group = entry->Value;
 
         PhClearList(group->Children);
         PhpClearApplicationTreeValues(group);
-        PhAddEntryHashtable(keys, &entry);
     }
 
     for (ULONG i = 0; i < Grouping->Config.Nodes->Count; i++)
@@ -266,7 +262,6 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
         PPH_STRING key = NULL;
         PPH_STRING name = NULL;
         PH_KEY_VALUE_PAIR lookup;
-        PPH_KEY_VALUE_PAIR entry;
         PPHP_APPLICATION_TREE_GROUP group;
 
         if (!node->Visible || PhFindItemSimpleHashtable2(Grouping->Index, node))
@@ -285,8 +280,9 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
         }
 
         lookup.Key = key;
-        entry = PhFindEntryHashtable(keys, &lookup);
-        if (entry)
+        lookup.Value = NULL;
+        entry = PhAddEntryHashtableEx(Grouping->Groups, &lookup, NULL);
+        if (entry->Value)
         {
             group = entry->Value;
             PhMoveReference(&group->Name, name);
@@ -301,9 +297,7 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
             group->Name = name;
             group->Children = PhCreateList(4);
             group->Values = PhCreateList(4);
-            PhAddItemList(Grouping->Groups, group);
-            lookup.Value = group;
-            PhAddEntryHashtable(keys, &lookup);
+            entry->Value = group;
         }
         PhAddItemList(group->Children, node);
         PhAddItemSimpleHashtable(Grouping->Index, node, group);
@@ -311,29 +305,31 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
             group->Node.Expanded = TRUE;
     }
 
-    for (ULONG i = 0; i < Grouping->Groups->Count; i++)
+    switch (Grouping->Config.View)
     {
-        PPHP_APPLICATION_TREE_GROUP group = Grouping->Groups->Items[i];
-        PCWSTR pattern;
+    case PhApplicationGroupServices: pattern = PhLocalizeString(L"%s (%lu services)"); break;
+    case PhApplicationGroupNetwork: pattern = PhLocalizeString(L"%s (%lu connections)"); break;
+    default: pattern = PhLocalizeString(L"%s (%lu files)"); break;
+    }
+
+    PhBeginEnumHashtable(Grouping->Groups, &enumerator);
+    while (entry = PhNextEnumHashtable(&enumerator))
+    {
+        PPHP_APPLICATION_TREE_GROUP group = entry->Value;
 
         group->Node.Visible = group->Children->Count != 0;
         PhAddItemSimpleHashtable(Grouping->Index, &group->Node, group);
         if (!group->Node.Visible)
         {
             group->Node.Selected = FALSE;
-            // Keep empty headers alive until view destruction, including while a popup is open
+            // A popup may still refer to this header. Drop oversized child storage, not the node.
+            if (group->Children->AllocatedCount > 4)
+                PhResizeList(group->Children, 4);
             continue;
-        }
-        switch (Grouping->Config.View)
-        {
-        case PhApplicationGroupServices: pattern = PhLocalizeString(L"%s (%lu services)"); break;
-        case PhApplicationGroupNetwork: pattern = PhLocalizeString(L"%s (%lu connections)"); break;
-        default: pattern = PhLocalizeString(L"%s (%lu files)"); break;
         }
         group->Label = PhFormatString(pattern, group->Name->Buffer, group->Children->Count);
         PhAddItemList(Grouping->Roots, group);
     }
-    PhDereferenceObject(keys);
     qsort_s(Grouping->Roots->Items, Grouping->Roots->Count, sizeof(PVOID), PhpCompareApplicationTreeGroups, Grouping);
 }
 
@@ -346,7 +342,8 @@ PPH_APPLICATION_TREE_GROUPING NTAPI PhCreateApplicationTreeGrouping(_In_ PPH_APP
     grouping = PhCreateObjectZero(sizeof(PH_APPLICATION_TREE_GROUPING), PhpApplicationTreeGroupingType);
 
     grouping->Config = *Config;
-    grouping->Groups = PhCreateList(20);
+    grouping->Groups = PhCreateHashtable(sizeof(PH_KEY_VALUE_PAIR), PhpApplicationTreeKeyEqual,
+        PhpApplicationTreeKeyHash, 20);
     grouping->Roots = PhCreateList(20);
     grouping->Index = PhCreateSimpleHashtable(100);
     if (!PhpApplicationTreeViews)
@@ -371,9 +368,13 @@ static VOID NTAPI PhpDeleteApplicationTreeGroupingObject(_In_ PVOID Object, _In_
 {
     PPH_APPLICATION_TREE_GROUPING Grouping = Object;
 
-    for (ULONG i = 0; i < Grouping->Groups->Count; i++)
+    PH_HASHTABLE_ENUM_CONTEXT enumerator;
+    PPH_KEY_VALUE_PAIR entry;
+
+    PhBeginEnumHashtable(Grouping->Groups, &enumerator);
+    while (entry = PhNextEnumHashtable(&enumerator))
     {
-        PPHP_APPLICATION_TREE_GROUP group = Grouping->Groups->Items[i];
+        PPHP_APPLICATION_TREE_GROUP group = entry->Value;
 
         PhpClearApplicationTreeValues(group);
         PhDereferenceObject(group->Key);
@@ -397,8 +398,9 @@ VOID PhRefreshApplicationTreeGroupings(VOID)
 
         grouping->ResourceColumnsShown = FALSE;
 
-        for (ULONG j = 0; j < grouping->Groups->Count; j++)
-            ((PPHP_APPLICATION_TREE_GROUP)grouping->Groups->Items[j])->Node.Selected = FALSE;
+        // Empty group headers are already deselected during the rebuild.
+        for (ULONG j = 0; j < grouping->Roots->Count; j++)
+            ((PPHP_APPLICATION_TREE_GROUP)grouping->Roots->Items[j])->Node.Selected = FALSE;
         for (ULONG j = 0; j < grouping->Config.Nodes->Count; j++)
             ((PPH_TREENEW_NODE)grouping->Config.Nodes->Items[j])->Selected = FALSE;
         TreeNew_SetFocusNode(grouping->Config.TreeHandle, NULL);

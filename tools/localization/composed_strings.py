@@ -77,7 +77,7 @@ REVIEWED_DATA = {
     'plugins/ExtendedTools/objprp.c': {'KERNEL_HANDLE, ', 'OPEN_LINK, ', 'OBJ_OPENIF, ', 'OBJ_PERMANENT, ',
         'OBJ_EXCLUSIVE, ', 'OBJ_INHERIT, ', 'OBJ_CASE_INSENSITIVE, ', 'OBJ_FORCE_ACCESS_CHECK, ',
         'OBJ_IGNORE_IMPERSONATED_DEVICEMAP, ', 'OBJ_DONT_REPARSE, ', '%d MB'},
-    'plugins/ExtendedTools/treeext.c': {'GPU %lu'},
+    'plugins/ExtendedTools/treeext.c': {'GPU %lu', 'GPU '},  # Adapter number prefix.
     'plugins/WindowExplorer/wndprp.c': {
         '(%ld, %ld) - (%ld, %ld) [%ldx%ld]',
         'RECT { left: %d, top: %d, right: %d, bottom: %d }',

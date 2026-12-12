@@ -608,8 +608,6 @@ typedef struct _ET_PROCESS_BLOCK
     ULONG64 FirewallBlockCount;
     PH_UINT64_DELTA FirewallAllowDelta;
     PH_UINT64_DELTA FirewallBlockDelta;
-    PH_CIRCULAR_BUFFER_ULONG64 FirewallAllowHistory;
-    PH_CIRCULAR_BUFFER_ULONG64 FirewallBlockHistory;
 
     ULONG ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_MAX + 1];
     ULONG ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_MAX + 1];
@@ -618,7 +616,7 @@ typedef struct _ET_PROCESS_BLOCK
     BOOLEAN GroupingTextCacheMode;
     BOOLEAN TextCacheValid[ETPRTNC_MAXIMUM + 1];
     SIZE_T TextCacheLength[ETPRTNC_MAXIMUM + 1];
-    WCHAR TextCache[ETPRTNC_MAXIMUM + 1][64];
+    PWSTR TextCache[ETPRTNC_MAXIMUM + 1];
 } ET_PROCESS_BLOCK, *PET_PROCESS_BLOCK;
 
 typedef struct _ET_NETWORK_BLOCK
@@ -660,7 +658,7 @@ typedef struct _ET_NETWORK_BLOCK
     PH_QUEUED_LOCK TextCacheLock;
     SIZE_T TextCacheLength[ETNETNC_MAXIMUM + 1];
     BOOLEAN TextCacheValid[ETNETNC_MAXIMUM + 1];
-    WCHAR TextCache[ETNETNC_MAXIMUM + 1][64];
+    PWSTR TextCache[ETNETNC_MAXIMUM + 1];
 } ET_NETWORK_BLOCK, *PET_NETWORK_BLOCK;
 
 // main
@@ -1008,6 +1006,16 @@ VOID EtSaveGpuMonitorSettings(
 ULONG EtGetGpuAdapterCount(
     VOID
     );
+
+// The caller holds TextCacheLock. Keep allocated buffers until the block is deleted.
+FORCEINLINE VOID EtInvalidateProcessTextCache(
+    _Inout_ PET_PROCESS_BLOCK Block
+    )
+{
+    memset(Block->TextCacheValid, 0, sizeof(Block->TextCacheValid));
+    if (Block->GpuNodesTextCacheValid)
+        memset(Block->GpuNodesTextCacheValid, 0, sizeof(BOOLEAN) * (EtGetGpuAdapterCount() + EtGpuTotalNodeCount));
+}
 
 ULONG EtGetGpuAdapterIndexFromNodeIndex(
     _In_ ULONG NodeIndex

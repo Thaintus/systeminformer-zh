@@ -89,7 +89,7 @@ typedef struct _PHP_PROCESS_DISPLAY_GROUP
     PPH_STRING ApplicationName;
     PPH_STRING Tooltip;
     PPH_LIST Values;
-    PPH_STRING Text[PHPRTLC_MAXIMUM];
+    PPH_STRING *Text; // Only displayed headers need a column cache.
 } PHP_PROCESS_DISPLAY_GROUP, *PPHP_PROCESS_DISPLAY_GROUP;
 
 static BOOLEAN ProcessGroupingEnabled;
@@ -217,6 +217,7 @@ static PPHP_PROCESS_DISPLAY_VALUE PhpFindProcessDisplayValue(
 
 static PHP_GROUP_VALUE_TYPE PhpQueryProcessPluginValue(
     _In_ PPH_PROCESS_NODE Node,
+    _In_opt_ PPHP_PROCESS_DISPLAY_GROUP Group,
     _In_ ULONG Column,
     _Out_ PULONG64 Integer,
     _Out_ PFLOAT Decimal,
@@ -228,7 +229,6 @@ static PHP_GROUP_VALUE_TYPE PhpQueryProcessPluginValue(
     PH_PLUGIN_APPLICATION_GROUP_VALUE query;
     PH_LIST single;
     PVOID member = Node;
-    PPHP_PROCESS_DISPLAY_GROUP group = PhpFindProcessDisplayGroup(Node);
 
     *Integer = 0;
     *Decimal = 0;
@@ -242,7 +242,7 @@ static PHP_GROUP_VALUE_TYPE PhpQueryProcessPluginValue(
     memset(&query, 0, sizeof(query));
     query.SubId = pluginColumn->SubId;
     query.View = PhApplicationGroupProcesses;
-    query.Nodes = group ? Node->Children : &single;
+    query.Nodes = Group ? Node->Children : &single;
     PhInvokeCallback(PhGetPluginCallback(pluginColumn->Plugin, PluginCallbackApplicationGroupValue), &query);
     *Integer = query.Integer;
     *Decimal = query.Decimal;
@@ -314,28 +314,28 @@ static PHP_GROUP_VALUE_TYPE PhpGetProcessDisplayValue(
 
 static PHP_GROUP_VALUE_TYPE PhpGetProcessDisplayTotal(
     _In_ PPH_PROCESS_NODE Node,
+    _In_opt_ PPHP_PROCESS_DISPLAY_GROUP Group,
     _In_ ULONG Column,
     _Out_ PULONG64 Integer,
     _Out_ PFLOAT Decimal
     )
 {
-    PPHP_PROCESS_DISPLAY_GROUP group = PhpFindProcessDisplayGroup(Node);
     PHP_GROUP_VALUE_TYPE type = GroupValueNone;
 
     *Integer = 0;
     *Decimal = 0;
 
-    if (!group)
+    if (!Group)
     {
         BOOLEAN available;
 
         if (Column >= PHPRTLC_MAXIMUM)
-            return PhpQueryProcessPluginValue(Node, Column, Integer, Decimal, &available);
+            return PhpQueryProcessPluginValue(Node, Group, Column, Integer, Decimal, &available);
         return PhpGetProcessDisplayValue(Node->ProcessItem, Column, Integer, Decimal);
     }
 
     {
-        PPHP_PROCESS_DISPLAY_VALUE cached = PhpFindProcessDisplayValue(group, Column);
+        PPHP_PROCESS_DISPLAY_VALUE cached = PhpFindProcessDisplayValue(Group, Column);
         BOOLEAN available = TRUE;
 
         if (cached)
@@ -347,7 +347,7 @@ static PHP_GROUP_VALUE_TYPE PhpGetProcessDisplayTotal(
 
         if (Column >= PHPRTLC_MAXIMUM)
         {
-            type = PhpQueryProcessPluginValue(Node, Column, Integer, Decimal, &available);
+            type = PhpQueryProcessPluginValue(Node, Group, Column, Integer, Decimal, &available);
         }
         else
         {
@@ -358,6 +358,8 @@ static PHP_GROUP_VALUE_TYPE PhpGetProcessDisplayTotal(
                 FLOAT decimal;
 
                 type = PhpGetProcessDisplayValue(member->ProcessItem, Column, &integer, &decimal);
+                if (type == GroupValueNone)
+                    return type; // Native aggregate support depends only on the column.
                 *Integer += integer;
                 *Decimal += decimal;
             }
@@ -369,7 +371,7 @@ static PHP_GROUP_VALUE_TYPE PhpGetProcessDisplayTotal(
         cached->Integer = *Integer;
         cached->Decimal = *Decimal;
         cached->Available = available;
-        PhAddItemList(group->Values, cached);
+        PhAddItemList(Group->Values, cached);
     }
 
     return type;
@@ -387,11 +389,11 @@ static int __cdecl PhpCompareProcessDisplayNodes(_In_ const void *A, _In_ const 
     LONG result;
     PHP_GROUP_VALUE_TYPE type;
     PPH_STRING textA, textB;
-    BOOLEAN groupA = PhpFindProcessDisplayGroup(a) != NULL;
-    BOOLEAN groupB = PhpFindProcessDisplayGroup(b) != NULL;
+    PPHP_PROCESS_DISPLAY_GROUP groupA = PhpFindProcessDisplayGroup(a);
+    PPHP_PROCESS_DISPLAY_GROUP groupB = PhpFindProcessDisplayGroup(b);
 
-    type = PhpGetProcessDisplayTotal(a, column, &integerA, &decimalA);
-    PhpGetProcessDisplayTotal(b, column, &integerB, &decimalB);
+    type = PhpGetProcessDisplayTotal(a, groupA, column, &integerA, &decimalA);
+    PhpGetProcessDisplayTotal(b, groupB, column, &integerB, &decimalB);
 
     // Shared columns use the same value and tie-break rules for every row.
     // Other columns have empty group cells and retain native member sorting.
@@ -418,12 +420,12 @@ static int __cdecl PhpCompareProcessDisplayNodes(_In_ const void *A, _In_ const 
         case PHPRTLC_COMPANYNAME: textA = a->ProcessItem->VersionInfo.CompanyName; textB = b->ProcessItem->VersionInfo.CompanyName; break;
         case PHPRTLC_VERSION: textA = a->ProcessItem->VersionInfo.FileVersion; textB = b->ProcessItem->VersionInfo.FileVersion; break;
         case PHPRTLC_NAME:
-            textA = groupA ? PhpFindProcessDisplayGroup(a)->ApplicationName : a->ProcessItem->ProcessName;
-            textB = groupB ? PhpFindProcessDisplayGroup(b)->ApplicationName : b->ProcessItem->ProcessName;
+            textA = groupA ? groupA->ApplicationName : a->ProcessItem->ProcessName;
+            textB = groupB ? groupB->ApplicationName : b->ProcessItem->ProcessName;
             break;
         default:
             // These group cells are empty; do not query synthetic headers as real processes.
-            result = groupA == groupB ? 0 : (groupA ? -1 : 1);
+            result = (!!groupB) - (!!groupA);
             goto TieBreak;
 
         }
@@ -440,6 +442,9 @@ TieBreak:
 
 static VOID PhpClearProcessDisplayValues(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
 {
+    if (!Group->Text)
+        return;
+
     memset(Group->Header.TextCache, 0, sizeof(Group->Header.TextCache));
     for (ULONG column = 0; column < PHPRTLC_MAXIMUM; column++)
         PhClearReference(&Group->Text[column]);
@@ -462,7 +467,11 @@ static VOID PhpDestroyProcessDisplayGroup(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
     PhDereferenceObject(Group->ApplicationKey);
     PhDereferenceObject(Group->ApplicationName);
     PhDereferenceObject(Group->Header.Children);
-    PhDereferenceObject(Group->Values);
+    if (Group->Text)
+    {
+        PhDereferenceObject(Group->Values);
+        PhFree(Group->Text);
+    }
     PhFree(Group);
 }
 
@@ -474,21 +483,16 @@ static BOOLEAN NTAPI PhpApplicationDisplayGroupEqual(_In_ PVOID Entry1, _In_ PVO
 static ULONG NTAPI PhpApplicationDisplayGroupHash(_In_ PVOID Entry)
 {
     PCPH_STRINGREF key = &((PPH_STRING)((PPH_KEY_VALUE_PAIR)Entry)->Key)->sr;
-    ULONG hash = 0;
 
-    // 哈希与相等比较都忽略大小写，避免同一路径被分到不同桶
-    for (SIZE_T i = 0; i < key->Length / sizeof(WCHAR); i++)
-        hash = 65599 * hash + PhUpcaseUnicodeChar(key->Buffer[i]);
-    return hash;
+    return PhHashStringRefEx(key, TRUE, PH_STRING_HASH_X65599);
 }
 
 static ULONG PhpBuildApplicationServiceText(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
 {
-    PPH_LIST names = PhCreateList(4);
+    PPH_LIST names = NULL;
     PH_STRING_BUILDER builder;
     ULONG count;
 
-    PhInitializeStringBuilder(&builder, 64);
     for (ULONG i = 0; i < Group->Header.Children->Count; i++)
     {
         PPH_PROCESS_ITEM item = ((PPH_PROCESS_NODE)Group->Header.Children->Items[i])->ProcessItem;
@@ -502,6 +506,8 @@ static ULONG PhpBuildApplicationServiceText(_In_ PPHP_PROCESS_DISPLAY_GROUP Grou
             {
                 BOOLEAN found = FALSE;
 
+                if (!names)
+                    names = PhCreateList(4);
                 for (ULONG j = 0; j < names->Count; j++)
                 {
                     if (PhEqualString(names->Items[j], service->Name, TRUE))
@@ -517,6 +523,10 @@ static ULONG PhpBuildApplicationServiceText(_In_ PPHP_PROCESS_DISPLAY_GROUP Grou
         PhReleaseQueuedLockShared(&item->ServiceListLock);
     }
 
+    if (!names)
+        return 0;
+
+    PhInitializeStringBuilder(&builder, 64);
     for (ULONG i = 0; i < names->Count; i++)
     {
         if (i)
@@ -534,8 +544,8 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
 {
     PPH_LIST applications;
     PPH_HASHTABLE nodes;
-    PPH_HASHTABLE consumed;
     PPH_HASHTABLE groups;
+    ULONG retained = 0;
 
     if (ProcessDisplayGroupIndex)
         PhClearHashtable(ProcessDisplayGroupIndex);
@@ -549,7 +559,6 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
     groups = PhCreateHashtable(sizeof(PH_KEY_VALUE_PAIR), PhpApplicationDisplayGroupEqual,
         PhpApplicationDisplayGroupHash, max(ProcessDisplayGroups->Count, 1));
     nodes = PhCreateSimpleHashtable(max(ProcessNodeList->Count, 1));
-    consumed = PhCreateSimpleHashtable(max(ProcessNodeList->Count, 1));
     PhClearList(ProcessDisplayRoots);
     for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
     {
@@ -572,10 +581,10 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
     {
         PPH_PROCESS_GROUP application = applications->Items[i];
         PH_KEY_VALUE_PAIR lookup = { application->ApplicationKey, NULL };
-        PPH_KEY_VALUE_PAIR entry = PhFindEntryHashtable(groups, &lookup);
+        PPH_KEY_VALUE_PAIR entry = PhAddEntryHashtableEx(groups, &lookup, NULL);
         PPHP_PROCESS_DISPLAY_GROUP group;
 
-        if (entry)
+        if (entry->Value)
         {
             group = entry->Value;
             PhSwapReference(&group->ApplicationName, application->ApplicationName);
@@ -588,12 +597,10 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
             group->Header.Node.TextCache = group->Header.TextCache;
             group->Header.Node.TextCacheSize = PHPRTLC_MAXIMUM;
             group->Header.Children = PhCreateList(4);
-            group->Values = PhCreateList(8);
             group->ApplicationKey = PhReferenceObject(application->ApplicationKey);
             group->ApplicationName = PhReferenceObject(application->ApplicationName);
             PhAddItemList(ProcessDisplayGroups, group);
-            lookup.Value = group;
-            PhAddEntryHashtable(groups, &lookup);
+            entry->Value = group;
         }
 
         PhSwapReference(&group->Header.ProcessItem, application->Representative);
@@ -601,12 +608,12 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
         group->Header.ProcessId = application->Representative->ProcessId;
         for (ULONG j = 0; j < application->Processes->Count; j++)
         {
-            PPH_PROCESS_NODE member = PhFindItemSimpleHashtable2(nodes, application->Processes->Items[j]);
+            PVOID *member = PhFindItemSimpleHashtable(nodes, application->Processes->Items[j]);
 
-            if (member)
+            if (member && *member)
             {
-                PhAddItemList(group->Header.Children, member);
-                PhAddItemSimpleHashtable(consumed, member, member);
+                PhAddItemList(group->Header.Children, *member);
+                *member = NULL; // The final pass only needs ungrouped nodes.
             }
         }
     }
@@ -617,10 +624,26 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
         PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
         ULONG count = group->Header.Children->Count;
 
+        if (!count)
+        {
+            PhpDestroyProcessDisplayGroup(group);
+            continue;
+        }
+
+        ProcessDisplayGroups->Items[retained++] = group;
         group->Header.Node.Visible = count > 1;
         if (count > 1)
         {
-            ULONG services = PhpBuildApplicationServiceText(group);
+            ULONG services;
+
+            // A single process uses its native row. Retain expansion state without
+            // allocating a second set of cell strings for every singleton.
+            if (!group->Text)
+            {
+                group->Text = PhAllocateZero(sizeof(PPH_STRING) * PHPRTLC_MAXIMUM);
+                group->Values = PhCreateList(8);
+            }
+            services = PhpBuildApplicationServiceText(group);
 
             if (services)
                 group->Text[PHPRTLC_NAME] = PhFormatString(PhLocalizeString(L"%s (%lu processes, %lu services)"),
@@ -628,8 +651,6 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
             else
                 group->Text[PHPRTLC_NAME] = PhFormatString(PhLocalizeString(L"%s (%lu processes)"),
                     group->ApplicationName->Buffer, count);
-            group->Tooltip = PhConcatStrings(5, group->ApplicationName->Buffer, L"\n",
-                PhGetStringOrEmpty(group->FileName), L"\n", PhGetStringOrEmpty(group->Text[PHPRTLC_SERVICES]));
             for (ULONG j = 0; j < count; j++)
             {
                 PPH_PROCESS_NODE member = group->Header.Children->Items[j];
@@ -639,29 +660,24 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
             }
             PhAddItemList(ProcessDisplayRoots, &group->Header);
         }
-        else if (count == 1)
+        else
         {
             PhAddItemList(ProcessDisplayRoots, group->Header.Children->Items[0]);
             group->Header.Node.Selected = FALSE;
         }
-        else
-        {
-            PhpDestroyProcessDisplayGroup(group);
-            PhRemoveItemList(ProcessDisplayGroups, i--);
-        }
     }
+    ProcessDisplayGroups->Count = retained;
 
     for (ULONG i = 0; i < ProcessNodeList->Count; i++)
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        if (node->Node.Visible && !PhFindItemSimpleHashtable2(consumed, node))
+        if (node->Node.Visible && PhFindItemSimpleHashtable2(nodes, node->ProcessItem))
             PhAddItemList(ProcessDisplayRoots, node);
     }
 
     PhDereferenceObject(groups);
     PhDereferenceObject(nodes);
-    PhDereferenceObject(consumed);
     PhpRebuildProcessDisplayGroupIndex();
     for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
     {
@@ -746,7 +762,7 @@ static BOOLEAN PhpGetProcessDisplayGroupText(
     PHP_GROUP_VALUE_TYPE type;
 
     PhInitializeEmptyStringRef(&Cell->Text);
-    type = PhpGetProcessDisplayTotal(&Group->Header, column, &integer, &decimal);
+    type = PhpGetProcessDisplayTotal(&Group->Header, Group, column, &integer, &decimal);
     if (column >= PHPRTLC_MAXIMUM)
     {
         PPHP_PROCESS_DISPLAY_VALUE value = PhpFindProcessDisplayValue(Group, column);
@@ -1165,6 +1181,7 @@ VOID PhReloadSettingsProcessTreeList(
         SendMessage(TreeNew_GetTooltips(ProcessTreeListHandle), TTM_SETDELAYTIME, TTDT_AUTOPOP, MAXSHORT);
 
     PhLoadSettingsProcessTreeUpdateMask();
+    PhSetProcessGrouping(!!PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES));
 }
 
 PPH_TN_FILTER_SUPPORT PhGetFilterSupportProcessTreeList(
@@ -1242,7 +1259,6 @@ PPH_PROCESS_NODE PhAddProcessNode(
     processNode->ProcessItem = ProcessItem;
     PhReferenceObject(ProcessItem);
 
-    memset(processNode->TextCache, 0, sizeof(PH_STRINGREF) * PHPRTLC_MAXIMUM);
     processNode->Node.TextCache = processNode->TextCache;
     processNode->Node.TextCacheSize = PHPRTLC_MAXIMUM;
 
@@ -4224,6 +4240,11 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
                 {
                     PPH_TREENEW_GET_CELL_TOOLTIP tooltip = Parameter1;
 
+                    if (!group->Tooltip)
+                    {
+                        group->Tooltip = PhConcatStrings(5, group->ApplicationName->Buffer, L"\n",
+                            PhGetStringOrEmpty(group->FileName), L"\n", PhGetStringOrEmpty(group->Text[PHPRTLC_SERVICES]));
+                    }
                     tooltip->Text = group->Tooltip->sr;
                     if (tooltip->Column && tooltip->Column->Id >= PHPRTLC_MAXIMUM)
                     {
@@ -4231,7 +4252,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
                         FLOAT decimal;
                         PPHP_PROCESS_DISPLAY_VALUE value;
 
-                        PhpGetProcessDisplayTotal(&group->Header, tooltip->Column->Id, &integer, &decimal);
+                        PhpGetProcessDisplayTotal(&group->Header, group, tooltip->Column->Id, &integer, &decimal);
                         value = PhpFindProcessDisplayValue(group, tooltip->Column->Id);
                         if (value && value->Type != GroupValueNone && !value->Available)
                             PhInitializeStringRef(&tooltip->Text,
@@ -7309,9 +7330,15 @@ VOID PhInvalidateAllProcessNodes(
         {
             PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
 
+            if (!group->Text)
+                continue;
             memset(group->Header.TextCache, 0, sizeof(group->Header.TextCache));
+            // The label and service list are rebuilt together when membership changes.
             for (ULONG column = 1; column < PHPRTLC_MAXIMUM; column++)
-                PhClearReference(&group->Text[column]);
+            {
+                if (column != PHPRTLC_SERVICES)
+                    PhClearReference(&group->Text[column]);
+            }
         }
     }
 

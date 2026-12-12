@@ -37,7 +37,11 @@ def observations():
                 reason='Static/literal English identities outlive this control. ForDisplay helpers store the original pointer in item data and copy only the translated caption; migrated initialization/readers use PhSelectComboBoxOriginalString/PhGetComboBoxOriginalString. Numeric readers keep their original enum/index. Public service/trigger/logon parsers and wire values remain English/original. All fixed labels are traced in combo-label-inventory.csv; native duplicate/sort/editable tests are prepared, not run.'
             if relative in {'SystemInformer/options.c','tools/peview/options.c'} and expr in {'L"English"','L"\\x7b80\\x4f53\\x4e2d\\x6587"'}:
                 state='language-autonym-preserved'
-                reason='Languages display their own names. Item data stores LANGID; English/Chinese text is not the saved setting.'
+                reason='Languages display their own names. Both dialogs map selection indices to the corresponding language constants before saving.'
+            elif (relative=='SystemInformer/graphstyledlg.c' and api=='ComboBox_AddString' and
+                    args[0][2]=='fillHandle' and expr=='PhLocalizeString(PhpGseFillNames[i])'):
+                state='localized-numeric-selection'
+                reason='The unsorted fill list displays localized PhpGseFillNames. Selection and initialization map the index through PhpGseFillOrder, independently of the caption.'
             elif relative=='SystemInformer/options.c' and api=='ComboBox_AddString' and (
                     (expr=='PhLocalizeString(metricLabels[i])' and args[0][2] in {
                         'GetDlgItem(hwndDlg, IDC_FLOATING_PRIMARY)',
@@ -49,9 +53,10 @@ def observations():
             elif expr=='PhSizeUnitNames[i]':
                 state='technical-unit-preserved'
                 reason='Standard byte-unit names; numeric selection index is saved. Do not translate technical unit symbols.'
-            elif relative=='plugins/AgentTools/options.c' and expr in {'L"Claude Code"','L"VS Code"','L"Claude Desktop"'}:
+            elif (relative=='plugins/AgentTools/options.c' and api=='ComboBox_AddString' and
+                    args[0][2]=='configTarget' and expr=='AtClientConfigs[i].Name'):
                 state='product-name-preserved'
-                reason='Actual external product names; generated configuration selection is numeric. Product names remain recognizable.'
+                reason='AtClientConfigs contains external product names. A bounds-checked selection index chooses the configuration from the same table.'
             elif relative=='SystemInformer/chdlg.c' and expr=='context->Choices[i]':
                 state='reviewed-choice-values'
                 reason='choice-source-inventory.csv traces editable input/history/passwords and exact LSA privilege/desktop names. Values are read back unchanged; they are not generic UI captions.'

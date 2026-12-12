@@ -14,16 +14,13 @@
 
 static PH_CALLBACK_REGISTRATION ProcessesUpdatedCallbackRegistration;
 
-typedef struct _ET_GPU_TOTAL_COUNTER
+typedef struct DECLSPEC_ALIGN(MEMORY_ALLOCATION_ALIGNMENT) _ET_GPU_TOTAL_COUNTER
 {
     ULONG EngineId;
     ULONG AdapterLuid;
-    //ULONG64 GpuTime;
-    union
-    {
-        ULONG64 Value64;
-        FLOAT ValueF;
-    };
+    FLOAT ValueF; // Sum of all counter instances.
+    FLOAT ProcessSum; // Sum after resolving duplicate process/engine instances.
+    FLOAT ProcessMax;
 } ET_GPU_TOTAL_COUNTER, *PET_GPU_TOTAL_COUNTER;
 
 typedef struct _ET_GPU_ENGINE_COUNTER
@@ -31,12 +28,7 @@ typedef struct _ET_GPU_ENGINE_COUNTER
     ULONG ProcessId;
     ULONG EngineId;
     ULONG AdapterLuid;
-    //ULONG64 GpuTime;
-    union
-    {
-        ULONG64 Value64;
-        FLOAT ValueF;
-    };
+    FLOAT ValueF;
 } ET_GPU_ENGINE_COUNTER, *PET_GPU_ENGINE_COUNTER;
 
 typedef struct _ET_GPU_ADAPTER_COUNTER
@@ -50,8 +42,9 @@ typedef struct _ET_GPU_ADAPTER_COUNTER
 typedef struct _ET_GPU_PROCESS_COUNTER
 {
     ULONG ProcessId;
-    ULONG EngineId;
     ULONG AdapterLuid;
+    FLOAT Utilization;
+    BOOLEAN HasMemory;
     ULONGLONG SharedUsage;
     ULONGLONG DedicatedUsage;
     ULONGLONG CommitUsage;
@@ -391,25 +384,13 @@ VOID EtGpuCreatePerfCounterHashTable(
         );
 }
 
-VOID EtGpuResetHashtables(
-    VOID
-    )
+// Called under the same lock as the update so readers never see a partial batch.
+static VOID EtGpuResetHashtables(_In_ BOOLEAN Recreate)
 {
-    static ULONG64 lastTickCount = 0;
-    ULONG64 tickCount = NtGetTickCount64();
-
-    if (lastTickCount == 0)
-        lastTickCount = tickCount;
-
-    PhAcquireQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
-
-    // Reset hashtable once in a while.
-    if (tickCount - lastTickCount >= 600 * 1000)
+    if (Recreate)
     {
         EtGpuDeletePerfCounterHashTables();
         EtGpuCreatePerfCounterHashTables();
-
-        lastTickCount = tickCount;
     }
     else
     {
@@ -418,8 +399,6 @@ VOID EtGpuResetHashtables(
         PhClearHashtable(EtGpuProcessCounterHashTable);
         PhClearHashtable(EtGpuAdapterDedicatedHashTable);
     }
-
-    PhReleaseQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
 }
 
 BOOLEAN EtGpuCleanupCounters(
@@ -751,7 +730,7 @@ VOID EtPerfCounterCleanupDeletedGpuEngineCounters(
     PPH_HASHTABLE newHashTable;
     PPH_HASHTABLE oldHashTable;
     PET_GPU_ENGINE_PERFCOUNTER counter;
-    PH_HASHTABLE_ENUM_CONTEXT enumContext;
+    ET_GPU_ENGINE_PERFCOUNTER lookupEntry;
 
     newHashTable = PhCreateHashtable(
         sizeof(ET_GPU_ENGINE_PERFCOUNTER),
@@ -760,61 +739,17 @@ VOID EtPerfCounterCleanupDeletedGpuEngineCounters(
         64
         );
 
-    PhBeginEnumHashtable(EtPerfCounterEngineInstanceHashTable, &enumContext);
-
-    while (counter = PhNextEnumHashtable(&enumContext))
+    for (ULONG i = 0; i < NumberOfCounters; i++)
     {
-        for (ULONG i = 0; i < NumberOfCounters; i++)
-        {
-            if (counter->InstanceId == Counters[i].InstanceId)
-            {
-                PhAddEntryHashtable(newHashTable, counter);
-                break;
-            }
-        }
+        lookupEntry.InstanceId = Counters[i].InstanceId;
+
+        if (counter = PhFindEntryHashtable(EtPerfCounterEngineInstanceHashTable, &lookupEntry))
+            PhAddEntryHashtable(newHashTable, counter);
     }
 
     oldHashTable = EtPerfCounterEngineInstanceHashTable;
     EtPerfCounterEngineInstanceHashTable = newHashTable;
     PhDereferenceObject(oldHashTable);
-
-    //PPH_LIST countersToRemove = NULL;
-    //PH_HASHTABLE_ENUM_CONTEXT enumContext;
-    //PET_GPU_ENGINE_PERFCOUNTER counter;
-    //
-    //PhBeginEnumHashtable(EtPerfCounterEngineInstanceHashTable, &enumContext);
-    //
-    //while (counter = PhNextEnumHashtable(&enumContext))
-    //{
-    //    BOOLEAN found = FALSE;
-    //
-    //    for (ULONG i = 0; i < NumberOfCounters; i++)
-    //    {
-    //        if (counter->InstanceId == Counters[i].InstanceId)
-    //        {
-    //            found = TRUE;
-    //            break;
-    //        }
-    //    }
-    //
-    //    if (!found)
-    //    {
-    //        if (!countersToRemove)
-    //            countersToRemove = PhCreateList(2);
-    //
-    //        PhAddItemList(countersToRemove, counter);
-    //    }
-    //}
-    //
-    //if (countersToRemove)
-    //{
-    //    for (ULONG i = 0; i < countersToRemove->Count; i++)
-    //    {
-    //        PhRemoveEntryHashtable(EtPerfCounterEngineInstanceHashTable, countersToRemove->Items[i]);
-    //    }
-    //
-    //    PhDereferenceObject(countersToRemove);
-    //}
 }
 
 VOID EtPerfCounterCleanupDeletedGpuProcessCounters(
@@ -825,7 +760,7 @@ VOID EtPerfCounterCleanupDeletedGpuProcessCounters(
     PPH_HASHTABLE newHashTable;
     PPH_HASHTABLE oldHashTable;
     PET_GPU_PROCESS_PERFCOUNTER counter;
-    PH_HASHTABLE_ENUM_CONTEXT enumContext;
+    ET_GPU_PROCESS_PERFCOUNTER lookupEntry;
 
     newHashTable = PhCreateHashtable(
         sizeof(ET_GPU_PROCESS_PERFCOUNTER),
@@ -834,61 +769,17 @@ VOID EtPerfCounterCleanupDeletedGpuProcessCounters(
         64
         );
 
-    PhBeginEnumHashtable(EtPerfCounterProcessInstanceHashTable, &enumContext);
-
-    while (counter = PhNextEnumHashtable(&enumContext))
+    for (ULONG i = 0; i < NumberOfCounters; i++)
     {
-        for (ULONG i = 0; i < NumberOfCounters; i++)
-        {
-            if (counter->InstanceId == Counters[i].InstanceId)
-            {
-                PhAddEntryHashtable(newHashTable, counter);
-                break;
-            }
-        }
+        lookupEntry.InstanceId = Counters[i].InstanceId;
+
+        if (counter = PhFindEntryHashtable(EtPerfCounterProcessInstanceHashTable, &lookupEntry))
+            PhAddEntryHashtable(newHashTable, counter);
     }
 
     oldHashTable = EtPerfCounterProcessInstanceHashTable;
     EtPerfCounterProcessInstanceHashTable = newHashTable;
     PhDereferenceObject(oldHashTable);
-
-    //PPH_LIST countersToRemove = NULL;
-    //PH_HASHTABLE_ENUM_CONTEXT enumContext;
-    //PET_GPU_PROCESS_PERFCOUNTER counter;
-    //
-    //PhBeginEnumHashtable(EtPerfCounterProcessInstanceHashTable, &enumContext);
-    //
-    //while (counter = PhNextEnumHashtable(&enumContext))
-    //{
-    //    BOOLEAN found = FALSE;
-    //
-    //    for (ULONG i = 0; i < NumberOfCounters; i++)
-    //    {
-    //        if (counter->InstanceId == Counters[i].InstanceId)
-    //        {
-    //            found = TRUE;
-    //            break;
-    //        }
-    //    }
-    //
-    //    if (!found)
-    //    {
-    //        if (!countersToRemove)
-    //            countersToRemove = PhCreateList(2);
-    //
-    //        PhAddItemList(countersToRemove, counter);
-    //    }
-    //}
-    //
-    //if (countersToRemove)
-    //{
-    //    for (ULONG i = 0; i < countersToRemove->Count; i++)
-    //    {
-    //        PhRemoveEntryHashtable(EtPerfCounterProcessInstanceHashTable, countersToRemove->Items[i]);
-    //    }
-    //
-    //    PhDereferenceObject(countersToRemove);
-    //}
 }
 
 VOID EtPerfCounterCleanupDeletedGpuAdapterCounters(
@@ -899,7 +790,7 @@ VOID EtPerfCounterCleanupDeletedGpuAdapterCounters(
     PPH_HASHTABLE newHashTable;
     PPH_HASHTABLE oldHashTable;
     PET_GPU_ADAPTER_PERFCOUNTER counter;
-    PH_HASHTABLE_ENUM_CONTEXT enumContext;
+    ET_GPU_ADAPTER_PERFCOUNTER lookupEntry;
 
     newHashTable = PhCreateHashtable(
         sizeof(ET_GPU_ADAPTER_PERFCOUNTER),
@@ -908,167 +799,95 @@ VOID EtPerfCounterCleanupDeletedGpuAdapterCounters(
         2
         );
 
-    PhBeginEnumHashtable(EtPerfCounterAdapterInstanceHashTable, &enumContext);
-
-    while (counter = PhNextEnumHashtable(&enumContext))
+    for (ULONG i = 0; i < NumberOfCounters; i++)
     {
-        for (ULONG i = 0; i < NumberOfCounters; i++)
-        {
-            if (counter->InstanceId == Counters[i].InstanceId)
-            {
-                PhAddEntryHashtable(newHashTable, counter);
-                break;
-            }
-        }
+        lookupEntry.InstanceId = Counters[i].InstanceId;
+
+        if (counter = PhFindEntryHashtable(EtPerfCounterAdapterInstanceHashTable, &lookupEntry))
+            PhAddEntryHashtable(newHashTable, counter);
     }
 
     oldHashTable = EtPerfCounterAdapterInstanceHashTable;
     EtPerfCounterAdapterInstanceHashTable = newHashTable;
     PhDereferenceObject(oldHashTable);
-
-    //PPH_LIST countersToRemove = NULL;
-    //PH_HASHTABLE_ENUM_CONTEXT enumContext;
-    //PET_GPU_ADAPTER_PERFCOUNTER counter;
-    //
-    //PhBeginEnumHashtable(EtPerfCounterAdapterInstanceHashTable, &enumContext);
-    //
-    //while (counter = PhNextEnumHashtable(&enumContext))
-    //{
-    //    BOOLEAN found = FALSE;
-    //
-    //    for (ULONG i = 0; i < NumberOfCounters; i++)
-    //    {
-    //        if (counter->InstanceId == Counters[i].InstanceId)
-    //        {
-    //            found = TRUE;
-    //            break;
-    //        }
-    //    }
-    //
-    //    if (!found)
-    //    {
-    //        if (!countersToRemove)
-    //            countersToRemove = PhCreateList(2);
-    //
-    //        PhAddItemList(countersToRemove, counter);
-    //    }
-    //}
-    //
-    //if (countersToRemove)
-    //{
-    //    for (ULONG i = 0; i < countersToRemove->Count; i++)
-    //    {
-    //        PhRemoveEntryHashtable(EtPerfCounterAdapterInstanceHashTable, countersToRemove->Items[i]);
-    //    }
-    //
-    //    PhDereferenceObject(countersToRemove);
-    //}
 }
 
-VOID EtPerfCounterProcessGpuEngineUtilizationCounter(
+// The provider holds the counter lock for the batch. Raw totals count all instances,
+// but a duplicate process/engine key replaces the earlier value, even with zero.
+static VOID EtPerfCounterProcessGpuEngineUtilizationCounter(
     _In_ PET_GPU_ENGINE_PERFCOUNTER CounterInstance
     )
 {
-    PhAcquireQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+    ET_GPU_ENGINE_COUNTER key = { CounterInstance->ProcessId, CounterInstance->EngineId, CounterInstance->AdapterLuid };
+    PET_GPU_ENGINE_COUNTER engine;
 
-    // Engine totals
-    if (EtGpuTotalEngineHashTable)
+    if (CounterInstance->CounterValue != 0)
     {
-        PET_GPU_TOTAL_COUNTER entry;
-        ET_GPU_TOTAL_COUNTER lookupEntry;
+        ET_GPU_TOTAL_COUNTER totalKey = { key.EngineId, key.AdapterLuid };
+        PET_GPU_TOTAL_COUNTER total = PhAddEntryHashtableEx(EtGpuTotalEngineHashTable, &totalKey, NULL);
 
-        lookupEntry.EngineId = CounterInstance->EngineId;
-        lookupEntry.AdapterLuid = CounterInstance->AdapterLuid;
-
-        if (entry = PhFindEntryHashtable(EtGpuTotalEngineHashTable, &lookupEntry))
-        {
-            if (CounterInstance->CounterValue != 0)
-            {
-                entry->ValueF += (FLOAT)CounterInstance->CounterValue;
-            }
-        }
-        else
-        {
-            if (CounterInstance->CounterValue != 0)
-            {
-                lookupEntry.EngineId = CounterInstance->EngineId;
-                lookupEntry.AdapterLuid = CounterInstance->AdapterLuid;
-                lookupEntry.ValueF = (FLOAT)CounterInstance->CounterValue;
-
-                PhAddEntryHashtable(EtGpuTotalEngineHashTable, &lookupEntry);
-            }
-        }
-    }
-
-    // Process engine totals
-    if (EtGpuRunningTimeHashTable)
-    {
-        PET_GPU_ENGINE_COUNTER entry;
-        ET_GPU_ENGINE_COUNTER lookupEntry;
-
-        lookupEntry.ProcessId = CounterInstance->ProcessId;
-        lookupEntry.EngineId = CounterInstance->EngineId;
-        lookupEntry.AdapterLuid = CounterInstance->AdapterLuid;
-
-        if (entry = PhFindEntryHashtable(EtGpuRunningTimeHashTable, &lookupEntry))
-        {
-            entry->ValueF = (FLOAT)CounterInstance->CounterValue;
-            //entry->GpuTime = CounterInstance->InstanceTime;
-        }
-        else
-        {
-            if (CounterInstance->CounterValue != 0)
-            {
-                lookupEntry.ProcessId = CounterInstance->ProcessId;
-                lookupEntry.EngineId = CounterInstance->EngineId;
-                lookupEntry.AdapterLuid = CounterInstance->AdapterLuid;
-                lookupEntry.ValueF = (FLOAT)CounterInstance->CounterValue;
-                //lookupEntry.GpuTime = CounterInstance->InstanceTime;
-
-                PhAddEntryHashtable(EtGpuRunningTimeHashTable, &lookupEntry);
-            }
-        }
-    }
-
-    PhReleaseQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
-}
-
-VOID EtPerfCounterGpuProcessUtilizationCounter(
-    _In_ PET_GPU_PROCESS_PERFCOUNTER CounterInstance
-    )
-{
-    PET_GPU_PROCESS_COUNTER entry;
-    ET_GPU_PROCESS_COUNTER lookupEntry;
-
-    if (!EtGpuProcessCounterHashTable)
-        return;
-
-    lookupEntry.ProcessId = CounterInstance->ProcessId;
-    lookupEntry.AdapterLuid = CounterInstance->AdapterLuid;
-
-    if (entry = PhFindEntryHashtable(EtGpuProcessCounterHashTable, &lookupEntry))
-    {
-        entry->SharedUsage = CounterInstance->SharedUsage;
-        entry->DedicatedUsage = CounterInstance->DedicatedUsage;
-        entry->CommitUsage = CounterInstance->CommitUsage;
-        entry->DedicatedCommitted = CounterInstance->DedicatedCommitted;
-        entry->SharedCommitted = CounterInstance->SharedCommitted;
+        total->ValueF += (FLOAT)CounterInstance->CounterValue;
+        engine = PhAddEntryHashtableEx(EtGpuRunningTimeHashTable, &key, NULL);
     }
     else
     {
-        if (CounterInstance->SharedUsage == 0 && CounterInstance->DedicatedUsage == 0 && CounterInstance->CommitUsage == 0)
-            return;
-
-        lookupEntry.ProcessId = CounterInstance->ProcessId;
-        lookupEntry.AdapterLuid = CounterInstance->AdapterLuid;
-        lookupEntry.SharedUsage = CounterInstance->SharedUsage;
-        lookupEntry.DedicatedUsage = CounterInstance->DedicatedUsage;
-        lookupEntry.CommitUsage = CounterInstance->CommitUsage;
-        lookupEntry.DedicatedCommitted = CounterInstance->DedicatedCommitted;
-        lookupEntry.SharedCommitted = CounterInstance->SharedCommitted;
-
-        PhAddEntryHashtable(EtGpuProcessCounterHashTable, &lookupEntry);
+        engine = PhFindEntryHashtable(EtGpuRunningTimeHashTable, &key);
     }
+
+    if (engine)
+        engine->ValueF = (FLOAT)CounterInstance->CounterValue;
+}
+
+static VOID EtpSummarizeGpuEngines(VOID)
+{
+    ULONG enumerationKey = 0;
+    PET_GPU_ENGINE_COUNTER engine;
+
+    // Aggregate the final engine values once, including engines outside the visible node list.
+    while (PhEnumHashtable(EtGpuRunningTimeHashTable, (PVOID*)&engine, &enumerationKey))
+    {
+        ET_GPU_PROCESS_COUNTER processKey = { engine->ProcessId, engine->AdapterLuid };
+        ET_GPU_TOTAL_COUNTER totalKey = { engine->EngineId, engine->AdapterLuid };
+        PET_GPU_PROCESS_COUNTER process;
+        PET_GPU_TOTAL_COUNTER total;
+
+        if (!engine->ValueF)
+            continue;
+
+        process = PhAddEntryHashtableEx(EtGpuProcessCounterHashTable, &processKey, NULL);
+        process->Utilization += engine->ValueF;
+
+        total = PhFindEntryHashtable(EtGpuTotalEngineHashTable, &totalKey);
+        total->ProcessSum += engine->ValueF;
+        total->ProcessMax = max(total->ProcessMax, engine->ValueF);
+    }
+}
+
+static VOID EtPerfCounterGpuProcessUtilizationCounter(
+    _In_ PET_GPU_PROCESS_PERFCOUNTER CounterInstance
+    )
+{
+    ET_GPU_PROCESS_COUNTER key = { CounterInstance->ProcessId, CounterInstance->AdapterLuid };
+    PET_GPU_PROCESS_COUNTER entry;
+
+    // An engine-only row must not make a zero first memory sample count as a hit.
+    if (!CounterInstance->SharedUsage && !CounterInstance->DedicatedUsage && !CounterInstance->CommitUsage)
+    {
+        entry = PhFindEntryHashtable(EtGpuProcessCounterHashTable, &key);
+        if (!entry || !entry->HasMemory)
+            return;
+    }
+    else
+    {
+        entry = PhAddEntryHashtableEx(EtGpuProcessCounterHashTable, &key, NULL);
+    }
+
+    entry->HasMemory = TRUE;
+    entry->SharedUsage = CounterInstance->SharedUsage;
+    entry->DedicatedUsage = CounterInstance->DedicatedUsage;
+    entry->CommitUsage = CounterInstance->CommitUsage;
+    entry->DedicatedCommitted = CounterInstance->DedicatedCommitted;
+    entry->SharedCommitted = CounterInstance->SharedCommitted;
 }
 
 VOID EtPerfCounterGpuAdapterDedicatedCounter(
@@ -1415,7 +1234,6 @@ NTSTATUS EtpUpdatePerfCounterData(
     ULONG numberOfGpuAdapterCounters = 0;
     ULONG i;
     ULONG j;
-    BOOLEAN cleanupCounters;
 
     if (!perfQueryHandle)
     {
@@ -1426,16 +1244,7 @@ NTSTATUS EtpUpdatePerfCounterData(
     if (!EtPerfCounterGetCounterData(perfQueryHandle, &perfQueryBuffer, &perfQueryBufferSize))
         return STATUS_UNSUCCESSFUL;
 
-    if (perfQueryBuffer->dwNumCounters != 3)
-    {
-        PhFree(perfQueryBuffer);
-        return STATUS_UNSUCCESSFUL;
-    }
-
-    cleanupCounters = EtGpuCleanupCounters();
-    EtGpuResetHashtables();
-
-    if (perfQueryBufferSize < sizeof(PERF_DATA_HEADER))
+    if (perfQueryBufferSize < sizeof(PERF_DATA_HEADER) || perfQueryBuffer->dwNumCounters != 3)
     {
         PhFree(perfQueryBuffer);
         return STATUS_UNSUCCESSFUL;
@@ -1510,15 +1319,13 @@ NTSTATUS EtpUpdatePerfCounterData(
                     case ET_GPU_ADAPTERMEMORY_COUNTER_INDEX:
                         {
                             numberOfGpuAdapterCounters = count;
-                            gpuAdapterCounters = PhAllocate(sizeof(ET_GPU_ADAPTER_PERF_COUNTER) * numberOfGpuAdapterCounters);
-                            memset(gpuAdapterCounters, 0, sizeof(ET_GPU_ADAPTER_PERF_COUNTER) * numberOfGpuAdapterCounters);
+                            gpuAdapterCounters = PhAllocateZero(sizeof(ET_GPU_ADAPTER_PERF_COUNTER) * numberOfGpuAdapterCounters);
                         }
                         break;
                     case ET_GPU_ENGINE_COUNTER_INDEX:
                         {
                             numberOfGpuEngineCounters = count;
-                            gpuEngineCounters = PhAllocate(sizeof(ET_GPU_ENGINE_PERF_COUNTER) * numberOfGpuEngineCounters);
-                            memset(gpuEngineCounters, 0, sizeof(ET_GPU_ENGINE_PERF_COUNTER) * numberOfGpuEngineCounters);
+                            gpuEngineCounters = PhAllocateZero(sizeof(ET_GPU_ENGINE_PERF_COUNTER) * numberOfGpuEngineCounters);
                         }
                         break;
                     }
@@ -1611,8 +1418,7 @@ NTSTATUS EtpUpdatePerfCounterData(
                     case ET_GPU_PROCESSMEMORY_COUNTER_INDEX:
                         {
                             numberOfGpuProcessCounters = perfMultipleInstance->dwInstances;
-                            gpuProcessCounters = PhAllocate(sizeof(ET_GPU_PROCESSMEMORY_PERF_COUNTER) * numberOfGpuProcessCounters);
-                            memset(gpuProcessCounters, 0, sizeof(ET_GPU_PROCESSMEMORY_PERF_COUNTER) * numberOfGpuProcessCounters);
+                            gpuProcessCounters = PhAllocateZero(sizeof(ET_GPU_PROCESSMEMORY_PERF_COUNTER) * numberOfGpuProcessCounters);
                         }
                         break;
                     }
@@ -1703,66 +1509,55 @@ NTSTATUS EtpUpdatePerfCounterData(
         perfCounterHeader = PTR_ADD_OFFSET(perfCounterHeader, perfCounterHeader->dwSize);
     }
 
-    if (gpuEngineCounters)
-    {
-        PET_GPU_ENGINE_PERFCOUNTER counter;
+    // Only the provider uses the instance tables. Keep their periodic cleanup outside the lock.
+    BOOLEAN cleanupCounters = EtGpuCleanupCounters();
 
-        if (cleanupCounters)
-        {
+    if (cleanupCounters)
+    {
+        if (gpuEngineCounters)
             EtPerfCounterCleanupDeletedGpuEngineCounters(gpuEngineCounters, numberOfGpuEngineCounters);
-        }
-
-        for (i = 0; i < numberOfGpuEngineCounters; i++)
-        {
-            if (counter = EtPerfCounterAddOrUpdateGpuEngineCounters(gpuEngineCounters[i]))
-            {
-                EtPerfCounterProcessGpuEngineUtilizationCounter(counter);
-            }
-        }
-
-        PhFree(gpuEngineCounters);
-    }
-
-    if (gpuProcessCounters)
-    {
-        PET_GPU_PROCESS_PERFCOUNTER counter;
-
-        if (cleanupCounters)
-        {
+        if (gpuProcessCounters)
             EtPerfCounterCleanupDeletedGpuProcessCounters(gpuProcessCounters, numberOfGpuProcessCounters);
-        }
-
-        for (i = 0; i < numberOfGpuProcessCounters; i++)
-        {
-            if (counter = EtPerfCounterAddOrUpdateGpuProcessCounters(gpuProcessCounters[i]))
-            {
-                EtPerfCounterGpuProcessUtilizationCounter(counter);
-            }
-        }
-
-        PhFree(gpuProcessCounters);
-    }
-
-    if (gpuAdapterCounters)
-    {
-        PET_GPU_ADAPTER_PERFCOUNTER counter;
-
-        if (cleanupCounters)
-        {
+        if (gpuAdapterCounters)
             EtPerfCounterCleanupDeletedGpuAdapterCounters(gpuAdapterCounters, numberOfGpuAdapterCounters);
-        }
-
-        for (i = 0; i < numberOfGpuAdapterCounters; i++)
-        {
-            if (counter = EtPerfCounterAddOrUpdateGpuAdapterCounters(gpuAdapterCounters[i]))
-            {
-                EtPerfCounterGpuAdapterDedicatedCounter(counter);
-            }
-        }
-
-        PhFree(gpuAdapterCounters);
     }
 
+    PhAcquireQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+    EtGpuResetHashtables(cleanupCounters);
+
+    for (i = 0; i < numberOfGpuEngineCounters; i++)
+    {
+        PET_GPU_ENGINE_PERFCOUNTER counter = EtPerfCounterAddOrUpdateGpuEngineCounters(gpuEngineCounters[i]);
+
+        if (counter)
+            EtPerfCounterProcessGpuEngineUtilizationCounter(counter);
+    }
+    EtpSummarizeGpuEngines();
+
+    for (i = 0; i < numberOfGpuProcessCounters; i++)
+    {
+        PET_GPU_PROCESS_PERFCOUNTER counter = EtPerfCounterAddOrUpdateGpuProcessCounters(gpuProcessCounters[i]);
+
+        if (counter)
+            EtPerfCounterGpuProcessUtilizationCounter(counter);
+    }
+
+    for (i = 0; i < numberOfGpuAdapterCounters; i++)
+    {
+        PET_GPU_ADAPTER_PERFCOUNTER counter = EtPerfCounterAddOrUpdateGpuAdapterCounters(gpuAdapterCounters[i]);
+
+        if (counter)
+            EtPerfCounterGpuAdapterDedicatedCounter(counter);
+    }
+
+    PhReleaseQueuedLockExclusive(&EtGpuRunningTimeHashTableLock);
+
+    if (gpuEngineCounters)
+        PhFree(gpuEngineCounters);
+    if (gpuProcessCounters)
+        PhFree(gpuProcessCounters);
+    if (gpuAdapterCounters)
+        PhFree(gpuAdapterCounters);
     PhFree(perfQueryBuffer);
 
     return STATUS_SUCCESS;
@@ -1774,28 +1569,22 @@ FLOAT EtpLookupProcessGpuUtilization(
     )
 {
     FLOAT value = 0;
-    ULONG enumerationKey;
-    PET_GPU_ENGINE_COUNTER entry;
+    ET_GPU_PROCESS_COUNTER key;
+    PET_GPU_PROCESS_COUNTER entry;
 
-    if (!EtGpuRunningTimeHashTable)
+    if (!EtGpuProcessCounterHashTable || UlongToHandle(HandleToUlong(ProcessId)) != ProcessId)
         return 0;
 
+    key.ProcessId = HandleToUlong(ProcessId);
     PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
-    enumerationKey = 0;
-
-    while (PhEnumHashtable(EtGpuRunningTimeHashTable, (PVOID*)&entry, &enumerationKey))
+    for (ULONG i = 0; i < AdapterList->Count; i++)
     {
-        if (UlongToHandle(entry->ProcessId) != ProcessId)
-            continue;
+        PETP_GPU_ADAPTER adapter = AdapterList->Items[i];
 
-        for (ULONG i = 0; i < AdapterList->Count; i++)
-        {
-            PETP_GPU_ADAPTER adapter = AdapterList->Items[i];
-
-            if (adapter->AdapterLuid.LowPart == entry->AdapterLuid)
-                value += entry->ValueF;
-        }
+        key.AdapterLuid = adapter->AdapterLuid.LowPart;
+        if (entry = PhFindEntryHashtable(EtGpuProcessCounterHashTable, &key))
+            value += entry->Utilization;
     }
 
     PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
@@ -1825,33 +1614,32 @@ BOOLEAN EtpLookupProcessGpuMemoryCounters(
     ULONG64 commitUsage = 0;
     ULONG64 dedicatedCommitted = 0;
     ULONG64 sharedCommitted = 0;
-    ULONG enumerationKey;
+    ET_GPU_PROCESS_COUNTER lookupEntry;
     PET_GPU_PROCESS_COUNTER entry;
 
-    if (!EtGpuProcessCounterHashTable)
+    if (!EtGpuProcessCounterHashTable || UlongToHandle(HandleToUlong(ProcessId)) != ProcessId)
         return FALSE;
 
-    enumerationKey = 0;
+    lookupEntry.ProcessId = HandleToUlong(ProcessId);
+    PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
-    while (PhEnumHashtable(EtGpuProcessCounterHashTable, (PVOID*)&entry, &enumerationKey))
+    for (ULONG i = 0; i < AdapterList->Count; i++)
     {
-        if (UlongToHandle(entry->ProcessId) != ProcessId)
-            continue;
+        PETP_GPU_ADAPTER adapter = AdapterList->Items[i];
 
-        for (ULONG i = 0; i < AdapterList->Count; i++)
+        lookupEntry.AdapterLuid = adapter->AdapterLuid.LowPart;
+
+        if (entry = PhFindEntryHashtable(EtGpuProcessCounterHashTable, &lookupEntry))
         {
-            PETP_GPU_ADAPTER adapter = AdapterList->Items[i];
-
-            if (adapter->AdapterLuid.LowPart == entry->AdapterLuid)
-            {
-                sharedUsage += entry->SharedUsage;
-                dedicatedUsage += entry->DedicatedUsage;
-                commitUsage += entry->CommitUsage;
-                dedicatedCommitted += entry->DedicatedCommitted;
-                sharedCommitted += entry->SharedCommitted;
-            }
+            sharedUsage += entry->SharedUsage;
+            dedicatedUsage += entry->DedicatedUsage;
+            commitUsage += entry->CommitUsage;
+            dedicatedCommitted += entry->DedicatedCommitted;
+            sharedCommitted += entry->SharedCommitted;
         }
     }
+
+    PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
     if (sharedUsage || dedicatedUsage || commitUsage || dedicatedCommitted || sharedCommitted)
     {
@@ -1905,48 +1693,27 @@ FLOAT EtpLookupTotalGpuUtilization(
     return value;
 }
 
-FLOAT EtpLookupTotalGpuEngineUtilization(
-    _In_ PPH_LIST AdapterList,
+// History is indexed across adapters, but the performance counters restart at eng_0 on each one.
+static FLOAT EtpLookupTotalGpuEngineUtilization(
+    _In_ LUID AdapterLuid,
     _In_ ULONG EngineId
     )
 {
     FLOAT value = 0;
-    ULONG enumerationKey;
-    PET_GPU_ENGINE_COUNTER entry;
+    ET_GPU_TOTAL_COUNTER key = { EngineId, AdapterLuid.LowPart };
+    PET_GPU_TOTAL_COUNTER entry;
 
-    if (!EtGpuRunningTimeHashTable) // EtGpuTotalEngineHashTable
+    if (!EtGpuTotalEngineHashTable)
         return 0;
 
     PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
-    enumerationKey = 0;
-
-    while (PhEnumHashtable(EtGpuRunningTimeHashTable, (PVOID*)&entry, &enumerationKey))
-    {
-        if (entry->EngineId != EngineId)
-            continue;
-
-        for (ULONG i = 0; i < AdapterList->Count; i++)
-        {
-            PETP_GPU_ADAPTER adapter = AdapterList->Items[i];
-
-            if (adapter->AdapterLuid.LowPart == entry->AdapterLuid)
-            {
-                value += entry->ValueF;
-
-                //FLOAT usage = entry->ValueF;
-                //if (usage > value)
-                //    value = usage;
-            }
-        }
-    }
+    if (entry = PhFindEntryHashtable(EtGpuTotalEngineHashTable, &key))
+        value = entry->ProcessSum;
 
     PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
-    if (value > 0) // HACK
-        value = value / 100;
-
-    return value;
+    return value / 100;
 }
 
 ULONG64 EtpLookupTotalGpuDedicated(
@@ -1954,25 +1721,12 @@ ULONG64 EtpLookupTotalGpuDedicated(
     )
 {
     ULONG64 value = 0;
-    ULONG enumerationKey;
-    PET_GPU_ADAPTER_COUNTER entry;
 
-    if (!EtGpuAdapterDedicatedHashTable)
-        return 0;
-
-    enumerationKey = 0;
-
-    while (PhEnumHashtable(EtGpuAdapterDedicatedHashTable, (PVOID*)&entry, &enumerationKey))
+    for (ULONG i = 0; i < AdapterList->Count; i++)
     {
-        for (ULONG i = 0; i < AdapterList->Count; i++)
-        {
-            PETP_GPU_ADAPTER adapter = AdapterList->Items[i];
+        PETP_GPU_ADAPTER adapter = AdapterList->Items[i];
 
-            if (adapter->AdapterLuid.LowPart == entry->AdapterLuid)
-            {
-                value += entry->DedicatedUsage;
-            }
-        }
+        value += EtLookupTotalGpuAdapterDedicated(adapter->AdapterLuid);
     }
 
     return value;
@@ -1989,6 +1743,8 @@ ULONG64 EtpLookupTotalGpuShared(
     if (!EtGpuProcessCounterHashTable)
         return 0;
 
+    PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
+
     enumerationKey = 0;
 
     while (PhEnumHashtable(EtGpuProcessCounterHashTable, (PVOID*)&entry, &enumerationKey))
@@ -2003,6 +1759,8 @@ ULONG64 EtpLookupTotalGpuShared(
             }
         }
     }
+
+    PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
     return value;
 }
@@ -2064,27 +1822,20 @@ FLOAT EtLookupProcessGpuEngineUtilization(
     )
 {
     FLOAT value = 0;
-    ULONG enumerationKey;
+    ET_GPU_ENGINE_COUNTER lookupEntry;
     PET_GPU_ENGINE_COUNTER entry;
 
     if (!EtGpuRunningTimeHashTable)
         return 0;
 
+    lookupEntry.ProcessId = HandleToUlong(ProcessId);
+    lookupEntry.AdapterLuid = AdapterLuid.LowPart;
+    lookupEntry.EngineId = EngineId;
+
     PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
-    enumerationKey = 0;
-
-    while (PhEnumHashtable(EtGpuRunningTimeHashTable, (PVOID*)&entry, &enumerationKey))
-    {
-        if (
-            entry->ProcessId == HandleToUlong(ProcessId) &&
-            entry->AdapterLuid == AdapterLuid.LowPart &&
-            entry->EngineId == EngineId
-            )
-        {
-            value += entry->ValueF;
-        }
-    }
+    if (entry = PhFindEntryHashtable(EtGpuRunningTimeHashTable, &lookupEntry))
+        value = entry->ValueF;
 
     PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
@@ -2125,10 +1876,17 @@ FLOAT EtLookupTotalGpuUtilization(
 }
 
 FLOAT EtLookupTotalGpuEngineUtilization(
-    _In_ ULONG EngineId
+    _In_ ULONG NodeIndex
     )
 {
-    return EtpLookupTotalGpuEngineUtilization(EtpGpuAdapterList, EngineId);
+    ULONG index = EtGetGpuAdapterIndexFromNodeIndex(NodeIndex);
+    PETP_GPU_ADAPTER adapter;
+
+    if (index == ULONG_MAX)
+        return 0;
+
+    adapter = EtpGpuAdapterList->Items[index];
+    return EtpLookupTotalGpuEngineUtilization(adapter->AdapterLuid, NodeIndex - adapter->FirstNodeIndex);
 }
 
 ULONG64 EtLookupTotalGpuDedicated(
@@ -2181,10 +1939,17 @@ FLOAT EtLookupTotalNpuUtilization(
 }
 
 FLOAT EtLookupTotalNpuEngineUtilization(
-    _In_ ULONG EngineId
+    _In_ ULONG NodeIndex
     )
 {
-    return EtpLookupTotalGpuEngineUtilization(EtpNpuAdapterList, EngineId);
+    ULONG index = EtGetNpuAdapterIndexFromNodeIndex(NodeIndex);
+    PETP_NPU_ADAPTER adapter;
+
+    if (index == ULONG_MAX)
+        return 0;
+
+    adapter = EtpNpuAdapterList->Items[index];
+    return EtpLookupTotalGpuEngineUtilization(adapter->AdapterLuid, NodeIndex - adapter->FirstNodeIndex);
 }
 
 ULONG64 EtLookupTotalNpuDedicated(
@@ -2208,20 +1973,20 @@ FLOAT EtLookupTotalGpuAdapterUtilization(
 {
     FLOAT value = 0;
     ULONG enumerationKey;
-    PET_GPU_ENGINE_COUNTER entry;
+    PET_GPU_TOTAL_COUNTER entry;
 
-    if (!EtGpuRunningTimeHashTable)
+    if (!EtGpuTotalEngineHashTable)
         return 0;
 
     PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
     enumerationKey = 0;
 
-    while (PhEnumHashtable(EtGpuRunningTimeHashTable, (PVOID*)&entry, &enumerationKey))
+    while (PhEnumHashtable(EtGpuTotalEngineHashTable, (PVOID*)&entry, &enumerationKey))
     {
         if (entry->AdapterLuid == AdapterLuid.LowPart)
         {
-            FLOAT usage = entry->ValueF;
+            FLOAT usage = entry->ProcessMax;
 
             if (usage > value)
                 value = usage;
@@ -2243,29 +2008,16 @@ FLOAT EtLookupTotalGpuAdapterEngineUtilization(
     )
 {
     FLOAT value = 0;
-    ULONG enumerationKey;
-    PET_GPU_ENGINE_COUNTER entry;
+    ET_GPU_TOTAL_COUNTER key = { EngineId, AdapterLuid.LowPart };
+    PET_GPU_TOTAL_COUNTER entry;
 
-    if (!EtGpuRunningTimeHashTable)
+    if (!EtGpuTotalEngineHashTable)
         return 0;
 
     PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
-    enumerationKey = 0;
-
-    while (PhEnumHashtable(EtGpuRunningTimeHashTable, (PVOID*)&entry, &enumerationKey))
-    {
-        if (
-            entry->AdapterLuid == AdapterLuid.LowPart &&
-            entry->EngineId == EngineId
-            )
-        {
-            FLOAT usage = entry->ValueF;
-
-            if (usage > value)
-                value = usage;
-        }
-    }
+    if (entry = PhFindEntryHashtable(EtGpuTotalEngineHashTable, &key))
+        value = entry->ProcessMax;
 
     PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
@@ -2280,6 +2032,7 @@ ULONG64 EtLookupTotalGpuAdapterDedicated(
     _In_ LUID AdapterLuid
     )
 {
+    ULONG64 value = 0;
     PET_GPU_ADAPTER_COUNTER entry;
     ET_GPU_ADAPTER_COUNTER lookupEntry;
 
@@ -2288,12 +2041,14 @@ ULONG64 EtLookupTotalGpuAdapterDedicated(
 
     lookupEntry.AdapterLuid = AdapterLuid.LowPart;
 
-    if (entry = PhFindEntryHashtable(EtGpuAdapterDedicatedHashTable, &lookupEntry))
-    {
-        return entry->DedicatedUsage;
-    }
+    PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
-    return 0;
+    if (entry = PhFindEntryHashtable(EtGpuAdapterDedicatedHashTable, &lookupEntry))
+        value = entry->DedicatedUsage;
+
+    PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
+
+    return value;
 }
 
 // EXTENDEDTOOLS_INTERFACE
@@ -2308,6 +2063,8 @@ ULONG64 EtLookupTotalGpuAdapterShared(
     if (!EtGpuProcessCounterHashTable)
         return 0;
 
+    PhAcquireQueuedLockShared(&EtGpuRunningTimeHashTableLock);
+
     enumerationKey = 0;
 
     while (PhEnumHashtable(EtGpuProcessCounterHashTable, (PVOID*)&entry, &enumerationKey))
@@ -2317,6 +2074,8 @@ ULONG64 EtLookupTotalGpuAdapterShared(
             value += entry->SharedUsage;
         }
     }
+
+    PhReleaseQueuedLockShared(&EtGpuRunningTimeHashTableLock);
 
     return value;
 }

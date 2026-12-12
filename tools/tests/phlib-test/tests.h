@@ -12,6 +12,10 @@
 #ifndef TESTS_H
 #define TESTS_H
 
+// The test suite uses assert for both checks and calls under test, including in Release.
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <ph.h>
 
 VOID Test_plugin_error(VOID);

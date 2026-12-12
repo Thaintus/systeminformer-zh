@@ -9,14 +9,14 @@
     "reason": "Reviewed CPU kernel/user fractions and I/O read+other/write fragments use cpu/disk contexts. Private-memory overlay is byte size only. All counts derive from the owned PH_STRING."
   },
   "SystemInformer/syssccpu.c": {
-    "sha256": "81b177d27a384bb8790e4147da002e1faf7c52fb87a8735d4897068fbe32706b",
+    "sha256": "5fd120be75dcb047b00299f8282d0dbccc037e1a9393f084bea65df6a2f96cd4",
     "expressions": [
       "&CpusGraphState[index].Text->sr"
     ],
     "reason": "Reviewed kernel/user percentage fragments use lookup; GHz, microseconds, frequency/cycle values, percentages and separators stay technical. Both one-line and two-line overlays share the owned formatted string."
   },
   "SystemInformer/sysscmem.c": {
-    "sha256": "5822468af433eb82ea37143fc8b9c989f7e14af81d269a60f4934ad389c88bdb",
+    "sha256": "198ab5f83e2f291991770aedead39f187cc3a0b681f1055b1370726c392e2392",
     "expressions": [
       "&CommitGraphState.Text->sr",
       "&PhysicalGraphState.Text->sr"
@@ -24,7 +24,7 @@
     "reason": "Both overlays contain current/total byte sizes and integer percentages only; formatting units, separators and source counters remain unchanged. Re-reviewed after round4 pool-limit fallback localization: only three pagedLimit assignments and two read-only local pointer declarations changed, outside both overlay producers."
   },
   "plugins/ExtendedTools/etwprprp.c": {
-    "sha256": "73b848d8bb6d77219d3f33472d5a14baf88330028aedfff2b5f868f8d3e8877e",
+    "sha256": "d01797272f0a482b042cdf12e8e0ba03ec2500a9c6859405a7a87a11b05897f6",
     "expressions": [
       "&context->DiskReadGraphState.Text->sr",
       "&context->DiskWriteGraphState.Text->sr",
@@ -34,7 +34,7 @@
     "reason": "All four overlays use disk read/write or network receive/send context labels with numeric byte sizes; the same R: key is never translated globally."
   },
   "plugins/ExtendedTools/frameprp.c": {
-    "sha256": "858d18360262418aaa727e1e2e76139c46312a96d471b84d77e7568cd90d6d0b",
+    "sha256": "9a52aca6e292972e39028a62822df106ad51f9a8fc10a79554c1be637a2b2853",
     "expressions": [
       "&context->FramesPerSecondGraphState.Text->sr",
       "&context->FramesLatencyGraphState.Text->sr",
@@ -47,7 +47,7 @@
     "reason": "Seven overlays contain numeric frame rate or latency with FPS/ms technical units. Frame/latency counters and decimal formatting remain unchanged."
   },
   "plugins/ExtendedTools/gpuprprp.c": {
-    "sha256": "477636a95169ddda22b20378352428f544ff39736799663466545c31629ac18b",
+    "sha256": "477201cdc414c0239e5783395dc3344aad42d199da02207b7f01ab41b6cb1cf1",
     "expressions": [
       "&context->GpuGraphState.Text->sr",
       "&context->MemoryGraphState.Text->sr",
@@ -57,7 +57,7 @@
     "reason": "Four overlays contain numeric utilization or byte sizes only; GPU counters and technical units stay raw."
   },
   "plugins/ExtendedTools/npuprprp.c": {
-    "sha256": "e669fc566d4b2a3a5311a7646bb4939aab3340f509f309438b899186a345963c",
+    "sha256": "f8ae7bb89aea32326d57b1957616e874c6f4d2c97ecd8662186a851f62f0a0cf",
     "expressions": [
       "&context->NpuGraphState.Text->sr",
       "&context->MemoryGraphState.Text->sr",
@@ -67,60 +67,67 @@
     "reason": "Four overlays contain numeric utilization or byte sizes only; NPU counters and technical units stay raw."
   },
   "plugins/ExtendedTools/gpunodes.c": {
-    "sha256": "ed096ce0ad2bb2fb16f19840c95e5adc70634849a5bdc01ef75ba7be35fdf1b5",
+    "sha256": "1c1953c551d37047e73d3f2f44cf3d7d2858382a51da77facd464471ae97ec9d",
     "expressions": [
       "&GraphState[i].Text->sr"
     ],
-    "reason": "Utilization/Node fallback fragment uses lookup. Known engine labels come from EtGetNodeEngineTypeString with gpu-engine context; OTHER retains driver FriendlyName; 3D stays technical. Node indices and counters stay raw. Runtime optimization dependency review: gpumon.c no longer eagerly allocates the process GPU column text buffers. Counter/utilization allocation, engine-name lookup, driver FriendlyName ownership and graph overlay producers are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified.",
+    "reason": "Static review of gpumon.c found that PID filtering and allocation on demand affect per-process arrays. The node overlay still reads EtGpuNodesHistory and the adapter's engine name. EtGetNodeEngineTypeString uses the gpu-engine context for known labels and preserves 3D and driver FriendlyName values. The fallback localizes the Node fragment and formats the index and percentage as numbers. The tooltip caches the current sample index until invalidation and localizes the unknown adapter fallback.",
     "dependencies": {
-      "plugins/ExtendedTools/utils.c": "3db6e771c781fa5947fac19c5e1032ef7abf95030114f0be99f054df1f66c1e5",
-      "plugins/ExtendedTools/gpumon.c": "27d3144bcbaae78f207ab6913e9a0b3d714b5967ac97a19d09602bae0fd6cb90"
+      "plugins/ExtendedTools/utils.c": "c30dd639adbe652eb3bc8fc3f32f75c29c474d67c9bb6243bd4a3798198e8324",
+      "plugins/ExtendedTools/gpumon.c": "f12f5c45c5490d20b7b2b22479f3131bf1fa81a0c579c2d2626cc101d9636892"
     }
   },
   "plugins/ExtendedTools/npunodes.c": {
-    "sha256": "a94b6d6f5b668359c4bd8b94a323268f26deba82e4924d0eefa5b11532c1d96c",
+    "sha256": "aac6f4a13d6d0c2921a546ed78e03a029420cc869d1e6019ed9b9ac1bafe9e0c",
     "expressions": [
       "&GraphState[i].Text->sr"
     ],
-    "reason": "Utilization/Node fallback fragment uses lookup. Known engine labels come from EtGetNodeEngineTypeString with gpu-engine context; OTHER retains driver FriendlyName; 3D stays technical. Node indices and counters stay raw.",
+    "reason": "Static review of npumon.c traced the shared per-process history update separately from EtNpuNodesHistory, which still supplies the node percentage. The overlay uses the gpu-engine context for known labels, preserves 3D and driver FriendlyName values, and localizes the Node fallback around a numeric index. The tooltip caches the current sample index until invalidation and localizes the unknown adapter fallback.",
     "dependencies": {
-      "plugins/ExtendedTools/utils.c": "3db6e771c781fa5947fac19c5e1032ef7abf95030114f0be99f054df1f66c1e5",
-      "plugins/ExtendedTools/npumon.c": "bdd8eff66039c0408642ed7bee840f8429c3c21107787de22904740ab9df6434"
+      "plugins/ExtendedTools/utils.c": "c30dd639adbe652eb3bc8fc3f32f75c29c474d67c9bb6243bd4a3798198e8324",
+      "plugins/ExtendedTools/npumon.c": "6674825f5acf7242c725ae78e3b74841b7ed4b2f558a508f7b08e572b5025e79"
     }
   },
   "plugins/HardwareDevices/gpunodes.c": {
-    "sha256": "3a15359d32c298daddcf3912fa75bd4918120c3dcfe419a252866524ddb6e785",
+    "sha256": "5112426d0bd0379b70be56bcaf45ae284430e9562fb62356194a43714908918c",
     "expressions": [
       "&graphState->Text->sr"
     ],
-    "reason": "Node fallback uses lookup. GraphicsQueryDeviceNodeList owns references returned by GraphicsGetNodeEngineTypeString; its init-once known-engine cache uses gpu-engine context, OTHER retains driver FriendlyName and 3D is technical. Cache initialization follows selected-language startup.",
+    "reason": "The dialog creates node states before the first draw and refreshes them when the adapter node count changes. It reads samples under the history lock. Overlays use numeric percentages, counted engine names, and a localized Node fallback. GraphicsQueryDeviceNodeList retains known gpu-engine labels, the driver FriendlyName and the technical 3D label.",
     "dependencies": {
-      "plugins/HardwareDevices/graphics.c": "6e18800d0433935059e8b8e636fed2e4bfb85baae67beab9f79fd907b67405bf"
+      "plugins/HardwareDevices/graphics.c": "bc5d025edfee4a8e65012865aa33b946fc90f41bf51ca702c04265c7a27d9174"
     }
   },
   "plugins/NetworkTools/ping.c": {
-    "sha256": "a2fcf04b43e3c39f85eb1c9875e4e2107dfef69cbfe0ad276b2b2f4075bb3e22",
+    "sha256": "65b40d51361de4533937094fe92822a7176192bd6546f1ecc691f57265ce086f",
     "expressions": [
       "&context->PingGraphState.Text->sr"
     ],
     "reason": "Overlay is the numeric current round-trip time and ms unit; endpoint addresses and wire payload never enter translation."
   },
   "plugins/ToolStatus/statusbar.c": {
-    "sha256": "cd0f6de11f19053b7e907ff8b3b0a054e3c8b112b082bd7bd54a74c400b83a93",
+    "sha256": "245b8019a2fddaa3231d4c07bac84a3f7efb883446a10aa35b45aa13daa68db6",
     "expressions": [
       "(LPARAM)L\"\"",
       "(LPARAM)text[i]"
     ],
-    "reason": "Reviewed StatusBarUpdate switch: fixed CPU/memory/count/selection/interval/KSI descriptions use lookup; dynamic process names, IDs, numbers, sizes, %, KSI and punctuation remain raw. Only two SB_SETTEXT producers exist: empty part and this formatted buffer array. Width is measured from actual formatted length. Existing 128-character producer buffers and extreme process-name layout remain runtime checks."
+    "reason": "Static review of StatusBarUpdate found that selected working set and private bytes share one traversal per refresh. Each still uses its own localized prefix or zero-value N/A caption. Other fixed descriptions use lookup. Process names, IDs, numbers, sizes, %, KSI and punctuation remain raw. SB_SETTEXT receives either an empty part or the formatted buffer. Width uses the returned length. Long names and the 128-character buffer limit still require runtime checks."
   },
   "SystemInformer/floatingball.c": {
-    "sha256": "d9d317c1011f3338112aa27d41ba8e3ed2572cc2867f2fed8f9e08fcd1127c2d",
+    "sha256": "841d6b1b9252f87bfe0f51aaa9d0dfe9adf11bc5e875277d7890b5fe6bf0c378",
     "expressions": [
       "Text"
     ],
-    "reason": "Static source review: PhpFbpDrawText only receives primary/secondary metric labels and bounded formatted values from PhpFbpPaint. CPU remains a technical label; Memory, I/O read/write and Processes use lookup. CPU/memory are clamped percentages, I/O is scaled by actual elapsed milliseconds and counts/sizes remain raw. Fixed stack buffers are NUL-terminated by PhFormatToBuffer. DrawText uses the actual character count, a DPI-scaled width-fitted font and restored GDI objects. Native rendering, high contrast, DPI and interaction remain untested. Pause-refresh review: the provider callback, queued-update handler and value interpolation now hold the completed sample while paused. Existing metric labels, numeric formatting and counted drawing producers are unchanged. Static pause review only; this does not establish runtime or GUI acceptance. Runtime optimization draw review: each of the three text roles retains its existing localized metric or formatted-value producer. Cached normal/fitted fonts are keyed by dimensions and weight; text still uses its actual character count, width measurement and restored DC font. A single current-size back buffer and cached pens are released on resize/theme/display changes or destruction. Conditional repaint compares the displayed metrics; tooltip formatting remains bounded and stored in the persistent buffer. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified.",
+    "reason": "Static review traced PhpFbpDrawText to the metric labels, bounded formatted values and percentage fallback. Memory, I/O read/write and Processes use lookup. CPU, percentages, rates and counts remain technical data. The numeric font stays selected from measurement through ExtTextOut. The percent glyph uses its own font, then the previous font is restored. Both drawing paths use actual character counts. Text changes still trigger a repaint immediately while ring animation waits for a changed value. Pause retains the completed sample. Native rendering, high contrast, DPI and interaction remain untested.",
     "dependencies": {
       "SystemInformer/include/floatingballlogic.h": "159a25d352d77b7bc43a493b726f9fdd30e6a74775f6cddf43d3413202bf6f24"
     }
+  },
+  "SystemInformer/graphstyledlg.c": {
+    "sha256": "eee7e0247f6dcc0b49ec4f53809988bb041664fea0ac6f44fc10d2658f286837",
+    "expressions": [
+      "&text"
+    ],
+    "reason": "The panel preview passes a counted PhLocalizeString lookup for the fixed CPU, I/O or physical memory sample selected by Kind. All three example strings have Chinese entries. Icons and cells do not show these labels."
   }
 }

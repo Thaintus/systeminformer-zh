@@ -1461,6 +1461,7 @@ typedef struct _DV_GPU_ENTRY
 
     PPH_UINT64_DELTA TotalRunningTimeNodesDelta;
     PPH_UINT64_DELTA SystemRunningTimeNodesDelta;
+    PH_QUEUED_LOCK GpuNodesHistoryLock; // Protects node count, history replacement and sample writes.
     PPH_CIRCULAR_BUFFER_FLOAT GpuNodesHistory;
 
     FLOAT CurrentGpuUsage;
@@ -1508,7 +1509,7 @@ typedef struct _DV_GPU_SYSINFO_CONTEXT
     LONG SysInfoGraphPadding;
 
     HWND NodeWindowHandle;
-    HANDLE NodeWindowThreadHandle;
+    ULONG NodeWindowNodeCount; // Initial layout size passed to the nodes dialog thread.
     PH_EVENT NodeWindowInitializedEvent;
     PH_RUNDOWN_PROTECT NodeWindowRundown;
 

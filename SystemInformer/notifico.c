@@ -2329,7 +2329,8 @@ VOID PhNfpIoUsageTextIconUpdateCallback(
     PPH_STRING text;
     SIZE_T returnLength;
     WCHAR buffer[PH_INT64_STR_LEN_1];
-    static ULONG64 maxValue = UInt32x32To64(100000, 1024); // minimum scaling of 100 MB.
+    static DOUBLE maxValue = 100000.0 * 1024; // minimum scaling of 100 MB.
+    DOUBLE ioTotal;
 
     // TODO: Reset maxValue every X amount of time.
 
@@ -2339,10 +2340,11 @@ VOID PhNfpIoUsageTextIconUpdateCallback(
     drawInfo.TextFont = PhNfGetTrayIconFont(0);
     drawInfo.TextColor = PhCsColorIoReadOther;
 
-    if (maxValue < (PhIoReadDelta.Delta + PhIoWriteDelta.Delta + PhIoOtherDelta.Delta))
-        maxValue = (PhIoReadDelta.Delta + PhIoWriteDelta.Delta + PhIoOtherDelta.Delta);
+    ioTotal = (DOUBLE)PhIoReadDelta.Delta + PhIoWriteDelta.Delta + PhIoOtherDelta.Delta;
+    if (maxValue < ioTotal)
+        maxValue = ioTotal;
 
-    PhInitFormatF(&format[0], (PhIoReadDelta.Delta + PhIoWriteDelta.Delta + PhIoOtherDelta.Delta) / maxValue * 100.f, 0);
+    PhInitFormatF(&format[0], (FLOAT)(ioTotal / maxValue * 100), 0);
 
     if (PhFormatToBuffer(format, 1, buffer, sizeof(buffer), &returnLength))
     {

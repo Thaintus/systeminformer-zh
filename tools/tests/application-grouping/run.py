@@ -12,7 +12,7 @@ TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|L?"(?:[^"\\]|\\.)*"|L?\'(?:[^\'\\]|\\.)*
 
 
 def function(source, name):
-    match = re.search(r'^(?:static )?(?:VOID|BOOLEAN|ULONG64|ULONG|NTSTATUS|int __cdecl)\s+(?:NTAPI )?' + name + r'\([^;{}]*\)\s*\{', source, re.M)
+    match = re.search(r'^(?:static )?(?:VOID|BOOLEAN|FLOAT|ULONG64|ULONG|NTSTATUS|int __cdecl)\s+(?:NTAPI )?' + name + r'\([^;{}]*\)\s*\{', source, re.M)
     if not match:
         raise ValueError('Missing production definition ' + name)
     depth = 0
@@ -32,8 +32,12 @@ def telemetry():
     tree = (directory / 'treeext.c').read_text('utf-8-sig')
     disk = (directory / 'disktab.c').read_text('utf-8-sig')
     parts = ['\n'.join(re.findall(r'^#define (?:ETPRTNC_|ETNETNC_|ETDSTNC_|HISTORY_SIZE)\w*[^\n]*', header, re.M))]
-    for name in ('ET_DISK_ITEM', 'ET_DISK_NODE'):
-        parts.append(re.search(r'typedef struct _' + name + r'\s*\{.*?\} ' + name + r', \*P' + name + ';', header, re.S)[0])
+    counters = (directory / 'counters.c').read_text('utf-8-sig')
+    for source, names in ((header, ('ET_DISK_ITEM', 'ET_DISK_NODE')),
+                          (counters, ('ET_GPU_TOTAL_COUNTER', 'ET_GPU_ENGINE_COUNTER', 'ET_GPU_PROCESS_COUNTER',
+                                      'ET_GPU_ADAPTER_COUNTER', 'ET_GPU_ENGINE_PERFCOUNTER', 'ET_GPU_PROCESS_PERFCOUNTER'))):
+        for name in names:
+            parts.append(re.search(r'typedef struct [^\n{]*_' + name + r'\s*\{.*?\} ' + name + r', \*P' + name + ';', source, re.S)[0])
     # Telemetry sources are mocks; the classifier, node types and aggregation bodies are production code
     for name, body in [('ET_PROCESS_BLOCK', function(tree, 'EtApplicationGroupValueCallback')),
                        ('ET_NETWORK_BLOCK', function(tree, 'EtpQueryNetworkApplicationValue'))]:
@@ -55,6 +59,23 @@ static PET_NETWORK_BLOCK EtGetNetworkBlock(PPH_NETWORK_ITEM Item) { return &Netw
     parts += [function((directory / 'utils.c').read_text('utf-8-sig'), 'EtCalculateRate'),
               function(tree, 'EtpQueryNetworkApplicationValue'), function(tree, 'EtApplicationGroupValueCallback'),
               function(disk, 'EtpDiskApplicationIdentity'), function(disk, 'EtpDiskApplicationValue')]
+    # Inject sampled values directly, using the real counter tables and aggregation code.
+    parts.append('''typedef struct { LUID AdapterLuid; ULONG NodeCount, FirstNodeIndex; } ETP_GPU_ADAPTER, *PETP_GPU_ADAPTER;
+typedef ETP_GPU_ADAPTER *PETP_NPU_ADAPTER;
+static PPH_LIST EtpGpuAdapterList, EtpNpuAdapterList;''')
+    parts.append(function((directory / 'gpumon.c').read_text('utf-8-sig'), 'EtGetGpuAdapterIndexFromNodeIndex'))
+    parts.append(function((directory / 'npumon.c').read_text('utf-8-sig'), 'EtGetNpuAdapterIndexFromNodeIndex'))
+    parts.extend(re.findall(r'^(?:PPH_HASHTABLE|PH_QUEUED_LOCK) EtGpu\w+ = [^;]+;', counters, re.M))
+    parts.extend(function(counters, name) for name in (
+        'EtGpuTotalEqualFunction', 'EtGpuTotalHashFunction', 'EtGpuRunningTimeEqualFunction',
+        'EtGpuRunningTimeHashFunction', 'EtGpuProcessEqualFunction', 'EtGpuProcessHashFunction',
+        'EtGpuAdapterDedicatedEqualFunction', 'EtGpuAdapterDedicatedHashFunction',
+        'EtGpuCreatePerfCounterHashTables', 'EtGpuDeletePerfCounterHashTables', 'EtGpuResetHashtables',
+        'EtPerfCounterProcessGpuEngineUtilizationCounter', 'EtpSummarizeGpuEngines',
+        'EtPerfCounterGpuProcessUtilizationCounter', 'EtpLookupProcessGpuMemoryCounters',
+        'EtpLookupProcessGpuUtilization', 'EtpLookupTotalGpuUtilization', 'EtpLookupTotalGpuEngineUtilization',
+        'EtLookupTotalGpuEngineUtilization', 'EtLookupTotalNpuEngineUtilization',
+        'EtLookupProcessGpuEngineUtilization', 'EtLookupTotalGpuAdapterUtilization', 'EtLookupTotalGpuAdapterEngineUtilization'))
     return '\n\n'.join(parts).encode('utf-8')
 
 

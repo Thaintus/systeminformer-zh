@@ -1,6 +1,6 @@
 {
   "SystemInformer/actions.c": {
-    "sha256": "8f7e2e9df1abe9f94c72c95fefbf59d218902fd768c44b095fddf7dc225f80cf",
+    "sha256": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -50,7 +50,7 @@
     "dependencies": {}
   },
   "SystemInformer/appsup.c": {
-    "sha256": "80636eb0a33906df7bceb8c66bb386af595f510b5ffd3c33fb51044a95d2cfc9",
+    "sha256": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -102,7 +102,7 @@
     "dependencies": {}
   },
   "SystemInformer/findobj.c": {
-    "sha256": "5f5c69b0ee164fa8ebc4c353d8edec2f1c496eca27660054d3f7ffeb035e3147",
+    "sha256": "9c3279d3cd204bc1a4a837a11396d6585f0accfe2e8475d500b6b1fe78a146b6",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -124,7 +124,7 @@
     "dependencies": {}
   },
   "SystemInformer/gdihndl.c": {
-    "sha256": "d0e95e9080aabeb99af2f1e32790030e4b5450d1bb5b57ce2b73a8c1970ca782",
+    "sha256": "a44f0104d9fa5fb4ee35e3bddc7627eae0fe15a4007def71ec4d138cc4e4d4d6",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -134,7 +134,7 @@
     "dependencies": {}
   },
   "SystemInformer/heapinfo.c": {
-    "sha256": "4b9825395efd2cc2b86f145db192af919e879fa303afa8c2b47028c59a7e2e52",
+    "sha256": "750dacf18af6c6beeefd08a078c34b93f84877ce4d2152c06ffbf8500029b2a5",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -148,7 +148,7 @@
     "dependencies": {}
   },
   "SystemInformer/hidnproc.c": {
-    "sha256": "dc952e882d3d335e3b0e937239cd1e388f1aa295a6e3c48aa9c08ad4efc1e3a0",
+    "sha256": "f3ac7690361d4937f684903e71c7003301bb5757342bc5897ddc5f6612e5893c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -158,7 +158,7 @@
     "dependencies": {}
   },
   "SystemInformer/hndlmenu.c": {
-    "sha256": "b410e9ed8369c6d444e78639c12b7809d1d4bab0b80082a0def6324f4e54377d",
+    "sha256": "141f36c02785a47c8a95c7405bb09dcb0f8229dfec8eb4cfde6917f93b12a791",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -220,7 +220,7 @@
     "dependencies": {}
   },
   "SystemInformer/hndlprp.c": {
-    "sha256": "375be26be73077f035a9c2a9cc95768b5898c09df2b0aca2e9528528a4481783",
+    "sha256": "b9802c6bd9079ff9c68bf672058d5412dd8b4d1848dfcae2039424557b46ddb1",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -238,7 +238,7 @@
     "dependencies": {}
   },
   "SystemInformer/informerwnd.c": {
-    "sha256": "1da4bcc80d736b37a1002e618104900094a467eec228df922ab1a04575d58371",
+    "sha256": "104784221e20f0fe098184623c4b4b81633d5bfba814f92b7322a1487b7bc8a1",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -252,7 +252,7 @@
     "dependencies": {}
   },
   "SystemInformer/jobprp.c": {
-    "sha256": "8d8c5edfbe829c3d6e453c96f5efc7eb3ad8d6ae265175ed530cc37a10b84bde",
+    "sha256": "6fdb5da52a297a111ee45f9d429869cdb6fa5b7d7ebcf2e8562428ae7e96d735",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -262,7 +262,7 @@
     "dependencies": {}
   },
   "SystemInformer/logwnd.c": {
-    "sha256": "2712859581756d06e6d3584bbd9026d5537b3f4ea94c3774f72a534c7049f8e3",
+    "sha256": "ccd5edfcc96c44ffb4bf3e8eba2549a4822fec11682790dbbc2f5b5205424e09",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -272,7 +272,7 @@
     "dependencies": {}
   },
   "SystemInformer/mainwnd.c": {
-    "sha256": "e4e5c7a8d8ec0e63f2306b6c4a0bf379525903e0b521b54829460612b81ee979",
+    "sha256": "09c1b7e24c04da372c33f9cee73539f6f40c597cecc3cd139e2c13577967c9c9",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -692,6 +692,10 @@
       ],
       [
         "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Floating monitor\")"
+      ],
+      [
+        "PhCreateEMenuItem",
         "PhLocalizeString(L\"&Processes\")"
       ],
       [
@@ -784,7 +788,7 @@
       ]
     ],
     "dependencies": {},
-    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh menu review: creation and modification select localized Pause/Resume captions with the existing F6 shortcut and ID_VIEW_UPDATEAUTOMATICALLY identity. The paused title suffix uses lookup; refresh disabling and provider-state synchronization do not change other caption producers or menu ownership. Static pause review only; this does not establish runtime or GUI acceptance."
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh menu review: creation and modification select localized Pause/Resume captions with the existing F6 shortcut and ID_VIEW_UPDATEAUTOMATICALLY identity. The paused title suffix uses lookup; refresh disabling and provider-state synchronization do not change other caption producers or menu ownership. Static pause review only; this does not establish runtime or GUI acceptance. The tray and View menus now share the localized floating monitor caption, ID_VIEW_FLOATINGBALL and PhIsFloatingBallEnabled check. Tray selection forwards that numeric ID to WM_COMMAND."
   },
   "SystemInformer/memcfg.c": {
     "sha256": "8ab3aab8cf3ecccf0e877b8a2fd1fcca14c771eefd3dd80942cf82e7961a7204",
@@ -809,7 +813,7 @@
     "dependencies": {}
   },
   "SystemInformer/memlists.c": {
-    "sha256": "5f9523b6564cc67492b04744f43f937b7e46df8755102282fe2f454fa14a3d7a",
+    "sha256": "e70fe82f761016ed1acd553a2df06282bdde751171a78381256fb72937f2aea5",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -855,7 +859,7 @@
     "dependencies": {}
   },
   "SystemInformer/memmod.c": {
-    "sha256": "e7c4bf4b1e5710b9cfe5e049f375b0a6b0f71bfa7c5cc80018bd0b919c3f1e28",
+    "sha256": "d4b1a8ff554518c60c06a59ad6cd91db6649afaae35517c55f9de731529472b5",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -865,7 +869,7 @@
     "dependencies": {}
   },
   "SystemInformer/memrslt.c": {
-    "sha256": "1e8724054b6771f9e6b54120c9a3f6253e8bf74acdc9fa434fb6bafa370cd158",
+    "sha256": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -895,7 +899,7 @@
     "dependencies": {}
   },
   "SystemInformer/memsrcht.c": {
-    "sha256": "bdce5dc10f896ed7fe4b2ad530c45f8e692b71f852b2fa9a32d19ab008920df9",
+    "sha256": "777ec77a83ea9beebf783d4fe2fa08204855fe894d6d7bc180587188860898f7",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -949,7 +953,7 @@
     "dependencies": {}
   },
   "SystemInformer/miniinfo.c": {
-    "sha256": "b09b24ccfc9f0ecad2b269f2b3d794c9b317ead667909a055c86ddbb76bb490a",
+    "sha256": "3aa427552370817cb2347139781acdc6907cda724c68885740faac9b19f207c5",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1051,7 +1055,7 @@
     "reason": "Pause-refresh review: selected-page provider boosting and queued event consumption are gated by the existing automatic-refresh state. Menu caption expressions and their command/record identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/mwpgproc.c": {
-    "sha256": "d1bcec0aecb34c99eb3061bf06b7e91f560930fb56a683f79d301063e43df946",
+    "sha256": "37d825f2179614fd9092b3e947eff0c441aae879ec1fb06edbd13ddadf33f671",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1064,6 +1068,10 @@
       [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"&Expand all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Collapse &all on startup\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -1375,10 +1383,10 @@
       ]
     ],
     "dependencies": {},
-    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued process events remain pending while display refresh is paused. Existing menu captions, user-defined command names and menu-context identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued process events remain pending while display refresh is paused. Existing menu captions, user-defined command names and menu-context identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance. Collapse all on startup uses a localized mnemonic. Selection and checked state use ID_VIEW_COLLAPSEALLONSTART and the process tree setting."
   },
   "SystemInformer/mwpgsrv.c": {
-    "sha256": "7c701c3a297e4ad3bdce45d145c7a50209dde21fa96a0d2c9fa74516d7dff6b2",
+    "sha256": "aa6f7dbdebbc6f3d138a3cabd27fb3d780528c63f39bac5692bcfe46c2bdff93",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1501,7 +1509,7 @@
     "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued service events remain pending while display refresh is paused. Existing localized service action captions and numeric command/service identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/notifico.c": {
-    "sha256": "850069762f45d3b13bbdc2e07ecfa270b9c6a518e255701e39f42db40774717b",
+    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
     "producers": [
       [
         "PhNfRegisterIcon",
@@ -1551,7 +1559,7 @@
     "dependencies": {}
   },
   "SystemInformer/ntobjprp.c": {
-    "sha256": "643c6800d8db49fbcc6b4cd6cf81db5ac43591c9af2a9128d7fb9b140415bb48",
+    "sha256": "b83064fb7471b171acefb9cb71cdee900647bddb23b1c6b4297c688fd7530cd6",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1569,7 +1577,7 @@
     "dependencies": {}
   },
   "SystemInformer/options.c": {
-    "sha256": "ace255479bd1646e4a1c6c25c5f62bed7404f15ede23a32f6c663c69a80af90f",
+    "sha256": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1602,16 +1610,13 @@
       [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"&Reset\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"&Reset\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The former extra Reset popup and its IDC_RESET dispatch were removed together. Remaining Reset and Copy captions use lookup and their original numeric commands."
   },
   "SystemInformer/pagfiles.c": {
-    "sha256": "9f6a7188cb2505010a2a479435879298e62e9edce858649947b91ef5da03e95f",
+    "sha256": "7ebd80f4388f3a598c81d365b0a8c7cfc66929a601a6488603fbba6fc116d82e",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1631,7 +1636,7 @@
     "dependencies": {}
   },
   "SystemInformer/plugman.c": {
-    "sha256": "866d161549809b44c5a656982494543ea210507ee20fef7d79e95db9b0245f74",
+    "sha256": "d6ca7e9511d00369d93df7546a0a2974130f33f2d143034f54d7f41403d48eb4",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1645,7 +1650,7 @@
     "dependencies": {}
   },
   "SystemInformer/procprp.c": {
-    "sha256": "45329c8dfdbf2fe30e7ab9d35d5def2dbbfaf24591b7270b9796f285696bd7e3",
+    "sha256": "656ee64c9e443c2a0eb09b1005c0a4ab7896cd815095d058ec01d314d1708f72",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1883,7 +1888,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgenv.c": {
-    "sha256": "d12d9946e89cd6f5838ca2c9bd01329bfa47cce62a9e489094c631c25ba4705e",
+    "sha256": "6d086fa06f15c5c4b847d03fae70acd1ce6c5ad50a8e020bb140d6ee866d5242",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1937,7 +1942,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpggen.c": {
-    "sha256": "1201ca4c1cf46f6e92a3e903762da8a5dedb8bc987ad0a69ed63ebfd8d5920d8",
+    "sha256": "7a93f7bec808505e5a501a1354d8c936095141c4ab95fe1ced4aadbd69182788",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1955,7 +1960,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpghndl.c": {
-    "sha256": "1dd9ab9381f8951a06417706e35525a80e66cbc12a5bdfada0ca61a878ef65eb",
+    "sha256": "513268d922fce2f8758b1fc4db718ceb1e9e1a1c1d7e57035ed0c88cb4881d84",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2017,7 +2022,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgmem.c": {
-    "sha256": "67db97b0154c793551a4d976a57a0e074bffd3f7f1b584368230e32217613393",
+    "sha256": "834e3af42fb3b221b30c730eabf67d2c0c2ace2b51cf8fa251af7b8214f6cf3a",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2111,7 +2116,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgmod.c": {
-    "sha256": "cf250c7b6d0ac72232bb060fc0b657c4b0a80fc7923daa03632fd6849293f2be",
+    "sha256": "9313a85288aa716f679e3efbcc05f6ee5a978da1808b0e450f986f78b200b19b",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2219,7 +2224,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgthrd.c": {
-    "sha256": "5354db613e3256aae4b856c100b03f93e634ada7be18f4db0457ded292599e5f",
+    "sha256": "c12c0f3de12353b9dd4ce668d716cf57d997b9a9ede1f87adad9d500f262a642",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2268,6 +2273,10 @@
       [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"Registe&rs\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Shadow stack\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -2394,10 +2403,11 @@
         "PhLocalizeString(L\"Save...\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The localized Shadow stack command is created and dispatched using ID_THREAD_SHADOW_STACK."
   },
   "SystemInformer/prpgvdm.c": {
-    "sha256": "3f8980c379966f3f2a085bb19d09c1debf0c1a57209352aba71add3bb0f0db87",
+    "sha256": "14f144b40c9e9d891bc946c53289f7f48d859dc0f3aafa747f2372894219be30",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2419,7 +2429,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgwmi.c": {
-    "sha256": "17bcb09030dae4c3c5263ea5eff9de8917eeceaf2dbc8ec297075ab917f829cd",
+    "sha256": "632e55bcd9bc7319112bb47c430b57219a3134032d25ca2b96de871084b09dc3",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2461,7 +2471,7 @@
     "dependencies": {}
   },
   "SystemInformer/sessprp.c": {
-    "sha256": "e8265980814c04b746433a46d56d29c33affdcacb845c9dc01d86d29dcb7ba43",
+    "sha256": "a292f31084918b8d30468c6f962110d2956d0cebd4ba61b883a4805960c36ab1",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2471,7 +2481,7 @@
     "dependencies": {}
   },
   "SystemInformer/srvctl.c": {
-    "sha256": "54f32a36975304b742e4dca173fa714a257b8c43624408ea92dffc1cc345125e",
+    "sha256": "b71ca5622e61ced22d7062b9b4ef9d798b86043e7d6f369775fea9957b12e9af",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2485,7 +2495,7 @@
     "dependencies": {}
   },
   "SystemInformer/sysinfo.c": {
-    "sha256": "f0aa1c4f47aa4b19e8498383c309939989c9218ab2297513aed1837c81c24d7f",
+    "sha256": "a8937ac989f2eccf99a26b08c1c7d30781fb4c087b0e2fb5fe15f678d88cd27c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2499,7 +2509,7 @@
     "dependencies": {}
   },
   "SystemInformer/thrdctx.c": {
-    "sha256": "948ccdbd2ccf62af9769d58616beb217b02d7096a55564812355d374dcb8fd86",
+    "sha256": "bd9544f09f31f72b5cff49d10a38268b59d86258bd4ae4e26c9a9d59c01259c6",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2509,11 +2519,15 @@
     "dependencies": {}
   },
   "SystemInformer/thrdstk.c": {
-    "sha256": "86b15fd7881e94f5b48377251872f8991151d2112854493b6d56df3c191ad850",
+    "sha256": "f4780d2d0ec24c52798e06ff917f3033ca15961605b688addc9fbc06ed838259",
     "producers": [
       [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"&Registers...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"S&hadow stack...\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -2558,12 +2572,21 @@
       [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"Highlight inline frames\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Shadow stack...\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Registers...\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The localized shadow stack command is gated on query status. Both the context menu and option 7 dispatch PH_THREAD_STACK_MENUITEM_SHADOWSTACK. Option 8 retains the selected frame check and dispatches the registers action."
   },
   "SystemInformer/thrdstks.c": {
-    "sha256": "b3ef7c3029615371a00ccf560333c8d961d038f73877741d96f8fd0543f798df",
+    "sha256": "30cbd38aec7cfb915a88736976b4fe081b7e22c05dfa9520d6082c60b4614f2c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2613,7 +2636,7 @@
     "dependencies": {}
   },
   "SystemInformer/tokprp.c": {
-    "sha256": "6ecd71de0e296323ce85ccaf20bd2c43394ce82c5a6e0f0c2a4df81780659aa3",
+    "sha256": "0e25ca16ff40273ffba583505fe22fd53a82bf45b53e55c13c7b82642b74938d",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2715,7 +2738,7 @@
     "dependencies": {}
   },
   "SystemInformer/usrlist.c": {
-    "sha256": "c5c6072a43fb4a0298f259a73ebdda22e381663849ba626f3095b4609fcf8ed9",
+    "sha256": "0aa87380448743425569a8ad960923c10cbaaff2904876f71c484c12790cc8ac",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2725,7 +2748,7 @@
     "dependencies": {}
   },
   "phlib/emenu.c": {
-    "sha256": "446dd6b9c24ee022b2bea54375b53683efdc12c4cf1e7101b2836f0fc11df093",
+    "sha256": "9be3979be0eff6bc8bd538d506fcbed188a78479b66d673c3ba243bd2b161a28",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2739,7 +2762,7 @@
     "dependencies": {}
   },
   "phlib/extlv.c": {
-    "sha256": "3a78a3f1b5446f2216005a585ef15eda272b0838f6f5a947181f208017a82fba",
+    "sha256": "89d7946b4edc20e98dcae0f3d867ed8bd74b0ff97a67e66584b3ef6ddb1d19e4",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2757,7 +2780,7 @@
     "dependencies": {}
   },
   "phlib/controls/scrollbar.c": {
-    "sha256": "ccb5de518355409d8ae58f5434b3605755f0cd32ab7494fd341bdd3e4d294fb7",
+    "sha256": "b3e909800daf62c5db5873ef10ed3e7e1559316effe79c3949083ee69f88787a",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2791,7 +2814,7 @@
     "dependencies": {}
   },
   "phlib/controls/searchbox.c": {
-    "sha256": "0ff205a8dba7ffecee32abf104e6158b5157548ce7da99a38cbed95a10270cc9",
+    "sha256": "386c976d67dd9faad27861ab27cd0a417461493842f7ec050d2a968a25ed96f1",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2821,7 +2844,7 @@
     "dependencies": {}
   },
   "plugins/AgentTools/options.c": {
-    "sha256": "948e8c857f32fd0243f00c5b3a20b3babb61fc9358d9222cb21bcac2e4b26176",
+    "sha256": "7735ab7aa4436af40e3c8695465623c9f20d9845e123144dd80bd275fe758732",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2981,7 +3004,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedServices/svcpnp.c": {
-    "sha256": "ebb1b0d259a4c1422145af6ecf1d350ee95943b365e4da491a58f4450e5408a0",
+    "sha256": "db7253cab560f479110c449a77841489c4d3b856c8a3d5ab55f4b4e4248d32d7",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3027,7 +3050,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/acpitable.c": {
-    "sha256": "9f2d28d6f8258a1ca2b61ff0e349182c8a52eee07cd1c05f99bfcff1251ddb98",
+    "sha256": "437bba9073dbccfe86dcf6bc1e9136279d6273438d04221a9b439cdde4e59d2f",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3037,7 +3060,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/cacheprp.c": {
-    "sha256": "9711d91e2515d51565773527d9584de5a106b74318c0d2e4ecc699ec059a7ff9",
+    "sha256": "5463828b287fcad746618c33c685f300b749fdeac8c3a5eec65aaf24cbc5bb13",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3051,7 +3074,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/disktab.c": {
-    "sha256": "6914e07c49f941539760811eed8c3d27d8f31e6aa117b1d89e5a84e98d31955e",
+    "sha256": "d2a07e725652fa112e7a3e7e4548260cf7dda69f8e69ef8920a6114e4b87b806",
     "producers": [
       [
         "PhModifyEMenuItem",
@@ -3082,7 +3105,7 @@
     "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued disk events remain pending while display refresh is paused. Disk-menu captions and raw process/file identity are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ExtendedTools/firmware.c": {
-    "sha256": "d161a7e4baad5d594d0fa3006093c57b7d69b0e6e811814f52ab0227a8d7ad5d",
+    "sha256": "e59d49b20605dc8ae8bf742b07ffc1803309ff89313d23fba5fbd789478e2d33",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3100,7 +3123,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/firmware_cert.c": {
-    "sha256": "419af95a2c540269a08f9967c0c18d109615bdb130de2f4782736bf61564ec5e",
+    "sha256": "f1d4664841f296d121001ee7e49bccfbf1bfe21e87f5a197c104da1af998f005",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3114,7 +3137,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/fwtab.c": {
-    "sha256": "62d4240ded710b29bc7fbbf5b11765a13d34fd745b877aab65f70eb053e06bf4",
+    "sha256": "a451c957cf479d795afd13ca16c8dee709cf107b0f976c4cf66155fb3e1e84a4",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3152,7 +3175,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/gpudetails.c": {
-    "sha256": "e1c3e15593ad29e87ffff5cfb67b1c74d24ba814783b35549a4fefc3a6571a7c",
+    "sha256": "7ebe115f8f8ca668146f420107e691627e0077f1fd54d73e930302a136f1cf1f",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3162,7 +3185,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/iconext.c": {
-    "sha256": "df93ccd9181138cf1f1df3005470a0e4fc31ca2e007d2df6dbb9066d061d7b74",
+    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
     "producers": [
       [
         "RegisterTrayIcon",
@@ -3228,7 +3251,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/main.c": {
-    "sha256": "d3eee470672243b1274a41ae36e8772d5373b4b7b44786cb158fa22d03bc1298",
+    "sha256": "ec94719056fad863640db1e6d4448ccb75e741b094031baaf7396ed9584a1668",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3311,7 +3334,7 @@
     "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Runtime optimization review: process-block initialization defers only GPU column text-cache allocation until display. GPU counters, menu caption producers, translated labels and command identities are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified."
   },
   "plugins/ExtendedTools/npudetails.c": {
-    "sha256": "1026ee3995521b460180b9cd0130aced973a75f94f2b381f2cdce98d603e6764",
+    "sha256": "5734c5cc85a2b070f018dcc30a4f9cba1079d44d02209d03b30cbb88fcfe95ff",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3321,7 +3344,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/objmgr.c": {
-    "sha256": "43d4793c3ebbdc6c18795b8171d282c35fc7d5ec69ee2205212b713924c0ec22",
+    "sha256": "777b89e1d20207f6d7d96199048484228bc0732b6f886cdbd45d5d3e31b4fcb7",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3411,7 +3434,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/objprp.c": {
-    "sha256": "03d7439d777aa158213d299580977eb941dcb30f87d5a6a6121a7721dba4e8d0",
+    "sha256": "519dccaf7c1c69458d4bfb2b5fcffed04e3f8cfb3fe223f5231eef0cdbdfe0c9",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3457,7 +3480,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/pooldialog.c": {
-    "sha256": "33af6e003258537cbe5490901f40df59f5acc552d813b19d0b67b51a88fb7abd",
+    "sha256": "623f17502739e6b38b60651a315206a42e9e62fe85408985dd7fc8f62f57d294",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3471,7 +3494,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/pooldialogbig.c": {
-    "sha256": "eb7823b3ca018e18805c8a569b3f76500dd0e8972d9b7214a3e2e0965a6bde47",
+    "sha256": "f7de385671bbf4283014ef183002bf05b56c566d8558f2f56d3cd0a8198dbbc2",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3481,7 +3504,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/reparse.c": {
-    "sha256": "a32e2faa803ebcd24c490f1ac5e8cda2cf0aced5bcad6f3bb5a6f4afc6d96a6a",
+    "sha256": "cb2c4eb440c0852dcc23389429f7a4a9c7eb72b8d781887e809c5780b0e96009",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3503,7 +3526,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/smbios.c": {
-    "sha256": "14884b9f6a9fea38eb45b75cfb0fa63d082feef78c462b21bc93cc391e95ea61",
+    "sha256": "c04fc91859fd3a8200255d5fdb7188c90998e98595d19a880199cf3812303273",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3513,7 +3536,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/tpm.c": {
-    "sha256": "2466ab18298b506d35b6f950e18ad2f141a832036b44ea8061ca78db11748490",
+    "sha256": "e1583d06e4550a5be41410290dfb6b45f2da4d32a3d2d605af19be16b84563ef",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3527,7 +3550,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/unldll.c": {
-    "sha256": "ffb8f51c323a777cea48e1144b3ce922f479e724d7847c1eee55fd00ceea935d",
+    "sha256": "350b637a9bb3146673e69c5da22127fea77b637a6db033abe1ccc23ae0e5ce55",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3537,7 +3560,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/waitchain.c": {
-    "sha256": "881580e707d6fb4ac93807d1b2972907cc029fc88e227577b8598cde264da74c",
+    "sha256": "d49625360d2c3f6d1bec7bcb20572980fbf19bf7101002be216ae197716ebcdd",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3551,7 +3574,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/wbcl.c": {
-    "sha256": "f87e75b3ece5bde633fae907a36b0405c9fad02b3af8ebf631c537021f432c4e",
+    "sha256": "4a4b46e50b779477c141e72a2ae24960092a22860e2d8f9561f932be90f2de2c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3565,7 +3588,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/wswatch.c": {
-    "sha256": "e616c201de7ae27bbd227ab6c271c5eda0e467c3a587877edc932d4acd54355d",
+    "sha256": "c41eb8963570a70d8ab63e14b3767a52a6041e3adb90ad417b33d8d377648592",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3583,7 +3606,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/deviceprops.c": {
-    "sha256": "a435b56173d9c78462cca754745e56bb06d06d90745a645e4a2826deca3fcb08",
+    "sha256": "78d66b920bcad2dc2907d588481061956e383b1b3b2f950cb4c2cfd22447687f",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3621,7 +3644,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/devicetree.c": {
-    "sha256": "0c1fc89e67b5dfdd63ccedddbd468ff06e189835f652e416cc20b4f30b64c803",
+    "sha256": "0234a30cea611faaee2b0c443bbd012c25bcecf3654b17bd7e7b5ce2df2ab4c3",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3735,7 +3758,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/diskdetails.c": {
-    "sha256": "dfb467b5a59b9f8a814033b469e11c64f517f58bae54491ca0dbf104dd4009ac",
+    "sha256": "56ea4d44ee094b72cc5face9c1b956868f7ce9bbe28ae8242ed2beb0aef3bd33",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3749,7 +3772,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/gpudetails.c": {
-    "sha256": "d0c942a502ba228e8f68de24beccbbc7f629bce23f594b4f55b27e9943414e91",
+    "sha256": "d79e68726f1536c2eca97cc688c69e8d319d8978b470988660cd1819832c3631",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3817,7 +3840,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/netdetails.c": {
-    "sha256": "afacebae0e159245ef303f56e022c98128933447ca74707cf566e1ec188aa0b8",
+    "sha256": "33fb95a5169a351174ce30f0b447c9432214c92f9ced39d70854fd835e80537b",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3827,7 +3850,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/main.c": {
-    "sha256": "5cf02af50b29956e510136b5eb1c3fbddc83d41480de3255206cff2c8cf4c673",
+    "sha256": "ca726aa7b77151dc1288e3061cc588731ef90df33002931d0e82bc2daeb32033",
     "producers": [
       [
         "PhPluginCreateEMenuItem",
@@ -3865,7 +3888,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/tracert.c": {
-    "sha256": "935feccbc8979661b82676de4dd6b22ac19dd3ea60bd527cc4dae9a5a8d50649",
+    "sha256": "bf0109571cb75d6481f13ef0942fb84b940de27f46b0611addbad355092fb2de",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3887,7 +3910,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/whois.c": {
-    "sha256": "1050dd0ddd0707bec4b04d5458a65bd66ba01ae4f3edb13f1c738f145515626d",
+    "sha256": "331c9b2c3c60a0ec2ebc93c8c8fa6d57d859b779ae992359c137516d1a76433f",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3901,8 +3924,12 @@
     "dependencies": {}
   },
   "plugins/OnlineChecks/main.c": {
-    "sha256": "2190752f82315ff4f5e43dbd162b4a340a5ab08154a7dc0d3968e74921c9848c",
+    "sha256": "d7f54e06e63baef73a7f97780e5f6da805c1bbe2bdacf1eb07282e37fae7b65e",
     "producers": [
+      [
+        "PhPluginCreateEMenuItem",
+        "Text"
+      ],
       [
         "PhPluginCreateEMenuItem",
         "PhLocalizeString(L\"&Online Checks\")"
@@ -3968,11 +3995,11 @@
         "PhLocalizeString(L\"Scan with\")"
       ],
       [
-        "PhPluginCreateEMenuItem",
+        "CreateScanMenuItem",
         "L\"VirusTotal\""
       ],
       [
-        "PhPluginCreateEMenuItem",
+        "CreateScanMenuItem",
         "L\"Hybrid-Analysis\""
       ],
       [
@@ -4000,11 +4027,11 @@
         "PhLocalizeString(L\"Scan with\")"
       ],
       [
-        "PhPluginCreateEMenuItem",
+        "CreateScanMenuItem",
         "L\"VirusTotal\""
       ],
       [
-        "PhPluginCreateEMenuItem",
+        "CreateScanMenuItem",
         "L\"Hybrid-Analysis\""
       ],
       [
@@ -4032,18 +4059,19 @@
         "PhLocalizeString(L\"Scan with\")"
       ],
       [
-        "PhPluginCreateEMenuItem",
+        "CreateScanMenuItem",
         "L\"VirusTotal\""
       ],
       [
-        "PhPluginCreateEMenuItem",
+        "CreateScanMenuItem",
         "L\"Hybrid-Analysis\""
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The three pairs of VirusTotal and Hybrid-Analysis actions use CreateScanMenuItem. Each forwards the original scan command ID and product name. The selected objects are retained by the menu and released by ScanMenuItemDeleteFunction."
   },
   "plugins/ToolStatus/graph.c": {
-    "sha256": "dc36080cae993ee49f93ac7a6a8c3e296aa824445adbc88c0a3ca40c1f469669",
+    "sha256": "c53088f743e61ceefad44d8dfba5ee3a8a48f2e4ad1f22127ea71e9658cf7362",
     "producers": [
       [
         "ToolbarRegisterGraph",
@@ -4081,7 +4109,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/main.c": {
-    "sha256": "9ce92b227a8d03202f567bac07e580ac9e1c49d34e9fef7c8398905aca1cb686",
+    "sha256": "0b82d0d139356ead29aee29e459e671086fc074ff0a4ceb5976a5f48f90740e3",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4224,7 +4252,7 @@
     "reason": "Pause-refresh toolbar-menu review: overflow labels continue through ToolbarGetText, including localized Pause/Resume text for PHAPP_ID_VIEW_UPDATEAUTOMATICALLY; checked state means paused and Refresh is disabled. The F6 tooltip branches both use lookup and bounded copying. Callback synchronization changes state, not command identity or caption ownership. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ToolStatus/statusbar.c": {
-    "sha256": "cd0f6de11f19053b7e907ff8b3b0a054e3c8b112b082bd7bd54a74c400b83a93",
+    "sha256": "245b8019a2fddaa3231d4c07bac84a3f7efb883446a10aa35b45aa13daa68db6",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4234,7 +4262,7 @@
     "dependencies": {}
   },
   "plugins/Updater/main.c": {
-    "sha256": "0c67cc8a4b1451cf8af00f6ba9f7ea2a146dc06673d43838ecf30c21dc27e389",
+    "sha256": "e5b25933c80169279bb8063b686833e9c4cd870f3920356f389d4914d1247029",
     "producers": [
       [
         "PhPluginCreateEMenuItem",
@@ -4244,7 +4272,7 @@
     "dependencies": {}
   },
   "plugins/Updater/options.c": {
-    "sha256": "3467ece32bc9a2b81328ad1ebdad5774a0e001d965a5e1f5ea29b0ff89436044",
+    "sha256": "97c7995160d665700e83900aff467b26bd61f2748f72a6bfba6360ecb8b0c056",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4258,7 +4286,7 @@
     "dependencies": {}
   },
   "plugins/UserNotes/main.c": {
-    "sha256": "c464218fc525fbafb8826d1a9019f2deb65b144477f620737069fe9bcead0bd5",
+    "sha256": "b09a0786dd33eff1ce9714b762d0a865f94540d270af73579cf19bd11973a396",
     "producers": [
       [
         "PhPluginCreateEMenuItem",
@@ -4376,7 +4404,7 @@
     "dependencies": {}
   },
   "plugins/UserNotes/options.c": {
-    "sha256": "faa25b077064c78e4e4c76d03bfaa38b76510ec8ad16856ea00137d4cb0efafb",
+    "sha256": "2fceda6f880a7155eeb758437c4c23517f7126b12bcce96d4fc972b880f60edc",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4408,7 +4436,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/wnddlg.c": {
-    "sha256": "6a574263015c5746a83471cd28388816e33ab3ddba142d8cd8491143f06a2955",
+    "sha256": "5e3ed5d204edf76b2802de7d7c859e71302541b3acd9d37fb25a447725fd5278",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4610,7 +4638,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/wndprp.c": {
-    "sha256": "fb54f0d0b43590f7e5c47a2bac301bc715284baa81ed3fafcc433a4908666e63",
+    "sha256": "2d6e19390415399283c51c11f74b02174eb2b1d65627a3f9ec2742fc3f0ba8f7",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4656,7 +4684,7 @@
     "dependencies": {}
   },
   "tools/peview/attributes.c": {
-    "sha256": "01ec4ce45cac491abc9b6200f9a753ef827cc9e5faa8477a74b2467d29d1b928",
+    "sha256": "3550441108bf77f11f411a4a6ead896001dc7c3760adbcab077724bec2db6fad",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4670,7 +4698,7 @@
     "dependencies": {}
   },
   "tools/peview/expprp.c": {
-    "sha256": "4c82f3f6ba8fbbaa0e315863c17358046930591dbea538a693ad66e753b4f703",
+    "sha256": "4dfd0a12ea7d04bfdc2a062ab7c56c49baa8fabf573c3017cfef6181988c8b0c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4688,7 +4716,7 @@
     "dependencies": {}
   },
   "tools/peview/impprp.c": {
-    "sha256": "9b54b22db5dd42eedc4101c0f2ac680c7968c9b2dc4f94fc09f13b10ea9d68a3",
+    "sha256": "6b6bc1a09f0a2fcfa0becb8ce9360477fcf9f18f2b5c235ee4a973621894c364",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4698,7 +4726,7 @@
     "dependencies": {}
   },
   "tools/peview/layout.c": {
-    "sha256": "9bebf93455051abef5d74bbcc65cf8fbd22990e37893c55a7f4802a112471a00",
+    "sha256": "5d2527715eee7d2dbea22fb85bff58f4f37196296294a920caa220e4390c513d",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4708,7 +4736,7 @@
     "dependencies": {}
   },
   "tools/peview/misc.c": {
-    "sha256": "80acb4903d713046956769b3e28c328bd959c4f30ef4824c3a34794f6ea4b155",
+    "sha256": "6b4b8f98383bfb5e55d571e00d977e61926efe6e72d5b131352069ddb08c42a7",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4746,7 +4774,7 @@
     "dependencies": {}
   },
   "tools/peview/pdbprp.c": {
-    "sha256": "d8295280eba0f61384eb67f8e54b56ed42dcfdf37664ae9e6e7c0535c62e8fe7",
+    "sha256": "a28bd412c3b34c690eaef934937831f1faf7bd9dc5ff6a4684b99ee2306287f4",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4796,7 +4824,7 @@
     "dependencies": {}
   },
   "tools/peview/pedirprp.c": {
-    "sha256": "5fbe52788687ad4a995503c8405357949a6ace71bfbb1ff585c753a3a3565666",
+    "sha256": "6b002a035fdaa8e11dd3e29e6098654a51dcc84883b790c66e0cf749f81c72d8",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4806,7 +4834,7 @@
     "dependencies": {}
   },
   "tools/peview/pedynrelocprp.c": {
-    "sha256": "1378e67cb94f9ad09314db4e07af1f7ca747b3788a1c2789ccc39e926f05c2ab",
+    "sha256": "78866a2e8f295ecc6361b42fbdfb5801b56d9f0da8019ee0ee758269d3a0c309",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4816,7 +4844,7 @@
     "dependencies": {}
   },
   "tools/peview/pemuiprp.c": {
-    "sha256": "c5d8b8e9cff8edd64cf77b12fbc3a33fd99060d43e2374779bd0de4cc1df5331",
+    "sha256": "e38b36d2467b58104dab192e4772227698bbfeea70f5149d7446d5be3de3fef6",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4826,7 +4854,7 @@
     "dependencies": {}
   },
   "tools/peview/pesectionprp.c": {
-    "sha256": "ea1356e80acfd8bfd249a39fcd57bbeb1b5ced9ae3fcd3346ea3b6d4459202e7",
+    "sha256": "6f62c06070c319309a111bce71321d790e0db8a610343899b19793e2375fd325",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4868,7 +4896,7 @@
     "dependencies": {}
   },
   "tools/peview/resprp.c": {
-    "sha256": "db689320987849be2df70132937aa8f225e6dcabc46efb7b0a8244fafbb851c0",
+    "sha256": "d4b30d9f4f3504e508fa9fa83e1d322d445a1336ff96e2deef82161cc8a165dc",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4886,7 +4914,7 @@
     "dependencies": {}
   },
   "tools/peview/secprp.c": {
-    "sha256": "b26dcb1e674604e7c1378b80dd37c1ee724aa88aac8c6edd7de9e5b296b4219b",
+    "sha256": "e47e3d6d4f7e29726fca1139698074b229c4f75e53e16135336ba9af13a3dffd",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4930,7 +4958,7 @@
     "dependencies": {}
   },
   "tools/peview/streams.c": {
-    "sha256": "3b6596e99f9e05ddafc9f53d2452b00d0d1de50350d3cd58340bf424e21ad15e",
+    "sha256": "c41b051bec520a4bc9f70cef5b80248ce5c55694da593a9db108ef4048b55038",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4940,7 +4968,7 @@
     "dependencies": {}
   },
   "tools/peview/strings.c": {
-    "sha256": "5c58254b14f0fe2878a443409bf6a7c83ed4539de87c21370baa23c824b1c214",
+    "sha256": "9c8a8bf1ece794d71dfe4a2d57ee18f0ad121c3f36e6da7296bf6c03103b01dc",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -5005,6 +5033,14 @@
       ],
       [
         "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Size\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "sizeLabels[i]"
+      ],
+      [
+        "PhCreateEMenuItem",
         "PhLocalizeString(L\"Floating monitor settings...\")"
       ],
       [
@@ -5017,11 +5053,11 @@
       ]
     ],
     "dependencies": {},
-    "sha256": "d9d317c1011f3338112aa27d41ba8e3ed2572cc2867f2fed8f9e08fcd1127c2d",
-    "reason": "Pause-refresh review: sample capture, posted updates and value animation honor global pause state. Menu-caption producers and numeric menu command identities are unchanged; dragging and hover remain independent of sampled values. Static pause review only; this does not establish runtime or GUI acceptance. Runtime optimization review: bounded back-buffer/font/pen caches and conditional redraw avoid rebuilding identical output. Menu caption expressions, localized metric labels and numeric command identities are unchanged. Tooltip updates first format a bounded temporary buffer, compare display text and copy into the persistent tooltip buffer; no raw settings or identifiers are translated. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified."
+    "sha256": "841d6b1b9252f87bfe0f51aaa9d0dfe9adf11bc5e875277d7890b5fe6bf0c378",
+    "reason": "The localized Size submenu formats numeric presets followed by px in local buffers valid through PhShowEMenu and PhDestroyEMenu. Selection saves the numeric command first, checks the index against sizePresets and stores the corresponding size. The settings command retains a separate ID. Static source review only."
   },
   "SystemInformer/appgroup.c": {
-    "sha256": "70994a0d19fc50f89a95ba57081c171844dae7262a38dcc81aa4187b33119677",
+    "sha256": "1ae10a82c1590ab0332cc053c3e4ad955e638b74d78e3735178b4e75d8275eff",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -5033,5 +5069,27 @@
       ]
     ],
     "reason": "Header menu contains only localized Expand/Collapse and Copy. IDs 1/2 remain local commands; a retained context survives nested destruction. No header is passed to process/service/connection/file mutation actions. Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Runtime optimization review: numeric application-group values are formatted only when requested for display. The localized Expand/Collapse/Copy menu and its numeric actions, raw application names and retained context ownership are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified. Release 1.3.0 grouping fix review: technical group keys now use a WCHAR hash with PhUpcaseUnicodeChar, matching case-insensitive identity comparison for Unicode paths. Display names, translated labels, typed value formatting and cell-text ownership are unchanged. Build and native regression evidence is recorded separately."
+  },
+  "tools/peview/pehotpatchprp.c": {
+    "sha256": "5e31bc2d75ddac0bef5efae7d4ec304eb4fb4a5328ab2153904d8c767fbb7c9b",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {},
+    "reason": "Hot patch Copy uses lookup. The copy-cell handler runs first, then USHRT_MAX selects the row-copy action. Menu selection is consumed before destruction."
+  },
+  "tools/peview/pehotswapprp.c": {
+    "sha256": "f4298f739fc9bb1a0d62b0c86b8693aee0c7e14b2c9ab5f50add8e43a3267168",
+    "producers": [
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Copy\")"
+      ]
+    ],
+    "dependencies": {},
+    "reason": "Hot swap Copy uses lookup. The copy-cell handler runs first, then USHRT_MAX selects the row-copy action. Menu selection is consumed before destruction."
   }
 }

@@ -768,21 +768,13 @@ VOID EtpGpuUpdateSystemNodeInformation(
     EtGpuSystemRunningTimeDelta = totalSystemDelta;
 }
 
-PPH_LIST EtpBuildGpuProcessList(
-    _Out_ PBOOLEAN FilterAvailable
+// NULL means no adapter could be queried. A successful empty set filters out every process.
+static PPH_HASHTABLE EtpBuildGpuProcessSet(
+    VOID
     )
 {
-    PPH_LIST gpuProcessList;
+    PPH_HASHTABLE gpuProcessSet = NULL;
     ULONG i;
-    BOOLEAN querySucceeded;
-
-    *FilterAvailable = FALSE;
-
-    if (!EtpGpuAdapterList->Count)
-        return NULL;
-
-    gpuProcessList = PhCreateList(128);
-    querySucceeded = FALSE;
 
     for (i = 0; i < EtpGpuAdapterList->Count; i++)
     {
@@ -790,7 +782,7 @@ PPH_LIST EtpBuildGpuProcessList(
         PULONG processIds = NULL;
         PHANDLE processHandles = NULL;
         SIZE_T processCount = 0;
-        NTSTATUS status;
+        NTSTATUS status = STATUS_UNSUCCESSFUL;
 
         if (!gpuAdapter->CachedAdapterHandle)
             continue;
@@ -813,7 +805,6 @@ PPH_LIST EtpBuildGpuProcessList(
             }
             else
             {
-                querySucceeded = TRUE;
                 gpuAdapter->ProcessIdCount = processCount;
             }
         }
@@ -827,17 +818,19 @@ PPH_LIST EtpBuildGpuProcessList(
                 &processCount
                 );
 
-            if (!NT_SUCCESS(status))
-                continue;
-
-            querySucceeded = TRUE;
-            gpuAdapter->ProcessHandleCount = processCount;
+            if (NT_SUCCESS(status))
+                gpuAdapter->ProcessHandleCount = processCount;
         }
+
+        if (!NT_SUCCESS(status))
+            continue;
+
+        if (!gpuProcessSet)
+            gpuProcessSet = PhCreateSimpleHashtable(32);
 
         for (SIZE_T j = 0; j < processCount; j++)
         {
             HANDLE pid;
-            BOOLEAN found = FALSE;
 
             if (processIds)
             {
@@ -853,17 +846,7 @@ PPH_LIST EtpBuildGpuProcessList(
                 pid = basicInfo.UniqueProcessId;
             }
 
-            for (SIZE_T k = 0; k < gpuProcessList->Count; k++)
-            {
-                if (gpuProcessList->Items[k] == pid)
-                {
-                    found = TRUE;
-                    break;
-                }
-            }
-
-            if (!found)
-                PhAddItemList(gpuProcessList, pid);
+            PhAddItemSimpleHashtable(gpuProcessSet, pid, NULL);
         }
 
         if (processIds)
@@ -878,15 +861,7 @@ PPH_LIST EtpBuildGpuProcessList(
         }
     }
 
-    if (!querySucceeded)
-    {
-        PhDereferenceObject(gpuProcessList);
-        return NULL;
-    }
-
-    *FilterAvailable = TRUE;
-
-    return gpuProcessList;
+    return gpuProcessSet;
 }
 
 /**
@@ -1167,28 +1142,14 @@ VOID NTAPI EtGpuProcessesUpdatedCallback(
     // Update per-process statistics.
     // Note: no lock is needed because we only ever modify the list on this same thread.
 
-    PPH_LIST gpuProcessList = NULL;
-    BOOLEAN gpuProcessFilterAvailable = FALSE;
-
-    if (EtGpuEnabled)
-    {
-        gpuProcessList = EtpBuildGpuProcessList(&gpuProcessFilterAvailable);
-    }
+    PPH_HASHTABLE gpuProcessSet = EtpBuildGpuProcessSet();
 
     listEntry = EtProcessBlockListHead.Flink;
 
     while (listEntry != &EtProcessBlockListHead)
     {
-        PET_PROCESS_BLOCK block;
-        BOOLEAN found = TRUE;
-
-        block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, ListEntry);
-
-        if (!block->GpuNodesUtilization)
-        {
-            block->GpuNodesRunningTimeDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * EtGpuTotalNodeCount);
-            block->GpuNodesUtilization = PhAllocateZero(sizeof(FLOAT) * EtGpuTotalNodeCount);
-        }
+        PET_PROCESS_BLOCK block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, ListEntry);
+        BOOLEAN found;
 
         if (FlagOn(block->ProcessItem->State, PH_PROCESS_ITEM_REMOVED))
         {
@@ -1196,24 +1157,30 @@ VOID NTAPI EtGpuProcessesUpdatedCallback(
             continue;
         }
 
-        if (gpuProcessFilterAvailable)
-        {
-            found = FALSE;
+        found = !gpuProcessSet || PhFindItemSimpleHashtable(gpuProcessSet, block->ProcessItem->ProcessId);
 
-            if (gpuProcessList)
-            {
-                for (SIZE_T j = 0; j < gpuProcessList->Count; j++)
-                {
-                    if (gpuProcessList->Items[j] == block->ProcessItem->ProcessId)
-                    {
-                        found = TRUE;
-                        break;
-                    }
-                }
-            }
+        // The UI treats absent node data as zero. Keep allocated arrays until the process is deleted.
+        if (found && !block->GpuNodesUtilization)
+        {
+            if (!EtGpuD3DEnabled)
+                block->GpuNodesRunningTimeDelta = PhAllocateZero(sizeof(PH_UINT64_DELTA) * EtGpuTotalNodeCount);
+
+            block->GpuNodesUtilization = PhAllocateZero(sizeof(FLOAT) * EtGpuTotalNodeCount);
         }
 
-        if (EtGpuD3DEnabled)
+        if (!found)
+        {
+            block->GpuNodeUtilization = 0;
+            if (block->GpuNodesUtilization)
+                memset(block->GpuNodesUtilization, 0, sizeof(FLOAT) * EtGpuTotalNodeCount);
+            block->GpuSharedUsage = 0;
+            block->GpuDedicatedUsage = 0;
+            block->GpuCommitUsage = 0;
+            block->GpuDedicatedCommitted = 0;
+            block->GpuSharedCommitted = 0;
+            EtpZeroProcessGpuAdapterStatistics(block);
+        }
+        else if (EtGpuD3DEnabled)
         {
             ULONG64 sharedUsage;
             ULONG64 dedicatedUsage;
@@ -1221,140 +1188,93 @@ VOID NTAPI EtGpuProcessesUpdatedCallback(
             ULONG64 dedicatedCommitted;
             ULONG64 sharedCommitted;
 
-            if (found)
+            block->GpuNodeUtilization = EtLookupProcessGpuUtilization(block->ProcessItem->ProcessId);
+
+            for (i = 0; i < EtpGpuAdapterList->Count; i++)
             {
-                block->GpuNodeUtilization = EtLookupProcessGpuUtilization(block->ProcessItem->ProcessId);
+                PETP_GPU_ADAPTER gpuAdapter = EtpGpuAdapterList->Items[i];
 
-                for (i = 0; i < EtpGpuAdapterList->Count; i++)
+                for (ULONG j = 0; j < gpuAdapter->NodeCount; j++)
                 {
-                    PETP_GPU_ADAPTER gpuAdapter = EtpGpuAdapterList->Items[i];
+                    ULONG nodeIndex = gpuAdapter->FirstNodeIndex + j;
 
-                    for (ULONG j = 0; j < gpuAdapter->NodeCount; j++)
-                    {
-                        ULONG nodeIndex = gpuAdapter->FirstNodeIndex + j;
-
-                        block->GpuNodesUtilization[nodeIndex] = EtLookupProcessGpuEngineUtilization(
-                            block->ProcessItem->ProcessId,
-                            gpuAdapter->AdapterLuid,
-                            j
-                            );
-                    }
+                    block->GpuNodesUtilization[nodeIndex] = EtLookupProcessGpuEngineUtilization(
+                        block->ProcessItem->ProcessId,
+                        gpuAdapter->AdapterLuid,
+                        j
+                        );
                 }
+            }
 
-                if (EtLookupProcessGpuMemoryCounters(
-                    block->ProcessItem->ProcessId,
-                    &sharedUsage,
-                    &dedicatedUsage,
-                    &commitUsage,
-                    &dedicatedCommitted,
-                    &sharedCommitted
-                    ))
-                {
-                    block->GpuSharedUsage = sharedUsage;
-                    block->GpuDedicatedUsage = dedicatedUsage;
-                    block->GpuCommitUsage = commitUsage;
-                    block->GpuDedicatedCommitted = dedicatedCommitted;
-                    block->GpuSharedCommitted = sharedCommitted;
-                }
-                else
-                {
-                    block->GpuSharedUsage = 0;
-                    block->GpuDedicatedUsage = 0;
-                    block->GpuCommitUsage = 0;
-                    block->GpuDedicatedCommitted = 0;
-                    block->GpuSharedCommitted = 0;
-                }
-
-                EtpGpuUpdateProcessAdapterStatistics(block);
+            if (EtLookupProcessGpuMemoryCounters(
+                block->ProcessItem->ProcessId,
+                &sharedUsage,
+                &dedicatedUsage,
+                &commitUsage,
+                &dedicatedCommitted,
+                &sharedCommitted
+                ))
+            {
+                block->GpuSharedUsage = sharedUsage;
+                block->GpuDedicatedUsage = dedicatedUsage;
+                block->GpuCommitUsage = commitUsage;
+                block->GpuDedicatedCommitted = dedicatedCommitted;
+                block->GpuSharedCommitted = sharedCommitted;
             }
             else
             {
-                // Process doesn't use GPU, zero out stats
-                block->GpuNodeUtilization = 0;
-                memset(block->GpuNodesUtilization, 0, sizeof(FLOAT) * EtGpuTotalNodeCount);
                 block->GpuSharedUsage = 0;
                 block->GpuDedicatedUsage = 0;
                 block->GpuCommitUsage = 0;
                 block->GpuDedicatedCommitted = 0;
                 block->GpuSharedCommitted = 0;
-                EtpZeroProcessGpuAdapterStatistics(block);
-            }
-
-            if (runCount != 0)
-            {
-                block->GpuCurrentUsage = block->GpuNodeUtilization;
-                block->GpuCurrentMemUsage = (ULONG)(block->GpuDedicatedUsage / PAGE_SIZE);
-                block->GpuCurrentMemSharedUsage = (ULONG)(block->GpuSharedUsage / PAGE_SIZE);
-                block->GpuCurrentCommitUsage = (ULONG)(block->GpuCommitUsage / PAGE_SIZE);
-
-                ET_CIRCULAR_BUFFER_ADD_FLOAT(&block->GpuHistory, block->GpuCurrentUsage);
-                ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuMemoryHistory, block->GpuCurrentMemUsage);
-                ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuMemorySharedHistory, block->GpuCurrentMemSharedUsage);
-                ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuCommittedHistory, block->GpuCurrentCommitUsage);
             }
         }
         else
         {
-            // Only query GPU stats if process uses GPU or if we don't have a GPU process list
-            if (found)
-            {
-                EtpGpuUpdateProcessSegmentInformation(block);
-                EtpGpuUpdateProcessNodeInformation(block);
-                EtpGpuUpdateProcessAdapterStatistics(block);
-            }
-            else
-            {
-                // Process doesn't use GPU, zero out stats
-                block->GpuDedicatedUsage = 0;
-                block->GpuSharedUsage = 0;
-                block->GpuCommitUsage = 0;
-                block->GpuDedicatedCommitted = 0;
-                block->GpuSharedCommitted = 0;
-                block->GpuNodeUtilization = 0;
-                memset(block->GpuNodesUtilization, 0, sizeof(FLOAT) * EtGpuTotalNodeCount);
-                EtpZeroProcessGpuAdapterStatistics(block);
-            }
+            EtpGpuUpdateProcessSegmentInformation(block);
+            EtpGpuUpdateProcessNodeInformation(block);
 
             if (elapsedTime != 0)
             {
-                if (found)
-                {
-                    block->GpuNodeUtilization = (FLOAT)block->GpuRunningTimeDelta.Delta / elapsedTime;
+                block->GpuNodeUtilization = (FLOAT)block->GpuRunningTimeDelta.Delta / elapsedTime;
 
-                    for (i = 0; i < EtGpuTotalNodeCount; i++)
+                for (i = 0; i < EtGpuTotalNodeCount; i++)
+                {
+                    if (EtGpuNodesSystemRunningTimeDelta[i].Delta != 0)
                     {
-                        if (EtGpuNodesSystemRunningTimeDelta[i].Delta != 0)
-                        {
-                            block->GpuNodesUtilization[i] =
-                                (FLOAT)block->GpuNodesRunningTimeDelta[i].Delta /
-                                (FLOAT)EtGpuNodesSystemRunningTimeDelta[i].Delta;
+                        block->GpuNodesUtilization[i] =
+                            (FLOAT)block->GpuNodesRunningTimeDelta[i].Delta /
+                            (FLOAT)EtGpuNodesSystemRunningTimeDelta[i].Delta;
 
-                            if (block->GpuNodesUtilization[i] > 1)
-                                block->GpuNodesUtilization[i] = 1;
-                        }
-                        else
-                        {
-                            block->GpuNodesUtilization[i] = 0;
-                        }
+                        if (block->GpuNodesUtilization[i] > 1)
+                            block->GpuNodesUtilization[i] = 1;
                     }
-
-                    if (block->GpuNodeUtilization > 1)
-                        block->GpuNodeUtilization = 1;
+                    else
+                    {
+                        block->GpuNodesUtilization[i] = 0;
+                    }
                 }
 
-                if (runCount != 0)
-                {
-                    block->GpuCurrentUsage = block->GpuNodeUtilization;
-                    block->GpuCurrentMemUsage = (ULONG)(block->GpuDedicatedUsage / PAGE_SIZE);
-                    block->GpuCurrentMemSharedUsage = (ULONG)(block->GpuSharedUsage / PAGE_SIZE);
-                    block->GpuCurrentCommitUsage = (ULONG)(block->GpuCommitUsage / PAGE_SIZE);
-
-                    ET_CIRCULAR_BUFFER_ADD_FLOAT(&block->GpuHistory, block->GpuCurrentUsage);
-                    ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuMemoryHistory, block->GpuCurrentMemUsage);
-                    ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuMemorySharedHistory, block->GpuCurrentMemSharedUsage);
-                    ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuCommittedHistory, block->GpuCurrentCommitUsage);
-                }
+                if (block->GpuNodeUtilization > 1)
+                    block->GpuNodeUtilization = 1;
             }
+        }
+
+        if (found)
+            EtpGpuUpdateProcessAdapterStatistics(block);
+
+        if (runCount != 0 && (EtGpuD3DEnabled || elapsedTime != 0))
+        {
+            block->GpuCurrentUsage = block->GpuNodeUtilization;
+            block->GpuCurrentMemUsage = (ULONG)(block->GpuDedicatedUsage / PAGE_SIZE);
+            block->GpuCurrentMemSharedUsage = (ULONG)(block->GpuSharedUsage / PAGE_SIZE);
+            block->GpuCurrentCommitUsage = (ULONG)(block->GpuCommitUsage / PAGE_SIZE);
+
+            ET_CIRCULAR_BUFFER_ADD_FLOAT(&block->GpuHistory, block->GpuCurrentUsage);
+            ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuMemoryHistory, block->GpuCurrentMemUsage);
+            ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuMemorySharedHistory, block->GpuCurrentMemSharedUsage);
+            ET_CIRCULAR_BUFFER_ADD_ULONG(&block->GpuCommittedHistory, block->GpuCurrentCommitUsage);
         }
 
         if (runCount != 0)
@@ -1374,11 +1294,8 @@ VOID NTAPI EtGpuProcessesUpdatedCallback(
         listEntry = listEntry->Flink;
     }
 
-    // Clean up GPU process list if we built one
-    if (gpuProcessList)
-    {
-        PhDereferenceObject(gpuProcessList);
-    }
+    if (gpuProcessSet)
+        PhDereferenceObject(gpuProcessSet);
 
     // Update history buffers.
 

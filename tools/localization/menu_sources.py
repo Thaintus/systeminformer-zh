@@ -11,7 +11,7 @@ from ui_strings import source_files,ui_literals
 from display_values import technical_display
 
 APIS={'PhCreateEMenuItem':2,'PhCreateEMenuItemCallback':2,'PhPluginCreateEMenuItem':3,
-      'PhModifyEMenuItem':3,'AtpCreateRadioItem':1,'PhaAppendCtrlEnter':0,
+      'PhModifyEMenuItem':3,'AtpCreateRadioItem':1,'CreateScanMenuItem':1,'PhaAppendCtrlEnter':0,
       'ToolbarRegisterGraph':2,'RegisterToolbarGraph':2,'PhNfRegisterIcon':4,'RegisterTrayIcon':4}
 
 
@@ -47,6 +47,10 @@ def observations():
                 state='localized-thread-count';reason='Both automatic and numeric swprintf formats use lookup; the selected command ID and ThreadCount value remain numeric.'
             elif relative=='SystemInformer/miniinfo.c' and 'section->Name' in expr:
                 state='localized-section-caption';reason='Section display name is looked up on a temporary NUL-terminated copy. Original section.Name remains the lookup/settings identity.'
+            elif (relative,api,expr)==('SystemInformer/floatingball.c','PhCreateEMenuItem','sizeLabels[i]'):
+                state='technical-caption';reason='PhFormatToBuffer renders the numeric size preset and px unit. The local buffer outlives the synchronous menu. The checked command index selects the original size preset.'
+            elif (relative,api,expr)==('plugins/OnlineChecks/main.c','PhPluginCreateEMenuItem','Text'):
+                state='plugin-caption-forwarder';reason='CreateScanMenuItem forwards the service name and command ID. All six callers are inventoried. The menu context retains the selected objects until ScanMenuItemDeleteFunction releases them.'
             elif (relative,api,expr) in {('SystemInformer/plugin.c','PhCreateEMenuItem','Text'),
                     ('SystemInformer/notifico.c','PhNfRegisterIcon','Text')}:
                 state='plugin-caption-forwarder';reason='Plugin API forwards its caption/context; concrete first-party registration/call sites are inventoried. No global translation of arbitrary plugin data.'

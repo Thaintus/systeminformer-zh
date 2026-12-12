@@ -347,7 +347,7 @@ plugins/HardwareDevices/fmifs.h,0,0,0,0,needs-human-review
 plugins/HardwareDevices/gpu.c,1,0,0,0,needs-human-review
 plugins/HardwareDevices/gpudetails.c,33,19,6,0,needs-human-review
 plugins/HardwareDevices/gpugraph.c,22,1,0,0,needs-human-review
-plugins/HardwareDevices/gpunodes.c,16,2,2,0,needs-human-review
+plugins/HardwareDevices/gpunodes.c,19,3,3,0,needs-human-review
 plugins/HardwareDevices/gpuoptions.c,10,3,0,0,needs-human-review
 plugins/HardwareDevices/graphics.c,25,0,0,0,needs-human-review
 plugins/HardwareDevices/main.c,76,20,0,0,needs-human-review

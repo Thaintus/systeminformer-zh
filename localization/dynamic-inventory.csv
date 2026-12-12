@@ -93,28 +93,28 @@ plugins/AgentTools/options.c,1363,PhAddTreeNewColumn,3,marked,Launcher,启动程
 plugins/AgentTools/options.c,1364,PhAddTreeNewColumn,3,marked,Connected,已连接
 plugins/AgentTools/options.c,1365,PhAddTreeNewColumn,3,marked,Calls,调用次数
 plugins/AgentTools/options.c,1366,PhAddTreeNewColumn,3,marked,Session grants,会话授权
-plugins/AgentTools/target.c,937,AtpAppendDisplayValue,1,marked,"
+"plugins/AgentTools/target.c","937","AtpAppendDisplayValue","1","marked","
 Image: ","
 映像: "
 plugins/AgentTools/target.c,941,AtpAppendDisplayValue,1,marked,"
 Signer: Trusted (","
 签名者: 受信任 ("
-plugins/AgentTools/target.c,954,AtpAppendDisplayValue,1,marked,"
+"plugins/AgentTools/target.c","954","AtpAppendDisplayValue","1","marked","
 User: ","
 用户: "
-plugins/AgentTools/target.c,978,AtpAppendDisplayValue,1,marked,"
+"plugins/AgentTools/target.c","978","AtpAppendDisplayValue","1","marked","
 Image: ","
 映像: "
 plugins/AgentTools/target.c,982,AtpAppendDisplayValue,1,marked,"
 Signer: Trusted (","
 签名者: 受信任 ("
-plugins/AgentTools/target.c,1000,AtpAppendDisplayValue,1,marked,"
+"plugins/AgentTools/target.c","1000","AtpAppendDisplayValue","1","marked","
 Object: ","
 对象: "
-plugins/AgentTools/target.c,1013,AtpAppendDisplayValue,1,marked,"
+"plugins/AgentTools/target.c","1013","AtpAppendDisplayValue","1","marked","
 Class: ","
 类别: "
-plugins/AgentTools/target.c,1015,AtpAppendDisplayValue,1,marked,"
+"plugins/AgentTools/target.c","1015","AtpAppendDisplayValue","1","marked","
 Instance: ","
 实例: "
 plugins/DotNetTools/asmpage.c,670,PhCreateEMenuItem,2,marked,&Inspect,检查(&I)
@@ -495,8 +495,8 @@ plugins/ExtendedTools/gpudetails.c,354,PhAddListViewColumn,6,marked,Value,值
 plugins/ExtendedTools/gpudetails.c,462,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
 plugins/ExtendedTools/gpudetails.c,571,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
 plugins/ExtendedTools/gpudetails.c,571,PhShowError2,2,preserved,%s,
-plugins/ExtendedTools/gpunodes.c,365,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-plugins/ExtendedTools/gpunodes.c,365,PhShowError2,2,preserved,%s,
+plugins/ExtendedTools/gpunodes.c,366,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+plugins/ExtendedTools/gpunodes.c,366,PhShowError2,2,preserved,%s,
 plugins/ExtendedTools/gpuprprp.c,114,PhCreateWindow,1,preserved,GPU,
 plugins/ExtendedTools/gpuprprp.c,129,PhCreateWindow,1,marked,Dedicated memory,专用内存
 plugins/ExtendedTools/gpuprprp.c,144,PhCreateWindow,1,marked,Shared memory,共享内存
@@ -512,10 +512,10 @@ plugins/ExtendedTools/iconext.c,345,RegisterTrayIcon,4,marked,&GPU memory histor
 plugins/ExtendedTools/iconext.c,357,RegisterTrayIcon,4,marked,&GPU memory usage (text),GPU 内存用量（文字）(&G)
 plugins/ExtendedTools/iconext.c,371,RegisterTrayIcon,4,marked,&GPU temperature history,GPU 温度历史(&G)
 plugins/ExtendedTools/iconext.c,383,RegisterTrayIcon,4,marked,&GPU temperature (text),GPU 温度（文字）(&G)
-plugins/ExtendedTools/iconext.c,2012,RegisterToolbarGraph,2,marked,GPU history,GPU 历史
-plugins/ExtendedTools/iconext.c,2021,RegisterToolbarGraph,2,marked,NPU history,NPU 历史
-plugins/ExtendedTools/iconext.c,2030,RegisterToolbarGraph,2,marked,Disk history,磁盘历史
-plugins/ExtendedTools/iconext.c,2039,RegisterToolbarGraph,2,marked,Network history,网络历史
+plugins/ExtendedTools/iconext.c,2019,RegisterToolbarGraph,2,marked,GPU history,GPU 历史
+plugins/ExtendedTools/iconext.c,2028,RegisterToolbarGraph,2,marked,NPU history,NPU 历史
+plugins/ExtendedTools/iconext.c,2037,RegisterToolbarGraph,2,marked,Disk history,磁盘历史
+plugins/ExtendedTools/iconext.c,2046,RegisterToolbarGraph,2,marked,Network history,网络历史
 plugins/ExtendedTools/main.c,345,PhCreateEMenuItem,2,marked,&System,系统(&S)
 plugins/ExtendedTools/main.c,349,PhPluginCreateEMenuItem,3,marked,Poo&l Table,内存池表(&L)
 plugins/ExtendedTools/main.c,351,PhPluginCreateEMenuItem,3,preserved,SM&BIOS,
@@ -535,44 +535,44 @@ plugins/ExtendedTools/main.c,493,PhPluginCreateEMenuItem,3,marked,Wait Chain Tra
 plugins/ExtendedTools/main.c,525,PhPluginCreateEMenuItem,3,marked,Ca&ncel I/O,取消 I/O(&N)
 plugins/ExtendedTools/main.c,538,PhPluginCreateEMenuItem,3,marked,Wait Chain Tra&versal,等待链遍历(&V)
 plugins/ExtendedTools/main.c,585,PhPluginCreateEMenuItem,3,marked,Ser&vices,服务(&V)
-plugins/ExtendedTools/main.c,777,PhAddListViewGroup,2,preserved,GPU,
-plugins/ExtendedTools/main.c,779,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
-plugins/ExtendedTools/main.c,783,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
-plugins/ExtendedTools/main.c,787,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
-plugins/ExtendedTools/main.c,791,PhAddListViewGroupItem,3,marked,Total memory,总内存
-plugins/ExtendedTools/main.c,796,PhAddListViewGroup,2,marked,Disk I/O,磁盘 I/O
-plugins/ExtendedTools/main.c,798,PhAddListViewGroupItem,3,marked,Reads,读取次数
-plugins/ExtendedTools/main.c,802,PhAddListViewGroupItem,3,marked,Read bytes,读取字节数
-plugins/ExtendedTools/main.c,806,PhAddListViewGroupItem,3,marked,Read bytes delta,读取字节数增量
-plugins/ExtendedTools/main.c,810,PhAddListViewGroupItem,3,marked,Writes,写入次数
-plugins/ExtendedTools/main.c,814,PhAddListViewGroupItem,3,marked,Write bytes,写入字节数
-plugins/ExtendedTools/main.c,818,PhAddListViewGroupItem,3,marked,Write bytes delta,写入字节数增量
-plugins/ExtendedTools/main.c,822,PhAddListViewGroupItem,3,marked,Total,总计
-plugins/ExtendedTools/main.c,826,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
-plugins/ExtendedTools/main.c,830,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
-plugins/ExtendedTools/main.c,835,PhAddListViewGroup,2,marked,Network I/O,网络 I/O
-plugins/ExtendedTools/main.c,837,PhAddListViewGroupItem,3,marked,Receives,接收次数
-plugins/ExtendedTools/main.c,841,PhAddListViewGroupItem,3,marked,Receive bytes,接收字节数
-plugins/ExtendedTools/main.c,845,PhAddListViewGroupItem,3,marked,Receive bytes delta,接收字节数增量
-plugins/ExtendedTools/main.c,849,PhAddListViewGroupItem,3,marked,Sends,发送次数
-plugins/ExtendedTools/main.c,853,PhAddListViewGroupItem,3,marked,Send bytes,发送字节数
-plugins/ExtendedTools/main.c,857,PhAddListViewGroupItem,3,marked,Send bytes delta,发送字节数增量
-plugins/ExtendedTools/main.c,861,PhAddListViewGroupItem,3,marked,Total,总计
-plugins/ExtendedTools/main.c,865,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
-plugins/ExtendedTools/main.c,869,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
-plugins/ExtendedTools/main.c,874,PhAddListViewGroup,2,preserved,NPU,
-plugins/ExtendedTools/main.c,876,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
-plugins/ExtendedTools/main.c,880,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
-plugins/ExtendedTools/main.c,884,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
-plugins/ExtendedTools/main.c,888,PhAddListViewGroupItem,3,marked,Total memory,总内存
-plugins/ExtendedTools/main.c,895,PhAddListViewGroup,2,marked,GPU adapter,GPU 适配器
-plugins/ExtendedTools/main.c,897,PhAddListViewGroupItem,3,marked,Virtual memory,虚拟内存
-plugins/ExtendedTools/main.c,901,PhAddListViewGroupItem,3,marked,Evicted bytes,已逐出字节数
-plugins/ExtendedTools/main.c,905,PhAddListViewGroupItem,3,marked,DMA buffer size,DMA 缓冲区大小
-plugins/ExtendedTools/main.c,909,PhAddListViewGroupItem,3,marked,DMA allocation list,DMA 分配列表
-plugins/ExtendedTools/main.c,913,PhAddListViewGroupItem,3,marked,DMA patch list,DMA 修补列表
-plugins/ExtendedTools/main.c,917,PhAddListViewGroupItem,3,marked,Contention events,争用事件
-plugins/ExtendedTools/main.c,921,PhAddListViewGroupItem,3,marked,Display outputs,显示输出
+plugins/ExtendedTools/main.c,775,PhAddListViewGroup,2,preserved,GPU,
+plugins/ExtendedTools/main.c,777,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
+plugins/ExtendedTools/main.c,781,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
+plugins/ExtendedTools/main.c,785,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
+plugins/ExtendedTools/main.c,789,PhAddListViewGroupItem,3,marked,Total memory,总内存
+plugins/ExtendedTools/main.c,794,PhAddListViewGroup,2,marked,Disk I/O,磁盘 I/O
+plugins/ExtendedTools/main.c,796,PhAddListViewGroupItem,3,marked,Reads,读取次数
+plugins/ExtendedTools/main.c,800,PhAddListViewGroupItem,3,marked,Read bytes,读取字节数
+plugins/ExtendedTools/main.c,804,PhAddListViewGroupItem,3,marked,Read bytes delta,读取字节数增量
+plugins/ExtendedTools/main.c,808,PhAddListViewGroupItem,3,marked,Writes,写入次数
+plugins/ExtendedTools/main.c,812,PhAddListViewGroupItem,3,marked,Write bytes,写入字节数
+plugins/ExtendedTools/main.c,816,PhAddListViewGroupItem,3,marked,Write bytes delta,写入字节数增量
+plugins/ExtendedTools/main.c,820,PhAddListViewGroupItem,3,marked,Total,总计
+plugins/ExtendedTools/main.c,824,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
+plugins/ExtendedTools/main.c,828,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
+plugins/ExtendedTools/main.c,833,PhAddListViewGroup,2,marked,Network I/O,网络 I/O
+plugins/ExtendedTools/main.c,835,PhAddListViewGroupItem,3,marked,Receives,接收次数
+plugins/ExtendedTools/main.c,839,PhAddListViewGroupItem,3,marked,Receive bytes,接收字节数
+plugins/ExtendedTools/main.c,843,PhAddListViewGroupItem,3,marked,Receive bytes delta,接收字节数增量
+plugins/ExtendedTools/main.c,847,PhAddListViewGroupItem,3,marked,Sends,发送次数
+plugins/ExtendedTools/main.c,851,PhAddListViewGroupItem,3,marked,Send bytes,发送字节数
+plugins/ExtendedTools/main.c,855,PhAddListViewGroupItem,3,marked,Send bytes delta,发送字节数增量
+plugins/ExtendedTools/main.c,859,PhAddListViewGroupItem,3,marked,Total,总计
+plugins/ExtendedTools/main.c,863,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
+plugins/ExtendedTools/main.c,867,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
+plugins/ExtendedTools/main.c,872,PhAddListViewGroup,2,preserved,NPU,
+plugins/ExtendedTools/main.c,874,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
+plugins/ExtendedTools/main.c,878,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
+plugins/ExtendedTools/main.c,882,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
+plugins/ExtendedTools/main.c,886,PhAddListViewGroupItem,3,marked,Total memory,总内存
+plugins/ExtendedTools/main.c,893,PhAddListViewGroup,2,marked,GPU adapter,GPU 适配器
+plugins/ExtendedTools/main.c,895,PhAddListViewGroupItem,3,marked,Virtual memory,虚拟内存
+plugins/ExtendedTools/main.c,899,PhAddListViewGroupItem,3,marked,Evicted bytes,已逐出字节数
+plugins/ExtendedTools/main.c,903,PhAddListViewGroupItem,3,marked,DMA buffer size,DMA 缓冲区大小
+plugins/ExtendedTools/main.c,907,PhAddListViewGroupItem,3,marked,DMA allocation list,DMA 分配列表
+plugins/ExtendedTools/main.c,911,PhAddListViewGroupItem,3,marked,DMA patch list,DMA 修补列表
+plugins/ExtendedTools/main.c,915,PhAddListViewGroupItem,3,marked,Contention events,争用事件
+plugins/ExtendedTools/main.c,919,PhAddListViewGroupItem,3,marked,Display outputs,显示输出
 plugins/ExtendedTools/modsrv.c,56,PhShowStatus,1,marked,Unable to query module references.,无法查询模块引用。
 plugins/ExtendedTools/modsrv.c,62,PhShowInformation2,1,marked,Unable to query module references.,无法查询模块引用。
 plugins/ExtendedTools/modsrv.c,62,PhShowInformation2,2,preserved,%s,
@@ -631,8 +631,8 @@ plugins/ExtendedTools/npudetails.c,356,PhAddListViewColumn,6,marked,Value,值
 plugins/ExtendedTools/npudetails.c,458,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
 plugins/ExtendedTools/npudetails.c,567,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
 plugins/ExtendedTools/npudetails.c,567,PhShowError2,2,preserved,%s,
-plugins/ExtendedTools/npunodes.c,366,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-plugins/ExtendedTools/npunodes.c,366,PhShowError2,2,preserved,%s,
+plugins/ExtendedTools/npunodes.c,367,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+plugins/ExtendedTools/npunodes.c,367,PhShowError2,2,preserved,%s,
 plugins/ExtendedTools/npuprprp.c,530,PhCreateWindow,1,preserved,NPU,
 plugins/ExtendedTools/npuprprp.c,545,PhCreateWindow,1,marked,Dedicated memory,专用内存
 plugins/ExtendedTools/npuprprp.c,560,PhCreateWindow,1,marked,Shared memory,共享内存
@@ -1347,9 +1347,9 @@ plugins/ExtendedTools/tpm_editor.c,244,PhShowWarning2,1,marked,Unable to write t
 plugins/ExtendedTools/tpm_editor.c,244,PhShowWarning2,2,preserved,%s,
 plugins/ExtendedTools/tpm_editor.c,244,PhShowWarning2,3,marked,TPM write not yet implemented,尚未实现 TPM 写入功能。
 plugins/ExtendedTools/tpm_editor.c,254,PhShowStatus,1,marked,Unable to read TPM,无法读取 TPM
-plugins/ExtendedTools/treeext.c,718,PhInitializeStringRef,1,marked,N/A,不可用
-plugins/ExtendedTools/treeext.c,742,PhInitializeStringRef,1,marked,N/A,不可用
-plugins/ExtendedTools/treeext.c,2188,PhInitializeStringRef,1,marked,N/A,不可用
+plugins/ExtendedTools/treeext.c,716,PhInitializeStringRef,1,marked,N/A,不可用
+plugins/ExtendedTools/treeext.c,740,PhInitializeStringRef,1,marked,N/A,不可用
+plugins/ExtendedTools/treeext.c,2153,PhInitializeStringRef,1,marked,N/A,不可用
 plugins/ExtendedTools/unldll.c,44,PhShowStatus,1,marked,Unable to open the process.,无法打开进程。
 plugins/ExtendedTools/unldll.c,477,PhAddListViewColumn,6,marked,No.,编号
 plugins/ExtendedTools/unldll.c,478,PhAddListViewColumn,6,marked,Name,名称
@@ -1612,10 +1612,12 @@ plugins/HardwareDevices/gpudetails.c,407,PhAddListViewColumn,6,marked,Property,�
 plugins/HardwareDevices/gpudetails.c,408,PhAddListViewColumn,6,marked,Value,值
 plugins/HardwareDevices/gpudetails.c,505,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
 plugins/HardwareDevices/gpugraph.c,1432,PhSetDialogItemText,2,marked,Unknown,未知
-plugins/HardwareDevices/gpunodes.c,136,PhShowError2,1,marked,There are no graphics nodes to display.,没有可显示的图形节点。
-plugins/HardwareDevices/gpunodes.c,136,PhShowError2,2,preserved,%s,
-plugins/HardwareDevices/gpunodes.c,146,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-plugins/HardwareDevices/gpunodes.c,146,PhShowError2,2,preserved,%s,
+plugins/HardwareDevices/gpunodes.c,140,PhShowError2,1,marked,There are no graphics nodes to display.,没有可显示的图形节点。
+plugins/HardwareDevices/gpunodes.c,140,PhShowError2,2,preserved,%s,
+plugins/HardwareDevices/gpunodes.c,154,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+plugins/HardwareDevices/gpunodes.c,154,PhShowError2,2,preserved,%s,
+plugins/HardwareDevices/gpunodes.c,162,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+plugins/HardwareDevices/gpunodes.c,162,PhShowError2,2,preserved,%s,
 plugins/HardwareDevices/gpuoptions.c,808,PhAddListViewColumn,6,marked,Graphics Devices,图形设备
 plugins/HardwareDevices/gpuoptions.c,813,PhAddListViewGroup,2,marked,Connected,已连接
 plugins/HardwareDevices/gpuoptions.c,814,PhAddListViewGroup,2,marked,Disconnected,已断开连接
@@ -2491,7 +2493,7 @@ SystemInformer/actions.c,4011,PhShowConfirmMessage,1,marked,enable,启用
 SystemInformer/actions.c,4012,PhShowConfirmMessage,2,marked,Eco mode for this process,此进程的节能模式
 SystemInformer/actions.c,4013,PhShowConfirmMessage,3,marked,Eco mode will lower process priority and improve power efficiency but may cause instability in some processes.,节能模式会降低进程优先级并提高能效，但可能导致某些进程不稳定。
 SystemInformer/actions.c,4083,PhShowConfirmMessage,1,marked,change the execution required state,更改执行所需状态
-SystemInformer/actions.c,4084,PhShowConfirmMessage/concat,2,marked,of ,共 
+"SystemInformer/actions.c","4084","PhShowConfirmMessage/concat","2","marked","of ","共 "
 SystemInformer/actions.c,4085,PhShowConfirmMessage,3,marked,The process continues to run instead of being suspended or terminated by process lifetime management (PLM).,此进程将继续运行，不会被进程生命周期管理（PLM）挂起或终止。
 SystemInformer/actions.c,4155,PhShowInformation2,1,marked,Unable to detach the debugger.,无法分离调试器。
 SystemInformer/actions.c,4155,PhShowInformation2,2,preserved,%s,
@@ -2505,9 +2507,9 @@ SystemInformer/actions.c,6890,PhShowMessage2,3,marked,Unable to close the TCP co
 SystemInformer/actions.c,6891,PhShowMessage2,4,marked,Make sure System Informer is running with administrative privileges.,请确保 System Informer 以管理员权限运行。
 SystemInformer/actions.c,6954,PhShowContinueStatus/format,1,marked,Unable to %s thread %lu,无法%s线程 %lu
 SystemInformer/actions.c,7601,PhShowStatus,1,marked,Unable to unload the module,无法卸载模块
-SystemInformer/actions.c,7609,PhShowStatus/concat,1,marked,Unable to unload ,无法卸载 
-SystemInformer/actions.c,7640,PhShowStatus/concat,1,marked,Unable to unload ,无法卸载 
-SystemInformer/actions.c,7654,PhShowStatus/concat,1,marked,Unable to unload ,无法卸载 
+"SystemInformer/actions.c","7609","PhShowStatus/concat","1","marked","Unable to unload ","无法卸载 "
+"SystemInformer/actions.c","7640","PhShowStatus/concat","1","marked","Unable to unload ","无法卸载 "
+"SystemInformer/actions.c","7654","PhShowStatus/concat","1","marked","Unable to unload ","无法卸载 "
 SystemInformer/actions.c,7656,PhShowStatus/concat,1,marked,. Make sure System Informer is running with administrative privileges.,。请确保 System Informer 以管理员权限运行。
 SystemInformer/actions.c,7686,PhShowStatus/format,1,marked,Unable to unmap the section view at 0x%p,无法取消映射位于 0x%p 的节视图
 SystemInformer/actions.c,7740,PhShowConfirmMessage,2,marked,the memory region,内存区域
@@ -2563,9 +2565,9 @@ SystemInformer/anawait.c,169,PhShowInformation2,3,marked,The thread does not app
 SystemInformer/anawait.c,191,PhShowStatus,1,marked,Unable to open the process.,无法打开进程。
 SystemInformer/anawait.c,197,PhShowStatus,1,marked,Unable to open the thread.,无法打开线程。
 SystemInformer/anawait.c,203,PhShowStatus,1,marked,Unable to determine whether the thread is waiting.,无法确定线程是否正在等待。
-SystemInformer/appgroup.c,566,PhCreateEMenuItem,2,marked,Collapse,折叠
-SystemInformer/appgroup.c,566,PhCreateEMenuItem,2,marked,Expand,展开
-SystemInformer/appgroup.c,567,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/appgroup.c,568,PhCreateEMenuItem,2,marked,Collapse,折叠
+SystemInformer/appgroup.c,568,PhCreateEMenuItem,2,marked,Expand,展开
+SystemInformer/appgroup.c,569,PhCreateEMenuItem,2,marked,Copy,复制
 SystemInformer/appsup.c,1088,PhShowStatus,1,marked,Unable to locate the application directory.,找不到应用程序目录。
 SystemInformer/appsup.c,1215,PhShowError2,1,marked,Unable to execute the command.,无法执行命令。
 SystemInformer/appsup.c,1216,PhShowError2,2,preserved,"%s
@@ -2653,15 +2655,15 @@ SystemInformer/findobj.c,1842,PhShowWarning2,1,marked,Unable to search for handl
 SystemInformer/findobj.c,1843,PhShowWarning2,2,preserved,%s,
 SystemInformer/findobj.c,1844,PhShowWarning2,3,marked,Please check if there are any processes with an extremely large number of handles open.,请检查是否存在打开了大量句柄的进程。
 SystemInformer/findobj.c,1915,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/floatingball.c,1271,PhCreateEMenuItem,2,marked,CPU information,CPU 与进程信息
-SystemInformer/floatingball.c,1272,PhCreateEMenuItem,2,marked,Memory information,内存与进程信息
-SystemInformer/floatingball.c,1273,PhCreateEMenuItem,2,marked,I/O information,I/O 信息
-SystemInformer/floatingball.c,1275,PhCreateEMenuItem,2,marked,Size,大小
-SystemInformer/floatingball.c,1292,PhCreateEMenuItem,2,marked,Floating monitor settings...,悬浮球设置…
-SystemInformer/floatingball.c,1293,PhCreateEMenuItem,2,marked,Show main window,显示主窗口
-SystemInformer/floatingball.c,1294,PhCreateEMenuItem,2,marked,Hide floating monitor,关闭悬浮球
-SystemInformer/floatingball.c,1755,CreateWindowEx,2,marked,Floating monitor,桌面悬浮球
-SystemInformer/floatingball.c,1776,PhShowStatus,1,marked,Unable to create the floating monitor.,无法创建桌面悬浮球。
+SystemInformer/floatingball.c,1265,PhCreateEMenuItem,2,marked,CPU information,CPU 与进程信息
+SystemInformer/floatingball.c,1266,PhCreateEMenuItem,2,marked,Memory information,内存与进程信息
+SystemInformer/floatingball.c,1267,PhCreateEMenuItem,2,marked,I/O information,I/O 信息
+SystemInformer/floatingball.c,1269,PhCreateEMenuItem,2,marked,Size,大小
+SystemInformer/floatingball.c,1286,PhCreateEMenuItem,2,marked,Floating monitor settings...,悬浮球设置…
+SystemInformer/floatingball.c,1287,PhCreateEMenuItem,2,marked,Show main window,显示主窗口
+SystemInformer/floatingball.c,1288,PhCreateEMenuItem,2,marked,Hide floating monitor,关闭悬浮球
+SystemInformer/floatingball.c,1752,CreateWindowEx,2,marked,Floating monitor,桌面悬浮球
+SystemInformer/floatingball.c,1773,PhShowStatus,1,marked,Unable to create the floating monitor.,无法创建桌面悬浮球。
 SystemInformer/gdihndl.c,456,PhAddListViewColumn,6,marked,Type,类型
 SystemInformer/gdihndl.c,457,PhAddListViewColumn,6,marked,Handle,句柄
 SystemInformer/gdihndl.c,458,PhAddListViewColumn,6,marked,Object,对象
@@ -3368,9 +3370,9 @@ SystemInformer/miniinfo.c,2431,PhCreateEMenuItem,2,marked,&Opacity,不透明度(
 SystemInformer/miniinfo.c,2441,PhCreateEMenuItem,2,marked,Opaque,不透明
 SystemInformer/miniinfo.c,2444,PhCreateEMenuItem,2,marked,&RefreshF5,刷新(&R)F5
 SystemInformer/miniinfo.c,2445,PhCreateEMenuItem,2,marked,Refresh a&utomaticallyF6,自动刷新(&U)F6
-SystemInformer/miniinfo.c,2966,PhAddTreeNewColumnEx2,3,marked,Process,进程
-SystemInformer/miniinfo.c,3763,PhCreateEMenuItem,2,marked,&Go to process,转到进程(&G)
-SystemInformer/miniinfo.c,3861,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/miniinfo.c,2964,PhAddTreeNewColumnEx2,3,marked,Process,进程
+SystemInformer/miniinfo.c,3761,PhCreateEMenuItem,2,marked,&Go to process,转到进程(&G)
+SystemInformer/miniinfo.c,3859,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
 SystemInformer/modlist.c,91,PhAddTreeNewColumn,3,marked,Name,名称
 SystemInformer/modlist.c,92,PhAddTreeNewColumn,3,marked,Base address,基址
 SystemInformer/modlist.c,93,PhAddTreeNewColumnEx,3,marked,Size,大小
@@ -3825,167 +3827,167 @@ SystemInformer/procrec.c,216,PhSetDialogItemText,2,marked,N/A,不可用
 SystemInformer/procrec.c,307,PhShowError2,1,marked,Unable to show the process properties.,无法显示进程属性。
 SystemInformer/procrec.c,308,PhShowError2,2,preserved,%s,
 SystemInformer/procrec.c,309,PhShowError2,3,marked,The process has already terminated; only the process record is available.,该进程已终止，只能查看进程记录。
-SystemInformer/proctree.c,888,PhAddTreeNewColumn,3,marked,Name,名称
-SystemInformer/proctree.c,889,PhAddTreeNewColumn,3,preserved,PID,
-SystemInformer/proctree.c,890,PhAddTreeNewColumnEx,3,preserved,CPU,
-SystemInformer/proctree.c,891,PhAddTreeNewColumnEx,3,marked,I/O total rate,I/O 总速率
-SystemInformer/proctree.c,892,PhAddTreeNewColumnEx,3,marked,Private bytes,私有字节数
-SystemInformer/proctree.c,893,PhAddTreeNewColumn,3,marked,User name,用户名
-SystemInformer/proctree.c,894,PhAddTreeNewColumn,3,marked,Description,描述
-SystemInformer/proctree.c,897,PhAddTreeNewColumn,3,marked,Company name,公司名称
-SystemInformer/proctree.c,898,PhAddTreeNewColumn,3,marked,Version,版本
-SystemInformer/proctree.c,899,PhAddTreeNewColumn,3,marked,File name,文件名
-SystemInformer/proctree.c,900,PhAddTreeNewColumn,3,marked,Command line,命令行
-SystemInformer/proctree.c,901,PhAddTreeNewColumnEx,3,marked,Peak private bytes,私有字节数峰值
-SystemInformer/proctree.c,902,PhAddTreeNewColumnEx,3,marked,Working set,工作集
-SystemInformer/proctree.c,903,PhAddTreeNewColumnEx,3,marked,Peak working set,工作集峰值
-SystemInformer/proctree.c,904,PhAddTreeNewColumnEx,3,marked,Private WS,私有工作集
-SystemInformer/proctree.c,905,PhAddTreeNewColumnEx,3,marked,Shared WS,共享工作集
-SystemInformer/proctree.c,906,PhAddTreeNewColumnEx,3,marked,Shareable WS,可共享工作集
-SystemInformer/proctree.c,907,PhAddTreeNewColumnEx,3,marked,Virtual size,虚拟大小
-SystemInformer/proctree.c,908,PhAddTreeNewColumnEx,3,marked,Peak virtual size,虚拟大小峰值
-SystemInformer/proctree.c,909,PhAddTreeNewColumnEx,3,marked,Page faults,缺页次数
-SystemInformer/proctree.c,910,PhAddTreeNewColumn,3,marked,Session ID,会话 ID
-SystemInformer/proctree.c,911,PhAddTreeNewColumnEx,3,marked,Priority class,优先级类别
-SystemInformer/proctree.c,912,PhAddTreeNewColumnEx,3,marked,Base priority,基本优先级
-SystemInformer/proctree.c,915,PhAddTreeNewColumnEx,3,marked,Threads,线程
-SystemInformer/proctree.c,916,PhAddTreeNewColumnEx,3,marked,Handles,句柄
-SystemInformer/proctree.c,917,PhAddTreeNewColumnEx,3,marked,GDI handles,GDI 句柄
-SystemInformer/proctree.c,918,PhAddTreeNewColumnEx,3,marked,USER handles,USER 句柄
-SystemInformer/proctree.c,919,PhAddTreeNewColumnEx,3,marked,I/O read+other rate,I/O 读取及其他速率
-SystemInformer/proctree.c,920,PhAddTreeNewColumnEx,3,marked,I/O write rate,I/O 写入速率
-SystemInformer/proctree.c,921,PhAddTreeNewColumn,3,marked,Integrity,完整性
-SystemInformer/proctree.c,922,PhAddTreeNewColumnEx,3,marked,I/O priority,I/O 优先级
-SystemInformer/proctree.c,923,PhAddTreeNewColumnEx,3,marked,Page priority,页面优先级
-SystemInformer/proctree.c,924,PhAddTreeNewColumnEx,3,marked,Start time,启动时间
-SystemInformer/proctree.c,925,PhAddTreeNewColumnEx,3,marked,Total CPU time,总 CPU 时间
-SystemInformer/proctree.c,926,PhAddTreeNewColumnEx,3,marked,Kernel CPU time,内核 CPU 时间
-SystemInformer/proctree.c,927,PhAddTreeNewColumnEx,3,marked,User CPU time,用户 CPU 时间
-SystemInformer/proctree.c,928,PhAddTreeNewColumn,3,marked,Verification status,验证状态
-SystemInformer/proctree.c,929,PhAddTreeNewColumn,3,marked,Verified signer,已验证签名者
-SystemInformer/proctree.c,930,PhAddTreeNewColumnEx,3,preserved,ASLR,
-SystemInformer/proctree.c,931,PhAddTreeNewColumn,3,marked,Relative start time,相对启动时间
-SystemInformer/proctree.c,932,PhAddTreeNewColumn,3,marked,Bits,位数
-SystemInformer/proctree.c,933,PhAddTreeNewColumnEx,3,marked,Elevation,权限提升
-SystemInformer/proctree.c,934,PhAddTreeNewColumn,3,marked,Window title,窗口标题
-SystemInformer/proctree.c,935,PhAddTreeNewColumnEx,3,marked,Window status,窗口状态
-SystemInformer/proctree.c,936,PhAddTreeNewColumnEx,3,marked,Cycles,周期数
-SystemInformer/proctree.c,937,PhAddTreeNewColumnEx,3,marked,Cycles delta,周期数增量
-SystemInformer/proctree.c,938,PhAddTreeNewColumnEx2,3,marked,CPU history,CPU 历史
-SystemInformer/proctree.c,939,PhAddTreeNewColumnEx2,3,marked,Private bytes history,私有字节数历史
-SystemInformer/proctree.c,940,PhAddTreeNewColumnEx2,3,marked,I/O history,I/O 历史
-SystemInformer/proctree.c,941,PhAddTreeNewColumn,3,preserved,DEP,
-SystemInformer/proctree.c,942,PhAddTreeNewColumnEx,3,marked,Virtualized,已虚拟化
-SystemInformer/proctree.c,943,PhAddTreeNewColumnEx,3,marked,Context switches,上下文切换
-SystemInformer/proctree.c,944,PhAddTreeNewColumnEx,3,marked,Context switches delta,上下文切换增量
-SystemInformer/proctree.c,945,PhAddTreeNewColumnEx,3,marked,Page faults delta,缺页次数增量
-SystemInformer/proctree.c,948,PhAddTreeNewColumnEx,3,marked,I/O reads,I/O 读取次数
-SystemInformer/proctree.c,949,PhAddTreeNewColumnEx,3,marked,I/O writes,I/O 写入次数
-SystemInformer/proctree.c,950,PhAddTreeNewColumnEx,3,marked,I/O other,I/O 其他操作
-SystemInformer/proctree.c,951,PhAddTreeNewColumnEx,3,marked,I/O read bytes,I/O 读取字节数
-SystemInformer/proctree.c,952,PhAddTreeNewColumnEx,3,marked,I/O write bytes,I/O 写入字节数
-SystemInformer/proctree.c,953,PhAddTreeNewColumnEx,3,marked,I/O other bytes,I/O 其他字节数
-SystemInformer/proctree.c,954,PhAddTreeNewColumnEx,3,marked,I/O total bytes,I/O 总字节数
-SystemInformer/proctree.c,955,PhAddTreeNewColumnEx,3,marked,I/O reads delta,I/O 读取次数增量
-SystemInformer/proctree.c,956,PhAddTreeNewColumnEx,3,marked,I/O writes delta,I/O 写入次数增量
-SystemInformer/proctree.c,957,PhAddTreeNewColumnEx,3,marked,I/O other delta,I/O 其他操作增量
-SystemInformer/proctree.c,960,PhAddTreeNewColumn,3,marked,OS context,操作系统上下文
-SystemInformer/proctree.c,961,PhAddTreeNewColumnEx,3,marked,Paged pool,分页池
-SystemInformer/proctree.c,962,PhAddTreeNewColumnEx,3,marked,Peak paged pool,分页池峰值
-SystemInformer/proctree.c,963,PhAddTreeNewColumnEx,3,marked,Non-paged pool,非分页池
-SystemInformer/proctree.c,964,PhAddTreeNewColumnEx,3,marked,Peak non-paged pool,非分页池峰值
-SystemInformer/proctree.c,965,PhAddTreeNewColumnEx,3,marked,Minimum working set,最小工作集
-SystemInformer/proctree.c,966,PhAddTreeNewColumnEx,3,marked,Maximum working set,最大工作集
-SystemInformer/proctree.c,967,PhAddTreeNewColumnEx,3,marked,Private bytes delta,私有字节数增量
-SystemInformer/proctree.c,968,PhAddTreeNewColumn,3,marked,Subsystem,子系统
-SystemInformer/proctree.c,969,PhAddTreeNewColumn,3,marked,Package name,程序包名称
-SystemInformer/proctree.c,970,PhAddTreeNewColumn,3,marked,App ID,应用 ID
-SystemInformer/proctree.c,971,PhAddTreeNewColumn,3,marked,DPI awareness,DPI 感知
-SystemInformer/proctree.c,972,PhAddTreeNewColumnEx,3,preserved,CF Guard,
-SystemInformer/proctree.c,973,PhAddTreeNewColumnEx,3,marked,Time stamp,时间戳
-SystemInformer/proctree.c,974,PhAddTreeNewColumnEx,3,marked,File modified time,文件修改时间
-SystemInformer/proctree.c,975,PhAddTreeNewColumnEx,3,marked,File size,文件大小
-SystemInformer/proctree.c,976,PhAddTreeNewColumnEx,3,marked,Subprocesses,子进程数
-SystemInformer/proctree.c,977,PhAddTreeNewColumnEx,3,marked,Job Object ID,作业对象 ID
-SystemInformer/proctree.c,978,PhAddTreeNewColumnEx,3,marked,Protection,保护
-SystemInformer/proctree.c,979,PhAddTreeNewColumnEx,3,marked,Desktop,桌面
-SystemInformer/proctree.c,980,PhAddTreeNewColumnEx,3,marked,Critical,关键
-SystemInformer/proctree.c,981,PhAddTreeNewColumnEx,3,marked,PID (Hex),PID（十六进制）
-SystemInformer/proctree.c,982,PhAddTreeNewColumnEx,3,marked,CPU (relative),CPU（相对）
-SystemInformer/proctree.c,983,PhAddTreeNewColumnEx,3,preserved,CET,
-SystemInformer/proctree.c,984,PhAddTreeNewColumnEx,3,marked,Image coherency,映像一致性
-SystemInformer/proctree.c,985,PhAddTreeNewColumnEx,3,marked,Error mode,错误模式
-SystemInformer/proctree.c,986,PhAddTreeNewColumnEx,3,marked,Code page,代码页
-SystemInformer/proctree.c,987,PhAddTreeNewColumnEx2,3,marked,Timeline,时间线
-SystemInformer/proctree.c,988,PhAddTreeNewColumnEx,3,marked,Power throttling,电源节流
-SystemInformer/proctree.c,989,PhAddTreeNewColumnEx,3,marked,Architecture,体系结构
-SystemInformer/proctree.c,990,PhAddTreeNewColumn,3,marked,Parent PID,父进程 PID
-SystemInformer/proctree.c,991,PhAddTreeNewColumn,3,marked,Parent console PID,父控制台 PID
-SystemInformer/proctree.c,992,PhAddTreeNewColumnEx,3,marked,Shared commit,共享提交量
-SystemInformer/proctree.c,993,PhAddTreeNewColumnEx,3,marked,Priority boost,优先级提升
-SystemInformer/proctree.c,994,PhAddTreeNewColumnEx,3,marked,CPU (average),CPU（平均）
-SystemInformer/proctree.c,995,PhAddTreeNewColumnEx,3,marked,CPU (kernel),CPU（内核）
-SystemInformer/proctree.c,996,PhAddTreeNewColumnEx,3,marked,CPU (user),CPU（用户）
-SystemInformer/proctree.c,997,PhAddTreeNewColumn,3,marked,Granted access (symbolic),已授予访问权限（符号）
-SystemInformer/proctree.c,998,PhAddTreeNewColumn,3,marked,Thread local storage,线程本地存储
-SystemInformer/proctree.c,999,PhAddTreeNewColumnEx,3,marked,References,引用
-SystemInformer/proctree.c,1000,PhAddTreeNewColumn,3,marked,PID (LXSS),进程 ID (LXSS)
-SystemInformer/proctree.c,1001,PhAddTreeNewColumn,3,marked,Start key,启动键
-SystemInformer/proctree.c,1002,PhAddTreeNewColumn,3,marked,Mitigation policies,缓解策略
-SystemInformer/proctree.c,1003,PhAddTreeNewColumn,3,marked,Services,服务
-SystemInformer/proctree.c,1004,PhAddTreeNewColumn,3,marked,Short user name,短用户名
-SystemInformer/proctree.c,1005,PhAddTreeNewColumn,3,marked,Current directory,当前目录
-SystemInformer/proctree.c,4852,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/proctree.c,4860,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/proctree.c,4868,PhInitializeStringRef,1,preserved,ASLR,
-SystemInformer/proctree.c,4948,PhInitializeStringRef,1,marked,Not responding,无响应
-SystemInformer/proctree.c,4948,PhInitializeStringRef,1,marked,Running,正在运行
-SystemInformer/proctree.c,5015,PhInitializeStringRef,1,marked,Virtualized,已虚拟化
-SystemInformer/proctree.c,5198,PhInitializeStringRef,1,preserved,Windows 10,
-SystemInformer/proctree.c,5201,PhInitializeStringRef,1,preserved,Windows 8.1,
-SystemInformer/proctree.c,5204,PhInitializeStringRef,1,preserved,Windows 8,
-SystemInformer/proctree.c,5207,PhInitializeStringRef,1,preserved,Windows 7,
-SystemInformer/proctree.c,5210,PhInitializeStringRef,1,preserved,Windows Vista,
-SystemInformer/proctree.c,5213,PhInitializeStringRef,1,preserved,Windows XP,
-SystemInformer/proctree.c,5323,PhInitializeStringRef,1,marked,Native,原生
-SystemInformer/proctree.c,5326,PhInitializeStringRef,1,preserved,Windows,窗口
-SystemInformer/proctree.c,5329,PhInitializeStringRef,1,marked,Console,控制台
-SystemInformer/proctree.c,5332,PhInitializeStringRef,1,preserved,OS/2,
-SystemInformer/proctree.c,5335,PhInitializeStringRef,1,preserved,POSIX,
-SystemInformer/proctree.c,5338,PhInitializeStringRef,1,marked,Unknown,未知
-SystemInformer/proctree.c,5361,PhInitializeStringRef,1,marked,Unaware,不感知
-SystemInformer/proctree.c,5364,PhInitializeStringRef,1,marked,System aware,系统感知
-SystemInformer/proctree.c,5367,PhInitializeStringRef,1,marked,Per-monitor aware,每显示器感知
-SystemInformer/proctree.c,5370,PhInitializeStringRef,1,marked,Per-monitor V2,每显示器 V2
-SystemInformer/proctree.c,5373,PhInitializeStringRef,1,marked,Unaware (GDI scaled),不感知（GDI 缩放）
-SystemInformer/proctree.c,5381,PhInitializeStringRef,1,marked,XF Guard (audit),XF Guard（审核）
-SystemInformer/proctree.c,5383,PhInitializeStringRef,1,preserved,XF Guard,
-SystemInformer/proctree.c,5385,PhInitializeStringRef,1,preserved,CF Guard,
-SystemInformer/proctree.c,5478,PhInitializeStringRef,1,marked,Critical,关键
-SystemInformer/proctree.c,5524,PhInitializeStringRef,1,preserved,CET,
-SystemInformer/proctree.c,5534,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
-SystemInformer/proctree.c,5540,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
-SystemInformer/proctree.c,5598,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/proctree.c,5614,PhInitializeStringRef,1,preserved,x86,
-SystemInformer/proctree.c,5618,PhInitializeStringRef,1,preserved,x64 (ARM64X),
-SystemInformer/proctree.c,5618,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5620,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5624,PhInitializeStringRef,1,preserved,ARM,
-SystemInformer/proctree.c,5628,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
-SystemInformer/proctree.c,5628,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5630,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5640,PhInitializeStringRef,1,preserved,x86,
-SystemInformer/proctree.c,5644,PhInitializeStringRef,1,preserved,x64 (ARM64X),
-SystemInformer/proctree.c,5644,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5646,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5650,PhInitializeStringRef,1,preserved,ARM,
-SystemInformer/proctree.c,5654,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
-SystemInformer/proctree.c,5654,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5656,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5702,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/proctree.c,7353,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
-SystemInformer/proctree.c,7354,PhShowInformation2,2,preserved,%s,
-SystemInformer/proctree.c,7355,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
+SystemInformer/proctree.c,904,PhAddTreeNewColumn,3,marked,Name,名称
+SystemInformer/proctree.c,905,PhAddTreeNewColumn,3,preserved,PID,
+SystemInformer/proctree.c,906,PhAddTreeNewColumnEx,3,preserved,CPU,
+SystemInformer/proctree.c,907,PhAddTreeNewColumnEx,3,marked,I/O total rate,I/O 总速率
+SystemInformer/proctree.c,908,PhAddTreeNewColumnEx,3,marked,Private bytes,私有字节数
+SystemInformer/proctree.c,909,PhAddTreeNewColumn,3,marked,User name,用户名
+SystemInformer/proctree.c,910,PhAddTreeNewColumn,3,marked,Description,描述
+SystemInformer/proctree.c,913,PhAddTreeNewColumn,3,marked,Company name,公司名称
+SystemInformer/proctree.c,914,PhAddTreeNewColumn,3,marked,Version,版本
+SystemInformer/proctree.c,915,PhAddTreeNewColumn,3,marked,File name,文件名
+SystemInformer/proctree.c,916,PhAddTreeNewColumn,3,marked,Command line,命令行
+SystemInformer/proctree.c,917,PhAddTreeNewColumnEx,3,marked,Peak private bytes,私有字节数峰值
+SystemInformer/proctree.c,918,PhAddTreeNewColumnEx,3,marked,Working set,工作集
+SystemInformer/proctree.c,919,PhAddTreeNewColumnEx,3,marked,Peak working set,工作集峰值
+SystemInformer/proctree.c,920,PhAddTreeNewColumnEx,3,marked,Private WS,私有工作集
+SystemInformer/proctree.c,921,PhAddTreeNewColumnEx,3,marked,Shared WS,共享工作集
+SystemInformer/proctree.c,922,PhAddTreeNewColumnEx,3,marked,Shareable WS,可共享工作集
+SystemInformer/proctree.c,923,PhAddTreeNewColumnEx,3,marked,Virtual size,虚拟大小
+SystemInformer/proctree.c,924,PhAddTreeNewColumnEx,3,marked,Peak virtual size,虚拟大小峰值
+SystemInformer/proctree.c,925,PhAddTreeNewColumnEx,3,marked,Page faults,缺页次数
+SystemInformer/proctree.c,926,PhAddTreeNewColumn,3,marked,Session ID,会话 ID
+SystemInformer/proctree.c,927,PhAddTreeNewColumnEx,3,marked,Priority class,优先级类别
+SystemInformer/proctree.c,928,PhAddTreeNewColumnEx,3,marked,Base priority,基本优先级
+SystemInformer/proctree.c,931,PhAddTreeNewColumnEx,3,marked,Threads,线程
+SystemInformer/proctree.c,932,PhAddTreeNewColumnEx,3,marked,Handles,句柄
+SystemInformer/proctree.c,933,PhAddTreeNewColumnEx,3,marked,GDI handles,GDI 句柄
+SystemInformer/proctree.c,934,PhAddTreeNewColumnEx,3,marked,USER handles,USER 句柄
+SystemInformer/proctree.c,935,PhAddTreeNewColumnEx,3,marked,I/O read+other rate,I/O 读取及其他速率
+SystemInformer/proctree.c,936,PhAddTreeNewColumnEx,3,marked,I/O write rate,I/O 写入速率
+SystemInformer/proctree.c,937,PhAddTreeNewColumn,3,marked,Integrity,完整性
+SystemInformer/proctree.c,938,PhAddTreeNewColumnEx,3,marked,I/O priority,I/O 优先级
+SystemInformer/proctree.c,939,PhAddTreeNewColumnEx,3,marked,Page priority,页面优先级
+SystemInformer/proctree.c,940,PhAddTreeNewColumnEx,3,marked,Start time,启动时间
+SystemInformer/proctree.c,941,PhAddTreeNewColumnEx,3,marked,Total CPU time,总 CPU 时间
+SystemInformer/proctree.c,942,PhAddTreeNewColumnEx,3,marked,Kernel CPU time,内核 CPU 时间
+SystemInformer/proctree.c,943,PhAddTreeNewColumnEx,3,marked,User CPU time,用户 CPU 时间
+SystemInformer/proctree.c,944,PhAddTreeNewColumn,3,marked,Verification status,验证状态
+SystemInformer/proctree.c,945,PhAddTreeNewColumn,3,marked,Verified signer,已验证签名者
+SystemInformer/proctree.c,946,PhAddTreeNewColumnEx,3,preserved,ASLR,
+SystemInformer/proctree.c,947,PhAddTreeNewColumn,3,marked,Relative start time,相对启动时间
+SystemInformer/proctree.c,948,PhAddTreeNewColumn,3,marked,Bits,位数
+SystemInformer/proctree.c,949,PhAddTreeNewColumnEx,3,marked,Elevation,权限提升
+SystemInformer/proctree.c,950,PhAddTreeNewColumn,3,marked,Window title,窗口标题
+SystemInformer/proctree.c,951,PhAddTreeNewColumnEx,3,marked,Window status,窗口状态
+SystemInformer/proctree.c,952,PhAddTreeNewColumnEx,3,marked,Cycles,周期数
+SystemInformer/proctree.c,953,PhAddTreeNewColumnEx,3,marked,Cycles delta,周期数增量
+SystemInformer/proctree.c,954,PhAddTreeNewColumnEx2,3,marked,CPU history,CPU 历史
+SystemInformer/proctree.c,955,PhAddTreeNewColumnEx2,3,marked,Private bytes history,私有字节数历史
+SystemInformer/proctree.c,956,PhAddTreeNewColumnEx2,3,marked,I/O history,I/O 历史
+SystemInformer/proctree.c,957,PhAddTreeNewColumn,3,preserved,DEP,
+SystemInformer/proctree.c,958,PhAddTreeNewColumnEx,3,marked,Virtualized,已虚拟化
+SystemInformer/proctree.c,959,PhAddTreeNewColumnEx,3,marked,Context switches,上下文切换
+SystemInformer/proctree.c,960,PhAddTreeNewColumnEx,3,marked,Context switches delta,上下文切换增量
+SystemInformer/proctree.c,961,PhAddTreeNewColumnEx,3,marked,Page faults delta,缺页次数增量
+SystemInformer/proctree.c,964,PhAddTreeNewColumnEx,3,marked,I/O reads,I/O 读取次数
+SystemInformer/proctree.c,965,PhAddTreeNewColumnEx,3,marked,I/O writes,I/O 写入次数
+SystemInformer/proctree.c,966,PhAddTreeNewColumnEx,3,marked,I/O other,I/O 其他操作
+SystemInformer/proctree.c,967,PhAddTreeNewColumnEx,3,marked,I/O read bytes,I/O 读取字节数
+SystemInformer/proctree.c,968,PhAddTreeNewColumnEx,3,marked,I/O write bytes,I/O 写入字节数
+SystemInformer/proctree.c,969,PhAddTreeNewColumnEx,3,marked,I/O other bytes,I/O 其他字节数
+SystemInformer/proctree.c,970,PhAddTreeNewColumnEx,3,marked,I/O total bytes,I/O 总字节数
+SystemInformer/proctree.c,971,PhAddTreeNewColumnEx,3,marked,I/O reads delta,I/O 读取次数增量
+SystemInformer/proctree.c,972,PhAddTreeNewColumnEx,3,marked,I/O writes delta,I/O 写入次数增量
+SystemInformer/proctree.c,973,PhAddTreeNewColumnEx,3,marked,I/O other delta,I/O 其他操作增量
+SystemInformer/proctree.c,976,PhAddTreeNewColumn,3,marked,OS context,操作系统上下文
+SystemInformer/proctree.c,977,PhAddTreeNewColumnEx,3,marked,Paged pool,分页池
+SystemInformer/proctree.c,978,PhAddTreeNewColumnEx,3,marked,Peak paged pool,分页池峰值
+SystemInformer/proctree.c,979,PhAddTreeNewColumnEx,3,marked,Non-paged pool,非分页池
+SystemInformer/proctree.c,980,PhAddTreeNewColumnEx,3,marked,Peak non-paged pool,非分页池峰值
+SystemInformer/proctree.c,981,PhAddTreeNewColumnEx,3,marked,Minimum working set,最小工作集
+SystemInformer/proctree.c,982,PhAddTreeNewColumnEx,3,marked,Maximum working set,最大工作集
+SystemInformer/proctree.c,983,PhAddTreeNewColumnEx,3,marked,Private bytes delta,私有字节数增量
+SystemInformer/proctree.c,984,PhAddTreeNewColumn,3,marked,Subsystem,子系统
+SystemInformer/proctree.c,985,PhAddTreeNewColumn,3,marked,Package name,程序包名称
+SystemInformer/proctree.c,986,PhAddTreeNewColumn,3,marked,App ID,应用 ID
+SystemInformer/proctree.c,987,PhAddTreeNewColumn,3,marked,DPI awareness,DPI 感知
+SystemInformer/proctree.c,988,PhAddTreeNewColumnEx,3,preserved,CF Guard,
+SystemInformer/proctree.c,989,PhAddTreeNewColumnEx,3,marked,Time stamp,时间戳
+SystemInformer/proctree.c,990,PhAddTreeNewColumnEx,3,marked,File modified time,文件修改时间
+SystemInformer/proctree.c,991,PhAddTreeNewColumnEx,3,marked,File size,文件大小
+SystemInformer/proctree.c,992,PhAddTreeNewColumnEx,3,marked,Subprocesses,子进程数
+SystemInformer/proctree.c,993,PhAddTreeNewColumnEx,3,marked,Job Object ID,作业对象 ID
+SystemInformer/proctree.c,994,PhAddTreeNewColumnEx,3,marked,Protection,保护
+SystemInformer/proctree.c,995,PhAddTreeNewColumnEx,3,marked,Desktop,桌面
+SystemInformer/proctree.c,996,PhAddTreeNewColumnEx,3,marked,Critical,关键
+SystemInformer/proctree.c,997,PhAddTreeNewColumnEx,3,marked,PID (Hex),PID（十六进制）
+SystemInformer/proctree.c,998,PhAddTreeNewColumnEx,3,marked,CPU (relative),CPU（相对）
+SystemInformer/proctree.c,999,PhAddTreeNewColumnEx,3,preserved,CET,
+SystemInformer/proctree.c,1000,PhAddTreeNewColumnEx,3,marked,Image coherency,映像一致性
+SystemInformer/proctree.c,1001,PhAddTreeNewColumnEx,3,marked,Error mode,错误模式
+SystemInformer/proctree.c,1002,PhAddTreeNewColumnEx,3,marked,Code page,代码页
+SystemInformer/proctree.c,1003,PhAddTreeNewColumnEx2,3,marked,Timeline,时间线
+SystemInformer/proctree.c,1004,PhAddTreeNewColumnEx,3,marked,Power throttling,电源节流
+SystemInformer/proctree.c,1005,PhAddTreeNewColumnEx,3,marked,Architecture,体系结构
+SystemInformer/proctree.c,1006,PhAddTreeNewColumn,3,marked,Parent PID,父进程 PID
+SystemInformer/proctree.c,1007,PhAddTreeNewColumn,3,marked,Parent console PID,父控制台 PID
+SystemInformer/proctree.c,1008,PhAddTreeNewColumnEx,3,marked,Shared commit,共享提交量
+SystemInformer/proctree.c,1009,PhAddTreeNewColumnEx,3,marked,Priority boost,优先级提升
+SystemInformer/proctree.c,1010,PhAddTreeNewColumnEx,3,marked,CPU (average),CPU（平均）
+SystemInformer/proctree.c,1011,PhAddTreeNewColumnEx,3,marked,CPU (kernel),CPU（内核）
+SystemInformer/proctree.c,1012,PhAddTreeNewColumnEx,3,marked,CPU (user),CPU（用户）
+SystemInformer/proctree.c,1013,PhAddTreeNewColumn,3,marked,Granted access (symbolic),已授予访问权限（符号）
+SystemInformer/proctree.c,1014,PhAddTreeNewColumn,3,marked,Thread local storage,线程本地存储
+SystemInformer/proctree.c,1015,PhAddTreeNewColumnEx,3,marked,References,引用
+SystemInformer/proctree.c,1016,PhAddTreeNewColumn,3,marked,PID (LXSS),进程 ID (LXSS)
+SystemInformer/proctree.c,1017,PhAddTreeNewColumn,3,marked,Start key,启动键
+SystemInformer/proctree.c,1018,PhAddTreeNewColumn,3,marked,Mitigation policies,缓解策略
+SystemInformer/proctree.c,1019,PhAddTreeNewColumn,3,marked,Services,服务
+SystemInformer/proctree.c,1020,PhAddTreeNewColumn,3,marked,Short user name,短用户名
+SystemInformer/proctree.c,1021,PhAddTreeNewColumn,3,marked,Current directory,当前目录
+SystemInformer/proctree.c,4873,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/proctree.c,4881,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/proctree.c,4889,PhInitializeStringRef,1,preserved,ASLR,
+SystemInformer/proctree.c,4969,PhInitializeStringRef,1,marked,Not responding,无响应
+SystemInformer/proctree.c,4969,PhInitializeStringRef,1,marked,Running,正在运行
+SystemInformer/proctree.c,5036,PhInitializeStringRef,1,marked,Virtualized,已虚拟化
+SystemInformer/proctree.c,5219,PhInitializeStringRef,1,preserved,Windows 10,
+SystemInformer/proctree.c,5222,PhInitializeStringRef,1,preserved,Windows 8.1,
+SystemInformer/proctree.c,5225,PhInitializeStringRef,1,preserved,Windows 8,
+SystemInformer/proctree.c,5228,PhInitializeStringRef,1,preserved,Windows 7,
+SystemInformer/proctree.c,5231,PhInitializeStringRef,1,preserved,Windows Vista,
+SystemInformer/proctree.c,5234,PhInitializeStringRef,1,preserved,Windows XP,
+SystemInformer/proctree.c,5344,PhInitializeStringRef,1,marked,Native,原生
+SystemInformer/proctree.c,5347,PhInitializeStringRef,1,preserved,Windows,窗口
+SystemInformer/proctree.c,5350,PhInitializeStringRef,1,marked,Console,控制台
+SystemInformer/proctree.c,5353,PhInitializeStringRef,1,preserved,OS/2,
+SystemInformer/proctree.c,5356,PhInitializeStringRef,1,preserved,POSIX,
+SystemInformer/proctree.c,5359,PhInitializeStringRef,1,marked,Unknown,未知
+SystemInformer/proctree.c,5382,PhInitializeStringRef,1,marked,Unaware,不感知
+SystemInformer/proctree.c,5385,PhInitializeStringRef,1,marked,System aware,系统感知
+SystemInformer/proctree.c,5388,PhInitializeStringRef,1,marked,Per-monitor aware,每显示器感知
+SystemInformer/proctree.c,5391,PhInitializeStringRef,1,marked,Per-monitor V2,每显示器 V2
+SystemInformer/proctree.c,5394,PhInitializeStringRef,1,marked,Unaware (GDI scaled),不感知（GDI 缩放）
+SystemInformer/proctree.c,5402,PhInitializeStringRef,1,marked,XF Guard (audit),XF Guard（审核）
+SystemInformer/proctree.c,5404,PhInitializeStringRef,1,preserved,XF Guard,
+SystemInformer/proctree.c,5406,PhInitializeStringRef,1,preserved,CF Guard,
+SystemInformer/proctree.c,5499,PhInitializeStringRef,1,marked,Critical,关键
+SystemInformer/proctree.c,5545,PhInitializeStringRef,1,preserved,CET,
+SystemInformer/proctree.c,5555,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
+SystemInformer/proctree.c,5561,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
+SystemInformer/proctree.c,5619,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/proctree.c,5635,PhInitializeStringRef,1,preserved,x86,
+SystemInformer/proctree.c,5639,PhInitializeStringRef,1,preserved,x64 (ARM64X),
+SystemInformer/proctree.c,5639,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5641,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5645,PhInitializeStringRef,1,preserved,ARM,
+SystemInformer/proctree.c,5649,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
+SystemInformer/proctree.c,5649,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5651,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5661,PhInitializeStringRef,1,preserved,x86,
+SystemInformer/proctree.c,5665,PhInitializeStringRef,1,preserved,x64 (ARM64X),
+SystemInformer/proctree.c,5665,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5667,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5671,PhInitializeStringRef,1,preserved,ARM,
+SystemInformer/proctree.c,5675,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
+SystemInformer/proctree.c,5675,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5677,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5723,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/proctree.c,7380,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
+SystemInformer/proctree.c,7381,PhShowInformation2,2,preserved,%s,
+SystemInformer/proctree.c,7382,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
 SystemInformer/prpgenv.c,775,PhShowConfirmMessage,1,marked,edit,编辑
 SystemInformer/prpgenv.c,776,PhShowConfirmMessage,2,marked,the selected environment variable,选定的环境变量
 SystemInformer/prpgenv.c,777,PhShowConfirmMessage,3,marked,Some programs may restrict access or ban your account when editing the environment variable(s) of the process.,编辑进程环境变量可能导致某些程序限制访问或封禁您的账户。

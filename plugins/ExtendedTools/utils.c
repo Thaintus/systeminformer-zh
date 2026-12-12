@@ -32,6 +32,25 @@ DEFINE_GUID(DXCORE_HARDWARE_TYPE_ATTRIBUTE_MEDIA_ACCELERATOR, 0x66bdb96a, 0x50b,
 static typeof(&D3DKMTEnumProcesses) D3DKMTEnumProcesses_I = NULL;
 static typeof(&D3DKMTGetProcessList) D3DKMTGetProcessList_I = NULL;
 
+static SIZE_T EtpFormatCellText(
+    _In_reads_(Count) PPH_FORMAT Format,
+    _In_ ULONG Count,
+    _Inout_ PWSTR *Buffer
+    )
+{
+    const SIZE_T capacity = 64 * sizeof(WCHAR);
+    SIZE_T returnLength;
+
+    // Allocate only for columns that produce text, then reuse across refreshes.
+    if (!*Buffer)
+        *Buffer = PhAllocate(capacity);
+
+    if (PhFormatToBuffer(Format, Count, *Buffer, capacity, &returnLength))
+        return returnLength - sizeof(UNICODE_NULL);
+
+    return 0;
+}
+
 VOID EtFormatToBuffer(
     _In_reads_(Count) PPH_FORMAT Format,
     _In_ ULONG Count,
@@ -39,12 +58,7 @@ VOID EtFormatToBuffer(
     _In_ PPH_PLUGIN_TREENEW_MESSAGE Message
     )
 {
-    SIZE_T returnLength;
-
-    if (PhFormatToBuffer(Format, Count, Block->TextCache[Message->SubId], sizeof(Block->TextCache[Message->SubId]), &returnLength))
-        Block->TextCacheLength[Message->SubId] = returnLength - sizeof(UNICODE_NULL);
-    else
-        Block->TextCacheLength[Message->SubId] = 0;
+    Block->TextCacheLength[Message->SubId] = EtpFormatCellText(Format, Count, &Block->TextCache[Message->SubId]);
 }
 
 VOID EtFormatToBufferNetwork(
@@ -54,12 +68,7 @@ VOID EtFormatToBufferNetwork(
     _In_ PPH_PLUGIN_TREENEW_MESSAGE Message
     )
 {
-    SIZE_T returnLength;
-
-    if (PhFormatToBuffer(Format, Count, Block->TextCache[Message->SubId], sizeof(Block->TextCache[Message->SubId]), &returnLength))
-        Block->TextCacheLength[Message->SubId] = returnLength - sizeof(UNICODE_NULL);
-    else
-        Block->TextCacheLength[Message->SubId] = 0;
+    Block->TextCacheLength[Message->SubId] = EtpFormatCellText(Format, Count, &Block->TextCache[Message->SubId]);
 }
 
 VOID EtFormatInt64(

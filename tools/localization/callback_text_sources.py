@@ -12,7 +12,7 @@ from ui_strings import TOKEN,source_files
 
 MESSAGES={'SysInfoGraphDrawPanel','MiListSectionGetUsageText','MiListSectionGetTitleText'}
 FUNCTIONS={'SystemInformer/miniinfo.c':{'PhMipGraphsCreateRowNode','PhMipGraphsInitializeRows',
-    'PhMipListSectionTreeNewCallback','PhpMipDrawFloatingBallGraphCard','PhMipGraphsFormatTooltipCpu'}}
+    'PhMipListSectionTreeNewCallback','PhpMipDrawFloatingBallGraphCard','PhMipGraphsInitCpuFormat','PhMipGraphsFormatTooltipCpu'}}
 
 
 def braced(source,start):

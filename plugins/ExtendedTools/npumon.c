@@ -875,19 +875,6 @@ VOID NTAPI EtNpuProcessesUpdatedCallback(
                 block->NpuDedicatedCommitted = 0;
                 block->NpuSharedCommitted = 0;
             }
-
-            if (runCount != 0)
-            {
-                block->NpuCurrentUsage = block->NpuNodeUtilization;
-                block->NpuCurrentMemUsage = (ULONG)(block->NpuDedicatedUsage / PAGE_SIZE);
-                block->NpuCurrentMemSharedUsage = (ULONG)(block->NpuSharedUsage / PAGE_SIZE);
-                block->NpuCurrentCommitUsage = (ULONG)(block->NpuCommitUsage / PAGE_SIZE);
-
-                ET_CIRCULAR_BUFFER_ADD_FLOAT(&block->NpuHistory, block->NpuCurrentUsage);
-                ET_CIRCULAR_BUFFER_ADD_ULONG(&block->NpuMemoryHistory, block->NpuCurrentMemUsage);
-                ET_CIRCULAR_BUFFER_ADD_ULONG(&block->NpuMemorySharedHistory, block->NpuCurrentMemSharedUsage);
-                ET_CIRCULAR_BUFFER_ADD_ULONG(&block->NpuCommittedHistory, block->NpuCurrentCommitUsage);
-            }
         }
         else
         {
@@ -898,32 +885,22 @@ VOID NTAPI EtNpuProcessesUpdatedCallback(
             {
                 block->NpuNodeUtilization = (FLOAT)(block->NpuRunningTimeDelta.Delta / elapsedTime);
 
-                //for (i = 0; i < EtNpuTotalNodeCount; i++)
-                //{
-                //    FLOAT usage = (FLOAT)(block->NpuTotalRunningTimeDelta[i].Delta / elapsedTime);
-                //
-                //    if (usage > block->NpuNodeUtilization)
-                //    {
-                //        block->NpuNodeUtilization = usage;
-                //    }
-                //}
-
                 if (block->NpuNodeUtilization > 1)
                     block->NpuNodeUtilization = 1;
-
-                if (runCount != 0)
-                {
-                    block->NpuCurrentUsage = block->NpuNodeUtilization;
-                    block->NpuCurrentMemUsage = (ULONG)(block->NpuDedicatedUsage / PAGE_SIZE);
-                    block->NpuCurrentMemSharedUsage = (ULONG)(block->NpuSharedUsage / PAGE_SIZE);
-                    block->NpuCurrentCommitUsage = (ULONG)(block->NpuCommitUsage / PAGE_SIZE);
-
-                    PhAddItemCircularBuffer_FLOAT(&block->NpuHistory, block->NpuCurrentUsage);
-                    PhAddItemCircularBuffer_ULONG(&block->NpuMemoryHistory, block->NpuCurrentMemUsage);
-                    PhAddItemCircularBuffer_ULONG(&block->NpuMemorySharedHistory, block->NpuCurrentMemSharedUsage);
-                    PhAddItemCircularBuffer_ULONG(&block->NpuCommittedHistory, block->NpuCurrentCommitUsage);
-                }
             }
+        }
+
+        if (EtNpuD3DEnabled || elapsedTime != 0)
+        {
+            block->NpuCurrentUsage = block->NpuNodeUtilization;
+            block->NpuCurrentMemUsage = (ULONG)(block->NpuDedicatedUsage / PAGE_SIZE);
+            block->NpuCurrentMemSharedUsage = (ULONG)(block->NpuSharedUsage / PAGE_SIZE);
+            block->NpuCurrentCommitUsage = (ULONG)(block->NpuCommitUsage / PAGE_SIZE);
+
+            ET_CIRCULAR_BUFFER_ADD_FLOAT(&block->NpuHistory, block->NpuCurrentUsage);
+            ET_CIRCULAR_BUFFER_ADD_ULONG(&block->NpuMemoryHistory, block->NpuCurrentMemUsage);
+            ET_CIRCULAR_BUFFER_ADD_ULONG(&block->NpuMemorySharedHistory, block->NpuCurrentMemSharedUsage);
+            ET_CIRCULAR_BUFFER_ADD_ULONG(&block->NpuCommittedHistory, block->NpuCurrentCommitUsage);
         }
 
         if (maxNodeValue < block->NpuNodeUtilization)

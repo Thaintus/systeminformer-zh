@@ -10,6 +10,45 @@
  */
 
 #include "tests.h"
+#include <circbuf.h>
+
+static VOID Test_circular_buffer_resize(
+    VOID
+    )
+{
+    PH_CIRCULAR_BUFFER_ULONG buffer;
+    FLOAT converted[4] = { 0 };
+    ULONG oldValue;
+
+    PhInitializeCircularBuffer_ULONG(&buffer, 2);
+    PhResizeCircularBuffer_ULONG(&buffer, 4);
+    assert(buffer.Size == 4 && buffer.Count == 0);
+
+    PhAddItemCircularBuffer_ULONG(&buffer, 1);
+    PhAddItemCircularBuffer_ULONG(&buffer, 2);
+    PhResizeCircularBuffer_ULONG(&buffer, 8);
+    PhResizeCircularBuffer_ULONG(&buffer, 16); // Empty tail after the two valid items.
+    assert(buffer.Size == 16 && buffer.Count == 2);
+    assert(PhGetItemCircularBuffer_ULONG(&buffer, 0) == 2);
+    assert(PhGetItemCircularBuffer_ULONG(&buffer, 1) == 1);
+
+    oldValue = PhAddItemCircularBuffer2_ULONG(&buffer, 3);
+    assert(oldValue == 0);
+    PhCopyConvertCircularBufferULONG(&buffer, converted, RTL_NUMBER_OF(converted));
+    assert(converted[0] == 3 && converted[1] == 2 && converted[2] == 1 && converted[3] == 0);
+    PhResizeCircularBuffer_ULONG(&buffer, 2); // Newest two values straddle the wrap.
+    assert(buffer.Size == 2 && buffer.Count == 2);
+    assert(PhGetItemCircularBuffer_ULONG(&buffer, 0) == 3);
+    assert(PhGetItemCircularBuffer_ULONG(&buffer, 1) == 2);
+
+    oldValue = PhAddItemCircularBuffer2_ULONG(&buffer, 4);
+    assert(oldValue == 2);
+    PhResizeCircularBuffer_ULONG(&buffer, 8);
+    assert(buffer.Count == 2);
+    assert(PhGetItemCircularBuffer_ULONG(&buffer, 0) == 4);
+    assert(PhGetItemCircularBuffer_ULONG(&buffer, 1) == 3);
+    PhDeleteCircularBuffer_ULONG(&buffer);
+}
 
 static VOID Test_time(
     VOID
@@ -433,6 +472,7 @@ VOID Test_basesup(
     VOID
     )
 {
+    Test_circular_buffer_resize();
     Test_time();
     Test_stringz();
     Test_stringref();

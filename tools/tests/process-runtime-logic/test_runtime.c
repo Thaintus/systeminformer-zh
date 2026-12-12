@@ -26,6 +26,7 @@ typedef struct {
 } PH_HASHTABLE, *PPH_HASHTABLE;
 typedef struct { PPH_HASHTABLE Table; ULONG Index; } PH_HASHTABLE_ENUM_CONTEXT;
 typedef struct { LONG Width, Height; ULONG Step; } PH_GRAPH_DRAW_INFO;
+typedef struct _PH_LIST *PPH_LIST;
 typedef struct { FLOAT Offset; } PH_GRAPH_SCROLL_STATE;
 static PH_GRAPH_SCROLL_STATE ProcessTreeGraphScroll = { 0.75f };
 typedef struct { HDC Dc; } PH_TREENEW_CUSTOM_DRAW;
@@ -152,44 +153,68 @@ static NTSTATUS PhLookupSids(ULONG count, PSID *sids, PPH_STRING **names)
 typedef struct { ULONG Kind; PVOID Bits; LONG Width, Height; } MOCK_BITMAP;
 typedef struct { MOCK_BITMAP *Selected; } MOCK_DC;
 static MOCK_BITMAP StockBitmap = { 0, NULL, 0, 0 };
-static MOCK_DC *LiveDc;
+/* Resizing the ball holds the old and new pair of DCs until both DIBs are ready. */
+static MOCK_DC DcPool[4];
 static LONG DcAlive, BitmapAlive, DrawCalls, CreateCalls, GdiFailure;
+static ULONG SkipFaults;
 static LONG CachedGdiObjects;
+static BOOLEAN FailGdiCall(LONG failure)
+{
+    if (GdiFailure != failure) return FALSE;
+    if (SkipFaults) { SkipFaults--; return FALSE; }
+    GdiFailure = 0;
+    return TRUE;
+}
 static HDC MockCreateCompatibleDC(HDC reference)
 {
-    MOCK_DC *dc; (void)reference; CreateCalls++;
-    if (GdiFailure == 1) { GdiFailure = 0; return NULL; }
-    dc = malloc(sizeof(*dc)); assert(dc && !LiveDc); dc->Selected = &StockBitmap;
-    LiveDc = dc; DcAlive++; return (HDC)dc;
+    (void)reference; CreateCalls++;
+    if (FailGdiCall(1)) return NULL;
+    for (ULONG i = 0; i < ARRAYSIZE(DcPool); i++)
+    {
+        if (DcPool[i].Selected) continue;
+        DcPool[i].Selected = &StockBitmap;
+        DcAlive++; return (HDC)&DcPool[i];
+    }
+    abort();
 }
 static HBITMAP PhCreateDIBSection(HDC reference, ULONG flags, LONG width, LONG height, PVOID *bits)
 {
     MOCK_BITMAP *bitmap; (void)reference; assert(!flags && width > 0 && height > 0);
-    if (GdiFailure == 2) { GdiFailure = 0; return NULL; }
+    if (FailGdiCall(2)) return NULL;
     bitmap = malloc(sizeof(*bitmap)); assert(bitmap);
     *bitmap = (MOCK_BITMAP){ 1, calloc((SIZE_T)width * height, 4), width, height }; assert(bitmap->Bits);
-    *bits = GdiFailure == 3 ? NULL : bitmap->Bits;
-    if (GdiFailure == 3) GdiFailure = 0;
+    *bits = FailGdiCall(3) ? NULL : bitmap->Bits;
     BitmapAlive++; return (HBITMAP)bitmap;
 }
 static HBITMAP MockSelectBitmap(HDC context, HBITMAP handle)
 {
     MOCK_DC *dc = (MOCK_DC *)context; MOCK_BITMAP *bitmap = (MOCK_BITMAP *)handle;
-    MOCK_BITMAP *old; assert(dc == LiveDc && bitmap);
-    if (bitmap != &StockBitmap && (GdiFailure == 4 || GdiFailure == 5))
-    { LONG failure = GdiFailure; GdiFailure = 0; return failure == 4 ? NULL : (HBITMAP)HGDI_ERROR; }
+    MOCK_BITMAP *old; assert(dc && dc->Selected && bitmap);
+    if (bitmap != &StockBitmap && FailGdiCall(4)) return NULL;
+    if (bitmap != &StockBitmap && FailGdiCall(5)) return (HBITMAP)HGDI_ERROR;
     old = dc->Selected; dc->Selected = bitmap; return (HBITMAP)old;
 }
 static void MockDeleteBitmap(HBITMAP handle)
 {
     MOCK_BITMAP *bitmap = (MOCK_BITMAP *)handle;
-    assert(bitmap && bitmap != &StockBitmap && (!LiveDc || LiveDc->Selected != bitmap));
+    assert(bitmap && bitmap != &StockBitmap);
+    for (ULONG i = 0; i < ARRAYSIZE(DcPool); i++) assert(DcPool[i].Selected != bitmap);
     free(bitmap->Bits); bitmap->Bits = NULL; free(bitmap); BitmapAlive--;
 }
 static void MockDeleteDC(HDC context)
-{ assert((MOCK_DC *)context == LiveDc && LiveDc->Selected == &StockBitmap); free(LiveDc); LiveDc = NULL; DcAlive--; }
-static HBITMAP MockCreateCompatibleBitmap(HDC reference, LONG width, LONG height)
-{ PVOID bits; return PhCreateDIBSection(reference, 0, width, height, &bits); }
+{
+    MOCK_DC *dc = (MOCK_DC *)context;
+    assert(dc && dc->Selected == &StockBitmap);
+    dc->Selected = NULL; DcAlive--;
+}
+static HBITMAP MockCreateDIBSection(HDC dc, const BITMAPINFO *info, UINT usage, PVOID *bits, HANDLE section, DWORD offset)
+{
+    const BITMAPINFOHEADER *header = &info->bmiHeader;
+    assert(dc && ((MOCK_DC *)dc)->Selected == &StockBitmap && usage == DIB_RGB_COLORS && !section && !offset);
+    assert(header->biSize == sizeof(*header) && header->biPlanes == 1 && header->biBitCount == 32);
+    assert(header->biCompression == BI_RGB && header->biHeight == -header->biWidth);
+    return PhCreateDIBSection(dc, PHBF_DIB, header->biWidth, -header->biHeight, bits);
+}
 static HGDIOBJ MockSelectObject(HDC context, HGDIOBJ object)
 { return (HGDIOBJ)MockSelectBitmap(context, (HBITMAP)object); }
 static HGDIOBJ MockOwnedGdiObject(void)
@@ -207,7 +232,7 @@ static void MockDeleteObject(HGDIOBJ object)
 static void PhDrawGraphDirect(HDC context, PVOID bits, PH_GRAPH_DRAW_INFO *info)
 {
     MOCK_DC *dc = (MOCK_DC *)context;
-    assert(dc && dc == LiveDc && dc->Selected != &StockBitmap && dc->Selected->Bits == bits);
+    assert(dc && context == GraphContext && dc->Selected != &StockBitmap && dc->Selected->Bits == bits);
     assert(dc->Selected->Width == info->Width && dc->Selected->Height == info->Height);
     memset(bits, 0, (SIZE_T)info->Width * info->Height * 4); DrawCalls++;
 }
@@ -223,13 +248,13 @@ static void PhDrawGraphDirectEx(HDC context, PVOID bits, PH_GRAPH_DRAW_INFO *inf
     PhDrawGraphDirect(context, bits, info);
 }
 static void MockBitBlt(HDC target, LONG x, LONG y, LONG width, LONG height, HDC source, LONG sx, LONG sy, DWORD rop)
-{ (void)target; (void)x; (void)y; assert(width > 0 && height > 0 && source == (HDC)LiveDc && !sx && !sy && rop == SRCCOPY); }
+{ (void)target; (void)x; (void)y; assert(width > 0 && height > 0 && source == GraphContext && !sx && !sy && rop == SRCCOPY); }
 #define CreateCompatibleDC MockCreateCompatibleDC
 #define SelectBitmap MockSelectBitmap
 #define DeleteBitmap MockDeleteBitmap
 #define DeleteDC MockDeleteDC
 #define BitBlt MockBitBlt
-#define CreateCompatibleBitmap MockCreateCompatibleBitmap
+#define CreateDIBSection MockCreateDIBSection
 #define SelectObject MockSelectObject
 #define DeleteObject MockDeleteObject
 
@@ -263,48 +288,95 @@ static void GraphCases(void)
     puts("Graph: reuse, 5 allocation/selection faults, same-size retries and zero/negative dimensions passed");
 }
 
+static void MiniGraphCases(void)
+{
+    PH_MIP_GRAPHS_SECTION graphs = { 0 };
+    for (LONG failure = 1; failure <= 5; failure++)
+    {
+        LONG width = 240 + failure;
+        GdiFailure = failure;
+        PhMipGraphsEnsureGraphContext(&graphs, NULL, width, 80);
+        assert(!DcAlive && !BitmapAlive && !graphs.GraphContext && !graphs.GraphBits);
+        assert(!graphs.GraphBitmap && !graphs.GraphOldBitmap && !graphs.GraphContextWidth && !graphs.GraphContextHeight);
+        PhMipGraphsEnsureGraphContext(&graphs, NULL, width, 80);
+        assert(DcAlive == 1 && BitmapAlive == 1 && graphs.GraphBits && graphs.GraphContextWidth == width);
+        LONG creates = CreateCalls;
+        PhMipGraphsEnsureGraphContext(&graphs, NULL, width, 80);
+        assert(CreateCalls == creates);
+    }
+    PhMipGraphsDeleteGraphContext(&graphs);
+    PhMipGraphsDeleteGraphContext(&graphs);
+    assert(!DcAlive && !BitmapAlive);
+    puts("Mini graph: 5 allocation/selection faults, same-size retries, reuse and repeated release passed");
+}
+
+static void CheckFloatingCache(LONG diameter)
+{
+    MOCK_BITMAP *source = (MOCK_BITMAP *)PhFbpRender.Bitmap;
+    MOCK_BITMAP *output = (MOCK_BITMAP *)PhFbpRender.OutputBitmap;
+    assert(DcAlive == 2 && BitmapAlive == 2 && PhFbpRender.Diameter == diameter);
+    assert(source && output && source != output);
+    assert(((MOCK_DC *)PhFbpRender.Dc)->Selected == source && source->Bits == PhFbpRender.Bits);
+    assert(((MOCK_DC *)PhFbpRender.OutputDc)->Selected == output && output->Bits == PhFbpRender.OutputBits);
+    assert(source->Width == diameter && output->Width == diameter / FBP_RENDER_SCALE);
+}
+
 static void FloatingCacheCases(void)
 {
-    LONG faults[] = { 1, 2, 4, 5 };
-    assert(!LiveDc && !DcAlive && !BitmapAlive);
-    assert(PhpFbpPrepareRenderCache(NULL, 168));
-    assert(PhFbpRender.Dc && PhFbpRender.Bitmap && PhFbpRender.Diameter == 168);
-    HDC firstDc = PhFbpRender.Dc;
-    HBITMAP firstBitmap = PhFbpRender.Bitmap;
+    const LONG faults[] = { 1, 2, 4, 5 };
+    assert(!DcAlive && !BitmapAlive);
+    assert(PhpFbpPrepareRenderCache(168));
+    CheckFloatingCache(168);
     LONG creates = CreateCalls;
     for (ULONG i = 0; i < 1000; i++)
-        assert(PhpFbpPrepareRenderCache(NULL, 168));
-    assert(CreateCalls == creates && PhFbpRender.Dc == firstDc && PhFbpRender.Bitmap == firstBitmap);
-    assert(DcAlive == 1 && BitmapAlive == 1);
+        assert(PhpFbpPrepareRenderCache(168));
+    assert(CreateCalls == creates);
+    CheckFloatingCache(168);
     PhFbpRender.Valid = TRUE;
     PhFbpRender.Ring = (HPEN)MockOwnedGdiObject();
     PhFbpRender.Usage = (HPEN)MockOwnedGdiObject();
-    for (ULONG i = 0; i < 3; i++)
+    PhFbpRender.Divider = (HPEN)MockOwnedGdiObject();
+    PhFbpRender.Highlight = (HPEN)MockOwnedGdiObject();
+    PhFbpRender.SurfaceClip = (HRGN)MockOwnedGdiObject();
+    for (ULONG i = 0; i < ARRAYSIZE(PhFbpRender.Fonts); i++)
     {
         PhFbpRender.Fonts[i].Font = (HFONT)MockOwnedGdiObject();
         PhFbpRender.Fonts[i].FittedFont = (HFONT)MockOwnedGdiObject();
     }
-    assert(CachedGdiObjects == 8);
-    assert(PhpFbpPrepareRenderCache(NULL, 256));
-    assert(!CachedGdiObjects && !PhFbpRender.Valid && PhFbpRender.Diameter == 256);
-    assert(DcAlive == 1 && BitmapAlive == 1);
+    assert(CachedGdiObjects == 17);
+    HBITMAP firstBitmap = PhFbpRender.Bitmap, firstOutput = PhFbpRender.OutputBitmap;
+    for (ULONG i = 0; i < ARRAYSIZE(faults); i++)
+    {
+        for (ULONG surface = 0; surface < 2; surface++)
+        {
+            GdiFailure = faults[i]; SkipFaults = surface;
+            assert(!PhpFbpPrepareRenderCache(256));
+            assert(!GdiFailure && GetLastError() == ERROR_NOT_ENOUGH_MEMORY);
+            assert(PhFbpRender.Valid && CachedGdiObjects == 17);
+            assert(PhFbpRender.Bitmap == firstBitmap && PhFbpRender.OutputBitmap == firstOutput);
+            CheckFloatingCache(168);
+        }
+    }
+    assert(PhpFbpPrepareRenderCache(256));
+    CheckFloatingCache(256);
+    assert(!CachedGdiObjects && !PhFbpRender.Valid);
     PhpFbpReleaseRenderCache();
-    assert(!DcAlive && !BitmapAlive && !LiveDc && !PhFbpRender.Dc && !PhFbpRender.Bitmap);
+    assert(!DcAlive && !BitmapAlive && !PhFbpRender.Dc && !PhFbpRender.OutputDc);
     PhpFbpReleaseRenderCache(); // repeat destruction must be harmless
     for (ULONG i = 0; i < ARRAYSIZE(faults); i++)
     {
-        GdiFailure = faults[i];
-        assert(!PhpFbpPrepareRenderCache(NULL, 168));
-        assert(!DcAlive && !BitmapAlive && !PhFbpRender.Dc && !PhFbpRender.Bitmap);
-        assert(PhpFbpPrepareRenderCache(NULL, 168));
-        assert(DcAlive == 1 && BitmapAlive == 1);
-        GdiFailure = faults[i];
-        assert(!PhpFbpPrepareRenderCache(NULL, 256));
-        assert(!DcAlive && !BitmapAlive && !CachedGdiObjects);
-        assert(PhpFbpPrepareRenderCache(NULL, 256));
-        PhpFbpReleaseRenderCache();
+        for (ULONG surface = 0; surface < 2; surface++)
+        {
+            GdiFailure = faults[i]; SkipFaults = surface;
+            assert(!PhpFbpPrepareRenderCache(168));
+            assert(!GdiFailure && !DcAlive && !BitmapAlive && !PhFbpRender.Dc && !PhFbpRender.OutputDc);
+            assert(PhpFbpPrepareRenderCache(168));
+            CheckFloatingCache(168);
+            PhpFbpReleaseRenderCache();
+            assert(!DcAlive && !BitmapAlive);
+        }
     }
-    puts("Floating GDI cache: 1000 same-size reuses; resize/destruction releases bitmap/DC/8 owned objects; 4 allocation/selection faults on create and resize with retry passed");
+    puts("Floating GDI cache: 1000 reuses, two surfaces, 17 owned objects, failed resize preservation and retry passed");
 }
 static void NoObjects(void)
 { assert(!NamesAlive && !TablesAlive && !SidsAlive && !ArraysAlive && !PhpSidFullNameCacheHashtable && !SharedDepth && !ExclusiveDepth); }
@@ -383,7 +455,7 @@ int main(int argc, char **argv)
 {
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     assert(argc == 2);
-    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "graph")) { GraphCases(); FloatingCacheCases(); }
+    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "graph")) { GraphCases(); MiniGraphCases(); FloatingCacheCases(); }
     if (!strcmp(argv[1], "all") || !strcmp(argv[1], "sid")) SidCases();
     return 0;
 }

@@ -41,7 +41,7 @@ plugins/ExtendedTools/treeext.c,158,COLUMN_INFO.Text,connected-display-entry,Har
 plugins/ExtendedTools/treeext.c,159,COLUMN_INFO.Text,connected-display-entry,Peak threads,峰值线程数
 plugins/ExtendedTools/treeext.c,160,COLUMN_INFO.Text,connected-display-entry,GPU dedicated bytes (resident),GPU 专用字节数 (驻留)
 plugins/ExtendedTools/treeext.c,161,COLUMN_INFO.Text,connected-display-entry,GPU shared bytes (resident),GPU 共享字节数 (驻留)
-plugins/ExtendedTools/treeext.c,162,COLUMN_INFO.Text,needs-header-context-review,GPU engine,
+plugins/ExtendedTools/treeext.c,162,COLUMN_INFO.Text,connected-display-entry,GPU engine,GPU 引擎
 plugins/ExtendedTools/treeext.c,163,COLUMN_INFO.Text,connected-display-entry,Disk read rate,磁盘读取速率
 plugins/ExtendedTools/treeext.c,164,COLUMN_INFO.Text,connected-display-entry,Disk write rate,磁盘写入速率
 plugins/ExtendedTools/treeext.c,165,COLUMN_INFO.Text,connected-display-entry,Disk total rate,磁盘总速率
@@ -60,17 +60,17 @@ plugins/ExtendedTools/treeext.c,177,COLUMN_INFO.Text,connected-display-entry,Fir
 plugins/ExtendedTools/treeext.c,178,COLUMN_INFO.Text,connected-display-entry,Firewall blocks,防火墙阻止次数
 plugins/ExtendedTools/treeext.c,179,COLUMN_INFO.Text,connected-display-entry,Firewall allows delta,防火墙允许次数增量
 plugins/ExtendedTools/treeext.c,180,COLUMN_INFO.Text,connected-display-entry,Firewall blocks delta,防火墙阻止次数增量
-plugins/ExtendedTools/treeext.c,2121,COLUMN_INFO.Text,connected-display-entry,Receives,接收次数
-plugins/ExtendedTools/treeext.c,2122,COLUMN_INFO.Text,connected-display-entry,Sends,发送次数
-plugins/ExtendedTools/treeext.c,2123,COLUMN_INFO.Text,connected-display-entry,Receive bytes,接收字节数
-plugins/ExtendedTools/treeext.c,2124,COLUMN_INFO.Text,connected-display-entry,Send bytes,发送字节数
-plugins/ExtendedTools/treeext.c,2125,COLUMN_INFO.Text,connected-display-entry,Total bytes,总字节数
-plugins/ExtendedTools/treeext.c,2126,COLUMN_INFO.Text,connected-display-entry,Receives delta,接收次数增量
-plugins/ExtendedTools/treeext.c,2127,COLUMN_INFO.Text,connected-display-entry,Sends delta,发送次数增量
-plugins/ExtendedTools/treeext.c,2128,COLUMN_INFO.Text,connected-display-entry,Receive bytes delta,接收字节数增量
-plugins/ExtendedTools/treeext.c,2129,COLUMN_INFO.Text,connected-display-entry,Send bytes delta,发送字节数增量
-plugins/ExtendedTools/treeext.c,2130,COLUMN_INFO.Text,connected-display-entry,Total bytes delta,总字节数增量
-plugins/ExtendedTools/treeext.c,2131,COLUMN_INFO.Text,connected-display-entry,Firewall status,防火墙状态
-plugins/ExtendedTools/treeext.c,2132,COLUMN_INFO.Text,connected-display-entry,Receive rate,接收速率
-plugins/ExtendedTools/treeext.c,2133,COLUMN_INFO.Text,connected-display-entry,Send rate,发送速率
-plugins/ExtendedTools/treeext.c,2134,COLUMN_INFO.Text,connected-display-entry,Total rate,总速率
+plugins/ExtendedTools/treeext.c,2083,COLUMN_INFO.Text,connected-display-entry,Receives,接收次数
+plugins/ExtendedTools/treeext.c,2084,COLUMN_INFO.Text,connected-display-entry,Sends,发送次数
+plugins/ExtendedTools/treeext.c,2085,COLUMN_INFO.Text,connected-display-entry,Receive bytes,接收字节数
+plugins/ExtendedTools/treeext.c,2086,COLUMN_INFO.Text,connected-display-entry,Send bytes,发送字节数
+plugins/ExtendedTools/treeext.c,2087,COLUMN_INFO.Text,connected-display-entry,Total bytes,总字节数
+plugins/ExtendedTools/treeext.c,2088,COLUMN_INFO.Text,connected-display-entry,Receives delta,接收次数增量
+plugins/ExtendedTools/treeext.c,2089,COLUMN_INFO.Text,connected-display-entry,Sends delta,发送次数增量
+plugins/ExtendedTools/treeext.c,2090,COLUMN_INFO.Text,connected-display-entry,Receive bytes delta,接收字节数增量
+plugins/ExtendedTools/treeext.c,2091,COLUMN_INFO.Text,connected-display-entry,Send bytes delta,发送字节数增量
+plugins/ExtendedTools/treeext.c,2092,COLUMN_INFO.Text,connected-display-entry,Total bytes delta,总字节数增量
+plugins/ExtendedTools/treeext.c,2093,COLUMN_INFO.Text,connected-display-entry,Firewall status,防火墙状态
+plugins/ExtendedTools/treeext.c,2094,COLUMN_INFO.Text,connected-display-entry,Receive rate,接收速率
+plugins/ExtendedTools/treeext.c,2095,COLUMN_INFO.Text,connected-display-entry,Send rate,发送速率
+plugins/ExtendedTools/treeext.c,2096,COLUMN_INFO.Text,connected-display-entry,Total rate,总速率

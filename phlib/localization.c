@@ -15,7 +15,7 @@ typedef struct _PH_LOCALIZATION_CONTEXT_ENTRY
     PCWSTR Chinese;
 } PH_LOCALIZATION_CONTEXT_ENTRY;
 
-static LONG PhpCurrentLanguage = PH_LANGUAGE_ENGLISH;
+static volatile LONG PhpCurrentLanguage = PH_LANGUAGE_ENGLISH;
 static const PH_LOCALIZATION_ENTRY PhpLocalizationTable[] =
 {
 #include "localization_table.h"
@@ -146,7 +146,7 @@ ULONG NTAPI PhGetCurrentLanguage(
     VOID
     )
 {
-    return (ULONG)InterlockedCompareExchange(&PhpCurrentLanguage, 0, 0);
+    return (ULONG)ReadAcquire(&PhpCurrentLanguage);
 }
 
 PCWSTR NTAPI PhLocalizeString(
@@ -183,8 +183,10 @@ PCWSTR NTAPI PhLocalizeStringContext(
     SIZE_T low = 0;
     SIZE_T high = RTL_NUMBER_OF(PhpLocalizationContextTable);
 
-    if (!Context || !EnglishText || PhGetCurrentLanguage() != PH_LANGUAGE_CHINESE_SIMPLIFIED)
+    if (!Context)
         return PhLocalizeString(EnglishText);
+    if (!EnglishText || PhGetCurrentLanguage() != PH_LANGUAGE_CHINESE_SIMPLIFIED)
+        return EnglishText;
 
     while (low < high)
     {

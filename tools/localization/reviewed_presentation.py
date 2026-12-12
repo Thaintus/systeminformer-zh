@@ -32,7 +32,8 @@ def alpc_type_rows(source, translations):
 def collect():
  values=resolved_catalog();contexts=context_catalog();rows=[]
  deps=['SystemInformer/include/ksisup.h','SystemInformer/ksisup.c','SystemInformer/memlists.c','SystemInformer/include/memlistcommandp.h','SystemInformer/include/uipresentation.h','SystemInformer/include/alpcstatep.h','SystemInformer/hndlprp.c']
- digest={f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in deps}
+ # Hash the tracked LF text regardless of checkout line endings. Keep all other bytes.
+ digest={f:hashlib.sha256((ROOT/f).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for f in deps}
  apis={'PhShowKsiMessage','PhShowKsiMessageEx','PhShowKsiMessage2','PhGetKsiMessage','PhShowKsiNotConnected','PhGetKsiNotConnectedString','PhpCreateCommandStatusString'}
  for path in source_files(include_headers=True):
   source=path.read_text(encoding='utf-8-sig');file=path.relative_to(ROOT).as_posix()

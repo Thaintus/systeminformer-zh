@@ -292,7 +292,7 @@ static FLOAT EtpGetGpuNodeValue(
 {
     FLOAT value = 0;
 
-    if (PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES) || !EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
+    if (PhIsApplicationGroupingEnabled() || !EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
         ProcessTreeListSortOrder != NoSortOrder)
     {
         if (Block->GpuNodesUtilization)
@@ -311,16 +311,16 @@ static FLOAT EtpGetGpuAdapterOwnValue(
     _In_ ULONG AdapterIndex
     )
 {
+    PETP_GPU_ADAPTER adapter;
     FLOAT value = 0;
 
-    if (!Block->GpuNodesUtilization)
+    if (!Block->GpuNodesUtilization || AdapterIndex >= EtpGpuAdapterList->Count)
         return 0;
 
-    for (ULONG i = 0; i < EtGpuTotalNodeCount; i++)
-    {
-        if (EtGetGpuAdapterIndexFromNodeIndex(i) == AdapterIndex)
-            value += Block->GpuNodesUtilization[i];
-    }
+    adapter = EtpGpuAdapterList->Items[AdapterIndex];
+
+    for (ULONG i = 0; i < adapter->NodeCount; i++)
+        value += Block->GpuNodesUtilization[adapter->FirstNodeIndex + i];
 
     return value;
 }
@@ -350,7 +350,7 @@ static FLOAT EtpGetGpuAdapterValue(
 {
     FLOAT value = 0;
 
-    if (PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES) || !EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
+    if (PhIsApplicationGroupingEnabled() || !EtPropagateCpuUsage || ProcessNode->Node.Expanded ||
         ProcessTreeListSortOrder != NoSortOrder)
     {
         value = EtpGetGpuAdapterOwnValue(Block, AdapterIndex);
@@ -674,15 +674,13 @@ static VOID EtpApplicationUnavailableTooltip(
 
 static VOID EtpSynchronizeGroupingTextCache(_In_ PET_PROCESS_BLOCK Block)
 {
-    BOOLEAN grouping = !!PhGetIntegerSetting(SETTING_GROUP_SAME_PROCESSES);
+    BOOLEAN grouping = PhIsApplicationGroupingEnabled();
 
     if (Block->GroupingTextCacheMode == grouping)
         return;
 
     Block->GroupingTextCacheMode = grouping;
-    memset(Block->TextCacheValid, 0, sizeof(Block->TextCacheValid));
-    if (Block->GpuNodesTextCacheValid)
-        memset(Block->GpuNodesTextCacheValid, 0, sizeof(BOOLEAN) * (EtGetGpuAdapterCount() + EtGpuTotalNodeCount));
+    EtInvalidateProcessTextCache(Block);
 }
 
 VOID EtProcessTreeNewMessage(
@@ -749,24 +747,12 @@ VOID EtProcessTreeNewMessage(
             (message->SubId >= ETPRTNC_GPUNODE_FIRST &&
             message->SubId < ETPRTNC_GPUNODE_FIRST + EtGpuTotalNodeCount))
         {
-            ULONG cacheIndex;
-            FLOAT gpuUsage;
+            BOOLEAN nodeColumn = message->SubId >= ETPRTNC_GPUNODE_FIRST;
+            ULONG valueIndex = nodeColumn ?
+                message->SubId - ETPRTNC_GPUNODE_FIRST :
+                message->SubId - ETPRTNC_GPUADAPTER_FIRST;
+            ULONG cacheIndex = nodeColumn ? EtGetGpuAdapterCount() + valueIndex : valueIndex;
             PWCHAR textBuffer;
-
-            if (message->SubId >= ETPRTNC_GPUNODE_FIRST)
-            {
-                ULONG nodeIndex = message->SubId - ETPRTNC_GPUNODE_FIRST;
-
-                cacheIndex = EtGetGpuAdapterCount() + nodeIndex;
-                gpuUsage = EtpGetGpuNodeValue(processNode, block, nodeIndex) * 100;
-            }
-            else
-            {
-                ULONG adapterIndex = message->SubId - ETPRTNC_GPUADAPTER_FIRST;
-
-                cacheIndex = adapterIndex;
-                gpuUsage = EtpGetGpuAdapterValue(processNode, block, adapterIndex) * 100;
-            }
 
             PhAcquireQueuedLockExclusive(&block->TextCacheLock);
             EtpSynchronizeGroupingTextCache(block);
@@ -785,6 +771,10 @@ VOID EtProcessTreeNewMessage(
 
             if (!block->GpuNodesTextCacheValid[cacheIndex])
             {
+                FLOAT gpuUsage = (nodeColumn ?
+                    EtpGetGpuNodeValue(processNode, block, valueIndex) :
+                    EtpGetGpuAdapterValue(processNode, block, valueIndex)) * 100;
+
                 block->GpuNodesTextCacheLength[cacheIndex] = 0;
 
                 if (gpuUsage >= 0.01f)
@@ -810,6 +800,9 @@ VOID EtProcessTreeNewMessage(
             PhReleaseQueuedLockExclusive(&block->TextCacheLock);
             return;
         }
+
+        if (message->SubId > ETPRTNC_MAXIMUM)
+            return;
 
         PhAcquireQueuedLockExclusive(&block->TextCacheLock);
         EtpSynchronizeGroupingTextCache(block);
@@ -1014,8 +1007,7 @@ VOID EtProcessTreeNewMessage(
                 EtFormatInt64(processNode->ProcessItem->HardFaultsDelta.Value, block, message);
                 break;
             case ETPRTNC_HARDFAULTSDELTA:
-                if (processNode->ProcessItem->HardFaultsDelta.Delta != 0)
-                    EtFormatInt64(processNode->ProcessItem->HardFaultsDelta.Delta, block, message);
+                EtFormatInt64(processNode->ProcessItem->HardFaultsDelta.Delta, block, message);
                 break;
             case ETPRTNC_PEAKTHREADS:
                 EtFormatInt64(block->ProcessItem->PeakNumberOfThreads, block, message);
@@ -1057,15 +1049,11 @@ VOID EtProcessTreeNewMessage(
                             }
                             else
                             {
-                                PhInitFormatS(&format[formatCount++], L" - Node ");
+                                PhInitFormatS(&format[formatCount++], PhLocalizeString(L" - Node "));
                                 PhInitFormatU(&format[formatCount++], localNodeIndex);
                             }
 
-                            SIZE_T returnLength;
-                            if (PhFormatToBuffer(format, formatCount, block->TextCache[message->SubId], sizeof(block->TextCache[message->SubId]), &returnLength))
-                                block->TextCacheLength[message->SubId] = returnLength - sizeof(UNICODE_NULL);
-                            else
-                                block->TextCacheLength[message->SubId] = 0;
+                            EtFormatToBuffer(format, formatCount, block, message);
                         }
                         else
                         {
@@ -1358,35 +1346,9 @@ VOID EtProcessTreeNewMessage(
 
         if (EtPropagateCpuUsage)
         {
-            if (block->GpuNodesTextCacheValid)
-                memset(block->GpuNodesTextCacheValid, 0, sizeof(BOOLEAN) * (EtGetGpuAdapterCount() + EtGpuTotalNodeCount));
-
-            block->TextCacheValid[ETPRTNC_DISKTOTALBYTES] = FALSE;
-            block->TextCacheValid[ETPRTNC_NETWORKTOTALBYTES] = FALSE;
-
-            block->TextCacheValid[ETPRTNC_DISKTOTALBYTESDELTA] = FALSE;
-            block->TextCacheValid[ETPRTNC_NETWORKTOTALBYTESDELTA] = FALSE;
-
-            block->TextCacheValid[ETPRTNC_GPU] = FALSE;
-            block->TextCacheValid[ETPRTNC_GPUENGINE] = FALSE;
-            block->TextCacheValid[ETPRTNC_GPUDEDICATEDBYTES] = FALSE;
-            block->TextCacheValid[ETPRTNC_GPUSHAREDBYTES] = FALSE;
-            block->TextCacheValid[ETPRTNC_GPUDEDICATEDCOMMITTEDBYTES] = FALSE;
-            block->TextCacheValid[ETPRTNC_GPUSHAREDCOMMITTEDBYTES] = FALSE;
-
-            block->TextCacheValid[ETPRTNC_DISKTOTALRATE] = FALSE;
-            block->TextCacheValid[ETPRTNC_NETWORKTOTALRATE] = FALSE;
-
-            block->TextCacheValid[ETPRTNC_FPS] = FALSE;
-
-            block->TextCacheValid[ETPRTNC_NPU] = FALSE;
-            block->TextCacheValid[ETPRTNC_NPUDEDICATEDBYTES] = FALSE;
-            block->TextCacheValid[ETPRTNC_NPUSHAREDBYTES] = FALSE;
-            block->TextCacheValid[ETPRTNC_NPUDEDICATEDCOMMITTEDBYTES] = FALSE;
-            block->TextCacheValid[ETPRTNC_NPUSHAREDCOMMITTEDBYTES] = FALSE;
-
-            block->TextCacheValid[ETPRTNC_FIREWALLALLOWS] = FALSE;
-            block->TextCacheValid[ETPRTNC_FIREWALLBLOCKS] = FALSE;
+            PhAcquireQueuedLockExclusive(&block->TextCacheLock);
+            EtInvalidateProcessTextCache(block);
+            PhReleaseQueuedLockExclusive(&block->TextCacheLock);
         }
     }
     else if (message->Message == TreeNewGetHeaderText)
@@ -2173,6 +2135,9 @@ VOID EtNetworkTreeNewMessage(
         PPH_NETWORK_NODE networkNode = (PPH_NETWORK_NODE)getCellText->Node;
         PET_NETWORK_BLOCK block = EtGetNetworkBlock(networkNode->NetworkItem);
 
+        if (message->SubId > ETNETNC_MAXIMUM)
+            return;
+
         if (PhIsApplicationGroupingEnabled())
         {
             PH_PLUGIN_APPLICATION_GROUP_VALUE query = { 0 };
@@ -2192,7 +2157,22 @@ VOID EtNetworkTreeNewMessage(
 
         PhAcquireQueuedLockExclusive(&block->TextCacheLock);
 
-        if (block->TextCacheValid[message->SubId])
+        if (message->SubId == ETNETNC_FIREWALLSTATUS)
+        {
+            static CONST PH_STRINGREF strings[FirewallMaximumStatus] =
+            {
+                PH_STRINGREF_INIT(L"Unknown"),
+                PH_STRINGREF_INIT(L"Allowed, not restricted"),
+                PH_STRINGREF_INIT(L"Allowed, restricted"),
+                PH_STRINGREF_INIT(L"Not allowed, not restricted"),
+                PH_STRINGREF_INIT(L"Not allowed, restricted"),
+            };
+
+            EtpUpdateFirewallStatus(block);
+            if (block->FirewallStatus >= FirewallUnknownStatus && block->FirewallStatus < FirewallMaximumStatus)
+                getCellText->Text = PhLocalizeStringRef(&strings[block->FirewallStatus]);
+        }
+        else if (block->TextCacheValid[message->SubId])
         {
             if (block->TextCacheLength[message->SubId])
             {
@@ -2233,31 +2213,6 @@ VOID EtNetworkTreeNewMessage(
                 break;
             case ETNETNC_TOTALBYTESDELTA:
                 EtFormatNetworkSize(block->ReceiveRawDelta.Delta + block->SendRawDelta.Delta, block, message);
-                break;
-            case ETNETNC_FIREWALLSTATUS:
-                {
-                    EtpUpdateFirewallStatus(block);
-
-                    if (block->FirewallStatus >= FirewallUnknownStatus && block->FirewallStatus < FirewallMaximumStatus)
-                    {
-                        static CONST PH_STRINGREF strings[FirewallMaximumStatus] =
-                        {
-                            PH_STRINGREF_INIT(L"Unknown"),
-                            PH_STRINGREF_INIT(L"Allowed, not restricted"),
-                            PH_STRINGREF_INIT(L"Allowed, restricted"),
-                            PH_STRINGREF_INIT(L"Not allowed, not restricted"),
-                            PH_STRINGREF_INIT(L"Not allowed, restricted"),
-                        };
-
-                        block->TextCacheLength[message->SubId] = strings[block->FirewallStatus].Length;
-                        memcpy_s(
-                            block->TextCache[message->SubId],
-                            sizeof(block->TextCache[message->SubId]),
-                            strings[block->FirewallStatus].Buffer,
-                            strings[block->FirewallStatus].Length
-                            );
-                    }
-                }
                 break;
             case ETNETNC_RECEIVERATE:
                 EtFormatNetworkRate(block->ReceiveRawDelta.Delta, block, message);

@@ -71,8 +71,8 @@ static LONG PhCompareString(PPH_STRING a, PPH_STRING b, BOOLEAN ignoreCase)
 
 static void *PhAllocateZero(size_t size) { return calloc(1, size); }
 static void PhAddItemList(PPH_LIST list, void *item) { list->Items = realloc(list->Items, (list->Count + 1) * sizeof(void *)); list->Items[list->Count++] = item; }
-static int PhpQueryProcessPluginValue(PPH_PROCESS_NODE node, ULONG column, PULONG64 integer, PFLOAT decimal, PBOOLEAN available)
-{ (void)node; (void)column; *integer = 0; *decimal = 0; *available = FALSE; return 0; }
+static int PhpQueryProcessPluginValue(PPH_PROCESS_NODE node, PPHP_PROCESS_DISPLAY_GROUP group, ULONG column, PULONG64 integer, PFLOAT decimal, PBOOLEAN available)
+{ (void)node; (void)group; (void)column; *integer = 0; *decimal = 0; *available = FALSE; return 0; }
 /* CAPTURED_PRODUCTION */
 
 #define REAL_COUNT 8

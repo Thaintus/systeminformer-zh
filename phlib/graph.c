@@ -72,8 +72,6 @@ typedef struct _PHP_GRAPH_CONTEXT
     HDC FadeOutContext;
     HBITMAP FadeOutOldBitmap;
     HBITMAP FadeOutBitmap;
-    PVOID FadeOutBits;
-    RECT FadeOutContextRect;
 
     HWND TooltipHandle;
     WNDPROC TooltipOldWndProc;
@@ -247,8 +245,6 @@ FORCEINLINE FLOAT PhpGraphSmoothFillOpacity(
 
 typedef struct _PHP_GRAPH_SMOOTH_CONTEXT
 {
-    LONG Width;
-    LONG Height;
     LONG PointCount;
     FLOAT Origin; // x of data point 0
     PFLOAT Y1;
@@ -378,7 +374,7 @@ static VOID PhpDrawGraphClassic(
         ULONG backColor = COLORREF_TO_BITS(DrawInfo->BackColor);
         BOOLEAN fillCurve = !PhpIsLightGraphColor(backColor);
 
-        if (fillRows1 = PhAllocateStack(height * sizeof(ULONG) * 2))
+        if (fillRows1 = PhAllocateStack(height * sizeof(ULONG) * ((flags & PH_GRAPH_USE_LINE_2) ? 2 : 1)))
         {
             fillRows2 = fillRows1 + height;
 
@@ -387,7 +383,8 @@ static VOID PhpDrawGraphClassic(
                 ULONG weight = PhpGraphCoverageToWeight(PhpGraphSmoothFillOpacity(y, height, PH_GRAPH_SMOOTH_FILL_BOTTOM, fillCurve));
 
                 fillRows1[y] = PhpBlendGraphColor(backColor, lineBackColor1, weight);
-                fillRows2[y] = PhpBlendGraphColor(backColor, lineBackColor2, weight);
+                if (flags & PH_GRAPH_USE_LINE_2)
+                    fillRows2[y] = PhpBlendGraphColor(backColor, lineBackColor2, weight);
             }
         }
         else
@@ -1515,10 +1512,15 @@ VOID PhDrawGraphBar(
     {
         LONG first = max(rect.left, 0);
         LONG last = min(rect.right, surface.Width); // exclusive
+        LONG top = max(rect.top, 0);
+        LONG bottom = min(rect.bottom, surface.Height);
         PULONG columns;
 
-        if (last <= first || !(columns = PhAllocateStack((last - first) * sizeof(ULONG))))
+        if (last <= first || bottom <= top)
             return;
+
+        // Build directly in the first visible row, then copy to the remaining rows.
+        columns = surface.Bits + (surface.BottomUp ? surface.Height - 1 - top : top) * surface.Width + first;
 
         for (LONG x = first; x < last; x++)
             columns[x - first] = backColor;
@@ -1555,14 +1557,12 @@ VOID PhDrawGraphBar(
             }
         }
 
-        for (LONG y = max(rect.top, 0); y < min(rect.bottom, surface.Height); y++)
+        for (LONG y = top + 1; y < bottom; y++)
         {
             PULONG row = surface.Bits + (surface.BottomUp ? surface.Height - 1 - y : y) * surface.Width;
 
             memcpy(row + first, columns, (last - first) * sizeof(ULONG));
         }
-
-        PhFreeStack(columns);
     }
 }
 // Data point i is centered on column (Width - 1 - 2 * i), the same as the classic renderer,
@@ -1769,8 +1769,7 @@ FORCEINLINE BOOLEAN PhpIsGraphSmoothGridColumn(
 // Per-column data computed before the pixels are written.
 typedef struct _PHP_GRAPH_SMOOTH_SAMPLES
 {
-    FLOAT Fill1[PH_GRAPH_SMOOTH_SUBSAMPLES]; // curve heights across the column
-    FLOAT Fill2[PH_GRAPH_SMOOTH_SUBSAMPLES];
+    FLOAT Fill[PH_GRAPH_SMOOTH_SUBSAMPLES]; // curve heights across the column
 } PHP_GRAPH_SMOOTH_SAMPLES, *PPHP_GRAPH_SMOOTH_SAMPLES;
 
 // Kept small: every pixel reads its column's entry. The curve samples (only needed near the
@@ -1811,11 +1810,10 @@ static BOOLEAN PhpDrawGraphSmooth(
     PHP_GRAPH_SMOOTH_CONTEXT context;
     PVOID buffer;
     PPHP_GRAPH_SMOOTH_COLUMN columns;
-    PPHP_GRAPH_SMOOTH_SAMPLES samples;
+    PPHP_GRAPH_SMOOTH_SAMPLES samples1;
+    PPHP_GRAPH_SMOOTH_SAMPLES samples2;
+    SIZE_T lineCount = useLine2 ? 2 : 1;
     PBOOLEAN gridRows;
-    PULONG filledRows; // fill color of each row where line 1 covers it completely
-    PULONG filledRows2; // fill color of each row where only line 2 covers it, completely
-    PFLOAT opacityRows; // fill opacity of each row
     ULONG backColor;
     ULONG lineColor1;
     ULONG lineColor2;
@@ -1837,28 +1835,26 @@ static BOOLEAN PhpDrawGraphSmooth(
 
     PhpInitializeGraphLinearTables();
 
-    context.Width = width;
-    context.Height = height;
     context.PointCount = width / 2 + 4;
     context.Origin = (FLOAT)width - 0.5f + Offset;
 
     bufferSize =
-        width * (sizeof(PHP_GRAPH_SMOOTH_COLUMN) + sizeof(PHP_GRAPH_SMOOTH_SAMPLES)) +
-        context.PointCount * sizeof(FLOAT) * 2 +
-        height * (sizeof(ULONG) * 2 + sizeof(FLOAT) + sizeof(BOOLEAN));
+        width * (sizeof(PHP_GRAPH_SMOOTH_COLUMN) + sizeof(PHP_GRAPH_SMOOTH_SAMPLES) * lineCount) +
+        context.PointCount * sizeof(FLOAT) * lineCount +
+        height * sizeof(BOOLEAN);
     buffer = PhAllocateStack(bufferSize);
 
     if (!buffer)
         return FALSE;
 
-    samples = buffer;
-    columns = (PPHP_GRAPH_SMOOTH_COLUMN)(samples + width);
+    // A single curve supplies both fill boundaries, with no duplicate samples.
+    samples1 = buffer;
+    samples2 = useLine2 ? samples1 + width : samples1;
+    columns = (PPHP_GRAPH_SMOOTH_COLUMN)(samples2 + width);
     context.Y1 = (PFLOAT)(columns + width);
-    context.Y2 = context.Y1 + context.PointCount;
-    filledRows = (PULONG)(context.Y2 + context.PointCount);
-    filledRows2 = filledRows + height;
-    opacityRows = (PFLOAT)(filledRows2 + height);
-    gridRows = (PBOOLEAN)(opacityRows + height);
+    context.Y2 = useLine2 ? context.Y1 + context.PointCount : context.Y1;
+    gridRows = (PBOOLEAN)(context.Y2 + context.PointCount);
+    assert((PBYTE)(gridRows + height) == (PBYTE)buffer + bufferSize);
 
     for (LONG i = 0; i < context.PointCount; i++)
     {
@@ -1883,7 +1879,8 @@ static BOOLEAN PhpDrawGraphSmooth(
         }
 
         context.Y1[i] = f1 * (height - 1) + 0.5f;
-        context.Y2[i] = useLine2 ? f2 * (height - 1) + 0.5f : context.Y1[i];
+        if (useLine2)
+            context.Y2[i] = f2 * (height - 1) + 0.5f;
     }
 
     PhpGetGraphSmoothGridRows(DrawInfo, gridRows);
@@ -1913,31 +1910,6 @@ static BOOLEAN PhpDrawGraphSmooth(
     fillBottom = PH_GRAPH_SMOOTH_FILL_BOTTOM;
     halfWidth = height < 40 ? 0.5f : 0.75f;
 
-    for (LONG y = 0; y < height; y++)
-    {
-        FLOAT opacity;
-
-        switch (Options->Fill)
-        {
-        case PhGraphFillNone:
-            opacity = 0.0f;
-            break;
-        case PhGraphFillTranslucent:
-            opacity = PH_GRAPH_TRANSLUCENT_FILL_OPACITY;
-            break;
-        case PhGraphFillSolid:
-            opacity = 1.0f;
-            break;
-        default:
-            opacity = PhpGraphSmoothFillOpacity(y, height, fillBottom, fillCurve);
-            break;
-        }
-
-        opacityRows[y] = opacity;
-        filledRows[y] = PhpBlendGraphColor(backColor, lineBackColor1, PhpGraphCoverageToWeight(opacity));
-        filledRows2[y] = PhpBlendGraphColor3(backColor, lineBackColor1, 0, lineBackColor2, min(PhpGraphCoverageToWeight(opacity), 256));
-    }
-
     // Pass 1: the curve and grid data of each column.
 
     for (LONG x = 0; x < width; x++)
@@ -1957,12 +1929,13 @@ static BOOLEAN PhpDrawGraphSmooth(
         {
             FLOAT sampleX = (FLOAT)x + ((FLOAT)s + 0.5f) / PH_GRAPH_SMOOTH_SUBSAMPLES;
 
-            samples[x].Fill1[s] = PhpGraphSmoothCurveY(&context, context.Y1, sampleX);
-            samples[x].Fill2[s] = useLine2 ? PhpGraphSmoothCurveY(&context, context.Y2, sampleX) : samples[x].Fill1[s];
-            fillMin = min(fillMin, samples[x].Fill1[s]);
-            fillMax = max(fillMax, samples[x].Fill2[s]);
-            fill1Max = max(fill1Max, samples[x].Fill1[s]);
-            fill2Min = min(fill2Min, samples[x].Fill2[s]);
+            samples1[x].Fill[s] = PhpGraphSmoothCurveY(&context, context.Y1, sampleX);
+            if (useLine2)
+                samples2[x].Fill[s] = PhpGraphSmoothCurveY(&context, context.Y2, sampleX);
+            fillMin = min(fillMin, samples1[x].Fill[s]);
+            fillMax = max(fillMax, samples2[x].Fill[s]);
+            fill1Max = max(fill1Max, samples1[x].Fill[s]);
+            fill2Min = min(fill2Min, samples2[x].Fill[s]);
         }
 
         // The outlines reach this column's pixel centers only from the part of the curve within
@@ -1977,10 +1950,18 @@ static BOOLEAN PhpDrawGraphSmooth(
             column->FirstSegment = max((LONG)floorf((context.Origin - right) * 0.5f), 0);
             column->LastSegment = min((LONG)floorf((context.Origin - left) * 0.5f), context.PointCount - 2);
 
-            stroke1Min = min(PhpGraphSmoothCurveY(&context, context.Y1, left), PhpGraphSmoothCurveY(&context, context.Y1, right));
-            stroke1Max = max(PhpGraphSmoothCurveY(&context, context.Y1, left), PhpGraphSmoothCurveY(&context, context.Y1, right));
-            stroke2Min = min(PhpGraphSmoothCurveY(&context, context.Y2, left), PhpGraphSmoothCurveY(&context, context.Y2, right));
-            stroke2Max = max(PhpGraphSmoothCurveY(&context, context.Y2, left), PhpGraphSmoothCurveY(&context, context.Y2, right));
+            FLOAT leftY = PhpGraphSmoothCurveY(&context, context.Y1, left);
+            FLOAT rightY = PhpGraphSmoothCurveY(&context, context.Y1, right);
+            stroke1Min = min(leftY, rightY);
+            stroke1Max = max(leftY, rightY);
+
+            if (useLine2)
+            {
+                leftY = PhpGraphSmoothCurveY(&context, context.Y2, left);
+                rightY = PhpGraphSmoothCurveY(&context, context.Y2, right);
+                stroke2Min = min(leftY, rightY);
+                stroke2Max = max(leftY, rightY);
+            }
 
             firstVertex = max((LONG)ceilf((context.Origin - right) * 0.5f), 0);
             lastVertex = min((LONG)floorf((context.Origin - left) * 0.5f), context.PointCount - 1);
@@ -1989,8 +1970,11 @@ static BOOLEAN PhpDrawGraphSmooth(
             {
                 stroke1Min = min(stroke1Min, context.Y1[i]);
                 stroke1Max = max(stroke1Max, context.Y1[i]);
-                stroke2Min = min(stroke2Min, context.Y2[i]);
-                stroke2Max = max(stroke2Max, context.Y2[i]);
+                if (useLine2)
+                {
+                    stroke2Min = min(stroke2Min, context.Y2[i]);
+                    stroke2Max = max(stroke2Max, context.Y2[i]);
+                }
             }
 
             if (column->FirstSegment > column->LastSegment)
@@ -2034,7 +2018,27 @@ static BOOLEAN PhpDrawGraphSmooth(
     {
         PULONG PH_RESTRICT row = bits + y * width;
         BOOLEAN gridRow = gridRows[y];
-        ULONG filledColor = filledRows[y];
+        FLOAT opacity;
+
+        switch (Options->Fill)
+        {
+        case PhGraphFillNone:
+            opacity = 0.0f;
+            break;
+        case PhGraphFillTranslucent:
+            opacity = PH_GRAPH_TRANSLUCENT_FILL_OPACITY;
+            break;
+        case PhGraphFillSolid:
+            opacity = 1.0f;
+            break;
+        default:
+            opacity = PhpGraphSmoothFillOpacity(y, height, fillBottom, fillCurve);
+            break;
+        }
+
+        ULONG fillWeight = PhpGraphCoverageToWeight(opacity);
+        ULONG filledColor = PhpBlendGraphColor(backColor, lineBackColor1, fillWeight);
+        ULONG filledColor2 = useLine2 ? PhpBlendGraphColor(backColor, lineBackColor2, fillWeight) : filledColor;
         ULONG filledRowColor = gridRow ? PhpBlendGraphColorLinear(filledColor, gridColor, gridUnderFill) : filledColor;
         ULONG backRowColor = gridRow ? gridColor : backColor;
 
@@ -2043,7 +2047,6 @@ static BOOLEAN PhpDrawGraphSmooth(
             PPHP_GRAPH_SMOOTH_COLUMN column = &columns[x];
             FLOAT coverage1;
             FLOAT coverage2;
-            FLOAT opacity;
             ULONG color;
 
             if (
@@ -2069,9 +2072,9 @@ static BOOLEAN PhpDrawGraphSmooth(
                 if (y > column->Fill1High && y < column->Fill2Low)
                 {
                     if (!gridRow && column->Grid <= 0)
-                        row[x] = filledRows2[y];
+                        row[x] = filledColor2;
                     else
-                        row[x] = PhpBlendGraphColorLinear(filledRows2[y], gridColor, (gridRow ? 1.0f : column->Grid) * gridUnderFill);
+                        row[x] = PhpBlendGraphColorLinear(filledColor2, gridColor, (gridRow ? 1.0f : column->Grid) * gridUnderFill);
 
                     continue;
                 }
@@ -2094,12 +2097,13 @@ static BOOLEAN PhpDrawGraphSmooth(
 
                 for (ULONG s = 0; s < PH_GRAPH_SMOOTH_SUBSAMPLES; s++)
                 {
-                    coverage1 += max(min(samples[x].Fill1[s] - (FLOAT)y, 1.0f), 0.0f);
-                    coverage2 += max(min(samples[x].Fill2[s] - (FLOAT)y, 1.0f), 0.0f);
+                    coverage1 += max(min(samples1[x].Fill[s] - (FLOAT)y, 1.0f), 0.0f);
+                    if (useLine2)
+                        coverage2 += max(min(samples2[x].Fill[s] - (FLOAT)y, 1.0f), 0.0f);
                 }
 
                 coverage1 /= PH_GRAPH_SMOOTH_SUBSAMPLES;
-                coverage2 /= PH_GRAPH_SMOOTH_SUBSAMPLES;
+                coverage2 = useLine2 ? coverage2 / PH_GRAPH_SMOOTH_SUBSAMPLES : coverage1;
             }
 
             // Fill: line 1 below the first curve, line 2 between the curves, with a vertical gradient.
@@ -2113,7 +2117,6 @@ static BOOLEAN PhpDrawGraphSmooth(
                 ULONG weight1;
                 ULONG weight2;
 
-                opacity = opacityRows[y];
                 weight1 = PhpGraphCoverageToWeight(coverage1 * opacity);
                 weight2 = min(PhpGraphCoverageToWeight(coverage2 * opacity) - weight1, 256 - weight1);
                 color = PhpBlendGraphColor3(backColor, lineBackColor1, weight1, lineBackColor2, weight2);
@@ -2327,6 +2330,9 @@ static VOID PhpDrawGraphDirect(
     ULONG labelMaxY;
     ULONG labelDataIndex;
 
+    if (DrawInfo->Width <= 0 || DrawInfo->Height <= 0)
+        return;
+
     surface.Bits = Bits;
     surface.Width = DrawInfo->Width;
     surface.Height = DrawInfo->Height;
@@ -2498,8 +2504,7 @@ PPHP_GRAPH_CONTEXT PhCreateGraphContext(
 {
     PPHP_GRAPH_CONTEXT context;
 
-    context = PhAllocate(sizeof(PHP_GRAPH_CONTEXT));
-    memset(context, 0, sizeof(PHP_GRAPH_CONTEXT));
+    context = PhAllocateZero(sizeof(PHP_GRAPH_CONTEXT));
 
     context->DrawInfo.Width = 3;
     context->DrawInfo.Height = 3;
@@ -2614,8 +2619,6 @@ static VOID PhpDeleteFadeOutContext(
         DeleteDC(Context->FadeOutContext);
         Context->FadeOutContext = NULL;
     }
-
-    Context->FadeOutBits = NULL;
 }
 
 static VOID PhpDeleteDrawInfoFonts(
@@ -2647,47 +2650,36 @@ static VOID PhpCreateFadeOutContext(
     )
 {
     ULONG i;
-    ULONG j;
-    ULONG height;
-    COLORREF backColor;
-    ULONG fadeOutWidth;
+    PVOID bits;
+    COLORREF backColor = Context->Options.FadeOutBackColor;
+    LONG fadeOutWidth = Context->Options.FadeOutWidth;
     FLOAT fadeOutWidthSquared;
     ULONG currentAlpha;
     ULONG currentColor;
 
     PhpDeleteFadeOutContext(Context);
 
-    if (!PhGetClientRect(Context->Handle, &Context->FadeOutContextRect))
+    if (fadeOutWidth <= 0)
         return;
-    Context->FadeOutContextRect.right = Context->Options.FadeOutWidth;
 
     Context->FadeOutContext = CreateCompatibleDC(NULL);
 
     if (!Context->FadeOutContext)
         return;
 
-    Context->FadeOutBitmap = PhCreateDIBSection(
-        Context->FadeOutContext,
-        PHBF_DIB,
-        Context->FadeOutContextRect.right,
-        Context->FadeOutContextRect.bottom,
-        &Context->FadeOutBits
-        );
+    // The fade varies only along X. AlphaBlend repeats the same scan line at every height.
+    Context->FadeOutBitmap = PhCreateDIBSection(Context->FadeOutContext, PHBF_DIB, fadeOutWidth, 1, &bits);
 
-    if (!Context->FadeOutBitmap || !Context->FadeOutBits)
+    if (!Context->FadeOutBitmap || !bits ||
+        !(Context->FadeOutOldBitmap = SelectBitmap(Context->FadeOutContext, Context->FadeOutBitmap)))
+    {
+        PhpDeleteFadeOutContext(Context);
         return;
+    }
 
-    Context->FadeOutOldBitmap = SelectBitmap(Context->FadeOutContext, Context->FadeOutBitmap);
-
-    if (!Context->FadeOutOldBitmap)
-        return;
-
-    height = Context->FadeOutContextRect.bottom;
-    backColor = Context->Options.FadeOutBackColor;
-    fadeOutWidth = Context->Options.FadeOutWidth;
     fadeOutWidthSquared = (FLOAT)fadeOutWidth * fadeOutWidth;
 
-    for (i = 0; i < fadeOutWidth; i++)
+    for (i = 0; i < (ULONG)fadeOutWidth; i++)
     {
         currentAlpha = 255 - (ULONG)((FLOAT)(i * i) / fadeOutWidthSquared * 255);
         currentColor =
@@ -2696,10 +2688,7 @@ static VOID PhpCreateFadeOutContext(
             ((((backColor >> 16) & 0xff) * currentAlpha / 255) << 16) +
             (currentAlpha << 24);
 
-        for (j = i; j < height * fadeOutWidth; j += fadeOutWidth)
-        {
-            ((PULONG)Context->FadeOutBits)[j] = currentColor;
-        }
+        ((PULONG)bits)[i] = currentColor;
     }
 }
 
@@ -2783,16 +2772,13 @@ static VOID PhpCaptureGraphAnimationTarget(
         ULONG capacity = max(count, 64);
 
         capacity += 8; // the frame also holds the samples scrolling out on the left
-        buffer = PhAllocate(capacity * sizeof(FLOAT) * 6);
-        memset(buffer, 0, capacity * sizeof(FLOAT) * 6);
+        buffer = PhAllocateZero(capacity * sizeof(FLOAT) * 6);
 
         if (Context->AnimationTarget1)
         {
-            // Keep the previous data so an animation can start from it.
+            // Only the starting frame survives growth; both targets are replaced below.
             memcpy(buffer + capacity * 2, Context->AnimationFrom1, Context->AnimationFromCount * sizeof(FLOAT));
             memcpy(buffer + capacity * 3, Context->AnimationFrom2, Context->AnimationFromCount * sizeof(FLOAT));
-            memcpy(buffer, Context->AnimationTarget1, Context->AnimationTargetCount * sizeof(FLOAT));
-            memcpy(buffer + capacity, Context->AnimationTarget2, Context->AnimationTargetCount * sizeof(FLOAT));
             PhFree(Context->AnimationTarget1);
         }
 
@@ -2963,12 +2949,12 @@ VOID PhpDrawGraphControl(
                 0,
                 0,
                 Context->Options.FadeOutWidth,
-                Context->FadeOutContextRect.bottom,
+                Context->BufferedContextRect.bottom,
                 Context->FadeOutContext,
                 0,
                 0,
                 Context->Options.FadeOutWidth,
-                Context->FadeOutContextRect.bottom,
+                1,
                 blendFunction
                 );
         }
@@ -3050,8 +3036,6 @@ LRESULT CALLBACK PhpGraphWndProc(
                     }
                 }
             }
-
-            PhSetWindowContextEx(hwnd, context);
         }
         break;
     case WM_NCDESTROY:
@@ -3103,9 +3087,7 @@ LRESULT CALLBACK PhpGraphWndProc(
             PhpStopGraphAnimation(context);
 
             // Force a re-create of the buffered context.
-            PhpDeleteBufferedContext(context);
             PhpCreateBufferedContext(context);
-            PhpDeleteFadeOutContext(context);
 
             PhpUpdateDrawInfo(hwnd, context);
             context->NeedsDraw = TRUE;
@@ -3560,23 +3542,17 @@ VOID PhGetDrawInfoGraphBuffers(
     // Do we need to allocate or re-allocate the data buffers?
     if (Buffers->AllocatedCount < DrawInfo->LineDataCount)
     {
-        if (Buffers->Data1)
-            PhFree(Buffers->Data1);
-        if ((DrawInfo->Flags & PH_GRAPH_USE_LINE_2) && Buffers->Data2)
-            PhFree(Buffers->Data2);
+        ULONG capacity = max(Buffers->AllocatedCount * 2, DrawInfo->LineDataCount);
 
-        Buffers->AllocatedCount *= 2;
+        PhDeleteGraphBuffers(Buffers);
+        Buffers->AllocatedCount = capacity;
+        Buffers->Data1 = PhAllocate(capacity * sizeof(FLOAT));
+    }
 
-        if (Buffers->AllocatedCount < DrawInfo->LineDataCount)
-            Buffers->AllocatedCount = DrawInfo->LineDataCount;
-
-        Buffers->Data1 = PhAllocate(Buffers->AllocatedCount * sizeof(FLOAT));
-
-        if (DrawInfo->Flags & PH_GRAPH_USE_LINE_2)
-        {
-            Buffers->Data2 = PhAllocate(Buffers->AllocatedCount * sizeof(FLOAT));
-        }
-
+    // A graph may enable its second line without increasing the sample count.
+    if ((DrawInfo->Flags & PH_GRAPH_USE_LINE_2) && !Buffers->Data2 && Buffers->AllocatedCount)
+    {
+        Buffers->Data2 = PhAllocate(Buffers->AllocatedCount * sizeof(FLOAT));
         Buffers->Valid = FALSE;
     }
 

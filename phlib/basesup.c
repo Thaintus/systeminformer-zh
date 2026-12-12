@@ -5069,26 +5069,19 @@ VOID PhCopyConvertCircularBufferULONG(
     _In_ ULONG Count
     )
 {
+    ULONG index;
     ULONG tailSize;
-    ULONG headSize;
 
-    tailSize = (ULONG)(Buffer->Size - Buffer->Index);
-    headSize = Buffer->Count - tailSize;
+    Count = min(Count, Buffer->Count);
+    if (!Count)
+        return;
 
-    if (Count > Buffer->Count)
-        Count = Buffer->Count;
+    index = Buffer->Index;
+    tailSize = min(Count, Buffer->Size - index);
+    PhConvertCopyMemoryUlong(&Buffer->Data[index], Destination, tailSize);
 
-    if (tailSize >= Count)
-    {
-        // Convert and copy only a part of the tail.
-        PhConvertCopyMemoryUlong(&Buffer->Data[Buffer->Index], Destination, Count);
-    }
-    else
-    {
-        // Convert and copy the tail, then only part of the head.
-        PhConvertCopyMemoryUlong(&Buffer->Data[Buffer->Index], Destination, tailSize);
-        PhConvertCopyMemoryUlong(Buffer->Data, &Destination[tailSize], (Count - tailSize));
-    }
+    if (tailSize < Count)
+        PhConvertCopyMemoryUlong(Buffer->Data, &Destination[tailSize], Count - tailSize);
 }
 
 VOID PhCopyConvertCircularBufferULONG64(
@@ -5097,26 +5090,19 @@ VOID PhCopyConvertCircularBufferULONG64(
     _In_ ULONG Count
     )
 {
+    ULONG index;
     ULONG tailSize;
-    ULONG headSize;
 
-    tailSize = (ULONG)(Buffer->Size - Buffer->Index);
-    headSize = Buffer->Count - tailSize;
+    Count = min(Count, Buffer->Count);
+    if (!Count)
+        return;
 
-    if (Count > Buffer->Count)
-        Count = Buffer->Count;
+    index = Buffer->Index;
+    tailSize = min(Count, Buffer->Size - index);
+    PhConvertCopyMemoryUlong64(&Buffer->Data[index], Destination, tailSize);
 
-    if (tailSize >= Count)
-    {
-        // Convert and copy only a part of the tail.
-        PhConvertCopyMemoryUlong64(&Buffer->Data[Buffer->Index], Destination, Count);
-    }
-    else
-    {
-        // Convert and copy the tail, then only part of the head.
-        PhConvertCopyMemoryUlong64(&Buffer->Data[Buffer->Index], Destination, tailSize);
-        PhConvertCopyMemoryUlong64(Buffer->Data, &Destination[tailSize], (Count - tailSize));
-    }
+    if (tailSize < Count)
+        PhConvertCopyMemoryUlong64(Buffer->Data, &Destination[tailSize], Count - tailSize);
 }
 
 VOID PhCopyConvertCircularBufferSizeT(
@@ -5125,24 +5111,19 @@ VOID PhCopyConvertCircularBufferSizeT(
     _In_ ULONG Count
     )
 {
+    ULONG index;
     ULONG tailSize;
-    ULONG headSize;
 
-    tailSize = (ULONG)(Buffer->Size - Buffer->Index);
-    headSize = Buffer->Count - tailSize;
+    Count = min(Count, Buffer->Count);
+    if (!Count)
+        return;
 
-    if (Count > Buffer->Count)
-        Count = Buffer->Count;
+    index = Buffer->Index;
+    tailSize = min(Count, Buffer->Size - index);
+    PhConvertCopyMemorySizeT(&Buffer->Data[index], Destination, tailSize);
 
-    if (tailSize >= Count)
-    {
-        PhConvertCopyMemorySizeT(&Buffer->Data[Buffer->Index], Destination, Count);
-    }
-    else
-    {
-        PhConvertCopyMemorySizeT(&Buffer->Data[Buffer->Index], Destination, tailSize);
-        PhConvertCopyMemorySizeT(Buffer->Data, &Destination[tailSize], (Count - tailSize));
-    }
+    if (tailSize < Count)
+        PhConvertCopyMemorySizeT(Buffer->Data, &Destination[tailSize], Count - tailSize);
 }
 
 /**

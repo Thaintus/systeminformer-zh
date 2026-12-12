@@ -1,4 +1,8 @@
 file,line,producer,status,english,zh-CN
+SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-preserved,None,无
+SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-preserved,Solid,纯色
+SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-preserved,Translucent,半透明
+SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-preserved,Gradient,渐变
 SystemInformer/options.c,4734,metricLabels,translated-display-identity-preserved,CPU usage,CPU 使用率
 SystemInformer/options.c,4735,metricLabels,translated-display-identity-preserved,Physical memory usage,物理内存使用率
 SystemInformer/options.c,4736,metricLabels,translated-display-identity-preserved,System I/O read rate,系统 I/O 读取速率

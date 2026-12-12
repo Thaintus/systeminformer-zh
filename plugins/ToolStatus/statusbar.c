@@ -512,6 +512,9 @@ VOID StatusBarUpdate(
     HFONT oldFont;
     LONG horizontalPadding;
     BOOLEAN resetMaxWidths = FALSE;
+    BOOLEAN selectionMeasured = FALSE;
+    SIZE_T selectedWorkingSet = 0;
+    SIZE_T selectedPrivateBytes = 0;
     ULONG widths[MAX_STATUSBAR_ITEMS];
     SIZE_T textLength[MAX_STATUSBAR_ITEMS];
     WCHAR text[MAX_STATUSBAR_ITEMS][0x80];
@@ -863,65 +866,46 @@ VOID StatusBarUpdate(
             }
             break;
         case ID_STATUS_SELECTEDWORKINGSET:
-            {
-                PPH_PROCESS_ITEM* processes;
-                ULONG numberOfProcesses;
-                SIZE_T value = 0;
-                PH_FORMAT format[2];
-
-                PhGetSelectedAndPropagateProcessItems(&processes, &numberOfProcesses);
-                PhReferenceObjects(processes, numberOfProcesses);
-
-                for (ULONG j = 0; j < numberOfProcesses; j++)
-                {
-                    value += processes[j]->VmCounters.WorkingSetSize;
-                }
-
-                if (value)
-                {
-                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected WS: "));
-                    PhInitFormatSize(&format[1], value);
-                    PhFormatToBuffer(format, 2, text[count], sizeof(text[count]), &textLength[count]);
-                }
-                else
-                {
-                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected WS: N/A"));
-                    PhFormatToBuffer(format, 1, text[count], sizeof(text[count]), &textLength[count]);
-                }
-
-                PhDereferenceObjects(processes, numberOfProcesses);
-                PhFree(processes);
-            }
-            break;
         case ID_STATUS_SELECTEDPRIVATEBYTES:
             {
-                PPH_PROCESS_ITEM* processes;
-                ULONG numberOfProcesses;
-                SIZE_T value = 0;
+                BOOLEAN workingSet = PtrToUlong(StatusBarItemList->Items[i]) == ID_STATUS_SELECTEDWORKINGSET;
+                SIZE_T value;
                 PH_FORMAT format[2];
 
-                PhGetSelectedAndPropagateProcessItems(&processes, &numberOfProcesses);
-                PhReferenceObjects(processes, numberOfProcesses);
-
-                for (ULONG j = 0; j < numberOfProcesses; j++)
+                if (!selectionMeasured)
                 {
-                    value += processes[j]->VmCounters.PagefileUsage;
+                    PPH_PROCESS_ITEM* processes;
+                    ULONG numberOfProcesses;
+
+                    PhGetSelectedAndPropagateProcessItems(&processes, &numberOfProcesses);
+                    PhReferenceObjects(processes, numberOfProcesses);
+
+                    for (ULONG j = 0; j < numberOfProcesses; j++)
+                    {
+                        selectedWorkingSet += processes[j]->VmCounters.WorkingSetSize;
+                        selectedPrivateBytes += processes[j]->VmCounters.PagefileUsage;
+                    }
+
+                    PhDereferenceObjects(processes, numberOfProcesses);
+                    PhFree(processes);
+                    selectionMeasured = TRUE;
                 }
+
+                value = workingSet ? selectedWorkingSet : selectedPrivateBytes;
 
                 if (value)
                 {
-                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected private bytes: "));
+                    PhInitFormatS(&format[0], workingSet ?
+                        PhLocalizeString(L"Selected WS: ") : PhLocalizeString(L"Selected private bytes: "));
                     PhInitFormatSize(&format[1], value);
                     PhFormatToBuffer(format, 2, text[count], sizeof(text[count]), &textLength[count]);
                 }
                 else
                 {
-                    PhInitFormatS(&format[0], PhLocalizeString(L"Selected private bytes: N/A"));
+                    PhInitFormatS(&format[0], workingSet ?
+                        PhLocalizeString(L"Selected WS: N/A") : PhLocalizeString(L"Selected private bytes: N/A"));
                     PhFormatToBuffer(format, 1, text[count], sizeof(text[count]), &textLength[count]);
                 }
-
-                PhDereferenceObjects(processes, numberOfProcesses);
-                PhFree(processes);
             }
             break;
         case ID_STATUS_KSICOUNTER:

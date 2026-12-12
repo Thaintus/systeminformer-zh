@@ -1,8 +1,8 @@
 {
   "SystemInformer/affinity.c": {
-    "sha256": "ea13205f16d15af76771ef97f49cf1eb79fdddf6e66ae55573d5b78abdfa7238",
+    "sha256": "779719202bad34627660c0f8c76b320519659f3c88655880f6b457dd339b5d9c",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -12,9 +12,9 @@
     ]
   },
   "SystemInformer/chdlg.c": {
-    "sha256": "99d4fad061f140e52ee9ce1e086618d20da7e890bda2c496bd2f61a509946ebe",
+    "sha256": "9bdf0e322bef182a6f8c76bf9c0da022aba11258a677389c5c88351b6f55cc69",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -36,9 +36,9 @@
     ]
   },
   "SystemInformer/findobj.c": {
-    "sha256": "5f5c69b0ee164fa8ebc4c353d8edec2f1c496eca27660054d3f7ffeb035e3147",
+    "sha256": "9c3279d3cd204bc1a4a837a11396d6585f0accfe2e8475d500b6b1fe78a146b6",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -51,10 +51,24 @@
       ]
     ]
   },
-  "SystemInformer/hidnproc.c": {
-    "sha256": "dc952e882d3d335e3b0e937239cd1e388f1aa295a6e3c48aa9c08ad4efc1e3a0",
+  "SystemInformer/graphstyledlg.c": {
+    "sha256": "eee7e0247f6dcc0b49ec4f53809988bb041664fea0ac6f44fc10d2658f286837",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
+      "SystemInformer/SystemInformer.rc": "1afe1314ae347fff5c7d9c998c6ec8eee2ad6a383e0bdb4551073e843d019851"
+    },
+    "producers": [
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(PhpGseFillNames[i])"
+      ]
+    ],
+    "reason": "Unsorted fill choices use parallel label and enum arrays. Initialization and selection look up the enum through PhpGseFillOrder."
+  },
+  "SystemInformer/hidnproc.c": {
+    "sha256": "f3ac7690361d4937f684903e71c7003301bb5757342bc5897ddc5f6612e5893c",
+    "dependencies": {
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -84,9 +98,9 @@
     ]
   },
   "SystemInformer/memedit.c": {
-    "sha256": "7e55b1ddb6726491d1aa7598055c20688bba29bff71c04ffa69e655284e439ac",
+    "sha256": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -96,10 +110,10 @@
     ]
   },
   "SystemInformer/options.c": {
-    "sha256": "ace255479bd1646e4a1c6c25c5f62bed7404f15ede23a32f6c663c69a80af90f",
+    "sha256": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7",
-      "SystemInformer/include/floatingball.h": "f4f060d4fe70b7643915450daca6dab622585690cb8b056324d2855ee33fa3c6"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
+      "SystemInformer/include/floatingball.h": "24b231f083c84a478739605abf7619f699e9eb162ac0ba1a7a537efa2126b111"
     },
     "producers": [
       [
@@ -153,9 +167,9 @@
     ]
   },
   "SystemInformer/runas.c": {
-    "sha256": "7791db0d16f8a5e2f2446349005d515c69b527822435528a6408d4b40d328d15",
+    "sha256": "05fc9219c88271b37604cf27f4fdc99ee9a64fa8a3fca941e59d00d8d3e1e16e",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -209,9 +223,9 @@
     ]
   },
   "SystemInformer/runaspkg.c": {
-    "sha256": "2f429f7d39428e7757fff3884377ff3ef3dec00331d43d6131c717f559518e79",
+    "sha256": "539b0da49e4aabf9cca5c5cbd43303a84c2f35cceec3f40b01cc187fe00ef2cf",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -221,9 +235,9 @@
     ]
   },
   "SystemInformer/sessmsg.c": {
-    "sha256": "2020fcc07ae3fe485c92468df82d7f9bf8daf5f53bf6e600253755e0487678c1",
+    "sha256": "2072f312e9d6a382d94c7fe9468db32ced4fb17cc7a04f16895e90cf8df39f79",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -249,9 +263,9 @@
     ]
   },
   "SystemInformer/sessshad.c": {
-    "sha256": "57301f9f88fa202230b268eac001d46b797331ac90286c0036d5f4d1f44177a6",
+    "sha256": "5a9a6daba602ad65e71df7d23a78d1eebfcb15348e4edc4f6284a1d8802f7f44",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -263,8 +277,8 @@
   "SystemInformer/srvcr.c": {
     "sha256": "18078542e22ffb559fe700d5b1411663dcb3213c1ea4eca4df30428b421c2e7c",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7",
-      "phlib/svcsup.c": "4c3997645b9dbcfb1ba0548d699f7633f01221a6bfa93827d589d6047682e2a3"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
+      "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66"
     },
     "producers": [
       [
@@ -282,10 +296,10 @@
     ]
   },
   "SystemInformer/srvprp.c": {
-    "sha256": "4447dabaff02b839f86dfca0daa700ed99ec081f5a969d135580fb2824c474ae",
+    "sha256": "84fdac1c7620546e4974f1541844dbf4cda0d97143c108ca371cb804e78f38b7",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7",
-      "phlib/svcsup.c": "4c3997645b9dbcfb1ba0548d699f7633f01221a6bfa93827d589d6047682e2a3"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
+      "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66"
     },
     "producers": [
       [
@@ -303,9 +317,9 @@
     ]
   },
   "plugins/AgentTools/consent.c": {
-    "sha256": "7a49b09e8b4132acb54b90ba85404e04f40fc487c6a823dfd00642599ea6a741",
+    "sha256": "48e3614124e9e5e85679533d3e01a24df68302215f5995692c00d81f2fc0c7ba",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -323,29 +337,23 @@
     ]
   },
   "plugins/AgentTools/options.c": {
-    "sha256": "948e8c857f32fd0243f00c5b3a20b3babb61fc9358d9222cb21bcac2e4b26176",
+    "sha256": "7735ab7aa4436af40e3c8695465623c9f20d9845e123144dd80bd275fe758732",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
+      "plugins/AgentTools/AgentTools.rc": "617c26ecc0a3f3c0f841a526ff68dfde30810ae3fcc0b0b77544b557c7482980"
     },
     "producers": [
       [
         "ComboBox_AddString",
-        "L\"Claude Code\""
-      ],
-      [
-        "ComboBox_AddString",
-        "L\"VS Code\""
-      ],
-      [
-        "ComboBox_AddString",
-        "L\"Claude Desktop\""
+        "AtClientConfigs[i].Name"
       ]
-    ]
+    ],
+    "reason": "The unsorted list copies 14 product names from AtClientConfigs. The validated index selects the matching configuration, with no caption parsing."
   },
   "plugins/ExtendedServices/other.c": {
-    "sha256": "854c46be453ffdbab95409cbf1ebfce3b985aad2f7b35813c294f9f00d9c5e36",
+    "sha256": "efbaba009c32c5d9fef9bdfe6fe7ba7d0f757fe9e7be81f5b196c3c32117660d",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -361,7 +369,7 @@
   "plugins/ExtendedServices/recovery.c": {
     "sha256": "3ab5097154cf4f83668e6ec9ac377d577afcc4230541642ddd79d57fffd85a28",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -371,9 +379,9 @@
     ]
   },
   "plugins/ExtendedServices/trigger.c": {
-    "sha256": "78883d9442ee1a2d62dfef21434f048821c21961c987cae14687d2472d5ac3fc",
+    "sha256": "c622f60bc5d1ef8feb80761c8505c149c9734bef126f09b83f64a3cbac2f8203",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -411,9 +419,9 @@
     ]
   },
   "plugins/ExtendedTools/firmware_editor.c": {
-    "sha256": "8a0d68bf127e2ebec0f95d1dbed702a6aacfd49b8f8364525177dd3b0781366a",
+    "sha256": "f7ccc2d27e7ea925595e0ffb0297545acee0ebbb8dc67f304184ee75c738cbef",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -423,9 +431,9 @@
     ]
   },
   "plugins/ExtendedTools/objmgr.c": {
-    "sha256": "43d4793c3ebbdc6c18795b8171d282c35fc7d5ec69ee2205212b713924c0ec22",
+    "sha256": "777b89e1d20207f6d7d96199048484228bc0732b6f886cdbd45d5d3e31b4fcb7",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -439,9 +447,9 @@
     ]
   },
   "plugins/ExtendedTools/options.c": {
-    "sha256": "4f8909f20351624bd9be98aa81f90aaee1361609aa69984db72610baab569155",
+    "sha256": "7756e19ccb89c4c2bef4860a2e5d35bae7b4e12d69fdc3d5b4a8186f7475147f",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -451,9 +459,9 @@
     ]
   },
   "plugins/ExtendedTools/tpm_editor.c": {
-    "sha256": "338f1463414ec64233528c35c741947a2652ea658f2bd172fdf8d6168deb50b1",
+    "sha256": "123eba0ef8d3f54fcf347e9d836e98a6ea340ed1b5a19268f2e10545831bb348",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -463,9 +471,9 @@
     ]
   },
   "plugins/ExtendedTools/wbcl.c": {
-    "sha256": "f87e75b3ece5bde633fae907a36b0405c9fad02b3af8ebf631c537021f432c4e",
+    "sha256": "4a4b46e50b779477c141e72a2ae24960092a22860e2d8f9561f932be90f2de2c",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -477,7 +485,7 @@
   "plugins/NetworkTools/options.c": {
     "sha256": "7cd719e16eaee7465b78c6a05dfc5fe1f6da27e6a8a4e70a98641afb484d08d1",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -487,9 +495,9 @@
     ]
   },
   "plugins/ToolStatus/customizetb.c": {
-    "sha256": "c5b5316b6b5153b688a571dfa316092c9cc5cbe9ce6438b96be5861a14c41974",
+    "sha256": "3971f761494a5b261de966f5a0180c95c84ec4850ce1be931b450338a9b7892f",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -506,7 +514,7 @@
   "plugins/ToolStatus/options.c": {
     "sha256": "c430b39dcd4f5b6bd112d18aa35c78ced662fd8523b25360679ae5763fcf600b",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -516,9 +524,9 @@
     ]
   },
   "plugins/Updater/options.c": {
-    "sha256": "3467ece32bc9a2b81328ad1ebdad5774a0e001d965a5e1f5ea29b0ff89436044",
+    "sha256": "97c7995160d665700e83900aff467b26bd61f2748f72a6bfba6360ecb8b0c056",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
     "producers": [
       [
@@ -536,9 +544,10 @@
     ]
   },
   "tools/peview/options.c": {
-    "sha256": "17ec08119166c6b4d074eb93414b4f08d5ad184f1e2fa7e13d874547aa51ed11",
+    "sha256": "f714dbecac24d4fed886642485827ccaa3e090375ab895554fad63635911fe1d",
     "dependencies": {
-      "phlib/include/guisup.h": "59102573b25e416b4a639a5da071c91875f836562e2ca48d9503ee60c0a121c7"
+      "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
+      "tools/peview/peview.rc": "e58b3b63f9f97bc073a520fe0adb114d2bb6c4906dfd92d2546f27b0a8880792"
     },
     "producers": [
       [
@@ -551,8 +560,21 @@
       ],
       [
         "ComboBox_AddString",
+        "PhLocalizeString(L\"Automatic\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(L\"Light\")"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeString(L\"Dark\")"
+      ],
+      [
+        "ComboBox_AddString",
         "PhSizeUnitNames[i]"
       ]
-    ]
+    ],
+    "reason": "The theme selector stores the index as PvThemeMode. The language selector maps its index to a language constant and the size unit remains numeric."
   }
 }
