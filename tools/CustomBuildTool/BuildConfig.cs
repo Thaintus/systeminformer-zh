@@ -156,14 +156,12 @@ namespace CustomBuildTool
             "phnative.h",
             "phnativeinl.h",
             "phnet.h",
-            "phregex.h",
             "phsup.h",
             "phutil.h",
             "provider.h",
             "queuedlock.h",
             "ref.h",
             "searchbox.h",
-            "searchnew.h",
             "secedit.h",
             "settings.h",
             "strsrch.h",
@@ -174,7 +172,6 @@ namespace CustomBuildTool
             "trace.h",
             "treenew.h",
             "verify.h",
-            "webview.h",
             "workqueue.h"
         ];
 

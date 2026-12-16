@@ -3,7 +3,7 @@
   #error This installer must be built with Inno Setup 6.7.3.
 #endif
 #ifndef BuildVersion
-  #define BuildVersion "1.6.0"
+  #define BuildVersion "1.6.1"
 #endif
 #ifndef PayloadDir
   #define PayloadDir SourcePath + "output\inno-stage"
@@ -14,6 +14,8 @@
 #ifndef PayloadDictionaryKiB
   #define PayloadDictionaryKiB 65536
 #endif
+
+#define ProductId "SystemInformer-zh-CN-Inno"
 
 [Setup]
 ; Keep the existing internal identity so earlier Inno packages can be upgraded.
@@ -71,7 +73,6 @@ Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion restartreplace
 Name: "{group}\SystemInformer"; Filename: "{app}\SystemInformer.exe"; WorkingDir: "{app}"; Check: not IsIsolatedTest
 Name: "{group}\PE 查看器"; Filename: "{app}\peview.exe"; WorkingDir: "{app}"; Check: not IsIsolatedTest
 Name: "{group}\卸载 SystemInformer"; Filename: "{uninstallexe}"; Check: not IsIsolatedTest
-Name: "{userdesktop}\SystemInformer"; Filename: "{app}\SystemInformer.exe"; WorkingDir: "{app}"; Tasks: desktopicon\user; Check: not IsIsolatedTest
 Name: "{commondesktop}\SystemInformer"; Filename: "{app}\SystemInformer.exe"; WorkingDir: "{app}"; Tasks: desktopicon\common; Check: not IsIsolatedTest
 
 [InstallDelete]
@@ -85,7 +86,6 @@ Type: dirifempty; Name: "{autoprograms}\System Informer zh-CN"; Check: not IsIso
 Type: files; Name: "{autodesktop}\System Informer zh-CN.lnk"; Check: not IsIsolatedTest
 Type: files; Name: "{autoprograms}\SystemInformer\PE Viewer.lnk"; Check: not IsIsolatedTest
 ; Remove the previous scope when the desktop shortcut selection changes
-Type: files; Name: "{userdesktop}\SystemInformer.lnk"; Check: ShouldRemoveUserDesktopShortcut
 Type: files; Name: "{commondesktop}\SystemInformer.lnk"; Check: ShouldRemoveCommonDesktopShortcut
 
 [Run]
@@ -102,9 +102,112 @@ begin
       Result := True;
 end;
 
-function ShouldRemoveUserDesktopShortcut: Boolean;
+// The elevated account may differ from the user of this desktop.
+function GetShellWindow: HWND;
+  external 'GetShellWindow@user32.dll stdcall';
+function GetWindowThreadProcessId(Window: HWND; var ProcessId: Cardinal): Cardinal;
+  external 'GetWindowThreadProcessId@user32.dll stdcall';
+function OpenProcess(Access: Cardinal; Inherit: BOOL; ProcessId: Cardinal): THandle;
+  external 'OpenProcess@kernel32.dll stdcall';
+function OpenProcessToken(Process: THandle; Access: Cardinal; var Token: THandle): BOOL;
+  external 'OpenProcessToken@advapi32.dll stdcall';
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+function ImpersonateLoggedOnUser(Token: THandle): BOOL;
+  external 'ImpersonateLoggedOnUser@advapi32.dll stdcall';
+function RevertToSelf: BOOL;
+  external 'RevertToSelf@advapi32.dll stdcall';
+function SHGetFolderPath(Window: HWND; Folder: Integer; Token: THandle; Flags: Cardinal; Path: String): Integer;
+  external 'SHGetFolderPathW@shell32.dll stdcall';
+
+const
+  PROCESS_QUERY_LIMITED_INFORMATION = $1000;
+  TOKEN_DUPLICATE = $0002;
+  TOKEN_QUERY = $0008;
+  CSIDL_DESKTOPDIRECTORY = $0010;
+
+function UpdateUserShortcut(CreateIcon: Boolean): Boolean;
+var
+  ProcessId: Cardinal;
+  ShellProcess, Token: THandle;
+  Desktop, Link, Target: String;
+  Shell, Shortcut: Variant;
 begin
-  Result := not IsIsolatedTest and not WizardIsTaskSelected('desktopicon\user');
+  Result := False;
+  if GetWindowThreadProcessId(GetShellWindow, ProcessId) = 0 then Exit;
+  ShellProcess := OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, ProcessId);
+  if ShellProcess = 0 then Exit;
+  try
+    if not OpenProcessToken(ShellProcess, TOKEN_QUERY or TOKEN_DUPLICATE, Token) then Exit;
+  finally
+    CloseHandle(ShellProcess);
+  end;
+
+  try
+    if not ImpersonateLoggedOnUser(Token) then Exit;
+    try
+      SetLength(Desktop, 260);
+      if SHGetFolderPath(0, CSIDL_DESKTOPDIRECTORY, Token, 0, Desktop) <> 0 then Exit;
+      Desktop := Copy(Desktop, 1, Pos(#0, Desktop) - 1);
+      if Desktop = '' then Exit;
+      Link := AddBackslash(Desktop) + 'SystemInformer.lnk';
+      Target := ExpandConstant('{app}\SystemInformer.exe');
+      try
+        if FileExists(Link) then
+        begin
+          Shell := CreateOleObject('WScript.Shell');
+          Shortcut := Shell.CreateShortcut(Link);
+          if (CompareText(Shortcut.TargetPath, Target) <> 0) or (Shortcut.Arguments <> '') then
+          begin
+            Log('保留同名的其他桌面快捷方式。');
+            Result := not CreateIcon;
+            Exit;
+          end;
+          if not CreateIcon then
+          begin
+            Result := DeleteFile(Link);
+            Exit;
+          end;
+        end;
+        if CreateIcon then
+          CreateShellLink(Link, '', Target, '', ExpandConstant('{app}'), '', 0, SW_SHOWNORMAL);
+        Result := True;
+      except
+        Log(GetExceptionMessage);
+      end;
+    finally
+      if not RevertToSelf then RaiseException('无法恢复安装程序的用户身份。');
+    end;
+  finally
+    CloseHandle(Token);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  CreateIcon: Boolean;
+begin
+  if (CurStep <> ssPostInstall) or IsIsolatedTest then Exit;
+  CreateIcon := WizardIsTaskSelected('desktopicon\user');
+  if not UpdateUserShortcut(CreateIcon) then
+  begin
+    Log('无法更新交互用户的桌面快捷方式。');
+    if CreateIcon and not WizardSilent then
+      SuppressibleMsgBox('程序已安装，但无法在当前用户桌面创建快捷方式。', mbInformation, MB_OK, IDOK);
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  InstallDir: String;
+begin
+  // Isolated installs never register an uninstall key.
+  if (CurUninstallStep = usUninstall) and not IsIsolatedTest and
+     RegQueryStringValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#ProductId}_is1',
+       'Inno Setup: App Path', InstallDir) and
+     (CompareText(InstallDir, ExpandConstant('{app}')) = 0) then
+    if not UpdateUserShortcut(False) then
+      Log('无法清理交互用户的桌面快捷方式。');
 end;
 
 function ShouldRemoveCommonDesktopShortcut: Boolean;
@@ -117,7 +220,7 @@ begin
   if IsIsolatedTest then
     Result := 'SystemInformer-IsolatedRegression'
   else
-    Result := 'SystemInformer-zh-CN-Inno';
+    Result := '{#ProductId}';
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;

@@ -193,5 +193,10 @@
             <LinkLibraryDependencies>false</LinkLibraryDependencies>
         </ProjectReference>
     </ItemGroup>
+    <!-- phlib.lib contains thirdparty.lib objects. Keep their symbols beside the standalone test executable. -->
+    <Target Name="CopyThirdPartyPdb" BeforeTargets="Link">
+        <Copy SourceFiles="$(SystemInformerRoot)tools\thirdparty\bin\$(Configuration)$(PlatformArchitecture)\thirdparty.pdb"
+              DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    </Target>
     <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
