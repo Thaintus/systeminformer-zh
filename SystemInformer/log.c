@@ -30,7 +30,6 @@ VOID PhLogInitialization(
     entries = PhGetIntegerSetting(SETTING_LOG_ENTRIES);
     if (entries > 0x1000) entries = 0x1000;
     PhInitializeCircularBuffer_PVOID(&PhLogBuffer, entries);
-    memset(PhLogBuffer.Data, 0, sizeof(PVOID) * PhLogBuffer.Size);
 }
 
 /**
@@ -264,14 +263,10 @@ VOID PhClearLogEntries(
 {
     ULONG i;
 
-    for (i = 0; i < PhLogBuffer.Size; i++)
-    {
-        if (PhLogBuffer.Data[i])
-            PhpFreeLogEntry(PhLogBuffer.Data[i]);
-    }
+    for (i = 0; i < PhLogBuffer.Count; i++)
+        PhpFreeLogEntry(PhGetItemCircularBuffer_PVOID(&PhLogBuffer, i));
 
     PhClearCircularBuffer_PVOID(&PhLogBuffer);
-    memset(PhLogBuffer.Data, 0, sizeof(PVOID) * PhLogBuffer.Size);
 }
 
 /**

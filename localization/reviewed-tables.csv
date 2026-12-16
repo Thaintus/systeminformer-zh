@@ -161,25 +161,25 @@ plugins/ExtendedTools/pwrgrid.c,305,power forecast relative time,connected-at-di
 plugins/ExtendedTools/pwrgrid.c,305,power forecast relative time,connected-at-display,%u m ago,%u 分钟前
 plugins/ExtendedTools/pwrgrid.c,308,power forecast relative time,connected-at-display,in %u s,%u 秒后
 plugins/ExtendedTools/pwrgrid.c,308,power forecast relative time,connected-at-display,%u s ago,%u 秒前
-SystemInformer/log.c,685,log type display reference,connected-at-display,Unknown,未知
-SystemInformer/log.c,686,log type display reference,connected-at-display,Process created,进程已创建
-SystemInformer/log.c,687,log type display reference,connected-at-display,Process terminated,进程已终止
-SystemInformer/log.c,688,log type display reference,connected-at-display,Service created,服务已创建
-SystemInformer/log.c,689,log type display reference,connected-at-display,Service terminated,服务已终止
-SystemInformer/log.c,690,log type display reference,connected-at-display,Service started,服务已启动
-SystemInformer/log.c,691,log type display reference,connected-at-display,Service terminated,服务已终止
-SystemInformer/log.c,692,log type display reference,connected-at-display,Service continued,服务已继续
-SystemInformer/log.c,693,log type display reference,connected-at-display,Service paused,服务已暂停
-SystemInformer/log.c,694,log type display reference,connected-at-display,Service modified,服务已修改
-SystemInformer/log.c,695,log type display reference,connected-at-display,Unknown,未知
-SystemInformer/log.c,696,log type display reference,connected-at-display,Device removed,设备已移除
-SystemInformer/log.c,697,log type display reference,connected-at-display,Device arrived,设备已连接
-SystemInformer/log.c,698,log type display reference,connected-at-display,Message,消息
-SystemInformer/log.c,453,log message display branch,connected-at-display,) started by ,) 启动者：
-SystemInformer/log.c,457,log message display branch,connected-at-display,Unknown process,未知进程
-SystemInformer/log.c,480,log message display branch,connected-at-display,); exit status ,)；退出状态：
-SystemInformer/log.c,651,log message display branch,connected-at-display,%s [Extra: %s],%s [附加信息：%s]
-SystemInformer/log.c,661,log message display branch,connected-at-display,[Extra: %s],[附加信息：%s]
+SystemInformer/log.c,680,log type display reference,connected-at-display,Unknown,未知
+SystemInformer/log.c,681,log type display reference,connected-at-display,Process created,进程已创建
+SystemInformer/log.c,682,log type display reference,connected-at-display,Process terminated,进程已终止
+SystemInformer/log.c,683,log type display reference,connected-at-display,Service created,服务已创建
+SystemInformer/log.c,684,log type display reference,connected-at-display,Service terminated,服务已终止
+SystemInformer/log.c,685,log type display reference,connected-at-display,Service started,服务已启动
+SystemInformer/log.c,686,log type display reference,connected-at-display,Service terminated,服务已终止
+SystemInformer/log.c,687,log type display reference,connected-at-display,Service continued,服务已继续
+SystemInformer/log.c,688,log type display reference,connected-at-display,Service paused,服务已暂停
+SystemInformer/log.c,689,log type display reference,connected-at-display,Service modified,服务已修改
+SystemInformer/log.c,690,log type display reference,connected-at-display,Unknown,未知
+SystemInformer/log.c,691,log type display reference,connected-at-display,Device removed,设备已移除
+SystemInformer/log.c,692,log type display reference,connected-at-display,Device arrived,设备已连接
+SystemInformer/log.c,693,log type display reference,connected-at-display,Message,消息
+SystemInformer/log.c,448,log message display branch,connected-at-display,) started by ,) 启动者：
+SystemInformer/log.c,452,log message display branch,connected-at-display,Unknown process,未知进程
+SystemInformer/log.c,475,log message display branch,connected-at-display,); exit status ,)；退出状态：
+SystemInformer/log.c,646,log message display branch,connected-at-display,%s [Extra: %s],%s [附加信息：%s]
+SystemInformer/log.c,656,log message display branch,connected-at-display,[Extra: %s],[附加信息：%s]
 plugins/NetworkTools/whois.c,860,WHOIS display branch,connected-at-display,"Windows sockets could not be started.
 ","无法启动 Windows 套接字。
 "
@@ -444,8 +444,8 @@ plugins/ExtendedNotifications/main.c,95,plugin.DisplayName,connected-at-display,
 plugins/ExtendedNotifications/main.c,96,plugin.Description,connected-at-display,Filters notifications.,筛选通知。
 plugins/ExtendedServices/main.c,592,plugin.DisplayName,connected-at-display,Extended Services,扩展服务
 plugins/ExtendedServices/main.c,593,plugin.Description,connected-at-display,Extends service management capabilities.,扩展服务管理功能。
-plugins/ExtendedTools/main.c,1728,plugin.DisplayName,connected-at-display,Extended Tools,扩展工具
-plugins/ExtendedTools/main.c,1729,plugin.Description,connected-at-display,"Extended functionality for Windows 7 and above, including ETW, GPU, Disk and Firewall monitoring tabs.",提供 Windows 7 及以上版本的扩展功能，包括 ETW、GPU、磁盘和防火墙监控页面。
+plugins/ExtendedTools/main.c,1733,plugin.DisplayName,connected-at-display,Extended Tools,扩展工具
+plugins/ExtendedTools/main.c,1734,plugin.Description,connected-at-display,"Extended functionality for Windows 7 and above, including ETW, GPU, Disk and Firewall monitoring tabs.",提供 Windows 7 及以上版本的扩展功能，包括 ETW、GPU、磁盘和防火墙监控页面。
 plugins/HardwareDevices/main.c,880,plugin.DisplayName,connected-at-display,Hardware Devices,硬件设备
 plugins/HardwareDevices/main.c,881,plugin.Description,connected-at-display,Plugin for monitoring hardware devices like Disk drives and Network adapters via the System Information window.,通过系统信息窗口监控磁盘驱动器、网络适配器等硬件设备。
 plugins/NetworkTools/main.c,1089,plugin.DisplayName,connected-at-display,Network Tools,网络工具

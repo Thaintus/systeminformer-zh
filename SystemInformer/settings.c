@@ -320,7 +320,7 @@ VOID PhAddDefaultSettings(
     PhpAddIntegerSetting(SETTING_FLOATING_BALL_SECONDARY_METRIC, L"1");
     PhpAddIntegerSetting(SETTING_FLOATING_BALL_RING_METRIC, L"0");
     PhpAddIntegerSetting(SETTING_FLOATING_BALL_SIZE, L"54"); // 84 logical pixels
-    PhpAddScalableIntegerPairSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SIZE, L"@96|380,400");
+    PhpAddScalableIntegerPairSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SIZE, L"@96|368,384");
     PhpAddStringSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SECTION, L"");
     PhpAddIntegerSetting(SETTING_FLOATING_BALL_OPACITY, L"64"); // 100 percent
     PhpAddIntegerSetting(SETTING_FLOATING_BALL_ANIMATION, L"1");

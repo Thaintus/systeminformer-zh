@@ -167,6 +167,28 @@ VOID PhSiNotifyChangeSettings(
     VOID
     );
 
+// Scratch DIB for direct graph rendering. Zero-initialize before first use.
+typedef struct _PH_SI_GRAPH_BITMAP
+{
+    HDC Dc;
+    HBITMAP Bitmap;
+    HBITMAP OldBitmap;
+    PVOID Bits;
+    LONG Width;
+    LONG Height;
+} PH_SI_GRAPH_BITMAP, *PPH_SI_GRAPH_BITMAP;
+
+BOOLEAN PhSiEnsureGraphBitmap(
+    _Inout_ PPH_SI_GRAPH_BITMAP Graph,
+    _In_ HDC ReferenceHdc,
+    _In_ LONG Width,
+    _In_ LONG Height
+    );
+
+VOID PhSiDeleteGraphBitmap(
+    _Inout_ PPH_SI_GRAPH_BITMAP Graph
+    );
+
 typedef enum _PH_SI_GRAPH_PALETTE
 {
     PhSiGraphPaletteLight,

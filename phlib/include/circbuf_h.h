@@ -141,7 +141,8 @@ FORCEINLINE T T___(PhAddItemCircularBuffer2, T)(
 #endif
 
     Buffer->Index = index;
-    oldValue = Buffer->Data[index];
+    // Unused slots may be uninitialized or still contain a value from before Clear.
+    oldValue = Buffer->Count == Buffer->Size ? Buffer->Data[index] : (T)0;
     Buffer->Data[index] = Value;
 
     if (Buffer->Count < Buffer->Size)

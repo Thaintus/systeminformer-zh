@@ -680,7 +680,7 @@ static VOID MiniTotalRankingTests(VOID)
     }
     for (ULONG i = 0; i < 10; i++)
         AddProcess(200 + i, L"D:\\Apps\\Foo\\worker.exe", NULL, NULL)->ProcessItem->CpuUsage = 0.02f;
-    PPH_LIST groups = PhCreateProcessGroupList(SortCpuProcesses, NULL, ULONG_MAX, 0);
+    PPH_LIST groups = PhCreateProcessGroupList(SortCpuProcesses, NULL, ULONG_MAX, PH_GROUP_PROCESSES_DEFER_WINDOWS);
     CHECK(groups->Count == 16);
     PH_MINIINFO_LIST_SECTION_SORT_DATA data[16] = { 0 };
     PPH_MINIINFO_LIST_SECTION_SORT_DATA pointers[16];
@@ -693,6 +693,8 @@ static VOID MiniTotalRankingTests(VOID)
     ULONG winner = (ULONG)(pointers[0] - data);
     CHECK(PhEqualString2(((PPH_PROCESS_GROUP)groups->Items[winner])->ApplicationName, L"Foo", TRUE));
     CHECK(fabsf(*(PFLOAT)pointers[0]->UserData - 0.2f) < 0.00001f);
+    CHECK(!((PPH_PROCESS_GROUP)groups->Items[winner])->WindowHandle);
+    PhQueryProcessGroupWindows(groups);
     CHECK(((PPH_PROCESS_GROUP)groups->Items[winner])->WindowHandle == (HWND)UlongToHandle(1));
     CHECK(((PPH_PROCESS_GROUP)groups->Items[winner])->Representative->ProcessId == UlongToHandle(207));
     PhFreeProcessGroupList(groups);

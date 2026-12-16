@@ -7372,8 +7372,8 @@
     },
     "FloatingBallInfoWindowSize": {
       "type": "string",
-      "description": "Remembered size of the floating monitor information panel, stored as '@dpi|width,height'. The default is 380 by 400 logical pixels at 96 DPI. Only user resizing updates this preference; monitor work-area constraints do not overwrite it.",
-      "default": "@96|380,400"
+      "description": "The floating monitor panel size is stored as '@dpi|width,height'. It defaults to 368 by 384 logical pixels at 96 DPI. Only manual resizing changes the saved size. Temporary adjustments to fit the work area leave it intact.",
+      "default": "@96|368,384"
     },
     "FloatingBallInfoWindowSection": {
       "type": "string",

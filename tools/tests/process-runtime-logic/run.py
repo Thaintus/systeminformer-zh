@@ -38,20 +38,34 @@ def function(source, name):
 
 def fixture(source_root):
     tree = (source_root / 'SystemInformer/proctree.c').read_text('utf-8-sig')
+    tree_header = (source_root / 'SystemInformer/include/proctree.h').read_text('utf-8-sig')
     provider = (source_root / 'SystemInformer/procprv.c').read_text('utf-8-sig')
     floating = (source_root / 'SystemInformer/floatingball.c').read_text('utf-8-sig')
     render = (source_root / 'SystemInformer/include/floatingballrender.h').read_text('utf-8-sig')
     mini = (source_root / 'SystemInformer/miniinfo.c').read_text('utf-8-sig')
+    sysinfo = (source_root / 'SystemInformer/sysinfo.c').read_text('utf-8-sig')
+    sysinfo_header = (source_root / 'SystemInformer/include/sysinfo.h').read_text('utf-8-sig')
+    extension = source_root / 'plugins/ExtendedTools'
+    header = (extension / 'exttools.h').read_text('utf-8-sig')
+    plugin = (extension / 'main.c').read_text('utf-8-sig')
+    history = header[header.index('typedef struct _ET_ZERO_HISTORY'):header.index('#undef ET_DEFINE_PROCESS_HISTORY')]
     globals_text = '\n'.join(re.findall(
         r'^static (?:PPH_HASHTABLE PhpSidFullNameCacheHashtable|'
-        r'PH_QUEUED_LOCK PhpSidFullNameCacheLock|HDC GraphContext|'
-        r'LONG GraphContextWidth|LONG GraphContextHeight|HBITMAP GraphOldBitmap|'
-        r'HBITMAP GraphBitmap|PVOID GraphBits)\s*=.*?;', tree + '\n' + provider, re.M))
+        r'PH_QUEUED_LOCK PhpSidFullNameCacheLock)\s*=.*?;', provider, re.M))
     captured = '\n\n'.join([
-        function(tree, 'PhpNeedGraphContext'),
+        history,
+        '#undef ET_DEFINE_PROCESS_HISTORY',
+        'ET_ZERO_HISTORY EtZeroHistory;',
+        function(plugin, 'EtFreeProcessHistory'),
+        function(provider, 'PhpUpdateProcessCpuHistory'),
+        function(tree, 'PhpSetProcessTreeHeaderCache'),
+        re.search(r'^#define PHPRTLC_CPUHISTORY \d+', tree_header, re.M)[0],
+        function(tree, 'PhpPrepareProcessGraph'),
+        re.search(r'typedef struct _PH_SI_GRAPH_BITMAP\s*\{.*?\} PH_SI_GRAPH_BITMAP, \*PPH_SI_GRAPH_BITMAP;', sysinfo_header, re.S)[0],
+        function(sysinfo, 'PhSiDeleteGraphBitmap'),
+        function(sysinfo, 'PhSiEnsureGraphBitmap'),
+        re.search(r'typedef enum _PH_MIP_GRAPH_ROW_KIND\s*\{.*?\} PH_MIP_GRAPH_ROW_KIND;', mini, re.S)[0],
         re.search(r'typedef struct _PH_MIP_GRAPHS_SECTION\s*\{.*?\} PH_MIP_GRAPHS_SECTION, \*PPH_MIP_GRAPHS_SECTION;', mini, re.S)[0],
-        function(mini, 'PhMipGraphsDeleteGraphContext'),
-        function(mini, 'PhMipGraphsEnsureGraphContext'),
         function(provider, 'PhpSidFullNameCacheHashtableEqualFunction'),
         function(provider, 'PhpSidFullNameCacheHashtableHashFunction'),
         function(provider, 'PhpGetSidFullNameCached'),
@@ -67,17 +81,10 @@ def fixture(source_root):
         function(floating, 'PhpFbpDeleteRenderCache'),
         function(floating, 'PhpFbpReleaseRenderCache'),
         function(floating, 'PhpFbpPrepareRenderCache')])
-    allocate = 'PhpNeedGraphContext(customDraw->Dc, drawInfo.Width, drawInfo.Height);'
-    begin = tree.index(allocate)
-    graph_case = tree[begin:tree.index('case PHPRTLC_TIMELINE:', begin)]
-    # Drawing and allocation share a fixture. Row-color selection uses a separate UI path.
-    guards = re.finditer(r'\bif\s*\([^\n{}]*\bGraphBits\b[^\n{}]*\)\s*\{', graph_case)
-    draw_blocks = [graph_case[m.start():block(graph_case, m.start())] for m in guards]
-    draw_blocks = [body for body in draw_blocks if re.search(r'\bPhDrawGraphDirect(?:Ex)?\s*\(', body)
-                   and re.search(r'\bBitBlt\s*\(', body)]
-    if len(draw_blocks) != 1:
-        raise ValueError('Expected one guarded graph draw and blit in the history columns')
-    draw = allocate + '\n' + draw_blocks[0]
+    begin = tree.index('if (PhSiEnsureGraphBitmap(graph, customDraw->Dc, drawInfo.Width, drawInfo.Height))')
+    draw = tree[begin:block(tree, begin)]
+    if 'PhDrawGraphDirectEx(' not in draw or 'BitBlt(' not in draw:
+        raise ValueError('Expected a guarded graph draw and blit in the history columns')
     support = (Path(__file__).parent / 'test_runtime.c').read_text('utf-8')
     generated = support.replace('/* CAPTURED_GLOBALS */', globals_text) \
         .replace('/* CAPTURED_PRODUCTION */', captured) \
@@ -90,7 +97,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--vcvars', type=Path)
     parser.add_argument('--arch', choices=('x64', 'x86'), default='x64')
-    parser.add_argument('--case', choices=('all', 'graph', 'sid'), default='all')
+    parser.add_argument('--case', choices=('all', 'graph', 'sid', 'history'), default='all')
     parser.add_argument('--source-root', type=Path, default=ROOT)
     args = parser.parse_args()
     source, digest = fixture(args.source_root)
@@ -99,7 +106,7 @@ def main():
         (work / 'fixture.c').write_text(source, encoding='utf-8', newline='\n')
         # Production uses assignment conditions; baseline captures may not use the lock mocks.
         command = ['cl', '/nologo', '/W4', '/WX', '/wd4706', '/wd4505', '/O2', '/std:c11', '/utf-8',
-                   '/Fe:fixture.exe', 'fixture.c']
+                   '/I' + str(args.source_root.resolve() / 'phlib/include'), '/Fe:fixture.exe', 'fixture.c']
         if args.vcvars:
             script = '@echo off\ncall "' + str(args.vcvars.resolve()) + '" ' + args.arch + ' >nul\n'
             script += 'if errorlevel 1 exit /b %errorlevel%\n'

@@ -1,15 +1,15 @@
 {
   "SystemInformer/miniinfo.c|MiListSectionGetUsageText:1": {
-    "sha256": "934b6b3b42e8c5db845bc6f5494ba2e9eb488628219684119bf4bcb8e0d34198",
-    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+    "sha256": "ee548fc02809df58961910dd41f6ef59562264c8da9e77604b86b15bfbdf0d8c",
+    "reason": "The attached CPU column preserves a formatted zero instead of leaving a blank. The configured precision and percent glyph are used for numeric display. The sort key remains the unformatted usage."
   },
   "SystemInformer/miniinfo.c|MiListSectionGetUsageText:2": {
-    "sha256": "b12b847e98e4e95bc56cd0f98e59b29d333874f24a5ed5d399731032e1434c8a",
-    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+    "sha256": "b4a36537aa0269cb6e9fc0fb6a8038607e1559f4e7610fd0d225c47b14613aff",
+    "reason": "Private bytes use the process group sort sample. Tray rows show the localized Private bytes label on the second line. The compact monitor shows the same label in its tooltip. Consumers release both usage lines."
   },
   "SystemInformer/miniinfo.c|MiListSectionGetUsageText:3": {
-    "sha256": "f907058cd775248779bf86477374628e64daf48ffa8d5e6dec6cfa90eb6f116c",
-    "reason": "Manually reviewed usage callback: CPU/GPU/NPU percentages and disk/network/commit/working-set sizes are numeric; Private bytes/Working set fixed second-line descriptions use lookup. Counter/sort data stays unchanged. Line1/Line2 ownership passes to the mini-info renderer and is cleared after drawing; native layout remains untested."
+    "sha256": "e7ee03d5903ca9deb4e732921b10ba8ae456531c6d3e55730ebd1ea62a840ed3",
+    "reason": "The working set uses the process group sort sample. Tray rows show the localized Working set label on the second line. The compact monitor shows the same label in its tooltip. Consumers release both usage lines."
   },
   "SystemInformer/miniinfo.c|MiListSectionGetUsageText:4": {
     "sha256": "ecf663cb810a871e79a6298a1d062f433f715f2507768c0856924bacbe8c9f03",
@@ -20,24 +20,24 @@
     "reason": "Four graph row captions use counted lookup when copied into the display node; numeric Kind and graph/sort identities remain unchanged. CPU/I/O are technical names; Commit charge/Physical memory are localized. The original definition table is immutable."
   },
   "SystemInformer/miniinfo.c|PhMipGraphsInitializeRows": {
-    "sha256": "4a9472196650606e2d36e9d54c9e11cb6adef12b9037a71ec53526d0cc0bc778",
-    "reason": "Four graph row captions use counted lookup when copied into the display node; numeric Kind and graph/sort identities remain unchanged. CPU/I/O are technical names; Commit charge/Physical memory are localized. The original definition table is immutable."
+    "sha256": "28cb59cdddb46f82f88bc3db12d76b5a9f4ae088910ba67eb69b2551fb0b3b27",
+    "reason": "Graph definitions use stable resource names and PhMipGraphsCreateRowNode resolves their display references. The floating overview reuses the same four nodes in tab order. The tray keeps its own list order."
   },
   "SystemInformer/miniinfo.c|PhMipListSectionTreeNewCallback": {
-    "sha256": "f6434ab0debdd77d16fb5af34da318e1a706c7d1b4b299a5e79ba2c7bdfc2fed",
-    "reason": "Uses the original application name, file description or process name. The group subtitle localizes the process-count format while retaining its name and count. Both status prefixes use counted lookup and concatenation. The renderer draws by UTF-16 length and releases both usage and title lines after the callback. The keyboard fixture checks shared-host navigation. Native layout and third-party callbacks remain untested."
+    "sha256": "1e3a5206f85b8783b9f52be4f76c6abb05394a5eed9bc021c2f52fe281a21331",
+    "reason": "The displayed row, keyboard search and tooltip share the application or process name. Prefixes and count messages use lookup. The row action and keyboard use the visible selection. Title and usage references are released after drawing."
   },
   "SystemInformer/miniinfo.c|PhMipGraphsInitCpuFormat": {
-    "sha256": "fc6f25692dc301d195ce69411b85491112ded4de08524ceedb4a44018b037c75",
-    "reason": "The two PH_FORMAT entries contain the current kernel and user CPU sum as a number with the configured precision and one percent sign. Both consumers use the same numeric format. No label is added. Static review only."
+    "sha256": "dd7d58d6208d5a7412c81aa22d689661b6cccd89d56265543adcfae58692536d",
+    "reason": "The graph heading and tooltip format the kernel and user CPU sum captured on the same graph tick. The two PH_FORMAT entries retain the configured precision and one percent sign. Static review only."
   },
   "SystemInformer/miniinfo.c|PhMipGraphsFormatTooltipCpu": {
     "sha256": "84974c1b1e5059e2cf8c2f13e74a6696ed21bff45087bf727f2d4bc1e5329e47",
-    "reason": "The tooltip uses the reviewed CPU percentage formatter and returns an owned PH_STRING. The graph card formats its own current sample so a paused tooltip cannot supply stale text. Native rendering remains untested."
+    "reason": "The tooltip uses the shared CPU formatter and returns an owned PH_STRING. Its numeric value comes from the same sample as the graph heading, including during paused repaints. Native rendering remains untested."
   },
   "SystemInformer/miniinfo.c|PhpMipDrawFloatingBallGraphCard": {
-    "sha256": "cdae1a8d65466bdbe516f06a9c1a34913f4546ff8ce9c617f7a941ac2562de37",
-    "reason": "Node->Title still uses the localized row definition and its counted length. CPU uses the reviewed percentage formatter. Memory and I/O use numeric byte sizes. PhFormatToBuffer returns a byte count including the terminator. The stack text is measured and drawn with the same UTF-16 length excluding that terminator. A failed format skips the value. DPI, high contrast and native layout remain untested."
+    "sha256": "31d285162695836769fa1e603d3d11000967143417d7099f9c550beba895b866",
+    "reason": "The summary and overview use localized counted titles and contextual CPU and I/O headings. Formatted values use the shared sample, a UTF-16 count excluding the terminator and a single percent glyph. The shared bitmap draws the graph without modifying captions."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:1": {
     "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
@@ -150,5 +150,53 @@
   "plugins/HardwareDevices/powergraph.c|SysInfoGraphDrawPanel:1": {
     "sha256": "8999d43f927ee5b2289b56209f5862875f4a36813fb182c8413c66cf5d38f3d7",
     "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
+  },
+  "SystemInformer/miniinfo.c|PhMipGetGroupNodeTooltip": {
+    "sha256": "18d4fff1d1452d8dd2728fd70044e552d27fe11ec3a829c6baea42fafa908b6e",
+    "reason": "The tooltip uses the borrowed group title, the original process name and localized process-count format. Working set and Private bytes use lookup. CPU and I/O keep their technical names. Sample values are numeric and temporary usage references are released."
+  },
+  "SystemInformer/miniinfo.c|PhMipOnDrawItem": {
+    "sha256": "99f4d7fcf533253d341c24354b968cea665c6282dab6f9081666a5a7239645ae",
+    "reason": "Resource pages draw the matching graph node. The overview formats grouped numeric process and thread counts with localized labels. The callback strips only the disclosure prefix from the native caption and retains the exact remaining count for built-in and plugin sections."
+  },
+  "SystemInformer/miniinfo.c|PhMipOnNotify": {
+    "sha256": "8fb073d4161084f8c520b506c79c4b4ba5aa51247fa9ded933ce099f164587d2",
+    "reason": "The native heading retains its full caption for the tooltip, minus the disclosure prefix. System information, Options, Pin and refresh tips use lookup. The disabled state uses the typed-value Paused context. The custom buttons delegate drawing by control ID."
+  },
+  "SystemInformer/miniinfo.c|PhMipUpdateSectionText": {
+    "sha256": "9a0b59e193e7ff591eb43fbbacd3b1acdbdb489ad79402efd9818759d6f73aa0",
+    "reason": "The attached overview uses the localized Performance label. Other headings use the counted section caption or the localized section name and disclosure prefix. Tab state follows section changes independently of the caption."
+  },
+  "SystemInformer/miniinfo.c|PhpMipDrawGroupCount": {
+    "sha256": "6d1a65e6da9e2f241f4958f04e98422cbd39fe9f9b3878b910a1d49bdb74d0f3",
+    "reason": "The compact suffix contains a numeric count in parentheses. The renderer excludes the terminator when measuring and drawing the formatted UTF-16 buffer. It omits the suffix if space is inadequate. Native layout remains untested."
+  },
+  "SystemInformer/miniinfo.c|PhMipGraphsTreeNewCallback": {
+    "sha256": "38655f245549f9e9783b638118f213068ecc00c6ca9e9cf11033bcd5fb92a6ab",
+    "reason": "The graph row passes its localized counted title to search, the compact renderer and the original tray path. The shared bitmap holds pixels only. Metric identity, activation and tooltip formats are unchanged."
+  },
+  "SystemInformer/miniinfo.c|PhMipOnInitDialog": {
+    "sha256": "fe5cc17294cfe831901785b58f701cb6cd182d09d990cb57957e7c1b754bcbbc",
+    "reason": "The System information caption and display names of the five tabs use lookup. Tooltip targets use localized full names or request text through PhMipOnNotify. Native IDs, saved section keys and button types remain distinct from captions."
+  },
+  "SystemInformer/miniinfo.c|PhpMipDrawButton": {
+    "sha256": "8b3797a85a9176be855cecae4ffe712d1cd94c0887c24df8b642ed99cb5fbf5a",
+    "reason": "Tab and action captions use the native window text with its counted length. Narrow Commit charge tabs use the localized short Commit with its own count. Icon-only commands keep their original button IDs and localized tips."
+  },
+  "SystemInformer/miniinfo.c|PhpMipDrawColumns": {
+    "sha256": "bc2110726721760ff56f1003a61943f8ad0e4ec9a6f5374b4497262e593c96fa",
+    "reason": "Processes, Working set and Private bytes use lookup. CPU, I/O and the descending sort arrow are technical labels. Captions are drawn as terminated strings and the arrow is one UTF-16 code unit."
+  },
+  "SystemInformer/miniinfo.c|PhpMipDrawDisclosure": {
+    "sha256": "4da767d1e8852c62520ba30394abfb4a027e7a6672d7d7ccc97a27dd2c02b4e8",
+    "reason": "The supplied counted display reference is measured and drawn with the same length. The disclosure arrow is a polyline and does not modify the caption."
+  },
+  "SystemInformer/miniinfo.c|PhpMipDrawSymbol": {
+    "sha256": "cd23277467c8a7fa0f8c98b17f68a5b9571ddc5bf4bbab5606d6c393873748ac",
+    "reason": "The icon font receives one technical code unit for each symbol. Localized native button captions and tooltips remain separate."
+  },
+  "SystemInformer/miniinfo.c|PhpMipGroupName": {
+    "sha256": "8c82a6c17182ac0d829b6fb4e1bdad3960917bbfa5775d3e1304286b30c4040a",
+    "reason": "Application names, version descriptions and process names are external metadata. Drawing, cell search and tooltips use a borrowed string with the same fallback order."
   }
 }

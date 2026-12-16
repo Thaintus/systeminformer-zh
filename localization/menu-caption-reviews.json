@@ -272,7 +272,7 @@
     "dependencies": {}
   },
   "SystemInformer/mainwnd.c": {
-    "sha256": "09c1b7e24c04da372c33f9cee73539f6f40c597cecc3cd139e2c13577967c9c9",
+    "sha256": "001d363e608da1edb39f5e9aa76e15ddb45d2eaf3ff4b99e9c445e1b881d2cf8",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -953,7 +953,7 @@
     "dependencies": {}
   },
   "SystemInformer/miniinfo.c": {
-    "sha256": "3aa427552370817cb2347139781acdc6907cda724c68885740faac9b19f207c5",
+    "sha256": "6cade33608ba3094999117c1bd773f6d288089bb919b9aa50bf9338e59ede87e",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1021,7 +1021,7 @@
       ]
     ],
     "dependencies": {},
-    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Shared-host mini-menu source review: multi-member host-image groups expose the existing localized navigation item only; representative-process and plugin menu actions are skipped. Caption producers are unchanged. Static review only; no runtime acceptance. Pause-refresh review: global automatic-state guards and coalesced update messages retain the existing localized mini-menu captions, numeric command IDs and section-name ownership. The refresh item is disabled while globally paused. Static pause review only; this does not establish runtime or GUI acceptance. Runtime optimization review: hidden built-in lists skip rebuilding and release their owned groups/rows; the explicit hidden-notification flag avoids relying on the previous window-visible state. Selected PID/create-time identity is retained, suspended popup ownership is respected, and third-party list callbacks keep their original update path. Menu caption producers, translated section names and command identities are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified."
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Shared-host mini-menu source review: multi-member host-image groups expose the existing localized navigation item only; representative-process and plugin menu actions are skipped. Caption producers are unchanged. Static review only; no runtime acceptance. Pause-refresh review: global automatic-state guards and coalesced update messages retain the existing localized mini-menu captions, numeric command IDs and section-name ownership. The refresh item is disabled while globally paused. Static pause review only; this does not establish runtime or GUI acceptance. Runtime optimization review: hidden built-in lists skip rebuilding and release their owned groups/rows; the explicit hidden-notification flag avoids relying on the previous window-visible state. Selected PID/create-time identity is retained, suspended popup ownership is respected, and third-party list callbacks keep their original update path. Menu caption producers, translated section names and command identities are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified. The floating row action opens the same context menu via TreeNew. The section and options menus retain localized captions and original command identifiers."
   },
   "SystemInformer/mwpgnet.c": {
     "sha256": "02eb2b258ff2ab83ee0f968fe929f84131af000b1fc83c072ae75d6271794067",
@@ -2214,7 +2214,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgstat.c": {
-    "sha256": "87b3fa5876791430423b50ac3e16e6168f460e7a327f83b4e6ec2f97923c8039",
+    "sha256": "c60dd0bc619c0b5d59b916bb4c89eaf6dfac0c379df12dcdc3cf028d44567d4b",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2495,7 +2495,7 @@
     "dependencies": {}
   },
   "SystemInformer/sysinfo.c": {
-    "sha256": "a8937ac989f2eccf99a26b08c1c7d30781fb4c087b0e2fb5fe15f678d88cd27c",
+    "sha256": "a05c779ee9a8dc0be669a0cd8556cdc138d109fc1564641f6d520ff4126c3770",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3251,7 +3251,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/main.c": {
-    "sha256": "ec94719056fad863640db1e6d4448ccb75e741b094031baaf7396ed9584a1668",
+    "sha256": "cc4cce6e6fc4212bf2454496e29ee10891cb5d0c2183156c8a54a09d5633abf8",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3331,7 +3331,7 @@
       ]
     ],
     "dependencies": {},
-    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Runtime optimization review: process-block initialization defers only GPU column text-cache allocation until display. GPU counters, menu caption producers, translated labels and command identities are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified."
+    "reason": "Menu labels and row-count messages retain their lookup paths. Shared zero samples and process history cleanup affect numeric data only. Menu IDs, command dispatch and per-column text ownership are unchanged. Static source review only."
   },
   "plugins/ExtendedTools/npudetails.c": {
     "sha256": "5734c5cc85a2b070f018dcc30a4f9cba1079d44d02209d03b30cbb88fcfe95ff",
@@ -5053,7 +5053,7 @@
       ]
     ],
     "dependencies": {},
-    "sha256": "841d6b1b9252f87bfe0f51aaa9d0dfe9adf11bc5e875277d7890b5fe6bf0c378",
+    "sha256": "4589908f92bbc53005f7a5f5f5505eb3ef0ac707759bf7679b88d9d0c1132017",
     "reason": "The localized Size submenu formats numeric presets followed by px in local buffers valid through PhShowEMenu and PhDestroyEMenu. Selection saves the numeric command first, checks the index against sizePresets and stores the corresponding size. The settings command retains a separate ID. Static source review only."
   },
   "SystemInformer/appgroup.c": {

@@ -84,11 +84,9 @@ typedef struct _PH_FBP_RENDER_CACHE
     HPEN Ring;
     HPEN Usage;
     HPEN Divider;
-    HPEN Highlight;
     COLORREF RingColor;
     COLORREF UsageColor;
     COLORREF DividerColor;
-    COLORREF HighlightColor;
     PH_FBP_FONT_CACHE Fonts[6]; // Label, value and unit for each half.
 } PH_FBP_RENDER_CACHE;
 
@@ -117,6 +115,9 @@ static BOOLEAN PhFbpHighContrast;
 static BOOLEAN PhFbpAnimate;
 static POINT PhFbpDownPoint;
 static RECT PhFbpDownRect;
+static RECT PhFbpDragOrigin;
+static PH_FBP_EDGE PhFbpDragEdge;
+static BOOLEAN PhFbpRestoringDrag;
 static PH_FBP_CONFIG PhFbpConfig;
 static PH_FBP_SAMPLE PhFbpSample;
 static PH_FBP_SAMPLE PhFbpDisplaySample;
@@ -403,7 +404,7 @@ VOID PhSaveFloatingBallSettings(VOID)
 {
     RECT rect;
 
-    if (PhFbpWindow && GetWindowRect(PhFbpWindow, &rect))
+    if (PhFbpWindow && !PhFbpCaptured && GetWindowRect(PhFbpWindow, &rect))
     {
         PH_INTEGER_PAIR position;
         POINT point = { rect.left, rect.top };
@@ -510,8 +511,6 @@ static VOID PhpFbpDeleteRenderCache(_Inout_ PH_FBP_RENDER_CACHE *Cache)
         DeleteObject(Cache->Usage);
     if (Cache->Divider)
         DeleteObject(Cache->Divider);
-    if (Cache->Highlight)
-        DeleteObject(Cache->Highlight);
     if (Cache->SurfaceClip)
         DeleteObject(Cache->SurfaceClip);
     for (ULONG i = 0; i < RTL_NUMBER_OF(Cache->Fonts); i++)
@@ -554,7 +553,7 @@ static BOOLEAN PhpFbpPrepareRenderCache(_In_ LONG Diameter)
     info.bmiHeader.biHeight = -info.bmiHeader.biWidth;
     cache.OutputBitmap = CreateDIBSection(cache.OutputDc, &info, DIB_RGB_COLORS,
         (PVOID *)&cache.OutputBits, NULL, 0);
-    if (cache.Bitmap && cache.OutputBitmap)
+    if (cache.Bitmap && cache.Bits && cache.OutputBitmap && cache.OutputBits)
     {
         cache.DefaultBitmap = SelectObject(cache.Dc, cache.Bitmap);
         cache.OutputDefaultBitmap = SelectObject(cache.OutputDc, cache.OutputBitmap);
@@ -609,8 +608,7 @@ static VOID PhpFbpPreparePens(_In_ LONG Diameter, _In_ COLORREF Track, _In_ COLO
 static VOID PhpFbpDrawSurface(_In_ HDC Dc, _In_ LONG Diameter, _In_ LONG Stroke,
     _In_ COLORREF Surface, _In_ COLORREF Upper, _In_ COLORREF Lower, _In_ BOOLEAN Dark)
 {
-    // A continuous satin highlight crosses the two metric halves. Shared seam
-    // vertices avoid a hard colour split without changing the diagonal layout.
+    // Fade the two metric tints into a bright central band behind the labels.
     TRIVERTEX vertices[6] =
     {
         { 0, 0 }, { Diameter, 0 },
@@ -636,11 +634,11 @@ static VOID PhpFbpDrawSurface(_In_ HDC Dc, _In_ LONG Diameter, _In_ LONG Stroke,
         return;
     }
 
-    colors[0] = PhpFbpBlend(Upper, RGB(255, 255, 255), Dark ? 80 : 600);
+    colors[0] = PhpFbpBlend(Upper, RGB(255, 255, 255), Dark ? 45 : 300);
     colors[1] = Upper;
     colors[2] = colors[3] = Surface;
     colors[4] = Lower;
-    colors[5] = PhpFbpBlend(Lower, RGB(8, 15, 26), Dark ? 140 : 35);
+    colors[5] = PhpFbpBlend(Lower, RGB(8, 15, 26), Dark ? 100 : 15);
     for (ULONG i = 0; i < RTL_NUMBER_OF(vertices); i++)
     {
         vertices[i].Red = (USHORT)(GetRValue(colors[i]) << 8);
@@ -957,76 +955,44 @@ static BOOLEAN PhpFbpRenderWindow(_In_ HWND WindowHandle)
     loadColor = ringValue >= 9000 ? PhGetUiMetricColor(PhUiMetricCritical, dark, PhFbpHighContrast) :
         ringValue >= 7000 ? PhGetUiMetricColor(PhUiMetricWarning, dark, PhFbpHighContrast) :
         PhpFbpMetricColor(PhFbpConfig.Ring ? PhFloatingBallMetricMemory : PhFloatingBallMetricCpu, dark, accent);
-    // Porcelain by day, ink blue at night. Keep the readings crisp while the
-    // material and muted metric colours provide the visual depth.
-    surface = PhpFbpBlend(dark ? RGB(25, 33, 46) : RGB(244, 247, 251), background, 100);
-    foreground = dark ? RGB(230, 236, 244) : RGB(38, 52, 70);
-    surface = PhpFbpBlend(surface, accent, PhFbpHoverDraw / 100 + (PhFbpCaptured ? 8 : 0));
-    upperSurface = PhpFbpBlend(surface, primaryColor, dark ? 55 : 25);
+    // Keep the pen colours independent of hover. Only the stock brush and
+    // gradient change during a pointer transition, so the pens stay cached.
+    surface = PhpFbpBlend(dark ? RGB(18, 28, 43) : RGB(253, 254, 255), background, 80);
+    foreground = dark ? RGB(242, 247, 255) : RGB(23, 40, 61);
+    track = PhpFbpBlend(surface, foreground, dark ? 165 : 125);
+    divider = PhpFbpBlend(surface, foreground, dark ? 245 : 220);
+    muted = PhpFbpBlend(surface, foreground, 780);
+    border = PhpFbpBlend(surface, foreground, dark ? 275 : 225);
+    border = PhpFbpBlend(border, accent, PhFbpDragged ? 920 : PhFbpCaptured ? 780 : PhFbpHoverDraw / 2);
+    surface = PhpFbpBlend(surface, accent, PhFbpDragged ? 110 : PhFbpCaptured ? 85 : PhFbpHoverDraw / 25);
+    upperSurface = PhpFbpBlend(surface, primaryColor, dark ? 255 : 185);
     lowerSurface = PhFbpConfig.Secondary != PhFloatingBallMetricNone ?
-        PhpFbpBlend(surface, secondaryColor, dark ? 55 : 25) : upperSurface;
-    muted = PhpFbpBlend(surface, foreground, dark ? 750 : 720);
-    border = PhpFbpBlend(surface, foreground, dark ? 220 : 190);
-    border = PhpFbpBlend(border, accent, PhFbpHoverDraw / 6 + (PhFbpCaptured ? 60 : 0));
-    track = PhpFbpBlend(surface, foreground, dark ? 130 : 110);
-    divider = PhpFbpBlend(surface, foreground, dark ? 170 : 160);
+        PhpFbpBlend(surface, secondaryColor, dark ? 215 : 165) : upperSurface;
+    // Small labels need more contrast than the outer progress arc.
+    primaryColor = PhpFbpBlend(primaryColor, foreground, dark ? 100 : 230);
+    secondaryColor = PhpFbpBlend(secondaryColor, foreground, dark ? 100 : 230);
     if (PhFbpHighContrast)
     {
-        upperSurface = lowerSurface = surface = GetSysColor(COLOR_WINDOW);
-        foreground = muted = GetSysColor(COLOR_WINDOWTEXT);
+        surface = GetSysColor(COLOR_WINDOW);
+        primaryColor = secondaryColor = foreground = muted = GetSysColor(COLOR_WINDOWTEXT);
         border = track = GetSysColor(COLOR_WINDOWTEXT);
         divider = GetSysColor(COLOR_WINDOWTEXT);
-        accent = loadColor = GetSysColor(COLOR_HIGHLIGHT);
+        loadColor = GetSysColor(COLOR_HIGHLIGHT);
     }
     SetRect(&rect, 0, 0, diameter, diameter);
     SetDCBrushColor(buffer, border);
     FillRect(buffer, &rect, GetStockObject(DC_BRUSH));
     oldPen = SelectObject(buffer, GetStockObject(NULL_PEN));
     oldBrush = SelectObject(buffer, GetStockObject(DC_BRUSH));
-    // Two quiet surfaces meet on the same diagonal as the separator. Chord
-    // fills the upper-left half directly, using the existing brush and no regions.
-    SetDCBrushColor(buffer, lowerSurface);
-    stroke = max(MulDiv(diameter, 1, PhFbpHighContrast ? 84 : 160), 1);
+    // The outer keyline carries hover, press and drag feedback. A solid
+    // base remains visible if the gradient clip cannot be created.
+    SetDCBrushColor(buffer, surface);
+    stroke = max(MulDiv(diameter, 1, PhFbpHighContrast ? 70 : 110), 1);
     Ellipse(buffer, stroke, stroke, diameter - stroke, diameter - stroke);
     center = diameter / 2;
-    if (!PhFbpHighContrast && PhFbpConfig.Secondary != PhFloatingBallMetricNone)
-    {
-        INT oldArcDirection = SetArcDirection(buffer, AD_COUNTERCLOCKWISE);
-
-        SetDCBrushColor(buffer, upperSurface);
-        Chord(buffer, stroke, stroke, diameter - stroke, diameter - stroke,
-            center + diameter, center - diameter / 2, center - diameter, center + diameter / 2);
-        if (oldArcDirection)
-            SetArcDirection(buffer, oldArcDirection);
-    }
     if (!PhFbpHighContrast)
-    {
-        LONG edgeInset = max(stroke / 2, 1);
-        COLORREF highlight = PhpFbpBlend(border,
-            dark ? RGB(180, 199, 222) : RGB(255, 255, 255), dark ? 120 : 580);
-        INT oldArcDirection;
-
         PhpFbpDrawSurface(buffer, diameter, stroke, surface, upperSurface, lowerSurface, dark);
-        // A quiet upper rim catches the light; it stays within the existing
-        // silhouette and adds no shadow window, animation or extra hit target.
-        if (!PhFbpRender.Highlight || PhFbpRender.HighlightColor != highlight)
-        {
-            if (PhFbpRender.Highlight)
-                DeleteObject(PhFbpRender.Highlight);
-            // Preserve the original half-display-pixel highlight at 4x.
-            PhFbpRender.Highlight = CreatePen(PS_SOLID, FBP_RENDER_SCALE / 2, highlight);
-            PhFbpRender.HighlightColor = highlight;
-        }
-        SetDCPenColor(buffer, highlight);
-        SelectObject(buffer, PhFbpRender.Highlight ? PhFbpRender.Highlight : GetStockObject(DC_PEN));
-        oldArcDirection = SetArcDirection(buffer, AD_COUNTERCLOCKWISE);
-        Arc(buffer, edgeInset, edgeInset, diameter - edgeInset, diameter - edgeInset,
-            diameter, 0, 0, diameter);
-        if (oldArcDirection)
-            SetArcDirection(buffer, oldArcDirection);
-        SelectObject(buffer, GetStockObject(NULL_PEN));
-    }
-    inset = max(MulDiv(diameter, 3, 84), 1);
+    inset = max(MulDiv(diameter, 4, 100), 1);
     radius = max(center - inset, 1);
     PhpFbpPreparePens(diameter, track, loadColor, divider);
     ring = PhFbpRender.Ring;
@@ -1037,24 +1003,44 @@ static BOOLEAN PhpFbpRenderWindow(_In_ HWND WindowHandle)
     Ellipse(buffer, center - radius, center - radius, center + radius, center + radius);
     if (sample.Ready && ringValue > 0 && usage)
     {
+        POINT tip;
+
         SelectObject(buffer, usage);
         MoveToEx(buffer, center, center - radius, NULL);
-        AngleArc(buffer, center, center, radius, 90, -(FLOAT)ringValue * 0.036f);
+        // AngleArc leaves the current position at the exact tip of the arc.
+        // A contrasting pin marks small loads without adding another ring.
+        if (AngleArc(buffer, center, center, radius, 90, -(FLOAT)ringValue * 0.036f) &&
+            !PhFbpHighContrast && GetCurrentPositionEx(buffer, &tip))
+        {
+            LONG dot = max(MulDiv(diameter, PhFbpCaptured ? 28 : 24, 1000), 2);
+            LONG core = max(dot * 2 / 5, 1);
+
+            SelectObject(buffer, GetStockObject(NULL_PEN));
+            SelectObject(buffer, GetStockObject(DC_BRUSH));
+            SetDCBrushColor(buffer, loadColor);
+            Ellipse(buffer, tip.x - dot, tip.y - dot, tip.x + dot, tip.y + dot);
+            SetDCBrushColor(buffer, surface);
+            Ellipse(buffer, tip.x - core, tip.y - core, tip.x + core, tip.y + core);
+        }
     }
     SelectObject(buffer, GetStockObject(NULL_PEN));
     SetBkMode(buffer, TRANSPARENT);
     if (PhFbpConfig.Secondary != PhFloatingBallMetricNone)
     {
-        LONG dividerRadius = max(radius - MulDiv(diameter, 8, 100), 1);
-        LONG offsetX = MulDiv(dividerRadius, 8944, 10000);
-        LONG offsetY = offsetX / 2;
+        // Mirror the control points around the centre. The ends flatten out
+        // under each label and the middle clears both digit boxes.
+        LONG reach = MulDiv(diameter, 37, 100);
+        LONG bend = MulDiv(diameter, 13, 100);
+        LONG shoulder = MulDiv(diameter, 17, 100);
+        POINT seam[4] =
+        {
+            { center - reach, center + bend }, { center - shoulder, center + bend },
+            { center + shoulder, center - bend }, { center + reach, center - bend }
+        };
 
-        // This diameter has slope -1/2 and passes through the centre, giving
-        // both metrics equal area while leaving room for horizontal numbers.
         SetDCPenColor(buffer, divider);
         SelectObject(buffer, PhFbpRender.Divider ? PhFbpRender.Divider : GetStockObject(DC_PEN));
-        MoveToEx(buffer, center - offsetX, center + offsetY, NULL);
-        LineTo(buffer, center + offsetX, center - offsetY);
+        PolyBezier(buffer, seam, RTL_NUMBER_OF(seam));
         SelectObject(buffer, GetStockObject(NULL_PEN));
 
         for (ULONG i = 0; i < 2; i++)
@@ -1066,7 +1052,7 @@ static BOOLEAN PhpFbpRenderWindow(_In_ HWND WindowHandle)
             // Give the upper/lower readings the broad interior of each half.
             // Opposing labels sit above the left end and below the right end
             // of the divider, balancing the two halves like a yin-yang layout.
-            SetRect(&labelRect, diameter * 14 / 100, diameter * 44 / 100,
+            SetRect(&labelRect, diameter * 12 / 100, diameter * 43 / 100,
                 diameter * 36 / 100, diameter * 55 / 100);
             // Reserve these bounds exclusively for digits, with the small unit
             // on the open right shoulder. Mirror the actual digit boxes so
@@ -1085,7 +1071,7 @@ static BOOLEAN PhpFbpRenderWindow(_In_ HWND WindowHandle)
             }
 
             PhpFbpDrawText(buffer, PhpFbpMetricLabel(metric), &labelRect,
-                diameter * 12 / 100, FW_NORMAL, i ? secondaryColor : primaryColor, fontIndex);
+                diameter * 12 / 100, FW_SEMIBOLD, i ? secondaryColor : primaryColor, fontIndex);
             PhpFbpDrawMetricValue(buffer, metric, &sample, &valueRect,
                 diameter * 40 / 100, foreground, muted, fontIndex + 1, TRUE);
         }
@@ -1096,7 +1082,7 @@ static BOOLEAN PhpFbpRenderWindow(_In_ HWND WindowHandle)
         SetRect(&textRect, diameter * 28 / 100, diameter * 13 / 100,
             diameter * 72 / 100, diameter * 29 / 100);
         PhpFbpDrawText(buffer, PhpFbpMetricLabel(PhFbpConfig.Primary), &textRect,
-            diameter * 14 / 100, FW_NORMAL, primaryColor, 0);
+            diameter * 14 / 100, FW_SEMIBOLD, primaryColor, 0);
         SetRect(&textRect, diameter * 12 / 100, diameter * 29 / 100,
             diameter * 88 / 100, diameter * 74 / 100);
         PhpFbpDrawMetricValue(buffer, PhFbpConfig.Primary, &sample, &textRect,
@@ -1384,20 +1370,49 @@ static VOID PhpFbpAnimateFrame(VOID)
 
 static VOID PhpFbpEndDrag(_In_ BOOLEAN Cancelled)
 {
+    HWND window = PhFbpWindow;
     BOOLEAN dragged = PhFbpDragged;
+    BOOLEAN hover;
     POINT cursor;
 
-    PhFbpCaptured = FALSE;
-    if (GetCapture() == PhFbpWindow)
+    // ReleaseCapture synchronously sends WM_CAPTURECHANGED.
+    PhFbpCaptured = PhFbpDragged = FALSE;
+    if (GetCapture() == window)
         ReleaseCapture();
-    if (dragged)
+    if (PhFbpWindow != window)
+        return;
+
+    if (dragged && Cancelled)
+    {
+        // The pointer baseline is rebased on each DPI change. Keep the original
+        // bounds separate so cancelling a cross-monitor drag can still undo it.
+        PhFbpEdge = PhFbpDragEdge;
+        PhFbpDockMonitor = PhpFbpMonitorForRect(&PhFbpDragOrigin);
+        PhFbpRestoringDrag = TRUE;
+        SetWindowPos(window, NULL, PhFbpDragOrigin.left, PhFbpDragOrigin.top,
+            PhFbpDragOrigin.right - PhFbpDragOrigin.left, PhFbpDragOrigin.bottom - PhFbpDragOrigin.top,
+            SWP_NOZORDER | SWP_NOACTIVATE);
+        PhFbpRestoringDrag = FALSE;
+        if (PhFbpWindow != window)
+            return;
+        PhpFbpConstrain(PhFbpDragEdge != FbpEdgeNone, FALSE);
+    }
+    else if (dragged)
         PhpFbpConstrain(TRUE, FALSE);
-    PhSaveFloatingBallSettings();
-    PhpFbpInvalidate(PhFbpWindow);
+
+    if (PhFbpWindow != window)
+        return;
+    if (!Cancelled)
+        PhSaveFloatingBallSettings();
+    PhpFbpInvalidate(window);
+    hover = GetCursorPos(&cursor) && WindowFromPoint(cursor) == window;
+    if (dragged && !GetCapture())
+        PhSetCursor(PhLoadCursor(NULL, hover ? IDC_HAND : IDC_ARROW));
+    PhpFbpSetHover(hover);
     if (!Cancelled && !dragged)
         PhpFbpShowInformation(NULL, PhFbpCollapseInformation);
-    PhpFbpSetHover(GetCursorPos(&cursor) && WindowFromPoint(cursor) == PhFbpWindow);
-    PhpFbpScheduleEdge();
+    else
+        PhpFbpScheduleEdge();
 }
 
 static ULONG64 PhpFbpDisplayedMetric(_In_ const PH_FBP_SAMPLE *Sample, _In_ ULONG Metric)
@@ -1456,6 +1471,13 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
     case WM_ERASEBKGND: return TRUE;
     case WM_PAINT: PhpFbpPaint(WindowHandle); return 0;
     case WM_MOUSEACTIVATE: return MA_NOACTIVATE;
+    case WM_SETCURSOR:
+        if (PhFbpDragged)
+        {
+            PhSetCursor(PhLoadCursor(NULL, IDC_SIZEALL));
+            return TRUE;
+        }
+        break;
     case WM_MOUSEMOVE:
         if (!PhFbpCaptured && !PhFbpHover)
             PhpFbpSetHover(TRUE);
@@ -1463,35 +1485,52 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
         {
             POINT point;
             LONG dx, dy;
-            GetCursorPos(&point);
+            if (!GetCursorPos(&point))
+                return 0;
             dx = point.x - PhFbpDownPoint.x;
             dy = point.y - PhFbpDownPoint.y;
-            if (abs(dx) >= PhGetSystemMetrics(SM_CXDRAG, PhFbpDpi) || abs(dy) >= PhGetSystemMetrics(SM_CYDRAG, PhFbpDpi))
-                PhFbpDragged = TRUE;
-            if (PhFbpDragged)
+            if (!PhFbpDragged)
             {
+                if (abs(dx) < PhGetSystemMetrics(SM_CXDRAG, PhFbpDpi) &&
+                    abs(dy) < PhGetSystemMetrics(SM_CYDRAG, PhFbpDpi))
+                    return 0;
+
+                PhFbpDragged = TRUE;
                 PhFbpMoving = FALSE;
                 PhFbpHidden = FALSE;
                 PhFbpEdge = FbpEdgeNone;
-                SetWindowPos(WindowHandle, NULL, PhFbpDownRect.left + dx, PhFbpDownRect.top + dy,
-                    0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+                PhSetCursor(PhLoadCursor(NULL, IDC_SIZEALL));
+                PhpFbpInvalidate(WindowHandle);
             }
+            SetWindowPos(WindowHandle, NULL, PhFbpDownRect.left + dx, PhFbpDownRect.top + dy,
+                0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
         }
         return 0;
     case WM_MOUSELEAVE: PhpFbpSetHover(FALSE); return 0;
     case WM_LBUTTONDOWN:
+        if (PhFbpCaptured || PhFbpMenuActive)
+            return 0;
         PhFbpCollapseInformation = PhIsFloatingBallInformationVisible();
         SetForegroundWindow(WindowHandle);
+        if (PhFbpWindow != WindowHandle)
+            return 0;
         PhpFbpReveal(FALSE);
         PhFbpMoving = FALSE;
-        PhFbpCaptured = TRUE;
-        PhFbpDragged = FALSE;
-        GetCursorPos(&PhFbpDownPoint);
-        GetWindowRect(WindowHandle, &PhFbpDownRect);
-        KillTimer(WindowHandle, FBP_TIMER_EDGE);
         if (PhFbpTooltip) SendMessage(PhFbpTooltip, TTM_POP, 0, 0);
-        SetCapture(WindowHandle);
-        PhpFbpInvalidate(WindowHandle);
+        if (GetCursorPos(&PhFbpDownPoint) && GetWindowRect(WindowHandle, &PhFbpDownRect))
+        {
+            PhFbpDragOrigin = PhFbpDownRect;
+            PhFbpDragEdge = PhFbpEdge;
+            SetCapture(WindowHandle);
+            if (PhFbpWindow == WindowHandle && GetCapture() == WindowHandle)
+            {
+                PhFbpCaptured = TRUE;
+                PhpFbpInvalidate(WindowHandle);
+                return 0;
+            }
+        }
+        if (PhFbpWindow == WindowHandle)
+            PhpFbpScheduleEdge();
         return 0;
     case WM_LBUTTONUP:
         if (PhFbpCaptured) PhpFbpEndDrag(FALSE);
@@ -1504,6 +1543,8 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
         {
             POINT point;
             RECT rect;
+            if (PhFbpCaptured || PhFbpMenuActive)
+                return 0;
             if (LParam == (LPARAM)-1)
             {
                 GetWindowRect(WindowHandle, &rect);
@@ -1519,13 +1560,17 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
         }
         return 0;
     case WM_KEYDOWN:
-        if (WParam == VK_RETURN || WParam == VK_SPACE)
+        if ((LParam & (1UL << 30)) || PhFbpMenuActive)
+            return 0;
+        if (WParam == VK_ESCAPE)
         {
-            if (!(LParam & (1UL << 30)))
-                PhpFbpShowInformation(NULL, PhIsFloatingBallInformationVisible());
+            if (PhFbpCaptured)
+                PhpFbpEndDrag(TRUE);
+            else
+                PhHideFloatingBallInformation();
         }
-        else if (WParam == VK_ESCAPE)
-            PhHideFloatingBallInformation();
+        else if (!PhFbpCaptured && (WParam == VK_RETURN || WParam == VK_SPACE))
+            PhpFbpShowInformation(NULL, PhIsFloatingBallInformationVisible());
         return 0;
     case WM_TIMER:
         if (WParam == FBP_TIMER_ANIMATION)
@@ -1551,15 +1596,15 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
             PhFbpMoving = FALSE;
             PhFbpDpi = HIWORD(WParam);
             PhpFbpReleaseRenderCache();
-            SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left,
-                rect.bottom - rect.top, SWP_NOZORDER | SWP_NOACTIVATE);
-            if (!PhFbpCaptured)
-                PhpFbpConstrain(TRUE, hidden);
-            else
+            // An undo already supplied the target monitor's original rectangle.
+            if (!PhFbpRestoringDrag)
             {
-                // Rebase the pointer delta after the DPI resize so dragging remains continuous.
-                GetWindowRect(WindowHandle, &PhFbpDownRect);
-                GetCursorPos(&PhFbpDownPoint);
+                SetWindowPos(WindowHandle, NULL, rect.left, rect.top, rect.right - rect.left,
+                    rect.bottom - rect.top, SWP_NOZORDER | SWP_NOACTIVATE);
+                if (!PhFbpCaptured)
+                    PhpFbpConstrain(TRUE, hidden);
+                else if (!GetWindowRect(WindowHandle, &PhFbpDownRect) || !GetCursorPos(&PhFbpDownPoint))
+                    PhpFbpEndDrag(TRUE);
             }
             if (PhFbpTooltip)
                 SendMessage(PhFbpTooltip, TTM_SETMAXTIPWIDTH, 0, PhScaleToDisplay(320, PhFbpDpi));
@@ -1567,6 +1612,9 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
         }
         return 0;
     case WM_DISPLAYCHANGE:
+        if (PhFbpCaptured) PhpFbpEndDrag(TRUE);
+        if (PhFbpWindow != WindowHandle)
+            return 0;
         PhpFbpReleaseRenderCache();
         PhFbpMoving = FALSE;
         PhpFbpConstrain(TRUE, PhFbpHidden);
@@ -1626,6 +1674,9 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
         return 0;
     case WM_CLOSE: PhSetFloatingBallEnabled(FALSE); return 0;
     case WM_DESTROY:
+        PhFbpCaptured = PhFbpDragged = FALSE;
+        if (GetCapture() == WindowHandle)
+            ReleaseCapture();
         PhpFbpStopUpdates();
         PhHideFloatingBallInformation();
         KillTimer(WindowHandle, FBP_TIMER_ANIMATION);
@@ -1634,7 +1685,7 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
         PhFbpTooltip = NULL;
         PhpFbpReleaseRenderCache();
         PhFbpRegionValid = FALSE;
-        PhFbpCaptured = PhFbpHover = PhFbpMoving = PhFbpMenuActive = FALSE;
+        PhFbpHover = PhFbpMoving = PhFbpMenuActive = FALSE;
         PhFbpAnimatingValues = PhFbpAnimatingHover = FALSE;
         PhFbpWindow = NULL;
         return 0;

@@ -7372,8 +7372,8 @@
     },
     "FloatingBallInfoWindowSize": {
       "type": "string",
-      "description": "记忆悬浮球详情弹窗的宽高，以 @dpi|宽,高 保存；默认在 96 DPI 下为 380×400 逻辑像素。仅手动调整窗口大小时更新，显示器工作区造成的临时缩小不会覆盖记忆尺寸。",
-      "default": "@96|380,400"
+      "description": "悬浮球详情弹窗的尺寸按 @dpi|宽,高 保存。默认尺寸为 368×384 逻辑像素（96 DPI）。仅手动调整大小时更新，工作区限制导致的临时缩小不会覆盖已保存的尺寸。",
+      "default": "@96|368,384"
     },
     "FloatingBallInfoWindowSection": {
       "type": "string",

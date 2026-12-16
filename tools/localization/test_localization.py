@@ -285,7 +285,8 @@ class LocalizationTests(unittest.TestCase):
     def test_tree_cell_sources_trace_helpers_and_paired_names(self):
         from tree_cell_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows),47)
+        self.assertEqual(len(rows),49)
+        self.assertEqual([r[2] for r in rows if r[0]=='SystemInformer/miniinfo.c'], ['1', '2'])
         self.assertEqual(sorted(r[0] for r in rows if r[0].startswith('tools/peview/pehot')),
                          ['tools/peview/pehotpatchprp.c', 'tools/peview/pehotswapprp.c'])
         self.assertTrue(any(r[0] == 'SystemInformer/appgroup.c' for r in rows))
@@ -355,7 +356,7 @@ class LocalizationTests(unittest.TestCase):
     def test_control_caption_resources_factories_and_setters_are_traced(self):
         from control_caption_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows),686)
+        self.assertEqual(len(rows),689)
         self.assertFalse([r for r in rows if r[3]=='control-caption-producer-pending'])
         self.assertEqual(sum(r[2]=='toolbar.iString' for r in rows),5)
         migrated_buttons = [r for r in rows if r[0]=='plugins/ToolStatus/toolbar.c' and
@@ -383,9 +384,21 @@ class LocalizationTests(unittest.TestCase):
         self.assertIn('Style->BuiltIn ? PhLocalizeString(Style->Name->Buffer) : Style->Name->Buffer',graph)
         self.assertEqual([r[3] for r in rows if r[0]=='SystemInformer/graphstyledlg.c'],['localized-caption-input']*2)
         mini=(ROOT/'SystemInformer/miniinfo.c').read_text(encoding='utf-8-sig')
+        pause = [r for r in rows if r[0]=='SystemInformer/miniinfo.c' and r[2]=='PhSetDialogItemText:setter:IDC_PAUSE']
+        self.assertEqual([r[3] for r in pause], ['localized-caption-input'])
+        from localize import display_translation
+        from ui_strings import ui_literals
+        values = resolved_catalog()
+        self.assertEqual([display_translation(text, suffix, values) for suffix, _, _, text, _ in ui_literals(pause[0][4], 0)],
+                         ['已暂停', '暂停', '继续'])
         self.assertIn('PhLocalizeString(PhMipQuickSections[i].Label)',mini)
         self.assertIn('PhMipChangeSectionByName(PhMipQuickSections[Id - MIP_ID_QUICK_SECTION_FIRST].Name)',mini)
         self.assertIn('{ L"Physical memory", L"Memory" }',mini)
+        self.assertIn('{ L"Commit charge", L"Commit charge" }',mini)
+        self.assertIn('PhLocalizeString(PhMipQuickSections[i].Name)',mini)
+        details = [r for r in rows if r[0]=='SystemInformer/miniinfo.c' and r[2]=='CreateWindowEx:factory:WC_BUTTON'
+                   and r[4]=='PhLocalizeString(L"System information")']
+        self.assertEqual([r[3] for r in details], ['localized-caption-input'])
         for device in ['GPU','NPU']:
             path='plugins/ExtendedTools/'+device.lower()+'prprp.c'
             captions=[(r[3],r[4]) for r in rows if r[0]==path and r[2]=='PhCreateWindow:factory:WC_BUTTON']
@@ -396,21 +409,34 @@ class LocalizationTests(unittest.TestCase):
     def test_panel_mini_and_tray_sources_keep_data_and_counted_prefixes(self):
         from callback_text_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows), 38)
+        self.assertEqual(len(rows), 50)
         reviewed = json.loads((ROOT / 'localization/callback-text-reviews.json').read_text(encoding='utf-8'))
         self.assertCountEqual((f'{r[0]}|{r[2]}' for r in rows), reviewed.keys())
-        self.assertIn('SystemInformer/miniinfo.c|PhMipGraphsInitCpuFormat', reviewed)
+        for callback in ('PhMipGraphsInitCpuFormat', 'PhMipUpdateSectionText', 'PhMipOnDrawItem',
+                         'PhMipOnNotify', 'PhpMipDrawGroupCount', 'PhMipGetGroupNodeTooltip', 'PhpMipGroupName',
+                         'PhMipOnInitDialog', 'PhpMipDrawColumns', 'PhpMipDrawButton', 'PhpMipDrawSymbol',
+                         'PhpMipDrawDisclosure', 'PhMipGraphsTreeNewCallback', 'PhpMipDrawFloatingBallGraphCard'):
+            self.assertIn('SystemInformer/miniinfo.c|' + callback, reviewed)
         self.assertFalse([r for r in rows if r[3]=='callback-review-pending'])
         source=(ROOT/'SystemInformer/miniinfo.c').read_text(encoding='utf-8-sig')
         self.assertIn('PH_STRINGREF displayPrefix = PhLocalizeStringRef(&hungPrefix);',source)
         self.assertIn('PH_STRINGREF displayPrefix = PhLocalizeStringRef(&terminatedPrefix);',source)
         self.assertIn('node->Title = PhLocalizeStringRef(&Definition->Title);',source)
-        self.assertIn('PhSetReference(&getTitleText.Title, processItem->ProcessName);',source)
-        self.assertIn('PhSetReference(&getTitleText.Title, node->ProcessGroup->ApplicationName);', source)
+        self.assertIn('PhSetReference(&getTitleText.Title, PhpMipGroupName(node));', source)
+        self.assertIn('return Node->ProcessGroup->ApplicationName;', source)
+        self.assertIn('return process->VersionInfo.FileDescription;', source)
+        self.assertIn('return process->ProcessName;', source)
+        self.assertIn('PhpMipGroupName((PPH_MIP_GROUP_NODE)cell->Node)', source)
+        for text in ['System information', 'Processes', 'Threads', 'Commit', 'CPU usage', 'I/O deltas']:
+            self.assertIn('PhLocalizeString(L"' + text + '")', source)
+            self.assertTrue(resolved_catalog().get(text), text)
         self.assertEqual(source.count('PhConcatStringRef2(&displayPrefix, &getTitleText.Title->sr)'), 2)
         self.assertIn('valueLength = (ULONG)(length / sizeof(WCHAR)) - 1;', source)
         self.assertIn('DrawText(hdc, valueText, valueLength,', source)
-        for text in ['(Not responding) ','(Terminated) ','Private bytes','Working set']:
+        self.assertIn('PhSetDialogItemText(PhMipWindow, IDC_SECTION, PhLocalizeString(L"Performance"))', source)
+        self.assertIn('DrawText(Dc, buffer, (INT)length,', source)
+        self.assertIn('PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"%s (%u processes)")', source)
+        for text in ['(Not responding) ','(Terminated) ','Private bytes','Working set','Performance','%s (%u processes)']:
             self.assertTrue(resolved_catalog().get(text),text)
 
     def test_menu_sources_keep_command_identity_and_localized_search_keys(self):
@@ -941,6 +967,8 @@ class LocalizationTests(unittest.TestCase):
         chinese = json.loads((ROOT / 'SystemInformer/resources/settings.schema.zh-CN.json').read_text(encoding='utf-8'))['properties']
         names = dict(re.findall(r'#define\s+(SETTING_FLOATING_BALL_\w+)\s+L"([^"]+)"', header))
         defaults = dict(re.findall(r'PhpAddIntegerSetting\((SETTING_FLOATING_BALL_\w+), L"([^"]+)"\)', code))
+        self.assertIn('PhpAddScalableIntegerPairSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SIZE, L"@96|344,304")', code)
+        self.assertEqual(source[names['SETTING_FLOATING_BALL_INFO_WINDOW_SIZE']]['default'], '@96|344,304')
         choices = {'PRIMARY_METRIC': (0, 4), 'SECONDARY_METRIC': (1, 5), 'RING_METRIC': (0, 1),
                    'CLICK_SECTION': (0, 2), 'DOCK_EDGE': (0, 4)}
         for suffix, (default, maximum) in choices.items():

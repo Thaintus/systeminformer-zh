@@ -553,6 +553,7 @@ VOID PhMwpSetUpdateAutomatically(
         return;
 
     PhMwpUpdateAutomatically = UpdateAutomatically;
+    PhUpdateFloatingBallRefreshControl();
 
     PhMwpNotifyAllPages(MainTabPageUpdateAutomaticallyChanged, UlongToPtr(PhMwpUpdateAutomatically), NULL);
 
@@ -563,9 +564,9 @@ VOID PhMwpSetUpdateAutomatically(
 
     if (PhMainWndHandle)
     {
-        PPH_STRING windowTitle;
+        PPH_STRING windowTitle = PhMwpInitializeWindowTitle();
 
-        if (windowTitle = PhMwpInitializeWindowTitle())
+        if (windowTitle)
         {
             PhSetWindowText(PhMainWndHandle, PhGetString(windowTitle));
             PhDereferenceObject(windowTitle);

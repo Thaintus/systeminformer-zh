@@ -362,6 +362,9 @@ typedef struct _PH_TREENEW_GET_CELL_TOOLTIP
     ULONG MaximumWidth;
 } PH_TREENEW_GET_CELL_TOOLTIP, *PPH_TREENEW_GET_CELL_TOOLTIP;
 
+// Custom draw flags
+#define TN_CUSTOMDRAW_HOT 0x1
+
 typedef struct _PH_TREENEW_CUSTOM_DRAW
 {
     PPH_TREENEW_NODE Node;

@@ -34,7 +34,7 @@
     "reason": "All four overlays use disk read/write or network receive/send context labels with numeric byte sizes; the same R: key is never translated globally."
   },
   "plugins/ExtendedTools/frameprp.c": {
-    "sha256": "9a52aca6e292972e39028a62822df106ad51f9a8fc10a79554c1be637a2b2853",
+    "sha256": "c5cf377ebaca40b6b61a6069b03e97b8c1bea000d9561266476b0d5ef26c73c8",
     "expressions": [
       "&context->FramesPerSecondGraphState.Text->sr",
       "&context->FramesLatencyGraphState.Text->sr",
@@ -44,7 +44,7 @@
       "&context->FramesDisplayTimeGraphState.Text->sr",
       "&context->FramesDisplayLatencyGraphState.Text->sr"
     ],
-    "reason": "Seven overlays contain numeric frame rate or latency with FPS/ms technical units. Frame/latency counters and decimal formatting remain unchanged."
+    "reason": "The seven overlays read provider-owned histories. Frame rate and latency use numeric values with FPS and ms units. Removing synthetic samples during painting does not change label or tooltip formatting."
   },
   "plugins/ExtendedTools/gpuprprp.c": {
     "sha256": "477201cdc414c0239e5783395dc3344aad42d199da02207b7f01ab41b6cb1cf1",
@@ -74,7 +74,7 @@
     "reason": "Static review of gpumon.c found that PID filtering and allocation on demand affect per-process arrays. The node overlay still reads EtGpuNodesHistory and the adapter's engine name. EtGetNodeEngineTypeString uses the gpu-engine context for known labels and preserves 3D and driver FriendlyName values. The fallback localizes the Node fragment and formats the index and percentage as numbers. The tooltip caches the current sample index until invalidation and localizes the unknown adapter fallback.",
     "dependencies": {
       "plugins/ExtendedTools/utils.c": "c30dd639adbe652eb3bc8fc3f32f75c29c474d67c9bb6243bd4a3798198e8324",
-      "plugins/ExtendedTools/gpumon.c": "f12f5c45c5490d20b7b2b22479f3131bf1fa81a0c579c2d2626cc101d9636892"
+      "plugins/ExtendedTools/gpumon.c": "0b39f7f33cfa7115c53d7d5bd6513d9b544c0f514c626b92eeaad8eae1f6e357"
     }
   },
   "plugins/ExtendedTools/npunodes.c": {
@@ -85,7 +85,7 @@
     "reason": "Static review of npumon.c traced the shared per-process history update separately from EtNpuNodesHistory, which still supplies the node percentage. The overlay uses the gpu-engine context for known labels, preserves 3D and driver FriendlyName values, and localizes the Node fallback around a numeric index. The tooltip caches the current sample index until invalidation and localizes the unknown adapter fallback.",
     "dependencies": {
       "plugins/ExtendedTools/utils.c": "c30dd639adbe652eb3bc8fc3f32f75c29c474d67c9bb6243bd4a3798198e8324",
-      "plugins/ExtendedTools/npumon.c": "6674825f5acf7242c725ae78e3b74841b7ed4b2f558a508f7b08e572b5025e79"
+      "plugins/ExtendedTools/npumon.c": "bb36afe3e22755e9596af4f74079badea0d26c9d2c1502efa0cdfa003912617c"
     }
   },
   "plugins/HardwareDevices/gpunodes.c": {
@@ -114,7 +114,7 @@
     "reason": "Static review of StatusBarUpdate found that selected working set and private bytes share one traversal per refresh. Each still uses its own localized prefix or zero-value N/A caption. Other fixed descriptions use lookup. Process names, IDs, numbers, sizes, %, KSI and punctuation remain raw. SB_SETTEXT receives either an empty part or the formatted buffer. Width uses the returned length. Long names and the 128-character buffer limit still require runtime checks."
   },
   "SystemInformer/floatingball.c": {
-    "sha256": "841d6b1b9252f87bfe0f51aaa9d0dfe9adf11bc5e875277d7890b5fe6bf0c378",
+    "sha256": "4589908f92bbc53005f7a5f5f5505eb3ef0ac707759bf7679b88d9d0c1132017",
     "expressions": [
       "Text"
     ],

@@ -2628,6 +2628,21 @@ PMCCNTR_EL0 continues to increment when clocks are stopped by WFI and WFE instru
 }
 #endif
 
+static VOID PhpUpdateProcessCpuHistory(
+    _Inout_ PPH_PROCESS_ITEM ProcessItem
+    )
+{
+    FLOAT oldKernel;
+    FLOAT oldUser;
+
+    // The two histories advance together. The evicted values are zero until full.
+    oldKernel = PhAddItemCircularBuffer2_FLOAT(&ProcessItem->CpuKernelHistory, ProcessItem->CpuKernelUsage);
+    oldUser = PhAddItemCircularBuffer2_FLOAT(&ProcessItem->CpuUserHistory, ProcessItem->CpuUserUsage);
+    ProcessItem->CpuUsageSum -= (DOUBLE)oldKernel + oldUser;
+    ProcessItem->CpuUsageSum += (DOUBLE)ProcessItem->CpuKernelUsage + ProcessItem->CpuUserUsage;
+    ProcessItem->CpuAverageUsage = (FLOAT)(ProcessItem->CpuUsageSum / ProcessItem->CpuKernelHistory.Count);
+}
+
 _Function_class_(PH_PROVIDER_FUNCTION)
 VOID PhProcessProviderUpdate(
     _In_ PVOID Object
@@ -3098,8 +3113,7 @@ VOID PhProcessProviderUpdate(
             processItem->CpuKernelUsage = kernelCpuUsage;
             processItem->CpuUserUsage = userCpuUsage;
 
-            PhAddItemCircularBuffer_FLOAT(&processItem->CpuKernelHistory, kernelCpuUsage);
-            PhAddItemCircularBuffer_FLOAT(&processItem->CpuUserHistory, userCpuUsage);
+            PhpUpdateProcessCpuHistory(processItem);
 
             // Process basic information
             {
@@ -3236,23 +3250,6 @@ VOID PhProcessProviderUpdate(
                     processItem->AffinityPopulationCount = affinityPopulationCount;
                     modified = TRUE;
                 }
-            }
-
-            // Average
-            if (FlagOn(PhProcessProviderFlagsMask, PH_PROCESS_PROVIDER_FLAG_AVERAGE))
-            {
-                FLOAT value = 0.0f;
-
-                for (ULONG i = 0; i < processItem->CpuKernelHistory.Count; i++)
-                {
-                    value += PhGetItemCircularBuffer_FLOAT(&processItem->CpuKernelHistory, i) +
-                        PhGetItemCircularBuffer_FLOAT(&processItem->CpuUserHistory, i);
-                }
-
-                if (processItem->CpuKernelHistory.Count)
-                    processItem->CpuAverageUsage = (FLOAT)value / (FLOAT)processItem->CpuKernelHistory.Count;
-                else
-                    processItem->CpuAverageUsage = 0.0f;
             }
 
             // Max. values

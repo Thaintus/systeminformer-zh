@@ -3716,6 +3716,11 @@ LRESULT CALLBACK PhThemeWindowDrawButton(
             BOOLEAN isRadio = !isPushLike && (buttonType == BS_AUTORADIOBUTTON || buttonType == BS_RADIOBUTTON);
             BOOLEAN highContrast = PhpThemeHighContrast;
 
+            // The popup owns these flat buttons while attached. Let its dialog handle
+            // NM_CUSTOMDRAW so the themed and unthemed paths share one renderer.
+            if (isFlat && PhGetWindowContext(DrawInfo->hdr.hwndFrom, (ULONG)'mibf'))
+                return CDRF_DODEFAULT;
+
             // Flat popup controls also use this callback with application theming off.
             // In that case the cached theme state may not track system changes.
             if (isFlat && !PhEnableThemeSupport)

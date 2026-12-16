@@ -12,7 +12,10 @@ from ui_strings import TOKEN,source_files
 
 MESSAGES={'SysInfoGraphDrawPanel','MiListSectionGetUsageText','MiListSectionGetTitleText'}
 FUNCTIONS={'SystemInformer/miniinfo.c':{'PhMipGraphsCreateRowNode','PhMipGraphsInitializeRows',
-    'PhMipListSectionTreeNewCallback','PhpMipDrawFloatingBallGraphCard','PhMipGraphsInitCpuFormat','PhMipGraphsFormatTooltipCpu'}}
+    'PhMipListSectionTreeNewCallback','PhpMipDrawFloatingBallGraphCard','PhMipGraphsInitCpuFormat','PhMipGraphsFormatTooltipCpu',
+    'PhMipOnInitDialog','PhpMipDrawColumns','PhpMipDrawButton','PhpMipDrawSymbol','PhpMipDrawDisclosure',
+    'PhpMipGroupName','PhMipGraphsTreeNewCallback',
+    'PhMipUpdateSectionText','PhMipOnDrawItem','PhMipOnNotify','PhpMipDrawGroupCount','PhMipGetGroupNodeTooltip'}}
 
 
 def braced(source,start):
@@ -37,7 +40,8 @@ def bodies():
             body=braced(source,source.index('{',match.start()))
             yield relative,source.count('\n',0,match.start())+1,key,body
         for name in sorted(FUNCTIONS.get(relative,set())):
-            match=re.search(r'\b'+name+r'\([^;{}]*\)\s*\{',source)
+            # Anchor to the return type so an earlier if (callback(...)) block is never reviewed as its body.
+            match=re.search(r'(?m)^(?:static\s+)?\w+\s+'+name+r'\([^;{}]*\)\s*\{',source)
             if not match:raise ValueError('Missing mini-info definition '+name)
             body=braced(source,source.index('{',match.start()))
             yield relative,source.count('\n',0,match.start())+1,name,body

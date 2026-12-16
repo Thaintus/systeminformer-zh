@@ -88,18 +88,17 @@ VOID EtEtwStatisticsInitialization(
     VOID
     )
 {
-    ULONG sampleCount;
-
-    sampleCount = PhGetIntegerSetting(SETTING_SAMPLE_COUNT);
-    PhInitializeCircularBuffer_ULONG(&EtDiskReadHistory, sampleCount);
-    PhInitializeCircularBuffer_ULONG(&EtDiskWriteHistory, sampleCount);
-    PhInitializeCircularBuffer_ULONG(&EtNetworkReceiveHistory, sampleCount);
-    PhInitializeCircularBuffer_ULONG(&EtNetworkSendHistory, sampleCount);
-    PhInitializeCircularBuffer_ULONG(&EtMaxDiskHistory, sampleCount);
-    PhInitializeCircularBuffer_ULONG(&EtMaxNetworkHistory, sampleCount);
+    PhInitializeCircularBuffer_ULONG(&EtDiskReadHistory, PhGetIntegerSetting(SETTING_SAMPLE_COUNT));
+    // All histories use the same effective capacity, including power-of-two rounding.
+    EtSampleCount = EtDiskReadHistory.Size;
+    PhInitializeCircularBuffer_ULONG(&EtDiskWriteHistory, EtSampleCount);
+    PhInitializeCircularBuffer_ULONG(&EtNetworkReceiveHistory, EtSampleCount);
+    PhInitializeCircularBuffer_ULONG(&EtNetworkSendHistory, EtSampleCount);
+    PhInitializeCircularBuffer_ULONG(&EtMaxDiskHistory, EtSampleCount);
+    PhInitializeCircularBuffer_ULONG(&EtMaxNetworkHistory, EtSampleCount);
 #ifdef PH_RECORD_MAX_USAGE
-    PhInitializeCircularBuffer_ULONG64(&PhMaxDiskUsageHistory, sampleCount);
-    PhInitializeCircularBuffer_ULONG64(&PhMaxNetworkUsageHistory, sampleCount);
+    PhInitializeCircularBuffer_ULONG64(&PhMaxDiskUsageHistory, EtSampleCount);
+    PhInitializeCircularBuffer_ULONG64(&PhMaxNetworkUsageHistory, EtSampleCount);
 #endif
 
     if (EtWindowsVersion >= WINDOWS_10_RS3 && !PhIsExecutingInWow64())
@@ -582,10 +581,10 @@ VOID NTAPI EtEtwProcessesUpdatedCallback(
             block->CurrentNetworkSend = block->NetworkSendRawDelta.Delta;
             block->CurrentNetworkReceive = block->NetworkReceiveRawDelta.Delta;
 
-            ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->DiskReadHistory, block->CurrentDiskRead);
-            ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->DiskWriteHistory, block->CurrentDiskWrite);
-            ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->NetworkSendHistory, block->CurrentNetworkSend);
-            ET_CIRCULAR_BUFFER_ADD_ULONG64(&block->NetworkReceiveHistory, block->CurrentNetworkReceive);
+            EtAddProcessHistory_ULONG64(&block->DiskReadHistory, block->CurrentDiskRead);
+            EtAddProcessHistory_ULONG64(&block->DiskWriteHistory, block->CurrentDiskWrite);
+            EtAddProcessHistory_ULONG64(&block->NetworkSendHistory, block->CurrentNetworkSend);
+            EtAddProcessHistory_ULONG64(&block->NetworkReceiveHistory, block->CurrentNetworkReceive);
         }
 
         listEntry = listEntry->Flink;

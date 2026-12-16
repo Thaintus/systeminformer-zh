@@ -22,7 +22,7 @@ VOID EtNpuMiniInformationInitializing(
 
     memset(&section, 0, sizeof(PH_MINIINFO_LIST_SECTION));
     section.Callback = EtpNpuListSectionCallback;
-    Pointers->CreateListSection(L"NPU", 0, &section);
+    Pointers->CreateListSection(L"NPU", PH_MINIINFO_SECTION_VISIBLE_ONLY, &section);
 }
 
 BOOLEAN EtpNpuListSectionCallback(

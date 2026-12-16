@@ -91,6 +91,8 @@ typedef enum { NoAdjustPinResult, ShowAdjustPinResult, HideAdjustPinResult } PH_
 #define RDW_INVALIDATE 1
 #define RDW_ALLCHILDREN 128
 #define MIP_MAX_PROCESS_GROUPS 15
+#define PH_GROUP_PROCESSES_DEFER_WINDOWS 0x4
+#define PH_PROCESS_ITEM_REMOVED 1
 #define MIP_SINGLE_COLUMN_ID 0
 #define TN_AUTOSIZE_REMAINING_SPACE 0
 #define SETTING_FLOATING_BALL_ENABLED L"enabled"
@@ -119,6 +121,7 @@ static LONG PhMipFloatingBallValueFontHeight, PhMipFloatingBallValueLineHeight;
 static LONG PhMipFloatingBallTextBaselineOffset, PhMipFloatingBallValueBaselineOffset;
 static SIZE PhMipFloatingBallOriginalSize;
 static HFONT PhMipFloatingBallFont, PhMipFloatingBallTitleFont, PhMipFloatingBallValueFont;
+static HFONT PhMipReadingFont, PhMipSymbolFont;
 static PH_SCALABLE_INTEGER_PAIR storedPanelPreference;
 static unsigned preferenceReads;
 static PH_LAYOUT_MANAGER PhMipLayoutManager;
@@ -138,16 +141,17 @@ static unsigned failFontCreate, failMetricCall;
 static BOOLEAN failFontQuery, failDc;
 
 typedef struct { wchar_t *Buffer; } TEST_STRING;
-typedef struct { TEST_STRING *FileName; } TEST_PROCESS, *PPH_PROCESS_ITEM;
+typedef struct { int64_t QuadPart; } TEST_TIME;
+typedef TEST_TIME LARGE_INTEGER;
+typedef struct { TEST_STRING *FileName; HANDLE ProcessId; TEST_TIME CreateTime; ULONG State; } TEST_PROCESS, *PPH_PROCESS_ITEM;
 typedef struct { ULONG Count; void *Items[16]; } PH_LIST, *PPH_LIST;
 typedef struct
 {
     PPH_PROCESS_ITEM Representative;
     PPH_LIST Processes;
     TEST_STRING *ApplicationKey;
+    HWND WindowHandle;
 } TEST_GROUP, *PPH_PROCESS_GROUP;
-typedef struct { int64_t QuadPart; } TEST_TIME;
-typedef TEST_TIME LARGE_INTEGER;
 typedef struct
 {
     TEST_GROUP *ProcessGroup;
@@ -155,35 +159,41 @@ typedef struct
     TEST_TIME RepresentativeCreateTime;
     struct { BOOLEAN Selected; } Node;
     LONG SortData;
+    TEST_STRING *TooltipText;
+    BOOLEAN RepresentativeIsHung, RepresentativeIsTerminated;
 } TEST_NODE, *PPH_MIP_GROUP_NODE;
 typedef struct _TEST_LIST_SECTION TEST_LIST_SECTION, *PPH_MINIINFO_LIST_SECTION;
 typedef BOOLEAN (*TEST_SECTION_CALLBACK)(TEST_LIST_SECTION *, ULONG, void *, void *);
-typedef struct { TEST_LIST_SECTION *Context; } TEST_MINI_SECTION;
+typedef struct { TEST_LIST_SECTION *Context; ULONG Flags; } TEST_MINI_SECTION;
 static TEST_MINI_SECTION *CurrentSection;
 struct _TEST_LIST_SECTION
 {
     HWND DialogHandle, TreeNewHandle;
     TEST_SECTION_CALLBACK Callback;
-    PPH_LIST ProcessGroupList, NodeList;
+    PPH_LIST NodeList;
     void *SelectedRepresentativeProcessId;
     TEST_TIME SelectedRepresentativeCreateTime;
     TEST_MINI_SECTION *Section;
     LONG SuspendUpdate;
 };
 typedef struct { TEST_GROUP *ProcessGroup; LONG *SortData; } PH_MINIINFO_LIST_SECTION_ASSIGN_SORT_DATA;
-enum { MiListSectionTick, MiListSectionAssignSortData, MiListSectionShowing };
+typedef struct { PPH_LIST List; } PH_MINIINFO_LIST_SECTION_SORT_LIST;
+enum { MiListSectionTick, MiListSectionAssignSortData, MiListSectionShowing, MiListSectionSortGroupList };
 enum { MiniInfoTick, MiniInfoSectionChanging, MiniInfoShowing };
 static TEST_STRING processFile = { L"fixture.exe" };
-static TEST_PROCESS process = { &processFile };
+static TEST_PROCESS process = { &processFile, NULL, { 0 }, 0 };
 static PH_LIST groupMembers = { 1, { &process } };
-static TEST_GROUP group = { &process, &groupMembers, NULL };
-static TEST_NODE selectedNode = { &group };
-static BOOLEAN hasSelection;
-static unsigned groupCreates, groupFrees, nodesDestroyed, graphTicks, processTicks, assignCalls, nodesStructured;
+static TEST_GROUP group = { &process, &groupMembers, NULL, (HWND)(uintptr_t)1 };
+static TEST_NODE selectedNode = { .ProcessGroup = &group };
+static unsigned sortCalls, groupReleases, windowQueries;
+static unsigned groupCreates, groupListReleases, nodesDestroyed, graphTicks, processTicks, assignCalls, nodesStructured;
 static BOOLEAN deferListUpdate, failGroups;
 static BOOLEAN testWindowVisible = TRUE;
 static PH_LIST testGroups;
 static TEST_NODE testGroupNodes[16];
+static TEST_PROCESS candidates[16];
+static TEST_GROUP candidateGroups[16];
+static ULONG resolvedGroups;
 
 static PH_MIP_ADJUST_PIN_RESULT PhMipAdjustPin(PH_MINIINFO_PIN_TYPE type, LONG count);
 VOID PhMoveFloatingBallInformation(HWND anchor);
@@ -282,10 +292,8 @@ static void PhPinMiniInformation(PH_MINIINFO_PIN_TYPE type, LONG count, ULONG de
     PhMipDelayedPinAdjustments[type] = delay ? count : 0;
     if (!delay) PhMipAdjustPin(type, count);
 }
-static PPH_MIP_GROUP_NODE PhMipGetSelectedGroupNode(TEST_LIST_SECTION *section)
-{ (void)section; return hasSelection ? &selectedNode : NULL; }
 static void PhReferenceObject(void *object) { (void)object; }
-static void PhDereferenceObject(void *object) { (void)object; }
+static void PhDereferenceObject(void *object) { if (object == &testGroups) groupListReleases++; }
 static BOOLEAN PhStartsWithString2(TEST_STRING *value, const wchar_t *prefix, BOOLEAN ignoreCase)
 {
     const wchar_t *text = value->Buffer;
@@ -313,7 +321,24 @@ static void PhShellExecuteUserString(HWND window, const wchar_t *setting, const 
 static BOOLEAN PhMipGraphsListSectionCallback(TEST_LIST_SECTION *section, ULONG message, void *p1, void *p2)
 { (void)section; (void)p1; (void)p2; assert(message == MiListSectionTick); graphTicks++; return TRUE; }
 static BOOLEAN ProcessListCallback(TEST_LIST_SECTION *section, ULONG message, void *p1, void *p2)
-{ (void)section; (void)p1; (void)p2; if (message == MiListSectionTick) processTicks++; else if (message == MiListSectionAssignSortData) assignCalls++; return TRUE; }
+{
+    (void)section; (void)p2;
+    if (message == MiListSectionTick) processTicks++;
+    else if (message == MiListSectionAssignSortData) assignCalls++;
+    else if (message == MiListSectionSortGroupList)
+    {
+        PPH_LIST nodes = ((PH_MINIINFO_LIST_SECTION_SORT_LIST *)p1)->List;
+        sortCalls++;
+        if (nodes->Count > MIP_MAX_PROCESS_GROUPS)
+        {
+            // The last candidate wins. Truncation before ranking would discard it.
+            void *first = nodes->Items[0];
+            nodes->Items[0] = nodes->Items[nodes->Count - 1];
+            nodes->Items[nodes->Count - 1] = first;
+        }
+    }
+    return TRUE;
+}
 static BOOLEAN PhMipCpuListSectionCallback(TEST_LIST_SECTION *s, ULONG m, void *p1, void *p2)
 { return ProcessListCallback(s, m, p1, p2); }
 static BOOLEAN PhMipCommitListSectionCallback(TEST_LIST_SECTION *s, ULONG m, void *p1, void *p2)
@@ -325,40 +350,74 @@ static BOOLEAN PhMipIoListSectionCallback(TEST_LIST_SECTION *s, ULONG m, void *p
 static BOOLEAN PhMipDeferUpdateIfWindowThreadMismatch(HWND window) { (void)window; return deferListUpdate; }
 static void PhMipListSectionSortFunction(PPH_LIST list, void *context) { (void)list; (void)context; }
 static BOOLEAN PhGetProcessGrouping(void) { return TRUE; }
+static void PhQueryProcessGroupWindows(PPH_LIST groups)
+{
+    resolvedGroups = groups->Count;
+    for (ULONG i = 0; i < groups->Count; i++)
+    {
+        TEST_GROUP *candidate = groups->Items[i];
+        candidate->WindowHandle = group.WindowHandle;
+        candidate->Representative = &candidates[candidate - candidateGroups];
+    }
+}
 static PPH_LIST PhCreateProcessGroupList(void (*sort)(PPH_LIST, void *), void *context, ULONG count, ULONG flags)
-{ (void)sort; (void)context; (void)flags; assert(count == ULONG_MAX); groupCreates++; return failGroups ? NULL : &testGroups; }
-static void PhFreeProcessGroupList(PPH_LIST list) { (void)list; groupFrees++; }
-static void PhMipDestroyGroupNode(PPH_MIP_GROUP_NODE node) { (void)node; nodesDestroyed++; }
+{
+    (void)sort; (void)context; assert(count == ULONG_MAX); groupCreates++;
+    if (failGroups) return NULL;
+    for (ULONG i = 0; i < testGroups.Count; i++)
+    {
+        candidateGroups[i] = group;
+        candidateGroups[i].WindowHandle = NULL;
+        testGroups.Items[i] = &candidateGroups[i];
+    }
+    if (!(flags & PH_GROUP_PROCESSES_DEFER_WINDOWS))
+        PhQueryProcessGroupWindows(&testGroups);
+    return &testGroups;
+}
+static void PhFreeProcessGroup(PPH_PROCESS_GROUP value)
+{ assert(value >= candidateGroups && value < candidateGroups + RTL_NUMBER_OF(candidateGroups)); groupReleases++; }
+static void PhFree(void *node) { assert(node); nodesDestroyed++; }
+static BOOLEAN IsHungAppWindow(HWND window) { assert(window == group.WindowHandle); windowQueries++; return TRUE; }
+static HWND PhHungWindowFromGhostWindow(HWND window) { (void)window; return NULL; }
 static void PhClearList(PPH_LIST list) { list->Count = 0; }
 static PPH_MIP_GROUP_NODE PhMipAddGroupNode(TEST_LIST_SECTION *section, void *value)
 {
     TEST_NODE *node = &testGroupNodes[section->NodeList->Count];
     memset(node, 0, sizeof(*node));
     node->ProcessGroup = value;
-    node->RepresentativeProcessId = section->SelectedRepresentativeProcessId;
-    node->RepresentativeCreateTime = section->SelectedRepresentativeCreateTime;
     section->NodeList->Items[section->NodeList->Count++] = node;
     return node;
 }
 static void TreeNew_NodesStructured(HWND window) { (void)window; nodesStructured++; }
 static void TreeNew_AutoSizeColumn(HWND window, ULONG column, ULONG flags) { (void)window; (void)column; (void)flags; }
 
+static void PhUpdateFloatingBallRefreshControl(void) { }
+static void MipSetActiveBorderColor(void) { }
+static unsigned graphSampleCalls;
+static void PhMipGraphsCaptureSample(void) { graphSampleCalls++; }
 typedef struct { BOOLEAN Valid; ULONG AllocatedCount; } TEST_GRAPH_BUFFERS;
+typedef struct { ULONG VisibleCount, LineDataCount; } TEST_GRAPH_DRAW_INFO, *PPH_GRAPH_DRAW_INFO;
+static void PhGetDrawInfoGraphBuffers(TEST_GRAPH_BUFFERS *buffers, PPH_GRAPH_DRAW_INFO drawInfo, ULONG count)
+{
+    drawInfo->LineDataCount = min(count, drawInfo->VisibleCount);
+    assert(drawInfo->LineDataCount <= buffers->AllocatedCount);
+}
 typedef struct {
     struct {
         union { BOOLEAN Valid; TEST_GRAPH_BUFFERS Buffers; };
         ULONG TooltipIndex;
     } GraphState;
+    ULONG SampleCount;
     TEST_STRING *TooltipText;
 } TEST_GRAPH_ROW, *PPH_MIP_GRAPH_ROW_NODE;
 typedef struct {
     HWND TreeNewHandle;
     PPH_LIST NodeList;
-    BOOLEAN HasContext;
+    BOOLEAN Graph;
 } TEST_GRAPHS_SECTION, *PPH_MIP_GRAPHS_SECTION;
 static void PhDeleteGraphBuffers(TEST_GRAPH_BUFFERS *buffers) { *buffers = (TEST_GRAPH_BUFFERS){ 0 }; }
 static void PhClearReference(TEST_STRING **text) { *text = NULL; }
-static void PhMipGraphsDeleteGraphContext(PPH_MIP_GRAPHS_SECTION section) { section->HasContext = FALSE; }
+static void PhSiDeleteGraphBitmap(BOOLEAN *graph) { *graph = FALSE; }
 static void PhInvalidateRect(HWND window, void *rect, BOOLEAN erase) { assert(window && !rect && !erase); }
 
 typedef struct { LONG Cpu, Memory; ULONG64 IoRead, IoWrite; ULONG Processes; BOOLEAN Ready; } PH_FBP_SAMPLE;
@@ -447,10 +506,11 @@ static void Reset(void)
     positionCalls = postCalls = killedTimers = settingWrites = actionCalls = terminateCalls = navigateCalls = 0;
     group.ApplicationKey = NULL;
     groupMembers.Count = 1;
-    manualSetting = reenterPosition = hasSelection = FALSE;
+    manualSetting = reenterPosition = FALSE;
     testDpi = PhMipParametersFontDpi = 96;
     PhMipFloatingBallFontDpi = PhMipFloatingBallFontHeight = PhMipFloatingBallOriginalDpi = 0;
     PhMipFloatingBallFont = PhMipFloatingBallTitleFont = PhMipFloatingBallValueFont = NULL;
+    PhMipReadingFont = PhMipSymbolFont = NULL;
     PhMipFloatingBallValueFontHeight = PhMipFloatingBallValueLineHeight = 0;
     PhMipFloatingBallTextBaselineOffset = PhMipFloatingBallValueBaselineOffset = 0;
     storedPanelPreference = (PH_SCALABLE_INTEGER_PAIR){ { 400, 300 }, 96 };
@@ -464,12 +524,19 @@ static void Reset(void)
     failFontCreate = failMetricCall = 0;
     failFontQuery = failDc = FALSE;
     memset(testFonts, 0, sizeof(testFonts));
-    groupCreates = groupFrees = nodesDestroyed = graphTicks = processTicks = assignCalls = nodesStructured = 0;
+    groupCreates = groupListReleases = nodesDestroyed = graphTicks = processTicks = assignCalls = nodesStructured = 0;
+    sortCalls = groupReleases = windowQueries = 0;
     deferListUpdate = failGroups = FALSE;
     testWindowVisible = TRUE;
     CurrentSection = NULL;
     PhFbpRender.Valid = TRUE;
-    testGroups = (PH_LIST){ 2, { &group, &group } };
+    testGroups.Count = 2;
+    resolvedGroups = 0;
+    for (ULONG i = 0; i < RTL_NUMBER_OF(candidates); i++)
+    {
+        candidates[i].ProcessId = (HANDLE)(uintptr_t)(42 + i);
+        candidates[i].CreateTime.QuadPart = 1234 + i;
+    }
     PhFbpCpuFrom = PhFbpCpuDraw = PhFbpCpuTo = 1000;
     PhFbpMemoryFrom = PhFbpMemoryDraw = PhFbpMemoryTo = 5000;
     PhFbpAnimatingValues = PhFbpAnimatingHover = PhFbpMoving = FALSE;
@@ -506,7 +573,9 @@ static void PinCases(void)
 
 static void KeyboardCases(void)
 {
-    TEST_LIST_SECTION section = { NULL, NULL };
+    TEST_LIST_SECTION section = { 0 };
+    PH_LIST rows = { 1, { &selectedNode } };
+    section.NodeList = &rows;
     TEST_STRING appKey = { L"install:fixture" };
     TEST_STRING hostKey = { L"host-image:fixture" };
     for (unsigned identity = 0; identity < 4; identity++)
@@ -521,7 +590,7 @@ static void KeyboardCases(void)
                     manualSetting = PhMipPinned = (BOOLEAN)pinned;
                     PhMipPinCounts[MiniInfoManualPinType] = (LONG)pinned;
                     PhMipPinCounts[MiniInfoFloatingBallPinType] = 1;
-                    hasSelection = (BOOLEAN)selected;
+                    selectedNode.Node.Selected = (BOOLEAN)selected;
                     controlPressed = mode == 2;
                     TestKeyboard(mode == 0 ? VK_DELETE : VK_RETURN, &section);
                     assert(PhMipPinned == pinned && manualSetting == pinned && settingWrites == 0);
@@ -566,6 +635,12 @@ static void RectangleCases(void)
     work = (RECT){ 10, 20, 110, 100 }; side = -1;
     PhpMipCalculateFloatingBallRectangle(&anchor, &work, 900, 200, 12, &side, &result);
     assert(memcmp(&work, &result, sizeof(work)) == 0);
+
+    // No full gap fits. Keep the ball clear on the side requiring the least clamping.
+    work = (RECT){ 0, 0, 430, 300 };
+    anchor = (RECT){ 32, 110, 92, 170 }; side = -1;
+    PhpMipCalculateFloatingBallRectangle(&anchor, &work, 334, 240, 12, &side, &result);
+    assert(side == 0 && result.left == 96 && result.right == 430);
 
     uint32_t seed = 42;
     for (unsigned i = 0; i < 10000; i++)
@@ -638,10 +713,23 @@ static void MoveCases(void)
 static void PreferredSizeCases(void)
 {
     PH_INTEGER_PAIR result;
+
+    assert(PhpMipSummaryHeight(250, 34, 42, 76) == 80); // five rows
+    assert(PhpMipSummaryHeight(122, 34, 42, 76) == 54); // two rows
+    assert(PhpMipSummaryHeight(72, 34, 42, 76) == 38); // one row with large text
+    assert(PhpMipSummaryHeight(60, 48, 48, 96) == 24); // keep the section menu reachable
+    assert(PhpMipSummaryHeight(-1, 34, 42, 76) == 0);
+    for (LONG space = 76; space < 520; space++)
+    {
+        LONG heading = PhpMipSummaryHeight(space, 34, 42, 76);
+        assert(heading >= 42 && (space - heading) % 34 == 0);
+        assert(space - heading >= (space >= 110 ? 68 : 34));
+    }
+
     Reset();
     storedPanelPreference.Pair = (PH_INTEGER_PAIR){ 0, -1 };
     result = PhpMipGetFloatingBallWindowSize(&workRect);
-    assert(result.X == 380 && result.Y == 400);
+    assert(result.X == 368 && result.Y == 384);
     storedPanelPreference.Pair = (PH_INTEGER_PAIR){ 1, 1 };
     result = PhpMipGetFloatingBallWindowSize(&workRect);
     assert(result.X == 320 && result.Y == 240);
@@ -708,6 +796,8 @@ static void FontCases(void)
     PhMipFloatingBallValueFont = CreateFontIndirect(&privateFont);
     HFONT attachedFont = PhMipFloatingBallFont, attachedTitleFont = PhMipFloatingBallTitleFont;
     HFONT attachedValueFont = PhMipFloatingBallValueFont;
+    HFONT readingFont = PhMipReadingFont = CreateFontIndirect(&privateFont);
+    HFONT symbolFont = PhMipSymbolFont = CreateFontIndirect(&privateFont);
     PhMipFloatingBallValueFontHeight = PhMipFloatingBallValueLineHeight = 20;
     PhMipFloatingBallTextBaselineOffset = PhMipFloatingBallValueBaselineOffset = 1;
     PhMipFloatingBallSizeMove = TRUE;
@@ -722,6 +812,7 @@ static void FontCases(void)
     assert(PhMipParametersFontDpi == 144 && CurrentParameters.FontHeight == 18);
     assert(sectionFont == CurrentParameters.MediumFont && attachedFont->deleted && attachedTitleFont->deleted);
     assert(attachedValueFont->deleted && !PhMipFloatingBallValueFont);
+    assert(readingFont->deleted && symbolFont->deleted && !PhMipReadingFont && !PhMipSymbolFont);
     assert(!PhMipFloatingBallValueFontHeight && !PhMipFloatingBallValueLineHeight);
     assert(!PhMipFloatingBallTextBaselineOffset && !PhMipFloatingBallValueBaselineOffset);
     assert(!PhMipFloatingBallSizeMove && !PhMipFloatingBallResizeAxes);
@@ -733,12 +824,14 @@ static void RefreshCases(void)
 {
     PH_LIST nodes = { 0 };
     TEST_LIST_SECTION section = { 0 };
+    TEST_MINI_SECTION page = { &section, PH_MINIINFO_SECTION_VISIBLE_ONLY };
     Reset();
+    section.Section = &page;
     section.TreeNewHandle = PhMipWindow;
     section.NodeList = &nodes;
     section.Callback = PhMipGraphsListSectionCallback;
     for (unsigned i = 0; i < 100; i++) PhMipTickListSection(&section);
-    assert(graphTicks == 100 && groupCreates == 0 && groupFrees == 0 && nodesDestroyed == 0 && nodes.Count == 0);
+    assert(graphTicks == 100 && groupCreates == 0 && groupListReleases == 0 && nodesDestroyed == 0 && nodes.Count == 0);
     deferListUpdate = TRUE;
     PhMipTickListSection(&section);
     assert(graphTicks == 100);
@@ -753,14 +846,43 @@ static void RefreshCases(void)
         assert(section.NodeList == &nodes && nodes.Count == 2);
         assert(((TEST_NODE *)nodes.Items[0])->Node.Selected);
     }
-    assert(groupCreates == 100 && groupFrees == 99 && nodesDestroyed == 198);
+    assert(groupCreates == 100 && groupListReleases == 100 && nodesDestroyed == 198 && sortCalls == 100);
     assert(processTicks == 100 && assignCalls == 200 && nodesStructured == 100);
     failGroups = TRUE;
     PhMipTickListSection(&section);
-    assert(section.NodeList == &nodes && nodes.Count == 0 && !section.ProcessGroupList);
-    assert(processTicks == 100 && groupFrees == 100 && nodesDestroyed == 200);
+    assert(section.NodeList == &nodes && nodes.Count == 0 && nodesStructured == 101);
+    assert(processTicks == 100 && groupListReleases == 100 && nodesDestroyed == 200);
     PhMipClearListSection(&section);
-    assert(section.NodeList == &nodes && groupFrees == 100 && nodesDestroyed == 200);
+    assert(section.NodeList == &nodes && groupListReleases == 100 && nodesDestroyed == 200);
+
+    Reset();
+    testGroups.Count = MIP_MAX_PROCESS_GROUPS + 1;
+    section.SelectedRepresentativeProcessId = candidates[15].ProcessId;
+    section.SelectedRepresentativeCreateTime = candidates[15].CreateTime;
+    PhMipTickListSection(&section);
+    assert(nodes.Count == MIP_MAX_PROCESS_GROUPS && assignCalls == 16 && sortCalls == 1);
+    assert(nodes.Items[0] == &testGroupNodes[15] && nodesDestroyed == 1 && groupListReleases == 1);
+    assert(resolvedGroups == MIP_MAX_PROCESS_GROUPS && !candidateGroups[0].WindowHandle);
+    assert(testGroupNodes[15].Node.Selected && testGroupNodes[15].RepresentativeIsHung);
+    assert(PhMipGetSelectedGroupNode(&section) == &testGroupNodes[15]);
+    PhMipClearListSection(&section);
+    assert(nodesDestroyed == 16 && groupReleases == 16 && windowQueries == MIP_MAX_PROCESS_GROUPS);
+
+    // A legacy plugin may keep all candidates. Commands must ignore non-displayed rows.
+    page.Flags = 0;
+    testGroups.Count = MIP_MAX_PROCESS_GROUPS + 1;
+    PhMipTickListSection(&section);
+    assert(nodes.Count == 16 && sortCalls == 1 && resolvedGroups == 16);
+    assert(testGroupNodes[15].Node.Selected && !PhMipGetSelectedGroupNode(&section));
+    PhMipClearListSection(&section);
+
+    // A new process reusing the selected PID must not inherit its selection.
+    page.Flags = PH_MINIINFO_SECTION_VISIBLE_ONLY;
+    candidates[15].CreateTime.QuadPart++;
+    PhMipTickListSection(&section);
+    assert(nodes.Items[0] == &testGroupNodes[15] && !PhMipGetSelectedGroupNode(&section));
+    PhMipClearListSection(&section);
+    assert(groupReleases == 48 && nodesDestroyed == 48);
 }
 
 static void GraphBufferCases(void)
@@ -769,26 +891,38 @@ static void GraphBufferCases(void)
     PH_LIST nodes = { 2, { &rows[0], &rows[1] } };
     Reset();
     TEST_GRAPHS_SECTION graphs = { PhMipWindow, &nodes, TRUE };
+    TEST_GRAPH_DRAW_INFO drawInfo = { 64, 0 };
+    graphSampleCalls = 0;
     for (ULONG i = 0; i < nodes.Count; i++)
     {
         rows[i].GraphState.Buffers = (TEST_GRAPH_BUFFERS){ TRUE, 128 };
         rows[i].TooltipText = &processFile;
     }
     assert(TestGraphMessage(&graphs, MiListSectionTick, NULL));
+    assert(graphSampleCalls == 1);
     for (ULONG i = 0; i < nodes.Count; i++)
     {
         assert(!rows[i].GraphState.Valid && rows[i].GraphState.Buffers.AllocatedCount == 128);
         assert(rows[i].GraphState.TooltipIndex == ULONG_MAX && !rows[i].TooltipText);
+        PhMipGraphsGetBuffers(&rows[i], &drawInfo, 42);
+        assert(drawInfo.LineDataCount == 42 && rows[i].SampleCount == 42);
         rows[i].GraphState.Valid = TRUE;
         rows[i].TooltipText = &processFile;
     }
+    // Paused repaints can narrow, then widen, without exposing unfilled samples.
+    drawInfo.VisibleCount = 24;
+    PhMipGraphsGetBuffers(&rows[0], &drawInfo, 100);
+    assert(drawInfo.LineDataCount == 24 && rows[0].SampleCount == 42);
+    drawInfo.VisibleCount = 96;
+    PhMipGraphsGetBuffers(&rows[0], &drawInfo, 100);
+    assert(drawInfo.LineDataCount == 42 && rows[0].SampleCount == 42);
     assert(TestGraphMessage(&graphs, MiListSectionShowing, PhMipWindow));
     deferListUpdate = TRUE;
     assert(!TestGraphMessage(&graphs, MiListSectionShowing, NULL));
-    assert(graphs.HasContext && !nodesStructured && rows[0].GraphState.Valid && rows[0].TooltipText);
+    assert(graphs.Graph && !nodesStructured && rows[0].GraphState.Valid && rows[0].TooltipText);
     deferListUpdate = FALSE;
     assert(TestGraphMessage(&graphs, MiListSectionShowing, NULL));
-    assert(!graphs.HasContext && nodesStructured == 1);
+    assert(!graphs.Graph && nodesStructured == 1 && graphSampleCalls == 1);
     for (ULONG i = 0; i < nodes.Count; i++)
         assert(!rows[i].GraphState.Valid && !rows[i].GraphState.Buffers.AllocatedCount && !rows[i].TooltipText);
 }
@@ -882,6 +1016,7 @@ static void InactiveSectionCases(void)
     for (unsigned i = 0; i < 5; i++)
     {
         sections[i].Context = &lists[i];
+        sections[i].Flags = i < 4 ? PH_MINIINFO_SECTION_VISIBLE_ONLY : 0;
         lists[i].Section = &sections[i];
         lists[i].NodeList = &nodes[i];
         lists[i].TreeNewHandle = PhMipWindow;
@@ -892,13 +1027,13 @@ static void InactiveSectionCases(void)
     CurrentSection = &sections[0];
     for (unsigned i = 0; i < 4; i++) TestMiniMessage(&sections[i], MiniInfoTick, NULL, NULL);
     assert(groupCreates == 1 && nodes[0].Count == 2 && processTicks == 1);
-    for (unsigned i = 1; i < 4; i++) assert(nodes[i].Count == 0 && !lists[i].ProcessGroupList);
+    for (unsigned i = 1; i < 4; i++) assert(nodes[i].Count == 0);
     TestMiniMessage(&sections[4], MiniInfoTick, NULL, NULL);
     assert(groupCreates == 2 && nodes[4].Count == 2); // plugin contract remains unchanged
 
     CurrentSection = &sections[1];
     TestMiniMessage(&sections[0], MiniInfoSectionChanging, CurrentSection, NULL);
-    assert(nodes[0].Count == 0 && !lists[0].ProcessGroupList && groupFrees == 1);
+    assert(nodes[0].Count == 0 && nodesDestroyed == 2);
     assert(lists[0].SelectedRepresentativeProcessId == (void *)(uintptr_t)42 && lists[0].SelectedRepresentativeCreateTime.QuadPart == 1234);
     TestMiniMessage(&sections[1], MiniInfoTick, NULL, NULL);
     assert(groupCreates == 3 && nodes[1].Count == 2);
@@ -906,15 +1041,18 @@ static void InactiveSectionCases(void)
     // WM_SHOWWINDOW can precede the visibility bit change
     assert(testWindowVisible);
     TestMiniMessage(&sections[1], MiniInfoShowing, NULL, NULL);
-    assert(nodes[1].Count == 0 && !lists[1].ProcessGroupList && groupFrees == 2);
+    assert(nodes[1].Count == 0 && nodesDestroyed == 4);
     TestMiniMessage(&sections[1], MiniInfoTick, NULL, NULL);
-    lists[1].SuspendUpdate = 1;
+    lists[1].SuspendUpdate = 2;
     TestMiniMessage(&sections[1], MiniInfoShowing, NULL, NULL);
-    assert(nodes[1].Count == 2 && groupFrees == 2);
-    lists[1].SuspendUpdate = 0;
+    assert(nodes[1].Count == 2 && nodesDestroyed == 4);
     testWindowVisible = FALSE;
+    PhMipResumeListSection(&lists[1]);
+    assert(nodes[1].Count == 2 && nodesDestroyed == 4);
+    PhMipResumeListSection(&lists[1]);
+    assert(nodes[1].Count == 0 && groupReleases == 6);
     TestMiniMessage(&sections[1], MiniInfoTick, NULL, NULL);
-    assert(nodes[1].Count == 0 && groupFrees == 3 && groupCreates == 4);
+    assert(nodes[1].Count == 0 && nodesDestroyed == 6 && groupCreates == 4);
 
     testWindowVisible = TRUE;
     TestMiniMessage(&sections[1], MiniInfoTick, NULL, NULL);
@@ -931,7 +1069,16 @@ static void InactiveSectionCases(void)
     CurrentSection = &sections[0];
     TestMiniMessage(&sections[0], MiniInfoTick, NULL, NULL);
     assert(graphTicks == 1 && groupCreates == 5);
-    PhMipClearListSection(&lists[4]);
+    sections[4].Flags = PH_MINIINFO_SECTION_VISIBLE_ONLY;
+    TestMiniMessage(&sections[4], MiniInfoTick, NULL, NULL);
+    assert(nodes[4].Count == 0 && groupCreates == 5);
+    CurrentSection = &sections[4];
+    TestMiniMessage(&sections[4], MiniInfoTick, NULL, NULL);
+    assert(nodes[4].Count == 2 && groupCreates == 6);
+    sections[4].Flags = 0;
+    testWindowVisible = FALSE;
+    TestMiniMessage(&sections[4], MiniInfoTick, NULL, NULL);
+    assert(nodes[4].Count == 0 && groupCreates == 6 && groupListReleases == 6);
 }
 
 static void FloatingRefreshCases(void)
@@ -970,12 +1117,16 @@ static void FloatingRefreshCases(void)
     PhMipUpdateHandler(NULL, NULL);
     PhMipRequestFreshFloatingBallSample();
     PhMipToggleRefreshAutomatically();
+    assert(PhMipGetRefreshAutomatically()); // The disabled local control cannot resume global sampling.
     PhMipToggleRefreshAutomatically();
     assert(automaticMiniUpdates == 2 && PhMwpProcessProviderRegistration.Boosts == 2);
     assert(PhMipGetRefreshAutomatically() && refreshSettingWrites == 0);
 
-    // Closing/reopening restores local live mode while retaining the global pause.
+    // A local pause predating the global pause is retained until the panel is reopened.
+    PhMwpUpdateAutomatically = TRUE;
     PhMipToggleRefreshAutomatically();
+    PhMwpUpdateAutomatically = FALSE;
+    assert(!PhMipGetRefreshAutomatically());
     PhMipFloatingBallAnchor = NULL;
     TestStartAttachment((HWND)(uintptr_t)2);
     assert(PhMipGetRefreshAutomatically());

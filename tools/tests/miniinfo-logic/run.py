@@ -37,7 +37,7 @@ def braced(source, start):
 
 
 def function(source, name):
-    match = re.search(r'^(?:(?:static|FORCEINLINE) )?(?:VOID|LONG|BOOLEAN|PH_MIP_ADJUST_PIN_RESULT|PH_INTEGER_PAIR)\s+(?:NTAPI\s+)?'
+    match = re.search(r'^(?:(?:static|FORCEINLINE) )?(?:VOID|LONG|BOOLEAN|PH_MIP_ADJUST_PIN_RESULT|PH_INTEGER_PAIR|PPH_MIP_GROUP_NODE)\s+(?:NTAPI\s+)?'
                       + name + r'\([^;{}]*\)\s*\{', source, re.M)
     if not match:
         raise ValueError('Missing production function ' + name)
@@ -55,18 +55,22 @@ def fixture():
     if len(size_limits) != 2:
         raise ValueError('Missing production floating panel minimum size')
     names = [
-        'PhMipAdjustPin', 'PhpMipGetFloatingBallWindowSize', 'PhpMipCalculateFloatingBallRectangle',
+        'PhMipAdjustPin', 'PhpMipSummaryHeight', 'PhpMipGetFloatingBallWindowSize', 'PhpMipCalculateFloatingBallRectangle',
         'PhpMipPostFloatingBallMove', 'PhMoveFloatingBallInformation',
         'PhpMipUpdateParametersFonts', 'PhMipInitializeParameters',
         'PhpMipEndFloatingBallAttachment', 'PhMipSetPinned',
         'PhMipBeginChildControlPin', 'PhMipEndChildControlPin',
-        'PhMipClearListSection', 'PhMipTickListSection',
-        'PhMipIsInternalListSection', 'PhMipClearInactiveInternalListSection',
+        'PhMipDestroyGroupNode', 'PhMipClearListSection', 'PhMipTickListSection',
+        'PhMipGetSelectedGroupNode', 'PhMipIsListSectionActive',
+        'PhMipClearInactiveListSection', 'PhMipResumeListSection',
         'PhpMipIsSharedHostDisplayGroup',
         'PhMipGetRefreshAutomatically', 'PhMipRequestFreshFloatingBallSample',
         'PhMipToggleRefreshAutomatically', 'PhMipUpdateHandler',
     ]
-    parts = [enum[0], limits[0], '\n'.join(size_limits)] + [function(source, name) for name in names]
+    visible_only = re.search(r'^#define PH_MINIINFO_SECTION_VISIBLE_ONLY\s+\w+', header, re.M)
+    if not visible_only:
+        raise ValueError('Missing production visible-only flag')
+    parts = [enum[0], limits[0], visible_only[0], '\n'.join(size_limits)] + [function(source, name) for name in names]
     attachment = source[source.index('VOID PhShowFloatingBallInformation'):]
     attachment = attachment[attachment.index('    if (!PhMipFloatingBallAnchor)'):attachment.index('    source.x =')]
     parts.append('static VOID TestStartAttachment(HWND AnchorWindow)\n{\n' + attachment + '\n}')
@@ -77,6 +81,7 @@ def fixture():
     graphs = function(source, 'PhMipGraphsListSectionCallback')
     graph_cases = graphs[graphs.index('case MiListSectionTick:'):graphs.index('case MiListSectionDialogCreated:')]
     parts.append(function(source, 'PhMipGraphsInvalidateStates'))
+    parts.append(function(source, 'PhMipGraphsGetBuffers'))
     parts.append('static BOOLEAN TestGraphMessage(PPH_MIP_GRAPHS_SECTION graphsSection, ULONG Message, PVOID Parameter1)\n'
                  '{ switch (Message) {\n' + graph_cases + '\n} return FALSE; }')
     keyboard = source[source.index('case TreeNewKeyDown:', source.index('BOOLEAN PhMipListSectionTreeNewCallback')):]

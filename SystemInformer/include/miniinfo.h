@@ -74,6 +74,10 @@ typedef struct _PH_MINIINFO_CREATE_DIALOG
 } PH_MINIINFO_CREATE_DIALOG, *PPH_MINIINFO_CREATE_DIALOG;
 
 #define PH_MINIINFO_SECTION_NO_UPPER_MARGINS 0x1
+// CreateListSection opt-in. Rank once per tick, retain only displayed rows,
+// and release them when the section is hidden. No background list ticks.
+// Rank by group members. The window representative is resolved after ranking.
+#define PH_MINIINFO_SECTION_VISIBLE_ONLY 0x2
 // end_phapppub
 
 // begin_phapppub
@@ -231,10 +235,8 @@ typedef struct _PH_MINIINFO_LIST_SECTION
     // Private
 
     PH_LAYOUT_MANAGER LayoutManager;
-    ULONG RunCount;
     LONG SuspendUpdate;
-    PPH_LIST ProcessGroupList;
-    PPH_LIST NodeList;
+    PPH_LIST NodeList; // Each node owns its process group.
     HANDLE SelectedRepresentativeProcessId;
     LARGE_INTEGER SelectedRepresentativeCreateTime;
 // begin_phapppub
@@ -247,5 +249,6 @@ VOID PhMoveFloatingBallInformation(_In_ HWND AnchorWindow);
 VOID PhHideFloatingBallInformation(VOID);
 BOOLEAN PhIsFloatingBallInformationVisible(VOID);
 VOID PhRefreshMiniInformationGrouping(VOID);
+VOID PhUpdateFloatingBallRefreshControl(VOID);
 
 #endif

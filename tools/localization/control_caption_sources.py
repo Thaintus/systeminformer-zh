@@ -6,7 +6,7 @@ import json
 import re
 
 from csv_inventory import write_inventory
-from localize import ROOT,blocks,resource_files,text_tokens,translate_ui,resolved_catalog,preserved
+from localize import ROOT,blocks,display_translation,resource_files,text_tokens,translate_ui,resolved_catalog,preserved
 from source_calls import calls
 from ui_strings import source_files,ui_literals
 
@@ -62,7 +62,7 @@ def observations():
             else:continue
             a,b,expr=args[index];literals=list(ui_literals(expr,a))
             state='control-caption-producer-pending';reason='Trace the caption and its control identity before accepting it.'
-            if literals and all(marked and values.get(text) for _,_,_,text,marked in literals):
+            if literals and all(marked and display_translation(text,suffix,values) for suffix,_,_,text,marked in literals):
                 state='localized-caption-input';reason='Fixed/conditional caption uses lookup at the setter/factory; control/command IDs remain original. Generic painters retrieve the actual caption length.'
             elif expr in {'NULL','0','L""'} or (literals and all(preserved(text) for _,_,_,text,_ in literals)):
                 state='empty-or-technical-input';reason='No human caption, or a reviewed technical glyph/unit/product label.'
@@ -74,8 +74,9 @@ def observations():
                     expr=='text->Buffer' and values.get('Reset to %s')):
                 state='localized-caption-input';reason='The localized reset format receives the base style display name. The reset action uses the style ID.'
             elif (relative=='SystemInformer/miniinfo.c' and kind=='factory:WC_BUTTON' and
-                    expr=='PhLocalizeString(PhMipQuickSections[i].Label)' and values.get('Overview') and values.get('Memory')):
-                state='localized-caption-input';reason='Quick section buttons display Overview, CPU, Memory and I/O. The numeric command selects the original section name.'
+                    expr=='PhLocalizeString(PhMipQuickSections[i].Label)' and
+                    all(values.get(name) for name in ['Overview','Memory','Commit charge'])):
+                state='localized-caption-input';reason='Quick section buttons display Overview, CPU, Memory, Commit charge and I/O. The numeric command selects the original section name.'
             elif relative=='SystemInformer/chdlg.c' and expr=='context->Option':
                 state='choice-option-forwarder';reason='Optional checkbox label comes from PhChoiceDialog/PhaChoiceDialog argument 5. The choice inventory lists the first-party callers. Fixed human option labels use lookup at their input and the checkbox state is a separate boolean. Caller-owned external option labels retain their value.'
             yield [relative,source.count('\n',0,location)+1,api+':'+kind,state,expr,reason]

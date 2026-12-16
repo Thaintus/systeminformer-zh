@@ -21,8 +21,8 @@
       "SystemInformer/colmgr.c": "ea929b953f17b094e7636d429a8a64e7778bad7b83b7d6ad397fd7aa748da09b",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014",
       "plugins/ExtendedTools/treeext.c": "2f27f6d9212243ce931f07fe95506c8febddbcf538a741ad525f45fea2a046fb",
-      "plugins/ExtendedTools/main.c": "ec94719056fad863640db1e6d4448ccb75e741b094031baaf7396ed9584a1668",
-      "plugins/ExtendedTools/exttools.h": "2977675f00e27d98139d2d5cdff22e69986e1077a060f4c99082bb9b40240344"
+      "plugins/ExtendedTools/main.c": "cc4cce6e6fc4212bf2454496e29ee10891cb5d0c2183156c8a54a09d5633abf8",
+      "plugins/ExtendedTools/exttools.h": "6709cdbc712a0128a3e0ce96ca0011eff0b83651c73c360ba3e2cbfb98d1d830"
     }
   },
   "SystemInformer/findobj.c|1": {
@@ -140,6 +140,20 @@
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
+  "SystemInformer/miniinfo.c|1": {
+    "sha256": "0fa68424cbaec120b86eda4dd193b9c2da72095d23dbd0210cc0473108869759",
+    "reason": "The attached process list borrows the original application name, file description or executable name for keyboard search. PhpMipGroupName also supplies the painted title and tooltip. No display prefix is cached in the node.",
+    "dependencies": {
+      "SystemInformer/miniinfo.c": "6cade33608ba3094999117c1bd773f6d288089bb919b9aa50bf9338e59ede87e"
+    }
+  },
+  "SystemInformer/miniinfo.c|2": {
+    "sha256": "ce3d39b5c4a5f60d4965ce95cff2f49efe51c7845cb3e0ef394e19b843b579e1",
+    "reason": "The floating graph list exposes the counted localized title stored by PhMipGraphsCreateRowNode. A heading search does not replace the resource kind or saved section key.",
+    "dependencies": {
+      "SystemInformer/miniinfo.c": "6cade33608ba3094999117c1bd773f6d288089bb919b9aa50bf9338e59ede87e"
+    }
+  },
   "SystemInformer/modlist.c|1": {
     "sha256": "6bea5456883b6aa7dc26b8400e6ae19cf0212eb2d4212ca7713daeb78f3f42e5",
     "reason": "Type/LoadReason/VerifyResult use typed-value lookup, load-count Static is context scoped. Version/company/name/path/service/signer are actual file/OS data; SGX/VBS, ASLR/CFG/CET, architecture, LDR flag identifiers remain technical. Timestamp, size and coherency values retain counts; fixed status captions use lookup. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
@@ -234,7 +248,7 @@
   },
   "SystemInformer/proctree.c|1": {
     "sha256": "33146b44ee32ff929e758fedacdebf0b1b744581f34166945af1f7f6553570e3",
-    "reason": "Static review traced the native row and the private application header. Current directories, file names, versions and service names use counted data. Protection captions use the display helper. The localized header count and service list refresh together on rebuild. A singleton keeps expansion state and uses its native row. The first multi-process header allocates its text and aggregate caches, and the first tooltip request constructs the tooltip. Switching grouping or reloading settings refreshes the view when the mode changes. Plugin totals use visible members and instance-only cells remain empty on headers. Runtime and GUI behavior remain unverified.",
+    "reason": "Static review traced the native row and the private application header. Current directories, file names, versions and service names use counted data. Protection captions use the display helper. The localized header count and service list refresh together on rebuild. A singleton keeps expansion state and uses its native row. The first multi-process header allocates its text and aggregate caches, and the first tooltip request constructs the tooltip. Switching grouping or reloading settings refreshes the view when the mode changes. Plugin totals use visible members and instance-only cells remain empty on headers. Runtime and GUI behavior remain unverified. The group average column aggregates the same rolling CPU values as the process list. CPU headers use the numeric formatter and a percent sign. TreeNew borrows the header buffers until replacement or destruction.",
     "dependencies": {
       "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
@@ -246,7 +260,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "SystemInformer/proctree.c": "2c384f9091dbea66af9dfda74a00bfeee1d72aed9be93d59ab704d53b6e49df1",
+      "SystemInformer/proctree.c": "5181bdab5fb94239078ee5610d7a5a41ac898e468009b70fea164e1e3df92559",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -1019,7 +1033,7 @@
     "reason": "Static review traced the persistent application table and its case-insensitive X65599 keys. Headers own their names and formatted values. Each rebuild clears cached labels and values, selects the localized service, connection or file count format once, and retains hidden headers for outstanding popup references. File identities defer version lookup until shared hosts and installed applications have been checked. Executable names and driver or application metadata remain raw. Shared-host suffixes, unavailable values and hints use lookup. Header events stay separate from native record callbacks. No GUI or native fixture was run for this revision.",
     "dependencies": {
       "SystemInformer/appgroup.c": "1ae10a82c1590ab0332cc053c3e4ad955e638b74d78e3735178b4e75d8275eff",
-      "SystemInformer/procgrp.c": "f0bbb4d549648bc1cf9c11b4cffcfa0df11c5196676a4852b4c5e3289e8d34c6"
+      "SystemInformer/procgrp.c": "777468f34276c0bfa0703bcb71e287f0a9ffb0e64e9bc0447a2b1f0837e0d13f"
     }
   },
   "tools/peview/pehotpatchprp.c|1": {

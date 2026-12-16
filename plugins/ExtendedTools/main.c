@@ -55,6 +55,7 @@ BOOLEAN EtIsExecutingInWow64 = FALSE;
 BOOLEAN EtGpuFahrenheitEnabled = FALSE;
 BOOLEAN EtNpuFahrenheitEnabled = FALSE;
 ULONG EtSampleCount = 0;
+ET_ZERO_HISTORY EtZeroHistory;
 ULONG ProcessesUpdatedCount = 0;
 static HANDLE ModuleProcessId = NULL;
 ULONG EtRateIntervalMs = 1000;
@@ -97,7 +98,6 @@ VOID NTAPI LoadCallback(
 
     EtWindowsVersion = PhWindowsVersion;
     EtIsExecutingInWow64 = PhIsExecutingInWow64();
-    EtSampleCount = PhGetIntegerSetting(SETTING_SAMPLE_COUNT);
 
     EtLoadSettings();
     EtEtwStatisticsInitialization();
@@ -1451,40 +1451,45 @@ VOID EtInitializeProcessBlock(
     InsertTailList(&EtProcessBlockListHead, &Block->ListEntry);
 }
 
+static VOID EtFreeProcessHistory(
+    _In_opt_ PVOID Data
+    )
+{
+    if (Data && Data != EtZeroHistory.ZeroULONG64 && Data != EtZeroHistory.ZeroULONG && Data != EtZeroHistory.ZeroFLOAT)
+        PhFree(Data);
+}
+
 VOID EtDeleteProcessBlock(
     _In_ PET_PROCESS_BLOCK Block
     )
 {
-    PhDeleteCircularBuffer_ULONG64(&Block->DiskReadHistory);
-    PhDeleteCircularBuffer_ULONG64(&Block->DiskWriteHistory);
-    PhDeleteCircularBuffer_ULONG64(&Block->NetworkSendHistory);
-    PhDeleteCircularBuffer_ULONG64(&Block->NetworkReceiveHistory);
+    EtFreeProcessHistory(Block->DiskReadHistory.Data);
+    EtFreeProcessHistory(Block->DiskWriteHistory.Data);
+    EtFreeProcessHistory(Block->NetworkSendHistory.Data);
+    EtFreeProcessHistory(Block->NetworkReceiveHistory.Data);
 
-    PhDeleteCircularBuffer_ULONG(&Block->GpuCommittedHistory);
-    PhDeleteCircularBuffer_ULONG(&Block->GpuMemorySharedHistory);
-    PhDeleteCircularBuffer_ULONG(&Block->GpuMemoryHistory);
-    PhDeleteCircularBuffer_FLOAT(&Block->GpuHistory);
+    EtFreeProcessHistory(Block->GpuCommittedHistory.Data);
+    EtFreeProcessHistory(Block->GpuMemorySharedHistory.Data);
+    EtFreeProcessHistory(Block->GpuMemoryHistory.Data);
+    EtFreeProcessHistory(Block->GpuHistory.Data);
     PhFree(Block->GpuNodesRunningTimeDelta);
     PhFree(Block->GpuNodesUtilization);
     PhFree(Block->GpuNodesTextCacheValid);
     PhFree(Block->GpuNodesTextCacheLength);
     PhFree(Block->GpuNodesTextCache);
 
-    PhDeleteCircularBuffer_ULONG(&Block->NpuCommittedHistory);
-    PhDeleteCircularBuffer_ULONG(&Block->NpuMemorySharedHistory);
-    PhDeleteCircularBuffer_ULONG(&Block->NpuMemoryHistory);
-    PhDeleteCircularBuffer_FLOAT(&Block->NpuHistory);
+    EtFreeProcessHistory(Block->NpuCommittedHistory.Data);
+    EtFreeProcessHistory(Block->NpuMemorySharedHistory.Data);
+    EtFreeProcessHistory(Block->NpuMemoryHistory.Data);
+    EtFreeProcessHistory(Block->NpuHistory.Data);
 
-    if (EtFramesEnabled)
-    {
-        PhDeleteCircularBuffer_FLOAT(&Block->FramesPerSecondHistory);
-        PhDeleteCircularBuffer_FLOAT(&Block->FramesLatencyHistory);
-        PhDeleteCircularBuffer_FLOAT(&Block->FramesDisplayLatencyHistory);
-        PhDeleteCircularBuffer_FLOAT(&Block->FramesMsBetweenPresentsHistory);
-        PhDeleteCircularBuffer_FLOAT(&Block->FramesMsInPresentApiHistory);
-        PhDeleteCircularBuffer_FLOAT(&Block->FramesMsUntilRenderCompleteHistory);
-        PhDeleteCircularBuffer_FLOAT(&Block->FramesMsUntilDisplayedHistory);
-    }
+    EtFreeProcessHistory(Block->FramesPerSecondHistory.Data);
+    EtFreeProcessHistory(Block->FramesLatencyHistory.Data);
+    EtFreeProcessHistory(Block->FramesDisplayLatencyHistory.Data);
+    EtFreeProcessHistory(Block->FramesMsBetweenPresentsHistory.Data);
+    EtFreeProcessHistory(Block->FramesMsInPresentApiHistory.Data);
+    EtFreeProcessHistory(Block->FramesMsUntilRenderCompleteHistory.Data);
+    EtFreeProcessHistory(Block->FramesMsUntilDisplayedHistory.Data);
 
     for (ULONG i = 0; i < RTL_NUMBER_OF(Block->TextCache); i++)
     {

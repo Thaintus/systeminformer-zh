@@ -1656,30 +1656,7 @@ VOID PhUpdateProcessStatisticsValue(
     Context->CpuUsage = ProcessItem->CpuUsage * 100;
     Context->CpuUsageUser = ProcessItem->CpuUserUsage * 100;
     Context->CpuUsageKernel = ProcessItem->CpuKernelUsage * 100;
-
-    if (FlagOn(PhProcessProviderFlagsMask, PH_PROCESS_PROVIDER_FLAG_AVERAGE))
-    {
-        Context->CpuUsageAverage = ProcessItem->CpuAverageUsage * 100;
-    }
-    else
-    {
-        FLOAT cpuSumValue = 0;
-        FLOAT cpuAverageValue = 0;
-
-        for (ULONG i = 0; i < ProcessItem->CpuKernelHistory.Count; i++)
-        {
-            cpuSumValue += PhGetItemCircularBuffer_FLOAT(&ProcessItem->CpuKernelHistory, i) +
-                PhGetItemCircularBuffer_FLOAT(&ProcessItem->CpuUserHistory, i);
-        }
-
-        if (ProcessItem->CpuKernelHistory.Count)
-        {
-            cpuAverageValue = (FLOAT)cpuSumValue / ProcessItem->CpuKernelHistory.Count;
-        }
-
-        Context->CpuUsageAverage = cpuAverageValue * 100;
-    }
-
+    Context->CpuUsageAverage = ProcessItem->CpuAverageUsage * 100;
     Context->CpuUsageRelative = (FLOAT)(ProcessItem->CpuUsage * 100) * ProcessItem->AffinityPopulationCount;
 
     {

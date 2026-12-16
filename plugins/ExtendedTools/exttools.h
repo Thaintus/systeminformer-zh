@@ -952,27 +952,52 @@ EXTERN_C PH_CIRCULAR_BUFFER_FLOAT EtGpuPowerUsageHistory;
 EXTERN_C PH_CIRCULAR_BUFFER_FLOAT EtGpuTemperatureHistory;
 EXTERN_C PH_CIRCULAR_BUFFER_ULONG64 EtGpuFanRpmHistory;
 
-// Lazy-allocation helpers for per-process circular history buffers.
-// Data remains NULL until the first sample is added, so processes that
-// never produce a sample do not allocate backing storage. This can save
-// several hundred MB on systems with many running processes. (dmex)
-#define ET_CIRCULAR_BUFFER_ADD_ULONG64(CircularBuffer, Value) \
-do { \
-    if (!(CircularBuffer)->Data) PhInitializeCircularBuffer_ULONG64((CircularBuffer), EtSampleCount); \
-    PhAddItemCircularBuffer_ULONG64((CircularBuffer), (Value)); \
-} while (0)
+// All-zero histories share typed storage until their first nonzero sample.
+// The automatic sample limit is 4096. Larger custom windows stay private.
+typedef struct _ET_ZERO_HISTORY
+{
+    ULONG64 ZeroULONG64[4096];
+    ULONG ZeroULONG[4096];
+    FLOAT ZeroFLOAT[4096];
+} ET_ZERO_HISTORY;
 
-#define ET_CIRCULAR_BUFFER_ADD_ULONG(CircularBuffer, Value) \
-do { \
-    if (!(CircularBuffer)->Data) PhInitializeCircularBuffer_ULONG((CircularBuffer), EtSampleCount); \
-    PhAddItemCircularBuffer_ULONG((CircularBuffer), (Value)); \
-} while (0)
+EXTERN_C ET_ZERO_HISTORY EtZeroHistory;
 
-#define ET_CIRCULAR_BUFFER_ADD_FLOAT(CircularBuffer, Value) \
-do { \
-    if (!(CircularBuffer)->Data) PhInitializeCircularBuffer_FLOAT((CircularBuffer), EtSampleCount); \
-    PhAddItemCircularBuffer_FLOAT((CircularBuffer), (Value)); \
-} while (0)
+#define ET_DEFINE_PROCESS_HISTORY(Type) \
+FORCEINLINE VOID EtAddProcessHistory_##Type( \
+    _Inout_ PPH_CIRCULAR_BUFFER_##Type History, \
+    _In_ Type Value \
+    ) \
+{ \
+    if (!History->Data) \
+    { \
+        if (Value == 0 && EtSampleCount && EtSampleCount <= RTL_NUMBER_OF(EtZeroHistory.Zero##Type)) \
+        { \
+            History->Size = EtSampleCount; \
+            History->SizeMinusOne = EtSampleCount - 1; \
+            History->Data = EtZeroHistory.Zero##Type; \
+        } \
+        else \
+            PhInitializeCircularBuffer_##Type(History, EtSampleCount); \
+    } \
+    if (History->Data == EtZeroHistory.Zero##Type) \
+    { \
+        if (Value == 0) \
+        { \
+            History->Index = (History->Index - 1) & History->SizeMinusOne; \
+            if (History->Count < History->Size) \
+                History->Count++; \
+            return; \
+        } \
+        History->Data = (Type *)PhAllocateZero(sizeof(Type) * History->Size); \
+    } \
+    PhAddItemCircularBuffer_##Type(History, Value); \
+}
+
+ET_DEFINE_PROCESS_HISTORY(ULONG64)
+ET_DEFINE_PROCESS_HISTORY(ULONG)
+ET_DEFINE_PROCESS_HISTORY(FLOAT)
+#undef ET_DEFINE_PROCESS_HISTORY
 
 VOID EtGpuMonitorInitialization(
     _In_opt_ PPH_LIST DiscoveredAdapterList

@@ -247,50 +247,26 @@ VOID EtProcessFramesUpdateProcessBlock(
 {
     ET_FPS_COUNTER counter;
 
-    if (EtLookupProcessGpuFrameEntry(ProcessBlock->ProcessItem->ProcessId, &counter))
-    {
-        ProcessBlock->FramesPerSecond = counter.FramesPerSecond;
-        ProcessBlock->FramesLatency = counter.FrameMs;
-        ProcessBlock->FramesMsBetweenPresents = counter.MsBetweenPresents;
-        ProcessBlock->FramesMsInPresentApi = counter.MsInPresentApi;
-        ProcessBlock->FramesMsUntilRenderComplete = counter.MsUntilRenderComplete;
-        ProcessBlock->FramesMsUntilDisplayed = counter.MsUntilDisplayed;
-        ProcessBlock->FramesDisplayLatency = counter.DisplayLatency;
-        //ProcessBlock->FramesDisplayFramesPerSecond = counter.DisplayFramesPerSecond;
-        ProcessBlock->FramesRuntime = counter.Runtime;
-        ProcessBlock->FramesPresentMode = counter.PresentMode;
+    if (!EtLookupProcessGpuFrameEntry(ProcessBlock->ProcessItem->ProcessId, &counter))
+        counter = {};
 
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesPerSecondHistory, ProcessBlock->FramesPerSecond);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesLatencyHistory, ProcessBlock->FramesLatency);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsBetweenPresentsHistory, ProcessBlock->FramesMsBetweenPresents);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsInPresentApiHistory, ProcessBlock->FramesMsInPresentApi);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsUntilRenderCompleteHistory, ProcessBlock->FramesMsUntilRenderComplete);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsUntilDisplayedHistory, ProcessBlock->FramesMsUntilDisplayed);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesDisplayLatencyHistory, ProcessBlock->FramesDisplayLatency);
-        //PhAddItemCircularBuffer_FLOAT(&ProcessBlock->FramesDisplayFramesPerSecondHistory, ProcessBlock->FramesDisplayFramesPerSecond);
-    }
-    else
-    {
-        ProcessBlock->FramesPerSecond = 0;
-        ProcessBlock->FramesLatency = 0;
-        ProcessBlock->FramesMsBetweenPresents = 0;
-        ProcessBlock->FramesMsInPresentApi = 0;
-        ProcessBlock->FramesMsUntilRenderComplete = 0;
-        ProcessBlock->FramesMsUntilDisplayed = 0;
-        ProcessBlock->FramesDisplayLatency = 0;
-        //ProcessBlock->FramesDisplayFramesPerSecond = 0;
-        ProcessBlock->FramesRuntime = 0;
-        ProcessBlock->FramesPresentMode = 0;
+    ProcessBlock->FramesPerSecond = counter.FramesPerSecond;
+    ProcessBlock->FramesLatency = counter.FrameMs;
+    ProcessBlock->FramesMsBetweenPresents = counter.MsBetweenPresents;
+    ProcessBlock->FramesMsInPresentApi = counter.MsInPresentApi;
+    ProcessBlock->FramesMsUntilRenderComplete = counter.MsUntilRenderComplete;
+    ProcessBlock->FramesMsUntilDisplayed = counter.MsUntilDisplayed;
+    ProcessBlock->FramesDisplayLatency = counter.DisplayLatency;
+    ProcessBlock->FramesRuntime = counter.Runtime;
+    ProcessBlock->FramesPresentMode = counter.PresentMode;
 
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesPerSecondHistory, 0);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesLatencyHistory, 0);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsBetweenPresentsHistory, 0);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsInPresentApiHistory, 0);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsUntilRenderCompleteHistory, 0);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesMsUntilDisplayedHistory, 0);
-        ET_CIRCULAR_BUFFER_ADD_FLOAT(&ProcessBlock->FramesDisplayLatencyHistory, 0);
-        //PhAddItemCircularBuffer_FLOAT(&ProcessBlock->FramesDisplayFramesPerSecondHistory, 0);
-    }
+    EtAddProcessHistory_FLOAT(&ProcessBlock->FramesPerSecondHistory, ProcessBlock->FramesPerSecond);
+    EtAddProcessHistory_FLOAT(&ProcessBlock->FramesLatencyHistory, ProcessBlock->FramesLatency);
+    EtAddProcessHistory_FLOAT(&ProcessBlock->FramesMsBetweenPresentsHistory, ProcessBlock->FramesMsBetweenPresents);
+    EtAddProcessHistory_FLOAT(&ProcessBlock->FramesMsInPresentApiHistory, ProcessBlock->FramesMsInPresentApi);
+    EtAddProcessHistory_FLOAT(&ProcessBlock->FramesMsUntilRenderCompleteHistory, ProcessBlock->FramesMsUntilRenderComplete);
+    EtAddProcessHistory_FLOAT(&ProcessBlock->FramesMsUntilDisplayedHistory, ProcessBlock->FramesMsUntilDisplayed);
+    EtAddProcessHistory_FLOAT(&ProcessBlock->FramesDisplayLatencyHistory, ProcessBlock->FramesDisplayLatency);
 }
 
 PCWSTR EtPresentModeToString(

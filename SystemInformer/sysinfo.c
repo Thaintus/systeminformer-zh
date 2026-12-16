@@ -1353,6 +1353,59 @@ static VOID PhSipDeleteGraphFonts(
     DrawInfo->CachedFontDpi = 0;
 }
 
+VOID PhSiDeleteGraphBitmap(
+    _Inout_ PPH_SI_GRAPH_BITMAP Graph
+    )
+{
+    if (Graph->OldBitmap)
+        SelectBitmap(Graph->Dc, Graph->OldBitmap);
+    if (Graph->Bitmap)
+        DeleteBitmap(Graph->Bitmap);
+    if (Graph->Dc)
+        DeleteDC(Graph->Dc);
+
+    memset(Graph, 0, sizeof(*Graph));
+}
+
+BOOLEAN PhSiEnsureGraphBitmap(
+    _Inout_ PPH_SI_GRAPH_BITMAP Graph,
+    _In_ HDC ReferenceHdc,
+    _In_ LONG Width,
+    _In_ LONG Height
+    )
+{
+    // PhDrawGraphDirect uses the exact width as its pixel stride.
+    if (Graph->Bits && Graph->Width == Width && Graph->Height == Height)
+        return TRUE;
+
+    PhSiDeleteGraphBitmap(Graph);
+    if (Width <= 0 || Height <= 0)
+        return FALSE;
+
+    Graph->Dc = CreateCompatibleDC(ReferenceHdc);
+    if (!Graph->Dc)
+        return FALSE;
+
+    Graph->Bitmap = PhCreateDIBSection(ReferenceHdc, PHBF_DIB, Width, Height, &Graph->Bits);
+    if (!Graph->Bitmap || !Graph->Bits)
+        goto Fail;
+
+    Graph->OldBitmap = SelectBitmap(Graph->Dc, Graph->Bitmap);
+    if (!Graph->OldBitmap || Graph->OldBitmap == (HBITMAP)HGDI_ERROR)
+    {
+        Graph->OldBitmap = NULL;
+        goto Fail;
+    }
+
+    Graph->Width = Width;
+    Graph->Height = Height;
+    return TRUE;
+
+Fail:
+    PhSiDeleteGraphBitmap(Graph);
+    return FALSE;
+}
+
 PH_SI_GRAPH_PALETTE PhSiGetGraphPalette(
     VOID
     )

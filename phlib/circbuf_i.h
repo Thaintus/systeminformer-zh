@@ -19,6 +19,10 @@ VOID T___(PhInitializeCircularBuffer, T)(
     _In_ ULONG Size
     )
 {
+    SIZE_T bytes;
+
+    // Even a zero setting needs one writable slot.
+    Size = max(Size, 1);
 #ifdef PH_CIRCULAR_BUFFER_POWER_OF_TWO_SIZE
     Buffer->Size = PhRoundUpToPowerOfTwo(Size);
     Buffer->SizeMinusOne = Buffer->Size - 1;
@@ -28,7 +32,9 @@ VOID T___(PhInitializeCircularBuffer, T)(
 
     Buffer->Count = 0;
     Buffer->Index = 0;
-    Buffer->Data = PhAllocate(sizeof(T) * Buffer->Size);
+    if (!Buffer->Size || !NT_SUCCESS(RtlSIZETMult(Buffer->Size, sizeof(T), &bytes)))
+        PhRaiseStatus(STATUS_INTEGER_OVERFLOW);
+    Buffer->Data = PhAllocate(bytes);
 }
 
 VOID T___(PhDeleteCircularBuffer, T)(
@@ -58,9 +64,9 @@ VOID T___(PhResizeCircularBuffer, T)(
     if (!NT_SUCCESS(RtlSIZETMult(NewSize, sizeof(T), &bytes)))
         PhRaiseStatus(STATUS_INTEGER_OVERFLOW);
 
-    // Copy only live items, newest first. AddItemCircularBuffer2 reads unused slots too.
+    // Copy only live items, newest first.
     count = min(Buffer->Count, NewSize);
-    newData = PhAllocateZeroSafe(bytes);
+    newData = PhAllocateSafe(bytes);
 
     if (!newData)
         PhRaiseStatus(STATUS_NO_MEMORY);

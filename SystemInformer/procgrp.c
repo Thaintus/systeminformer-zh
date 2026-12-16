@@ -874,7 +874,7 @@ BOOLEAN NTAPI PhGetServiceApplicationIdentity(
 }
 
 
-static VOID PhpFreeProcessGroup(_In_ PPH_PROCESS_GROUP Group)
+VOID PhFreeProcessGroup(_In_ PPH_PROCESS_GROUP Group)
 {
     PhDereferenceObjects(Group->Processes->Items, Group->Processes->Count);
     PhDereferenceObject(Group->Processes);
@@ -922,7 +922,6 @@ PPH_LIST PhCreateProcessGroupList(
     )
 {
     PPH_LIST processList;
-    PPH_HASHTABLE windows;
     PPH_LIST processGroupList;
 
     if (!MaximumGroups)
@@ -958,24 +957,34 @@ PPH_LIST PhCreateProcessGroupList(
 
     PhDereferenceObject(processList);
     while (processGroupList->Count > MaximumGroups)
-        PhpFreeProcessGroup(processGroupList->Items[--processGroupList->Count]);
-    if (!processGroupList->Count)
-        return processGroupList;
+        PhFreeProcessGroup(processGroupList->Items[--processGroupList->Count]);
+    if (!(Flags & PH_GROUP_PROCESSES_DEFER_WINDOWS))
+        PhQueryProcessGroupWindows(processGroupList);
+
+    return processGroupList;
+}
+
+VOID PhQueryProcessGroupWindows(_In_ PPH_LIST Groups)
+{
+    PPH_HASHTABLE windows;
+
+    if (!Groups->Count)
+        return;
 
     // Only the returned groups need a representative window. All insertions precede enumeration.
-    windows = PhCreateSimpleHashtable(processGroupList->Count);
-    for (ULONG i = 0; i < processGroupList->Count; i++)
+    windows = PhCreateSimpleHashtable(Groups->Count);
+    for (ULONG i = 0; i < Groups->Count; i++)
     {
-        PPH_PROCESS_GROUP group = processGroupList->Items[i];
+        PPH_PROCESS_GROUP group = Groups->Items[i];
 
         for (ULONG j = 0; j < group->Processes->Count; j++)
             PhAddItemSimpleHashtable(windows, ((PPH_PROCESS_ITEM)group->Processes->Items[j])->ProcessId, NULL);
     }
     PhEnumChildWindows(NULL, PhpQueryWindowsEnumWindowsProc, windows);
 
-    for (ULONG i = 0; i < processGroupList->Count; i++)
+    for (ULONG i = 0; i < Groups->Count; i++)
     {
-        PPH_PROCESS_GROUP group = processGroupList->Items[i];
+        PPH_PROCESS_GROUP group = Groups->Items[i];
 
         for (ULONG j = 0; j < group->Processes->Count; j++)
         {
@@ -992,7 +1001,6 @@ PPH_LIST PhCreateProcessGroupList(
     }
 
     PhDereferenceObject(windows);
-    return processGroupList;
 }
 
 VOID PhFreeProcessGroupList(
@@ -1001,7 +1009,7 @@ VOID PhFreeProcessGroupList(
 {
     for (ULONG i = 0; i < List->Count; i++)
     {
-        PhpFreeProcessGroup(List->Items[i]);
+        PhFreeProcessGroup(List->Items[i]);
     }
 
     PhClearList(List);

@@ -73,9 +73,10 @@ def control_producers_reviewed():
 @lru_cache(maxsize=1)
 def cell_producers_reviewed():
     from tree_cell_sources import collect
-    rows=list(collect())
-    required = {'SystemInformer/appgroup.c', 'tools/peview/pehotpatchprp.c', 'tools/peview/pehotswapprp.c'}
-    return len(rows) == 47 and required <= {row[0] for row in rows} and all(row[3] == 'source-reviewed' for row in rows)
+    rows = list(collect())
+    reviews = json.loads((ROOT / 'localization/tree-cell-reviews.json').read_text(encoding='utf-8'))
+    callbacks = {f'{row[0]}|{row[2]}' for row in rows}
+    return bool(rows) and callbacks == reviews.keys() and all(row[3] == 'source-reviewed' for row in rows)
 
 
 def source_review(relative, expression, literal_state, owner=''):
@@ -113,7 +114,7 @@ def source_review(relative, expression, literal_state, owner=''):
     if relative == 'phlib/treenew.c' and expression == 'Context->EmptyText.Buffer':
         return 'source-connected', '56 built-in empty-text callers use a counted lookup adapter; 40 fixed refs and 16 dynamic status producers are tracked separately in empty-text-inventory.csv. TNM_SETEMPTYTEXT copies the reference; drawing uses its actual length. External callers pass through; layout remains untested.'
     if relative == 'phlib/treenew.c' and expression == 'text.Buffer' and cell_producers_reviewed():
-        return 'source-connected', 'tree-cell-source-inventory.csv traces all 47 first-party TreeNewGetCellText callbacks, including shared application headers and the PE hot patch and hot swap pages, and their helper dependencies. Typed enum and fixed category labels use display adapters; arbitrary inspected file/process/network/user data and registered protocol/debug/NT identifiers remain raw. Shared handle friendly names use paired display queries, a private provider cache and UI-owned references. Application headers own their labels and typed aggregate caches. Renderer uses the returned counted reference. Native cache/callback fixtures passed; application grouping GUI interaction was declined this round, and the full sort/copy/plugin/DPI matrix remains open.'
+        return 'source-connected', 'tree-cell-source-inventory.csv traces first-party TreeNewGetCellText callbacks and their helper dependencies. The popup exposes process names and localized graph headings for keyboard search. Typed enum and fixed category labels use display adapters. Inspected file, process, network and user data and registered protocol, debug and NT identifiers remain raw. Shared handle friendly names use paired display queries, a private provider cache and UI-owned references. Application headers own their labels and typed aggregate caches. The renderer uses the returned counted reference. Native layout and interactions require runtime review.'
     if relative == 'phlib/treenew.c' and expression == 'textBuffer':
         if not column_producers_reviewed():
             return 'consumer-reviewed-producer-pending', 'Column-source inventory has a new or unreviewed producer; caption coverage must be reassessed.'
@@ -188,9 +189,11 @@ def collect():
                         literals = list(ui_literals(expression, a))
                         state = 'literal-connected' if literals and all(v[-1] for v in literals) else \
                                 'literal-review' if literals else 'variable-producer-review'
-                        if literals and all(v[3] in {'V', 'Fz', '\u2611', '\u2610', '✓'} for v in literals):
-                            state = 'technical-glyph-preserved'
                         relative = path.relative_to(ROOT).as_posix()
+                        if literals and all(v[3] in {'V', 'Fz', '\u2611', '\u2610', '✓'} or
+                                            (relative == 'SystemInformer/miniinfo.c' and v[3] in {'\u2193', '\u2026', '%'})
+                                            for v in literals):
+                            state = 'technical-glyph-preserved'
                         owner=next((name for location,name in reversed(definitions) if location<a),'unknown')
                         review, evidence = source_review(relative, expression, state, owner)
                         evidence=owner+': '+evidence

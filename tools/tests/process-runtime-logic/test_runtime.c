@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define PHLIBAPI
+#include <circbuf.h>
 
 #define PHBF_DIB 0
 #define NT_SUCCESS(Status) ((LONG)(Status) >= 0)
@@ -25,8 +27,17 @@ typedef struct {
     ULONG (*Hash)(PVOID);
 } PH_HASHTABLE, *PPH_HASHTABLE;
 typedef struct { PPH_HASHTABLE Table; ULONG Index; } PH_HASHTABLE_ENUM_CONTEXT;
-typedef struct { LONG Width, Height; ULONG Step; } PH_GRAPH_DRAW_INFO;
+typedef struct { LONG Width, Height; ULONG Step, LineDataCount; } PH_GRAPH_DRAW_INFO, *PPH_GRAPH_DRAW_INFO;
+typedef struct { BOOLEAN Valid; } PH_GRAPH_BUFFERS, *PPH_GRAPH_BUFFERS;
+typedef struct { PH_GRAPH_BUFFERS GraphBuffers[3]; ULONG GraphSampleCount[3]; } TEST_NODE, *PPH_PROCESS_NODE;
+static void PhGetDrawInfoGraphBuffers(PPH_GRAPH_BUFFERS buffers, PPH_GRAPH_DRAW_INFO info, ULONG history)
+{
+    // Simulate a buffer with spare capacity, even after a resize.
+    (void)buffers;
+    info->LineDataCount = min(history, (ULONG)info->Width);
+}
 typedef struct _PH_LIST *PPH_LIST;
+typedef struct _PH_TREENEW_NODE *PPH_TREENEW_NODE;
 typedef struct { FLOAT Offset; } PH_GRAPH_SCROLL_STATE;
 static PH_GRAPH_SCROLL_STATE ProcessTreeGraphScroll = { 0.75f };
 typedef struct { HDC Dc; } PH_TREENEW_CUSTOM_DRAW;
@@ -52,15 +63,15 @@ static ULONG PhHashBytes(const UCHAR *data, ULONG length)
 { assert(length == sizeof(ULONG)); return *(const ULONG *)data; }
 static PVOID PhAllocateCopy(PCVOID data, SIZE_T size)
 {
-    SIZE_T *allocation = malloc(sizeof(SIZE_T) + size);
+    ULONG64 *allocation = malloc(sizeof(*allocation) + size);
     assert(allocation && size == sizeof(ULONG)); *allocation = 0x51d;
     memcpy(allocation + 1, data, size); InterlockedIncrement(&SidsAlive); return allocation + 1;
 }
 static void PhFree(PVOID data)
 {
-    SIZE_T *allocation;
+    ULONG64 *allocation;
     if (!data) return;
-    allocation = (SIZE_T *)data - 1;
+    allocation = (ULONG64 *)data - 1;
     assert(*allocation == 0x51d || *allocation == 0xa22);
     if (*allocation == 0x51d) InterlockedDecrement(&SidsAlive);
     else InterlockedDecrement(&ArraysAlive);
@@ -139,11 +150,11 @@ static PPH_STRING PhGetSidFullName(PSID sid, BOOLEAN domain, PVOID ignored)
 }
 static NTSTATUS PhLookupSids(ULONG count, PSID *sids, PPH_STRING **names)
 {
-    SIZE_T *allocation;
+    ULONG64 *allocation;
     LONG failure = InterlockedCompareExchange(&FailLookup, 0, 0);
     assert(!SharedDepth && !ExclusiveDepth); InterlockedIncrement(&BulkQueries);
     if (failure == 1) return (LONG)0xc0000022;
-    allocation = calloc(1, sizeof(SIZE_T) + count * sizeof(PPH_STRING)); assert(allocation); *allocation = 0xa22;
+    allocation = calloc(1, sizeof(*allocation) + count * sizeof(PPH_STRING)); assert(allocation); *allocation = 0xa22;
     InterlockedIncrement(&ArraysAlive);
     *names = (PPH_STRING *)(allocation + 1);
     for (ULONG i = 0; i < count; i++) if (failure != 3 && *(ULONG *)sids[i] != 99) (*names)[i] = MakeName(sids[i]);
@@ -232,7 +243,7 @@ static void MockDeleteObject(HGDIOBJ object)
 static void PhDrawGraphDirect(HDC context, PVOID bits, PH_GRAPH_DRAW_INFO *info)
 {
     MOCK_DC *dc = (MOCK_DC *)context;
-    assert(dc && context == GraphContext && dc->Selected != &StockBitmap && dc->Selected->Bits == bits);
+    assert(dc && dc->Selected != &StockBitmap && dc->Selected->Bits == bits);
     assert(dc->Selected->Width == info->Width && dc->Selected->Height == info->Height);
     memset(bits, 0, (SIZE_T)info->Width * info->Height * 4); DrawCalls++;
 }
@@ -248,7 +259,7 @@ static void PhDrawGraphDirectEx(HDC context, PVOID bits, PH_GRAPH_DRAW_INFO *inf
     PhDrawGraphDirect(context, bits, info);
 }
 static void MockBitBlt(HDC target, LONG x, LONG y, LONG width, LONG height, HDC source, LONG sx, LONG sy, DWORD rop)
-{ (void)target; (void)x; (void)y; assert(width > 0 && height > 0 && source == GraphContext && !sx && !sy && rop == SRCCOPY); }
+{ (void)target; (void)x; (void)y; assert(width > 0 && height > 0 && source && !sx && !sy && rop == SRCCOPY); }
 #define CreateCompatibleDC MockCreateCompatibleDC
 #define SelectBitmap MockSelectBitmap
 #define DeleteBitmap MockDeleteBitmap
@@ -258,20 +269,157 @@ static void MockBitBlt(HDC target, LONG x, LONG y, LONG width, LONG height, HDC 
 #define SelectObject MockSelectObject
 #define DeleteObject MockDeleteObject
 
+static ULONG EtSampleCount;
+typedef struct {
+    PH_CIRCULAR_BUFFER_FLOAT CpuKernelHistory, CpuUserHistory;
+    FLOAT CpuKernelUsage, CpuUserUsage, CpuAverageUsage;
+    DOUBLE CpuUsageSum;
+} TEST_PROCESS_ITEM, *PPH_PROCESS_ITEM;
+
+static PVOID PhAllocateZero(SIZE_T bytes)
+{
+    ULONG64 *allocation = calloc(1, sizeof(*allocation) + bytes);
+    assert(allocation);
+    *allocation = 0xa22;
+    InterlockedIncrement(&ArraysAlive);
+    return allocation + 1;
+}
+
+// Only storage is mocked. The ring operations come from the production header.
+#define DEFINE_HISTORY_INIT(Type) \
+VOID NTAPI PhInitializeCircularBuffer_##Type(PPH_CIRCULAR_BUFFER_##Type buffer, ULONG size) \
+{ \
+    assert(size && !(size & (size - 1))); \
+    buffer->Size = size; \
+    buffer->SizeMinusOne = size - 1; \
+    buffer->Index = 0; \
+    buffer->Count = 0; \
+    buffer->Data = PhAllocateZero(sizeof(Type) * size); \
+}
+DEFINE_HISTORY_INIT(ULONG)
+DEFINE_HISTORY_INIT(ULONG64)
+DEFINE_HISTORY_INIT(FLOAT)
+#undef DEFINE_HISTORY_INIT
+
+typedef struct { SIZE_T Length; PWSTR Buffer; } PH_STRINGREF;
+typedef struct { WCHAR Text[64]; } PH_TREENEW_HEADER_TEXT_CACHE;
+typedef struct {
+    ULONG HeaderTreeColumnMax;
+    PVOID HeaderTreeColumnStringCache, HeaderTreeColumnTextCache;
+} PH_TREENEW_SET_HEADER_CACHE;
+static PH_TREENEW_SET_HEADER_CACHE ProcessTreeHeaderCache, treeCache;
+static void TreeNew_SetColumnTextCache(HWND hwnd, PH_TREENEW_SET_HEADER_CACHE *cache)
+{ (void)hwnd; treeCache = *cache; }
+
 /* CAPTURED_PRODUCTION */
 
-static void DrawGraph(LONG width, LONG height)
+static void HeaderCases(void)
+{
+    PhpSetProcessTreeHeaderCache(NULL, 8);
+    PH_STRINGREF *entries = treeCache.HeaderTreeColumnStringCache;
+    PVOID text = treeCache.HeaderTreeColumnTextCache;
+    assert(entries && text && ArraysAlive == 2);
+    entries[7].Length = 16;
+    PhpSetProcessTreeHeaderCache(NULL, 8);
+    assert(entries == treeCache.HeaderTreeColumnStringCache && text == treeCache.HeaderTreeColumnTextCache);
+    assert(!entries[7].Length && ArraysAlive == 2);
+    PhpSetProcessTreeHeaderCache(NULL, 12);
+    assert(treeCache.HeaderTreeColumnMax == 12 && ArraysAlive == 2);
+    PhpSetProcessTreeHeaderCache(NULL, 0);
+    assert(!treeCache.HeaderTreeColumnStringCache && !treeCache.HeaderTreeColumnTextCache && !ArraysAlive);
+}
+
+static void HistoryCases(void)
+{
+    TEST_PROCESS_ITEM item = { 0 };
+    PH_CIRCULAR_BUFFER_ULONG64 first = { 0 }, second = { 0 };
+    PH_CIRCULAR_BUFFER_ULONG gpu = { 0 }, custom = { 0 };
+    PH_CIRCULAR_BUFFER_FLOAT frames = { 0 }, idle = { 0 };
+    EtSampleCount = 4;
+    for (ULONG i = 0; i < 12; i++)
+    {
+        EtAddProcessHistory_ULONG64(&first, 0);
+        EtAddProcessHistory_ULONG64(&second, 0);
+    }
+    assert(!ArraysAlive && first.Count == 4 && first.Data == second.Data && first.Index == 0);
+    EtAddProcessHistory_FLOAT(&idle, 0.0f);
+    EtAddProcessHistory_FLOAT(&idle, 0.0f);
+    assert(!ArraysAlive && idle.Index == 2 && idle.Count == 2);
+    EtAddProcessHistory_ULONG64(&first, 42);
+    EtAddProcessHistory_ULONG64(&first, 0);
+    assert(ArraysAlive == 1 && first.Data != second.Data && first.Count == 4);
+    assert(PhGetItemCircularBuffer_ULONG64(&first, 1) == 42);
+    assert(PhGetItemCircularBuffer_ULONG64(&first, 2) == 0);
+    for (ULONG i = 0; i < second.Count; i++)
+        assert(PhGetItemCircularBuffer_ULONG64(&second, i) == 0);
+    EtAddProcessHistory_ULONG(&gpu, 0);
+    EtAddProcessHistory_ULONG(&gpu, 3);
+    EtAddProcessHistory_FLOAT(&frames, 1.5f);
+    assert(gpu.Index == 2 && gpu.Count == 2 && PhGetItemCircularBuffer_ULONG(&gpu, 1) == 0);
+    assert(PhGetItemCircularBuffer_ULONG(&gpu, 0) == 3);
+    assert(PhGetItemCircularBuffer_FLOAT(&frames, 0) == 1.5f && ArraysAlive == 3);
+    assert(PhGetItemCircularBuffer_FLOAT(&idle, 0) == 0.0f);
+    EtFreeProcessHistory(idle.Data);
+    assert(ArraysAlive == 3);
+    EtSampleCount = 8192;
+    EtAddProcessHistory_ULONG(&custom, 0);
+    assert(custom.Size == 8192 && custom.Count == 1 && ArraysAlive == 4);
+    EtFreeProcessHistory(custom.Data);
+    EtFreeProcessHistory(first.Data);
+    EtFreeProcessHistory(second.Data);
+    EtFreeProcessHistory(gpu.Data);
+    EtFreeProcessHistory(frames.Data);
+    assert(!ArraysAlive);
+
+    PhInitializeCircularBuffer_FLOAT(&item.CpuKernelHistory, 4);
+    PhInitializeCircularBuffer_FLOAT(&item.CpuUserHistory, 4);
+    for (ULONG i = 0; i < 24; i++)
+    {
+        FLOAT sum = 0;
+        item.CpuKernelUsage = i < 14 ? (FLOAT)(i % 4) * 0.125f : 0.0f;
+        item.CpuUserUsage = i < 14 ? (FLOAT)(i % 3) * 0.25f : 0.0f;
+        PhpUpdateProcessCpuHistory(&item);
+        for (ULONG j = 0; j < item.CpuKernelHistory.Count; j++)
+            sum += PhGetItemCircularBuffer_FLOAT(&item.CpuKernelHistory, j) + PhGetItemCircularBuffer_FLOAT(&item.CpuUserHistory, j);
+        assert(item.CpuAverageUsage == sum / (FLOAT)item.CpuKernelHistory.Count);
+    }
+    PhFree(item.CpuKernelHistory.Data);
+    PhFree(item.CpuUserHistory.Data);
+    assert(!ArraysAlive);
+}
+
+static void DrawColumn(PPH_SI_GRAPH_BITMAP graph, LONG width, LONG height)
 {
     PH_TREENEW_CUSTOM_DRAW draw = { NULL }, *customDraw = &draw;
-    PH_GRAPH_DRAW_INFO drawInfo = { width, height, 2 };
+    PH_GRAPH_DRAW_INFO drawInfo = { width, height, 2, 0 };
     RECT rect = { 0 };
     /* CAPTURED_GRAPH_DRAW */
 }
+static PH_SI_GRAPH_BITMAP columns[3];
+static void DrawGraph(LONG width, LONG height)
+{ DrawColumn(&columns[0], width, height); }
 static void EmptyGraph(void)
-{ assert(!GraphContext && !GraphBits && !GraphBitmap && !GraphOldBitmap && !GraphContextWidth && !GraphContextHeight && !DcAlive && !BitmapAlive); }
+{
+    assert(!columns[0].Dc && !columns[0].Bits && !columns[0].Bitmap && !columns[0].OldBitmap);
+    assert(!columns[0].Width && !columns[0].Height && !DcAlive && !BitmapAlive);
+}
 static void GraphCases(void)
 {
     LONG width = 30, before;
+    TEST_NODE node = { 0 };
+    PH_GRAPH_DRAW_INFO info = { 80, 20, 2, 0 };
+    assert(!PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY, &info, 0));
+    assert(PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY, &info, 60));
+    assert(!PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY, &info, 60));
+    assert(PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY + 2, &info, 60));
+    info.Width = 20;
+    assert(PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY, &info, 60));
+    info.Width = 80;
+    assert(PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY, &info, 60));
+    assert(!PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY + 2, &info, 60));
+    node.GraphBuffers[0].Valid = FALSE;
+    assert(PhpPrepareProcessGraph(&node, PHPRTLC_CPUHISTORY, &info, 60));
+
     DrawGraph(width, 20); assert(DrawCalls == 1 && DcAlive == 1 && BitmapAlive == 1);
     ProcessTreeGraphScroll.Offset = 0.0f;
     before = CreateCalls; DrawGraph(width, 20); assert(CreateCalls == before && DrawCalls == 2);
@@ -285,6 +433,14 @@ static void GraphCases(void)
     DrawGraph(-1, 20); EmptyGraph(); assert(DrawCalls == before);
     DrawGraph(1, 0); EmptyGraph(); assert(DrawCalls == before);
     DrawGraph(1, -1); EmptyGraph(); assert(DrawCalls == before);
+    before = CreateCalls;
+    for (ULONG row = 0; row < 50; row++)
+        for (LONG column = 0; column < 3; column++)
+            DrawColumn(&columns[column], 100 + column * 30, 20);
+    assert(CreateCalls == before + 3 && DcAlive == 3 && BitmapAlive == 3);
+    for (ULONG i = 0; i < ARRAYSIZE(columns); i++)
+        PhSiDeleteGraphBitmap(&columns[i]);
+    EmptyGraph();
     puts("Graph: reuse, 5 allocation/selection faults, same-size retries and zero/negative dimensions passed");
 }
 
@@ -295,17 +451,17 @@ static void MiniGraphCases(void)
     {
         LONG width = 240 + failure;
         GdiFailure = failure;
-        PhMipGraphsEnsureGraphContext(&graphs, NULL, width, 80);
-        assert(!DcAlive && !BitmapAlive && !graphs.GraphContext && !graphs.GraphBits);
-        assert(!graphs.GraphBitmap && !graphs.GraphOldBitmap && !graphs.GraphContextWidth && !graphs.GraphContextHeight);
-        PhMipGraphsEnsureGraphContext(&graphs, NULL, width, 80);
-        assert(DcAlive == 1 && BitmapAlive == 1 && graphs.GraphBits && graphs.GraphContextWidth == width);
+        PhSiEnsureGraphBitmap(&graphs.Graph, NULL, width, 80);
+        assert(!DcAlive && !BitmapAlive && !graphs.Graph.Dc && !graphs.Graph.Bits);
+        assert(!graphs.Graph.Bitmap && !graphs.Graph.OldBitmap && !graphs.Graph.Width && !graphs.Graph.Height);
+        PhSiEnsureGraphBitmap(&graphs.Graph, NULL, width, 80);
+        assert(DcAlive == 1 && BitmapAlive == 1 && graphs.Graph.Bits && graphs.Graph.Width == width);
         LONG creates = CreateCalls;
-        PhMipGraphsEnsureGraphContext(&graphs, NULL, width, 80);
+        PhSiEnsureGraphBitmap(&graphs.Graph, NULL, width, 80);
         assert(CreateCalls == creates);
     }
-    PhMipGraphsDeleteGraphContext(&graphs);
-    PhMipGraphsDeleteGraphContext(&graphs);
+    PhSiDeleteGraphBitmap(&graphs.Graph);
+    PhSiDeleteGraphBitmap(&graphs.Graph);
     assert(!DcAlive && !BitmapAlive);
     puts("Mini graph: 5 allocation/selection faults, same-size retries, reuse and repeated release passed");
 }
@@ -323,7 +479,7 @@ static void CheckFloatingCache(LONG diameter)
 
 static void FloatingCacheCases(void)
 {
-    const LONG faults[] = { 1, 2, 4, 5 };
+    const LONG faults[] = { 1, 2, 3, 4, 5 };
     assert(!DcAlive && !BitmapAlive);
     assert(PhpFbpPrepareRenderCache(168));
     CheckFloatingCache(168);
@@ -336,14 +492,13 @@ static void FloatingCacheCases(void)
     PhFbpRender.Ring = (HPEN)MockOwnedGdiObject();
     PhFbpRender.Usage = (HPEN)MockOwnedGdiObject();
     PhFbpRender.Divider = (HPEN)MockOwnedGdiObject();
-    PhFbpRender.Highlight = (HPEN)MockOwnedGdiObject();
     PhFbpRender.SurfaceClip = (HRGN)MockOwnedGdiObject();
     for (ULONG i = 0; i < ARRAYSIZE(PhFbpRender.Fonts); i++)
     {
         PhFbpRender.Fonts[i].Font = (HFONT)MockOwnedGdiObject();
         PhFbpRender.Fonts[i].FittedFont = (HFONT)MockOwnedGdiObject();
     }
-    assert(CachedGdiObjects == 17);
+    assert(CachedGdiObjects == 16);
     HBITMAP firstBitmap = PhFbpRender.Bitmap, firstOutput = PhFbpRender.OutputBitmap;
     for (ULONG i = 0; i < ARRAYSIZE(faults); i++)
     {
@@ -352,7 +507,7 @@ static void FloatingCacheCases(void)
             GdiFailure = faults[i]; SkipFaults = surface;
             assert(!PhpFbpPrepareRenderCache(256));
             assert(!GdiFailure && GetLastError() == ERROR_NOT_ENOUGH_MEMORY);
-            assert(PhFbpRender.Valid && CachedGdiObjects == 17);
+            assert(PhFbpRender.Valid && CachedGdiObjects == 16);
             assert(PhFbpRender.Bitmap == firstBitmap && PhFbpRender.OutputBitmap == firstOutput);
             CheckFloatingCache(168);
         }
@@ -376,7 +531,7 @@ static void FloatingCacheCases(void)
             assert(!DcAlive && !BitmapAlive);
         }
     }
-    puts("Floating GDI cache: 1000 reuses, two surfaces, 17 owned objects, failed resize preservation and retry passed");
+    puts("Floating GDI cache: 1000 reuses, two surfaces, 16 owned objects, failed resize preservation and retry passed");
 }
 static void NoObjects(void)
 { assert(!NamesAlive && !TablesAlive && !SidsAlive && !ArraysAlive && !PhpSidFullNameCacheHashtable && !SharedDepth && !ExclusiveDepth); }
@@ -455,7 +610,8 @@ int main(int argc, char **argv)
 {
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     assert(argc == 2);
-    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "graph")) { GraphCases(); MiniGraphCases(); FloatingCacheCases(); }
+    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "graph")) { HeaderCases(); GraphCases(); MiniGraphCases(); FloatingCacheCases(); }
+    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "history")) HistoryCases();
     if (!strcmp(argv[1], "all") || !strcmp(argv[1], "sid")) SidCases();
     return 0;
 }

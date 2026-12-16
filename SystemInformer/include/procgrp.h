@@ -130,6 +130,7 @@ typedef PH_SORT_LIST_FUNCTION* PPH_SORT_LIST_FUNCTION;
 
 #define PH_GROUP_PROCESSES_DONT_GROUP 0x1
 #define PH_GROUP_PROCESSES_FILE_PATH 0x2
+#define PH_GROUP_PROCESSES_DEFER_WINDOWS 0x4
 
 PPH_LIST PhCreateApplicationProcessGroupList(
     _In_ PPH_LIST ProcessNodes
@@ -145,6 +146,9 @@ PPH_LIST PhCreateProcessGroupList(
     _In_ ULONG MaximumGroups,
     _In_ ULONG Flags
     );
+
+VOID PhQueryProcessGroupWindows(_In_ PPH_LIST Groups);
+VOID PhFreeProcessGroup(_In_ PPH_PROCESS_GROUP Group);
 
 VOID PhFreeProcessGroupList(
     _In_ PPH_LIST List

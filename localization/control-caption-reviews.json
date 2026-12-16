@@ -1572,7 +1572,7 @@
     "dependencies": {
       "SystemInformer/actions.c": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
       "SystemInformer/envdlg.c": "4043c38c74533aabb482e68226559ddf8abed5a5be540a6748bd004b83b86fc3",
-      "SystemInformer/mainwnd.c": "09c1b7e24c04da372c33f9cee73539f6f40c597cecc3cd139e2c13577967c9c9",
+      "SystemInformer/mainwnd.c": "001d363e608da1edb39f5e9aa76e15ddb45d2eaf3ff4b99e9c445e1b881d2cf8",
       "SystemInformer/memedit.c": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
       "SystemInformer/memrslt.c": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
       "SystemInformer/prpgmem.c": "834e3af42fb3b221b30c730eabf67d2c0c2ace2b51cf8fa251af7b8214f6cf3a",
@@ -1616,15 +1616,27 @@
     "reason": "Edit and duplicate share one control. Reset text is formatted from a localized template and a display name. Reset resolves the base by ID."
   },
   "SystemInformer/miniinfo.c": {
-    "sha256": "3aa427552370817cb2347139781acdc6907cda724c68885740faac9b19f207c5",
+    "sha256": "6cade33608ba3094999117c1bd773f6d288089bb919b9aa50bf9338e59ede87e",
     "producers": [
+      [
+        "PhSetDialogItemText:setter:IDC_PAUSE",
+        "!enabled ? PhLocalizeStringContext(L\"typed-value\", L\"Paused\") :\n        PhMipFloatingBallRefreshAutomatically ? PhLocalizeString(L\"Pause\") : PhLocalizeString(L\"Resume\")"
+      ],
+      [
+        "CreateWindowEx:factory:WC_BUTTON",
+        "NULL"
+      ],
+      [
+        "CreateWindowEx:factory:WC_BUTTON",
+        "PhLocalizeString(L\"System information\")"
+      ],
       [
         "CreateWindowEx:factory:WC_BUTTON",
         "PhLocalizeString(PhMipQuickSections[i].Label)"
       ]
     ],
     "dependencies": {},
-    "reason": "The quick section buttons display localized labels while commands use their numeric IDs to select the original section names."
+    "reason": "The floating panel creates a localized System information command and five localized quick tabs. Numeric control IDs select the original section names. The initially empty pause button uses typed-value Paused when global updates are disabled and localized Pause or Resume for the local refresh state. The theme forwards only marked buttons to the popup. Native layout remains untested."
   },
   "SystemInformer/options.c": {
     "sha256": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
@@ -2938,7 +2950,7 @@
     "dependencies": {}
   },
   "_consumers": {
-    "phlib/theme.c": "16302eea32ae76099a6957c540a986abe20ff20aa2be1e8ea11931497060f605",
+    "phlib/theme.c": "88b6cd1d5462bb534cd1e0545f3885c06007ef3eed5adc8e815837282ec15707",
     "tools/peview/pvtheme.c": "6f9c531fd1f54f640a33510804eba07cdc27a710a07960e8bea5df464264259b",
     "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
   },

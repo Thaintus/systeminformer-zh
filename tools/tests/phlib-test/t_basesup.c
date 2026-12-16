@@ -20,6 +20,17 @@ static VOID Test_circular_buffer_resize(
     FLOAT converted[4] = { 0 };
     ULONG oldValue;
 
+    PhInitializeCircularBuffer_ULONG(&buffer, 0);
+    assert(buffer.Size == 1);
+    oldValue = PhAddItemCircularBuffer2_ULONG(&buffer, 99);
+    assert(oldValue == 0);
+    PhClearCircularBuffer_ULONG(&buffer);
+    oldValue = PhAddItemCircularBuffer2_ULONG(&buffer, 42);
+    assert(oldValue == 0);
+    oldValue = PhAddItemCircularBuffer2_ULONG(&buffer, 1);
+    assert(oldValue == 42);
+    PhDeleteCircularBuffer_ULONG(&buffer);
+
     PhInitializeCircularBuffer_ULONG(&buffer, 2);
     PhResizeCircularBuffer_ULONG(&buffer, 4);
     assert(buffer.Size == 4 && buffer.Count == 0);

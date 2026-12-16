@@ -21,11 +21,11 @@ VOID EtGpuMiniInformationInitializing(
 
     memset(&section, 0, sizeof(PH_MINIINFO_LIST_SECTION));
     section.Callback = EtpGpuListSectionCallback;
-    Pointers->CreateListSection(L"GPU", 0, &section);
+    Pointers->CreateListSection(L"GPU", PH_MINIINFO_SECTION_VISIBLE_ONLY, &section);
 
     memset(&section, 0, sizeof(PH_MINIINFO_LIST_SECTION));
     section.Callback = EtpGpuMemoryListSectionCallback;
-    Pointers->CreateListSection(L"GPU Memory", 0, &section);
+    Pointers->CreateListSection(L"GPU Memory", PH_MINIINFO_SECTION_VISIBLE_ONLY, &section);
 }
 
 BOOLEAN EtpGpuListSectionCallback(

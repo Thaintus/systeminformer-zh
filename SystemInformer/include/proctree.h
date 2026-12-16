@@ -165,6 +165,9 @@
 #define PHPN_SHORTUSERNAME 0x4000000
 #define PHPN_CURRENTDIRECTORY 0x8000000
 
+// History columns are contiguous, starting at PHPRTLC_CPUHISTORY.
+#define PH_PROCESS_GRAPH_COUNT (PHPRTLC_IOHISTORY - PHPRTLC_CPUHISTORY + 1)
+
 // begin_phapppub
 typedef struct _PH_PROCESS_NODE
 {
@@ -317,10 +320,8 @@ typedef struct _PH_PROCESS_NODE
     PPH_STRING ShortUsernameText;
     PPH_STRING CurrentDirectoryText;
 
-    // Graph buffers
-    PH_GRAPH_BUFFERS CpuGraphBuffers;
-    PH_GRAPH_BUFFERS PrivateGraphBuffers;
-    PH_GRAPH_BUFFERS IoGraphBuffers;
+    PH_GRAPH_BUFFERS GraphBuffers[PH_PROCESS_GRAPH_COUNT];
+    ULONG GraphSampleCount[PH_PROCESS_GRAPH_COUNT];
 // begin_phapppub
 } PH_PROCESS_NODE, *PPH_PROCESS_NODE;
 // end_phapppub

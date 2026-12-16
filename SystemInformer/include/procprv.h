@@ -51,7 +51,6 @@ typedef enum _PH_PROCESS_PROVIDER_FLAG
     PH_PROCESS_PROVIDER_FLAG_PRIORITYBOOST = 0x40000,
     PH_PROCESS_PROVIDER_FLAG_CFGUARD = 0x80000,
     PH_PROCESS_PROVIDER_FLAG_CET = 0x100000,
-    PH_PROCESS_PROVIDER_FLAG_AVERAGE = 0x200000,
 } PH_PROCESS_PROVIDER_FLAG;
 
 extern ULONG PhProcessProviderFlagsMask;
@@ -329,6 +328,7 @@ typedef struct _PH_PROCESS_ITEM
     PPH_STRING ApplicationOwnerKey;
     PPH_STRING ApplicationOwnerName;
     PPH_STRING ApplicationOwnerDirectory;
+    DOUBLE CpuUsageSum;
 // begin_phapppub
 } PH_PROCESS_ITEM, *PPH_PROCESS_ITEM;
 // end_phapppub

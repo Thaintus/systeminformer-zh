@@ -8505,6 +8505,9 @@ VOID PhTnpDrawCell(
         customDraw.CellRect = *CellRect;
         customDraw.TextRect = textRect;
         customDraw.WindowDpi = Context->WindowDpi;
+        // Use the same hot row and invalidation policy as the themed background.
+        if (Context->ThemeData && (ULONG)RowIndex == Context->HotNodeIndex)
+            customDraw.Flags |= TN_CUSTOMDRAW_HOT;
 
         // Fix up the rectangles before giving them to the user.
         if (customDraw.CellRect.left > customDraw.CellRect.right)

@@ -7,14 +7,17 @@ python tools/tests/process-runtime-logic/run.py
 ```
 
 Or pass `--vcvars C:/path/to/VC/Auxiliary/Build/vcvarsall.bat` and optionally
-`--arch x86`. `--case graph` and `--case sid` select one family. `--source-root`
-can select a captured pre-change source tree for failure reproduction. All
+`--arch x86`. `--case graph`, `--case sid` and `--case history`
+select one family. `--source-root` selects a source tree with the same interfaces. All
 generated C, objects and executables are kept in a dedicated temporary directory.
 
 The runner extracts current production graph allocation and draw guards, SID
 cache globals, equality/hash, read, slow resolution, bulk insertion and flush
 functions. It reports their SHA-256. GDI allocation/selection, LSA and cache
 storage use mocks, while concurrent workers use real Windows threads and locks.
+
+History cases cover shared zero samples, private writes, custom capacities,
+buffer wraparound, allocation balance and the rolling CPU average.
 
 Graph cases cover successful buffer reuse; DC, DIB, null bits and both bitmap
 selection failure results; same-size recovery; zero/negative dimensions; and

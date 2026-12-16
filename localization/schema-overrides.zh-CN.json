@@ -263,7 +263,7 @@
   "FloatingBallSecondaryMetric": "辅助数据项：0 为 CPU 使用率，1 为物理内存使用率，2 为系统 I/O 读取速率，3 为系统 I/O 写入速率，4 为进程数，5 为不显示。",
   "FloatingBallRingMetric": "圆环显示的使用率：0 为 CPU，1 为物理内存。",
   "FloatingBallSize": "悬浮球直径，单位为逻辑像素，范围 56–84；快捷档位为 56、64、72、84，默认 84，随屏幕 DPI 缩放。",
-  "FloatingBallInfoWindowSize": "记忆悬浮球详情弹窗的宽高，以 @dpi|宽,高 保存；默认在 96 DPI 下为 380×400 逻辑像素。仅手动调整窗口大小时更新，显示器工作区造成的临时缩小不会覆盖记忆尺寸。",
+  "FloatingBallInfoWindowSize": "悬浮球详情弹窗的尺寸按 @dpi|宽,高 保存。默认尺寸为 368×384 逻辑像素（96 DPI）。仅手动调整大小时更新，工作区限制导致的临时缩小不会覆盖已保存的尺寸。",
   "FloatingBallInfoWindowSection": "记忆悬浮球详情弹窗上次显示栏目的内部名称。普通点击或键盘再次打开时优先恢复，正常重启程序后也会保留；空值或栏目不存在时回退到 FloatingBallClickSection 指定的默认栏目。右键菜单明确指定的栏目优先生效。",
   "FloatingBallOpacity": "悬浮球不透明度，范围 40–100%，100 表示完全不透明；高对比度模式下保持完全不透明。",
   "FloatingBallAnimation": "启用悬浮球数值、悬停、贴边和信息面板过渡动画；同时遵循系统动画及高对比度设置。",

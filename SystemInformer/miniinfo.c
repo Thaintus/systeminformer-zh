@@ -60,6 +60,10 @@ static LONG PhMipUpdateInProgress;
 static LONG PhMipUpdatePending;
 static LONG PhMipManualUpdatePending;
 static ULONG PhMipSectionTextStyle;
+static BOOLEAN PhMipSectionHot;
+static RECT PhMipFloatingBallContent;
+static RECT PhMipFloatingBallColumns;
+static PPH_MINIINFO_LIST_SECTION PhMipGraphsList;
 
 #define MIP_TIMER_FLOATING_BALL 0x100
 #define MIP_FLOATING_BALL_FADE_MS 180
@@ -67,10 +71,10 @@ static ULONG PhMipSectionTextStyle;
 #define MIP_ID_QUICK_SECTION_FIRST 0x7f00
 #define MIP_FLOATING_BALL_MIN_WIDTH 320
 #define MIP_FLOATING_BALL_MIN_HEIGHT 240
-#define MIP_FLOATING_BALL_CONTENT_PADDING 12
-#define MIP_FLOATING_BALL_CARD_INSET 1
-#define MIP_FLOATING_BALL_ICON_SIZE 24
-#define MIP_FLOATING_BALL_ICON_GAP 8
+#define MIP_FLOATING_BALL_CONTENT_PADDING 10
+#define MIP_FLOATING_BALL_ICON_SIZE 20
+#define MIP_FLOATING_BALL_MENU_WIDTH 30
+#define MIP_FLOATING_BALL_ICON_GAP 10
 
 static const struct
 {
@@ -81,11 +85,13 @@ static const struct
     { L"Graphs", L"Overview" },
     { L"CPU", L"CPU" },
     { L"Physical memory", L"Memory" },
+    { L"Commit charge", L"Commit charge" },
     { L"I/O", L"I/O" },
 };
 
 static HWND PhMipFloatingBallAnchor;
 static BOOLEAN PhMipFloatingBallRefreshAutomatically = TRUE;
+static BOOLEAN PhMipHighContrast;
 static ULONGLONG PhMipFloatingBallFadeStart;
 static ULONG PhMipFloatingBallTargetOpacity;
 static LONG PhMipFloatingBallSide = -1;
@@ -97,6 +103,8 @@ static PH_SCALABLE_INTEGER_PAIR PhMipFloatingBallSizeMoveStart;
 static HFONT PhMipFloatingBallFont;
 static HFONT PhMipFloatingBallTitleFont;
 static HFONT PhMipFloatingBallValueFont;
+static HFONT PhMipReadingFont;
+static HFONT PhMipSymbolFont;
 static LONG PhMipFloatingBallFontHeight;
 static LONG PhMipFloatingBallValueFontHeight;
 static LONG PhMipFloatingBallValueLineHeight;
@@ -109,7 +117,6 @@ static LONG PhMipFloatingBallOriginalDpi;
 typedef struct _PH_MIP_FLOATING_COLORS
 {
     COLORREF Background;
-    COLORREF Card;
     COLORREF Text;
     COLORREF SecondaryText;
     COLORREF Border;
@@ -127,11 +134,26 @@ static VOID PhpMipRefreshListAppearances(VOID);
 static VOID PhpMipRefreshListAppearance(_In_ PPH_MINIINFO_LIST_SECTION ListSection);
 static BOOLEAN PhpMipUpdateParametersFonts(_In_ LONG Dpi);
 static VOID PhMipChangeSectionByName(_In_ PCWSTR SectionName);
+static VOID PhMipGraphsCaptureSample(VOID);
+static BOOLEAN PhMipIsInternalListSection(_In_ PPH_MINIINFO_LIST_SECTION ListSection);
 
 static PPH_LIST SectionList;
 static PH_MINIINFO_PARAMETERS CurrentParameters;
 static LONG PhMipParametersFontDpi;
 static PPH_MINIINFO_SECTION CurrentSection;
+
+static PPH_MINIINFO_LIST_SECTION PhpMipCurrentResource(VOID)
+{
+    if (CurrentSection && CurrentSection->Callback == PhMipListSectionCallback)
+    {
+        PPH_MINIINFO_LIST_SECTION list = CurrentSection->Context;
+
+        if (list && list->Callback != PhMipGraphsListSectionCallback && PhMipIsInternalListSection(list))
+            return list;
+    }
+
+    return NULL;
+}
 
 #define PH_MIP_GRAPHS_FILL_AVAILABLE_ROW_HEIGHT 1
 
@@ -147,15 +169,11 @@ static COLORREF PhpMipBlendColor(_In_ COLORREF Background, _In_ COLORREF Foregro
 static VOID PhpMipGetFloatingBallColors(_Out_ PPH_MIP_FLOATING_COLORS Colors)
 {
     const PH_WINDOW_THEME_PALETTE *palette = PhGetWindowThemePalette();
-    HIGHCONTRAST contrast = { sizeof(HIGHCONTRAST) };
     BOOLEAN dark;
 
-    Colors->HighContrast = SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
-        (contrast.dwFlags & HCF_HIGHCONTRASTON);
+    Colors->HighContrast = PhMipHighContrast;
     Colors->Background = Colors->HighContrast || !PhEnableThemeSupport ? GetSysColor(COLOR_WINDOW) : palette->BackgroundColor;
     Colors->Text = Colors->HighContrast || !PhEnableThemeSupport ? GetSysColor(COLOR_WINDOWTEXT) : palette->TextColor;
-    Colors->Card = Colors->HighContrast ? Colors->Background :
-        (PhEnableThemeSupport ? palette->Background2Color : PhpMipBlendColor(Colors->Background, Colors->Text, 8));
     Colors->SecondaryText = Colors->HighContrast ? GetSysColor(COLOR_WINDOWTEXT) :
         PhpMipBlendColor(Colors->Background, Colors->Text, 185);
     Colors->Border = Colors->HighContrast ? GetSysColor(COLOR_WINDOWTEXT) :
@@ -167,6 +185,98 @@ static VOID PhpMipGetFloatingBallColors(_Out_ PPH_MIP_FLOATING_COLORS Colors)
     Colors->Cpu = PhGetUiMetricColor(PhUiMetricCpu, dark, Colors->HighContrast);
     Colors->Memory = PhGetUiMetricColor(PhUiMetricMemory, dark, Colors->HighContrast);
     Colors->Io = PhGetUiMetricColor(PhUiMetricIo, dark, Colors->HighContrast);
+}
+
+static VOID PhpMipFillSurface(_In_ HDC Dc, _In_ const RECT *Rect, _In_ COLORREF Fill, _In_ LONG Radius)
+{
+    HGDIOBJ pen;
+    HGDIOBJ brush;
+
+    if (PhGdiplusFillRoundRect(Dc, Rect, Radius, Fill))
+        return;
+
+    pen = SelectObject(Dc, PhGetStockPen(NULL_PEN));
+    brush = SelectObject(Dc, PhGetStockBrush(DC_BRUSH));
+    SetDCBrushColor(Dc, Fill);
+    // A null pen would otherwise leave the last row and column unpainted.
+    RoundRect(Dc, Rect->left, Rect->top, Rect->right + 1, Rect->bottom + 1, Radius * 2, Radius * 2);
+    SelectObject(Dc, brush);
+    SelectObject(Dc, pen);
+}
+
+// TreeNew still owns the selection bar and keyboard focus outline.
+static COLORREF PhpMipDrawFloatingRow(
+    _In_ PPH_TREENEW_CUSTOM_DRAW CustomDraw,
+    _Inout_ PPH_MIP_FLOATING_COLORS Colors
+    )
+{
+    COLORREF background = Colors->Background;
+    BOOLEAN selected = !!CustomDraw->Node->Selected;
+
+    if (Colors->HighContrast)
+    {
+        if (selected)
+        {
+            background = GetSysColor(COLOR_HIGHLIGHT);
+            Colors->Text = Colors->SecondaryText = GetSysColor(COLOR_HIGHLIGHTTEXT);
+            Colors->Cpu = Colors->Memory = Colors->Io = Colors->Text;
+        }
+    }
+    else if (selected || (CustomDraw->Flags & TN_CUSTOMDRAW_HOT))
+    {
+        background = PhpMipBlendColor(background, Colors->Accent, selected ? 32 : 16);
+    }
+
+    SetDCBrushColor(CustomDraw->Dc, Colors->HighContrast ? background : Colors->Background);
+    FillRect(CustomDraw->Dc, &CustomDraw->CellRect, PhGetStockBrush(DC_BRUSH));
+    if (!Colors->HighContrast && background != Colors->Background)
+        PhpMipFillSurface(CustomDraw->Dc, &CustomDraw->CellRect, background, PhScaleToDisplay(7, CustomDraw->WindowDpi));
+    return background;
+}
+
+static VOID PhpMipDrawColumns(_In_ HDC Dc, _In_ PPH_MIP_FLOATING_COLORS Colors, _In_ LONG Dpi)
+{
+    PPH_MINIINFO_LIST_SECTION list = PhpMipCurrentResource();
+    PH_TREENEW_VIEW_PARTS parts = { 0 };
+    RECT title = PhMipFloatingBallColumns;
+    RECT usage = title;
+    PCWSTR label;
+    INT savedDc;
+
+    if (!list || !list->TreeNewHandle || IsRectEmpty(&title))
+        return;
+
+    if (list->Callback == PhMipPhysicalListSectionCallback)
+        label = PhLocalizeString(L"Working set");
+    else if (list->Callback == PhMipCommitListSectionCallback)
+        label = PhLocalizeString(L"Private bytes");
+    else if (list->Callback == PhMipIoListSectionCallback)
+        label = L"I/O";
+    else
+        label = L"CPU";
+
+    savedDc = SaveDC(Dc);
+    if (!savedDc)
+        return;
+    TreeNew_GetViewParts(list->TreeNewHandle, &parts);
+    usage.right = title.left + parts.NormalLeft + parts.NormalWidth - parts.HScrollPosition -
+        PhScaleToDisplay(MIP_FLOATING_BALL_MENU_WIDTH, Dpi);
+    title.left += PhScaleToDisplay(MIP_FLOATING_BALL_CONTENT_PADDING, Dpi);
+    title.right = usage.left = title.left + (usage.right - title.left) / 2;
+    SetBkMode(Dc, TRANSPARENT);
+    SetTextColor(Dc, Colors->SecondaryText);
+    SelectFont(Dc, PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font);
+    DrawText(Dc, PhLocalizeString(L"Processes"), -1, &title, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    if (usage.right - usage.left > PhScaleToDisplay(80, Dpi))
+    {
+        RECT arrow = usage;
+
+        arrow.left = arrow.right - PhScaleToDisplay(15, Dpi);
+        DrawText(Dc, L"\u2193", 1, &arrow, DT_SINGLELINE | DT_VCENTER | DT_RIGHT | DT_NOPREFIX);
+        usage.right = arrow.left;
+    }
+    DrawText(Dc, label, -1, &usage, DT_SINGLELINE | DT_VCENTER | DT_RIGHT | DT_END_ELLIPSIS | DT_NOPREFIX);
+    RestoreDC(Dc, savedDc);
 }
 
 static VOID PhpMipSetFlatButton(_In_ HWND Button)
@@ -192,8 +302,24 @@ static VOID PhpMipSetFlatButton(_In_ HWND Button)
     }
 }
 
+VOID PhUpdateFloatingBallRefreshControl(VOID)
+{
+    BOOLEAN enabled;
+
+    if (!PhMipFloatingBallAnchor || !PhMipWindow)
+        return;
+
+    enabled = SystemInformer_GetUpdateAutomatically();
+    PhSetDialogItemText(PhMipWindow, IDC_PAUSE, !enabled ? PhLocalizeStringContext(L"typed-value", L"Paused") :
+        PhMipFloatingBallRefreshAutomatically ? PhLocalizeString(L"Pause") : PhLocalizeString(L"Resume"));
+    EnableWindow(GetDlgItem(PhMipWindow, IDC_PAUSE), enabled);
+    InvalidateRect(GetDlgItem(PhMipWindow, IDC_SECTION), NULL, FALSE);
+}
+
 static VOID PhpMipSetQuickSectionFont(_In_ HFONT Font)
 {
+    SetWindowFont(GetDlgItem(PhMipWindow, IDC_PAUSE), Font, FALSE);
+    SetWindowFont(GetDlgItem(PhMipWindow, ID_VIEW_SYSTEMINFORMATION), Font, FALSE);
     for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
         SetWindowFont(GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i), Font, FALSE);
 }
@@ -204,6 +330,8 @@ static VOID PhpMipUpdateFloatingBallFonts(_In_ LONG Dpi)
     HFONT font;
     HFONT titleFont;
     HFONT valueFont;
+    HFONT readingFont;
+    HFONT symbolFont = NULL;
     HFONT oldFont;
     HFONT previousFont;
     HDC hdc;
@@ -214,12 +342,13 @@ static VOID PhpMipUpdateFloatingBallFonts(_In_ LONG Dpi)
         return;
     if (!PhGetSystemParametersInfo(SPI_GETICONTITLELOGFONT, sizeof(logFont), &logFont, Dpi))
         return;
+    logFont.lfHeight = min(logFont.lfHeight, -PhScaleToDisplay(13, Dpi));
     font = CreateFontIndirect(&logFont);
     logFont.lfWeight = FW_SEMIBOLD;
     titleFont = CreateFontIndirect(&logFont);
     // Give live values their own hierarchy without changing navigation text.
     // Cache this font with the regular fonts so painting never creates fonts.
-    logFont.lfHeight = MulDiv(logFont.lfHeight, 5, 4);
+    logFont.lfHeight = MulDiv(logFont.lfHeight, 4, 3);
     valueFont = CreateFontIndirect(&logFont);
     hdc = PhGetDC(PhMipWindow);
     if (!font || !titleFont || !valueFont || !hdc)
@@ -245,11 +374,24 @@ static VOID PhpMipUpdateFloatingBallFonts(_In_ LONG Dpi)
     SelectFont(hdc, oldFont);
     PhReleaseDC(PhMipWindow, hdc);
 
+    logFont.lfHeight = MulDiv(logFont.lfHeight, 3, 2);
+    readingFont = CreateFontIndirect(&logFont);
+    if (WindowsVersion >= WINDOWS_10)
+    {
+        symbolFont = CreateFont(-PhScaleToDisplay(14, Dpi), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH,
+            WindowsVersion >= WINDOWS_11 ? L"Segoe Fluent Icons" : L"Segoe MDL2 Assets");
+    }
+
     SetWindowFont(GetDlgItem(PhMipWindow, IDC_SECTION), titleFont, FALSE);
     PhpMipSetQuickSectionFont(font);
     if (PhMipFloatingBallFont) DeleteFont(PhMipFloatingBallFont);
     if (PhMipFloatingBallTitleFont) DeleteFont(PhMipFloatingBallTitleFont);
     if (PhMipFloatingBallValueFont) DeleteFont(PhMipFloatingBallValueFont);
+    if (PhMipReadingFont) DeleteFont(PhMipReadingFont);
+    if (PhMipSymbolFont) DeleteFont(PhMipSymbolFont);
+    PhMipReadingFont = readingFont;
+    PhMipSymbolFont = symbolFont;
     PhMipFloatingBallFont = font;
     PhMipFloatingBallTitleFont = titleFont;
     PhMipFloatingBallValueFont = valueFont;
@@ -284,8 +426,8 @@ static PH_INTEGER_PAIR PhpMipGetFloatingBallWindowSize(_In_ const RECT *WorkArea
     LONG dpi = PhGetWindowDpi(PhMipContainerWindow);
     PH_INTEGER_PAIR size = PhGetScalableIntegerPairSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SIZE, TRUE, dpi).Pair;
 
-    if (size.X <= 0) size.X = PhScaleToDisplay(380, dpi);
-    if (size.Y <= 0) size.Y = PhScaleToDisplay(400, dpi);
+    if (size.X <= 0) size.X = PhScaleToDisplay(368, dpi);
+    if (size.Y <= 0) size.Y = PhScaleToDisplay(384, dpi);
     size.X = min(max(size.X, PhScaleToDisplay(MIP_FLOATING_BALL_MIN_WIDTH, dpi)),
         max(WorkArea->right - WorkArea->left, 1));
     size.Y = min(max(size.Y, PhScaleToDisplay(MIP_FLOATING_BALL_MIN_HEIGHT, dpi)),
@@ -323,7 +465,8 @@ static VOID MipSetActiveBorderColor(
     if (!PhMipContainerWindow)
         return;
 
-    borderColor = PhGetWindowActiveBorderColor(TRUE);
+    // Use the palette's quieter frame while the panel is attached.
+    borderColor = PhGetWindowActiveBorderColor(!PhMipFloatingBallAnchor);
 
     if (borderColor)
         PhSetWindowBorderColor(PhMipContainerWindow, borderColor);
@@ -369,8 +512,11 @@ static VOID PhMipRequestUpdate(
         return;
     }
 
-    if (InterlockedCompareExchange(&PhMipUpdatePosted, TRUE, FALSE) == FALSE)
-        PostMessage(windowHandle, MIP_MSG_UPDATE, 0, 0);
+    if (!InterlockedCompareExchange(&PhMipUpdatePosted, TRUE, FALSE) &&
+        !PostMessage(windowHandle, MIP_MSG_UPDATE, 0, 0))
+    {
+        InterlockedExchange(&PhMipUpdatePosted, FALSE);
+    }
 }
 
 VOID PhRefreshMiniInformationGrouping(VOID)
@@ -399,6 +545,94 @@ static BOOLEAN PhMipDeferUpdateIfWindowThreadMismatch(
     }
 
     return FALSE;
+}
+
+static VOID PhpMipSelectFloatingSection(_In_opt_ PCWSTR SectionName)
+{
+    PPH_STRING savedSection = NULL;
+    PH_STRINGREF sectionName;
+    PPH_MINIINFO_SECTION section;
+
+    if (!SectionList)
+        return;
+
+    // An explicit context-menu choice takes priority over the saved page.
+    if (!SectionName)
+    {
+        savedSection = PhGetStringSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SECTION);
+        SectionName = savedSection->Buffer;
+    }
+
+    PhInitializeStringRefLongHint(&sectionName, SectionName);
+    section = PhMipFindSection(&sectionName);
+
+    if (!section)
+    {
+        // Missing settings or a removed plugin fall back to the configured
+        // initial section, never to the shared tray panel's current section.
+        switch (PhGetIntegerSetting(SETTING_FLOATING_BALL_CLICK_SECTION))
+        {
+        case 1: SectionName = L"Physical memory"; break;
+        case 2: SectionName = L"I/O"; break;
+        default: SectionName = L"CPU"; break;
+        }
+
+        PhInitializeStringRefLongHint(&sectionName, SectionName);
+        section = PhMipFindSection(&sectionName);
+    }
+
+    if (section)
+        PhMipChangeSection(section);
+
+    PhClearReference(&savedSection);
+}
+
+static BOOLEAN PhpMipCreateMiniWindow(VOID)
+{
+    static RTL_ATOM windowAtom;
+
+    // Registration survives a failed window or dialog creation.
+    if (windowAtom == INVALID_ATOM)
+    {
+        windowAtom = PhMipContainerInitializeWindowClass();
+        if (windowAtom == INVALID_ATOM)
+            return FALSE;
+    }
+
+    PhMipContainerWindow = PhCreateWindowEx(
+        MAKEINTATOM(windowAtom),
+        NULL,
+        WS_BORDER | WS_THICKFRAME | WS_POPUP | WS_CLIPCHILDREN,
+        WS_EX_TOOLWINDOW,
+        0,
+        0,
+        400,
+        400,
+        NULL,
+        NULL,
+        NULL,
+        NULL
+        );
+    if (!PhMipContainerWindow)
+        return FALSE;
+
+    PhMipWindow = PhCreateDialog(
+        PhInstanceHandle,
+        MAKEINTRESOURCE(IDD_MINIINFO),
+        PhMipContainerWindow,
+        PhMipMiniInfoDialogProc,
+        NULL
+        );
+    if (!PhMipWindow)
+    {
+        HWND failedWindow = PhMipContainerWindow;
+
+        PhMipContainerWindow = NULL;
+        DestroyWindow(failedWindow);
+        return FALSE;
+    }
+
+    return TRUE;
 }
 
 VOID PhPinMiniInformation(
@@ -461,49 +695,15 @@ VOID PhPinMiniInformation(
 
         if (!PhMipContainerWindow)
         {
-            RTL_ATOM windowAtom;
-
-            if ((windowAtom = PhMipContainerInitializeWindowClass()) == INVALID_ATOM)
+            if (!PhpMipCreateMiniWindow())
             {
+                // Undo the first pin so the next request can retry.
+                PhMipPinCounts[PinType] = 0;
                 if (PhMipFloatingBallAnchor)
                     PhpMipEndFloatingBallAttachment();
                 return;
             }
 
-            PhMipContainerWindow = PhCreateWindowEx(
-                MAKEINTATOM(windowAtom),
-                NULL,
-                WS_BORDER | WS_THICKFRAME | WS_POPUP | WS_CLIPCHILDREN,
-                WS_EX_TOOLWINDOW,
-                0,
-                0,
-                400,
-                400,
-                NULL,
-                NULL,
-                NULL,
-                NULL
-                );
-            if (!PhMipContainerWindow)
-            {
-                if (PhMipFloatingBallAnchor)
-                    PhpMipEndFloatingBallAttachment();
-                return;
-            }
-
-            PhMipWindow = PhCreateDialog(
-                PhInstanceHandle,
-                MAKEINTRESOURCE(IDD_MINIINFO),
-                PhMipContainerWindow,
-                PhMipMiniInfoDialogProc,
-                NULL
-                );
-            if (!PhMipWindow)
-            {
-                DestroyWindow(PhMipContainerWindow);
-                PhMipContainerWindow = NULL;
-                return;
-            }
             ShowWindow(PhMipWindow, SW_SHOW);
             PhUpdateWindow(PhMipWindow);
 
@@ -552,6 +752,9 @@ VOID PhPinMiniInformation(
 
         if (PhMipFloatingBallAnchor)
         {
+            // Resolve the built-in or plugin page before the first visible frame.
+            PhpMipSelectFloatingSection(SectionName);
+            PhMipGraphsCaptureSample();
             PhpMipSizeFloatingBallWindow();
             PhMoveFloatingBallInformation(PhMipFloatingBallAnchor);
             PhpMipPrepareFloatingBallAppearance(TRUE);
@@ -597,7 +800,12 @@ VOID PhPinMiniInformation(
     if ((Flags & PH_MINIINFO_ACTIVATE_WINDOW) && PhMipContainerWindow)
         SetForegroundWindow(PhMipContainerWindow);
 
-    if (SectionName && (!PhMipPinned || !(Flags & PH_MINIINFO_DONT_CHANGE_SECTION_IF_PINNED)))
+    if (PhMipFloatingBallAnchor && PinType == MiniInfoFloatingBallPinType)
+    {
+        if (PinCount > 0 && adjustPinResult == NoAdjustPinResult)
+            PhpMipSelectFloatingSection(SectionName);
+    }
+    else if (SectionName && (!PhMipPinned || !(Flags & PH_MINIINFO_DONT_CHANGE_SECTION_IF_PINNED)))
     {
         PH_STRINGREF sectionName;
         PPH_MINIINFO_SECTION section;
@@ -639,26 +847,26 @@ static VOID PhpMipPrepareFloatingBallAppearance(_In_ BOOLEAN Animate)
 {
     HIGHCONTRAST contrast = { sizeof(HIGHCONTRAST) };
     BOOL animations = FALSE;
-    BOOLEAN highContrast;
     ULONG corners;
 
-    highContrast = SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
+    PhMipHighContrast = SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
         (contrast.dwFlags & HCF_HIGHCONTRASTON);
-    PhMipFloatingBallTargetOpacity = highContrast ? 0 : min(PhGetIntegerSetting(SETTING_MINI_INFO_WINDOW_OPACITY), 90);
+    PhMipFloatingBallTargetOpacity = PhMipHighContrast ? 0 : min(PhGetIntegerSetting(SETTING_MINI_INFO_WINDOW_OPACITY), 90);
     PhMipFloatingBallFadeStart = 0;
 
     if (WindowsVersion >= WINDOWS_11)
     {
-        corners = highContrast ? DWMWCP_DONOTROUND : DWMWCP_ROUND;
+        corners = PhMipHighContrast ? DWMWCP_DONOTROUND : DWMWCP_ROUND;
         PhSetWindowThemeAttribute(PhMipContainerWindow, DWMWA_WINDOW_CORNER_PREFERENCE, &corners, sizeof(corners));
     }
     MipSetActiveBorderColor();
+    PhUpdateFloatingBallRefreshControl();
     PhpMipUpdateFloatingBallFonts(PhGetWindowDpi(PhMipContainerWindow));
     PhMipLayout();
     PhpMipRefreshListAppearances();
     RedrawWindow(PhMipWindow, NULL, NULL, RDW_INVALIDATE | RDW_ALLCHILDREN);
 
-    if (Animate && !highContrast && PhGetIntegerSetting(SETTING_FLOATING_BALL_ANIMATION) &&
+    if (Animate && !PhMipHighContrast && PhGetIntegerSetting(SETTING_FLOATING_BALL_ANIMATION) &&
         SystemParametersInfo(SPI_GETCLIENTAREAANIMATION, 0, &animations, 0) && animations)
     {
         BYTE alpha = (BYTE)(255 * (100 - PhMipFloatingBallTargetOpacity) / 300);
@@ -705,6 +913,10 @@ static VOID PhpMipEndFloatingBallAttachment(VOID)
         if (PhMipFloatingBallFont) DeleteFont(PhMipFloatingBallFont);
         if (PhMipFloatingBallTitleFont) DeleteFont(PhMipFloatingBallTitleFont);
         if (PhMipFloatingBallValueFont) DeleteFont(PhMipFloatingBallValueFont);
+        if (PhMipReadingFont) DeleteFont(PhMipReadingFont);
+        if (PhMipSymbolFont) DeleteFont(PhMipSymbolFont);
+        PhMipReadingFont = NULL;
+        PhMipSymbolFont = NULL;
         PhMipFloatingBallFont = NULL;
         PhMipFloatingBallTitleFont = NULL;
         PhMipFloatingBallValueFont = NULL;
@@ -747,7 +959,8 @@ static VOID PhpMipCalculateFloatingBallRectangle(
     _Out_ PRECT Rectangle
     )
 {
-    RECT candidate = *AnchorRectangle;
+    RECT candidate = *AnchorRectangle, best = *AnchorRectangle;
+    LONG bestOverflow = -1;
     LONG side, order[5];
     ULONG i;
 
@@ -764,6 +977,8 @@ static VOID PhpMipCalculateFloatingBallRectangle(
 
     for (i = 0; i < RTL_NUMBER_OF(order); i++)
     {
+        LONG overflow;
+
         side = order[i];
         if (side < 0)
             continue;
@@ -781,15 +996,20 @@ static VOID PhpMipCalculateFloatingBallRectangle(
             candidate.left = max(WorkArea->left, min(candidate.left, WorkArea->right - Width));
         }
 
-        if (candidate.left >= WorkArea->left && candidate.top >= WorkArea->top &&
-            candidate.left + Width <= WorkArea->right && candidate.top + Height <= WorkArea->bottom)
+        // When no side fits, minimize overlap with the ball after clamping to the work area.
+        overflow = max(WorkArea->left - candidate.left, 0) + max(candidate.left + Width - WorkArea->right, 0) +
+            max(WorkArea->top - candidate.top, 0) + max(candidate.top + Height - WorkArea->bottom, 0);
+        if (bestOverflow < 0 || overflow < bestOverflow)
         {
             *Side = side;
-            break;
+            best = candidate;
+            bestOverflow = overflow;
+            if (!overflow)
+                break;
         }
     }
 
-    // A very small work area may not have a non-overlapping side at all.
+    candidate = best;
     candidate.left = max(WorkArea->left, min(candidate.left, WorkArea->right - Width));
     candidate.top = max(WorkArea->top, min(candidate.top, WorkArea->bottom - Height));
     candidate.right = candidate.left + Width;
@@ -888,47 +1108,22 @@ VOID PhShowFloatingBallInformation(_In_ HWND AnchorWindow, _In_opt_ PCWSTR Secti
     source.x = rect.left + (rect.right - rect.left) / 2;
     source.y = rect.top;
     PhPinMiniInformation(MiniInfoFloatingBallPinType, 1, 0,
-        PH_MINIINFO_ACTIVATE_WINDOW, NULL, &source);
-
-    if (PhMipFloatingBallAnchor == AnchorWindow && SectionList)
-    {
-        PPH_STRING savedSection = NULL;
-        PH_STRINGREF sectionName;
-        PPH_MINIINFO_SECTION section;
-
-        // The first show creates the built-in and plugin sections. Resolve the
-        // saved name afterwards; an explicit context-menu choice takes priority.
-        if (!SectionName)
-        {
-            savedSection = PhGetStringSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SECTION);
-            SectionName = savedSection->Buffer;
-        }
-
-        PhInitializeStringRefLongHint(&sectionName, SectionName);
-        section = PhMipFindSection(&sectionName);
-
-        if (!section)
-        {
-            // Missing settings or a removed plugin fall back to the configured
-            // initial section, never to the shared tray panel's current section.
-            switch (PhGetIntegerSetting(SETTING_FLOATING_BALL_CLICK_SECTION))
-            {
-            case 1: SectionName = L"Physical memory"; break;
-            case 2: SectionName = L"I/O"; break;
-            default: SectionName = L"CPU"; break;
-            }
-
-            PhInitializeStringRefLongHint(&sectionName, SectionName);
-            section = PhMipFindSection(&sectionName);
-        }
-
-        if (section)
-            PhMipChangeSection(section);
-
-        PhClearReference(&savedSection);
-    }
+        PH_MINIINFO_ACTIVATE_WINDOW, SectionName, &source);
 
     PhMoveFloatingBallInformation(AnchorWindow);
+}
+
+static VOID PhpMipUnregisterUpdates(VOID)
+{
+    if (!PhMipMessageLoopFilterEntry)
+        return;
+
+    PhUnregisterCallback(
+        PhGetGeneralCallback(GeneralCallbackProcessProviderUpdatedEvent),
+        &ProcessesUpdatedRegistration
+        );
+    PhUnregisterMessageLoopFilter(PhMipMessageLoopFilterEntry);
+    PhMipMessageLoopFilterEntry = NULL;
 }
 
 LRESULT CALLBACK PhMipContainerWndProc(
@@ -1056,6 +1251,7 @@ LRESULT CALLBACK PhMipContainerWndProc(
         }
         break;
     case WM_DESTROY:
+        PhpMipUnregisterUpdates();
         if (PhMipFloatingBallAnchor)
             PhpMipEndFloatingBallAttachment();
         break;
@@ -1087,6 +1283,31 @@ INT_PTR CALLBACK PhMipMiniInfoDialogProc(
     case WM_SHOWWINDOW:
         {
             PhMipOnShowWindow(!!wParam, (ULONG)lParam);
+        }
+        break;
+    case WM_PAINT:
+        if (PhMipFloatingBallAnchor)
+        {
+            PAINTSTRUCT paint;
+            HDC hdc = BeginPaint(hwndDlg, &paint);
+            PH_MIP_FLOATING_COLORS colors;
+            RECT line = PhMipFloatingBallContent;
+            LONG dpi = PhGetWindowDpi(hwndDlg);
+
+            PhpMipGetFloatingBallColors(&colors);
+            SetDCBrushColor(hdc, colors.Background);
+            FillRect(hdc, &paint.rcPaint, PhGetStockBrush(DC_BRUSH));
+            PhpMipDrawColumns(hdc, &colors, dpi);
+            if (!IsRectEmpty(&PhMipFloatingBallContent))
+            {
+                SetDCBrushColor(hdc, colors.HighContrast ? colors.Border :
+                    PhpMipBlendColor(colors.Background, colors.Text, 30));
+                line.top = line.bottom + PhScaleToDisplay(5, dpi);
+                line.bottom = line.top + max(PhScaleToDisplay(1, dpi), 1);
+                FillRect(hdc, &line, PhGetStockBrush(DC_BRUSH));
+            }
+            EndPaint(hwndDlg, &paint);
+            return TRUE;
         }
         break;
     case WM_COMMAND:
@@ -1162,6 +1383,9 @@ VOID PhMipContainerOnShowWindow(
     PPH_MINIINFO_SECTION section;
     BOOLEAN attached = PhMipFloatingBallAnchor != NULL;
 
+    if (Showing == (PhMipMessageLoopFilterEntry != NULL))
+        return;
+
     if (Showing)
     {
         PhMipRequestUpdate(FALSE);
@@ -1198,16 +1422,7 @@ VOID PhMipContainerOnShowWindow(
         PhMipSetPinned(FALSE, TRUE);
         PhSetIntegerSetting(SETTING_MINI_INFO_WINDOW_PINNED, FALSE);
 
-        PhUnregisterCallback(
-            PhGetGeneralCallback(GeneralCallbackProcessProviderUpdatedEvent),
-            &ProcessesUpdatedRegistration
-            );
-
-        if (PhMipMessageLoopFilterEntry)
-        {
-            PhUnregisterMessageLoopFilter(PhMipMessageLoopFilterEntry);
-            PhMipMessageLoopFilterEntry = NULL;
-        }
+        PhpMipUnregisterUpdates();
 
         if (!attached)
             PhSaveWindowPlacementToSetting(SETTING_MINI_INFO_WINDOW_POSITION,
@@ -1412,6 +1627,10 @@ VOID PhMipOnInitDialog(
     HICON pin;
     LONG dpiValue;
     HWND sectionWindow;
+    HWND pauseButton;
+    HWND detailsButton;
+    HWND after = HWND_TOP;
+    UINT reorder = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
     WNDPROC oldWndProc;
 
     dpiValue = PhGetWindowDpi(PhMipWindow);
@@ -1437,6 +1656,13 @@ VOID PhMipOnInitDialog(
     PhSetWindowContext(sectionWindow, 0xF, oldWndProc);
     PhSetWindowProcedure(sectionWindow, PhMipSectionControlHookWndProc);
 
+    pauseButton = CreateWindowEx(0, WC_BUTTON, NULL, WS_CHILD | WS_TABSTOP | BS_PUSHBUTTON | BS_FLAT,
+        0, 0, 0, 0, PhMipWindow, (HMENU)(ULONG_PTR)IDC_PAUSE, PhInstanceHandle, NULL);
+
+    detailsButton = CreateWindowEx(0, WC_BUTTON, PhLocalizeString(L"System information"),
+        WS_CHILD | WS_TABSTOP | WS_GROUP | BS_PUSHBUTTON, 0, 0, 0, 0, PhMipWindow,
+        (HMENU)(ULONG_PTR)ID_VIEW_SYSTEMINFORMATION, PhInstanceHandle, NULL);
+
     for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
     {
         HWND button = CreateWindowEx(0, WC_BUTTON, PhLocalizeString(PhMipQuickSections[i].Label),
@@ -1445,7 +1671,53 @@ VOID PhMipOnInitDialog(
             PhInstanceHandle, NULL);
 
         if (button)
+        {
             SetWindowFont(button, PhApplicationFont, FALSE);
+            SetWindowPos(button, after, 0, 0, 0, 0, reorder);
+            after = button;
+        }
+    }
+
+    // The current section is inserted between the heading and the footer.
+    if (detailsButton)
+        SetWindowPos(detailsButton, sectionWindow, 0, 0, 0, 0, reorder);
+    if (pauseButton)
+        SetWindowPos(pauseButton, detailsButton ? detailsButton : sectionWindow, 0, 0, 0, 0, reorder);
+
+    if (PhEnableTooltipSupport)
+    {
+        HWND tooltip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, NULL, WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
+            CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, PhMipWindow, NULL, PhInstanceHandle, NULL);
+
+        if (tooltip)
+        {
+            TOOLINFO tool = { sizeof(TOOLINFO) };
+            HWND targets[] = { sectionWindow, pauseButton, GetDlgItem(PhMipWindow, IDC_OPTIONS),
+                GetDlgItem(PhMipWindow, IDC_PINWINDOW), detailsButton };
+
+            tool.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+            tool.hwnd = PhMipWindow;
+            tool.lpszText = LPSTR_TEXTCALLBACK;
+            for (ULONG i = 0; i < RTL_NUMBER_OF(targets); i++)
+            {
+                if (!targets[i])
+                    continue;
+                tool.uId = (UINT_PTR)targets[i];
+                SendMessage(tooltip, TTM_ADDTOOL, 0, (LPARAM)&tool);
+            }
+            for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
+            {
+                HWND tab = GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i);
+
+                if (tab)
+                {
+                    tool.uId = (UINT_PTR)tab;
+                    tool.lpszText = (PWSTR)PhLocalizeString(PhMipQuickSections[i].Name);
+                    SendMessage(tooltip, TTM_ADDTOOL, 0, (LPARAM)&tool);
+                }
+            }
+            SendMessage(tooltip, TTM_SETMAXTIPWIDTH, 0, MAXSHORT);
+        }
     }
 }
 
@@ -1462,7 +1734,7 @@ VOID PhMipOnShowWindow(
 
     SetWindowFont(GetDlgItem(PhMipWindow, IDC_SECTION), CurrentParameters.MediumFont, FALSE);
 
-    PhMipCreateInternalListSection(L"Graphs", 0, PhMipGraphsListSectionCallback);
+    PhMipGraphsList = PhMipCreateInternalListSection(L"Graphs", 0, PhMipGraphsListSectionCallback);
     PhMipCreateInternalListSection(L"CPU", 0, PhMipCpuListSectionCallback);
     PhMipCreateInternalListSection(L"Commit charge", 0, PhMipCommitListSectionCallback);
     PhMipCreateInternalListSection(L"Physical memory", 0, PhMipPhysicalListSectionCallback);
@@ -1507,6 +1779,28 @@ VOID PhMipOnCommand(
             }
         }
         break;
+    case ID_VIEW_SYSTEMINFORMATION:
+        if (Code == BN_CLICKED && PhMipFloatingBallAnchor)
+        {
+            PPH_MINIINFO_LIST_SECTION list = PhpMipCurrentResource();
+            PCWSTR name = NULL;
+
+            if (list)
+            {
+                if (list->Callback == PhMipCpuListSectionCallback)
+                    name = L"CPU";
+                else if (list->Callback == PhMipIoListSectionCallback)
+                    name = L"I/O";
+                else
+                    name = L"Memory";
+            }
+            PhShowSystemInformationDialog(name);
+        }
+        break;
+    case IDC_PAUSE:
+        if (Code == BN_CLICKED && PhMipFloatingBallAnchor)
+            PhMipToggleRefreshAutomatically();
+        break;
     case IDC_OPTIONS:
         PhMipShowOptionsMenu();
         break;
@@ -1523,19 +1817,168 @@ VOID PhMipOnCommand(
     }
 }
 
+static VOID PhpMipDrawSymbol(_In_ HDC Dc, _In_ WCHAR Symbol, _In_ PRECT Rect, _In_ COLORREF Color)
+{
+    HFONT old = SelectFont(Dc, PhMipSymbolFont);
+
+    SetBkMode(Dc, TRANSPARENT);
+    SetTextColor(Dc, Color);
+    DrawText(Dc, &Symbol, 1, Rect, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+    SelectFont(Dc, old);
+}
+
+static LRESULT PhpMipDrawButton(_In_ LPNMCUSTOMDRAW Draw)
+{
+    HWND button = Draw->hdr.hwndFrom;
+    ULONG id = (ULONG)Draw->hdr.idFrom;
+    ULONG tabIndex = id - MIP_ID_QUICK_SECTION_FIRST;
+    BOOLEAN tab = tabIndex < RTL_NUMBER_OF(PhMipQuickSections);
+    BOOLEAN checked = tab && Button_GetCheck(button) == BST_CHECKED;
+    BOOLEAN disabled = !IsWindowEnabled(button);
+    BOOLEAN pressed = !!(Draw->uItemState & CDIS_SELECTED);
+    BOOLEAN hot = !!(Draw->uItemState & CDIS_HOT);
+    BOOLEAN details = id == ID_VIEW_SYSTEMINFORMATION;
+    BOOLEAN iconOnly = id == IDC_PINWINDOW || id == IDC_OPTIONS;
+    PH_MIP_FLOATING_COLORS colors;
+    COLORREF foreground;
+    HDC dc = Draw->hdc;
+    RECT rect = Draw->rc;
+    LONG dpi = PhGetWindowDpi(button);
+    WCHAR text[80];
+    PCWSTR label = text;
+    SIZE extent = { 0 };
+    LONG count;
+    INT savedDc;
+
+    if (Draw->dwDrawStage != CDDS_PREPAINT || (PhEnableThemeNativeButtons && !PhEnableThemeAcrylicWindowSupport))
+        return CDRF_DODEFAULT;
+    PhpMipGetFloatingBallColors(&colors);
+    if (colors.HighContrast || (iconOnly && !PhMipSymbolFont))
+        return CDRF_DODEFAULT;
+
+    savedDc = SaveDC(dc);
+    if (!savedDc)
+        return CDRF_DODEFAULT;
+    SetDCBrushColor(dc, colors.Background);
+    FillRect(dc, &rect, PhGetStockBrush(DC_BRUSH));
+    foreground = disabled ? (PhEnableThemeSupport ? PhThemeWindowDisabledTextColor : GetSysColor(COLOR_GRAYTEXT)) :
+        hot || pressed || id == IDC_PAUSE ? colors.Text : colors.SecondaryText;
+    if (checked)
+    {
+        // Blend from the text colour to keep a strong selected state on custom palettes.
+        COLORREF fill = PhpMipBlendColor(colors.Text, colors.Cpu, pressed ? 185 : hot ? 154 : 125);
+
+        PhpMipFillSurface(dc, &rect, fill, PhScaleToDisplay(8, dpi));
+        foreground = colors.Background;
+    }
+    else if (!disabled && (hot || pressed))
+    {
+        PhpMipFillSurface(dc, &rect, PhpMipBlendColor(colors.Background, colors.Accent, pressed ? 40 : 19),
+            PhScaleToDisplay(7, dpi));
+    }
+
+    if (iconOnly)
+    {
+        PhpMipDrawSymbol(dc, id == IDC_PINWINDOW ? L'\xe718' : L'\xe713', &rect, foreground);
+    }
+    else
+    {
+        LONG gap = PhScaleToDisplay(7, dpi);
+        LONG icon = PhScaleToDisplay(16, dpi);
+
+        SelectFont(dc, checked && PhMipFloatingBallTitleFont ? PhMipFloatingBallTitleFont :
+            (PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font));
+        count = GetWindowText(button, text, RTL_NUMBER_OF(text));
+        if (tab && PhEqualStringZ(PhMipQuickSections[tabIndex].Name, L"Commit charge", FALSE) &&
+            GetTextExtentPoint32(dc, text, count, &extent) && extent.cx > rect.right - rect.left - gap)
+        {
+            label = PhLocalizeString(L"Commit");
+            count = (LONG)PhCountStringZ(label);
+        }
+        if (!tab && !disabled && PhMipSymbolFont &&
+            GetTextExtentPoint32(dc, text, count, &extent) && extent.cx + gap + icon <= rect.right - rect.left)
+        {
+            RECT glyph = rect;
+
+            rect.left += (rect.right - rect.left - extent.cx - gap - icon) / 2;
+            rect.right = rect.left + extent.cx + gap + icon;
+            if (details)
+            {
+                glyph.right = rect.right;
+                glyph.left = glyph.right - icon;
+                rect.right = glyph.left - gap;
+                PhpMipDrawSymbol(dc, L'\xe8a7', &glyph, foreground);
+            }
+            else
+            {
+                glyph.left = rect.left;
+                glyph.right = glyph.left + icon;
+                rect.left = glyph.right + gap;
+                PhpMipDrawSymbol(dc, PhMipFloatingBallRefreshAutomatically ? L'\xe769' : L'\xe768',
+                    &glyph, PhMipFloatingBallRefreshAutomatically ? colors.Memory : colors.Cpu);
+            }
+        }
+        SetBkMode(dc, TRANSPARENT);
+        SetTextColor(dc, foreground);
+        DrawText(dc, label, count, &rect, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    }
+    if ((Draw->uItemState & CDIS_FOCUS) && !(SendMessage(button, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
+    {
+        rect = Draw->rc;
+        InflateRect(&rect, -PhScaleToDisplay(3, dpi), -PhScaleToDisplay(3, dpi));
+        SetTextColor(dc, colors.Text);
+        SetBkColor(dc, colors.Background);
+        DrawFocusRect(dc, &rect);
+    }
+    RestoreDC(dc, savedDc);
+    return CDRF_SKIPDEFAULT;
+}
+
 _Success_(return)
 BOOLEAN PhMipOnNotify(
     _In_ NMHDR *Header,
     _Out_ LRESULT *Result
     )
 {
-    if (PhMipFloatingBallAnchor && Header->code == NM_CUSTOMDRAW &&
-        (Header->idFrom == IDC_OPTIONS || Header->idFrom == IDC_PINWINDOW ||
-        (Header->idFrom >= MIP_ID_QUICK_SECTION_FIRST &&
+    if (!PhMipFloatingBallAnchor)
+        return FALSE;
+
+    if (Header->code == TTN_GETDISPINFO)
+    {
+        LPNMTTDISPINFO tip = (LPNMTTDISPINFO)Header;
+        HWND target = (HWND)Header->idFrom;
+
+        if (target == GetDlgItem(PhMipWindow, IDC_SECTION))
+        {
+            static WCHAR caption[512];
+
+            GetWindowText(target, caption, RTL_NUMBER_OF(caption));
+            tip->lpszText = caption + (caption[0] == L'\u25be' && caption[1] == L' ' ? 2 : 0);
+        }
+        else if (target == GetDlgItem(PhMipWindow, ID_VIEW_SYSTEMINFORMATION))
+            tip->lpszText = (PWSTR)PhLocalizeString(L"System information");
+        else if (target == GetDlgItem(PhMipWindow, IDC_OPTIONS))
+            tip->lpszText = (PWSTR)PhLocalizeString(L"Options");
+        else if (target == GetDlgItem(PhMipWindow, IDC_PINWINDOW))
+            tip->lpszText = (PWSTR)PhLocalizeString(L"Pin");
+        else if (target == GetDlgItem(PhMipWindow, IDC_PAUSE))
+        {
+            tip->lpszText = (PWSTR)(!IsWindowEnabled(target) ? PhLocalizeStringContext(L"typed-value", L"Paused") :
+                PhMipFloatingBallRefreshAutomatically ? PhLocalizeString(L"Pause refreshing (F6)") :
+                PhLocalizeString(L"Resume refreshing (F6)"));
+        }
+        else
+            return FALSE;
+        *Result = 0;
+        return TRUE;
+    }
+
+    if (Header->code == NM_CUSTOMDRAW &&
+        (Header->idFrom == IDC_OPTIONS || Header->idFrom == IDC_PINWINDOW || Header->idFrom == IDC_PAUSE ||
+        Header->idFrom == ID_VIEW_SYSTEMINFORMATION || (Header->idFrom >= MIP_ID_QUICK_SECTION_FIRST &&
         Header->idFrom < MIP_ID_QUICK_SECTION_FIRST + RTL_NUMBER_OF(PhMipQuickSections))))
     {
-        // The theme hook handles this when enabled; use the same flat renderer otherwise.
-        *Result = PhThemeWindowDrawButton((LPNMCUSTOMDRAW)Header);
+        *Result = PhpMipDrawButton((LPNMCUSTOMDRAW)Header);
         return TRUE;
     }
 
@@ -1561,47 +2004,6 @@ BOOLEAN PhMipOnCtlColorXxx(
         *Brush = PhGetStockBrush(DC_BRUSH);
         return TRUE;
     }
-    return FALSE;
-}
-
-BOOLEAN PhMipOnDrawItem(
-    _In_ ULONG_PTR Id,
-    _In_ DRAWITEMSTRUCT *DrawItemStruct
-    )
-{
-    if (PhMipFloatingBallAnchor && Id == IDC_SECTION && DrawItemStruct->CtlType == ODT_STATIC)
-    {
-        HWND window = DrawItemStruct->hwndItem;
-        HDC hdc = DrawItemStruct->hDC;
-        PH_MIP_FLOATING_COLORS colors;
-        RECT rect = DrawItemStruct->rcItem;
-        RECT focusRect = rect;
-        WCHAR text[512];
-        INT savedDc = SaveDC(hdc);
-
-        if (!savedDc)
-            return FALSE;
-
-        PhpMipGetFloatingBallColors(&colors);
-        SetDCBrushColor(hdc, colors.Background);
-        FillRect(hdc, &rect, PhGetStockBrush(DC_BRUSH));
-        SetBkMode(hdc, TRANSPARENT);
-        GetWindowText(window, text, RTL_NUMBER_OF(text));
-        InflateRect(&rect, -PhScaleToDisplay(3, PhGetWindowDpi(window)), 0);
-        SelectFont(hdc, PhMipFloatingBallTitleFont ? PhMipFloatingBallTitleFont : CurrentParameters.MediumFont);
-        SetTextColor(hdc, colors.Text);
-        DrawText(hdc, text, -1, &rect, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
-        if (GetFocus() == window && !(SendMessage(window, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
-        {
-            InflateRect(&focusRect, -1, -1);
-            SetTextColor(hdc, colors.Text);
-            SetBkColor(hdc, colors.Background);
-            DrawFocusRect(hdc, &focusRect);
-        }
-        RestoreDC(hdc, savedDc);
-        return TRUE;
-    }
-
     return FALSE;
 }
 
@@ -1658,6 +2060,22 @@ VOID PhMipOnUserMessage(
     }
 }
 
+static BOOLEAN PhpMipStepTab(_In_ ULONG Index, _In_ BOOLEAN Backward)
+{
+    ULONG count = RTL_NUMBER_OF(PhMipQuickSections);
+    ULONG next = (Index + (Backward ? count - 1 : 1)) % count;
+    HWND tab = GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + next);
+
+    if (!tab || !IsWindowEnabled(tab) || !IsWindowVisible(tab))
+        return FALSE;
+
+    SendMessage(PhMipWindow, WM_CHANGEUISTATE, MAKEWPARAM(UIS_CLEAR, UISF_HIDEFOCUS), 0);
+    SetFocus(tab);
+    if (Button_GetCheck(tab) != BST_CHECKED)
+        SendMessage(tab, BM_CLICK, 0, 0);
+    return TRUE;
+}
+
 _Function_class_(PH_MESSAGE_LOOP_FILTER)
 BOOLEAN PhMipMessageLoopFilter(
     _In_ PMSG Message,
@@ -1700,7 +2118,30 @@ BOOLEAN PhMipMessageLoopFilter(
                 break;
             case VK_F6:
             case VK_PAUSE:
-                PhMipToggleRefreshAutomatically();
+                if (!PhMipFloatingBallAnchor || !(Message->lParam & (1UL << 30)))
+                    PhMipToggleRefreshAutomatically();
+                if (PhMipFloatingBallAnchor)
+                    return TRUE;
+                break;
+            case VK_ESCAPE:
+                if (PhMipFloatingBallAnchor && GetActiveWindow() == PhMipContainerWindow &&
+                    !PhMipFloatingBallSizeMove && !GetCapture() &&
+                    (!PhMipPinCounts[MiniInfoChildControlPinType] || PhMipDelayedPinAdjustments[MiniInfoChildControlPinType] < 0))
+                {
+                    PhHideFloatingBallInformation();
+                    return TRUE;
+                }
+                break;
+            case VK_LEFT:
+            case VK_RIGHT:
+                if (PhMipFloatingBallAnchor && GetParent(Message->hwnd) == PhMipWindow &&
+                    Message->hwnd == GetFocus() && GetKeyState(VK_CONTROL) >= 0)
+                {
+                    ULONG index = (ULONG)GetDlgCtrlID(Message->hwnd) - MIP_ID_QUICK_SECTION_FIRST;
+
+                    if (index < RTL_NUMBER_OF(PhMipQuickSections))
+                        return PhpMipStepTab(index, Message->wParam == VK_LEFT);
+                }
                 break;
             case VK_TAB:
                 // This popup is not registered as a modeless dialog. Route only
@@ -1709,6 +2150,16 @@ BOOLEAN PhMipMessageLoopFilter(
                 if (PhMipFloatingBallAnchor && GetActiveWindow() == PhMipContainerWindow &&
                     IsWindowVisible(PhMipWindow))
                 {
+                    if (GetKeyState(VK_CONTROL) < 0)
+                    {
+                        // Leave plugin pages in charge of their own shortcuts.
+                        for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
+                        {
+                            if (Button_GetCheck(GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i)) == BST_CHECKED)
+                                return PhpMipStepTab(i, GetKeyState(VK_SHIFT) < 0);
+                        }
+                        break;
+                    }
                     if (!IsChild(PhMipWindow, GetFocus()))
                     {
                         HWND focusWindow = GetNextDlgTabItem(PhMipWindow, NULL, FALSE);
@@ -1752,6 +2203,9 @@ VOID NTAPI PhMipUpdateHandler(
     _In_opt_ PVOID Context
     )
 {
+    (void)Parameter;
+    (void)Context;
+
     if (SystemInformer_GetUpdateAutomatically() && PhMipGetRefreshAutomatically())
         PhMipRequestUpdate(TRUE);
 }
@@ -2111,11 +2565,20 @@ VOID PhMipChangeSection(
 
     if (!NewSection->DialogHandle)
         PhMipCreateSectionDialog(NewSection);
-    if (NewSection->DialogHandle)
-        ShowWindow(NewSection->DialogHandle, SW_SHOW);
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
+    {
+        HWND tab = GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i);
+        ULONG checked = PhEqualStringRef2(&NewSection->Name, PhMipQuickSections[i].Name, FALSE) ? BST_CHECKED : BST_UNCHECKED;
+
+        if (Button_GetCheck(tab) != checked)
+            Button_SetCheck(tab, checked);
+    }
 
     PhMipUpdateSectionText(NewSection);
     PhMipLayout();
+    if (NewSection->DialogHandle)
+        ShowWindow(NewSection->DialogHandle, SW_SHOW);
 
     PhMipRequestUpdate(FALSE);
 }
@@ -2126,6 +2589,10 @@ VOID PhMipSetSectionText(
     _In_opt_ PPH_STRING Text
     )
 {
+    // History advances even when the rounded accessibility caption stays the same.
+    if (PhMipFloatingBallAnchor && Section == CurrentSection && PhpMipCurrentResource())
+        PhMipGraphsCaptureSample();
+
     if (Section->Text && Text && PhEqualString(Section->Text, Text, FALSE))
         return;
 
@@ -2139,16 +2606,11 @@ VOID PhMipUpdateSectionText(
     _In_ PPH_MINIINFO_SECTION Section
     )
 {
-    for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
+    if (PhMipFloatingBallAnchor && !Section->Text && PhEqualStringRef2(&Section->Name, L"Graphs", FALSE))
     {
-        HWND tab = GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i);
-        ULONG checked = PhEqualStringRef2(&Section->Name, PhMipQuickSections[i].Name, FALSE) ? BST_CHECKED : BST_UNCHECKED;
-
-        if (Button_GetCheck(tab) != checked)
-            Button_SetCheck(tab, checked);
+        PhSetDialogItemText(PhMipWindow, IDC_SECTION, PhLocalizeString(L"Performance"));
     }
-
-    if (Section->Text)
+    else if (Section->Text)
     {
         PhSetDialogItemText(PhMipWindow, IDC_SECTION,
             PH_AUTO_T(PH_STRING, PhConcatStringRef2(&DownArrowPrefix, &Section->Text->sr))->Buffer);
@@ -2165,6 +2627,28 @@ VOID PhMipUpdateSectionText(
     }
 }
 
+// Fit an integral number of process rows between the summary and the toolbar.
+// Spend a few pixels on the summary before allowing a clipped row at the bottom.
+static LONG PhpMipSummaryHeight(
+    _In_ LONG Space,
+    _In_ LONG Row,
+    _In_ LONG Minimum,
+    _In_ LONG Preferred
+    )
+{
+    LONG rows;
+
+    if (Space <= 0 || Row <= 0)
+        return 0;
+    // At extreme text scales, keep the menu reachable even if a row must scroll.
+    if (Space < Minimum + Row)
+        return min(Space, max(Space - Row, Minimum / 2));
+
+    rows = max((Space - Preferred + Row / 2) / Row, 2);
+    rows = min(rows, (Space - Minimum) / Row);
+    return Space - rows * Row;
+}
+
 VOID PhMipLayout(
     VOID
     )
@@ -2177,6 +2661,8 @@ VOID PhMipLayout(
     if (!PhGetClientRect(PhMipContainerWindow, &clientRect))
         return;
 
+    PhpMipSetFlatButton(GetDlgItem(PhMipWindow, ID_VIEW_SYSTEMINFORMATION));
+    PhpMipSetFlatButton(GetDlgItem(PhMipWindow, IDC_PAUSE));
     PhpMipSetFlatButton(GetDlgItem(PhMipWindow, IDC_OPTIONS));
     PhpMipSetFlatButton(GetDlgItem(PhMipWindow, IDC_PINWINDOW));
     for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
@@ -2185,10 +2671,14 @@ VOID PhMipLayout(
     // Static controls may paint synchronously inside WM_SETTEXT, bypassing a WM_PAINT hook.
     // Owner drawing also covers those updates and restores native rendering for tray popups.
     sectionWindow = GetDlgItem(PhMipWindow, IDC_SECTION);
+    if (!PhMipFloatingBallAnchor)
+        PhMipSectionHot = FALSE;
     sectionStyle = PhMipFloatingBallAnchor ? SS_OWNERDRAW | WS_TABSTOP : PhMipSectionTextStyle;
     if ((PhGetWindowStyle(sectionWindow) & (SS_TYPEMASK | SS_ELLIPSISMASK | WS_TABSTOP)) != sectionStyle)
     {
         PhSetWindowStyle(sectionWindow, SS_TYPEMASK | SS_ELLIPSISMASK | WS_TABSTOP, sectionStyle);
+        if (CurrentSection)
+            PhMipUpdateSectionText(CurrentSection);
         InvalidateRect(sectionWindow, NULL, FALSE);
     }
 
@@ -2206,55 +2696,74 @@ VOID PhMipLayout(
     if (PhMipFloatingBallAnchor)
     {
         LONG dpi = PhGetWindowDpi(PhMipContainerWindow);
-        LONG margin = PhScaleToDisplay(12, dpi);
-        LONG gap = PhScaleToDisplay(4, dpi);
-        LONG sectionGap = PhScaleToDisplay(8, dpi);
-        LONG button;
-        LONG tabs;
-        LONG header;
-        LONG fontHeight;
-        LONG right;
-        LONG top;
+        LONG margin = PhScaleToDisplay(10, dpi);
+        LONG gap = PhScaleToDisplay(3, dpi);
+        LONG available = max(clientRect.right - margin * 2, 0);
+        LONG fontHeight, button, buttonTop, right, pauseWidth, tabHeight, top, bottom, height, columns;
+        ULONG flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+        BOOLEAN resource = CurrentSection && CurrentSection->DialogHandle && PhpMipCurrentResource();
 
         PhpMipUpdateFloatingBallFonts(dpi);
-        fontHeight = PhMipFloatingBallFont ? PhMipFloatingBallFontHeight : CurrentParameters.FontHeight;
-        button = max(PhScaleToDisplay(28, dpi), fontHeight + PhScaleToDisplay(8, dpi));
-        tabs = button;
-        header = margin + button + sectionGap;
-        top = margin;
-        right = max(clientRect.right - margin, 0);
-        SetWindowPos(GetDlgItem(PhMipWindow, IDC_PINWINDOW), NULL, max(right - button, 0), top, button, button,
-            SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        fontHeight = PhMipFloatingBallFont ? PhMipFloatingBallFontHeight : (LONG)CurrentParameters.FontHeight;
+        button = max(PhScaleToDisplay(32, dpi), fontHeight + PhScaleToDisplay(8, dpi));
+        button = min(button, available / 6);
+        buttonTop = max(clientRect.bottom - button - PhScaleToDisplay(5, dpi), 0);
+        right = margin + available;
+        SetWindowPos(GetDlgItem(PhMipWindow, IDC_PINWINDOW), NULL, right - button, buttonTop, button, button, flags);
         right -= button + gap;
-        SetWindowPos(GetDlgItem(PhMipWindow, IDC_OPTIONS), NULL, max(right - button, 0), top, button, button,
-            SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        SetWindowPos(GetDlgItem(PhMipWindow, IDC_OPTIONS), NULL, right - button, buttonTop, button, button, flags);
         right -= button + gap;
-        SetWindowPos(GetDlgItem(PhMipWindow, IDC_SECTION), NULL, margin,
-            margin, max(right - margin, 0),
-            button, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        pauseWidth = min(max(PhScaleToDisplay(76, dpi), fontHeight * 4), available / 3);
+        SetWindowPos(GetDlgItem(PhMipWindow, IDC_PAUSE), NULL, right - pauseWidth, buttonTop, pauseWidth, button,
+            flags | SWP_SHOWWINDOW);
+        right -= pauseWidth + gap;
+        SetWindowPos(GetDlgItem(PhMipWindow, ID_VIEW_SYSTEMINFORMATION), NULL, margin, buttonTop,
+            min(max(right - margin, 0), max(PhScaleToDisplay(104, dpi), fontHeight * 7)), button, flags | SWP_SHOWWINDOW);
 
+        // Keep all destinations in the same place while the selected metric changes.
+        tabHeight = max(PhScaleToDisplay(30, dpi), fontHeight + PhScaleToDisplay(10, dpi));
         for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
         {
-            LONG available = max(clientRect.right - margin * 2 - gap * ((LONG)RTL_NUMBER_OF(PhMipQuickSections) - 1), 0);
-            LONG left = margin + MulDiv(available, i, RTL_NUMBER_OF(PhMipQuickSections)) + gap * i;
-            LONG width = MulDiv(available, i + 1, RTL_NUMBER_OF(PhMipQuickSections)) -
-                MulDiv(available, i, RTL_NUMBER_OF(PhMipQuickSections));
-            HWND tab = GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i);
+            LONG left = MulDiv(available + gap, i, RTL_NUMBER_OF(PhMipQuickSections));
+            LONG end = MulDiv(available + gap, i + 1, RTL_NUMBER_OF(PhMipQuickSections));
 
-            SetWindowPos(tab, NULL, left, header, width, tabs,
-                SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
+            SetWindowPos(GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i), NULL,
+                margin + left, margin, max(end - left - gap, 0), tabHeight, flags | SWP_SHOWWINDOW);
         }
 
-        header += tabs + sectionGap;
+        top = margin + tabHeight + PhScaleToDisplay(8, dpi);
+        bottom = max(buttonTop - PhScaleToDisplay(11, dpi), top);
+        height = max(PhScaleToDisplay(42, dpi), fontHeight + PhScaleToDisplay(12, dpi));
+        columns = PhScaleToDisplay(6, dpi);
+        SetRectEmpty(&PhMipFloatingBallColumns);
+        if (resource)
+        {
+            LONG row = PhMipCalculateRowHeight(CurrentSection->DialogHandle);
+            LONG target = max(PhScaleToDisplay(76, dpi), fontHeight * 3 + PhScaleToDisplay(10, dpi));
+            LONG labels = max(PhScaleToDisplay(30, dpi), fontHeight + PhScaleToDisplay(8, dpi));
+            LONG space = bottom - top;
 
+            // Give a short popup at least two rows before adding column labels.
+            if (space >= height + labels + row * 2)
+                columns = labels;
+            height = PhpMipSummaryHeight(space - columns, row, height, target);
+            if (columns == labels)
+                SetRect(&PhMipFloatingBallColumns, margin, top + height, margin + available, top + height + columns);
+        }
+        height = min(height, max(bottom - top - columns, 0));
+        SetWindowPos(sectionWindow, NULL, margin, top, available, height, flags);
+        SetRect(&PhMipFloatingBallContent, margin, min(top + height + columns, bottom), margin + available, bottom);
         if (CurrentSection && CurrentSection->DialogHandle)
         {
-            MoveWindow(CurrentSection->DialogHandle, margin, header,
-                max(clientRect.right - margin * 2, 0), max(clientRect.bottom - header - margin, 0), TRUE);
+            SetWindowPos(CurrentSection->DialogHandle, sectionWindow, margin, PhMipFloatingBallContent.top, available,
+                bottom - PhMipFloatingBallContent.top, SWP_NOACTIVATE | SWP_NOOWNERZORDER);
         }
+        InvalidateRect(PhMipWindow, NULL, FALSE);
         return;
     }
 
+    ShowWindow(GetDlgItem(PhMipWindow, ID_VIEW_SYSTEMINFORMATION), SW_HIDE);
+    ShowWindow(GetDlgItem(PhMipWindow, IDC_PAUSE), SW_HIDE);
     for (ULONG i = 0; i < RTL_NUMBER_OF(PhMipQuickSections); i++)
         ShowWindow(GetDlgItem(PhMipWindow, MIP_ID_QUICK_SECTION_FIRST + i), SW_HIDE);
 
@@ -2335,8 +2844,12 @@ VOID PhMipToggleRefreshAutomatically(
     if (PhMipFloatingBallAnchor)
     {
         // F6 pauses this attachment only; reopening it starts a live view again.
+        if (!SystemInformer_GetUpdateAutomatically())
+            return;
+
         PhMipFloatingBallRefreshAutomatically = !PhMipFloatingBallRefreshAutomatically;
-        if (PhMipFloatingBallRefreshAutomatically && SystemInformer_GetUpdateAutomatically())
+        PhUpdateFloatingBallRefreshControl();
+        if (PhMipFloatingBallRefreshAutomatically)
         {
             PhMipRequestUpdate(TRUE);
             PhMipRequestFreshFloatingBallSample();
@@ -2358,6 +2871,7 @@ VOID PhMipSetPinned(
         // Explicit pinning makes this an independent panel. Temporary modal
         // guards pass Update = FALSE and keep their attachment.
         PhpMipEndFloatingBallAttachment();
+        MipSetActiveBorderColor();
     }
 
     if (Update)
@@ -2445,7 +2959,11 @@ PPH_EMENU PhpMipCreateMenu(
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_MINIINFO_REFRESHAUTOMATICALLY, PhLocalizeString(L"Refresh a&utomatically\bF6"), NULL, NULL), ULONG_MAX);
 
     if (!SystemInformer_GetUpdateAutomatically())
+    {
         PhSetFlagsEMenuItem(menu, ID_MINIINFO_REFRESH, PH_EMENU_DISABLED, PH_EMENU_DISABLED);
+        if (PhMipFloatingBallAnchor)
+            PhSetFlagsEMenuItem(menu, ID_MINIINFO_REFRESHAUTOMATICALLY, PH_EMENU_DISABLED, PH_EMENU_DISABLED);
+    }
 
     return menu;
 }
@@ -2474,14 +2992,15 @@ VOID PhMipShowOptionsMenu(
 
     // Refresh Automatically
 
-    if (PhMipGetRefreshAutomatically())
+    if (PhMipGetRefreshAutomatically() && (!PhMipFloatingBallAnchor || SystemInformer_GetUpdateAutomatically()))
         PhSetFlagsEMenuItem(menu, ID_MINIINFO_REFRESHAUTOMATICALLY, PH_EMENU_CHECKED, PH_EMENU_CHECKED);
 
     // Show the menu.
 
     PhGetWindowRect(GetDlgItem(PhMipWindow, IDC_OPTIONS), &rect);
     menuItem = PhShowEMenu(menu, PhMipWindow, PH_EMENU_SHOW_LEFTRIGHT,
-        PH_ALIGN_LEFT | PH_ALIGN_BOTTOM, rect.left, rect.top);
+        (PhMipFloatingBallAnchor ? PH_ALIGN_RIGHT : PH_ALIGN_LEFT) | PH_ALIGN_BOTTOM,
+        PhMipFloatingBallAnchor ? rect.right : rect.left, rect.top);
 
     if (menuItem)
     {
@@ -2540,6 +3059,20 @@ LRESULT CALLBACK PhMipSectionControlHookWndProc(
             PhSetWindowProcedure(WindowHandle, oldWndProc);
             PhRemoveWindowContext(WindowHandle, 0xF);
             PhMipSectionTextStyle = 0;
+            PhMipSectionHot = FALSE;
+        }
+        break;
+    case WM_MOUSEMOVE:
+    case WM_MOUSELEAVE:
+        {
+            BOOLEAN hot = uMsg == WM_MOUSEMOVE && PhMipFloatingBallAnchor;
+
+            // The popup's message filter already requests TME_LEAVE.
+            if (PhMipSectionHot != hot)
+            {
+                PhMipSectionHot = hot;
+                InvalidateRect(WindowHandle, NULL, FALSE);
+            }
         }
         break;
     case WM_GETDLGCODE:
@@ -2615,6 +3148,7 @@ typedef struct _PH_MIP_GRAPH_ROW_NODE
     PH_STRINGREF Title;
 
     PH_GRAPH_STATE GraphState;
+    ULONG SampleCount;
     FLOAT LabelYFunctionParameter;
     PPH_STRING TooltipText;
 } PH_MIP_GRAPH_ROW_NODE, *PPH_MIP_GRAPH_ROW_NODE;
@@ -2631,25 +3165,10 @@ typedef struct _PH_MIP_GRAPHS_SECTION
     HWND TreeNewHandle;
 
     PPH_LIST NodeList;
+    PPH_TREENEW_NODE OverviewRows[MaxMipGraphRowKind];
 
-    HDC GraphContext;
-    HBITMAP GraphBitmap;
-    HBITMAP GraphOldBitmap;
-    PVOID GraphBits;
-    LONG GraphContextWidth;
-    LONG GraphContextHeight;
+    PH_SI_GRAPH_BITMAP Graph;
 } PH_MIP_GRAPHS_SECTION, *PPH_MIP_GRAPHS_SECTION;
-
-static VOID PhMipGraphsEnsureGraphContext(
-    _In_ PPH_MIP_GRAPHS_SECTION GraphsSection,
-    _In_ HDC ReferenceHdc,
-    _In_ LONG Width,
-    _In_ LONG Height
-    );
-
-static VOID PhMipGraphsDeleteGraphContext(
-    _Inout_ PPH_MIP_GRAPHS_SECTION GraphsSection
-    );
 
 static VOID PhMipGraphsInvalidateStates(
     _In_ PPH_MIP_GRAPHS_SECTION GraphsSection,
@@ -2731,7 +3250,10 @@ static VOID PhpMipRefreshListAppearance(_In_ PPH_MINIINFO_LIST_SECTION ListSecti
     PhLayoutManagerUpdate(&ListSection->LayoutManager, PhGetWindowDpi(ListSection->DialogHandle));
     PhpMipLayoutListControl(ListSection);
     if (ListSection->Callback == PhMipGraphsListSectionCallback)
+    {
+        TreeNew_SetCursor(tree, PhMipFloatingBallAnchor ? PhLoadCursor(NULL, IDC_HAND) : NULL);
         PhMipGraphsUpdateRowHeight((PPH_MIP_GRAPHS_SECTION)ListSection->Context);
+    }
     else
         TreeNew_SetRowHeight(tree, PhMipCalculateRowHeight(ListSection->DialogHandle));
     TreeNew_AutoSizeColumn(tree, MIP_SINGLE_COLUMN_ID, TN_AUTOSIZE_REMAINING_SPACE);
@@ -2767,7 +3289,7 @@ PPH_MINIINFO_LIST_SECTION PhMipCreateListSection(
 
     memset(&section, 0, sizeof(PH_MINIINFO_SECTION));
     PhInitializeStringRefLongHint(&section.Name, Name);
-    section.Flags = PH_MINIINFO_SECTION_NO_UPPER_MARGINS;
+    section.Flags = PH_MINIINFO_SECTION_NO_UPPER_MARGINS | (Flags & PH_MINIINFO_SECTION_VISIBLE_ONLY);
     section.Callback = PhMipListSectionCallback;
     section.Context = listSection;
     listSection->Section = PhMipCreateSection(&section);
@@ -2786,7 +3308,7 @@ PPH_MINIINFO_LIST_SECTION PhMipCreateInternalListSection(
     memset(&listSection, 0, sizeof(PH_MINIINFO_LIST_SECTION));
     listSection.Callback = Callback;
 
-    return PhMipCreateListSection(Name, Flags, &listSection);
+    return PhMipCreateListSection(Name, Flags | PH_MINIINFO_SECTION_VISIBLE_ONLY, &listSection);
 }
 
 static BOOLEAN PhMipIsInternalListSection(
@@ -2800,35 +3322,43 @@ static BOOLEAN PhMipIsInternalListSection(
         ListSection->Callback == PhMipGraphsListSectionCallback;
 }
 
-static VOID PhMipClearInactiveInternalListSection(
-    _In_ PPH_MINIINFO_LIST_SECTION ListSection,
-    _In_ BOOLEAN Hidden
+static BOOLEAN PhMipIsListSectionActive(
+    _In_ PPH_MINIINFO_LIST_SECTION ListSection
+    )
+{
+    // Keep background ticks for plugins that did not opt into visible-only updates.
+    return PhMipContainerWindow && IsWindowVisible(PhMipContainerWindow) &&
+        (ListSection->Section == CurrentSection || !(ListSection->Section->Flags & PH_MINIINFO_SECTION_VISIBLE_ONLY));
+}
+
+static VOID PhMipClearInactiveListSection(
+    _In_ PPH_MINIINFO_LIST_SECTION ListSection
     )
 {
     HANDLE selectedProcessId;
     LARGE_INTEGER selectedCreateTime;
 
-    if (!PhMipIsInternalListSection(ListSection) || ListSection->SuspendUpdate != 0)
-        return;
-    if (!Hidden && ListSection->Section == CurrentSection &&
-        PhMipContainerWindow && IsWindowVisible(PhMipContainerWindow))
-        return;
-    // 历史图表使用自己的固定行，不持有进程分组
-    if (ListSection->Callback == PhMipGraphsListSectionCallback)
-        return;
-    if (!ListSection->ProcessGroupList && !ListSection->NodeList->Count)
-        return;
-    if (PhMipDeferUpdateIfWindowThreadMismatch(ListSection->TreeNewHandle))
+    if (ListSection->SuspendUpdate || !ListSection->NodeList->Count ||
+        PhMipDeferUpdateIfWindowThreadMismatch(ListSection->TreeNewHandle))
         return;
 
+    // A tree rebuild can reset selection. Preserve the instance identity, not a stale node.
     selectedProcessId = ListSection->SelectedRepresentativeProcessId;
     selectedCreateTime = ListSection->SelectedRepresentativeCreateTime;
     PhMipClearListSection(ListSection);
     if (ListSection->TreeNewHandle)
         TreeNew_NodesStructured(ListSection->TreeNewHandle);
-    // 清空隐藏行时保留实例身份，切回页面后仍按 PID 和创建时间恢复选择
     ListSection->SelectedRepresentativeProcessId = selectedProcessId;
     ListSection->SelectedRepresentativeCreateTime = selectedCreateTime;
+}
+
+static VOID PhMipResumeListSection(
+    _In_ PPH_MINIINFO_LIST_SECTION ListSection
+    )
+{
+    // The popup may have closed or changed sections inside a modal message loop.
+    if (--ListSection->SuspendUpdate == 0 && !PhMipIsListSectionActive(ListSection))
+        PhMipClearInactiveListSection(ListSection);
 }
 
 _Function_class_(PH_MINIINFO_SECTION_CALLBACK)
@@ -2859,49 +3389,22 @@ BOOLEAN PhMipListSectionCallback(
         }
         break;
     case MiniInfoTick:
-        if (listSection->SuspendUpdate == 0)
-        {
-            if (PhMipIsInternalListSection(listSection) &&
-                (Section != CurrentSection || !PhMipContainerWindow || !IsWindowVisible(PhMipContainerWindow)))
-            {
-                // 未显示的内置页面无需重复枚举、分组、排序或更新标题
-                PhMipClearInactiveInternalListSection(listSection, FALSE);
-            }
-            else
-            {
-                PhMipTickListSection(listSection);
-            }
-        }
+        if (listSection->SuspendUpdate)
+            break;
+
+        if (PhMipIsListSectionActive(listSection))
+            PhMipTickListSection(listSection);
+        else
+            PhMipClearInactiveListSection(listSection);
         break;
     case MiniInfoSectionChanging:
-        PhMipClearInactiveInternalListSection(listSection, FALSE);
+        if (Section->Flags & PH_MINIINFO_SECTION_VISIBLE_ONLY)
+            PhMipClearInactiveListSection(listSection);
         break;
     case MiniInfoShowing:
-        {
-            listSection->Callback(listSection, MiListSectionShowing, Parameter1, Parameter2);
-
-            if (!Parameter1) // Showing
-            {
-                if (PhMipIsInternalListSection(listSection))
-                {
-                    // 隐藏通知可能先于窗口可见标志更新，以通知本身为准
-                    PhMipClearInactiveInternalListSection(listSection, TRUE);
-                    break;
-                }
-
-                // We don't want to hold process item references while the mini info window
-                // is hidden.
-                if (PhMipDeferUpdateIfWindowThreadMismatch(listSection->TreeNewHandle))
-                    break;
-
-                PhMipClearListSection(listSection);
-
-                if (listSection->TreeNewHandle)
-                {
-                    TreeNew_NodesStructured(listSection->TreeNewHandle);
-                }
-            }
-        }
+        listSection->Callback(listSection, MiListSectionShowing, Parameter1, Parameter2);
+        if (!Parameter1)
+            PhMipClearInactiveListSection(listSection);
         break;
     case MiniInfoCreateDialog:
         {
@@ -2966,7 +3469,9 @@ INT_PTR CALLBACK PhMipListSectionDialogProc(
 
             listSection->Callback(listSection, MiListSectionDialogCreated, hwndDlg, NULL);
             PhpMipRefreshListAppearance(listSection);
-            PhMipTickListSection(listSection);
+            // The coalesced show/section update will populate visible lists once.
+            if (!(listSection->Section->Flags & PH_MINIINFO_SECTION_VISIBLE_ONLY))
+                PhMipTickListSection(listSection);
         }
         break;
     case WM_DESTROY:
@@ -3036,8 +3541,9 @@ VOID PhMipTickListSection(
     _In_ PPH_MINIINFO_LIST_SECTION ListSection
     )
 {
-    ULONG i;
-    PPH_MIP_GROUP_NODE node;
+    PPH_LIST groups;
+    PPH_LIST nodes = ListSection->NodeList;
+    BOOLEAN visibleOnly = !!(ListSection->Section->Flags & PH_MINIINFO_SECTION_VISIBLE_ONLY);
     PH_MINIINFO_LIST_SECTION_ASSIGN_SORT_DATA assignSortData;
 
     if (PhMipDeferUpdateIfWindowThreadMismatch(ListSection->TreeNewHandle))
@@ -3052,29 +3558,66 @@ VOID PhMipTickListSection(
 
     PhMipClearListSection(ListSection);
 
-    ListSection->ProcessGroupList = PhCreateProcessGroupList(
+    groups = PhCreateProcessGroupList(
         PhMipListSectionSortFunction,
         ListSection,
         PhGetProcessGrouping() ? ULONG_MAX : MIP_MAX_PROCESS_GROUPS,
-        0
+        visibleOnly ? PH_GROUP_PROCESSES_DEFER_WINDOWS : 0
         );
 
-    if (!ListSection->ProcessGroupList)
-        return;
-
-    for (i = 0; i < ListSection->ProcessGroupList->Count; i++)
+    if (!groups)
     {
-        node = PhMipAddGroupNode(ListSection, ListSection->ProcessGroupList->Items[i]);
+        if (ListSection->TreeNewHandle)
+            TreeNew_NodesStructured(ListSection->TreeNewHandle);
+        return;
+    }
+
+    for (ULONG i = 0; i < groups->Count; i++)
+    {
+        PPH_MIP_GROUP_NODE node = PhMipAddGroupNode(ListSection, groups->Items[i]);
+
+        assignSortData.ProcessGroup = node->ProcessGroup;
+        assignSortData.SortData = &node->SortData;
+        ListSection->Callback(ListSection, MiListSectionAssignSortData, &assignSortData, NULL);
+    }
+
+    if (visibleOnly)
+    {
+        PH_MINIINFO_LIST_SECTION_SORT_LIST sortList = { nodes };
+
+        // Rank complete application totals before dropping any references.
+        if (nodes->Count > 1)
+            ListSection->Callback(ListSection, MiListSectionSortGroupList, &sortList, NULL);
+        while (nodes->Count > MIP_MAX_PROCESS_GROUPS)
+            PhMipDestroyGroupNode(nodes->Items[--nodes->Count]);
+
+        // Reuse the temporary list to look up windows only for the winners.
+        groups->Count = nodes->Count;
+        for (ULONG i = 0; i < nodes->Count; i++)
+            groups->Items[i] = ((PPH_MIP_GROUP_NODE)nodes->Items[i])->ProcessGroup;
+        PhQueryProcessGroupWindows(groups);
+    }
+    PhDereferenceObject(groups); // Each node owns its group.
+
+    for (ULONG i = 0; i < nodes->Count; i++)
+    {
+        PPH_MIP_GROUP_NODE node = nodes->Items[i];
+        PPH_PROCESS_ITEM process = node->ProcessGroup->Representative;
+        HWND windowHandle = node->ProcessGroup->WindowHandle;
+
+        node->RepresentativeProcessId = process->ProcessId;
+        node->RepresentativeCreateTime = process->CreateTime;
+        node->RepresentativeIsTerminated = !!(process->State & PH_PROCESS_ITEM_REMOVED);
+
+        // Only query windows belonging to retained groups. Ghost windows are excluded.
+        node->RepresentativeIsHung = windowHandle && IsHungAppWindow(windowHandle) &&
+            !PhHungWindowFromGhostWindow(windowHandle);
 
         if (node->RepresentativeProcessId == ListSection->SelectedRepresentativeProcessId &&
             node->RepresentativeCreateTime.QuadPart == ListSection->SelectedRepresentativeCreateTime.QuadPart)
         {
             node->Node.Selected = TRUE;
         }
-
-        assignSortData.ProcessGroup = node->ProcessGroup;
-        assignSortData.SortData = &node->SortData;
-        ListSection->Callback(ListSection, MiListSectionAssignSortData, &assignSortData, NULL);
     }
 
     if (ListSection->TreeNewHandle)
@@ -3090,12 +3633,6 @@ VOID PhMipClearListSection(
     _In_ PPH_MINIINFO_LIST_SECTION ListSection
     )
 {
-    if (ListSection->ProcessGroupList)
-    {
-        PhFreeProcessGroupList(ListSection->ProcessGroupList);
-        ListSection->ProcessGroupList = NULL;
-    }
-
     for (ULONG i = 0; i < ListSection->NodeList->Count; i++)
         PhMipDestroyGroupNode(ListSection->NodeList->Items[i]);
 
@@ -3114,8 +3651,13 @@ LONG PhMipCalculateRowHeight(
 
     if (PhMipFloatingBallAnchor)
     {
-        LONG textHeight = PhMipFloatingBallFont ? PhMipFloatingBallFontHeight : CurrentParameters.FontHeight;
+        PPH_MINIINFO_LIST_SECTION listSection = PhGetWindowContext(WindowHandle, PH_WINDOW_CONTEXT_DEFAULT);
+        LONG textHeight = PhMipFloatingBallFont ? PhMipFloatingBallFontHeight : (LONG)CurrentParameters.FontHeight;
         LONG valueHeight = PhMipFloatingBallValueFont ? PhMipFloatingBallValueLineHeight : textHeight;
+
+        // Plugin sections own both text lines. Compact only our built-in lists.
+        if (listSection && PhMipIsInternalListSection(listSection))
+            return max(PhScaleToDisplay(34, dpiValue), textHeight + PhScaleToDisplay(12, dpiValue));
 
         return max(PhScaleToDisplay(48, dpiValue),
             max(textHeight, valueHeight) + textHeight + PhScaleToDisplay(8, dpiValue) * 2 +
@@ -3136,26 +3678,10 @@ PPH_MIP_GROUP_NODE PhMipAddGroupNode(
 {
     PPH_MIP_GROUP_NODE node;
 
-    node = PhAllocate(sizeof(PH_MIP_GROUP_NODE));
-    memset(node, 0, sizeof(PH_MIP_GROUP_NODE));
+    node = PhAllocateZero(sizeof(PH_MIP_GROUP_NODE));
 
     PhInitializeTreeNewNode(&node->Node);
     node->ProcessGroup = ProcessGroup;
-    node->RepresentativeProcessId = ProcessGroup->Representative->ProcessId;
-    node->RepresentativeCreateTime = ProcessGroup->Representative->CreateTime;
-    node->RepresentativeIsHung = ProcessGroup->WindowHandle && IsHungAppWindow(ProcessGroup->WindowHandle);
-
-    if (node->RepresentativeIsHung)
-    {
-        // Make sure this is a real hung window, not a ghost window.
-        if (PhHungWindowFromGhostWindow(ProcessGroup->WindowHandle))
-            node->RepresentativeIsHung = FALSE;
-    }
-
-    if (FlagOn(ProcessGroup->Representative->State, PH_PROCESS_ITEM_REMOVED))
-    {
-        node->RepresentativeIsTerminated = TRUE;
-    }
 
     PhAddItemList(ListSection->NodeList, node);
 
@@ -3167,6 +3693,7 @@ VOID PhMipDestroyGroupNode(
     )
 {
     PhClearReference(&Node->TooltipText);
+    PhFreeProcessGroup(Node->ProcessGroup);
     PhFree(Node);
 }
 
@@ -3205,6 +3732,71 @@ static BOOLEAN PhpMipIsSharedHostDisplayGroup(
         PhStartsWithString2(ProcessGroup->ApplicationKey, L"host-image:", TRUE);
 }
 
+static VOID PhpMipDrawGroupCount(
+    _In_ HDC Dc,
+    _Inout_ PRECT TitleRect,
+    _In_ PPH_STRING Title,
+    _In_ ULONG Count,
+    _In_ COLORREF Color,
+    _In_ LONG Dpi
+    )
+{
+    PH_FORMAT format[3];
+    WCHAR buffer[16];
+    SIZE_T length;
+    SIZE number, title;
+    LONG gap = PhScaleToDisplay(6, Dpi);
+    RECT suffix = *TitleRect;
+
+    PhInitFormatC(&format[0], L'(');
+    PhInitFormatU(&format[1], Count);
+    PhInitFormatC(&format[2], L')');
+    if (!PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), &length))
+        return;
+
+    length = length / sizeof(WCHAR) - 1;
+    if (!GetTextExtentPoint32(Dc, buffer, (INT)length, &number) ||
+        !GetTextExtentPoint32(Dc, Title->Buffer, (INT)(Title->Length / sizeof(WCHAR)), &title) ||
+        TitleRect->right - TitleRect->left < number.cx + gap + PhScaleToDisplay(36, Dpi))
+        return;
+
+    TitleRect->right -= number.cx + gap;
+    suffix.left = min(TitleRect->left + title.cx, TitleRect->right) + gap;
+    SetTextColor(Dc, Color);
+    DrawText(Dc, buffer, (INT)length, &suffix, DT_SINGLELINE | DT_NOPREFIX | DT_VCENTER);
+}
+
+// Use the same borrowed name for drawing, keyboard search and the tooltip.
+static PPH_STRING PhpMipGroupName(_In_ PPH_MIP_GROUP_NODE Node)
+{
+    PPH_PROCESS_ITEM process = Node->ProcessGroup->Representative;
+
+    if (!PhIsNullOrEmptyString(Node->ProcessGroup->ApplicationName))
+        return Node->ProcessGroup->ApplicationName;
+    if (!PhIsNullOrEmptyString(process->VersionInfo.FileDescription))
+        return process->VersionInfo.FileDescription;
+    return process->ProcessName;
+}
+
+static BOOLEAN PhpMipHitProcessMenu(
+    _In_ HWND Tree,
+    _In_ PPH_TREENEW_MOUSE_EVENT Mouse
+    )
+{
+    PH_TREENEW_VIEW_PARTS view = { 0 };
+    PPH_MINIINFO_LIST_SECTION list = PhpMipCurrentResource();
+    LONG right;
+
+    if (!PhMipFloatingBallAnchor || !Mouse || !Mouse->Node || !list || list->TreeNewHandle != Tree ||
+        (Mouse->KeyFlags & (MK_CONTROL | MK_SHIFT)))
+        return FALSE;
+
+    TreeNew_GetViewParts(Tree, &view);
+    right = view.NormalLeft + view.NormalWidth - view.HScrollPosition;
+    return Mouse->Location.x >= right - PhScaleToDisplay(MIP_FLOATING_BALL_MENU_WIDTH, PhGetWindowDpi(Tree)) &&
+        Mouse->Location.x < right;
+}
+
 BOOLEAN PhMipListSectionTreeNewCallback(
     _In_ HWND WindowHandle,
     _In_ PH_TREENEW_MESSAGE Message,
@@ -3214,21 +3806,42 @@ BOOLEAN PhMipListSectionTreeNewCallback(
     )
 {
     PPH_MINIINFO_LIST_SECTION listSection = Context;
+    // TreeNew caches tooltips by row index. A live sort can put a different
+    // process under a stationary pointer before the next mouse message.
+    static HWND tooltipTree;
+    static ULONG tooltipRow;
+    static HANDLE tooltipProcessId;
+    static LARGE_INTEGER tooltipCreateTime;
 
     switch (Message)
     {
     case TreeNewGetChildren:
         {
             PPH_TREENEW_GET_CHILDREN getChildren = Parameter1;
-            PH_MINIINFO_LIST_SECTION_SORT_LIST sortList;
 
             if (!getChildren->Node)
             {
+                if (!(listSection->Section->Flags & PH_MINIINFO_SECTION_VISIBLE_ONLY))
+                {
+                    PH_MINIINFO_LIST_SECTION_SORT_LIST sortList = { listSection->NodeList };
+
+                    listSection->Callback(listSection, MiListSectionSortGroupList, &sortList, NULL);
+                }
                 getChildren->Children = (PPH_TREENEW_NODE *)listSection->NodeList->Items;
                 getChildren->NumberOfChildren = min(listSection->NodeList->Count, MIP_MAX_PROCESS_GROUPS);
 
-                sortList.List = listSection->NodeList;
-                listSection->Callback(listSection, MiListSectionSortGroupList, &sortList, NULL);
+                if (tooltipTree == WindowHandle)
+                {
+                    PPH_MIP_GROUP_NODE hovered = tooltipRow < getChildren->NumberOfChildren ?
+                        listSection->NodeList->Items[tooltipRow] : NULL;
+
+                    if (!hovered || hovered->RepresentativeProcessId != tooltipProcessId ||
+                        hovered->RepresentativeCreateTime.QuadPart != tooltipCreateTime.QuadPart)
+                    {
+                        tooltipTree = NULL;
+                        SendMessage(TreeNew_GetTooltips(WindowHandle), TTM_POP, 0, 0);
+                    }
+                }
             }
         }
         return TRUE;
@@ -3236,6 +3849,18 @@ BOOLEAN PhMipListSectionTreeNewCallback(
         {
             PPH_TREENEW_IS_LEAF isLeaf = Parameter1;
             isLeaf->IsLeaf = TRUE;
+        }
+        return TRUE;
+    case TreeNewGetCellText:
+        {
+            PPH_TREENEW_GET_CELL_TEXT cell = Parameter1;
+            PPH_STRING name;
+
+            if (!PhMipFloatingBallAnchor || !cell->Node || !PhMipIsInternalListSection(listSection))
+                return FALSE;
+
+            name = PhpMipGroupName((PPH_MIP_GROUP_NODE)cell->Node);
+            cell->Text = PhGetStringRef(name);
         }
         return TRUE;
     case TreeNewGetNodeColor:
@@ -3258,7 +3883,6 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             HDC hdc = customDraw->Dc;
             RECT rect = customDraw->CellRect;
             ULONG baseTextFlags = DT_NOPREFIX | DT_VCENTER | DT_SINGLELINE;
-            HICON icon;
             COLORREF originalTextColor;
             RECT topRect;
             RECT bottomRect;
@@ -3273,8 +3897,8 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             LONG cellPadding;
             LONG fontHeight;
             LONG valueHeight;
-            COLORREF metricColor = 0;
             BOOLEAN attached = PhMipFloatingBallAnchor != NULL;
+            BOOLEAN compact = attached && PhMipIsInternalListSection(listSection);
             PH_MIP_FLOATING_COLORS colors = { 0 };
             INT savedDc = SaveDC(hdc);
 
@@ -3286,77 +3910,56 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             valueHeight = attached && PhMipFloatingBallValueFont ? PhMipFloatingBallValueLineHeight : fontHeight;
             width = attached ? PhScaleToDisplay(MIP_FLOATING_BALL_ICON_SIZE, dpiValue) : PhGetSystemMetrics(SM_CXICON, dpiValue);
             height = attached ? width : PhGetSystemMetrics(SM_CYICON, dpiValue);
-            // Share the card's inset and content padding so icon/graph starts
-            // and numeric right edges line up across the detail pages.
-            iconPadding = attached ? PhScaleToDisplay(MIP_FLOATING_BALL_CARD_INSET, dpiValue) +
-                PhScaleToDisplay(MIP_FLOATING_BALL_CONTENT_PADDING, dpiValue) : PhScaleToDisplay(MIP_ICON_PADDING, dpiValue);
+            iconPadding = PhScaleToDisplay(attached ? MIP_FLOATING_BALL_CONTENT_PADDING : MIP_ICON_PADDING, dpiValue);
             cellPadding = attached ? iconPadding : PhScaleToDisplay(MIP_CELL_PADDING, dpiValue);
             if (attached)
             {
-                RECT card = rect;
-
                 PhpMipGetFloatingBallColors(&colors);
-                if (listSection->Callback == PhMipCpuListSectionCallback)
-                    metricColor = colors.Cpu;
-                else if (listSection->Callback == PhMipCommitListSectionCallback ||
-                    listSection->Callback == PhMipPhysicalListSectionCallback)
-                    metricColor = colors.Memory;
-                else if (listSection->Callback == PhMipIoListSectionCallback)
-                    metricColor = colors.Io;
-                else
-                    metricColor = colors.Accent;
-                SetDCBrushColor(hdc, colors.Background);
-                FillRect(hdc, &card, PhGetStockBrush(DC_BRUSH));
-                InflateRect(&card, -PhScaleToDisplay(MIP_FLOATING_BALL_CARD_INSET, dpiValue), -PhScaleToDisplay(2, dpiValue));
-                if (node->Node.Selected)
-                {
-                    SelectBrush(hdc, PhGetStockBrush(DC_BRUSH));
-                    SelectPen(hdc, GetStockObject(GetFocus() == WindowHandle ? DC_PEN : NULL_PEN));
-                    SetDCPenColor(hdc, colors.HighContrast ? GetSysColor(COLOR_HIGHLIGHTTEXT) : colors.Accent);
-                    SetDCBrushColor(hdc, colors.HighContrast ? GetSysColor(COLOR_HIGHLIGHT) :
-                        PhpMipBlendColor(colors.Background, colors.Accent, 24));
-                    if (colors.HighContrast)
-                    {
-                        Rectangle(hdc, card.left, card.top, card.right, card.bottom);
-                    }
-                    else
-                    {
-                        RECT indicator = card;
-
-                        RoundRect(hdc, card.left, card.top, card.right, card.bottom,
-                            PhScaleToDisplay(8, dpiValue), PhScaleToDisplay(8, dpiValue));
-                        indicator.top += PhScaleToDisplay(8, dpiValue);
-                        indicator.bottom -= PhScaleToDisplay(8, dpiValue);
-                        indicator.right = indicator.left + max(PhScaleToDisplay(2, dpiValue), 1);
-                        SetDCBrushColor(hdc, colors.Accent);
-                        FillRect(hdc, &indicator, PhGetStockBrush(DC_BRUSH));
-                    }
-                }
-                else
-                {
-                    // Quiet separators replace a border and shaded card around every process.
-                    RECT separator = rect;
-
-                    separator.left += iconPadding + width + PhScaleToDisplay(MIP_FLOATING_BALL_ICON_GAP, dpiValue);
-                    separator.right -= cellPadding;
-                    separator.top = separator.bottom - max(PhScaleToDisplay(1, dpiValue), 1);
-                    SetDCBrushColor(hdc, colors.HighContrast ? colors.Border :
-                        PhpMipBlendColor(colors.Background, colors.Text, 16));
-                    FillRect(hdc, &separator, PhGetStockBrush(DC_BRUSH));
-                }
-                SetTextColor(hdc, colors.HighContrast && node->Node.Selected ? GetSysColor(COLOR_HIGHLIGHTTEXT) : colors.Text);
+                PhpMipDrawFloatingRow(customDraw, &colors);
+                SetTextColor(hdc, colors.Text);
                 SetBkMode(hdc, TRANSPARENT);
             }
 
             rect.left += iconPadding;
-            rect.top += attached ? PhScaleToDisplay(8, dpiValue) : iconPadding;
-            rect.right -= cellPadding;
-            rect.bottom -= attached ? PhScaleToDisplay(8, dpiValue) : cellPadding;
+            if (compact)
+            {
+                RECT menu = rect;
+                menu.left = menu.right - PhScaleToDisplay(MIP_FLOATING_BALL_MENU_WIDTH, dpiValue);
+                rect.right = menu.left;
 
-            icon = PhGetImageListIcon(processItem->LargeIconIndex, TRUE);
-            DrawIconEx(hdc, rect.left, attached ? rect.top + max((rect.bottom - rect.top - height) / 2, 0) : rect.top,
-                icon, width, height, 0, NULL, DI_NORMAL);
-            DestroyIcon(icon);
+                if (node->Node.Selected || (customDraw->Flags & TN_CUSTOMDRAW_HOT) || colors.HighContrast)
+                {
+                    if (PhMipSymbolFont)
+                        PhpMipDrawSymbol(hdc, L'\xe712', &menu, colors.SecondaryText);
+                    else
+                    {
+                        SelectFont(hdc, PhMipFloatingBallTitleFont ? PhMipFloatingBallTitleFont : CurrentParameters.Font);
+                        DrawText(hdc, L"\u2026", 1, &menu, DT_NOPREFIX | DT_VCENTER | DT_CENTER | DT_SINGLELINE);
+                    }
+                    SetTextColor(hdc, colors.Text);
+                }
+            }
+            else
+                rect.right -= cellPadding;
+            if (!compact)
+            {
+                rect.top += attached ? PhScaleToDisplay(8, dpiValue) : iconPadding;
+                rect.bottom -= attached ? PhScaleToDisplay(8, dpiValue) : cellPadding;
+            }
+
+            if (!attached || !PhImageListDrawEx(PhProcessLargeImageList, (LONG)processItem->LargeIconIndex,
+                hdc, rect.left, rect.top + max((rect.bottom - rect.top - height) / 2, 0),
+                width, height, CLR_NONE, CLR_NONE, ILD_TRANSPARENT | ILD_SCALE, ILS_NORMAL))
+            {
+                HICON icon = PhGetImageListIcon(processItem->LargeIconIndex, TRUE);
+
+                if (icon)
+                {
+                    DrawIconEx(hdc, rect.left, attached ? rect.top + max((rect.bottom - rect.top - height) / 2, 0) : rect.top,
+                        icon, width, height, 0, NULL, DI_NORMAL);
+                    DestroyIcon(icon);
+                }
+            }
 
             rect.left += attached ? width + PhScaleToDisplay(MIP_FLOATING_BALL_ICON_GAP, dpiValue) :
                 (cellPadding - iconPadding) + width + cellPadding;
@@ -3369,7 +3972,8 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             // Usage text
 
             topRect = rect;
-            topRect.bottom = topRect.top + max(fontHeight, valueHeight);
+            if (!compact)
+                topRect.bottom = topRect.top + max(fontHeight, valueHeight);
             bottomRect = rect;
             bottomRect.top = bottomRect.bottom - fontHeight;
 
@@ -3377,7 +3981,7 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             getUsageText.SortData = &node->SortData;
             getUsageText.Line1 = NULL;
             getUsageText.Line2 = NULL;
-            getUsageText.Line1Color = attached && !node->Node.Selected ? metricColor : originalTextColor;
+            getUsageText.Line1Color = attached && !compact && !node->Node.Selected ? colors.Accent : originalTextColor;
             getUsageText.Line2Color = attached && !node->Node.Selected ? colors.SecondaryText : originalTextColor;
 
             if (listSection->Callback(listSection, MiListSectionGetUsageText, &getUsageText, NULL))
@@ -3400,30 +4004,36 @@ BOOLEAN PhMipListSectionTreeNewCallback(
                 }
 
                 // Top
-                if (attached && PhMipFloatingBallValueFont)
+                if (compact && PhMipFloatingBallTitleFont)
+                    SelectFont(hdc, PhMipFloatingBallTitleFont);
+                else if (attached && PhMipFloatingBallValueFont)
                     SelectFont(hdc, PhMipFloatingBallValueFont);
                 text = PhGetStringRef(getUsageText.Line1);
-                GetTextExtentPoint32(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textSize);
-                usageTextTopWidth = attached ? min(textSize.cx, max((rect.right - rect.left) / 2, 0)) : textSize.cx;
-                textRect = topRect;
-                if (attached)
-                    PhpMipAlignFloatingBallTextRect(&textRect, TRUE);
-                textRect.left = textRect.right - usageTextTopWidth;
-                SetTextColor(hdc, getUsageText.Line1Color);
-                DrawText(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textRect,
-                    baseTextFlags | DT_RIGHT | (attached ? DT_END_ELLIPSIS : 0));
+                if (text.Length && GetTextExtentPoint32(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textSize))
+                {
+                    usageTextTopWidth = attached ? min(textSize.cx, max((rect.right - rect.left) / 2, 0)) : textSize.cx;
+                    textRect = topRect;
+                    if (attached && !compact)
+                        PhpMipAlignFloatingBallTextRect(&textRect, TRUE);
+                    textRect.left = textRect.right - usageTextTopWidth;
+                    SetTextColor(hdc, getUsageText.Line1Color);
+                    DrawText(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textRect,
+                        baseTextFlags | DT_RIGHT | (attached ? DT_END_ELLIPSIS : 0));
+                }
                 PhClearReference(&getUsageText.Line1);
 
                 // Bottom
                 SelectFont(hdc, attached && PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font);
                 text = PhGetStringRef(getUsageText.Line2);
-                GetTextExtentPoint32(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textSize);
-                usageTextBottomWidth = attached ? min(textSize.cx, max((rect.right - rect.left) / 2, 0)) : textSize.cx;
-                textRect = bottomRect;
-                textRect.left = textRect.right - usageTextBottomWidth;
-                SetTextColor(hdc, getUsageText.Line2Color);
-                DrawText(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textRect,
-                    baseTextFlags | DT_RIGHT | (attached ? DT_END_ELLIPSIS : 0));
+                if (text.Length && GetTextExtentPoint32(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textSize))
+                {
+                    usageTextBottomWidth = attached ? min(textSize.cx, max((rect.right - rect.left) / 2, 0)) : textSize.cx;
+                    textRect = bottomRect;
+                    textRect.left = textRect.right - usageTextBottomWidth;
+                    SetTextColor(hdc, getUsageText.Line2Color);
+                    DrawText(hdc, text.Buffer, (ULONG)text.Length / sizeof(WCHAR), &textRect,
+                        baseTextFlags | DT_RIGHT | (attached ? DT_END_ELLIPSIS : 0));
+                }
                 PhClearReference(&getUsageText.Line2);
             }
 
@@ -3432,14 +4042,13 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             getTitleText.ProcessGroup = node->ProcessGroup;
             getTitleText.SortData = &node->SortData;
 
-            if (!PhIsNullOrEmptyString(node->ProcessGroup->ApplicationName))
-                PhSetReference(&getTitleText.Title, node->ProcessGroup->ApplicationName);
-            else if (!PhIsNullOrEmptyString(processItem->VersionInfo.FileDescription))
-                PhSetReference(&getTitleText.Title, processItem->VersionInfo.FileDescription);
-            else
-                PhSetReference(&getTitleText.Title, processItem->ProcessName);
+            PhSetReference(&getTitleText.Title, PhpMipGroupName(node));
 
-            if (node->ProcessGroup->Processes->Count == 1)
+            if (compact)
+            {
+                getTitleText.Subtitle = NULL;
+            }
+            else if (node->ProcessGroup->Processes->Count == 1)
             {
                 PhSetReference(&getTitleText.Subtitle, processItem->ProcessName);
             }
@@ -3463,7 +4072,8 @@ BOOLEAN PhMipListSectionTreeNewCallback(
                 PH_STRINGREF displayPrefix = PhLocalizeStringRef(&hungPrefix);
 
                 PhMoveReference(&getTitleText.Title, PhConcatStringRef2(&displayPrefix, &getTitleText.Title->sr));
-                getTitleText.TitleColor = RGB(0xff, 0x00, 0x00);
+                getTitleText.TitleColor = compact ? PhGetUiMetricColor(PhUiMetricCritical,
+                    GetGValue(colors.Background) < 128, colors.HighContrast) : RGB(0xff, 0x00, 0x00);
             }
 
             if (node->RepresentativeIsTerminated)
@@ -3472,7 +4082,7 @@ BOOLEAN PhMipListSectionTreeNewCallback(
                 PH_STRINGREF displayPrefix = PhLocalizeStringRef(&terminatedPrefix);
 
                 PhMoveReference(&getTitleText.Title, PhConcatStringRef2(&displayPrefix, &getTitleText.Title->sr));
-                getTitleText.TitleColor = RGB(0xA9, 0xA9, 0xA9);
+                getTitleText.TitleColor = compact ? colors.SecondaryText : RGB(0xA9, 0xA9, 0xA9);
             }
 
             listSection->Callback(listSection, MiListSectionGetTitleText, &getTitleText, NULL);
@@ -3488,11 +4098,15 @@ BOOLEAN PhMipListSectionTreeNewCallback(
                 RECT textRect;
 
                 textRect = topRect;
-                if (attached)
+                if (attached && !compact)
                     PhpMipAlignFloatingBallTextRect(&textRect, FALSE);
                 textRect.right -= usageTextTopWidth + (attached ? PhScaleToDisplay(8, dpiValue) : MIP_INNER_PADDING);
                 textRect.right = max(textRect.right, textRect.left);
-                SelectFont(hdc, attached && PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font);
+                if (attached && !compact && PhMipFloatingBallTitleFont)
+                    SelectFont(hdc, PhMipFloatingBallTitleFont);
+                if (compact && node->ProcessGroup->Processes->Count > 1)
+                    PhpMipDrawGroupCount(hdc, &textRect, getTitleText.Title, node->ProcessGroup->Processes->Count,
+                        colors.SecondaryText, dpiValue);
                 SetTextColor(hdc, getTitleText.TitleColor);
                 DrawText(
                     hdc,
@@ -3531,17 +4145,21 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             PPH_TREENEW_GET_CELL_TOOLTIP getCellTooltip = Parameter1;
             PPH_MIP_GROUP_NODE node = (PPH_MIP_GROUP_NODE)getCellTooltip->Node;
 
-            // This is useless most of the time because the tooltip doesn't display unless the window is active.
-            // TODO: Find a way to make the tooltip display all the time.
+            if (!PhMipFloatingBallAnchor || !PhEnableTooltipSupport || !PhMipIsInternalListSection(listSection) || !node)
+                return FALSE;
 
             if (!node->TooltipText)
                 node->TooltipText = PhMipGetGroupNodeTooltip(listSection, node);
 
             if (!PhIsNullOrEmptyString(node->TooltipText))
             {
+                tooltipTree = WindowHandle;
+                tooltipRow = node->Node.Index;
+                tooltipProcessId = node->RepresentativeProcessId;
+                tooltipCreateTime = node->RepresentativeCreateTime;
                 getCellTooltip->Text = node->TooltipText->sr;
                 getCellTooltip->Unfolding = FALSE;
-                getCellTooltip->MaximumWidth = ULONG_MAX;
+                getCellTooltip->MaximumWidth = PhScaleToDisplay(360, PhGetWindowDpi(WindowHandle));
             }
             else
             {
@@ -3551,23 +4169,10 @@ BOOLEAN PhMipListSectionTreeNewCallback(
         return TRUE;
     case TreeNewSelectionChanged:
         {
-            ULONG i;
-            PPH_MIP_GROUP_NODE node;
+            PPH_MIP_GROUP_NODE node = PhMipGetSelectedGroupNode(listSection);
 
-            listSection->SelectedRepresentativeProcessId = NULL;
-            listSection->SelectedRepresentativeCreateTime.QuadPart = 0;
-
-            for (i = 0; i < listSection->NodeList->Count; i++)
-            {
-                node = listSection->NodeList->Items[i];
-
-                if (node->Node.Selected)
-                {
-                    listSection->SelectedRepresentativeProcessId = node->RepresentativeProcessId;
-                    listSection->SelectedRepresentativeCreateTime = node->RepresentativeCreateTime;
-                    break;
-                }
-            }
+            listSection->SelectedRepresentativeProcessId = node ? node->RepresentativeProcessId : NULL;
+            listSection->SelectedRepresentativeCreateTime.QuadPart = node ? node->RepresentativeCreateTime.QuadPart : 0;
         }
         break;
     case TreeNewKeyDown:
@@ -3594,7 +4199,8 @@ BOOLEAN PhMipListSectionTreeNewCallback(
                     // Keep the popup alive without changing the user's manual pin preference.
                     PhMipBeginChildControlPin();
 
-                    if (node = PhMipGetSelectedGroupNode(listSection))
+                    node = PhMipGetSelectedGroupNode(listSection);
+                    if (node)
                     {
                         // A display-only host group has no representative action target
                         if (PhpMipIsSharedHostDisplayGroup(node->ProcessGroup))
@@ -3627,7 +4233,8 @@ BOOLEAN PhMipListSectionTreeNewCallback(
                     // Keep the popup alive without changing the user's manual pin preference.
                     PhMipBeginChildControlPin();
 
-                    if (node = PhMipGetSelectedGroupNode(listSection))
+                    node = PhMipGetSelectedGroupNode(listSection);
+                    if (node)
                     {
                         if (!PhGetKeyState(VK_CONTROL))
                         {
@@ -3657,7 +4264,7 @@ BOOLEAN PhMipListSectionTreeNewCallback(
                 break;
             }
 
-            listSection->SuspendUpdate--;
+            PhMipResumeListSection(listSection);
         }
         return TRUE;
     case TreeNewLeftClick:
@@ -3668,6 +4275,16 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             {
                 PhMipClearListSectionSelection(listSection);
             }
+            else if (PhpMipHitProcessMenu(WindowHandle, mouseEvent) &&
+                (PPH_MIP_GROUP_NODE)mouseEvent->Node == PhMipGetSelectedGroupNode(listSection))
+            {
+                // Reuse TreeNew's context-menu path, including the suspend/pin guards
+                // and plugin commands. Do not target a different row after a live sort.
+                POINT point = mouseEvent->Location;
+
+                if (ClientToScreen(WindowHandle, &point))
+                    SendMessage(WindowHandle, WM_CONTEXTMENU, (WPARAM)WindowHandle, MAKELPARAM(point.x, point.y));
+            }
         }
         break;
     case TreeNewLeftDoubleClick:
@@ -3675,11 +4292,11 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             PPH_TREENEW_MOUSE_EVENT mouseEvent = Parameter1;
             PPH_MIP_GROUP_NODE node = (PPH_MIP_GROUP_NODE)mouseEvent->Node;
 
-            if (node)
+            if (node && !PhpMipHitProcessMenu(WindowHandle, mouseEvent))
             {
                 listSection->SuspendUpdate++;
                 PhMipHandleListSectionCommand(listSection, node->ProcessGroup, ID_PROCESS_GOTOPROCESS);
-                listSection->SuspendUpdate--;
+                PhMipResumeListSection(listSection);
             }
         }
         break;
@@ -3693,7 +4310,7 @@ BOOLEAN PhMipListSectionTreeNewCallback(
             PhMipBeginChildControlPin();
             PhMipShowListSectionContextMenu(listSection, contextMenu);
             PhMipEndChildControlPin();
-            listSection->SuspendUpdate--;
+            PhMipResumeListSection(listSection);
         }
         break;
     }
@@ -3706,11 +4323,44 @@ PPH_STRING PhMipGetGroupNodeTooltip(
     _In_ PPH_MIP_GROUP_NODE Node
     )
 {
+    PPH_PROCESS_ITEM process = Node->ProcessGroup->Representative;
+    PPH_STRING name = PhpMipGroupName(Node);
+    PH_MINIINFO_LIST_SECTION_GET_USAGE_TEXT usage = { 0 };
     PH_STRING_BUILDER sb;
 
-    PhInitializeStringBuilder(&sb, 100);
+    PhInitializeStringBuilder(&sb, 128);
+    if (!PhIsNullOrEmptyString(name) && !PhEqualString(name, process->ProcessName, TRUE))
+    {
+        PhAppendStringBuilder(&sb, &name->sr);
+        PhAppendCharStringBuilder(&sb, L'\n');
+    }
 
-    // TODO
+    if (Node->ProcessGroup->Processes->Count > 1)
+    {
+        PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"%s (%u processes)"),
+            process->ProcessName->Buffer, Node->ProcessGroup->Processes->Count);
+    }
+    else
+        PhAppendStringBuilder(&sb, &process->ProcessName->sr);
+
+    // Use the row's sort sample even if automatic refresh is paused.
+    usage.ProcessGroup = Node->ProcessGroup;
+    usage.SortData = &Node->SortData;
+    ListSection->Callback(ListSection, MiListSectionGetUsageText, &usage, NULL);
+    if (!PhIsNullOrEmptyString(usage.Line1))
+    {
+        PhAppendCharStringBuilder(&sb, L'\n');
+        if (ListSection->Callback == PhMipPhysicalListSectionCallback)
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Working set"));
+        else if (ListSection->Callback == PhMipCommitListSectionCallback)
+            PhAppendStringBuilder2(&sb, PhLocalizeString(L"Private bytes"));
+        else
+            PhAppendStringBuilder(&sb, &ListSection->Section->Name);
+        PhAppendCharStringBuilder(&sb, L' ');
+        PhAppendStringBuilder(&sb, &usage.Line1->sr);
+    }
+    PhClearReference(&usage.Line1);
+    PhClearReference(&usage.Line2);
 
     return PhFinalStringBuilderString(&sb);
 }
@@ -3722,7 +4372,7 @@ PPH_MIP_GROUP_NODE PhMipGetSelectedGroupNode(
     ULONG i;
     PPH_MIP_GROUP_NODE node;
 
-    for (i = 0; i < ListSection->NodeList->Count; i++)
+    for (i = 0; i < min(ListSection->NodeList->Count, MIP_MAX_PROCESS_GROUPS); i++)
     {
         node = ListSection->NodeList->Items[i];
 
@@ -3755,7 +4405,7 @@ VOID PhMipShowListSectionContextMenu(
     if (!sharedHostDisplayGroup)
     {
         // TODO: If there are multiple processes, then create submenus for each process.
-        PhAddMiniProcessMenuItems(menu, ListSection->SelectedRepresentativeProcessId);
+        PhAddMiniProcessMenuItems(menu, selectedNode->RepresentativeProcessId);
         PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
     }
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PROCESS_GOTOPROCESS, PhLocalizeString(L"&Go to process"), NULL, NULL), ULONG_MAX);
@@ -3941,7 +4591,7 @@ BOOLEAN PhMipCpuListSectionCallback(
             processes = getUsageText->ProcessGroup->Processes;
             cpuUsage = *(PFLOAT)getUsageText->SortData->UserData * 100;
 
-            if (cpuUsage >= PhMaxPrecisionLimit)
+            if (cpuUsage >= PhMaxPrecisionLimit || (PhMipFloatingBallAnchor && cpuUsage == 0))
             {
                 // %.2f%%
                 PhInitFormatF(&format[0], cpuUsage, PhMaxPrecisionUnit);
@@ -4075,8 +4725,11 @@ BOOLEAN PhMipCommitListSectionCallback(
             privateBytes = *(PULONG64)getUsageText->SortData->UserData;
 
             PhMoveReference(&getUsageText->Line1, PhFormatSize(privateBytes, ULONG_MAX));
-            PhMoveReference(&getUsageText->Line2, PhCreateString(PhLocalizeString(L"Private bytes")));
-            getUsageText->Line2Color = GetSysColor(COLOR_GRAYTEXT);
+            if (!PhMipFloatingBallAnchor)
+            {
+                PhMoveReference(&getUsageText->Line2, PhCreateString(PhLocalizeString(L"Private bytes")));
+                getUsageText->Line2Color = GetSysColor(COLOR_GRAYTEXT);
+            }
         }
         return TRUE;
     }
@@ -4187,8 +4840,11 @@ BOOLEAN PhMipPhysicalListSectionCallback(
             privateBytes = *(PULONG64)getUsageText->SortData->UserData;
 
             PhMoveReference(&getUsageText->Line1, PhFormatSize(privateBytes, ULONG_MAX));
-            PhMoveReference(&getUsageText->Line2, PhCreateString(PhLocalizeString(L"Working set")));
-            getUsageText->Line2Color = GetSysColor(COLOR_GRAYTEXT);
+            if (!PhMipFloatingBallAnchor)
+            {
+                PhMoveReference(&getUsageText->Line2, PhCreateString(PhLocalizeString(L"Working set")));
+                getUsageText->Line2Color = GetSysColor(COLOR_GRAYTEXT);
+            }
         }
         return TRUE;
     }
@@ -4231,13 +4887,16 @@ BOOLEAN PhMipIoListSectionCallback(
     case MiListSectionTick:
         {
             PH_FORMAT format[6];
+            ULONG64 readBytes = PhIoReadDelta.Delta;
+            ULONG64 writeBytes = PhIoWriteDelta.Delta;
+            ULONG64 otherBytes = PhIoOtherDelta.Delta;
 
             PhInitFormatS(&format[0], PhLocalizeString(L"I/O    R: "));
-            PhInitFormatSizeWithPrecision(&format[1], PhIoReadDelta.Delta, 0);
+            PhInitFormatSizeWithPrecision(&format[1], readBytes, 0);
             PhInitFormatS(&format[2], PhLocalizeString(L"  W: "));
-            PhInitFormatSizeWithPrecision(&format[3], PhIoWriteDelta.Delta, 0);
+            PhInitFormatSizeWithPrecision(&format[3], writeBytes, 0);
             PhInitFormatS(&format[4], PhLocalizeString(L"  O: "));
-            PhInitFormatSizeWithPrecision(&format[5], PhIoOtherDelta.Delta, 0);
+            PhInitFormatSizeWithPrecision(&format[5], otherBytes, 0);
 
             ListSection->Section->Parameters->SetSectionText(ListSection->Section,
                 PH_AUTO(PhFormat(format, RTL_NUMBER_OF(format), 80)));
@@ -4348,68 +5007,6 @@ int __cdecl PhMipIoListSectionNodeCompareFunction(
     return uint64cmp(data2->UserData[0] + data2->UserData[1], data1->UserData[0] + data1->UserData[1]);
 }
 
-static VOID PhMipGraphsEnsureGraphContext(
-    _In_ PPH_MIP_GRAPHS_SECTION GraphsSection,
-    _In_ HDC ReferenceHdc,
-    _In_ LONG Width,
-    _In_ LONG Height
-    )
-{
-    if (GraphsSection->GraphContextWidth == Width && GraphsSection->GraphContextHeight == Height)
-        return;
-
-    PhMipGraphsDeleteGraphContext(GraphsSection);
-    GraphsSection->GraphContext = CreateCompatibleDC(ReferenceHdc);
-    if (!GraphsSection->GraphContext)
-        return;
-
-    GraphsSection->GraphBitmap = PhCreateDIBSection(ReferenceHdc, PHBF_DIB, Width, Height, &GraphsSection->GraphBits);
-    if (!GraphsSection->GraphBitmap || !GraphsSection->GraphBits)
-    {
-        PhMipGraphsDeleteGraphContext(GraphsSection);
-        return;
-    }
-
-    GraphsSection->GraphOldBitmap = SelectBitmap(GraphsSection->GraphContext, GraphsSection->GraphBitmap);
-    if (!GraphsSection->GraphOldBitmap || GraphsSection->GraphOldBitmap == (HBITMAP)HGDI_ERROR)
-    {
-        GraphsSection->GraphOldBitmap = NULL;
-        PhMipGraphsDeleteGraphContext(GraphsSection);
-        return;
-    }
-
-    // Cache the dimensions only when a retry at the same size can be skipped.
-    GraphsSection->GraphContextWidth = Width;
-    GraphsSection->GraphContextHeight = Height;
-}
-
-static VOID PhMipGraphsDeleteGraphContext(
-    _Inout_ PPH_MIP_GRAPHS_SECTION GraphsSection
-    )
-{
-    if (GraphsSection->GraphContext)
-    {
-        if (GraphsSection->GraphOldBitmap)
-        {
-            SelectBitmap(GraphsSection->GraphContext, GraphsSection->GraphOldBitmap);
-            GraphsSection->GraphOldBitmap = NULL;
-        }
-
-        if (GraphsSection->GraphBitmap)
-        {
-            DeleteBitmap(GraphsSection->GraphBitmap);
-            GraphsSection->GraphBitmap = NULL;
-        }
-
-        DeleteDC(GraphsSection->GraphContext);
-        GraphsSection->GraphContext = NULL;
-        GraphsSection->GraphBits = NULL;
-    }
-
-    GraphsSection->GraphContextWidth = 0;
-    GraphsSection->GraphContextHeight = 0;
-}
-
 static VOID PhMipGraphsInvalidateStates(
     _In_ PPH_MIP_GRAPHS_SECTION GraphsSection,
     _In_ BOOLEAN ReleaseBuffers
@@ -4460,6 +5057,12 @@ static VOID PhMipGraphsInitializeRows(
 
     for (ULONG i = 0; i < RTL_NUMBER_OF(rows); i++)
         PhAddItemList(GraphsSection->NodeList, PhMipGraphsCreateRowNode(&rows[i]));
+
+    // Match the floating tabs without reordering the tray panel's owning list.
+    GraphsSection->OverviewRows[0] = GraphsSection->NodeList->Items[MipGraphRowMiniInfoCpu];
+    GraphsSection->OverviewRows[1] = GraphsSection->NodeList->Items[MipGraphRowMiniInfoPhysical];
+    GraphsSection->OverviewRows[2] = GraphsSection->NodeList->Items[MipGraphRowMiniInfoCommit];
+    GraphsSection->OverviewRows[3] = GraphsSection->NodeList->Items[MipGraphRowMiniInfoIo];
 }
 
 static VOID PhMipGraphsDrawFadeOut(
@@ -4541,23 +5144,100 @@ static VOID PhMipGraphsUpdateRowHeight(
         return;
 
     rowHeight = (clientRect.bottom - clientRect.top) / (LONG)GraphsSection->NodeList->Count;
-    minimumRowHeight = PhMipCalculateRowHeight(GraphsSection->DialogHandle);
     if (PhMipFloatingBallAnchor)
-        minimumRowHeight = max(PhScaleToDisplay(72, PhGetWindowDpi(GraphsSection->DialogHandle)),
-            max(PhMipFloatingBallFont ? PhMipFloatingBallFontHeight : (LONG)CurrentParameters.FontHeight,
-                PhMipFloatingBallValueFont ? PhMipFloatingBallValueLineHeight : (LONG)CurrentParameters.FontHeight) +
-            PhScaleToDisplay(56, PhGetWindowDpi(GraphsSection->DialogHandle)));
+    {
+        LONG dpi = PhGetWindowDpi(GraphsSection->DialogHandle);
+        LONG lineHeight = PhMipFloatingBallValueFont ? PhMipFloatingBallValueLineHeight : (LONG)CurrentParameters.FontHeight;
+
+        minimumRowHeight = max(PhScaleToDisplay(48, dpi),
+            lineHeight + PhMipFloatingBallFontHeight + PhScaleToDisplay(8, dpi));
+    }
+    else
+    {
+        minimumRowHeight = PhMipCalculateRowHeight(GraphsSection->DialogHandle);
+    }
 
     TreeNew_SetRowHeight(GraphsSection->TreeNewHandle, max(rowHeight, minimumRowHeight));
     TreeNew_NodesStructured(GraphsSection->TreeNewHandle);
 }
 #endif
 
+static PPH_MIP_GRAPH_ROW_NODE PhpMipResourceNode(
+    _In_ PPH_MIP_GRAPHS_SECTION Graphs,
+    _In_ PPH_MINIINFO_LIST_SECTION List
+    )
+{
+    PH_MIP_GRAPH_ROW_KIND kind;
+
+    if (List->Callback == PhMipCpuListSectionCallback)
+        kind = MipGraphRowMiniInfoCpu;
+    else if (List->Callback == PhMipPhysicalListSectionCallback)
+        kind = MipGraphRowMiniInfoPhysical;
+    else if (List->Callback == PhMipCommitListSectionCallback)
+        kind = MipGraphRowMiniInfoCommit;
+    else
+        kind = MipGraphRowMiniInfoIo;
+
+    for (ULONG i = 0; i < Graphs->NodeList->Count; i++)
+    {
+        PPH_MIP_GRAPH_ROW_NODE node = Graphs->NodeList->Items[i];
+
+        if (node->Kind == kind)
+            return node;
+    }
+    return NULL;
+}
+
+// The overview and process headings share a sample and the same graph buffers.
+// Repainting a paused panel must not read newer provider values.
+static struct
+{
+    FLOAT CpuUsage;
+    ULONG CommittedPages;
+    ULONG CommitLimit;
+    ULONG PhysicalUsagePages;
+    ULONG TotalPages;
+    ULONG64 ReadOtherBytes;
+    ULONG64 WriteBytes;
+    ULONG Processes;
+    ULONG Threads;
+} PhMipGraphSample;
+
+static VOID PhMipGraphsCaptureSample(VOID)
+{
+    ULONG availablePages = PhPerfInformation.AvailablePages;
+
+    PhMipGraphSample.CpuUsage = PhCpuKernelUsage + PhCpuUserUsage;
+    PhMipGraphSample.CommittedPages = PhPerfInformation.CommittedPages;
+    PhMipGraphSample.CommitLimit = PhPerfInformation.CommitLimit;
+    PhMipGraphSample.TotalPages = PhSystemBasicInformation.NumberOfPhysicalPages;
+    PhMipGraphSample.PhysicalUsagePages = PhMipGraphSample.TotalPages - min(availablePages, PhMipGraphSample.TotalPages);
+    PhMipGraphSample.ReadOtherBytes = PhIoReadDelta.Delta + PhIoOtherDelta.Delta;
+    PhMipGraphSample.WriteBytes = PhIoWriteDelta.Delta;
+    PhMipGraphSample.Processes = PhTotalProcesses;
+    PhMipGraphSample.Threads = PhTotalThreads;
+
+    if (PhMipFloatingBallAnchor && PhMipGraphsList)
+    {
+        PPH_MIP_GRAPHS_SECTION graphs = PhMipGraphsList->Context;
+        PPH_MINIINFO_LIST_SECTION list = PhpMipCurrentResource();
+
+        if (list && graphs)
+        {
+            PPH_MIP_GRAPH_ROW_NODE node = PhpMipResourceNode(graphs, list);
+
+            if (node)
+                node->GraphState.Valid = FALSE;
+        }
+        InvalidateRect(GetDlgItem(PhMipWindow, IDC_SECTION), NULL, FALSE);
+    }
+}
+
 static VOID PhMipGraphsInitCpuFormat(
     _Out_writes_(2) PPH_FORMAT Format
     )
 {
-    PhInitFormatF(&Format[0], (PhCpuKernelUsage + PhCpuUserUsage) * 100, PhMaxPrecisionUnit);
+    PhInitFormatF(&Format[0], PhMipGraphSample.CpuUsage * 100, PhMaxPrecisionUnit);
     PhInitFormatC(&Format[1], L'%');
 }
 
@@ -4578,9 +5258,9 @@ VOID PhMipGraphsFormatTooltipIo(
     PH_FORMAT format[4];
 
     PhInitFormatS(&format[0], PhLocalizeString(L"R+O: "));
-    PhInitFormatSizeWithPrecision(&format[1], PhIoReadDelta.Delta + PhIoOtherDelta.Delta, 1);
+    PhInitFormatSizeWithPrecision(&format[1], PhMipGraphSample.ReadOtherBytes, 1);
     PhInitFormatS(&format[2], PhLocalizeString(L"\nW: "));
-    PhInitFormatSizeWithPrecision(&format[3], PhIoWriteDelta.Delta, 1);
+    PhInitFormatSizeWithPrecision(&format[3], PhMipGraphSample.WriteBytes, 1);
 
     *TooltipText = PhFormat(format, RTL_NUMBER_OF(format), 64);
 }
@@ -4592,9 +5272,9 @@ VOID PhMipGraphsFormatTooltipCommit(
     PH_FORMAT format[4];
 
     PhInitFormatS(&format[0], PhLocalizeString(L"Used: "));
-    PhInitFormatSize(&format[1], UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE));
+    PhInitFormatSize(&format[1], UInt32x32To64(PhMipGraphSample.CommittedPages, PAGE_SIZE));
     PhInitFormatS(&format[2], PhLocalizeString(L"\nLimit: "));
-    PhInitFormatSize(&format[3], UInt32x32To64(PhPerfInformation.CommitLimit, PAGE_SIZE));
+    PhInitFormatSize(&format[3], UInt32x32To64(PhMipGraphSample.CommitLimit, PAGE_SIZE));
 
     *TooltipText = PhFormat(format, RTL_NUMBER_OF(format), 64);
 }
@@ -4604,20 +5284,17 @@ VOID PhMipGraphsFormatTooltipPhysical(
     )
 {
     PH_FORMAT format[4];
-    ULONG physicalUsagePages;
-
-    physicalUsagePages = PhSystemBasicInformation.NumberOfPhysicalPages - PhPerfInformation.AvailablePages;
 
     PhInitFormatS(&format[0], PhLocalizeString(L"Used: "));
-    PhInitFormatSize(&format[1], UInt32x32To64(physicalUsagePages, PAGE_SIZE));
+    PhInitFormatSize(&format[1], UInt32x32To64(PhMipGraphSample.PhysicalUsagePages, PAGE_SIZE));
     PhInitFormatS(&format[2], PhLocalizeString(L"\nTotal: "));
-    PhInitFormatSize(&format[3], UInt32x32To64(PhSystemBasicInformation.NumberOfPhysicalPages, PAGE_SIZE));
+    PhInitFormatSize(&format[3], UInt32x32To64(PhMipGraphSample.TotalPages, PAGE_SIZE));
 
     *TooltipText = PhFormat(format, RTL_NUMBER_OF(format), 64);
 }
 
 _Function_class_(PH_MINIINFO_LIST_SECTION_CALLBACK)
-static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
+BOOLEAN PhMipGraphsListSectionCallback(
     _In_ PPH_MINIINFO_LIST_SECTION ListSection,
     _In_ PH_MINIINFO_LIST_SECTION_MESSAGE Message,
     _In_opt_ PVOID Parameter1,
@@ -4658,7 +5335,7 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
                 graphsSection->NodeList = NULL;
             }
 
-            PhMipGraphsDeleteGraphContext(graphsSection);
+            PhSiDeleteGraphBitmap(&graphsSection->Graph);
 
             ListSection->Context = NULL;
             PhFree(graphsSection);
@@ -4668,6 +5345,7 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
         {
             if (graphsSection && graphsSection->TreeNewHandle)
             {
+                PhMipGraphsCaptureSample();
                 PhMipGraphsInvalidateStates(graphsSection, FALSE);
                 PhInvalidateRect(graphsSection->TreeNewHandle, NULL, FALSE);
             }
@@ -4685,7 +5363,7 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
 
                 // The mini window is hidden, not destroyed. Drop its potentially
                 // large DIB and per-row samples; both are rebuilt on demand.
-                PhMipGraphsDeleteGraphContext(graphsSection);
+                PhSiDeleteGraphBitmap(&graphsSection->Graph);
                 PhMipGraphsInvalidateStates(graphsSection, TRUE);
                 if (graphsSection->TreeNewHandle)
                     TreeNew_NodesStructured(graphsSection->TreeNewHandle);
@@ -4721,13 +5399,28 @@ static BOOLEAN NTAPI PhMipGraphsListSectionCallback(
     return FALSE;
 }
 
+static VOID PhMipGraphsGetBuffers(
+    _Inout_ PPH_MIP_GRAPH_ROW_NODE Node,
+    _Inout_ PPH_GRAPH_DRAW_INFO DrawInfo,
+    _In_ ULONG HistoryCount
+    )
+{
+    // The buffers can have spare capacity. A wider window or growing history
+    // must not expose unfilled samples until the next section tick.
+    PhGetDrawInfoGraphBuffers(&Node->GraphState.Buffers, DrawInfo,
+        Node->GraphState.Valid ? Node->SampleCount : HistoryCount);
+    if (!Node->GraphState.Valid)
+        Node->SampleCount = DrawInfo->LineDataCount;
+}
+
 static BOOLEAN PhMipGraphsFillDrawInfoCpu(
     _Inout_ PPH_GRAPH_DRAW_INFO DrawInfo,
-    _Inout_ PPH_GRAPH_STATE GraphState,
-    _Inout_ PFLOAT LabelYFunctionParameter,
+    _Inout_ PPH_MIP_GRAPH_ROW_NODE Node,
     _In_ LONG WindowDpi
     )
 {
+    PPH_GRAPH_STATE graphState = &Node->GraphState;
+
     DrawInfo->Flags = PH_GRAPH_USE_GRID_X | PH_GRAPH_USE_GRID_Y | PH_GRAPH_USE_LINE_2;
     DrawInfo->GridWidth = 20;
     DrawInfo->GridHeight = 0.25f;
@@ -4735,14 +5428,14 @@ static BOOLEAN PhMipGraphsFillDrawInfoCpu(
     DrawInfo->GridYThreshold = 10;
     DrawInfo->GridBase = 2.0f;
     PhSiSetColorsGraphDrawInfo(DrawInfo, PhCsColorCpuKernel, PhCsColorCpuUser, WindowDpi);
-    PhGetDrawInfoGraphBuffers(&GraphState->Buffers, DrawInfo, PhCpuKernelHistory.Count);
+    PhMipGraphsGetBuffers(Node, DrawInfo, min(PhCpuKernelHistory.Count, PhCpuUserHistory.Count));
 
     DrawInfo->LabelYFunction = PhSiDoubleLabelYFunction;
 
-    if (!GraphState->Valid)
+    if (!graphState->Valid)
     {
-        PhCopyCircularBuffer_FLOAT(&PhCpuKernelHistory, GraphState->Data1, DrawInfo->LineDataCount);
-        PhCopyCircularBuffer_FLOAT(&PhCpuUserHistory, GraphState->Data2, DrawInfo->LineDataCount);
+        PhCopyCircularBuffer_FLOAT(&PhCpuKernelHistory, graphState->Data1, DrawInfo->LineDataCount);
+        PhCopyCircularBuffer_FLOAT(&PhCpuUserHistory, graphState->Data2, DrawInfo->LineDataCount);
 
         if (PhCsEnableGraphMaxScale)
         {
@@ -4750,13 +5443,13 @@ static BOOLEAN PhMipGraphsFillDrawInfoCpu(
 
             if (PhCsEnableAvxSupport && DrawInfo->LineDataCount > 128)
             {
-                max = PhAddPlusMaxMemorySingles(GraphState->Data1, GraphState->Data2, DrawInfo->LineDataCount);
+                max = PhAddPlusMaxMemorySingles(graphState->Data1, graphState->Data2, DrawInfo->LineDataCount);
             }
             else
             {
                 for (ULONG i = 0; i < DrawInfo->LineDataCount; i++)
                 {
-                    FLOAT data = GraphState->Data1[i] + GraphState->Data2[i];
+                    FLOAT data = graphState->Data1[i] + graphState->Data2[i];
 
                     if (max < data)
                         max = data;
@@ -4765,25 +5458,25 @@ static BOOLEAN PhMipGraphsFillDrawInfoCpu(
 
             if (max != 0)
             {
-                PhDivideSinglesBySingle(GraphState->Data1, max, DrawInfo->LineDataCount);
-                PhDivideSinglesBySingle(GraphState->Data2, max, DrawInfo->LineDataCount);
+                PhDivideSinglesBySingle(graphState->Data1, max, DrawInfo->LineDataCount);
+                PhDivideSinglesBySingle(graphState->Data2, max, DrawInfo->LineDataCount);
             }
 
             DrawInfo->LabelYFunction = PhSiDoubleLabelYFunction;
             DrawInfo->LabelYFunctionParameter = max;
-            *LabelYFunctionParameter = max;
+            Node->LabelYFunctionParameter = max;
         }
         else
         {
             DrawInfo->LabelYFunctionParameter = 1.0f;
-            *LabelYFunctionParameter = 1.0f;
+            Node->LabelYFunctionParameter = 1.0f;
         }
 
-        GraphState->Valid = TRUE;
+        graphState->Valid = TRUE;
     }
     else
     {
-        DrawInfo->LabelYFunctionParameter = *LabelYFunctionParameter;
+        DrawInfo->LabelYFunctionParameter = Node->LabelYFunctionParameter;
     }
 
     return TRUE;
@@ -4791,11 +5484,11 @@ static BOOLEAN PhMipGraphsFillDrawInfoCpu(
 
 static BOOLEAN PhMipGraphsFillDrawInfoIo(
     _Inout_ PPH_GRAPH_DRAW_INFO DrawInfo,
-    _Inout_ PPH_GRAPH_STATE GraphState,
-    _Inout_ PFLOAT LabelYFunctionParameter,
+    _Inout_ PPH_MIP_GRAPH_ROW_NODE Node,
     _In_ LONG WindowDpi
     )
 {
+    PPH_GRAPH_STATE graphState = &Node->GraphState;
     ULONG i;
     FLOAT max;
 
@@ -4806,11 +5499,11 @@ static BOOLEAN PhMipGraphsFillDrawInfoIo(
     DrawInfo->GridYThreshold = 10;
     DrawInfo->GridBase = 2.0f;
     PhSiSetColorsGraphDrawInfo(DrawInfo, PhCsColorIoReadOther, 0, WindowDpi);
-    PhGetDrawInfoGraphBuffers(&GraphState->Buffers, DrawInfo, PhIoReadHistory.Count);
+    PhMipGraphsGetBuffers(Node, DrawInfo, min(PhIoReadHistory.Count, min(PhIoOtherHistory.Count, PhIoWriteHistory.Count)));
 
     DrawInfo->LabelYFunction = PhSiSizeLabelYFunction;
 
-    if (!GraphState->Valid)
+    if (!graphState->Valid)
     {
         max = 1024 * 1024;
 
@@ -4818,7 +5511,7 @@ static BOOLEAN PhMipGraphsFillDrawInfoIo(
         {
             FLOAT data;
 
-            GraphState->Data1[i] = data =
+            graphState->Data1[i] = data =
                 (FLOAT)PhGetItemCircularBuffer_ULONG64(&PhIoReadHistory, i) +
                 (FLOAT)PhGetItemCircularBuffer_ULONG64(&PhIoOtherHistory, i) +
                 (FLOAT)PhGetItemCircularBuffer_ULONG64(&PhIoWriteHistory, i);
@@ -4828,16 +5521,16 @@ static BOOLEAN PhMipGraphsFillDrawInfoIo(
         }
 
         if (max != 0)
-            PhDivideSinglesBySingle(GraphState->Data1, max, DrawInfo->LineDataCount);
+            PhDivideSinglesBySingle(graphState->Data1, max, DrawInfo->LineDataCount);
 
         DrawInfo->LabelYFunctionParameter = max;
-        *LabelYFunctionParameter = max;
+        Node->LabelYFunctionParameter = max;
 
-        GraphState->Valid = TRUE;
+        graphState->Valid = TRUE;
     }
     else
     {
-        DrawInfo->LabelYFunctionParameter = *LabelYFunctionParameter;
+        DrawInfo->LabelYFunctionParameter = Node->LabelYFunctionParameter;
     }
 
     return TRUE;
@@ -4845,13 +5538,14 @@ static BOOLEAN PhMipGraphsFillDrawInfoIo(
 
 static BOOLEAN PhMipGraphsFillDrawInfoMemory(
     _Inout_ PPH_GRAPH_DRAW_INFO DrawInfo,
-    _Inout_ PPH_GRAPH_STATE GraphState,
+    _Inout_ PPH_MIP_GRAPH_ROW_NODE Node,
     _In_ LONG WindowDpi,
     _In_ BOOLEAN UseCommit
     )
 {
+    PPH_GRAPH_STATE graphState = &Node->GraphState;
     PPH_CIRCULAR_BUFFER_ULONG history = UseCommit ? &PhCommitHistory : &PhPhysicalHistory;
-    ULONG totalPages = UseCommit ? PhPerfInformation.CommitLimit : PhSystemBasicInformation.NumberOfPhysicalPages;
+    ULONG totalPages = UseCommit ? PhMipGraphSample.CommitLimit : PhMipGraphSample.TotalPages;
 
     DrawInfo->Flags = PH_GRAPH_USE_GRID_X | PH_GRAPH_USE_GRID_Y | (PhCsEnableGraphMaxText ? PH_GRAPH_LABEL_MAX_Y : 0);
     DrawInfo->GridWidth = 20;
@@ -4860,7 +5554,7 @@ static BOOLEAN PhMipGraphsFillDrawInfoMemory(
     DrawInfo->GridYThreshold = 10;
     DrawInfo->GridBase = 2.0f;
     PhSiSetColorsGraphDrawInfo(DrawInfo, UseCommit ? PhCsColorPrivate : PhCsColorPhysical, 0, WindowDpi);
-    PhGetDrawInfoGraphBuffers(&GraphState->Buffers, DrawInfo, history->Count);
+    PhMipGraphsGetBuffers(Node, DrawInfo, history->Count);
 
     if (PhCsEnableGraphMaxText)
     {
@@ -4868,22 +5562,22 @@ static BOOLEAN PhMipGraphsFillDrawInfoMemory(
         DrawInfo->LabelYFunctionParameter = (FLOAT)UInt32x32To64(totalPages, PAGE_SIZE);
     }
 
-    if (!GraphState->Valid)
+    if (!graphState->Valid)
     {
         if (PhCsEnableAvxSupport)
         {
-            PhCopyConvertCircularBufferULONG(history, GraphState->Data1, DrawInfo->LineDataCount);
+            PhCopyConvertCircularBufferULONG(history, graphState->Data1, DrawInfo->LineDataCount);
         }
         else
         {
             for (ULONG i = 0; i < DrawInfo->LineDataCount; i++)
-                GraphState->Data1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(history, i);
+                graphState->Data1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(history, i);
         }
 
         if (totalPages != 0)
-            PhDivideSinglesBySingle(GraphState->Data1, (FLOAT)totalPages, DrawInfo->LineDataCount);
+            PhDivideSinglesBySingle(graphState->Data1, (FLOAT)totalPages, DrawInfo->LineDataCount);
 
-        GraphState->Valid = TRUE;
+        graphState->Valid = TRUE;
     }
 
     return TRUE;
@@ -4902,66 +5596,116 @@ static VOID PhMipChangeSectionByName(
         PhMipChangeSection(section);
 }
 
+static VOID PhpMipDrawDisclosure(
+    _In_ HDC Dc,
+    _In_ PRECT Rect,
+    _In_ PCWSTR Text,
+    _In_ LONG Count,
+    _In_ LONG Dpi,
+    _In_ COLORREF Foreground
+    )
+{
+    RECT label = *Rect;
+    LONG arrow = max(PhScaleToDisplay(4, Dpi), 2);
+    SIZE extent = { 0 };
+    LONG x, y;
+    POINT points[3];
+
+    label.right = max(label.left, label.right - arrow * 4);
+    SetTextColor(Dc, Foreground);
+    GetTextExtentPoint32(Dc, Text, Count, &extent);
+    DrawText(Dc, Text, Count, &label, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    x = min(label.left + extent.cx, label.right) + arrow * 2;
+    y = (label.top + label.bottom - arrow) / 2;
+    points[0].x = x;
+    points[0].y = points[2].y = y;
+    points[1].x = x + arrow;
+    points[1].y = y + arrow;
+    points[2].x = x + arrow * 2;
+    SelectPen(Dc, GetStockObject(DC_PEN));
+    SetDCPenColor(Dc, Foreground);
+    Polyline(Dc, points, RTL_NUMBER_OF(points));
+}
+
+// The header and overview are mutually exclusive. Share their history, colours,
+// graph bitmap and numeric formatting without making a hidden tree refresh.
 static VOID PhpMipDrawFloatingBallGraphCard(
     _In_ PPH_MIP_GRAPHS_SECTION GraphsSection,
     _In_ PPH_MIP_GRAPH_ROW_NODE Node,
-    _In_ PPH_TREENEW_CUSTOM_DRAW CustomDraw
+    _In_ HDC hdc,
+    _In_ RECT row,
+    _In_ LONG dpi,
+    _In_ PPH_MIP_FLOATING_COLORS Colors,
+    _In_ COLORREF rowColor,
+    _In_ BOOLEAN Heading
     )
 {
-    PH_MIP_FLOATING_COLORS colors;
     PH_GRAPH_DRAW_INFO drawInfo = { 0 };
-    RECT card = CustomDraw->CellRect;
     RECT titleRect;
     RECT valueRect;
-    RECT graphRect;
-    HDC hdc = CustomDraw->Dc;
-    INT savedDc = SaveDC(hdc);
-    LONG dpi = PhGetWindowDpi(GraphsSection->TreeNewHandle);
-    LONG padding = PhScaleToDisplay(MIP_FLOATING_BALL_CONTENT_PADDING, dpi);
-    LONG fontHeight = PhMipFloatingBallFont ? PhMipFloatingBallFontHeight : CurrentParameters.FontHeight;
-    LONG valueHeight = PhMipFloatingBallValueFont ? PhMipFloatingBallValueLineHeight : fontHeight;
+    POINT graphOrigin = { 0 };
+    LONG padding = PhScaleToDisplay(Heading ? 14 : MIP_FLOATING_BALL_CONTENT_PADDING, dpi);
+    LONG gap = PhScaleToDisplay(10, dpi);
+    LONG fontHeight = PhMipFloatingBallFont ? PhMipFloatingBallFontHeight : (LONG)CurrentParameters.FontHeight;
+    LONG valueHeight = PhMipFloatingBallValueFont ? PhMipFloatingBallValueFontHeight : fontHeight;
+    LONG width, height, reserved;
     COLORREF metricColor;
-    COLORREF cardColor;
     PH_FORMAT format[2];
     ULONG formatCount = 1;
-    WCHAR valueText[256];
+    WCHAR valueText[96] = { 0 };
     SIZE_T length;
     ULONG valueLength = 0;
+    HFONT valueFont;
+    SIZE valueSize = { 0 };
+    PH_STRINGREF title = Node->Title;
+    ULONG textFlags = DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS;
 
-    if (!savedDc)
+    InflateRect(&row, -padding, 0);
+    if (row.right <= row.left || row.bottom <= row.top)
         return;
 
-    PhpMipGetFloatingBallColors(&colors);
-    metricColor = colors.Accent;
-    cardColor = Node->Node.Selected && !colors.HighContrast ?
-        PhpMipBlendColor(colors.Card, colors.Accent, 12) : colors.Card;
-    SetDCBrushColor(hdc, colors.Background);
-    FillRect(hdc, &card, PhGetStockBrush(DC_BRUSH));
-    InflateRect(&card, -PhScaleToDisplay(MIP_FLOATING_BALL_CARD_INSET, dpi), -PhScaleToDisplay(4, dpi));
-    if (card.right <= card.left || card.bottom <= card.top)
-        goto Cleanup;
-
-    SelectBrush(hdc, PhGetStockBrush(DC_BRUSH));
-    SelectPen(hdc, GetStockObject(colors.HighContrast || Node->Node.Selected ? DC_PEN : NULL_PEN));
-    SetDCBrushColor(hdc, cardColor);
-    SetDCPenColor(hdc, Node->Node.Selected ? colors.Accent : colors.Border);
-    if (colors.HighContrast)
-        Rectangle(hdc, card.left, card.top, card.right, card.bottom);
+    if (Node->Kind == MipGraphRowMiniInfoCpu)
+    {
+        metricColor = Colors->Cpu;
+        if (Heading)
+            PhInitializeStringRefLongHint(&title, PhLocalizeString(L"CPU usage"));
+    }
+    else if (Node->Kind == MipGraphRowMiniInfoIo)
+    {
+        metricColor = Colors->Io;
+        if (Heading)
+            PhInitializeStringRefLongHint(&title, PhLocalizeString(L"I/O deltas"));
+    }
     else
-        RoundRect(hdc, card.left, card.top, card.right, card.bottom, PhScaleToDisplay(8, dpi), PhScaleToDisplay(8, dpi));
+        metricColor = Colors->Memory;
 
-    titleRect = card;
-    InflateRect(&titleRect, -padding, -PhScaleToDisplay(8, dpi));
-    titleRect.right = max(titleRect.right, titleRect.left);
-    titleRect.bottom = min(titleRect.top + max(fontHeight, valueHeight), card.bottom);
-    graphRect = card;
-    graphRect.left += padding;
-    graphRect.right -= padding;
-    graphRect.top = titleRect.bottom + PhScaleToDisplay(8, dpi);
-    graphRect.bottom -= PhScaleToDisplay(8, dpi);
+    SetBkMode(hdc, TRANSPARENT);
+    if (!Heading && PhMipSymbolFont)
+    {
+        RECT glyph = row;
 
-    drawInfo.Width = max(graphRect.right - graphRect.left, 0);
-    drawInfo.Height = max(graphRect.bottom - graphRect.top, 0);
+        glyph.left = glyph.right - PhScaleToDisplay(16, dpi);
+        PhpMipDrawSymbol(hdc, L'\xe76c', &glyph, Colors->SecondaryText);
+        row.right = glyph.left - gap;
+    }
+
+    width = row.right - row.left;
+    height = row.bottom - row.top;
+    reserved = max(PhScaleToDisplay(Heading ? 132 : 110, dpi), fontHeight * (Heading ? 7 : 6));
+    drawInfo.Width = min(width - reserved - gap, max(PhScaleToDisplay(Heading ? 172 : 154, dpi), width * 55 / 100));
+    drawInfo.Height = min(PhScaleToDisplay(Heading ? 50 : 34, dpi), height - gap * 2);
+    if (height < fontHeight + valueHeight + PhScaleToDisplay(2, dpi) ||
+        drawInfo.Width < PhScaleToDisplay(60, dpi) || drawInfo.Height < PhScaleToDisplay(14, dpi))
+        drawInfo.Width = 0;
+
+    titleRect = valueRect = row;
+    if (drawInfo.Width)
+    {
+        graphOrigin.x = row.right - drawInfo.Width;
+        graphOrigin.y = row.top + (height - drawInfo.Height) / 2;
+        titleRect.right = valueRect.right = graphOrigin.x - gap;
+    }
+
     drawInfo.Step = 2;
     // Both non-NULL cached handles and the matching DPI prevent the color setup
     // helper from replacing or deleting these borrowed fonts.
@@ -4973,89 +5717,262 @@ static VOID PhpMipDrawFloatingBallGraphCard(
     switch (Node->Kind)
     {
     case MipGraphRowMiniInfoCpu:
-        metricColor = colors.Cpu;
-        PhMipGraphsFillDrawInfoCpu(&drawInfo, &Node->GraphState, &Node->LabelYFunctionParameter, dpi);
-        // The tooltip can outlive a repaint when mini-window updates are paused.
+        if (drawInfo.Width)
+            PhMipGraphsFillDrawInfoCpu(&drawInfo, Node, dpi);
         PhMipGraphsInitCpuFormat(format);
         formatCount = RTL_NUMBER_OF(format);
         break;
     case MipGraphRowMiniInfoCommit:
-        metricColor = colors.Memory;
-        PhMipGraphsFillDrawInfoMemory(&drawInfo, &Node->GraphState, dpi, TRUE);
-        PhInitFormatSize(&format[0], UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE));
+        if (drawInfo.Width)
+            PhMipGraphsFillDrawInfoMemory(&drawInfo, Node, dpi, TRUE);
+        PhInitFormatSize(&format[0], UInt32x32To64(PhMipGraphSample.CommittedPages, PAGE_SIZE));
         break;
     case MipGraphRowMiniInfoPhysical:
-        metricColor = colors.Memory;
-        PhMipGraphsFillDrawInfoMemory(&drawInfo, &Node->GraphState, dpi, FALSE);
-        PhInitFormatSize(&format[0], UInt32x32To64(PhSystemBasicInformation.NumberOfPhysicalPages -
-            min(PhPerfInformation.AvailablePages, PhSystemBasicInformation.NumberOfPhysicalPages), PAGE_SIZE));
+        if (drawInfo.Width)
+            PhMipGraphsFillDrawInfoMemory(&drawInfo, Node, dpi, FALSE);
+        PhInitFormatSize(&format[0], UInt32x32To64(PhMipGraphSample.PhysicalUsagePages, PAGE_SIZE));
         break;
     case MipGraphRowMiniInfoIo:
-        metricColor = colors.Io;
-        PhMipGraphsFillDrawInfoIo(&drawInfo, &Node->GraphState, &Node->LabelYFunctionParameter, dpi);
-        PhInitFormatSize(&format[0], PhIoReadDelta.Delta + PhIoOtherDelta.Delta + PhIoWriteDelta.Delta);
+        if (drawInfo.Width)
+            PhMipGraphsFillDrawInfoIo(&drawInfo, Node, dpi);
+        PhInitFormatSize(&format[0], PhMipGraphSample.ReadOtherBytes + PhMipGraphSample.WriteBytes);
         break;
     default:
-        goto Cleanup;
+        return;
     }
 
     if (PhFormatToBuffer(format, formatCount, valueText, sizeof(valueText), &length))
         valueLength = (ULONG)(length / sizeof(WCHAR)) - 1;
 
-    // The numeric heading carries the current value; the sparkline needs no axis labels.
-    drawInfo.Flags &= PH_GRAPH_USE_LINE_2;
-    drawInfo.BackColor = cardColor;
-    // The heading uses the shared metric colour; retain user-selected graph
-    // line colours from the draw-info helpers except in system high contrast.
-    if (colors.HighContrast)
-        drawInfo.LineColor1 = drawInfo.LineColor2 = colors.Text;
-    drawInfo.LineBackColor1 = cardColor;
-    drawInfo.LineBackColor2 = cardColor;
-    if (drawInfo.Width && drawInfo.Height)
+    if (drawInfo.Width && drawInfo.LineDataCount)
     {
-        PhMipGraphsEnsureGraphContext(GraphsSection, hdc, drawInfo.Width, drawInfo.Height);
-        if (GraphsSection->GraphContext && GraphsSection->GraphBits)
+        // The numeric heading carries the current value; the sparkline needs no axis labels.
+        drawInfo.Flags &= PH_GRAPH_USE_LINE_2;
+        drawInfo.BackColor = rowColor;
+        // Adapt the stock colours from settings.c to the row. Leave custom graph colours intact.
+        if (Colors->HighContrast)
+            drawInfo.LineColor1 = drawInfo.LineColor2 = Colors->Text;
+        else
         {
-            PhDrawGraphDirect(GraphsSection->GraphContext, GraphsSection->GraphBits, &drawInfo);
-            BitBlt(hdc, graphRect.left, graphRect.top, drawInfo.Width, drawInfo.Height, GraphsSection->GraphContext, 0, 0, SRCCOPY);
+            switch (Node->Kind)
+            {
+            case MipGraphRowMiniInfoCpu:
+                if (drawInfo.LineColor1 == RGB(0, 255, 0))
+                    drawInfo.LineColor1 = PhpMipBlendColor(Colors->Cpu, Colors->Memory, 160);
+                if (drawInfo.LineColor2 == RGB(255, 0, 0))
+                    drawInfo.LineColor2 = metricColor;
+                break;
+            case MipGraphRowMiniInfoCommit:
+                if (drawInfo.LineColor1 == RGB(255, 119, 0))
+                    drawInfo.LineColor1 = PhpMipBlendColor(metricColor, Colors->Cpu, 64);
+                break;
+            case MipGraphRowMiniInfoPhysical:
+                if (drawInfo.LineColor1 == RGB(0, 128, 255))
+                    drawInfo.LineColor1 = metricColor;
+                break;
+            case MipGraphRowMiniInfoIo:
+                if (drawInfo.LineColor1 == RGB(255, 255, 0))
+                    drawInfo.LineColor1 = metricColor;
+                break;
+            }
+        }
+        drawInfo.LineBackColor1 = Colors->HighContrast ? rowColor : PhpMipBlendColor(rowColor, drawInfo.LineColor1, 38);
+        drawInfo.LineBackColor2 = Colors->HighContrast ? rowColor : PhpMipBlendColor(rowColor, drawInfo.LineColor2, 24);
+
+        if (PhSiEnsureGraphBitmap(&GraphsSection->Graph, hdc, drawInfo.Width, drawInfo.Height))
+        {
+            PhDrawGraphDirect(GraphsSection->Graph.Dc, GraphsSection->Graph.Bits, &drawInfo);
+            BitBlt(hdc, graphOrigin.x, graphOrigin.y, drawInfo.Width, drawInfo.Height, GraphsSection->Graph.Dc, 0, 0, SRCCOPY);
         }
     }
 
-    SetBkMode(hdc, TRANSPARENT);
-    valueRect = titleRect;
-    if (valueLength)
-    {
-        SIZE titleSize = { 0 };
-        SIZE valueSize = { 0 };
-        LONG contentWidth = max(titleRect.right - titleRect.left, 0);
-        LONG textGap = PhScaleToDisplay(12, dpi);
-        LONG valueWidth;
+    valueFont = PhMipFloatingBallValueFont ? PhMipFloatingBallValueFont : drawInfo.CachedTextFont;
+    if (Heading && PhMipReadingFont && height >= fontHeight + valueHeight * 3 / 2 + PhScaleToDisplay(4, dpi))
+        valueFont = PhMipReadingFont;
 
-        SelectFont(hdc, PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font);
-        GetTextExtentPoint32(hdc, Node->Title.Buffer, (ULONG)Node->Title.Length / sizeof(WCHAR), &titleSize);
-        SelectFont(hdc, PhMipFloatingBallValueFont ? PhMipFloatingBallValueFont : CurrentParameters.Font);
+    if (height < fontHeight + valueHeight + PhScaleToDisplay(2, dpi))
+    {
+        // A short or large-text window uses one line. Keep the reading visible first.
+        LONG center = row.left + width * 2 / 5;
+
+        titleRect.right = center - gap / 2;
+        valueRect.left = center + gap / 2;
+        valueRect.right = row.right;
+        textFlags |= DT_RIGHT;
+    }
+    SelectFont(hdc, valueFont);
+    GetTextExtentPoint32(hdc, valueText, valueLength, &valueSize);
+    if (PhMipReadingFont && valueFont == PhMipReadingFont && valueSize.cx > valueRect.right - valueRect.left)
+    {
+        valueFont = PhMipFloatingBallValueFont;
+        SelectFont(hdc, valueFont);
         GetTextExtentPoint32(hdc, valueText, valueLength, &valueSize);
-        // Let short labels return space to the value, while preserving a readable title.
-        valueWidth = min(valueSize.cx, max(contentWidth - min(titleSize.cx, PhScaleToDisplay(96, dpi)) - textGap, 0));
-        valueRect.left = valueRect.right - valueWidth;
-        titleRect.right = max(valueRect.left - textGap, titleRect.left);
     }
-    PhpMipAlignFloatingBallTextRect(&titleRect, FALSE);
-    PhpMipAlignFloatingBallTextRect(&valueRect, TRUE);
-    SelectFont(hdc, PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font);
-    SetTextColor(hdc, colors.SecondaryText);
-    DrawText(hdc, Node->Title.Buffer, (ULONG)Node->Title.Length / sizeof(WCHAR), &titleRect,
-        DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-    if (valueLength)
+    if (valueSize.cx > valueRect.right - valueRect.left && PhMipFloatingBallTitleFont)
     {
-        SelectFont(hdc, PhMipFloatingBallValueFont ? PhMipFloatingBallValueFont : CurrentParameters.Font);
-        SetTextColor(hdc, metricColor);
-        DrawText(hdc, valueText, valueLength, &valueRect,
-            DT_NOPREFIX | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS | DT_RIGHT);
+        valueFont = PhMipFloatingBallTitleFont;
+        SelectFont(hdc, valueFont);
+        GetTextExtentPoint32(hdc, valueText, valueLength, &valueSize);
+    }
+    if (!(textFlags & DT_RIGHT))
+    {
+        LONG line = valueFont == PhMipReadingFont ? valueSize.cy : valueHeight;
+
+        titleRect.top += max((height - fontHeight - line) / 2, 0);
+        titleRect.bottom = titleRect.top + fontHeight;
+        valueRect.top = titleRect.bottom;
+        valueRect.bottom = min(valueRect.top + line, row.bottom);
     }
 
-Cleanup:
-    if (savedDc) RestoreDC(hdc, savedDc);
+    SelectFont(hdc, drawInfo.CachedTextFont);
+    if (Heading)
+        PhpMipDrawDisclosure(hdc, &titleRect, title.Buffer, (LONG)(title.Length / sizeof(WCHAR)), dpi, metricColor);
+    else
+    {
+        SetTextColor(hdc, Colors->SecondaryText);
+        DrawText(hdc, title.Buffer, (LONG)(title.Length / sizeof(WCHAR)), &titleRect,
+            DT_SINGLELINE | DT_NOPREFIX | DT_VCENTER | DT_END_ELLIPSIS);
+    }
+
+    if (valueLength)
+    {
+        SelectFont(hdc, valueFont);
+        SetTextColor(hdc, Colors->Text);
+        if (valueFont == PhMipReadingFont && valueLength > 1 && valueText[valueLength - 1] == L'%' &&
+            valueSize.cx <= valueRect.right - valueRect.left)
+        {
+            SIZE number;
+
+            if (GetTextExtentPoint32(hdc, valueText, valueLength - 1, &number))
+            {
+                DrawText(hdc, valueText, valueLength - 1, &valueRect, textFlags);
+                valueRect.left += number.cx + PhScaleToDisplay(3, dpi);
+                valueRect.top += (valueSize.cy - valueHeight) * 2 / 3;
+                valueRect.bottom = valueRect.top + valueHeight;
+                SelectFont(hdc, PhMipFloatingBallValueFont);
+                SetTextColor(hdc, metricColor);
+                DrawText(hdc, L"%", 1, &valueRect, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
+                return;
+            }
+        }
+        DrawText(hdc, valueText, valueLength, &valueRect, textFlags);
+    }
+}
+
+BOOLEAN PhMipOnDrawItem(
+    _In_ ULONG_PTR Id,
+    _In_ DRAWITEMSTRUCT *DrawItemStruct
+    )
+{
+    HWND window = DrawItemStruct->hwndItem;
+    RECT rect = DrawItemStruct->rcItem;
+    PH_MIP_FLOATING_COLORS colors;
+    PPH_MINIINFO_LIST_SECTION list;
+    PPH_MIP_GRAPHS_SECTION graphs;
+    PPH_MIP_GRAPH_ROW_NODE node;
+    PH_BUFFERED_PAINT paint;
+    COLORREF surface;
+    LONG dpi;
+    LONG padding;
+    HDC dc;
+    BOOLEAN buffered;
+    INT savedDc;
+
+    if (!PhMipFloatingBallAnchor || Id != IDC_SECTION || DrawItemStruct->CtlType != ODT_STATIC || IsRectEmpty(&rect))
+        return FALSE;
+
+    dpi = PhGetWindowDpi(window);
+    padding = PhScaleToDisplay(12, dpi);
+    list = PhpMipCurrentResource();
+    graphs = PhMipGraphsList ? PhMipGraphsList->Context : NULL;
+    node = graphs && list ? PhpMipResourceNode(graphs, list) : NULL;
+    PhpMipGetFloatingBallColors(&colors);
+    buffered = PhBeginBufferedPaint(DrawItemStruct->hDC, &rect, PHBF_TOPDOWNDIB, NULL, &paint, &dc);
+    if (!buffered)
+        dc = DrawItemStruct->hDC;
+    savedDc = SaveDC(dc);
+    if (!savedDc)
+    {
+        if (buffered) PhEndBufferedPaint(&paint, FALSE);
+        return FALSE;
+    }
+
+    SetBkMode(dc, TRANSPARENT);
+    SetDCBrushColor(dc, colors.Background);
+    FillRect(dc, &rect, PhGetStockBrush(DC_BRUSH));
+    surface = colors.Background;
+    if (!colors.HighContrast)
+    {
+        COLORREF tint = !node || node->Kind == MipGraphRowMiniInfoCpu ? colors.Cpu :
+            node->Kind == MipGraphRowMiniInfoIo ? colors.Io : colors.Memory;
+
+        surface = PhpMipBlendColor(colors.Background, tint, PhMipSectionHot ? 37 : 22);
+        PhpMipFillSurface(dc, &rect, surface, PhScaleToDisplay(11, dpi));
+    }
+
+    if (node)
+    {
+        PhpMipDrawFloatingBallGraphCard(graphs, node, dc, rect, dpi, &colors, surface, TRUE);
+    }
+    else
+    {
+        WCHAR text[512];
+        PWSTR caption = text;
+        LONG length = GetWindowText(window, text, RTL_NUMBER_OF(text));
+        RECT label = rect;
+
+        if (length >= 2 && text[0] == L'\u25be' && text[1] == L' ')
+        {
+            caption += 2;
+            length -= 2;
+        }
+        InflateRect(&label, -padding, 0);
+        if (PhMipGraphsList && CurrentSection == PhMipGraphsList->Section)
+        {
+            // Keep the menu reachable when large type leaves room for just one counter.
+            PH_FORMAT format[7];
+            WCHAR counters[128];
+            SIZE extent;
+            LONG room = label.right - label.left - max(PhScaleToDisplay(86, dpi), PhMipFloatingBallFontHeight * 5);
+
+            PhInitFormatS(&format[0], PhLocalizeString(L"Processes"));
+            PhInitFormatC(&format[1], L' ');
+            PhInitFormatI64UGroupDigits(&format[2], PhMipGraphSample.Processes);
+            PhInitFormatS(&format[3], L"    ");
+            PhInitFormatS(&format[4], PhLocalizeString(L"Threads"));
+            PhInitFormatC(&format[5], L' ');
+            PhInitFormatI64UGroupDigits(&format[6], PhMipGraphSample.Threads);
+            SelectFont(dc, PhMipFloatingBallFont ? PhMipFloatingBallFont : CurrentParameters.Font);
+            for (LONG count = RTL_NUMBER_OF(format); count > 0; count -= 4)
+            {
+                SIZE_T bytes;
+
+                if (PhFormatToBuffer(format, count, counters, sizeof(counters), &bytes) &&
+                    GetTextExtentPoint32(dc, counters, (LONG)(bytes / sizeof(WCHAR)) - 1, &extent) && extent.cx <= room)
+                {
+                    SetTextColor(dc, colors.SecondaryText);
+                    DrawText(dc, counters, -1, &label, DT_SINGLELINE | DT_NOPREFIX | DT_RIGHT | DT_VCENTER);
+                    label.right -= extent.cx + PhScaleToDisplay(8, dpi);
+                    break;
+                }
+            }
+        }
+
+        SelectFont(dc, PhMipFloatingBallTitleFont ? PhMipFloatingBallTitleFont : CurrentParameters.MediumFont);
+        PhpMipDrawDisclosure(dc, &label, caption, length, dpi, colors.Text);
+    }
+
+    if (GetFocus() == window && !(SendMessage(window, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
+    {
+        InflateRect(&rect, -PhScaleToDisplay(3, dpi), -PhScaleToDisplay(3, dpi));
+        SetTextColor(dc, colors.Text);
+        SetBkColor(dc, colors.Background);
+        DrawFocusRect(dc, &rect);
+    }
+    RestoreDC(dc, savedDc);
+    if (buffered)
+        PhEndBufferedPaint(&paint, TRUE);
+    return TRUE;
 }
 
 static VOID PhpMipActivateGraphRow(
@@ -5119,7 +6036,8 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                getChildren->Children = (PPH_TREENEW_NODE *)graphsSection->NodeList->Items;
+                getChildren->Children = PhMipFloatingBallAnchor ? graphsSection->OverviewRows :
+                    (PPH_TREENEW_NODE *)graphsSection->NodeList->Items;
                 getChildren->NumberOfChildren = graphsSection->NodeList->Count;
             }
         }
@@ -5128,6 +6046,16 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
         {
             PPH_TREENEW_IS_LEAF isLeaf = Parameter1;
             isLeaf->IsLeaf = TRUE;
+        }
+        return TRUE;
+    case TreeNewGetCellText:
+        {
+            PPH_TREENEW_GET_CELL_TEXT cell = Parameter1;
+
+            if (!PhMipFloatingBallAnchor || !cell->Node)
+                return FALSE;
+
+            cell->Text = ((PPH_MIP_GRAPH_ROW_NODE)cell->Node)->Title;
         }
         return TRUE;
     case TreeNewCustomDraw:
@@ -5147,7 +6075,13 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
 
             if (PhMipFloatingBallAnchor)
             {
-                PhpMipDrawFloatingBallGraphCard(graphsSection, node, customDraw);
+                PH_MIP_FLOATING_COLORS colors;
+                COLORREF surface;
+
+                PhpMipGetFloatingBallColors(&colors);
+                surface = PhpMipDrawFloatingRow(customDraw, &colors);
+                PhpMipDrawFloatingBallGraphCard(graphsSection, node, hdc, rect, customDraw->WindowDpi,
+                    &colors, surface, FALSE);
                 return TRUE;
             }
 
@@ -5186,35 +6120,33 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
                 drawInfo.Height = graphHeight;
                 drawInfo.Step = 2;
 
-                PhMipGraphsEnsureGraphContext(graphsSection, hdc, drawInfo.Width, drawInfo.Height);
-
-                if (graphsSection->GraphContext && graphsSection->GraphBits)
+                if (PhSiEnsureGraphBitmap(&graphsSection->Graph, hdc, drawInfo.Width, drawInfo.Height))
                 {
                     switch (node->Kind)
                     {
                     case MipGraphRowMiniInfoCpu:
-                        PhMipGraphsFillDrawInfoCpu(&drawInfo, &node->GraphState, &node->LabelYFunctionParameter, dpiValue);
+                        PhMipGraphsFillDrawInfoCpu(&drawInfo, node, dpiValue);
                         break;
                     case MipGraphRowMiniInfoCommit:
-                        PhMipGraphsFillDrawInfoMemory(&drawInfo, &node->GraphState, dpiValue, TRUE);
+                        PhMipGraphsFillDrawInfoMemory(&drawInfo, node, dpiValue, TRUE);
                         break;
                     case MipGraphRowMiniInfoPhysical:
-                        PhMipGraphsFillDrawInfoMemory(&drawInfo, &node->GraphState, dpiValue, FALSE);
+                        PhMipGraphsFillDrawInfoMemory(&drawInfo, node, dpiValue, FALSE);
                         break;
                     case MipGraphRowMiniInfoIo:
-                        PhMipGraphsFillDrawInfoIo(&drawInfo, &node->GraphState, &node->LabelYFunctionParameter, dpiValue);
+                        PhMipGraphsFillDrawInfoIo(&drawInfo, node, dpiValue);
                         break;
                     }
 
-                    PhDrawGraphDirect(graphsSection->GraphContext, graphsSection->GraphBits, &drawInfo);
+                    PhDrawGraphDirect(graphsSection->Graph.Dc, graphsSection->Graph.Bits, &drawInfo);
                     PhMipGraphsDrawFadeOut(
-                        graphsSection->GraphBits,
+                        graphsSection->Graph.Bits,
                         drawInfo.Width,
                         drawInfo.Height,
                         drawInfo.BackColor,
                         PhScaleToDisplay(100, dpiValue)
                         );
-                    BitBlt(hdc, graphRect.left, graphRect.top, drawInfo.Width, drawInfo.Height, graphsSection->GraphContext, 0, 0, SRCCOPY);
+                    BitBlt(hdc, graphRect.left, graphRect.top, drawInfo.Width, drawInfo.Height, graphsSection->Graph.Dc, 0, 0, SRCCOPY);
                     // The direct renderer restores selected fonts before returning.
                     if (drawInfo.CachedLabelYFont && drawInfo.CachedLabelYFont != drawInfo.CachedTextFont)
                         DeleteFont(drawInfo.CachedLabelYFont);
@@ -5312,7 +6244,7 @@ static BOOLEAN PhMipGraphsTreeNewCallback(
         break;
     case TreeNewDestroying:
         {
-            PhMipGraphsDeleteGraphContext(graphsSection);
+            PhSiDeleteGraphBitmap(&graphsSection->Graph);
         }
         break;
     }
