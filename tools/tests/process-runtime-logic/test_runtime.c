@@ -260,6 +260,29 @@ static void PhDrawGraphDirectEx(HDC context, PVOID bits, PH_GRAPH_DRAW_INFO *inf
 }
 static void MockBitBlt(HDC target, LONG x, LONG y, LONG width, LONG height, HDC source, LONG sx, LONG sy, DWORD rop)
 { (void)target; (void)x; (void)y; assert(width > 0 && height > 0 && source && !sx && !sy && rop == SRCCOPY); }
+static LONG PhGetSystemMetrics(int metric, LONG dpi)
+{
+    assert(metric == SM_CXSMICON || metric == SM_CYSMICON);
+    return dpi / 6;
+}
+static HBITMAP MockCreateBitmap(int width, int height, UINT planes, UINT depth, const VOID *data)
+{
+    PVOID bits;
+    assert(planes == 1 && depth == 1 && !data);
+    if (FailGdiCall(6)) return NULL;
+    return PhCreateDIBSection(NULL, PHBF_DIB, width, height, &bits);
+}
+static HICON MockCreateIconIndirect(PICONINFO info)
+{
+    MOCK_BITMAP *color = (MOCK_BITMAP *)info->hbmColor;
+    MOCK_BITMAP *mask = (MOCK_BITMAP *)info->hbmMask;
+    assert(info->fIcon && color && mask && color != mask);
+    assert(color->Width == mask->Width && color->Height == mask->Height);
+    for (ULONG i = 0; i < ARRAYSIZE(DcPool); i++) assert(DcPool[i].Selected != color);
+    return FailGdiCall(7) ? NULL : (HICON)(ULONG_PTR)1;
+}
+#define CreateBitmap MockCreateBitmap
+#define CreateIconIndirect MockCreateIconIndirect
 #define CreateCompatibleDC MockCreateCompatibleDC
 #define SelectBitmap MockSelectBitmap
 #define DeleteBitmap MockDeleteBitmap
@@ -272,6 +295,8 @@ static void MockBitBlt(HDC target, LONG x, LONG y, LONG width, LONG height, HDC 
 static ULONG EtSampleCount;
 typedef struct {
     PH_CIRCULAR_BUFFER_FLOAT CpuKernelHistory, CpuUserHistory;
+    PH_CIRCULAR_BUFFER_ULONG64 IoReadHistory, IoWriteHistory, IoOtherHistory;
+    PH_CIRCULAR_BUFFER_SIZE_T PrivateBytesHistory;
     FLOAT CpuKernelUsage, CpuUserUsage, CpuAverageUsage;
     DOUBLE CpuUsageSum;
 } TEST_PROCESS_ITEM, *PPH_PROCESS_ITEM;
@@ -295,10 +320,16 @@ VOID NTAPI PhInitializeCircularBuffer_##Type(PPH_CIRCULAR_BUFFER_##Type buffer, 
     buffer->Index = 0; \
     buffer->Count = 0; \
     buffer->Data = PhAllocateZero(sizeof(Type) * size); \
+    memset(buffer->Data, 0xcc, sizeof(Type) * size); \
+} \
+VOID NTAPI PhDeleteCircularBuffer_##Type(PPH_CIRCULAR_BUFFER_##Type buffer) \
+{ \
+    PhFree(buffer->Data); \
 }
 DEFINE_HISTORY_INIT(ULONG)
 DEFINE_HISTORY_INIT(ULONG64)
 DEFINE_HISTORY_INIT(FLOAT)
+DEFINE_HISTORY_INIT(SIZE_T)
 #undef DEFINE_HISTORY_INIT
 
 typedef struct { SIZE_T Length; PWSTR Buffer; } PH_STRINGREF;
@@ -332,6 +363,7 @@ static void HeaderCases(void)
 static void HistoryCases(void)
 {
     TEST_PROCESS_ITEM item = { 0 };
+    ULONG64 evicted;
     PH_CIRCULAR_BUFFER_ULONG64 first = { 0 }, second = { 0 };
     PH_CIRCULAR_BUFFER_ULONG gpu = { 0 }, custom = { 0 };
     PH_CIRCULAR_BUFFER_FLOAT frames = { 0 }, idle = { 0 };
@@ -371,8 +403,21 @@ static void HistoryCases(void)
     EtFreeProcessHistory(frames.Data);
     assert(!ArraysAlive);
 
-    PhInitializeCircularBuffer_FLOAT(&item.CpuKernelHistory, 4);
-    PhInitializeCircularBuffer_FLOAT(&item.CpuUserHistory, 4);
+    PhpInitializeProcessHistories(&item, 4);
+    assert(ArraysAlive == 1 && item.CpuKernelHistory.Data == item.CpuUserHistory.Data);
+    assert(item.IoReadHistory.Data == item.IoWriteHistory.Data && item.IoReadHistory.Size == 4);
+    assert(!item.IoReadHistory.Count && !item.IoReadHistory.Index);
+    for (ULONG i = 0; i < 7; i++)
+        PhAddZeroHistorySample_ULONG64(&item.IoReadHistory, 0, PhpZeroIoHistory);
+    assert(item.IoReadHistory.Count == 4 && item.IoReadHistory.Index == 1 && ArraysAlive == 1);
+    evicted = PhAddZeroHistorySample_ULONG64(&item.IoReadHistory, 25, PhpZeroIoHistory);
+    assert(evicted == 0);
+    assert(item.IoReadHistory.Data != item.IoWriteHistory.Data && ArraysAlive == 2);
+    assert(PhGetItemCircularBuffer_ULONG64(&item.IoReadHistory, 0) == 25);
+    assert(!PhGetItemCircularBuffer_ULONG64(&item.IoReadHistory, 3));
+    evicted = PhAddZeroHistorySample_ULONG64(&item.IoWriteHistory, 0, PhpZeroIoHistory);
+    assert(evicted == 0);
+    assert(!PhGetItemCircularBuffer_ULONG64(&item.IoWriteHistory, 0));
     for (ULONG i = 0; i < 24; i++)
     {
         FLOAT sum = 0;
@@ -383,8 +428,20 @@ static void HistoryCases(void)
             sum += PhGetItemCircularBuffer_FLOAT(&item.CpuKernelHistory, j) + PhGetItemCircularBuffer_FLOAT(&item.CpuUserHistory, j);
         assert(item.CpuAverageUsage == sum / (FLOAT)item.CpuKernelHistory.Count);
     }
-    PhFree(item.CpuKernelHistory.Data);
-    PhFree(item.CpuUserHistory.Data);
+    PhpDeleteProcessHistories(&item);
+    assert(!ArraysAlive);
+
+    PhpInitializeProcessHistories(&item, 1);
+    evicted = PhAddZeroHistorySample_ULONG64(&item.IoOtherHistory, 7, PhpZeroIoHistory);
+    assert(evicted == 0);
+    evicted = PhAddZeroHistorySample_ULONG64(&item.IoOtherHistory, 0, PhpZeroIoHistory);
+    assert(evicted == 7);
+    PhpDeleteProcessHistories(&item);
+    assert(!ArraysAlive);
+
+    PhpInitializeProcessHistories(&item, 8192);
+    assert(ArraysAlive == 6 && item.IoReadHistory.Size == 8192);
+    PhpDeleteProcessHistories(&item);
     assert(!ArraysAlive);
 }
 
@@ -403,6 +460,41 @@ static void EmptyGraph(void)
     assert(!columns[0].Dc && !columns[0].Bits && !columns[0].Bitmap && !columns[0].OldBitmap);
     assert(!columns[0].Width && !columns[0].Height && !DcAlive && !BitmapAlive);
 }
+static void IconCacheCases(void)
+{
+    PH_ICON_BITMAP cache = { 0 };
+    HBITMAP old;
+    HICON icon;
+    LONG before = CreateCalls;
+
+    for (ULONG i = 0; i < 8; i++)
+    {
+        old = PhBeginIconBitmap(&cache, 96);
+        assert(old && cache.Width == 16 && cache.Height == 16 && cache.Bits);
+        SelectBitmap(cache.Hdc, old);
+        icon = PhCreateCachedBitmapIcon(&cache);
+        assert(icon && CreateCalls == before + 1 && DcAlive == 1 && BitmapAlive == 2);
+    }
+
+    old = PhBeginIconBitmap(&cache, 144);
+    assert(old && cache.Width == 24 && CreateCalls == before + 2 && DcAlive == 1 && BitmapAlive == 2);
+    SelectBitmap(cache.Hdc, old);
+    GdiFailure = 7;
+    icon = PhCreateCachedBitmapIcon(&cache);
+    assert(!icon && !GdiFailure && BitmapAlive == 2);
+    PhDeleteIconBitmap(&cache);
+    PhDeleteIconBitmap(&cache);
+    assert(!BitmapAlive && !DcAlive);
+
+    for (LONG failure = 1; failure <= 6; failure++)
+    {
+        GdiFailure = failure;
+        old = PhBeginIconBitmap(&cache, 96);
+        assert(!old && !GdiFailure && !DcAlive && !BitmapAlive);
+        assert(!cache.Hdc && !cache.Bitmap && !cache.Mask && !cache.Bits && !cache.Dpi);
+    }
+}
+
 static void GraphCases(void)
 {
     LONG width = 30, before;
@@ -610,7 +702,7 @@ int main(int argc, char **argv)
 {
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     assert(argc == 2);
-    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "graph")) { HeaderCases(); GraphCases(); MiniGraphCases(); FloatingCacheCases(); }
+    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "graph")) { HeaderCases(); GraphCases(); MiniGraphCases(); FloatingCacheCases(); IconCacheCases(); }
     if (!strcmp(argv[1], "all") || !strcmp(argv[1], "history")) HistoryCases();
     if (!strcmp(argv[1], "all") || !strcmp(argv[1], "sid")) SidCases();
     return 0;

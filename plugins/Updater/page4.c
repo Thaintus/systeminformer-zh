@@ -45,12 +45,20 @@ HRESULT CALLBACK ShowProgressCallbackProc(
                 context->ProgressTimer = TRUE;
             }
 #endif
+            NTSTATUS status;
+
             PhReferenceObject(context);
 #if defined(PH_BUILD_MSIX)
-            PhCreateThread2(UpdateMsixDownloadThread, context);
+            status = PhCreateThread2(UpdateMsixDownloadThread, context);
 #else
-            PhCreateThread2(UpdateInstallerDownloadThreadStage1, context);
+            status = PhCreateThread2(UpdateInstallerDownloadThreadStage1, context);
 #endif
+            if (!NT_SUCCESS(status))
+            {
+                context->UpdateStatus = status;
+                PhDereferenceObject(context);
+                PostMessage(WindowHandle, PH_SHOWERROR, FALSE, FALSE);
+            }
         }
         break;
     case TDN_HYPERLINK_CLICKED:

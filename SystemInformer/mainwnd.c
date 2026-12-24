@@ -159,11 +159,19 @@ LRESULT CALLBACK PhMwpWndProc(
     _In_ LPARAM lParam
     )
 {
+    static UINT taskbarCreated = 0;
+
     switch (WindowMessage)
     {
     case WM_CREATE:
         {
             PhMainWndHandle = WindowHandle;
+            taskbarCreated = RegisterWindowMessage(L"TaskbarCreated");
+            if (taskbarCreated && PhGetOwnTokenAttributes().Elevated)
+            {
+                // Explorer runs at medium integrity. Only use this signal to redraw our own icons.
+                ChangeWindowMessageFilterEx(WindowHandle, taskbarCreated, MSGFLT_ALLOW, NULL);
+            }
 
             // Initialize window metrics.
             PhMwpInitializeMetrics(WindowHandle, PhGetWindowDpi(WindowHandle));
@@ -206,7 +214,11 @@ LRESULT CALLBACK PhMwpWndProc(
     case WM_SETTINGCHANGE:
         {
             PhMwpOnSettingChange(WindowHandle, (ULONG)wParam, (PWSTR)lParam);
+            PhNfRefreshTaskbar();
         }
+        break;
+    case WM_DISPLAYCHANGE:
+        PhNfRefreshTaskbar();
         break;
     case WM_SYSCOLORCHANGE:
         {
@@ -279,6 +291,7 @@ LRESULT CALLBACK PhMwpWndProc(
     case WM_DPICHANGED:
         {
             PhMwpOnDpiChanged(WindowHandle, LOWORD(wParam), (PRECT)lParam);
+            PhNfRefreshTaskbar();
         }
         break;
     case WM_NCPAINT:
@@ -300,6 +313,12 @@ LRESULT CALLBACK PhMwpWndProc(
             }
         }
         break;
+    }
+
+    if (taskbarCreated && WindowMessage == taskbarCreated)
+    {
+        PhNfRefreshTaskbar();
+        return 0;
     }
 
     if (WindowMessage >= WM_PH_FIRST && WindowMessage <= WM_PH_LAST)
@@ -5549,7 +5568,7 @@ VOID PhShowIconNotification(
     _In_ PCWSTR Text
     )
 {
-    PhNfShowBalloonTip(Title, Text, 10);
+    PhNfShowBalloonTip(Title, Text, 10000);
 }
 
 /**
@@ -5570,7 +5589,7 @@ HRESULT PhShowIconNotificationEx(
     _In_opt_ PVOID Context
     )
 {
-    return PhNfShowBalloonTipEx(Title, Text, Timeout, Callback, Context);
+    return PhNfShowBalloonTipEx(Title, Text, min(Timeout, MAXULONG / 1000) * 1000, Callback, Context);
 }
 
 /**

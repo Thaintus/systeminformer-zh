@@ -13,50 +13,16 @@
 #ifndef PH_NOTIFICOP_H
 #define PH_NOTIFICOP_H
 
-#define PH_NF_ENABLE_WORKQUEUE 1
+// The worker owns shell registration. The UI only changes PH_NF_ICON_ENABLED.
+#define PH_NF_ICON_REGISTERED 0x8
 
 typedef struct _PH_NF_WORKQUEUE_DATA
 {
     SLIST_ENTRY ListEntry;
-    PPH_NF_ICON Icon;
-
-    union
-    {
-        ULONG Flags;
-        struct
-        {
-            ULONG Add : 1;
-            ULONG Delete : 1;
-            ULONG Update : 1;
-            ULONG ShowBalloon : 1;
-            ULONG Spare : 28;
-        };
-    };
-
     PPH_STRING BalloonTitle;
     PPH_STRING BalloonText;
     ULONG BalloonTimeout;
 } PH_NF_WORKQUEUE_DATA, *PPH_NF_WORKQUEUE_DATA;
-
-typedef struct _PH_NF_BITMAP
-{
-    BOOLEAN Initialized;
-    HDC Hdc;
-    HBITMAP Bitmap;
-    LPRGBQUAD Bits;
-    LONG Width;
-    LONG Height;
-    LONG TaskbarDpi;
-} PH_NF_BITMAP, *PPH_NF_BITMAP;
-
-/**
- * Gets the black icon.
- *
- * \return The icon handle.
- */
-HICON PhNfpGetBlackIcon(
-    VOID
-    );
 
 /**
  * Adds a notification icon to the tray.
@@ -83,14 +49,12 @@ BOOLEAN PhNfpRemoveNotifyIcon(
  *
  * \param Icon The icon.
  * \param Flags The flags.
- * \param Text The tooltip text.
  * \param IconHandle The icon handle.
  * \return TRUE if successful, FALSE otherwise.
  */
 BOOLEAN PhNfpModifyNotifyIcon(
     _In_ PPH_NF_ICON Icon,
     _In_ ULONG Flags,
-    _In_opt_ PPH_STRING Text,
     _In_opt_ HICON IconHandle
     );
 
@@ -121,9 +85,11 @@ VOID PhNfpProcessesUpdatedHandler(
  * Updates a registered notification icon.
  *
  * \param Icon The icon.
+ * \param RefreshTip Refresh tooltip visibility even if the plugin only returned an image.
  */
 VOID PhNfpUpdateRegisteredIcon(
-    _In_ PPH_NF_ICON Icon
+    _In_ PPH_NF_ICON Icon,
+    _In_ BOOLEAN RefreshTip
     );
 
 /**
@@ -147,29 +113,7 @@ VOID PhNfpBeginBitmap(
     );
 
 /**
- * Begins bitmap drawing for notification icons with a context.
- *
- * \param Context The bitmap context.
- * \param Width The width of the bitmap.
- * \param Height The height of the bitmap.
- * \param Bitmap The bitmap handle.
- * \param Bits The pixel bits.
- * \param Hdc The device context.
- * \param OldBitmap The old bitmap handle.
- */
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpBeginBitmap2(
-    _Inout_ PPH_NF_BITMAP Context,
-    _Out_ PULONG Width,
-    _Out_ PULONG Height,
-    _Out_ HBITMAP *Bitmap,
-    _Out_opt_ PVOID *Bits,
-    _Out_ HDC *Hdc,
-    _Out_ HBITMAP *OldBitmap
-    );
-
-/**
- * Update callback for the CPU history notification icon.
+ * Update callback for history notification icons.
  *
  * \param Icon The icon.
  * \param NewIconOrBitmap The new icon or bitmap.
@@ -178,61 +122,7 @@ VOID PhNfpBeginBitmap2(
  * \param Context The user-defined context.
  */
 _Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpCpuHistoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    );
-
-/**
- * Update callback for the IO history notification icon.
- *
- * \param Icon The icon.
- * \param NewIconOrBitmap The new icon or bitmap.
- * \param Flags The update flags.
- * \param NewText The new tooltip text.
- * \param Context The user-defined context.
- */
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpIoHistoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    );
-
-/**
- * Update callback for the commit history notification icon.
- *
- * \param Icon The icon.
- * \param NewIconOrBitmap The new icon or bitmap.
- * \param Flags The update flags.
- * \param NewText The new tooltip text.
- * \param Context The user-defined context.
- */
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpCommitHistoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    );
-
-/**
- * Update callback for the physical history notification icon.
- *
- * \param Icon The icon.
- * \param NewIconOrBitmap The new icon or bitmap.
- * \param Flags The update flags.
- * \param NewText The new tooltip text.
- * \param Context The user-defined context.
- */
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpPhysicalHistoryIconUpdateCallback(
+VOID PhNfpHistoryIconUpdateCallback(
     _In_ PPH_NF_ICON Icon,
     _Out_ PVOID *NewIconOrBitmap,
     _Out_ PULONG Flags,
@@ -325,25 +215,6 @@ VOID PhNfpCommitTextIconUpdateCallback(
  */
 _Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
 VOID PhNfpPhysicalUsageTextIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    );
-
-// plain icon
-/**
- * Update callback for the plain (static) notification icon.
- *
- * \param Icon The icon.
- * \param NewIconOrBitmap The new icon or bitmap.
- * \param Flags The update flags.
- * \param NewText The new tooltip text.
- * \param Context The user-defined context.
- */
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpPlainIconUpdateCallback(
     _In_ PPH_NF_ICON Icon,
     _Out_ PVOID *NewIconOrBitmap,
     _Out_ PULONG Flags,

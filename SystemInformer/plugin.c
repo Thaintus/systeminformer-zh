@@ -938,11 +938,11 @@ VOID PhPluginGetSystemStatistics(
     Statistics->IoWriteDelta = PhIoWriteDelta;
     Statistics->IoOtherDelta = PhIoOtherDelta;
 
-    Statistics->CommitPages = PhGetItemCircularBuffer_ULONG(&PhCommitHistory, 0);
-    Statistics->PhysicalPages = PhGetItemCircularBuffer_ULONG(&PhPhysicalHistory, 0);
+    Statistics->CommitPages = PhCommitHistory.Count ? PhGetItemCircularBuffer_ULONG(&PhCommitHistory, 0) : 0;
+    Statistics->PhysicalPages = PhPhysicalHistory.Count ? PhGetItemCircularBuffer_ULONG(&PhPhysicalHistory, 0) : 0;
 
-    Statistics->MaxCpuProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxCpuHistory, 0));
-    Statistics->MaxIoProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxIoHistory, 0));
+    Statistics->MaxCpuProcessId = PhMaxCpuHistory.Count ? UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxCpuHistory, 0)) : NULL;
+    Statistics->MaxIoProcessId = PhMaxIoHistory.Count ? UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxIoHistory, 0)) : NULL;
 
     Statistics->CpuKernelHistory = &PhCpuKernelHistory;
     Statistics->CpuUserHistory = &PhCpuUserHistory;

@@ -163,7 +163,6 @@ INT_PTR CALLBACK OptionsDlgProc(
                 {
                     PhSetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE, graphType);
                     TaskbarListIconType = graphType;
-                    TaskbarIsDirty = TRUE;
                     TaskbarInitialize();
                 }
             }

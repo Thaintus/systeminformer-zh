@@ -31,8 +31,6 @@
 #define RETURN_IF_FAILED(_HR_) do { const auto __hr = _HR_; if (HR_FAILED(__hr)) { return __hr; }} while (false)
 #endif
 
-#define PH_TOAST_THREAD_QUIT (WM_APP + 0x7f)
-
 using namespace Microsoft::WRL;
 using namespace Microsoft::WRL::Wrappers;
 using namespace ABI::Windows::Foundation;
@@ -69,45 +67,6 @@ namespace PH
             ) = 0;
     };
 
-    /*!
-        @brief Simple template wrapper around PhGetModuleProcAddress
-
-        @tparam T - Function pointer type.
-
-        @param[out] FunctionPointer - On success set to the address of the
-         function.
-        @param[in] Module - Module name to look up the function from.
-        @param[in] Function - Function name.
-
-        @return True when the function pointer container the address of the
-         function, false otherwise.
-    */
-    template <typename T>
-    bool GetModuleProcAddress(
-        _Out_ T* FunctionPointer,
-        _In_ const wchar_t* Module,
-        _In_ const char* Function
-        )
-    {
-        *FunctionPointer = static_cast<T>(PhGetModuleProcAddress(Module, Function));
-        return (*FunctionPointer != nullptr);
-    }
-
-    /*!
-        @brief Wrapper around RoGetActivationFactory to make it a little less clunky to use.
-
-        @details PhActivateToastRuntime must be called prior to this else the function returns
-         R_NOTIMPL.
-
-        @tparam I - Interface to retrieve.
-        @tparam t_SizeDestName - Length of the name string to use.
-        @tparam t_SizeDestClass - Length of the class string to use.
-
-        @param[in] ActivatableClassId - Activatable class ID to look up the interface from.
-        @param[out] Interface - On success, set to a referenced interface of type T.
-
-        @return Appropriate result status.
-    */
     template <typename I, size_t t_SizeDestName, size_t t_SizeDestClass>
     _Must_inspect_result_
     HRESULT RoGetActivationFactory(
@@ -129,385 +88,10 @@ namespace PH
         return hr;
     }
 
-    using IToastActivatedHandler = ITypedEventHandler<ToastNotification*, IInspectable*>;
-    using IToastDismissedHandler = ITypedEventHandler<ToastNotification*, ToastDismissedEventArgs*>;
-    using IToastFailedHandler = ITypedEventHandler<ToastNotification*, ToastFailedEventArgs*>;
-
-    /*!
-        @brief System Informer toast event handler, this class implements the
-         handler interfaces for IToastNotification and store the callback
-         and context from the C interface.
-    */
-    class ToastEventHandler final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,
-                                                  IToastActivatedHandler,
-                                                  IToastDismissedHandler,
-                                                  IToastFailedHandler>
-    {
-    public:
-
-        HRESULT RuntimeClassInitialize(
-            PPH_TOAST_CALLBACK ToastCallback,
-            PVOID Context
-            )
-        {
-            m_ToastCallback = ToastCallback;
-            m_Context = Context;
-            return S_OK;
-        }
-
-        HRESULT STDMETHODCALLTYPE Invoke(
-            _In_ IToastNotification* Sender,
-            _In_ IInspectable* Args
-            ) override;
-
-        HRESULT STDMETHODCALLTYPE Invoke(
-            _In_ IToastNotification* Sender,
-            _In_ IToastDismissedEventArgs* Args
-            ) override;
-
-        HRESULT STDMETHODCALLTYPE Invoke(
-            _In_ IToastNotification* Sender,
-            _In_ IToastFailedEventArgs* Args
-            ) override;
-
-        void SetActivatedToken(const EventRegistrationToken& Token)
-        {
-            m_ActivatedToken = Token;
-        }
-
-        void SetDismissedToken(const EventRegistrationToken& Token)
-        {
-            m_DismissedToken = Token;
-        }
-
-        void SetFailedToken(const EventRegistrationToken& Token)
-        {
-            m_FailedToken = Token;
-        }
-
-        void SetCallbackThreadId(ULONG ThreadId)
-        {
-            m_CallbackThreadId = ThreadId;
-        }
-
-        void Complete(
-            _In_ IToastNotification* Sender
-            )
-        {
-            if (!m_Unhooked.exchange(true))
-            {
-                Sender->remove_Dismissed(m_DismissedToken);
-                Sender->remove_Activated(m_ActivatedToken);
-                Sender->remove_Failed(m_FailedToken);
-            }
-
-            if (m_CallbackThreadId)
-                PostThreadMessage(m_CallbackThreadId, PH_TOAST_THREAD_QUIT, 0, 0);
-        }
-
-    private:
-
-        PPH_TOAST_CALLBACK m_ToastCallback{ nullptr };
-        PVOID m_Context{ nullptr };
-        ULONG m_CallbackThreadId{ 0 };
-
-        EventRegistrationToken m_ActivatedToken{};
-        EventRegistrationToken m_DismissedToken{};
-        EventRegistrationToken m_FailedToken{};
-        std::atomic<bool> m_Unhooked{ false };
-
-    };
-
-    /*!
-        @brief System Informer toast object.
-    */
-    class Toast
-    {
-    public:
-
-        ~Toast() = default;
-
-        Toast() = default;
-
-        Toast(const Toast&) = delete;
-        Toast& operator=(const Toast&) = delete;
-        Toast(Toast&&) = delete;
-        Toast& operator=(Toast&&) = delete;
-
-        _Must_inspect_result_
-        HRESULT Initialize(
-            _In_ PPH_STRINGREF ApplicationId,
-            _In_ PPH_STRINGREF ToastXml,
-            _In_opt_ ULONG TimeoutMilliseconds,
-            _In_opt_ PH_TOAST_PRIORITY Priority,
-            _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
-            _In_opt_ PVOID Context,
-            _In_opt_ ULONG CallbackThreadId = 0
-            );
-
-        [[nodiscard]]
-        HRESULT Show() const;
-
-    private:
-
-        ComPtr<IToastNotifier> m_Notifier{ nullptr };
-        ComPtr<IToastNotification> m_Toast{ nullptr };
-
-    };
 }
 
-_Must_inspect_result_
-HRESULT PH::Toast::Initialize(
-    _In_ PPH_STRINGREF ApplicationId,
-    _In_ PPH_STRINGREF ToastXml,
-    _In_opt_ ULONG TimeoutMilliseconds,
-    _In_opt_ PH_TOAST_PRIORITY Priority,
-    _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
-    _In_opt_ PVOID Context,
-    _In_opt_ ULONG CallbackThreadId
-    )
-{
-    HSTRING_REFERENCE stringAppIdRef;
-    HSTRING_REFERENCE stringToastXmlRef;
-
-    ComPtr<IToastNotificationManagerStatics> manager;
-    RETURN_IF_FAILED(PH::RoGetActivationFactory<IToastNotificationManagerStatics>(
-        L"WpnApps.dll",
-        L"Windows.UI.Notifications.ToastNotificationManager",
-        &manager));
-
-    ComPtr<IToastNotificationFactory> factory;
-    RETURN_IF_FAILED(PH::RoGetActivationFactory<IToastNotificationFactory>(
-        L"WpnApps.dll",
-        L"Windows.UI.Notifications.ToastNotification",
-        &factory));
-
-    ComPtr<IToastNotifier> notifier;
-    RETURN_IF_FAILED(PhCreateWindowsRuntimeStringRef(ApplicationId, &stringAppIdRef));
-    RETURN_IF_FAILED(manager->CreateToastNotifierWithId(HSTRING_FROM_STRING(stringAppIdRef), &notifier));
-
-    //
-    // Couldn't find a nice way to just create a IXmlDocument... There is
-    // probably a way to but I guess I'm lazy. I'm just going to grab a
-    // template one from the manager interface then overwrite it with the
-    // input.
-    //
-    ComPtr<IXmlDocument> xmlDocument;
-    RETURN_IF_FAILED(manager->GetTemplateContent(
-        ToastTemplateType::ToastTemplateType_ToastImageAndText02,
-        &xmlDocument));
-
-    //
-    // The IXmlDocument we get here implements IXmlDocumentIO thankfully so
-    // just query for it, we'll replace the content using this interface.
-    //
-    ComPtr<IXmlDocumentIO> xmlIo;
-    RETURN_IF_FAILED(xmlDocument.As(&xmlIo));
-
-    //
-    // Load the supplied XML, if it's invalid this will return an error.
-    //
-    // Note, if it's valid XAML but you include an image file that is not
-    // found we will end up returning success but the callback will never
-    // get invoked. So if you allocated the context through to the C interface
-    // it will leak... We could solve this by requiring a context cleanup
-    // callback from the C interface. Honestly, that's kind of overkill, don't
-    // include an image that can't be found.
-    //
-    RETURN_IF_FAILED(PhCreateWindowsRuntimeStringRef(ToastXml, &stringToastXmlRef));
-    RETURN_IF_FAILED(xmlIo->LoadXml(HSTRING_FROM_STRING(stringToastXmlRef)));
-
-    ComPtr<IToastNotification> toast;
-    RETURN_IF_FAILED(factory->CreateToastNotification(xmlDocument.Get(), &toast));
-
-    if (Priority != PhToastPriorityDefault)
-    {
-        ComPtr<PH::IToastNotification4> toast4;
-        HRESULT status;
-
-        if (Priority != PhToastPriorityHigh)
-            return E_INVALIDARG;
-
-        status = toast.As(&toast4);
-
-        if (std::cmp_not_equal(status, E_NOINTERFACE))
-        {
-            RETURN_IF_FAILED(status);
-            RETURN_IF_FAILED(toast4->put_Priority(PH::ToastNotificationPriority_High));
-        }
-    }
-
-    if (std::cmp_greater(TimeoutMilliseconds, 0))
-    {
-        //
-        // We have a timeout, set it.
-        //
-        ComPtr<IPropertyValueStatics> propertyStats;
-        RETURN_IF_FAILED(PH::RoGetActivationFactory<IPropertyValueStatics>(
-            L"WinTypes.dll",
-            L"Windows.Foundation.PropertyValue",
-            &propertyStats));
-
-        LARGE_INTEGER sysTime;
-        PhQuerySystemTime(&sysTime);
-
-        sysTime.QuadPart += UInt32x32To64(TimeoutMilliseconds, PH_TIMEOUT_MS);
-
-        DateTime time;
-        time.UniversalTime = sysTime.QuadPart;
-
-        ComPtr<IInspectable> inspectable;
-        RETURN_IF_FAILED(propertyStats->CreateDateTime(time, &inspectable));
-
-        ComPtr<IReference<DateTime>> dateTime;
-        RETURN_IF_FAILED(inspectable.As(&dateTime));
-
-        RETURN_IF_FAILED(toast->put_ExpirationTime(dateTime.Get()));
-    }
-
-    if (ToastCallback)
-    {
-        //
-        // We have a timeout callback. Create the handler with the callback
-        // and context, then shove it into the toast notification.
-        //
-        ComPtr<PH::ToastEventHandler> callbacks;
-        ComPtr<PH::IToastActivatedHandler> activatedNotif;
-        ComPtr<PH::IToastDismissedHandler> dismissedNotif;
-        ComPtr<PH::IToastFailedHandler> failedNotif;
-
-        RETURN_IF_FAILED(MakeAndInitialize<PH::ToastEventHandler>(
-            &callbacks,
-            ToastCallback,
-            Context));
-        callbacks->SetCallbackThreadId(CallbackThreadId);
-
-        RETURN_IF_FAILED(callbacks.As(&activatedNotif));
-        RETURN_IF_FAILED(callbacks.As(&dismissedNotif));
-        RETURN_IF_FAILED(callbacks.As(&failedNotif));
-
-        EventRegistrationToken token;
-
-        RETURN_IF_FAILED(toast->add_Activated(activatedNotif.Get(), &token));
-        callbacks->SetActivatedToken(token);
-
-        RETURN_IF_FAILED(toast->add_Dismissed(dismissedNotif.Get(), &token));
-        callbacks->SetDismissedToken(token);
-
-        RETURN_IF_FAILED(toast->add_Failed(failedNotif.Get(), &token));
-        callbacks->SetFailedToken(token);
-    }
-
-    m_Notifier = notifier;
-    m_Toast = toast;
-
-    return S_OK;
-}
-
-HRESULT PH::Toast::Show() const
-{
-    if ((m_Notifier == nullptr) || (m_Toast == nullptr))
-    {
-        return E_NOT_VALID_STATE;
-    }
-    return m_Notifier->Show(m_Toast.Get());
-}
-
-HRESULT STDMETHODCALLTYPE PH::ToastEventHandler::Invoke(
-    _In_ IToastNotification* Sender,
-    _In_ IToastDismissedEventArgs* Args
-    )
-{
-    PH_TOAST_REASON phReason = PhToastReasonUnknown;
-    ToastDismissalReason reason;
-    HRESULT result;
-
-    result = Args->get_Reason(&reason);
-
-    if (HR_SUCCESS(result))
-    {
-        switch (reason)
-        {
-        case ToastDismissalReason_UserCanceled:
-            phReason = PhToastReasonUserCanceled;
-            break;
-        case ToastDismissalReason_ApplicationHidden:
-            phReason = PhToastReasonApplicationHidden;
-            break;
-        case ToastDismissalReason_TimedOut:
-            phReason = PhToastReasonTimedOut;
-            break;
-        }
-    }
-
-    m_ToastCallback(result, phReason, m_Context);
-
-    //
-    // Without this the ref is never decremented and the runtime leaks...
-    // We fire to the callback once anyway, so remove the callback from
-    // processing.
-    //
-    Complete(Sender);
-    return S_OK;
-}
-
-HRESULT STDMETHODCALLTYPE PH::ToastEventHandler::Invoke(
-    _In_ IToastNotification* Sender,
-    _In_ IInspectable* Args
-    )
-{
-    m_ToastCallback(S_OK, PhToastReasonActivated, m_Context);
-
-    //
-    // Without this the ref is never decremented and the runtime leaks...
-    // We fire to the callback once anyway, so remove the callback from
-    // processing.
-    //
-    Complete(Sender);
-    return S_OK;
-}
-
-HRESULT STDMETHODCALLTYPE PH::ToastEventHandler::Invoke(
-    _In_ IToastNotification* Sender,
-    _In_ IToastFailedEventArgs* Args
-    )
-{
-    HRESULT err;
-    HRESULT hr = Args->get_ErrorCode(&err);
-    if (HR_FAILED(hr))
-    {
-        //
-        // You wut? I doubt this could realistically fail... if so give
-        // the callback this error, I guess...
-        //
-        err = hr;
-    }
-
-    m_ToastCallback(err, PhToastReasonError, m_Context);
-
-    //
-    // Without this the ref is never decremented and the runtime leaks...
-    // We fire to the callback once anyway, so remove the callback from
-    // processing.
-    //
-    Complete(Sender);
-    return S_OK;
-}
-
-// ---------------------------------------------------------------------------
-// Dedicated toast pump thread
-//
-// WinRT toast notifications deliver Activated/Dismissed/Failed events as COM
-// callbacks that are only dispatched while the creating thread pumps messages
-// in an STA. Rather than require every caller to run its own message loop, all
-// V2 toast COM work (create/show/update/hide/release) is marshaled onto a
-// single long-lived STA pump thread owned here. Callbacks fire on this thread;
-// callers are fire-and-forget. See PhpToastThreadInvoke.
-// ---------------------------------------------------------------------------
-
-#define WM_PH_TOAST_INVOKE (WM_APP + 0x80)
-#define WM_PH_TOAST_QUIT   (WM_APP + 0x81)
-
+// Toast callbacks run on one STA thread. Only hold the lock while handing
+// work to the pump or returning a result. COM calls can re-enter this code.
 typedef _Function_class_(PH_TOAST_INVOKE_ROUTINE)
 HRESULT NTAPI PH_TOAST_INVOKE_ROUTINE(
     _In_opt_ PVOID Context
@@ -516,465 +100,172 @@ typedef PH_TOAST_INVOKE_ROUTINE* PPH_TOAST_INVOKE_ROUTINE;
 
 typedef struct _PH_TOAST_INVOKE_WORK
 {
-    SLIST_ENTRY ListEntry;
+    LIST_ENTRY ListEntry;
     PPH_TOAST_INVOKE_ROUTINE Routine;
     PVOID Context;
-    HANDLE CompletionEvent;
+    PH_CONDITION Completed;
+    BOOLEAN Done;
     HRESULT Result;
 } PH_TOAST_INVOKE_WORK, *PPH_TOAST_INVOKE_WORK;
 
-static PH_INITONCE PhpToastThreadInitOnce = PH_INITONCE_INIT;
-static HANDLE PhpToastThreadHandle = NULL;
-static HANDLE PhpToastThreadReadyEvent = NULL;
-static ULONG PhpToastThreadId = 0;
-static SLIST_HEADER PhpToastInvokeQueue;
-static volatile LONG PhpToastInvokePending = 0;
+static PH_QUEUED_LOCK PhpToastLock = PH_QUEUED_LOCK_INIT;
+static RTL_STATIC_LIST_HEAD(PhpToastInvokeQueue);
+static HANDLE PhpToastWake = nullptr;
+static HANDLE PhpToastThreadId = nullptr;
+static BOOLEAN PhpToastStopping = FALSE;
 
-static VOID PhpToastDrainInvokeQueue(
-    VOID
-    )
-{
-    PSLIST_ENTRY listEntry;
-
-    listEntry = RtlInterlockedFlushSList(&PhpToastInvokeQueue);
-
-    while (listEntry)
-    {
-        PPH_TOAST_INVOKE_WORK work = CONTAINING_RECORD(listEntry, PH_TOAST_INVOKE_WORK, ListEntry);
-        listEntry = listEntry->Next;
-
-        work->Result = work->Routine(work->Context);
-        NtSetEvent(work->CompletionEvent, NULL);
-    }
-}
+static DWORD PhpExpireToastNotifications(BOOLEAN Shutdown);
 
 _Function_class_(USER_THREAD_START_ROUTINE)
-static NTSTATUS PhpToastPumpThread(
+static NTSTATUS NTAPI PhpToastPumpThread(
     _In_opt_ PVOID Parameter
     )
 {
+    HANDLE wake = Parameter;
     MSG message;
 
     PhSetThreadName(NtCurrentThread(), L"ToastPumpThread");
 
-    CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+    // PhCreateThread2 already initializes COM in an STA. The event also
+    // covers requests queued before this thread has created a message queue.
+    PhAcquireQueuedLockExclusive(&PhpToastLock);
+    PhpToastThreadId = NtCurrentThreadId();
+    PhReleaseQueuedLockExclusive(&PhpToastLock);
 
-    // Force this thread to own a message queue before anyone posts to it.
-    PeekMessage(&message, NULL, WM_USER, WM_USER, PM_NOREMOVE);
-
-    PhpToastThreadId = HandleToUlong(NtCurrentThreadId());
-    NtSetEvent(PhpToastThreadReadyEvent, NULL);
-
-    while (GetMessage(&message, NULL, 0, 0))
+    for (;;)
     {
-        if (message.message == WM_PH_TOAST_QUIT)
+        DWORD timeout = PhpExpireToastNotifications(FALSE);
+        DWORD status = MsgWaitForMultipleObjectsEx(1, &wake, timeout, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+
+        if (status == WAIT_FAILED)
             break;
 
-        if (message.message == WM_PH_TOAST_INVOKE)
+        if (status == WAIT_OBJECT_0)
         {
-            // Clear the pending flag before draining so an item pushed during
-            // the drain always triggers a fresh post (never a lost wakeup).
-            InterlockedExchange(&PhpToastInvokePending, 0);
-            PhpToastDrainInvokeQueue();
-            continue;
+            PhAcquireQueuedLockExclusive(&PhpToastLock);
+            // Limit this batch to callers already queued, so a busy source
+            // cannot starve activation and dismissal messages on this STA.
+            PLIST_ENTRY last = PhpToastInvokeQueue.Blink;
+            while (!IsListEmpty(&PhpToastInvokeQueue))
+            {
+                PLIST_ENTRY entry = RemoveHeadList(&PhpToastInvokeQueue);
+                auto work = CONTAINING_RECORD(entry, PH_TOAST_INVOKE_WORK, ListEntry);
+
+                PhReleaseQueuedLockExclusive(&PhpToastLock);
+                HRESULT result = work->Routine(work->Context);
+                PhAcquireQueuedLockExclusive(&PhpToastLock);
+
+                work->Result = result;
+                work->Done = TRUE;
+                PhPulseCondition(&work->Completed);
+                if (entry == last)
+                    break;
+            }
+            BOOLEAN stopping = PhpToastStopping && IsListEmpty(&PhpToastInvokeQueue);
+            if (!IsListEmpty(&PhpToastInvokeQueue))
+                NtSetEvent(wake, nullptr);
+            PhReleaseQueuedLockExclusive(&PhpToastLock);
+
+            if (stopping)
+                break;
         }
 
-        TranslateMessage(&message);
-        DispatchMessage(&message);
+        while (PeekMessage(&message, nullptr, 0, 0, PM_REMOVE))
+        {
+            if (message.message == WM_QUIT)
+                goto CleanupExit;
+
+            TranslateMessage(&message);
+            DispatchMessage(&message);
+        }
     }
 
-    // Release any stragglers so their waiters don't hang on shutdown.
-    PhpToastDrainInvokeQueue();
+CleanupExit:
+    PhpExpireToastNotifications(TRUE);
+    PhAcquireQueuedLockExclusive(&PhpToastLock);
+    PhpToastThreadId = nullptr;
+    PhpToastWake = nullptr;
 
-    CoUninitialize();
+    // A failed wait must never strand a caller with a queued stack frame.
+    while (!IsListEmpty(&PhpToastInvokeQueue))
+    {
+        PLIST_ENTRY entry = RemoveHeadList(&PhpToastInvokeQueue);
+        auto work = CONTAINING_RECORD(entry, PH_TOAST_INVOKE_WORK, ListEntry);
 
+        work->Result = E_FAIL;
+        work->Done = TRUE;
+        PhPulseCondition(&work->Completed);
+    }
+    PhReleaseQueuedLockExclusive(&PhpToastLock);
+    NtClose(wake);
     return STATUS_SUCCESS;
 }
 
-static VOID PhpToastEnsurePumpThread(
-    VOID
-    )
-{
-    if (PhBeginInitOnce(&PhpToastThreadInitOnce))
-    {
-        PhInitializeSListHead(&PhpToastInvokeQueue);
-
-        if (NT_SUCCESS(PhCreateEvent(
-            &PhpToastThreadReadyEvent,
-            EVENT_ALL_ACCESS,
-            SynchronizationEvent,
-            FALSE
-            )))
-        {
-            if (NT_SUCCESS(PhCreateThreadEx(&PhpToastThreadHandle, PhpToastPumpThread, NULL)))
-            {
-                NtWaitForSingleObject(PhpToastThreadReadyEvent, FALSE, NULL);
-            }
-        }
-
-        PhEndInitOnce(&PhpToastThreadInitOnce);
-    }
-}
-
-// Executes Routine on the toast pump thread and returns its result
-// synchronously. If the caller is already on the pump thread the routine runs
-// directly to avoid self-deadlock.
 static HRESULT PhpToastThreadInvoke(
     _In_ PPH_TOAST_INVOKE_ROUTINE Routine,
     _In_opt_ PVOID Context
     )
 {
-    PH_TOAST_INVOKE_WORK work;
+    PH_TOAST_INVOKE_WORK work{};
 
-    PhpToastEnsurePumpThread();
+    PhAcquireQueuedLockExclusive(&PhpToastLock);
 
-    if (!PhpToastThreadHandle)
-        return E_FAIL;
-
-    if (std::cmp_equal(HandleToUlong(NtCurrentThreadId()), PhpToastThreadId))
-        return Routine(Context);
-
-    memset(&work, 0, sizeof(work));
-    work.Routine = Routine;
-    work.Context = Context;
-    work.Result = E_FAIL;
-
-    if (!NT_SUCCESS(PhCreateEvent(
-        &work.CompletionEvent,
-        EVENT_ALL_ACCESS,
-        SynchronizationEvent,
-        FALSE
-        )))
+    if (NtCurrentThreadId() == PhpToastThreadId)
     {
-        return E_OUTOFMEMORY;
+        PhReleaseQueuedLockExclusive(&PhpToastLock);
+        return Routine(Context);
     }
 
-    RtlInterlockedPushEntrySList(&PhpToastInvokeQueue, &work.ListEntry);
+    if (PhpToastStopping)
+    {
+        PhReleaseQueuedLockExclusive(&PhpToastLock);
+        return E_FAIL;
+    }
 
-    if (InterlockedCompareExchange(&PhpToastInvokePending, 1, 0) == 0)
-        PostThreadMessage(PhpToastThreadId, WM_PH_TOAST_INVOKE, 0, 0);
+    if (!PhpToastWake)
+    {
+        HANDLE wake;
+        NTSTATUS status = PhCreateEvent(&wake, EVENT_ALL_ACCESS, SynchronizationEvent, FALSE);
 
-    NtWaitForSingleObject(work.CompletionEvent, FALSE, NULL);
-    NtClose(work.CompletionEvent);
+        if (NT_SUCCESS(status))
+        {
+            status = PhCreateThread2(PhpToastPumpThread, wake);
+            if (NT_SUCCESS(status))
+                PhpToastWake = wake;
+            else
+                NtClose(wake);
+        }
 
+        if (!NT_SUCCESS(status))
+        {
+            PhReleaseQueuedLockExclusive(&PhpToastLock);
+            return HRESULT_FROM_NT(status);
+        }
+    }
+
+    work.Routine = Routine;
+    work.Context = Context;
+    PhInitializeCondition(&work.Completed);
+
+    if (IsListEmpty(&PhpToastInvokeQueue))
+        NtSetEvent(PhpToastWake, nullptr);
+    InsertTailList(&PhpToastInvokeQueue, &work.ListEntry);
+
+    while (!work.Done)
+        PhWaitForCondition(&work.Completed, &PhpToastLock, nullptr);
+
+    PhReleaseQueuedLockExclusive(&PhpToastLock);
     return work.Result;
 }
 
-/*!
-    @brief Initializes the required functionality for toast notifications.
-
-    @details Each successful call to PhInitializeToastRuntime should be paired with a call to
-     PhUninitializeToastRuntime (including S_FALSE). This function must be called prior to a call
-     to PhShowToast. Generally, this should be called once during start of the process.
-
-    @return Appropriate result status. On success (including S_FALSE) this call must be paired
-     with a call to PhUninitializeToastRuntime.
-*/
-_Must_inspect_result_
-HRESULT PhInitializeToastRuntime()
+VOID NTAPI PhUninitializeToastRuntime()
 {
-//    HRESULT res;
-//
-//    res = g_RoInitialize(RO_INIT_MULTITHREADED);
-//    if (res == RPC_E_CHANGED_MODE)
-//        res = g_RoInitialize(RO_INIT_SINGLETHREADED);
-//    if (res == S_FALSE) // already initialized
-//        res = S_OK;
-//
-//    return res;
-    return S_OK;
+    PhAcquireQueuedLockExclusive(&PhpToastLock);
+    PhpToastStopping = TRUE;
+    if (PhpToastWake)
+        NtSetEvent(PhpToastWake, nullptr);
+    PhReleaseQueuedLockExclusive(&PhpToastLock);
 }
-
-/*!
-    @brief This is a wrapper to call RoUninitialize. This should only be called when
-     PhInitializeToastRuntime return a success (including S_FALSE).
-*/
-VOID PhUninitializeToastRuntime()
-{
-    if (PhpToastThreadHandle)
-    {
-        if (PhpToastThreadId)
-            PostThreadMessage(PhpToastThreadId, WM_PH_TOAST_QUIT, 0, 0);
-
-        NtWaitForSingleObject(PhpToastThreadHandle, FALSE, NULL);
-        NtClose(PhpToastThreadHandle);
-        PhpToastThreadHandle = NULL;
-    }
-
-    if (PhpToastThreadReadyEvent)
-    {
-        NtClose(PhpToastThreadReadyEvent);
-        PhpToastThreadReadyEvent = NULL;
-    }
-
-    //if (g_RoInitialize)
-    //{
-    //    g_RoUninitialize();
-    //}
-}
-
-typedef struct _PH_TOAST_THREAD_CONTEXT
-{
-    PPH_STRING ApplicationId;
-    PPH_STRING ToastXml;
-    ULONG TimeoutMilliseconds;
-    PH_TOAST_PRIORITY Priority;
-    PPH_TOAST_CALLBACK ToastCallback;
-    PVOID Context;
-    HANDLE InitializedEvent;
-    HANDLE ResultReadEvent;
-    HRESULT Result;
-} PH_TOAST_THREAD_CONTEXT, *PPH_TOAST_THREAD_CONTEXT;
-
-_Function_class_(USER_THREAD_START_ROUTINE)
-static NTSTATUS PhpToastNotificationThread(
-    _In_opt_ PVOID Parameter
-    )
-{
-    PPH_TOAST_THREAD_CONTEXT context = (PPH_TOAST_THREAD_CONTEXT)Parameter;
-    MSG message;
-
-    PhSetThreadName(NtCurrentThread(), L"ToastNotificationThread");
-
-    // Ensure this thread owns a message queue before registering callbacks.
-    PeekMessage(&message, NULL, WM_USER, WM_USER, PM_NOREMOVE);
-
-    {
-        auto toast = std::make_unique<PH::Toast>();
-
-        context->Result = toast->Initialize(
-            &context->ApplicationId->sr,
-            &context->ToastXml->sr,
-            context->TimeoutMilliseconds,
-            context->Priority,
-            context->ToastCallback,
-            context->Context,
-            HandleToUlong(NtCurrentThreadId())
-            );
-
-        if (HR_SUCCESS(context->Result))
-            context->Result = toast->Show();
-
-        NtSetEvent(context->InitializedEvent, NULL);
-        NtWaitForSingleObject(context->ResultReadEvent, FALSE, NULL);
-
-        if (HR_SUCCESS(context->Result))
-        {
-            while (GetMessage(&message, NULL, 0, 0))
-            {
-                if (std::cmp_equal(message.message, PH_TOAST_THREAD_QUIT))
-                    break;
-
-                TranslateMessage(&message);
-                DispatchMessage(&message);
-            }
-        }
-    }
-
-    PhClearReference(&context->ApplicationId);
-    PhClearReference(&context->ToastXml);
-    PhFree(context);
-
-    return STATUS_SUCCESS;
-}
-
-/*!
-    @brief Shows a toast notification.
-
-    @details PhInitializeToastRuntime must be called prior. This is an asynchronous operation. If
-     the caller supplies a context and the function returns a success, the context is owned by the
-     toast object, any allocated memory should be freed when the toast callback is invoked. On
-     failure, the caller should free any memory allocated for the toast callback context, callback
-     will not be invoked. Note, if you ToastXml is valid but contains something like an image
-     that can't be located by the runtime this function will still return success, don't write . See comments
-     in PH::Toast::Initialize.
-
-    @code
-            hr = PhShowToast(L"System Informer",
-                             L"<toast>"
-                             L"    <visual>"
-                             L"       <binding template=\"ToastImageAndText02\">"
-                             L"            <image id=\"1\" src=\".\\ToastImage.png\" alt=\"red graphic\"/>"
-                             L"            <text id=\"1\">Example Title</text>"
-                             L"            <text id=\"2\">This is an example toast notification, hello world!</text>"
-                             L"        </binding>"
-                             L"    </visual>"
-                             L"</toast>",
-                             30 * 1000,
-                             ToastCallback,
-                             NULL);
-    @endcode
-
-    @param[in] ApplicationId - Name for the application showing the toast.
-    @param[in] ToastXml - XAML formatted \<toast\> to display.
-    @param[in] TimeoutMilliseconds - Optional, when elapsed the toast is considered timed out. If
-     0 is passed the default system defined timeout for toast notifications is used..
-    @param[in] ToastCallback - Optional, if supplied the toast registers handlers for toast
-     interaction and the callback is invoked with the relevant PH_TOAST_REASON.
-    @param[in] Context - Option, context passed to the toast notification callback.
-
-    @return Appropriate result status. On S_OK the toast is dispatched and the callback
-     will be invoked when the interaction occurs. On failure the callback will not be invoked
-     the caller should free any context.
-*/
-_Must_inspect_result_
-HRESULT PhShowToastStringRef(
-    _In_ PPH_STRINGREF ApplicationId,
-    _In_ PPH_STRINGREF ToastXml,
-    _In_opt_ ULONG TimeoutMilliseconds,
-    _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
-    _In_opt_ PVOID Context
-    )
-{
-    return PhShowToastStringRefEx(
-        ApplicationId,
-        ToastXml,
-        TimeoutMilliseconds,
-        PhToastPriorityDefault,
-        ToastCallback,
-        Context
-        );
-}
-
-_Must_inspect_result_
-HRESULT PhShowToastStringRefEx(
-    _In_ PPH_STRINGREF ApplicationId,
-    _In_ PPH_STRINGREF ToastXml,
-    _In_opt_ ULONG TimeoutMilliseconds,
-    _In_opt_ PH_TOAST_PRIORITY Priority,
-    _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
-    _In_opt_ PVOID Context
-    )
-{
-    if (ToastCallback)
-    {
-        PPH_TOAST_THREAD_CONTEXT threadContext;
-        HANDLE initializedEvent;
-        HANDLE resultReadEvent;
-        HANDLE threadHandle;
-        NTSTATUS status;
-        HRESULT result;
-
-        status = PhCreateEvent(
-            &initializedEvent,
-            EVENT_ALL_ACCESS,
-            SynchronizationEvent,
-            FALSE
-            );
-
-        if (!NT_SUCCESS(status))
-            return HRESULT_FROM_NT(status);
-
-        status = PhCreateEvent(
-            &resultReadEvent,
-            EVENT_ALL_ACCESS,
-            SynchronizationEvent,
-            FALSE
-            );
-
-        if (!NT_SUCCESS(status))
-        {
-            NtClose(initializedEvent);
-            return HRESULT_FROM_NT(status);
-        }
-
-        threadContext = (PPH_TOAST_THREAD_CONTEXT)PhAllocateZero(sizeof(PH_TOAST_THREAD_CONTEXT));
-        threadContext->ApplicationId = PhCreateString2(ApplicationId);
-        threadContext->ToastXml = PhCreateString2(ToastXml);
-        threadContext->TimeoutMilliseconds = TimeoutMilliseconds;
-        threadContext->Priority = Priority;
-        threadContext->ToastCallback = ToastCallback;
-        threadContext->Context = Context;
-        threadContext->InitializedEvent = initializedEvent;
-        threadContext->ResultReadEvent = resultReadEvent;
-        threadContext->Result = E_FAIL;
-
-        status = PhCreateThreadEx(
-            &threadHandle,
-            PhpToastNotificationThread,
-            threadContext
-            );
-
-        if (!NT_SUCCESS(status))
-        {
-            PhClearReference(&threadContext->ApplicationId);
-            PhClearReference(&threadContext->ToastXml);
-            PhFree(threadContext);
-            NtClose(initializedEvent);
-            NtClose(resultReadEvent);
-            return HRESULT_FROM_NT(status);
-        }
-
-        NtWaitForSingleObject(initializedEvent, FALSE, NULL);
-        result = threadContext->Result;
-        NtSetEvent(resultReadEvent, NULL);
-
-        NtClose(threadHandle);
-        NtClose(initializedEvent);
-        NtClose(resultReadEvent);
-
-        return result;
-    }
-
-    auto toast = std::make_unique<PH::Toast>();
-
-    RETURN_IF_FAILED(toast->Initialize(ApplicationId,
-                                       ToastXml,
-                                       TimeoutMilliseconds,
-                                       Priority,
-                                       ToastCallback,
-                                       Context));
-    return toast->Show();
-}
-
-_Must_inspect_result_
-HRESULT PhShowToast(
-    _In_ PCWSTR ApplicationId,
-    _In_ PCWSTR ToastXml,
-    _In_opt_ ULONG TimeoutMilliseconds,
-    _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
-    _In_opt_ PVOID Context
-    )
-{
-    return PhShowToastEx(
-        ApplicationId,
-        ToastXml,
-        TimeoutMilliseconds,
-        PhToastPriorityDefault,
-        ToastCallback,
-        Context
-        );
-}
-
-_Must_inspect_result_
-HRESULT PhShowToastEx(
-    _In_ PCWSTR ApplicationId,
-    _In_ PCWSTR ToastXml,
-    _In_opt_ ULONG TimeoutMilliseconds,
-    _In_opt_ PH_TOAST_PRIORITY Priority,
-    _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
-    _In_opt_ PVOID Context
-    )
-{
-    PH_STRINGREF applicationIdStringRef;
-    PH_STRINGREF toastXmlStringRef;
-
-    PhInitializeStringRefLongHint(&applicationIdStringRef, ApplicationId);
-    PhInitializeStringRefLongHint(&toastXmlStringRef, ToastXml);
-
-    return PhShowToastStringRefEx(
-        &applicationIdStringRef,
-        &toastXmlStringRef,
-        TimeoutMilliseconds,
-        Priority,
-        ToastCallback,
-        Context
-        );
-}
-
-// ---------------------------------------------------------------------------
-// V2: action-aware + updatable progress toasts
-// ---------------------------------------------------------------------------
 
 namespace PH
 {
@@ -982,14 +273,23 @@ namespace PH
     using IToastDismissedHandler2 = ITypedEventHandler<ToastNotification*, ToastDismissedEventArgs*>;
     using IToastFailedHandler2 = ITypedEventHandler<ToastNotification*, ToastFailedEventArgs*>;
 
-    class ToastV2;
+    class ToastEventHandlerV2;
 
-    /*!
-        @brief V2 toast event handler. Unlike v1, Activated events are not
-         treated as terminal when the toast carries <actions>; the handler
-         keeps the tokens registered so subsequent dismissal can still fire.
-         Dismissed/Failed are terminal and unhook all tokens.
-    */
+    // Legacy callers receive no handle. Keep the notification alive on the
+    // STA until its first event or expiration, even when Show drops its refs.
+    struct PendingToast
+    {
+        LIST_ENTRY Link;
+        ULONGLONG Expires;
+        ComPtr<IToastNotifier> Notifier;
+        ComPtr<IToastNotification> Toast;
+        ComPtr<ToastEventHandlerV2> Handler;
+    };
+
+    static RTL_STATIC_LIST_HEAD(PendingToasts);
+
+    // A legacy notification completes on the first event. Action-aware
+    // notifications can still be dismissed after the user presses a button.
     class ToastEventHandlerV2 final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,
                                                   IToastActivatedHandler2,
                                                   IToastDismissedHandler2,
@@ -999,10 +299,12 @@ namespace PH
 
         HRESULT RuntimeClassInitialize(
             PPH_TOAST_CALLBACK2 ToastCallback,
+            PPH_TOAST_CALLBACK SingleCallback,
             PVOID Context
             )
         {
             m_ToastCallback = ToastCallback;
+            m_SingleCallback = SingleCallback;
             m_Context = Context;
             return S_OK;
         }
@@ -1035,18 +337,73 @@ namespace PH
             m_FailedToken = Token;
         }
 
-        void UnhookAll(IToastNotification* Sender)
+        void Retain(IToastNotifier* Notifier, IToastNotification* Toast, ULONG Timeout)
         {
-            if (!m_Unhooked.exchange(true))
+            if (m_Unhooked.load())
+                return;
+
+            auto pending = std::make_unique<PendingToast>();
+            pending->Expires = Timeout ? NtGetTickCount64() + Timeout : MAXULONGLONG;
+            pending->Notifier = Notifier;
+            pending->Toast = Toast;
+            pending->Handler = this;
+            // Most toasts have the same duration and append at the tail.
+            auto previous = PendingToasts.Blink;
+            while (previous != &PendingToasts &&
+                CONTAINING_RECORD(previous, PendingToast, Link)->Expires > pending->Expires)
             {
-                Sender->remove_Dismissed(m_DismissedToken);
-                Sender->remove_Activated(m_ActivatedToken);
-                Sender->remove_Failed(m_FailedToken);
+                previous = previous->Blink;
             }
+
+            InsertHeadList(previous, &pending->Link);
+            m_Pending = pending.release();
+        }
+
+        void Expire(bool Shutdown)
+        {
+            ComPtr<ToastEventHandlerV2> keepAlive(this);
+
+            if (Shutdown)
+                UnhookAll(m_Pending->Toast.Get());
+            else
+                Complete(m_Pending->Toast.Get(), S_OK, PhToastReasonTimedOut);
+        }
+
+        bool UnhookAll(IToastNotification* Sender)
+        {
+            if (m_Unhooked.exchange(true))
+                return false;
+
+            std::unique_ptr<PendingToast> pending(m_Pending);
+            if (pending)
+            {
+                m_Pending = nullptr;
+                RemoveEntryList(&pending->Link);
+            }
+
+            Sender->remove_Dismissed(m_DismissedToken);
+            Sender->remove_Activated(m_ActivatedToken);
+            Sender->remove_Failed(m_FailedToken);
+            return true;
         }
 
     private:
+        void Complete(IToastNotification* Sender, HRESULT Result, PH_TOAST_REASON Reason)
+        {
+            // A callback may free its context and release the toast. Detach
+            // before entering user code, and ignore any already posted event.
+            ComPtr<ToastEventHandlerV2> keepAlive(this);
+            if (!UnhookAll(Sender))
+                return;
 
+            if (m_SingleCallback)
+                m_SingleCallback(Result, Reason, m_Context);
+            else
+                m_ToastCallback(Result, Reason, nullptr, m_Context);
+        }
+
+        PendingToast* m_Pending{ nullptr };
+        PPH_TOAST_CALLBACK m_SingleCallback{ nullptr };
         PPH_TOAST_CALLBACK2 m_ToastCallback{ nullptr };
         PVOID m_Context{ nullptr };
 
@@ -1073,6 +430,33 @@ namespace PH
             PhClearReference((PVOID*)&Group);
         }
     };
+}
+
+// Only the toast STA touches this list. Re-read its head after each callback
+// because user code can re-enter the apartment and change the list.
+static DWORD PhpExpireToastNotifications(BOOLEAN Shutdown)
+{
+    while (!IsListEmpty(&PH::PendingToasts))
+    {
+        auto pending = CONTAINING_RECORD(PH::PendingToasts.Flink, PH::PendingToast, Link);
+
+        if (!Shutdown)
+        {
+            if (pending->Expires == MAXULONGLONG)
+                break;
+
+            ULONGLONG now = NtGetTickCount64();
+            if (pending->Expires > now)
+            {
+                auto delay = pending->Expires - now;
+                return delay < INFINITE ? static_cast<DWORD>(delay) : INFINITE - 1;
+            }
+        }
+
+        pending->Handler->Expire(!!Shutdown);
+    }
+
+    return INFINITE;
 }
 
 static VOID PhpLogToastNotifierSetting(
@@ -1155,6 +539,17 @@ HRESULT STDMETHODCALLTYPE PH::ToastEventHandlerV2::Invoke(
     _In_ IInspectable* Args
     )
 {
+    if (m_Unhooked.load())
+        return S_OK;
+
+    if (m_SingleCallback)
+    {
+        Complete(Sender, S_OK, PhToastReasonActivated);
+        return S_OK;
+    }
+
+    ComPtr<ToastEventHandlerV2> keepAlive(this);
+
     PCWSTR arguments = nullptr;
     HSTRING argsHandle = nullptr;
     ComPtr<IToastActivatedEventArgs> activatedArgs;
@@ -1167,7 +562,9 @@ HRESULT STDMETHODCALLTYPE PH::ToastEventHandlerV2::Invoke(
         }
     }
 
-    m_ToastCallback(S_OK, PhToastReasonAction, arguments, m_Context);
+    // QueryInterface/get_Arguments can re-enter this STA.
+    if (!m_Unhooked.load())
+        m_ToastCallback(S_OK, PhToastReasonAction, arguments, m_Context);
 
     if (argsHandle)
     {
@@ -1207,8 +604,7 @@ HRESULT STDMETHODCALLTYPE PH::ToastEventHandlerV2::Invoke(
         }
     }
 
-    m_ToastCallback(result, phReason, nullptr, m_Context);
-    UnhookAll(Sender);
+    Complete(Sender, result, phReason);
     return S_OK;
 }
 
@@ -1224,8 +620,7 @@ HRESULT STDMETHODCALLTYPE PH::ToastEventHandlerV2::Invoke(
         err = hr;
     }
 
-    m_ToastCallback(err, PhToastReasonError, nullptr, m_Context);
-    UnhookAll(Sender);
+    Complete(Sender, err, PhToastReasonError);
     return S_OK;
 }
 
@@ -1282,6 +677,7 @@ typedef struct _PH_SHOW_TOAST_EX2_PARAMS
     ULONG TimeoutMilliseconds;
     PH_TOAST_PRIORITY Priority;
     PPH_TOAST_CALLBACK2 ToastCallback;
+    PPH_TOAST_CALLBACK SingleCallback;
     PVOID Context;
     PPH_TOAST* OutToast;
 } PH_SHOW_TOAST_EX2_PARAMS, *PPH_SHOW_TOAST_EX2_PARAMS;
@@ -1305,8 +701,6 @@ static HRESULT NTAPI PhpShowToastEx2Worker(
 
     HSTRING_REFERENCE stringToastXmlRef;
 
-    if (OutToast) *OutToast = nullptr;
-
     ComPtr<IToastNotificationManagerStatics> manager;
     RETURN_IF_FAILED(PH::RoGetActivationFactory<IToastNotificationManagerStatics>(
         L"WpnApps.dll",
@@ -1321,7 +715,8 @@ static HRESULT NTAPI PhpShowToastEx2Worker(
 
     ComPtr<IToastNotifier> notifier;
     RETURN_IF_FAILED(PhpCreateToastNotifierWithFallback(manager.Get(), ApplicationId, &notifier));
-    PhpLogToastNotifierSetting(notifier.Get());
+    if (!params->SingleCallback)
+        PhpLogToastNotifierSetting(notifier.Get());
 
     ComPtr<IXmlDocument> xmlDocument;
     RETURN_IF_FAILED(manager->GetTemplateContent(
@@ -1349,9 +744,9 @@ static HRESULT NTAPI PhpShowToastEx2Worker(
         }
     }
 
-    // Tag/Group via IToastNotification2 (required for IToastNotifier2::Update)
+    // Only progress toasts need tag/group support.
     ComPtr<IToastNotification2> toast2;
-    if (SUCCEEDED(toast.As(&toast2)))
+    if ((Tag || Group) && SUCCEEDED(toast.As(&toast2)))
     {
         if (Tag && Tag->Length)
         {
@@ -1392,22 +787,15 @@ static HRESULT NTAPI PhpShowToastEx2Worker(
         RETURN_IF_FAILED(toast->put_ExpirationTime(dateTime.Get()));
     }
 
-    // Build handle (owns ComPtrs for lifetime)
-    auto entry = std::make_unique<PH::ToastV2>();
-    entry->Notifier = notifier;
-    entry->Toast = toast;
-    if (Tag && Tag->Length) entry->Tag = PhCreateString2(Tag);
-    if (Group && Group->Length) entry->Group = PhCreateString2(Group);
-
-    if (ToastCallback)
+    ComPtr<PH::ToastEventHandlerV2> callbacks;
+    if (ToastCallback || params->SingleCallback)
     {
-        ComPtr<PH::ToastEventHandlerV2> callbacks;
         ComPtr<PH::IToastActivatedHandler2> activatedNotif;
         ComPtr<PH::IToastDismissedHandler2> dismissedNotif;
         ComPtr<PH::IToastFailedHandler2> failedNotif;
 
         RETURN_IF_FAILED(MakeAndInitialize<PH::ToastEventHandlerV2>(
-            &callbacks, ToastCallback, Context));
+            &callbacks, ToastCallback, params->SingleCallback, Context));
 
         RETURN_IF_FAILED(callbacks.As(&activatedNotif));
         RETURN_IF_FAILED(callbacks.As(&dismissedNotif));
@@ -1420,21 +808,53 @@ static HRESULT NTAPI PhpShowToastEx2Worker(
         callbacks->SetDismissedToken(token);
         RETURN_IF_FAILED(toast->add_Failed(failedNotif.Get(), &token));
         callbacks->SetFailedToken(token);
-
-        entry->Handler = callbacks;
     }
 
-    RETURN_IF_FAILED(notifier->Show(toast.Get()));
+    HRESULT result = notifier->Show(toast.Get());
+    if (FAILED(result))
+    {
+        // A synchronous completion has already transferred the callback context.
+        if (callbacks && !callbacks->UnhookAll(toast.Get()) && params->SingleCallback)
+            return S_OK;
+        return result;
+    }
+
+    if (params->SingleCallback)
+        callbacks->Retain(notifier.Get(), toast.Get(), TimeoutMilliseconds);
 
     if (OutToast)
     {
+        auto entry = std::make_unique<PH::ToastV2>();
+        entry->Notifier = notifier;
+        entry->Toast = toast;
+        entry->Handler = callbacks;
+        if (Tag && Tag->Length) entry->Tag = PhCreateString2(Tag);
+        if (Group && Group->Length) entry->Group = PhCreateString2(Group);
         *OutToast = reinterpret_cast<PPH_TOAST>(entry.release());
     }
-    // If caller didn't ask for a handle, the entry is still alive via the
-    // notification's own lifetime in the OS; we leak the wrapper. Discourage
-    // this by warning callers via header doc -- pass OutToast=NULL only for
-    // truly fire-and-forget v2 use. For now drop the wrapper.
+
     return S_OK;
+}
+
+_Must_inspect_result_
+HRESULT NTAPI PhShowToastStringRef(
+    _In_ PPH_STRINGREF ApplicationId,
+    _In_ PPH_STRINGREF ToastXml,
+    _In_opt_ ULONG TimeoutMilliseconds,
+    _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
+    _In_opt_ PVOID Context
+    )
+{
+    PH_SHOW_TOAST_EX2_PARAMS params{};
+
+    params.ApplicationId = ApplicationId;
+    params.ToastXml = ToastXml;
+    params.TimeoutMilliseconds = TimeoutMilliseconds;
+    params.Priority = PhToastPriorityDefault;
+    params.SingleCallback = ToastCallback;
+    params.Context = Context;
+
+    return PhpToastThreadInvoke(PhpShowToastEx2Worker, &params);
 }
 
 _Must_inspect_result_
@@ -1450,7 +870,9 @@ HRESULT PhShowToastEx2(
     _Outptr_opt_result_maybenull_ PPH_TOAST* OutToast
     )
 {
-    PH_SHOW_TOAST_EX2_PARAMS params;
+    PH_SHOW_TOAST_EX2_PARAMS params{};
+
+    if (OutToast) *OutToast = nullptr;
 
     params.ApplicationId = ApplicationId;
     params.ToastXml = ToastXml;

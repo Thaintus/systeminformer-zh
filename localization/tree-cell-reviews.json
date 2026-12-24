@@ -3,7 +3,7 @@
     "sha256": "afea40e726e6f541c7f54b901430f454a83613e099abc20d72219f4744370678",
     "reason": "The column descriptor and sub-ID select the plugin callback. GPU utilization uses cache misses and zero for missing arrays. A GPU engine name stays hardware data. The column title uses the plugin registration lookup and the numeric node fallback uses the localized Node label. Firewall status uses a bounds-checked counted lookup for all five states. Transfer rates retain numeric units and localized N/A. Ordinary cells reuse a per-column buffer until block deletion. Static source review only.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -22,7 +22,7 @@
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014",
       "plugins/ExtendedTools/treeext.c": "2f27f6d9212243ce931f07fe95506c8febddbcf538a741ad525f45fea2a046fb",
       "plugins/ExtendedTools/main.c": "cc4cce6e6fc4212bf2454496e29ee10891cb5d0c2183156c8a54a09d5633abf8",
-      "plugins/ExtendedTools/exttools.h": "6709cdbc712a0128a3e0ce96ca0011eff0b83651c73c360ba3e2cbfb98d1d830"
+      "plugins/ExtendedTools/exttools.h": "bc6d38cfaf1d8782e78f88cd7b6d359c797f15500f8209b1e1ef8cd6a4dc8737"
     }
   },
   "SystemInformer/findobj.c|1": {
@@ -30,7 +30,7 @@
     "reason": "Client IDs use explicit display adapters. A single captured handle query returns raw BestObjectName and DisplayBestObjectName. Search matches either; sorting/cells/errors use display, property callbacks and synthetic handle items retain raw data plus the private display cache. Cancellation and transfer release both owned channels. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
       "SystemInformer/findobj.c": "fdf0e2996253a2c6dafd2fe44e30c5e9f03fb8cef5f4d1fb29b82c7b44f2ad86",
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -52,7 +52,7 @@
     "sha256": "3eee8aa6fbfee98418d734d70a1789c4669c4d31dedbc7fe670bc49a12ad50cc",
     "reason": "Raw TypeName/ObjectName/BestObjectName remain SDK/model data. Private node DisplayBestObjectName holds its own reference, refreshed on add/modify and released on delete. Name sort/copy/search use that display value. Real Handles GUI at 144 DPI showed terminated/unnamed threads, Chinese search and target exit without a hang. Access summaries use PhGetAccessStringForDisplay; NT type identifiers, numeric handles/counts/sizes remain original. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -75,7 +75,7 @@
     "sha256": "0304a7e66adeaf48207b9be51f4e92256df61db5b9da1711061f541403a7126a",
     "reason": "Categories are localized at node creation, preserving numeric KPH categories. EventText is an IRP_MJ/FASTIO/Kph message identifier; paths, process names/IDs and timestamps stay actual. Details use reviewed UI formats while request flags, IRP names, registry classes and numeric data retain protocol meaning. Access summary now uses a separate display formatter. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -98,7 +98,7 @@
     "sha256": "9277bdd827ab1af90e7a914726537971aa2699a6ef023e7f8db9fffdb80f6cea",
     "reason": "Memory State/Type/PagePriority/SigningLevel use typed-value counted adapters. UseText uses the separate private display formatter; custom text, mapped paths, protection flags and MEMORY_REGION_INFORMATION member tokens remain original. Sizes/addresses and counts are numeric. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open. The shadow stack label uses the memory display adapter with the numeric thread ID. Raw memory descriptions retain their original format.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -122,7 +122,7 @@
     "reason": "Memory Type uses typed-value lookup; protection expressions, addresses, ANSI/Unicode tags and the matched arbitrary counted StringRef remain exact. Index/length are numeric; search results are not dictionary translated. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
       "SystemInformer/memsrcht.c": "85a63208f2efaa41b19ac77150631ed5167b82be1a113cc5a0f9fd7dc2c4e0ef",
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -158,7 +158,7 @@
     "sha256": "6bea5456883b6aa7dc26b8400e6ae19cf0212eb2d4212ca7713daeb78f3f42e5",
     "reason": "Type/LoadReason/VerifyResult use typed-value lookup, load-count Static is context scoped. Version/company/name/path/service/signer are actual file/OS data; SGX/VBS, ASLR/CFG/CET, architecture, LDR flag identifiers remain technical. Timestamp, size and coherency values retain counts; fixed status captions use lookup. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -181,7 +181,7 @@
     "sha256": "f10aa890dadc51e1e30afc343c551976b09e2602c7a89ec8e11c083912aaf0a9",
     "reason": "Static review traced DNS cache entries stored inline. The provider references host strings under the cache lock before transferring them to network items. The tree uses counted names and addresses and looks up Resolving, Connected and Listen captions. Protocol names and MIB state designators remain technical data. Endpoint matching includes creation time when checking for closed connections. No live network or UI validation was performed.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -204,7 +204,7 @@
     "sha256": "2e281c3fc09c5bb3afff5b2c49d41f22a5f273a4ec1e5904b364cd9c1a189b62",
     "reason": "Setting Name/value/default are the original configuration identifiers/values. Type captions are localized, descriptions use localized companion schema with original schema validation and English fallback. No translation of stored arbitrary strings. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -227,7 +227,7 @@
     "sha256": "8179fccf56639fb4cb3a55acd891b2eb7b68fb99540f53a5ac3e1ce5331b260e",
     "reason": "Node.Name is copied from localized built-in metadata; plugin version and unknown third-party display names stay supplied values. Plugin identity remains its original registered name. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -250,7 +250,7 @@
     "sha256": "33146b44ee32ff929e758fedacdebf0b1b744581f34166945af1f7f6553570e3",
     "reason": "Static review traced the native row and the private application header. Current directories, file names, versions and service names use counted data. Protection captions use the display helper. The localized header count and service list refresh together on rebuild. A singleton keeps expansion state and uses its native row. The first multi-process header allocates its text and aggregate caches, and the first tooltip request constructs the tooltip. Switching grouping or reloading settings refreshes the view when the mode changes. Plugin totals use visible members and instance-only cells remain empty on headers. Runtime and GUI behavior remain unverified. The group average column aggregates the same rolling CPU values as the process list. CPU headers use the numeric formatter and a percent sign. TreeNew borrows the header buffers until replacement or destruction.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -260,7 +260,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "ce12d33f289cb1a6d26493677795d02c9fb7152c02491378f3c4f9e65a43d151",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "SystemInformer/proctree.c": "5181bdab5fb94239078ee5610d7a5a41ac898e468009b70fea164e1e3df92559",
+      "SystemInformer/proctree.c": "d5f0c01e4c10ec87abc5c67944e6a45366a8fc9a4d0981c372d74af4980b821a",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -273,7 +273,7 @@
     "sha256": "01e4cc1ffcb24f7b923e111445a313f896d7933b3107f1a5ee415530465eab10",
     "reason": "NameText/ValueText are actual environment variable names/values; preserve casing, separators, expansion syntax and arbitrary user content. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -296,7 +296,7 @@
     "sha256": "2a1b19f4708072c7ba9db7e2f90917ddb89b0cb1d78844a12dbc7f4270e0f5dc",
     "reason": "ProviderName/Namespace/FileName/UserName are actual WMI provider/account/path data; preserve lookup identities. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -319,7 +319,7 @@
     "sha256": "89ff6bbfd26cde9a5054ea9c16c8a1ee26691cd181053db2de6007a7058e6d53",
     "reason": "Windows AppModel DisplayName and AppUserModelId are external application metadata; IDs are not translated. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -342,7 +342,7 @@
     "sha256": "ddb74c788e9a6f4e4fdbad29da06068997ae919b7ccf4f2f96d6042e3bd02d72",
     "reason": "SCM type/state/start/error and verification use typed-value lookup. Delay/trigger suffixes are localized; Name/DisplayName/BinaryPath/group/account/description/key/signer stay actual SCM/OS data. Service start type and masks retain original numeric values. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -365,7 +365,7 @@
     "sha256": "9ac0f0da1e5e337d72d45a2b8f3af9da7d775323d089d1c7f079aa62c1cadd93",
     "reason": "Base/IO/page priorities and thread states use counted typed-value lookup. Wait prefix is localized; PhKWaitReasonNames retain exact NT enum identifiers. Thread names, RPC/syscall identifiers, errors, tokens and addresses stay actual. COM friendly descriptions use copied ShortName display adapters; OLE flag macros remain raw. Times/sizes/counts/processor IDs stay numeric. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -388,7 +388,7 @@
     "sha256": "38fec82e5edd611109b5bbb5b3836f44d0d776f4796d74a0a7e4c8322bf5fa99",
     "reason": "The shadow stack column borrows the frame item’s counted status string. Analysis localizes Unavailable, Disabled, N/A, No, Unknown and Yes before assigning it. The frame item releases it on teardown. Debug symbols, source paths, language, architecture, protection and addresses remain technical data. Memory, stack validity, unwind and CFG cells use the typed-value context. Static source review only.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -411,7 +411,7 @@
     "sha256": "58d16403307b38de518d7ce8a7c78260d42dbe9bc4a0a1ade99433176b1483c0",
     "reason": "Aggregated process/thread/frame names, IDs, symbols, source files/lines, architecture and addresses are actual debug/provider data. No blanket translation of arbitrary symbol or thread-name strings. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -434,7 +434,7 @@
     "sha256": "118df54017d01d3734c12e70212a21f97d2e5ca2330e039a08e215c406ea522c",
     "reason": "Token security-attribute/claim tree forwards node Text/Value and child delimiters. Claim names, typed values and SID/account identifiers remain actual token data; fixed node descriptions are reviewed separately in UI tables/formats. Node model is not dictionary rewritten. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -457,7 +457,7 @@
     "sha256": "9ce7198c46fcf8d9c1304444dc5d95a308d4bfb7cf88317b40bf1cc459ba94ad",
     "reason": "Token security-attribute/claim tree forwards node Text/Value and child delimiters. Claim names, typed values and SID/account identifiers remain actual token data; fixed node descriptions are reviewed separately in UI tables/formats. Node model is not dictionary rewritten. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -480,7 +480,7 @@
     "sha256": "2f6fe21024dbd019e463427c8a1f6dad6c87518c80c83a90eabe55439d3ec684",
     "reason": "LogonType enum captions and user flag ShortName display copies use lookup; account/domain/package/SID/server/principal/script/profile paths are actual LSA data. Logon/session IDs, attempts and dates stay numeric. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -503,7 +503,7 @@
     "sha256": "a12121c63d091aec399e2df9a92e0a042fe2153eeaed581fa0bd2fc34876eea9",
     "reason": "The options list localizes 121 tool labels and five policy labels. Sorting and filtering keep the original tool names searchable. Localization leaves schema JSON, setting keys and policy values intact.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -526,7 +526,7 @@
     "sha256": "c103118b8a00419fe467a902933511ca23704b994b78b8b284d6da9c5236b861",
     "reason": "The connection list preserves client and session identities. It displays the grant scope separately from client delegation. Only human-readable class descriptions, connectors and the default target are translated. This review covers source only.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -549,7 +549,7 @@
     "sha256": "900f267d6392c9935ed03f6ca3a8bbf7aeeda14e0cd600cf75680d7b4155ec56",
     "reason": "Structure names are CLR/AppDomain/assembly metadata, paths/MVID/base/IDs actual. FlagsToString maps actual CLR ETW flag identifiers (DomainNeutral, ReadyToRun, CONCURRENT_GC etc.); their named technical representation is preserved rather than altering ETW metadata. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -572,7 +572,7 @@
     "sha256": "b3433dc0d7b1c7b060124a7a8cd2f4cc404285dd52b497e13e4a5ae135da40b2",
     "reason": "Process/file names and numeric I/O rates/bytes/latency are actual data. I/O priority captions use explicit lookup; units and PID remain technical/numeric. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open. Pause-refresh dependency review: disk membership/event application is gated while paused; cell caption producers, numeric I/O formatting, raw process/file names and cache ownership are unchanged. Static pause review only; this does not establish runtime or GUI acceptance.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -595,7 +595,7 @@
     "sha256": "a7d0e89027ec3ce5caaa11f30b0efc03f33ece990cff9310e2f66b1a5da898ef",
     "reason": "Event Type/Direction/Loopback and address Class/Scope use typed-value counted adapters. Process/rule descriptions/account/hostname/country/AppId/interface/LUID/FQBN/filter origin/service SIDs are external data. Registered IP protocol names and RFC1918 remain technical; packet addresses/ports/time stay actual. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -619,7 +619,7 @@
     "reason": "Pool tag, driver binary and supplied pooltag database descriptions remain external metadata; allocation/free/usage/deltas and formatted sizes are numeric. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
       "plugins/ExtendedTools/pooltree.c": "bb34e440c9cb484bf6736e40067b3815acf1578146950ef11a387e7a279460a9",
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -641,7 +641,7 @@
     "sha256": "6eef1514612c9a4c4b401d9a1ddc7568d7ad10c2970dbb1dc45e2d8e97a753d1",
     "reason": "Object type/status use typed-value lookup, WCT enums remain numeric. Object names are actual kernel strings; PID/TID/wait/context-switch/time are numeric. Alertable true is an explicit typed boolean literal, preserved. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -664,7 +664,7 @@
     "sha256": "ff184eced575410c1be329720758b6234dc81ef954a7f4f98eb5311a67fcc4c9",
     "reason": "Callback borrows DeviceTreeGetDisplayText results from the node-owned cache. Eight display-only property classes are formatted through PhGetDevicePropertyStringForDisplay and released in DeviceTreeDeleteProcedure; other cells borrow provider AsString while the tree retains the provider reference. Numeric sorting and raw identifiers/name/driver/OEM values remain unchanged, and filtering checks both raw and localized text. This update is source reviewed; no GUI acceptance is claimed.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -687,7 +687,7 @@
     "sha256": "26076d3d4b9733982b3b28c2b1e0c9c989263df87dc7dfb4635dbf36cb25f7a7",
     "reason": "GeoIP country strings are external dataset values; service names are actual port database names. Traffic/loss/jitter/latency are numeric. Missing-database status is separately localized; no translation of lookup keys/IP data. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -710,7 +710,7 @@
     "sha256": "ebb011d3abcda949d6b0422be0c47a07fe924b0854afeb8fbd569fc895949842",
     "reason": "TTL/RTT are numeric and addresses/hostnames/country are actual DNS/network/GeoIP data, copied with counted lengths. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -733,7 +733,7 @@
     "sha256": "258aa17d0b7546e90d0ba9dca61ce3df76cb44b5062559e27974ed99a7e00001",
     "reason": "GetScanText localizes the seven fixed GUI states and disabled state. Numeric ratios and remote verdicts stay raw; original scan model/provider data is not changed. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -756,7 +756,7 @@
     "sha256": "9e54e43d3c88a0ab275920142583aa42831c89d34005066967459b8ba4582a1f",
     "reason": "Comments are arbitrary user notes and affinity is an actual setting expression; preserve exact text and saved data. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -779,7 +779,7 @@
     "sha256": "1ec37812f0d8cdfe31e7af6b474df9ef50649c52d0cf724c504c7af19bd5010b",
     "reason": "Window class/text, handle, process/thread/module identities are actual inspected application data. No dictionary translation of another application caption. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -802,7 +802,7 @@
     "sha256": "d3e4b06a0c7d231a85ae5f96503ef8d476a9018031c20e1772e0aefe1f6ddfc9",
     "reason": "Export names, symbols, forwarders and undecorated names are file/debug data, ordinal/hint/address/ID numeric. Fixed Yes boolean display is localized. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -825,7 +825,7 @@
     "sha256": "9575206a40f4c511b03a47c389565c8594cb2785ed7a7278bb31faf3f173d7d9",
     "reason": "DLL/import/symbol/ordinal-name fields are actual PE file identifiers; numeric address/hint/ordinal/ID cells remain data. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -848,7 +848,7 @@
     "sha256": "f14de225b4016731a381a5505939d1e99583528f8f42f7f19a064fa530a810d6",
     "reason": "File layout Name cells use counted typed-value lookup over 32 fixed constructor inputs and four name-flag captions. LastUsn/OwnerId/SecurityId/StorageReserveId stay field identifiers; actual file/stream/EA names, IDs and attribute values remain original. Friendly stream flags use lookup. Node identity is numeric, not caption based. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -871,7 +871,7 @@
     "sha256": "50cd4dfd7e979a296051657a731b86356e13633882f56081598b7e288203736e",
     "reason": "Friendly symbol-kind tags use lookup; symbol names/type data/value/location/section are actual DIA/PDB contents. Index/address/size/offset are numeric; raw symbol/debug data remains unchanged. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -894,7 +894,7 @@
     "sha256": "d9ac2cc03f6b25286699468e6827353ab2d8dd5da178239afd1afb421983d6ee",
     "reason": "Sixteen fixed directory captions use counted typed-value lookup at cell display; underlying DirectoryNameString, numeric IMAGE_DIRECTORY_ENTRY_* IDs and node lookups remain original. TLS/IAT/CLR and actual section names stay technical; address/range/size/slack/hash/entropy/ssdeep/TLSH are data. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -917,7 +917,7 @@
     "sha256": "a282c0f9e5765e0b7c62259221f4d2ed7637223b97eba7882e20c1aab6771d3f",
     "reason": "Relocation type/info are PE dynamic relocation descriptors and actual RVA/section/symbol values; registered relocation names are preserved as technical format identifiers. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -940,7 +940,7 @@
     "sha256": "2ace22c68c0a39505efaa8a4c0e5ef39a46397f34c25572575875c7af9734671",
     "reason": "Actual section name and IMAGE_SCN_* flags describe file metadata; address/size/slack/hash/entropy/ssdeep/TLSH are data. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -963,7 +963,7 @@
     "sha256": "d0ee066cdcb55131e52cc31141f3d44e1089f09d8df98774fb97c61d3fa51c04",
     "reason": "Numeric RT_* resource types and named type/name strings remain actual PE identifiers. Neutral language display is localized; OS localeName/code, hashes, byte ranges and entropy remain actual data. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -986,7 +986,7 @@
     "sha256": "b444ccbabd0e8908038dd40e136f8021ac6c370de5d0c6e1ad525bfab3047cb9",
     "reason": "Fixed Image/Nested certificate relationship captions are localized; certificate issuer/subject/algorithm/public key/program/url/thumbprint are actual signed metadata. Dates/index/size remain data. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -1009,7 +1009,7 @@
     "sha256": "3d8e0b4a8b77b8fa61b37fb52e9ec7dd557d139ea36b0e31f637aca8706e299f",
     "reason": "Category nodes File System/Registry/Web are localized at construction; original matched strings/section names remain raw. ANSI/UTF-8/UTF-16 encoding designators and index/RVA/length preserve meaning. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -1032,15 +1032,15 @@
     "sha256": "3cf2ee9720215bc42801e744b701309f0195c694eed872046fec80b0b7042bd6",
     "reason": "Static review traced the persistent application table and its case-insensitive X65599 keys. Headers own their names and formatted values. Each rebuild clears cached labels and values, selects the localized service, connection or file count format once, and retains hidden headers for outstanding popup references. File identities defer version lookup until shared hosts and installed applications have been checked. Executable names and driver or application metadata remain raw. Shared-host suffixes, unavailable values and hints use lookup. Header events stay separate from native record callbacks. No GUI or native fixture was run for this revision.",
     "dependencies": {
-      "SystemInformer/appgroup.c": "1ae10a82c1590ab0332cc053c3e4ad955e638b74d78e3735178b4e75d8275eff",
-      "SystemInformer/procgrp.c": "777468f34276c0bfa0703bcb71e287f0a9ffb0e64e9bc0447a2b1f0837e0d13f"
+      "SystemInformer/appgroup.c": "3d315ab35cba1083e7c8306a3804b5d5d5d1974ee4b4d55b915905f3b401a009",
+      "SystemInformer/procgrp.c": "b989b7b86c8b343238249bc53d01eda186663e246c66f4753e5e7ac22f6a7342"
     }
   },
   "tools/peview/pehotpatchprp.c|1": {
     "sha256": "3a2c2ca4e05e7d1ffc2a16f1ddd8d1340ff2b69ed93fa5b34f2431be176c465e",
     "reason": "PvpHotPatchAddValue localizes field labels. Machine and record helpers translate Any and record descriptions, retaining architecture names and Rel32. PhGetAccessStringForDisplay formats flag names without changing numeric masks. Both RVAs, symbols and numeric values remain image data. Tree cells cache counted references to strings released with the node. Static source review only.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
@@ -1063,7 +1063,7 @@
     "sha256": "19054292ce6a249b2cd9dfca5543d61ce84c615d0612994cb3e533eca09ddbcf",
     "reason": "Endpoint names, symbols, RVAs, register names, indices and stack sizes remain technical data. Calling convention helpers localize None, Unknown and the ARM64 integer and floating-point argument counts. Tree cells cache counted references to the seven strings released with the node. Static source review only.",
     "dependencies": {
-      "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
+      "SystemInformer/netprv.c": "0f807d2c2591175f3d25634bb103e2d4332d4bbb822fc40a8e852fd3b92dab95",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",

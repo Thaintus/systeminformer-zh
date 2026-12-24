@@ -11,692 +11,296 @@
 
 #include "toolstatus.h"
 
-PH_TASKBAR_ICON TaskbarListIconType = TASKBAR_ICON_NONE;
-BOOLEAN TaskbarIsDirty = FALSE;
-BOOLEAN TaskbarMainWndExiting = FALSE;
-BOOLEAN TaskbarTransparencyEnabled = FALSE;
-static HANDLE TaskbarListClass = NULL;
-static HANDLE TaskbarThreadHandle = NULL;
+volatile PH_TASKBAR_ICON TaskbarListIconType = TASKBAR_ICON_NONE;
+volatile BOOLEAN TaskbarMainWndExiting = FALSE;
+static PH_QUEUED_LOCK TaskbarEventLock = PH_QUEUED_LOCK_INIT;
 static HANDLE TaskbarEventHandle = NULL;
+
+static VOID TaskbarDrawCpuUsage(
+    _In_ PPH_ICON_BITMAP Bitmap,
+    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
+    )
+{
+    LONG width = Bitmap->Width;
+    LONG height = Bitmap->Height;
+    HDC hdc = Bitmap->Hdc;
+    COLORREF kColor = PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL);
+    COLORREF uColor = PhGetIntegerSetting(SETTING_COLOR_CPU_USER);
+    COLORREF kbColor = PhHalveColorBrightness(kColor);
+    COLORREF ubColor = PhHalveColorBrightness(uColor);
+    FLOAT k = Statistics->CpuKernelUsage;
+    FLOAT u = Statistics->CpuUserUsage;
+    LONG kl = (LONG)(k * height);
+    LONG ul = (LONG)(u * height);
+    RECT rect;
+    HBRUSH dcBrush;
+    HPEN dcPen;
+    POINT points[2];
+
+    dcBrush = PhGetStockBrush(DC_BRUSH);
+    dcPen = PhGetStockPen(DC_PEN);
+    rect.left = 0;
+    rect.top = 0;
+    rect.right = width;
+    rect.bottom = height;
+    SelectBrush(hdc, dcBrush);
+    SetDCBrushColor(hdc, RGB(0x00, 0x00, 0x00));
+    FillRect(hdc, &rect, dcBrush);
+
+    // Draw the base line.
+    if (kl + ul == 0)
+    {
+        SelectPen(hdc, dcPen);
+        SetDCPenColor(hdc, uColor);
+        points[0].x = 0;
+        points[0].y = height - 1;
+        points[1].x = width;
+        points[1].y = height - 1;
+        Polyline(hdc, points, 2);
+    }
+    else
+    {
+        rect.left = 0;
+        rect.top = height - ul - kl;
+        rect.right = width;
+        rect.bottom = height - kl;
+        SelectBrush(hdc, dcBrush);
+        SetDCBrushColor(hdc, ubColor);
+        FillRect(hdc, &rect, dcBrush);
+
+        points[0].x = 0;
+        points[0].y = height - 1 - ul - kl;
+        if (points[0].y < 0) points[0].y = 0;
+        points[1].x = width;
+        points[1].y = points[0].y;
+        SelectPen(hdc, dcPen);
+        SetDCPenColor(hdc, uColor);
+        Polyline(hdc, points, 2);
+
+        if (kl != 0)
+        {
+            rect.left = 0;
+            rect.top = height - kl;
+            rect.right = width;
+            rect.bottom = height;
+            SelectBrush(hdc, dcBrush);
+            SetDCBrushColor(hdc, kbColor);
+            FillRect(hdc, &rect, dcBrush);
+
+            points[0].x = 0;
+            points[0].y = height - 1 - kl;
+            if (points[0].y < 0) points[0].y = 0;
+            points[1].x = width;
+            points[1].y = points[0].y;
+            SelectPen(hdc, dcPen);
+            SetDCPenColor(hdc, kColor);
+            Polyline(hdc, points, 2);
+        }
+    }
+}
+
+static BOOLEAN TaskbarDrawHistory(
+    _In_ PPH_ICON_BITMAP Bitmap,
+    _In_ PH_TASKBAR_ICON Type,
+    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
+    )
+{
+    PH_GRAPH_DRAW_INFO drawInfo = { 0 };
+    ULONG capacity = PH_GRAPH_DATA_COUNT((ULONG)Bitmap->Width, 2);
+    ULONG stride = ALIGN_UP_BY(capacity, 8);
+    ULONG lines = Type == TASKBAR_ICON_IO_HISTORY ? 3 : Type == TASKBAR_ICON_CPU_HISTORY ? 2 : 1;
+    PFLOAT data;
+    COLORREF color1;
+    COLORREF color2 = 0;
+    BOOLEAN transparent;
+
+    drawInfo.Width = Bitmap->Width;
+    drawInfo.Height = Bitmap->Height;
+    drawInfo.Step = 2;
+
+    // The I/O graph also needs scratch space for the "other" series.
+    data = PhAllocateStack(sizeof(FLOAT) * stride * lines);
+    if (!data)
+        return FALSE;
+
+    drawInfo.LineData1 = data;
+
+    switch (Type)
+    {
+    case TASKBAR_ICON_CPU_HISTORY:
+        drawInfo.Flags = PH_GRAPH_USE_LINE_2;
+        drawInfo.LineData2 = data + stride;
+        drawInfo.LineDataCount = min(capacity, min(Statistics->CpuKernelHistory->Count, Statistics->CpuUserHistory->Count));
+        PhCopyCircularBuffer_FLOAT(Statistics->CpuKernelHistory, data, drawInfo.LineDataCount);
+        PhCopyCircularBuffer_FLOAT(Statistics->CpuUserHistory, drawInfo.LineData2, drawInfo.LineDataCount);
+        color1 = PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL);
+        color2 = PhGetIntegerSetting(SETTING_COLOR_CPU_USER);
+        break;
+    case TASKBAR_ICON_IO_HISTORY:
+        {
+            ULONG count = min(capacity, Statistics->IoReadHistory->Count);
+            PFLOAT scratch = data + 2 * stride;
+            FLOAT scale;
+
+            count = min(count, min(Statistics->IoOtherHistory->Count, Statistics->IoWriteHistory->Count));
+            drawInfo.Flags = PH_GRAPH_USE_LINE_2;
+            drawInfo.LineData2 = data + stride;
+            drawInfo.LineDataCount = count;
+            PhCopyConvertCircularBufferULONG64(Statistics->IoReadHistory, data, count);
+            PhCopyConvertCircularBufferULONG64(Statistics->IoWriteHistory, drawInfo.LineData2, count);
+            PhCopyConvertCircularBufferULONG64(Statistics->IoOtherHistory, scratch, count);
+            PhAddMemorySingles(data, scratch, count);
+            scale = PhAddPlusMaxMemorySingles(data, drawInfo.LineData2, count);
+            scale = max(scale, 1024.0f * 1024.0f);
+            PhDivideSinglesBySingle(data, scale, count);
+            PhDivideSinglesBySingle(drawInfo.LineData2, scale, count);
+            color1 = PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER);
+            color2 = PhGetIntegerSetting(SETTING_COLOR_IO_WRITE);
+        }
+        break;
+    case TASKBAR_ICON_COMMIT_HISTORY:
+    case TASKBAR_ICON_PHYSICAL_HISTORY:
+        {
+            BOOLEAN commit = Type == TASKBAR_ICON_COMMIT_HISTORY;
+            PPH_CIRCULAR_BUFFER_ULONG history = commit ? Statistics->CommitHistory : Statistics->PhysicalHistory;
+            FLOAT limit = commit ? (FLOAT)Statistics->Performance->CommitLimit : (FLOAT)PhSystemBasicInformation.NumberOfPhysicalPages;
+
+            if (limit > 0)
+            {
+                drawInfo.LineDataCount = min(capacity, history->Count);
+                PhCopyConvertCircularBufferULONG(history, data, drawInfo.LineDataCount);
+                PhDivideSinglesBySingle(data, limit, drawInfo.LineDataCount);
+            }
+            color1 = commit ? PhGetIntegerSetting(SETTING_COLOR_PRIVATE) : PhGetIntegerSetting(SETTING_COLOR_PHYSICAL);
+        }
+        break;
+    default:
+        PhFreeStack(data);
+        return FALSE;
+    }
+
+    transparent = PhSiSetGraphStyleColors(&drawInfo, color1, color2, PhGraphSurfaceIcon);
+    PhDrawGraphDirect(Bitmap->Hdc, Bitmap->Bits, &drawInfo);
+    if (transparent)
+        PhBitmapSetAlpha(Bitmap->Bits, drawInfo.Width, drawInfo.Height);
+
+    PhFreeStack(data);
+    return TRUE;
+}
+
+static HICON TaskbarCreateOverlay(
+    _Inout_ PPH_ICON_BITMAP Bitmap,
+    _In_ PH_TASKBAR_ICON Type
+    )
+{
+    PH_PLUGIN_SYSTEM_STATISTICS statistics;
+    HBITMAP oldBitmap;
+    BOOLEAN drawn = TRUE;
+
+    PhPluginGetSystemStatistics(&statistics);
+    if (!statistics.Performance)
+        return NULL;
+
+    oldBitmap = PhBeginIconBitmap(Bitmap, PhGetTaskbarDpi());
+    if (!oldBitmap)
+        return NULL;
+
+    if (Type == TASKBAR_ICON_CPU_USAGE)
+        TaskbarDrawCpuUsage(Bitmap, &statistics);
+    else
+        drawn = TaskbarDrawHistory(Bitmap, Type, &statistics);
+
+    SelectBitmap(Bitmap->Hdc, oldBitmap);
+    return drawn ? PhCreateCachedBitmapIcon(Bitmap) : NULL;
+}
+
+_Function_class_(USER_THREAD_START_ROUTINE)
+static NTSTATUS NTAPI TaskbarIconUpdateThread(
+    _In_opt_ PVOID Context
+    )
+{
+    HANDLE eventHandle = Context;
+    HANDLE taskbar = NULL;
+    PH_ICON_BITMAP bitmap = { 0 };
+
+    PhSetThreadName(NtCurrentThread(), L"TaskbarIconUpdateThread");
+
+    while (!TaskbarMainWndExiting && NT_SUCCESS(NtWaitForSingleObject(eventHandle, FALSE, NULL)))
+    {
+        PH_TASKBAR_ICON type = TaskbarListIconType;
+        HICON overlayIcon;
+
+        if (TaskbarMainWndExiting)
+            break;
+
+        if (type == TASKBAR_ICON_NONE)
+        {
+            if (taskbar)
+            {
+                PhTaskbarListSetOverlayIcon(taskbar, MainWindowHandle, NULL, NULL);
+                PhTaskbarListDestroy(taskbar);
+                taskbar = NULL;
+            }
+
+            PhDeleteIconBitmap(&bitmap);
+            continue;
+        }
+
+        if (!taskbar && FAILED(PhTaskbarListCreate(&taskbar)))
+            continue;
+
+        overlayIcon = TaskbarCreateOverlay(&bitmap, type);
+        if (overlayIcon)
+        {
+            if (!TaskbarMainWndExiting && type == TaskbarListIconType)
+                PhTaskbarListSetOverlayIcon(taskbar, MainWindowHandle, overlayIcon, NULL);
+            DestroyIcon(overlayIcon);
+        }
+    }
+
+    if (taskbar)
+        PhTaskbarListDestroy(taskbar);
+    PhDeleteIconBitmap(&bitmap);
+
+    PhAcquireQueuedLockExclusive(&TaskbarEventLock);
+    TaskbarEventHandle = NULL;
+    NtClose(eventHandle);
+    PhReleaseQueuedLockExclusive(&TaskbarEventLock);
+
+    return STATUS_SUCCESS;
+}
 
 VOID NTAPI TaskbarInitialize(
     VOID
     )
 {
-    TaskbarTransparencyEnabled = !!PhGetIntegerSetting(SETTING_ICON_TRANSPARENCY_ENABLED);
+    HANDLE eventHandle;
 
-    if (TaskbarListIconType != TASKBAR_ICON_NONE)
+    // Called on the main thread at startup and after a display style change.
+    PhAcquireQueuedLockExclusive(&TaskbarEventLock);
+
+    if (TaskbarEventHandle)
     {
-        static PH_INITONCE initOnce = PH_INITONCE_INIT;
-
-        if (PhBeginInitOnce(&initOnce))
-        {
-            if (NT_SUCCESS(PhCreateEvent(
-                &TaskbarEventHandle,
-                EVENT_ALL_ACCESS,
-                SynchronizationEvent,
-                FALSE
-                )))
-            {
-                // Use a separate thread so we don't block the main GUI or
-                // the provider threads when explorer is not responding. (dmex)
-                PhCreateThreadEx(&TaskbarThreadHandle, TaskbarIconUpdateThread, NULL);
-            }
-
-            PhEndInitOnce(&initOnce);
-        }
+        NtSetEvent(TaskbarEventHandle, NULL);
     }
+    else if (!TaskbarMainWndExiting && TaskbarListIconType != TASKBAR_ICON_NONE &&
+        NT_SUCCESS(PhCreateEvent(&eventHandle, EVENT_ALL_ACCESS, SynchronizationEvent, TRUE)))
+    {
+        if (NT_SUCCESS(PhCreateThread2(TaskbarIconUpdateThread, eventHandle)))
+            TaskbarEventHandle = eventHandle;
+        else
+            NtClose(eventHandle);
+    }
+
+    PhReleaseQueuedLockExclusive(&TaskbarEventLock);
 }
 
 VOID NTAPI TaskbarUpdateEvents(
     VOID
     )
 {
+    PhAcquireQueuedLockShared(&TaskbarEventLock);
     if (TaskbarEventHandle)
-    {
         NtSetEvent(TaskbarEventHandle, NULL);
-    }
-}
-
-VOID NTAPI TaskbarUpdateGraphs(
-    VOID
-    )
-{
-    if (TaskbarListIconType == TASKBAR_ICON_NONE)
-    {
-        if (TaskbarIsDirty)
-        {
-            if (TaskbarListClass)
-            {
-                PhTaskbarListSetOverlayIcon(TaskbarListClass, MainWindowHandle, NULL, NULL);
-                PhTaskbarListDestroy(TaskbarListClass);
-                TaskbarListClass = NULL;
-            }
-
-            TaskbarIsDirty = FALSE;
-        }
-    }
-    else
-    {
-        HICON overlayIcon = NULL;
-
-        if (!TaskbarListClass)
-        {
-            if (!HR_SUCCESS(PhTaskbarListCreate(&TaskbarListClass)))
-            {
-                TaskbarListClass = NULL;
-            }
-        }
-
-        if (TaskbarIsDirty)
-        {
-            if (TaskbarListClass)
-                PhTaskbarListSetOverlayIcon(TaskbarListClass, MainWindowHandle, NULL, NULL);
-            TaskbarIsDirty = FALSE;
-        }
-
-        switch (TaskbarListIconType)
-        {
-        case TASKBAR_ICON_CPU_HISTORY:
-            overlayIcon = PhUpdateIconCpuHistory(&SystemStatistics);
-            break;
-        case TASKBAR_ICON_IO_HISTORY:
-            overlayIcon = PhUpdateIconIoHistory(&SystemStatistics);
-            break;
-        case TASKBAR_ICON_COMMIT_HISTORY:
-            overlayIcon = PhUpdateIconCommitHistory(&SystemStatistics);
-            break;
-        case TASKBAR_ICON_PHYSICAL_HISTORY:
-            overlayIcon = PhUpdateIconPhysicalHistory(&SystemStatistics);
-            break;
-        case TASKBAR_ICON_CPU_USAGE:
-            overlayIcon = PhUpdateIconCpuUsage(&SystemStatistics);
-            break;
-        }
-
-        if (overlayIcon)
-        {
-            if (TaskbarListClass)
-                PhTaskbarListSetOverlayIcon(TaskbarListClass, MainWindowHandle, overlayIcon, NULL);
-            DestroyIcon(overlayIcon);
-        }
-    }
-}
-
-_Function_class_(USER_THREAD_START_ROUTINE)
-NTSTATUS TaskbarIconUpdateThread(
-    _In_opt_ PVOID Context
-    )
-{
-    PhSetThreadName(NtCurrentThread(), L"TaskbarIconUpdateThread");
-
-    while (TRUE)
-    {
-        if (TaskbarMainWndExiting)
-            break;
-
-        if (!TaskbarEventHandle)
-        {
-            PhDelayExecution(1000);
-            continue;
-        }
-
-        if (NT_SUCCESS(NtWaitForSingleObject(TaskbarEventHandle, FALSE, NULL)))
-        {
-            TaskbarUpdateGraphs();
-        }
-    }
-
-    return STATUS_SUCCESS;
-}
-
-typedef struct _PH_NF_BITMAP
-{
-    HDC Hdc;
-    HBITMAP Bitmap;
-    PVOID Bits;
-    LONG Width;
-    LONG Height;
-    LONG TaskbarDpi;
-} PH_NF_BITMAP, *PPH_NF_BITMAP;
-
-static PH_NF_BITMAP PhDefaultBitmapContext = { 0 };
-static PH_NF_BITMAP PhBlackBitmapContext = { 0 };
-static HBITMAP PhBlackBitmap = NULL;
-static HICON PhBlackIcon = NULL;
-
-static VOID PhBeginBitmap2(
-    _Inout_ PPH_NF_BITMAP Context,
-    _Out_ PULONG Width,
-    _Out_ PULONG Height,
-    _Out_ HBITMAP *Bitmap,
-    _Out_opt_ PVOID *Bits,
-    _Out_ HDC *Hdc,
-    _Out_ HBITMAP *OldBitmap
-    )
-{
-    LONG dpiValue = PhGetTaskbarDpi();
-
-    // Initialize and cache the current system metrics. (dmex)
-
-    if (Context->TaskbarDpi == 0 || Context->TaskbarDpi != dpiValue)
-    {
-        Context->Width = PhGetSystemMetrics(SM_CXSMICON, dpiValue);
-        Context->Height = PhGetSystemMetrics(SM_CXSMICON, dpiValue);
-    }
-
-    // Cleanup existing resources when the DPI changes so we're able to re-initialize with updated DPI. (dmex)
-
-    if (Context->TaskbarDpi != 0 && Context->TaskbarDpi != dpiValue)
-    {
-        if (PhBlackIcon)
-        {
-            DestroyIcon(PhBlackIcon);
-            PhBlackIcon = NULL;
-        }
-
-        if (Context->Hdc)
-        {
-            DeleteDC(Context->Hdc);
-            Context->Hdc = NULL;
-        }
-
-        if (Context->Bitmap)
-        {
-            DeleteBitmap(Context->Bitmap);
-            Context->Bitmap = NULL;
-        }
-    }
-
-    if (!Context->Bitmap)
-    {
-        Context->Hdc = CreateCompatibleDC(NULL);
-        Context->Bitmap = PhCreateDIBSection(Context->Hdc, PHBF_DIB, Context->Width, Context->Height, &Context->Bits);
-        Context->TaskbarDpi = dpiValue;
-    }
-
-    *Width = Context->Width;
-    *Height = Context->Height;
-    *Bitmap = Context->Bitmap;
-    *Bits = Context->Bits;
-    *Hdc = Context->Hdc;
-    *OldBitmap = SelectBitmap(Context->Hdc, Context->Bitmap);
-}
-
-static VOID PhBeginBitmap(
-    _Out_ PULONG Width,
-    _Out_ PULONG Height,
-    _Out_ HBITMAP *Bitmap,
-    _Out_opt_ PVOID *Bits,
-    _Out_ HDC *Hdc,
-    _Out_ HBITMAP *OldBitmap
-    )
-{
-    PhBeginBitmap2(&PhDefaultBitmapContext, Width, Height, Bitmap, Bits, Hdc, OldBitmap);
-}
-
-HICON PhGetBlackIcon(
-    VOID
-    )
-{
-    if (!PhBlackIcon)
-    {
-        ULONG width;
-        ULONG height;
-        SIZE_T bitsSize;
-        PVOID bits;
-        HDC hdc;
-        HBITMAP mask;
-        HBITMAP oldBitmap;
-        ICONINFO iconInfo;
-
-        PhBeginBitmap2(&PhBlackBitmapContext, &width, &height, &PhBlackBitmap, &bits, &hdc, &oldBitmap);
-
-        if (!NT_SUCCESS(RtlSIZETMult(width, height, &bitsSize)))
-        {
-            SelectBitmap(hdc, oldBitmap);
-            return NULL;
-        }
-
-        if (!NT_SUCCESS(RtlSIZETMult(bitsSize, sizeof(RGBQUAD), &bitsSize)))
-        {
-            SelectBitmap(hdc, oldBitmap);
-            return NULL;
-        }
-
-        memset(bits, TaskbarTransparencyEnabled ? 1 : 0, bitsSize);
-
-        if (!(mask = CreateBitmap(width, height, 1, 1, NULL)))
-        {
-            SelectBitmap(hdc, oldBitmap);
-            return NULL;
-        }
-
-        iconInfo.fIcon = TRUE;
-        iconInfo.xHotspot = 0;
-        iconInfo.yHotspot = 0;
-        iconInfo.hbmMask = mask;
-        iconInfo.hbmColor = PhBlackBitmap;
-        PhBlackIcon = CreateIconIndirect(&iconInfo);
-
-        SelectBitmap(hdc, oldBitmap);
-        DeleteBitmap(mask);
-    }
-
-    return PhBlackIcon;
-}
-
-HICON PhBitmapToIcon(
-    _In_ HBITMAP Bitmap
-    )
-{
-    HICON iconHandle;
-    HBITMAP mask;
-    ICONINFO iconInfo;
-    BITMAP bitmapInfo;
-
-    memset(&bitmapInfo, 0, sizeof(BITMAP));
-
-    if (GetObject(Bitmap, sizeof(BITMAP), &bitmapInfo) == 0)
-        return NULL;
-
-    if (!(mask = CreateBitmap(bitmapInfo.bmWidth, bitmapInfo.bmHeight, 1, 1, NULL)))
-        return NULL;
-
-    memset(&iconInfo, 0, sizeof(ICONINFO));
-    iconInfo.fIcon = TRUE;
-    iconInfo.xHotspot = 0;
-    iconInfo.yHotspot = 0;
-    iconInfo.hbmMask = mask;
-    iconInfo.hbmColor = Bitmap;
-
-    iconHandle = CreateIconIndirect(&iconInfo);
-    DeleteBitmap(mask);
-
-    return iconHandle;
-}
-
-HICON PhUpdateIconCpuHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    )
-{
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        PH_GRAPH_USE_LINE_2,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    PFLOAT lineData2;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HICON icon;
-
-    // Icon
-    PhBeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-
-    if (!(lineData1 = _malloca(maxDataCount * sizeof(FLOAT))))
-    {
-        SelectBitmap(hdc, oldBitmap);
-        return NULL;
-    }
-    if (!(lineData2 = _malloca(maxDataCount * sizeof(FLOAT))))
-    {
-        _freea(lineData1);
-        SelectBitmap(hdc, oldBitmap);
-        return NULL;
-    }
-
-    lineDataCount = min(maxDataCount, Statistics->CpuKernelHistory->Count);
-    PhCopyCircularBuffer_FLOAT(Statistics->CpuKernelHistory, lineData1, lineDataCount);
-    PhCopyCircularBuffer_FLOAT(Statistics->CpuUserHistory, lineData2, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    drawInfo.LineData2 = lineData2;
-    PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL), PhGetIntegerSetting(SETTING_COLOR_CPU_USER), PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    SelectBitmap(hdc, oldBitmap);
-    icon = PhBitmapToIcon(bitmap);
-
-    _freea(lineData2);
-    _freea(lineData1);
-
-    return icon;
-}
-
-HICON PhUpdateIconIoHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    )
-{
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        PH_GRAPH_USE_LINE_2,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    PFLOAT lineData2;
-    FLOAT max;
-    ULONG i;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HICON icon;
-
-    // Icon
-    PhBeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-
-    if (!(lineData1 = _malloca(maxDataCount * sizeof(FLOAT))))
-    {
-        SelectBitmap(hdc, oldBitmap);
-        return NULL;
-    }
-    if (!(lineData2 = _malloca(maxDataCount * sizeof(FLOAT))))
-    {
-        _freea(lineData1);
-        SelectBitmap(hdc, oldBitmap);
-        return NULL;
-    }
-
-    lineDataCount = min(maxDataCount, Statistics->IoReadHistory->Count);
-    max = 1024 * 1024; // minimum scaling of 1 MB.
-
-    // Data1 = read + other (stacked), Data2 = write.
-    PhCopyConvertCircularBufferULONG64(Statistics->IoReadHistory, lineData1, lineDataCount);
-    PhCopyConvertCircularBufferULONG64(Statistics->IoWriteHistory, lineData2, lineDataCount);
-
-    {
-        PFLOAT scratch = PhAllocateStack(lineDataCount * sizeof(FLOAT));
-
-        if (scratch)
-        {
-            PhCopyConvertCircularBufferULONG64(Statistics->IoOtherHistory, scratch, lineDataCount);
-            PhAddMemorySingles(lineData1, scratch, lineDataCount);
-            PhFreeStack(scratch);
-        }
-        else
-        {
-            for (i = 0; i < lineDataCount; i++)
-            {
-                lineData1[i] += (FLOAT)PhGetItemCircularBuffer_ULONG64(Statistics->IoOtherHistory, i);
-            }
-        }
-    }
-
-    {
-        FLOAT dataMax = PhAddPlusMaxMemorySingles(lineData1, lineData2, lineDataCount);
-
-        if (max < dataMax)
-            max = dataMax;
-    }
-
-    PhDivideSinglesBySingle(lineData1, max, lineDataCount);
-    PhDivideSinglesBySingle(lineData2, max, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    drawInfo.LineData2 = lineData2;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER), PhGetIntegerSetting(SETTING_COLOR_IO_WRITE), PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    icon = PhBitmapToIcon(bitmap);
-
-    _freea(lineData2);
-    _freea(lineData1);
-
-    return icon;
-}
-
-HICON PhUpdateIconCommitHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    )
-{
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HICON icon;
-
-    // Icon
-    PhBeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-
-    if (!(lineData1 = _malloca(maxDataCount * sizeof(FLOAT))))
-    {
-        SelectBitmap(hdc, oldBitmap);
-        return NULL;
-    }
-
-    lineDataCount = min(maxDataCount, Statistics->CommitHistory->Count);
-
-    PhCopyConvertCircularBufferULONG(Statistics->CommitHistory, lineData1, lineDataCount);
-
-    PhDivideSinglesBySingle(lineData1, (FLOAT)Statistics->Performance->CommitLimit, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_PRIVATE), 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    icon = PhBitmapToIcon(bitmap);
-
-    _freea(lineData1);
-
-    return icon;
-}
-
-HICON PhUpdateIconPhysicalHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    )
-{
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HICON icon;
-
-    // Icon
-    PhBeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-
-    if (!(lineData1 = _malloca(maxDataCount * sizeof(FLOAT))))
-    {
-        SelectBitmap(hdc, oldBitmap);
-        return NULL;
-    }
-
-    lineDataCount = min(maxDataCount, Statistics->CommitHistory->Count);
-
-    PhCopyConvertCircularBufferULONG(Statistics->PhysicalHistory, lineData1, lineDataCount);
-
-    PhDivideSinglesBySingle(lineData1, (FLOAT)PhSystemBasicInformation.NumberOfPhysicalPages, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_PHYSICAL), 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    SelectBitmap(hdc, oldBitmap);
-    icon = PhBitmapToIcon(bitmap);
-
-    _freea(lineData1);
-
-    return icon;
-}
-
-HICON PhUpdateIconCpuUsage(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    )
-{
-    ULONG width;
-    ULONG height;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HICON icon;
-
-    // Icon
-    PhBeginBitmap(&width, &height, &bitmap, &bits, &hdc, &oldBitmap);
-
-    // This stuff is copied from CpuUsageIcon.cs (PH 1.x).
-    {
-        COLORREF kColor = PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL);
-        COLORREF uColor = PhGetIntegerSetting(SETTING_COLOR_CPU_USER);
-        COLORREF kbColor = PhHalveColorBrightness(kColor);
-        COLORREF ubColor = PhHalveColorBrightness(uColor);
-        FLOAT k = Statistics->CpuKernelUsage;
-        FLOAT u = Statistics->CpuUserUsage;
-        LONG kl = (LONG)(k * height);
-        LONG ul = (LONG)(u * height);
-        RECT rect;
-        HBRUSH dcBrush;
-        HPEN dcPen;
-        POINT points[2];
-
-        dcBrush = PhGetStockBrush(DC_BRUSH);
-        dcPen = PhGetStockPen(DC_PEN);
-        rect.left = 0;
-        rect.top = 0;
-        rect.right = width;
-        rect.bottom = height;
-        SelectBrush(hdc, dcBrush);
-        SetDCBrushColor(hdc, RGB(0x00, 0x00, 0x00));
-        FillRect(hdc, &rect, dcBrush);
-
-        // Draw the base line.
-        if (kl + ul == 0)
-        {
-            SelectPen(hdc, dcPen);
-            SetDCPenColor(hdc, uColor);
-            points[0].x = 0;
-            points[0].y = height - 1;
-            points[1].x = width;
-            points[1].y = height - 1;
-            Polyline(hdc, points, 2);
-        }
-        else
-        {
-            rect.left = 0;
-            rect.top = height - ul - kl;
-            rect.right = width;
-            rect.bottom = height - kl;
-            SelectBrush(hdc, dcBrush);
-            SetDCBrushColor(hdc, ubColor);
-            FillRect(hdc, &rect, dcBrush);
-
-            points[0].x = 0;
-            points[0].y = height - 1 - ul - kl;
-            if (points[0].y < 0) points[0].y = 0;
-            points[1].x = width;
-            points[1].y = points[0].y;
-            SelectPen(hdc, dcPen);
-            SetDCPenColor(hdc, uColor);
-            Polyline(hdc, points, 2);
-
-            if (kl != 0)
-            {
-                rect.left = 0;
-                rect.top = height - kl;
-                rect.right = width;
-                rect.bottom = height;
-                SelectBrush(hdc, dcBrush);
-                SetDCBrushColor(hdc, kbColor);
-                FillRect(hdc, &rect, dcBrush);
-
-                points[0].x = 0;
-                points[0].y = height - 1 - kl;
-                if (points[0].y < 0) points[0].y = 0;
-                points[1].x = width;
-                points[1].y = points[0].y;
-                SelectPen(hdc, dcPen);
-                SetDCPenColor(hdc, kColor);
-                Polyline(hdc, points, 2);
-            }
-        }
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    icon = PhBitmapToIcon(bitmap);
-
-    return icon;
+    PhReleaseQueuedLockShared(&TaskbarEventLock);
 }

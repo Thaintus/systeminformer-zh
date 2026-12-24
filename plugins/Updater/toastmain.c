@@ -18,55 +18,146 @@
 #define UPDATER_TOAST_ACTION_DOWNLOAD L"download"
 #define UPDATER_TOAST_ACTION_INSTALL  L"install"
 
-_Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterAvailableToastCallback(
-    _In_ HRESULT Result,
-    _In_ PH_TOAST_REASON Reason,
-    _In_opt_ PCWSTR Arguments,
-    _In_ PVOID Context
-    );
-
-_Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterProgressToastCallback(
-    _In_ HRESULT Result,
-    _In_ PH_TOAST_REASON Reason,
-    _In_opt_ PCWSTR Arguments,
-    _In_ PVOID Context
-    );
-
-_Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterReadyToInstallToastCallback(
-    _In_ HRESULT Result,
-    _In_ PH_TOAST_REASON Reason,
-    _In_opt_ PCWSTR Arguments,
-    _In_ PVOID Context
-    );
-
-_Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterFailedToastCallback(
-    _In_ HRESULT Result,
-    _In_ PH_TOAST_REASON Reason,
-    _In_opt_ PCWSTR Arguments,
-    _In_ PVOID Context
-    );
-
-static PPH_TOAST UpdaterProgressToast = NULL;
-static PPH_TOAST UpdaterAvailableToast = NULL;
-static PPH_TOAST UpdaterReadyToInstallToast = NULL;
-
-// Callback context for action-bearing toasts. The toast subsystem invokes V2
-// callbacks on its own pump thread (fire-and-forget); this context carries the
-// owned updater reference and the toast handle so the callback is the sole
-// releaser. Handled makes the callback one-shot in case the runtime delivers
-// both an Activated and a subsequent Dismissed event.
 typedef struct _UPDATER_TOAST_CONTEXT
 {
     PPH_UPDATER_CONTEXT UpdaterContext;
     PPH_TOAST Toast;
-    volatile LONG Handled;
+    ULONG64 LastProgress;
+    BOOLEAN Hide;
 } UPDATER_TOAST_CONTEXT, *PUPDATER_TOAST_CONTEXT;
 
-BOOLEAN UpdaterToastActionMatches(
+static PH_QUEUED_LOCK UpdaterToastLock = PH_QUEUED_LOCK_INIT;
+static PUPDATER_TOAST_CONTEXT UpdaterProgressToast = NULL;
+static PUPDATER_TOAST_CONTEXT UpdaterAvailableToast = NULL;
+static PUPDATER_TOAST_CONTEXT UpdaterReadyToInstallToast = NULL;
+
+_Function_class_(PH_TYPE_DELETE_PROCEDURE)
+static VOID NTAPI UpdaterDeleteToast(
+    _In_ PVOID Object,
+    _In_ ULONG Flags
+    )
+{
+    PUPDATER_TOAST_CONTEXT entry = Object;
+
+    if (entry->Toast)
+    {
+        if (entry->Hide)
+            PhHideToast(entry->Toast);
+        PhReleaseToast(entry->Toast);
+    }
+
+    PhDereferenceObject(entry->UpdaterContext);
+}
+
+// Transfer the slot's reference to exactly one callback or cleanup path.
+// Never hold the slot lock across a synchronous call to the toast thread.
+static PUPDATER_TOAST_CONTEXT UpdaterTakeToast(
+    _Inout_ PUPDATER_TOAST_CONTEXT *Slot,
+    _In_opt_ PUPDATER_TOAST_CONTEXT Expected,
+    _In_ BOOLEAN Hide
+    )
+{
+    PUPDATER_TOAST_CONTEXT entry = NULL;
+
+    PhAcquireQueuedLockExclusive(&UpdaterToastLock);
+    if (*Slot && (!Expected || *Slot == Expected))
+    {
+        entry = *Slot;
+        *Slot = NULL;
+        entry->Hide = Hide;
+    }
+    PhReleaseQueuedLockExclusive(&UpdaterToastLock);
+
+    return entry;
+}
+
+static VOID UpdaterCloseToast(
+    _Inout_ PUPDATER_TOAST_CONTEXT *Slot
+    )
+{
+    PUPDATER_TOAST_CONTEXT entry = UpdaterTakeToast(Slot, NULL, TRUE);
+
+    if (entry)
+        PhDereferenceObject(entry);
+}
+
+static HRESULT UpdaterPublishToast(
+    _In_ PPH_UPDATER_CONTEXT Context,
+    _In_ PPH_STRING Xml,
+    _Inout_ PUPDATER_TOAST_CONTEXT *Slot,
+    _In_opt_ PPH_TOAST_CALLBACK2 Callback
+    )
+{
+    static PH_INITONCE initOnce = PH_INITONCE_INIT;
+    static PPH_OBJECT_TYPE toastType;
+    static PH_STRINGREF appId = PH_STRINGREF_INIT(UPDATER_TOAST_APP_ID);
+    static PH_STRINGREF availableTag = PH_STRINGREF_INIT(L"tag");
+    static PH_STRINGREF availableGroup = PH_STRINGREF_INIT(L"group");
+    static PH_STRINGREF tag = PH_STRINGREF_INIT(UPDATER_TOAST_TAG);
+    static PH_STRINGREF group = PH_STRINGREF_INIT(UPDATER_TOAST_GROUP);
+    BOOLEAN available = Slot == &UpdaterAvailableToast;
+    PUPDATER_TOAST_CONTEXT entry;
+    PUPDATER_TOAST_CONTEXT previous;
+    PPH_TOAST toast = NULL;
+    HRESULT result;
+
+    if (PhBeginInitOnce(&initOnce))
+    {
+        toastType = PhCreateObjectType(L"UpdaterToast", 0, UpdaterDeleteToast);
+        PhEndInitOnce(&initOnce);
+    }
+
+    entry = PhCreateObjectZero(sizeof(UPDATER_TOAST_CONTEXT), toastType);
+    entry->UpdaterContext = PhReferenceObject(Context);
+
+    // A callback can run before Show returns. Publish the slot first and
+    // keep a separate reference until the returned handle has been stored.
+    PhAcquireQueuedLockExclusive(&UpdaterToastLock);
+    if (ReadBooleanAcquire(&UpdaterStopping))
+    {
+        PhReleaseQueuedLockExclusive(&UpdaterToastLock);
+        PhDereferenceObject(entry);
+        return E_ABORT;
+    }
+
+    previous = *Slot;
+    *Slot = PhReferenceObject(entry);
+    PhReleaseQueuedLockExclusive(&UpdaterToastLock);
+
+    if (previous)
+        PhDereferenceObject(previous);
+
+    result = PhShowToastEx2(
+        &appId,
+        &Xml->sr,
+        available ? &availableTag : &tag,
+        available ? &availableGroup : &group,
+        available ? 50000 : 0,
+        Callback ? PhToastPriorityHigh : PhToastPriorityDefault,
+        Callback,
+        Callback ? entry : NULL,
+        &toast
+        );
+
+    if (HR_SUCCESS(result))
+    {
+        PhAcquireQueuedLockExclusive(&UpdaterToastLock);
+        entry->Toast = toast;
+        PhReleaseQueuedLockExclusive(&UpdaterToastLock);
+    }
+    else
+    {
+        PUPDATER_TOAST_CONTEXT failed = UpdaterTakeToast(Slot, entry, FALSE);
+
+        if (failed)
+            PhDereferenceObject(failed);
+    }
+
+    PhDereferenceObject(entry);
+    return result;
+}
+
+static BOOLEAN UpdaterToastActionMatches(
     _In_opt_ PCWSTR Arguments,
     _In_ PCWSTR Action
     )
@@ -86,15 +177,13 @@ NTSTATUS NTAPI UpdaterToastDownloadThread(
     _In_ PVOID Parameter
     )
 {
-    PPH_UPDATER_CONTEXT updaterContext = (PPH_UPDATER_CONTEXT)Parameter;
+    PPH_UPDATER_CONTEXT updaterContext = Parameter;
 
-    if (!UpdaterShowProgressToast(updaterContext))
-    {
-        updaterContext->ToastMode = FALSE;
-        ShowUpdateDialog(updaterContext);
-    }
+    if (UpdaterShowProgressToast(updaterContext))
+        return UpdateInstallerDownloadThreadStage1(updaterContext);
 
-    PhDereferenceObject(updaterContext);
+    updaterContext->ToastMode = FALSE;
+    ShowUpdateDialog(updaterContext);
     return STATUS_SUCCESS;
 }
 
@@ -142,9 +231,27 @@ VOID UpdaterUpdateProgressToast(
     ULONG64 total;
     ULONG64 downloaded;
     ULONG64 bitsPerSecond;
+    PUPDATER_TOAST_CONTEXT entry;
+    ULONG64 now;
 
-    if (!Context->ToastMode || !UpdaterProgressToast)
+    if (!Context->ToastMode)
         return;
+
+    // Coalesce progress from all download backends. Explicit status
+    // transitions (including finalization) always go through immediately.
+    now = NtGetTickCount64();
+    PhAcquireQueuedLockExclusive(&UpdaterToastLock);
+    entry = UpdaterProgressToast;
+    if (!entry || !entry->Toast || entry->UpdaterContext != Context ||
+        (!StatusText && entry->LastProgress && now - entry->LastProgress < 250))
+    {
+        PhReleaseQueuedLockExclusive(&UpdaterToastLock);
+        return;
+    }
+
+    entry->LastProgress = now;
+    PhReferenceObject(entry);
+    PhReleaseQueuedLockExclusive(&UpdaterToastLock);
 
     total = (ULONG64)InterlockedCompareExchange64(&Context->ProgressTotal, 0, 0);
     downloaded = (ULONG64)InterlockedCompareExchange64(&Context->ProgressDownloaded, 0, 0);
@@ -158,11 +265,7 @@ VOID UpdaterUpdateProgressToast(
     if (Context->ProgressFinalizing && value >= 1.0)
         value = 0.9999;
 
-    if (StatusText)
-    {
-        statusString = PhCreateString(StatusText);
-    }
-    else
+    if (!StatusText)
     {
         PPH_STRING speedString;
 
@@ -206,18 +309,19 @@ VOID UpdaterUpdateProgressToast(
         valueString = PhCreateString(L"Downloaded: ~ of ~");
     }
 
-    if (!valueString || !statusString)
+    if (!valueString || (!StatusText && !statusString))
         goto CleanupExit;
 
     PhUpdateToastProgress(
-        UpdaterProgressToast,
+        entry->Toast,
         value,
         PhGetString(valueString),
-        PhGetString(statusString),
+        StatusText ? StatusText : PhGetString(statusString),
         NULL
         );
 
 CleanupExit:
+    PhDereferenceObject(entry);
     if (valueString)
         PhDereferenceObject(valueString);
     if (statusString)
@@ -228,171 +332,69 @@ VOID UpdaterHideActiveToasts(
     VOID
     )
 {
-    if (UpdaterAvailableToast)
-    {
-        PhHideToast(UpdaterAvailableToast);
-        PhReleaseToast(UpdaterAvailableToast);
-        UpdaterAvailableToast = NULL;
-    }
-
-    if (UpdaterProgressToast)
-    {
-        PhHideToast(UpdaterProgressToast);
-        PhReleaseToast(UpdaterProgressToast);
-        UpdaterProgressToast = NULL;
-    }
-
-    if (UpdaterReadyToInstallToast)
-    {
-        PhHideToast(UpdaterReadyToInstallToast);
-        PhReleaseToast(UpdaterReadyToInstallToast);
-        UpdaterReadyToInstallToast = NULL;
-    }
+    UpdaterCloseToast(&UpdaterAvailableToast);
+    UpdaterCloseToast(&UpdaterProgressToast);
+    UpdaterCloseToast(&UpdaterReadyToInstallToast);
 }
 
 _Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterAvailableToastCallback(
+static VOID NTAPI UpdaterAvailableToastCallback(
     _In_ HRESULT Result,
     _In_ PH_TOAST_REASON Reason,
     _In_opt_ PCWSTR Arguments,
     _In_ PVOID Context
     )
 {
-    PUPDATER_TOAST_CONTEXT toastContext = (PUPDATER_TOAST_CONTEXT)Context;
-    PPH_UPDATER_CONTEXT updaterContext;
+    PUPDATER_TOAST_CONTEXT entry = UpdaterTakeToast(&UpdaterAvailableToast, Context, FALSE);
 
-    if (!toastContext)
+    if (!entry)
         return;
 
-    // One-shot: the runtime may deliver Activated (non-terminal in v2) followed
-    // by Dismissed. Only the first event performs cleanup.
-    if (InterlockedExchange(&toastContext->Handled, 1) != 0)
-        return;
-
-    updaterContext = toastContext->UpdaterContext;
-
-    // Action with no arguments means the user clicked the toast body. Open the
-    // existing updater dialog using the update data retained by this context.
-    if (Reason == PhToastReasonAction && !Arguments)
+    if (Reason == PhToastReasonAction && !ReadBooleanAcquire(&UpdaterStopping))
     {
-        InterlockedCompareExchangePointer((PVOID volatile*)&UpdaterAvailableToast, NULL, toastContext->Toast);
+        BOOLEAN download = UpdaterToastActionMatches(Arguments, UPDATER_TOAST_ACTION_DOWNLOAD);
 
-        if (toastContext->Toast)
-            PhReleaseToast(toastContext->Toast);
-
-        PhFree(toastContext);
-
-        updaterContext->ToastMode = FALSE;
-        ShowUpdateDialog(updaterContext);
-        return;
-    }
-
-    // The download action button starts the update download in the background.
-    if (Reason == PhToastReasonAction &&
-        UpdaterToastActionMatches(Arguments, UPDATER_TOAST_ACTION_DOWNLOAD))
-    {
-        PhReferenceObject(updaterContext); // released by UpdaterToastDownloadThread
-
-        if (!NT_SUCCESS(PhCreateThread2(UpdaterToastDownloadThread, updaterContext)))
+        if (download || !Arguments || !Arguments[0])
         {
-            PhDereferenceObject(updaterContext); // undo the thread reference
+            PPH_UPDATER_CONTEXT updater = PhReferenceObject(entry->UpdaterContext);
 
-            // Release the toast/context here, then hand our owned reference to
-            // ShowUpdateDialog (which consumes exactly one reference).
-            InterlockedCompareExchangePointer((PVOID volatile*)&UpdaterAvailableToast, NULL, toastContext->Toast);
-
-            if (toastContext->Toast)
-                PhReleaseToast(toastContext->Toast);
-
-            PhFree(toastContext);
-
-            updaterContext->ToastMode = FALSE;
-            ShowUpdateDialog(updaterContext);
-            return;
+            if (!download || !NT_SUCCESS(PhCreateThread2(UpdaterToastDownloadThread, updater)))
+            {
+                updater->ToastMode = FALSE;
+                ShowUpdateDialog(updater);
+            }
         }
     }
 
-    // Dismissed, failed, and unknown action events do not start an update. This
-    // is the sole releaser for those paths: drop the toast handle (also unhooks
-    // the handlers) and the owned updater reference, then free the context.
-    InterlockedCompareExchangePointer((PVOID volatile*)&UpdaterAvailableToast, NULL, toastContext->Toast);
-
-    if (toastContext->Toast)
-        PhReleaseToast(toastContext->Toast);
-
-    PhDereferenceObject(updaterContext);
-    PhFree(toastContext);
+    PhDereferenceObject(entry);
 }
 
 _Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterProgressToastCallback(
+static VOID NTAPI UpdaterReadyToInstallToastCallback(
     _In_ HRESULT Result,
     _In_ PH_TOAST_REASON Reason,
     _In_opt_ PCWSTR Arguments,
     _In_ PVOID Context
     )
 {
-    // No buttons on the progress toast -- the only reason we'd receive a
-    // callback is Dismissed/Failed. The download keeps running regardless;
-    // a ready-to-install toast will appear on completion.
-    if (Reason == PhToastReasonAction)
+    PUPDATER_TOAST_CONTEXT entry = UpdaterTakeToast(&UpdaterReadyToInstallToast, Context, FALSE);
+
+    if (!entry)
+        return;
+
+    if (Reason == PhToastReasonAction && !ReadBooleanAcquire(&UpdaterStopping) &&
+        (!Arguments || !Arguments[0] || UpdaterToastActionMatches(Arguments, UPDATER_TOAST_ACTION_INSTALL)))
     {
-        // Defensive: ignore unknown actions.
-        return;
-    }
-}
+        PPH_UPDATER_CONTEXT updater = PhReferenceObject(entry->UpdaterContext);
 
-_Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterReadyToInstallToastCallback(
-    _In_ HRESULT Result,
-    _In_ PH_TOAST_REASON Reason,
-    _In_opt_ PCWSTR Arguments,
-    _In_ PVOID Context
-    )
-{
-    PUPDATER_TOAST_CONTEXT toastContext = (PUPDATER_TOAST_CONTEXT)Context;
-    PPH_UPDATER_CONTEXT updaterContext;
-
-    if (!toastContext)
-        return;
-
-    if (InterlockedExchange(&toastContext->Handled, 1) != 0)
-        return;
-
-    updaterContext = toastContext->UpdaterContext;
-
-    if (Reason == PhToastReasonAction &&
-        (!Arguments || !Arguments[0] ||
-        UpdaterToastActionMatches(Arguments, UPDATER_TOAST_ACTION_INSTALL)))
-    {
-        PhReferenceObject(updaterContext); // released by UpdaterToastInstallThread
-
-        if (!NT_SUCCESS(PhCreateThread2(UpdaterToastInstallThread, updaterContext)))
+        if (!NT_SUCCESS(PhCreateThread2(UpdaterToastInstallThread, updater)))
         {
-            PhDereferenceObject(updaterContext); // undo the thread reference
-            UpdaterLaunchInstaller(updaterContext);
+            UpdaterLaunchInstaller(updater);
+            PhDereferenceObject(updater);
         }
     }
 
-    InterlockedCompareExchangePointer((PVOID volatile*)&UpdaterReadyToInstallToast, NULL, toastContext->Toast);
-
-    if (toastContext->Toast)
-        PhReleaseToast(toastContext->Toast);
-
-    PhDereferenceObject(updaterContext);
-    PhFree(toastContext);
-}
-
-_Function_class_(PH_TOAST_CALLBACK2)
-VOID NTAPI UpdaterFailedToastCallback(
-    _In_ HRESULT Result,
-    _In_ PH_TOAST_REASON Reason,
-    _In_opt_ PCWSTR Arguments,
-    _In_ PVOID Context
-    )
-{
-    // Fire-and-forget: the failed toast has no actions; nothing to do. The
-    // toast subsystem reclaims the handler on Dismissed/Failed.
+    PhDereferenceObject(entry);
 }
 
 // Format translated human text before XML escaping. Action identifiers and
@@ -422,15 +424,10 @@ BOOLEAN UpdaterShowAvailableToast(
     _In_ PPH_UPDATER_CONTEXT Context
     )
 {
-    static PH_STRINGREF group = PH_STRINGREF_INIT(L"group");
-    static PH_STRINGREF tag = PH_STRINGREF_INIT(L"tag");
-    PUPDATER_TOAST_CONTEXT toastContext;
     PPH_STRING titleEsc;
     PPH_STRING bodyEsc;
     PPH_STRING actionEsc;
     PPH_STRING xml;
-    PH_STRINGREF appIdSr;
-    PH_STRINGREF xmlSr;
     HRESULT result;
 
     titleEsc = UpdaterToastFormatText(L"System Informer - Update Available");
@@ -462,45 +459,10 @@ BOOLEAN UpdaterShowAvailableToast(
         return FALSE;
     }
 
-    PhInitializeStringRefLongHint(&appIdSr, UPDATER_TOAST_APP_ID);
-    xmlSr = xml->sr;
-
-    if (UpdaterAvailableToast)
-    {
-        PhReleaseToast(UpdaterAvailableToast);
-        UpdaterAvailableToast = NULL;
-    }
-
-    // The callback (invoked on the toast pump thread) owns this reference and
-    // the context allocation; it is the sole releaser.
-    toastContext = PhAllocateZero(sizeof(UPDATER_TOAST_CONTEXT));
-    toastContext->UpdaterContext = Context;
-    PhReferenceObject(Context);
-
-    result = PhShowToastEx2(
-        &appIdSr,
-        &xmlSr,
-        &tag,
-        &group,
-        50000,
-        PhToastPriorityHigh,
-        UpdaterAvailableToastCallback,
-        toastContext,
-        &toastContext->Toast
-        );
-
+    result = UpdaterPublishToast(Context, xml, &UpdaterAvailableToast, UpdaterAvailableToastCallback);
     PhDereferenceObject(xml);
 
-    if (HR_FAILED(result))
-    {
-        PhDereferenceObject(Context);
-        PhFree(toastContext);
-        return FALSE;
-    }
-
-    UpdaterAvailableToast = toastContext->Toast;
-
-    return TRUE;
+    return HR_SUCCESS(result);
 }
 
 BOOLEAN UpdaterShowProgressToast(
@@ -510,10 +472,6 @@ BOOLEAN UpdaterShowProgressToast(
     PPH_STRING bodyEsc;
     PPH_STRING closeEsc;
     PPH_STRING xml;
-    PH_STRINGREF appIdSr;
-    PH_STRINGREF xmlSr;
-    PH_STRINGREF tagSr;
-    PH_STRINGREF groupSr;
     HRESULT result;
 
     bodyEsc = UpdaterToastFormatText(L"Downloading System Informer %s", PhGetStringOrEmpty(Context->Version));
@@ -542,47 +500,14 @@ BOOLEAN UpdaterShowProgressToast(
         return FALSE;
     }
 
-    PhInitializeStringRefLongHint(&appIdSr, UPDATER_TOAST_APP_ID);
-    PhInitializeStringRefLongHint(&tagSr, UPDATER_TOAST_TAG);
-    PhInitializeStringRefLongHint(&groupSr, UPDATER_TOAST_GROUP);
-    xmlSr = xml->sr;
-
-    if (UpdaterProgressToast)
-    {
-        PhReleaseToast(UpdaterProgressToast);
-        UpdaterProgressToast = NULL;
-    }
-    if (UpdaterReadyToInstallToast)
-    {
-        PhReleaseToast(UpdaterReadyToInstallToast);
-        UpdaterReadyToInstallToast = NULL;
-    }
-
-    result = PhShowToastEx2(
-        &appIdSr,
-        &xmlSr,
-        &tagSr,
-        &groupSr,
-        0,
-        PhToastPriorityDefault,
-        UpdaterProgressToastCallback,
-        Context,
-        &UpdaterProgressToast
-        );
-
+    UpdaterCloseToast(&UpdaterReadyToInstallToast);
+    result = UpdaterPublishToast(Context, xml, &UpdaterProgressToast, NULL);
     PhDereferenceObject(xml);
-
     if (HR_FAILED(result))
-    {
         return FALSE;
-    }
 
     Context->ToastMode = TRUE;
     UpdaterUpdateProgressToast(Context, PhLocalizeString(L"Starting download..."));
-
-    PhReferenceObject(Context);
-    PhCreateThread2(UpdateInstallerDownloadThreadStage1, Context);
-
     return TRUE;
 }
 
@@ -590,16 +515,11 @@ BOOLEAN UpdaterShowReadyToInstallToast(
     _In_ PPH_UPDATER_CONTEXT Context
     )
 {
-    PUPDATER_TOAST_CONTEXT toastContext;
     PPH_STRING versionEsc;
     PPH_STRING bodyEsc;
     PPH_STRING installEsc;
     PPH_STRING cancelEsc;
     PPH_STRING xml;
-    PH_STRINGREF appIdSr;
-    PH_STRINGREF xmlSr;
-    PH_STRINGREF tagSr;
-    PH_STRINGREF groupSr;
     HRESULT result;
 
     versionEsc = PhEscapeStringForXml(PhGetStringOrEmpty(Context->Version));
@@ -635,57 +555,12 @@ BOOLEAN UpdaterShowReadyToInstallToast(
         return FALSE;
     }
 
-    PhInitializeStringRefLongHint(&appIdSr, UPDATER_TOAST_APP_ID);
-    PhInitializeStringRefLongHint(&tagSr, UPDATER_TOAST_TAG);
-    PhInitializeStringRefLongHint(&groupSr, UPDATER_TOAST_GROUP);
-    xmlSr = xml->sr;
-
-    if (UpdaterProgressToast)
-        PhHideToast(UpdaterProgressToast);
-
-    if (UpdaterReadyToInstallToast)
-    {
-        PhReleaseToast(UpdaterReadyToInstallToast);
-        UpdaterReadyToInstallToast = NULL;
-    }
-
-    // The callback (invoked on the toast pump thread) owns this reference and
-    // the context allocation; it is the sole releaser.
-    toastContext = PhAllocateZero(sizeof(UPDATER_TOAST_CONTEXT));
-    toastContext->UpdaterContext = Context;
-    PhReferenceObject(Context);
-
-    result = PhShowToastEx2(
-        &appIdSr,
-        &xmlSr,
-        &tagSr,
-        &groupSr,
-        0,
-        PhToastPriorityHigh,
-        UpdaterReadyToInstallToastCallback,
-        toastContext,
-        &toastContext->Toast
-        );
-
+    UpdaterCloseToast(&UpdaterProgressToast);
+    result = UpdaterPublishToast(Context, xml, &UpdaterReadyToInstallToast, UpdaterReadyToInstallToastCallback);
     PhDereferenceObject(xml);
     if (versionEsc) PhDereferenceObject(versionEsc);
 
-    if (HR_FAILED(result))
-    {
-        PhDereferenceObject(Context);
-        PhFree(toastContext);
-        return FALSE;
-    }
-
-    UpdaterReadyToInstallToast = toastContext->Toast;
-
-    if (UpdaterProgressToast)
-    {
-        PhReleaseToast(UpdaterProgressToast);
-        UpdaterProgressToast = NULL;
-    }
-
-    return TRUE;
+    return HR_SUCCESS(result);
 }
 
 BOOLEAN UpdaterShowFailedToast(
@@ -704,11 +579,10 @@ BOOLEAN UpdaterShowFailedToast(
     PCWSTR errorText;
     HRESULT result;
 
-    if (UpdaterAvailableToast)
-    {
-        PhReleaseToast(UpdaterAvailableToast);
-        UpdaterAvailableToast = NULL;
-    }
+    if (ReadBooleanAcquire(&UpdaterStopping))
+        return FALSE;
+
+    UpdaterCloseToast(&UpdaterAvailableToast);
 
     if (SignatureFailed)
     {
@@ -776,8 +650,7 @@ BOOLEAN UpdaterShowFailedToast(
     PhInitializeStringRefLongHint(&groupSr, UPDATER_TOAST_GROUP);
     xmlSr = xml->sr;
 
-    if (UpdaterProgressToast)
-        PhHideToast(UpdaterProgressToast);
+    UpdaterCloseToast(&UpdaterProgressToast);
 
     result = PhShowToastEx2(
         &appIdSr,
@@ -786,7 +659,7 @@ BOOLEAN UpdaterShowFailedToast(
         &groupSr,
         0,
         PhToastPriorityHigh,
-        UpdaterFailedToastCallback,
+        NULL,
         NULL,
         NULL
         );
@@ -794,12 +667,6 @@ BOOLEAN UpdaterShowFailedToast(
     PhDereferenceObject(xml);
     if (errorEsc)
         PhDereferenceObject(errorEsc);
-
-    if (HR_SUCCESS(result) && UpdaterProgressToast)
-    {
-        PhReleaseToast(UpdaterProgressToast);
-        UpdaterProgressToast = NULL;
-    }
 
     return HR_SUCCESS(result);
 }

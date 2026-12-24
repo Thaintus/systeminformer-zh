@@ -452,10 +452,10 @@ plugins/NetworkTools/main.c,1089,plugin.DisplayName,connected-at-display,Network
 plugins/NetworkTools/main.c,1090,plugin.Description,connected-at-display,"Provides ping, traceroute and whois for network connections.",为网络连接提供 Ping、路由跟踪和 Whois 功能。
 plugins/OnlineChecks/main.c,1265,plugin.DisplayName,connected-at-display,Online Checks,在线检查
 plugins/OnlineChecks/main.c,1266,plugin.Description,connected-at-display,Allows files to be checked with online services.,使用在线服务检查文件。
-plugins/ToolStatus/main.c,1991,plugin.DisplayName,connected-at-display,Toolbar and Status Bar,工具栏和状态栏
-plugins/ToolStatus/main.c,1992,plugin.Description,connected-at-display,"Adds a Toolbar, Status Bar and Search box.",添加工具栏、状态栏和搜索框。
-plugins/Updater/main.c,230,plugin.DisplayName,connected-at-display,Update Checker,更新检查器
-plugins/Updater/main.c,231,plugin.Description,connected-at-display,Plugin for checking new System Informer releases via the Help menu.,通过帮助菜单检查 System Informer 的新版本。
+plugins/ToolStatus/main.c,1995,plugin.DisplayName,connected-at-display,Toolbar and Status Bar,工具栏和状态栏
+plugins/ToolStatus/main.c,1996,plugin.Description,connected-at-display,"Adds a Toolbar, Status Bar and Search box.",添加工具栏、状态栏和搜索框。
+plugins/Updater/main.c,229,plugin.DisplayName,connected-at-display,Update Checker,更新检查器
+plugins/Updater/main.c,230,plugin.Description,connected-at-display,Plugin for checking new System Informer releases via the Help menu.,通过帮助菜单检查 System Informer 的新版本。
 plugins/UserNotes/main.c,2992,plugin.DisplayName,connected-at-display,User Notes,用户备注
 plugins/UserNotes/main.c,2993,plugin.Description,connected-at-display,"Allows the user to add comments for processes and services, save process priority and affinity, highlight individual processes and show processes collapsed by default.",为进程和服务添加备注，保存进程优先级与关联性，高亮单个进程，并设置进程默认折叠。
 plugins/WindowExplorer/main.c,299,plugin.DisplayName,connected-at-display,Window Explorer,窗口浏览器

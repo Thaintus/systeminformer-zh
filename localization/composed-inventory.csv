@@ -541,48 +541,31 @@ plugins/ExtendedTools/gpusys.c,1262,PhInitFormatS,technical-format-preserved,rev
 ",
 plugins/ExtendedTools/gpusys.c,1334,PhInitFormatS,technical-format-preserved,reviewed technical format," RPM
 ",
-plugins/ExtendedTools/iconext.c,204,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format,%s|,
-"plugins/ExtendedTools/iconext.c","470","PhInitFormatS","connected-ui","reviewed UI format","GPU usage: ","GPU 使用率: "
-"plugins/ExtendedTools/iconext.c","611","PhInitFormatS","connected-ui","reviewed UI format","NPU usage: ","NPU 使用率: "
-"plugins/ExtendedTools/iconext.c","748","PhInitFormatS","connected-ui","reviewed UI format","Disk
+plugins/ExtendedTools/iconext.c,164,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format,%s|,
+"plugins/ExtendedTools/iconext.c","369","PhInitFormatS","connected-ui","reviewed UI format","GPU usage: ","GPU 使用率: "
+"plugins/ExtendedTools/iconext.c","449","PhInitFormatS","connected-ui","reviewed UI format","NPU usage: ","NPU 使用率: "
+"plugins/ExtendedTools/iconext.c","508","PhInitFormatS","connected-ui","reviewed UI format","Disk
 R: ","磁盘
 读取: "
-"plugins/ExtendedTools/iconext.c","750","PhInitFormatS/context=disk","connected-ui","reviewed UI format","
+"plugins/ExtendedTools/iconext.c","510","PhInitFormatS/context=disk","connected-ui","reviewed UI format","
 W: ","
 写: "
-"plugins/ExtendedTools/iconext.c","901","PhInitFormatS","connected-ui","reviewed UI format","Network
+"plugins/ExtendedTools/iconext.c","565","PhInitFormatS","connected-ui","reviewed UI format","Network
 R: ","网络
 接收: "
-"plugins/ExtendedTools/iconext.c","903","PhInitFormatS","connected-ui","reviewed UI format","
+"plugins/ExtendedTools/iconext.c","567","PhInitFormatS","connected-ui","reviewed UI format","
 S: ","
 发送: "
-"plugins/ExtendedTools/iconext.c","1007","PhInitFormatS","connected-ui","reviewed UI format","GPU usage: ","GPU 使用率: "
-"plugins/ExtendedTools/iconext.c","1093","PhInitFormatS","connected-ui","reviewed UI format","Disk
-R: ","磁盘
-读取: "
-"plugins/ExtendedTools/iconext.c","1095","PhInitFormatS/context=disk","connected-ui","reviewed UI format","
+"plugins/ExtendedTools/iconext.c","669","PhInitFormatS","connected-ui","reviewed UI format","GPU memory usage: ","GPU 内存使用量: "
+"plugins/ExtendedTools/iconext.c","699","PhInitFormatS","connected-ui","reviewed UI format","GPU temperature: ","GPU 温度: "
+plugins/ExtendedTools/iconext.c,703,PhInitFormatS,technical-format-preserved,reviewed technical format,°F,
+plugins/ExtendedTools/iconext.c,708,PhInitFormatS,technical-format-preserved,reviewed technical format,°C,
+"plugins/ExtendedTools/iconext.c","1163","PhInitFormatS/context=disk","connected-ui","reviewed UI format","R: ","读: "
+"plugins/ExtendedTools/iconext.c","1165","PhInitFormatS/context=disk","connected-ui","reviewed UI format","
 W: ","
 写: "
-"plugins/ExtendedTools/iconext.c","1177","PhInitFormatS","connected-ui","reviewed UI format","Network
-R: ","网络
-接收: "
-"plugins/ExtendedTools/iconext.c","1179","PhInitFormatS","connected-ui","reviewed UI format","
-S: ","
-发送: "
-"plugins/ExtendedTools/iconext.c","1270","PhInitFormatS","connected-ui","reviewed UI format","GPU memory usage: ","GPU 内存使用量: "
-"plugins/ExtendedTools/iconext.c","1331","PhInitFormatS","connected-ui","reviewed UI format","GPU memory usage: ","GPU 内存使用量: "
-"plugins/ExtendedTools/iconext.c","1408","PhInitFormatS","connected-ui","reviewed UI format","GPU temperature: ","GPU 温度: "
-plugins/ExtendedTools/iconext.c,1412,PhInitFormatS,technical-format-preserved,reviewed technical format,°F,
-plugins/ExtendedTools/iconext.c,1417,PhInitFormatS,technical-format-preserved,reviewed technical format,°C,
-"plugins/ExtendedTools/iconext.c","1481","PhInitFormatS","connected-ui","reviewed UI format","GPU temperature: ","GPU 温度: "
-plugins/ExtendedTools/iconext.c,1485,PhInitFormatS,technical-format-preserved,reviewed technical format,°F,
-plugins/ExtendedTools/iconext.c,1490,PhInitFormatS,technical-format-preserved,reviewed technical format,°C,
-"plugins/ExtendedTools/iconext.c","1805","PhInitFormatS/context=disk","connected-ui","reviewed UI format","R: ","读: "
-"plugins/ExtendedTools/iconext.c","1807","PhInitFormatS/context=disk","connected-ui","reviewed UI format","
-W: ","
-写: "
-"plugins/ExtendedTools/iconext.c","1960","PhInitFormatS/context=network","connected-ui","reviewed UI format","R: ","收: "
-"plugins/ExtendedTools/iconext.c","1962","PhInitFormatS/context=network","connected-ui","reviewed UI format","
+"plugins/ExtendedTools/iconext.c","1318","PhInitFormatS/context=network","connected-ui","reviewed UI format","R: ","收: "
+"plugins/ExtendedTools/iconext.c","1320","PhInitFormatS/context=network","connected-ui","reviewed UI format","
 S: ","
 发: "
 plugins/ExtendedTools/modsrv.c,222,PhFormatString,connected-ui,needs-context-review,Services referencing %s in %s (%lu):,引用 %s（位于 %s）的服务 (%lu):
@@ -1230,15 +1213,15 @@ plugins/Updater/options.c,95,PhaFormatString,connected-ui,UI sink,Next update ch
 plugins/Updater/options.c,103,PhaFormatString,connected-ui,UI sink,Next update check: %s,下次检查更新：%s
 plugins/Updater/options.c,727,PhConcatStrings2,technical-format-preserved,"protocol: Commit link URL is data, with separately generated visible commit information.",https://github.com/winsiderss/systeminformer/commit/,
 plugins/Updater/options.c,901,PhConcatStrings2,technical-format-preserved,"protocol: Commit link URL is data, with separately generated visible commit information.",https://github.com/winsiderss/systeminformer/commit/,
-plugins/Updater/page3.c,112,PhaFormatString,connected-ui,UI sink,"Version: %s
+plugins/Updater/page3.c,109,PhaFormatString,connected-ui,UI sink,"Version: %s
 Download size: %s
 
 <A HREF=""changelog.txt"">View the changelog</A>","版本： %s
 下载大小： %s
 
 <A HREF=""changelog.txt"">查看更新日志</A>"
-plugins/Updater/page4.c,110,PhaFormatString,connected-ui,UI sink,Downloading%s channel %s...,正在下载%s通道 %s...
-plugins/Updater/page4.c,114,PhaFormatString,connected-ui,UI sink,Downloading update %s...,正在下载更新 %s...
+plugins/Updater/page4.c,118,PhaFormatString,connected-ui,UI sink,Downloading%s channel %s...,正在下载%s通道 %s...
+plugins/Updater/page4.c,122,PhaFormatString,connected-ui,UI sink,Downloading update %s...,正在下载更新 %s...
 plugins/Updater/page5.c,177,PhFormatString,technical-format-preserved,needs-context-review,%lu.%lu.%lu.%lu (%s),
 plugins/Updater/page5.c,185,PhFormatString,connected-ui,needs-context-review,"%s
 
@@ -1253,24 +1236,24 @@ plugins/Updater/page5.c,199,PhFormatString,connected-ui,needs-context-review,"%s
 <A HREF=""changelog.txt"">查看变更日志</A>"
 plugins/Updater/page5.c,313,PhaFormatString,technical-format-preserved,UI sink,[%lu] %s,
 plugins/Updater/page5.c,318,PhaFormatString,technical-format-preserved,UI sink,[%lu] %s,
-plugins/Updater/toastmain.c,170,PhFormatString,connected-ui,needs-context-review,Speed: %s/s,速度: %s/s
-plugins/Updater/toastmain.c,196,PhFormatString,connected-ui,needs-context-review,%s of %s (%I64u%%),%s / %s (%I64u%%)
-plugins/Updater/toastmain.c,523,PhFormatString,technical-format-preserved,"protocol: XML tags, action parameters and progress binding keys remain structural. The four templates use separately localized and XML-escaped human text; regression tests parse them with English and Chinese data.","<toast launch="""" duration=""long""><visual><binding template=""ToastGeneric""><text>%s</text><progress title="""" status=""{progressStatus}"" value=""{progressValue}"" valueStringOverride=""{progressValueString}""/></binding></visual><actions><action content=""%s"" arguments=""dismiss"" activationType=""system""/></actions></toast>",
-plugins/Updater/toastmain.c,754,PhFormatString,technical-format-preserved,"protocol: XML tags, action parameters and progress binding keys remain structural. The four templates use separately localized and XML-escaped human text; regression tests parse them with English and Chinese data.","<toast launch="""" duration=""long""><visual><binding template=""ToastGeneric""><text>%s</text><text>%s</text></binding></visual></toast>",
+plugins/Updater/toastmain.c,273,PhFormatString,connected-ui,needs-context-review,Speed: %s/s,速度: %s/s
+plugins/Updater/toastmain.c,299,PhFormatString,connected-ui,needs-context-review,%s of %s (%I64u%%),%s / %s (%I64u%%)
+plugins/Updater/toastmain.c,481,PhFormatString,technical-format-preserved,"protocol: XML tags, action parameters and progress binding keys remain structural. The four templates use separately localized and XML-escaped human text; regression tests parse them with English and Chinese data.","<toast launch="""" duration=""long""><visual><binding template=""ToastGeneric""><text>%s</text><progress title="""" status=""{progressStatus}"" value=""{progressValue}"" valueStringOverride=""{progressValueString}""/></binding></visual><actions><action content=""%s"" arguments=""dismiss"" activationType=""system""/></actions></toast>",
+plugins/Updater/toastmain.c,628,PhFormatString,technical-format-preserved,"protocol: XML tags, action parameters and progress binding keys remain structural. The four templates use separately localized and XML-escaped human text; regression tests parse them with English and Chinese data.","<toast launch="""" duration=""long""><visual><binding template=""ToastGeneric""><text>%s</text><text>%s</text></binding></visual></toast>",
 plugins/Updater/toastnotify.c,414,PhFormatString,connected-ui,needs-context-review,Downloading %s...,正在下载 %s...
-plugins/Updater/updater.c,815,PhFormatString,connected-ui,reviewed UI format,Downloading release %s...,正在下载版本 %s...
-"plugins/Updater/updater.c","924","PhInitFormatS","connected-ui","reviewed UI format","Downloaded: ","已下载: "
-"plugins/Updater/updater.c","926","PhInitFormatS","connected-ui","reviewed UI format"," of "," / "
-"plugins/Updater/updater.c","930","PhInitFormatS","connected-ui","reviewed UI format","%)
+plugins/Updater/updater.c,794,PhFormatString,connected-ui,reviewed UI format,Downloading release %s...,正在下载版本 %s...
+"plugins/Updater/updater.c","903","PhInitFormatS","connected-ui","reviewed UI format","Downloaded: ","已下载: "
+"plugins/Updater/updater.c","905","PhInitFormatS","connected-ui","reviewed UI format"," of "," / "
+"plugins/Updater/updater.c","909","PhInitFormatS","connected-ui","reviewed UI format","%)
 Speed: ","%)
 速度: "
-plugins/Updater/updater.c,932,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-"plugins/Updater/updater.c","1096","PhInitFormatS","connected-ui","reviewed UI format","Downloaded: ","已下载: "
-"plugins/Updater/updater.c","1098","PhInitFormatS","connected-ui","reviewed UI format"," of "," / "
-"plugins/Updater/updater.c","1102","PhInitFormatS","connected-ui","reviewed UI format","%)
+plugins/Updater/updater.c,911,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+"plugins/Updater/updater.c","1080","PhInitFormatS","connected-ui","reviewed UI format","Downloaded: ","已下载: "
+"plugins/Updater/updater.c","1082","PhInitFormatS","connected-ui","reviewed UI format"," of "," / "
+"plugins/Updater/updater.c","1086","PhInitFormatS","connected-ui","reviewed UI format","%)
 Speed: ","%)
 速度: "
-plugins/Updater/updater.c,1104,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+plugins/Updater/updater.c,1088,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
 plugins/Updater/utils.c,46,PhConcatStrings,technical-format-preserved,protocol: Updater command-line flags and an HTTP diagnostic header name.,-update ,
 plugins/Updater/utils.c,47,PhConcatStrings,technical-format-preserved,protocol: Updater command-line flags and an HTTP diagnostic header name., -language ,
 plugins/Updater/utils.c,47,PhConcatStrings,technical-format-preserved,identifier: Language command argument values are stable locale identifiers.,zh-CN,
@@ -1518,8 +1501,8 @@ SystemInformer/anawait.c,1091,PhAppendFormatStringBuilder,connected-ui,reviewed 
 SystemInformer/anawait.c,1114,PhAppendStringBuilder2,connected-ui,reviewed UI format,Thread is waiting for multiple objects.,线程正在等待多个对象。
 SystemInformer/anawait.c,1142,PhaFormatString,connected-ui,reviewed UI format,"Window 0x%Ix (%s): %s ""%s""",窗口 0x%Ix（%s）：%s “%s”
 SystemInformer/anawait.c,1182,PhaFormatString,connected-ui,reviewed UI format,ALPC Port: %.*s (%s),ALPC 端口：%.*s（%s）
-SystemInformer/appgroup.c,68,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-SystemInformer/appgroup.c,278,PhFormatString,unreviewed-format-or-data,needs-context-review,record:%p,
+SystemInformer/appgroup.c,87,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+SystemInformer/appgroup.c,302,PhFormatString,unreviewed-format-or-data,needs-context-review,record:%p,
 "SystemInformer/appsup.c","228","PhInitFormatS","connected-ui","reviewed UI format","Secure ","安全 "
 "SystemInformer/appsup.c","228","PhInitFormatS","technical-format-preserved","reviewed technical format","Secure ","安全 "
 SystemInformer/appsup.c,242,PhInitFormatS,connected-ui,reviewed UI format,Unknown,未知
@@ -1978,13 +1961,13 @@ SystemInformer/main.c,1057,PhFormatString,technical-format-preserved,needs-conte
 0x%08X (%s)
 %s",
 SystemInformer/main.c,1135,PhInitFormatS,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,SiMutant_,
-SystemInformer/mainwnd.c,393,PhAppendStringBuilder2,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension., (RF),
-SystemInformer/mainwnd.c,396,PhAppendStringBuilder2,connected-ui,needs-context-review, (Administrator),（管理员）
-SystemInformer/mainwnd.c,399,PhAppendStringBuilder2,connected-ui,needs-context-review, (Refreshing paused),（已暂停刷新）
-SystemInformer/mainwnd.c,1358,PhInitFormatS,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension.,System Informer ,
-SystemInformer/mainwnd.c,1360,PhInitFormatS,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension.,.txt,
-SystemInformer/mainwnd.c,2018,PhaFormatString,connected-ui,UI sink,all %lu selected processes,所选的全部 %lu 个进程
-SystemInformer/mainwnd.c,4563,PhaConcatStrings2,connected-ui,needs-context-review, (Unavailable),（不可用）
+SystemInformer/mainwnd.c,412,PhAppendStringBuilder2,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension., (RF),
+SystemInformer/mainwnd.c,415,PhAppendStringBuilder2,connected-ui,needs-context-review, (Administrator),（管理员）
+SystemInformer/mainwnd.c,418,PhAppendStringBuilder2,connected-ui,needs-context-review, (Refreshing paused),（已暂停刷新）
+SystemInformer/mainwnd.c,1377,PhInitFormatS,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension.,System Informer ,
+SystemInformer/mainwnd.c,1379,PhInitFormatS,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension.,.txt,
+SystemInformer/mainwnd.c,2037,PhaFormatString,connected-ui,UI sink,all %lu selected processes,所选的全部 %lu 个进程
+SystemInformer/mainwnd.c,4582,PhaConcatStrings2,connected-ui,needs-context-review, (Unavailable),（不可用）
 SystemInformer/mdump.c,107,PhFormatString,technical-format-preserved,"path: Default minidump file name uses process, PID, timestamp and the .dmp extension.",%s_%s_%s.dmp,
 SystemInformer/mdump.c,286,PhFormatString,technical-format-preserved,needs-context-review,%s (%lu%%),
 "SystemInformer/mdump.c","360","PhInitFormatS","connected-ui","needs-context-review","Processing module ","正在处理模块 "
@@ -2126,45 +2109,29 @@ SystemInformer/mwpgsrv.c,749,PhInitFormatS,connected-ui,needs-context-review,) w
 SystemInformer/mwpgsrv.c,794,PhInitFormatS,connected-ui,needs-context-review,) was deleted,) 已删除
 SystemInformer/netlist.c,116,PhFormatString,connected-ui,needs-context-review,"%lu established, %lu listening, %lu other",%lu 个已连接，%lu 个侦听，%lu 个其他状态
 SystemInformer/netprv.c,556,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%hhx.%hhx.,
-SystemInformer/netsup.c,3698,PhFormatString,technical-format-preserved,"identifier: PhConvertInterfaceLuidToNameW returns the native interface name built from the interface type and LUID index. The iftype fallback prefix is an API identifier, not a display caption.",iftype%I64u,
-SystemInformer/netsup.c,3717,PhFormatString,technical-format-preserved,needs-context-review,%s_%I64u,
-SystemInformer/netsup.c,12645,PhFormatString,technical-format-preserved,path: PhGetInterfaceInfo fills IP_ADAPTER_INDEX_MAP.Name with the native TCPIP device path derived from the interface GUID. Preserve the device namespace and GUID formatting.,\DEVICE\TCPIP_%s,
-SystemInformer/notifico.c,164,PhAppendFormatStringBuilder,technical-format-preserved,graph/tooltip,%lu|%lu|%s|,
-SystemInformer/notifico.c,206,PhAppendFormatStringBuilder,technical-format-preserved,graph/tooltip,%s|,
-SystemInformer/notifico.c,789,PhInitFormatS,technical-format-preserved,graph/tooltip,"<toast><visual><binding template=""ToastImageAndText02""><image id=""1"" src=""",
-SystemInformer/notifico.c,791,PhInitFormatS,technical-format-preserved,graph/tooltip,""" alt=""System Informer""/><text id=""1"">",
-SystemInformer/notifico.c,793,PhInitFormatS,technical-format-preserved,graph/tooltip,"</text><text id=""2"">",
-SystemInformer/notifico.c,795,PhInitFormatS,technical-format-preserved,graph/tooltip,</text></binding></visual></toast>,
-"SystemInformer/notifico.c","1706","PhInitFormatS","connected-ui","graph/tooltip","CPU history: ","CPU 历史： "
-"SystemInformer/notifico.c","1824","PhInitFormatS","connected-ui","graph/tooltip","I/O
+SystemInformer/netsup.c,3704,PhFormatString,technical-format-preserved,"identifier: PhConvertInterfaceLuidToNameW returns the native interface name built from the interface type and LUID index. The iftype fallback prefix is an API identifier, not a display caption.",iftype%I64u,
+SystemInformer/netsup.c,3723,PhFormatString,technical-format-preserved,needs-context-review,%s_%I64u,
+SystemInformer/netsup.c,12482,PhFormatString,technical-format-preserved,path: PhGetInterfaceInfo fills IP_ADAPTER_INDEX_MAP.Name with the native TCPIP device path derived from the interface GUID. Preserve the device namespace and GUID formatting.,\DEVICE\TCPIP_%s,
+SystemInformer/notifico.c,166,PhAppendFormatStringBuilder,technical-format-preserved,graph/tooltip,%lu|%lu|%s|,
+SystemInformer/notifico.c,208,PhAppendFormatStringBuilder,technical-format-preserved,graph/tooltip,%s|,
+SystemInformer/notifico.c,749,PhInitFormatS,technical-format-preserved,graph/tooltip,"<toast><visual><binding template=""ToastImageAndText02""><image id=""1"" src=""",
+SystemInformer/notifico.c,751,PhInitFormatS,technical-format-preserved,graph/tooltip,""" alt=""System Informer""/><text id=""1"">",
+SystemInformer/notifico.c,753,PhInitFormatS,technical-format-preserved,graph/tooltip,"</text><text id=""2"">",
+SystemInformer/notifico.c,755,PhInitFormatS,technical-format-preserved,graph/tooltip,</text></binding></visual></toast>,
+"SystemInformer/notifico.c","1447","PhInitFormatS","connected-ui","graph/tooltip","I/O
 R: ","I/O
 读取： "
-"SystemInformer/notifico.c","1826","PhInitFormatS","connected-ui","graph/tooltip","
+"SystemInformer/notifico.c","1449","PhInitFormatS","connected-ui","graph/tooltip","
 W: ","
 写入: "
-"SystemInformer/notifico.c","1828","PhInitFormatS","connected-ui","graph/tooltip","
+"SystemInformer/notifico.c","1451","PhInitFormatS","connected-ui","graph/tooltip","
 O: ","
 其他: "
-"SystemInformer/notifico.c","1918","PhInitFormatS","connected-ui","graph/tooltip","Commit: ","提交： "
-"SystemInformer/notifico.c","2005","PhInitFormatS","connected-ui","graph/tooltip","Physical memory: ","物理内存: "
-"SystemInformer/notifico.c","2157","PhInitFormatS","connected-ui","graph/tooltip","CPU usage: ","CPU 使用率： "
-"SystemInformer/notifico.c","2262","PhInitFormatS","connected-ui","graph/tooltip","CPU usage: ","CPU 使用率： "
-"SystemInformer/notifico.c","2361","PhInitFormatS","connected-ui","graph/tooltip","I/O
-R: ","I/O
-读取： "
-"SystemInformer/notifico.c","2363","PhInitFormatS","connected-ui","graph/tooltip","
-W: ","
-写入: "
-"SystemInformer/notifico.c","2365","PhInitFormatS","connected-ui","graph/tooltip","
-O: ","
-其他: "
-"SystemInformer/notifico.c","2449","PhInitFormatS","connected-ui","graph/tooltip","Commit: ","提交： "
-"SystemInformer/notifico.c","2531","PhInitFormatS","connected-ui","graph/tooltip","Physical memory: ","物理内存: "
-SystemInformer/notiftoast.cpp,1263,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&amp;,
-SystemInformer/notiftoast.cpp,1264,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&lt;,
-SystemInformer/notiftoast.cpp,1265,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&gt;,
-SystemInformer/notiftoast.cpp,1266,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&quot;,
-SystemInformer/notiftoast.cpp,1267,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&apos;,
+SystemInformer/notiftoast.cpp,658,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&amp;,
+SystemInformer/notiftoast.cpp,659,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&lt;,
+SystemInformer/notiftoast.cpp,660,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&gt;,
+SystemInformer/notiftoast.cpp,661,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&quot;,
+SystemInformer/notiftoast.cpp,662,PhAppendStringBuilder2,technical-format-preserved,protocol: These are the five XML entity encodings in the XML escaping implementation.,&apos;,
 SystemInformer/ntobjprp.c,1090,PhFormatString,technical-format-preserved,needs-context-review,%d,
 SystemInformer/ntobjprp.c,1132,PhFormatString,connected-ui,needs-context-review,%s ago (%s),%s前 (%s)
 SystemInformer/options.c,1950,PhFormatString,technical-format-preserved,reviewed technical format,-showoptions -hwnd %Ix,
@@ -2183,17 +2150,16 @@ SystemInformer/plugin.c,363,PhAppendFormatStringBuilder,technical-format-preserv
 SystemInformer/plugman.c,670,PhaFormatString,connected-ui,UI sink,Disabled Plugins (%lu),已禁用插件（%lu）
 SystemInformer/plugman.c,703,PhaFormatString,connected-ui,UI sink,Disabled Plugins (%lu),已禁用插件（%lu）
 SystemInformer/plugman.c,767,PhaFormatString,connected-ui,UI sink,Disabled Plugins (%lu),已禁用插件（%lu）
-SystemInformer/procgrp.c,429,PhFormatString,unreviewed-format-or-data,needs-context-review,host-image:%lu:%s:%s,
-SystemInformer/procgrp.c,432,PhFormatString,connected-ui,needs-context-review,%s (shared host),%s（共享宿主）
-SystemInformer/procgrp.c,484,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,install:,
-SystemInformer/procgrp.c,505,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,package:,
-SystemInformer/procgrp.c,518,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,install:,
-SystemInformer/procgrp.c,556,PhFormatString,unreviewed-format-or-data,needs-context-review,product:%s|%Iu:%s|%Iu:%s,
-SystemInformer/procgrp.c,566,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,image:,
-SystemInformer/procgrp.c,574,PhFormatString,unreviewed-format-or-data,needs-context-review,process:%p:%I64u,
-SystemInformer/procgrp.c,825,PhFormatString,unreviewed-format-or-data,needs-context-review,connection:%p,
-SystemInformer/procgrp.c,829,PhFormatString,connected-ui,needs-context-review,Unknown process (%u),未知进程（%u）
-SystemInformer/procgrp.c,871,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,service:,
+SystemInformer/procgrp.c,73,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,install:,
+SystemInformer/procgrp.c,449,PhFormatString,unreviewed-format-or-data,needs-context-review,host-image:%lu:%s:%s,
+SystemInformer/procgrp.c,452,PhFormatString,connected-ui,needs-context-review,%s (shared host),%s（共享宿主）
+SystemInformer/procgrp.c,517,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,package:,
+SystemInformer/procgrp.c,569,PhFormatString,unreviewed-format-or-data,needs-context-review,product:%s|%Iu:%s|%Iu:%s,
+SystemInformer/procgrp.c,580,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,image:,
+SystemInformer/procgrp.c,588,PhFormatString,unreviewed-format-or-data,needs-context-review,process:%p:%I64u,
+SystemInformer/procgrp.c,839,PhFormatString,unreviewed-format-or-data,needs-context-review,connection:%p,
+SystemInformer/procgrp.c,843,PhFormatString,connected-ui,needs-context-review,Unknown process (%u),未知进程（%u）
+SystemInformer/procgrp.c,885,PhConcatStrings2,unreviewed-format-or-data,needs-context-review,service:,
 SystemInformer/procmtgn.c,143,PhAppendStringBuilder2,technical-format-preserved,reviewed UI format,DEP,
 SystemInformer/procmtgn.c,144,PhAppendStringBuilder2,connected-ui,reviewed UI format, (permanent), （永久）
 SystemInformer/procmtgn.c,151,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"Data Execution Prevention (DEP) is%s enabled for this process.
@@ -2334,26 +2300,26 @@ SystemInformer/procrec.c,133,PhaFormatString,connected-ui,needs-context-review,%
 SystemInformer/procrec.c,171,PhaFormatString,technical-format-preserved,needs-context-review,%s (%u),
 SystemInformer/procrec.c,208,PhaFormatString,connected-ui,UI sink,Non-existent process (%u),不存在的进程（%u）
 SystemInformer/procrec.c,216,PhaFormatString,connected-ui,UI sink,Unknown process (%u),未知进程（%u）
-SystemInformer/proctree.c,662,PhFormatString,connected-ui,needs-context-review,"%s (%lu processes, %lu services)",%s（%lu 个进程，%lu 个服务）
-SystemInformer/proctree.c,665,PhFormatString,connected-ui,needs-context-review,%s (%lu processes),%s（%lu 个进程）
-SystemInformer/proctree.c,815,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-"SystemInformer/proctree.c","2423","PhAppendStringBuilder2","connected-ui","needs-context-review","Fail critical, ","抑制严重错误提示, "
-"SystemInformer/proctree.c","2428","PhAppendStringBuilder2","connected-ui","needs-context-review","GP faults, ","抑制一般保护错误提示, "
-"SystemInformer/proctree.c","2433","PhAppendStringBuilder2","connected-ui","needs-context-review","Alignment faults, ","自动修复对齐错误, "
-"SystemInformer/proctree.c","2438","PhAppendStringBuilder2","connected-ui","needs-context-review","Openfile faults, ","抑制打开文件错误提示, "
-SystemInformer/proctree.c,2445,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review, (%s),
-SystemInformer/proctree.c,2585,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-SystemInformer/proctree.c,2678,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/proctree.c,4440,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-SystemInformer/proctree.c,4685,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-SystemInformer/proctree.c,4707,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-"SystemInformer/proctree.c","4983","PhAppendStringBuilder2","connected-ui","needs-context-review","DEP (permanent), ","DEP（永久）, "
-SystemInformer/proctree.c,4985,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"DEP, ",
-"SystemInformer/proctree.c","4989","PhAppendStringBuilder2","connected-ui","needs-context-review","ATL emulation, ","禁用 ATL 模拟, "
-"SystemInformer/proctree.c","4991","PhAppendStringBuilder2","connected-ui","needs-context-review","Execute enabled, ","允许执行, "
-"SystemInformer/proctree.c","4993","PhAppendStringBuilder2","connected-ui","needs-context-review","Image enabled, ","映像执行已启用, "
-"SystemInformer/proctree.c","4995","PhAppendStringBuilder2","connected-ui","needs-context-review","Chain disabled, ","禁用异常链, "
-SystemInformer/proctree.c,6682,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+SystemInformer/proctree.c,656,PhFormatString,connected-ui,needs-context-review,"%s (%lu processes, %lu services)",%s（%lu 个进程，%lu 个服务）
+SystemInformer/proctree.c,659,PhFormatString,connected-ui,needs-context-review,%s (%lu processes),%s（%lu 个进程）
+SystemInformer/proctree.c,806,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+"SystemInformer/proctree.c","2402","PhAppendStringBuilder2","connected-ui","needs-context-review","Fail critical, ","抑制严重错误提示, "
+"SystemInformer/proctree.c","2407","PhAppendStringBuilder2","connected-ui","needs-context-review","GP faults, ","抑制一般保护错误提示, "
+"SystemInformer/proctree.c","2412","PhAppendStringBuilder2","connected-ui","needs-context-review","Alignment faults, ","自动修复对齐错误, "
+"SystemInformer/proctree.c","2417","PhAppendStringBuilder2","connected-ui","needs-context-review","Openfile faults, ","抑制打开文件错误提示, "
+SystemInformer/proctree.c,2424,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review, (%s),
+SystemInformer/proctree.c,2564,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+SystemInformer/proctree.c,2657,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+SystemInformer/proctree.c,4419,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+SystemInformer/proctree.c,4664,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+SystemInformer/proctree.c,4686,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+"SystemInformer/proctree.c","4962","PhAppendStringBuilder2","connected-ui","needs-context-review","DEP (permanent), ","DEP（永久）, "
+SystemInformer/proctree.c,4964,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"DEP, ",
+"SystemInformer/proctree.c","4968","PhAppendStringBuilder2","connected-ui","needs-context-review","ATL emulation, ","禁用 ATL 模拟, "
+"SystemInformer/proctree.c","4970","PhAppendStringBuilder2","connected-ui","needs-context-review","Execute enabled, ","允许执行, "
+"SystemInformer/proctree.c","4972","PhAppendStringBuilder2","connected-ui","needs-context-review","Image enabled, ","映像执行已启用, "
+"SystemInformer/proctree.c","4974","PhAppendStringBuilder2","connected-ui","needs-context-review","Chain disabled, ","禁用异常链, "
+SystemInformer/proctree.c,6661,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
 SystemInformer/prpgenv.c,176,PhConcatStrings2,connected-ui,needs-context-review,"Unable to query environment information:
 ","无法查询环境信息：
 "

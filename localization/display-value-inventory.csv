@@ -264,59 +264,59 @@ SystemInformer/options.c,3248,PhInitializeStringRef,connected-display-literal,St
 SystemInformer/options.c,3251,PhInitializeStringRef,connected-display-literal,Integer,整数,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/options.c,3254,PhInitializeStringRef,connected-display-literal,IntegerPair,整数对,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/options.c,3257,PhInitializeStringRef,connected-display-literal,ScalableIntegerPair,可缩放整数对,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4846,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4854,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4862,PhInitializeStringRef,technical-value-preserved,ASLR,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4913,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4913,PhInitializeStringRef,technical-value-preserved,64,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4915,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,4942,PhInitializeStringRef,connected-display-literal,Not responding,无响应,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,4942,PhInitializeStringRef,connected-display-literal,Running,正在运行,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5009,PhInitializeStringRef,connected-display-literal,Virtualized,已虚拟化,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5192,PhInitializeStringRef,technical-value-preserved,Windows 10,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5195,PhInitializeStringRef,technical-value-preserved,Windows 8.1,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5198,PhInitializeStringRef,technical-value-preserved,Windows 8,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5201,PhInitializeStringRef,technical-value-preserved,Windows 7,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5204,PhInitializeStringRef,technical-value-preserved,Windows Vista,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5207,PhInitializeStringRef,technical-value-preserved,Windows XP,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5317,PhInitializeStringRef,connected-display-literal,Native,原生,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5320,PhInitializeStringRef,technical-value-preserved,Windows,窗口,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5323,PhInitializeStringRef,connected-display-literal,Console,控制台,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5326,PhInitializeStringRef,technical-value-preserved,OS/2,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5329,PhInitializeStringRef,technical-value-preserved,POSIX,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5332,PhInitializeStringRef,connected-display-literal,Unknown,未知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5355,PhInitializeStringRef,connected-display-literal,Unaware,不感知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5358,PhInitializeStringRef,connected-display-literal,System aware,系统感知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5361,PhInitializeStringRef,connected-display-literal,Per-monitor aware,每显示器感知,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5364,PhInitializeStringRef,connected-display-literal,Per-monitor V2,每显示器 V2,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5367,PhInitializeStringRef,connected-display-literal,Unaware (GDI scaled),不感知（GDI 缩放）,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5375,PhInitializeStringRef,connected-display-literal,XF Guard (audit),XF Guard（审核）,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5377,PhInitializeStringRef,technical-value-preserved,XF Guard,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5379,PhInitializeStringRef,technical-value-preserved,CF Guard,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5472,PhInitializeStringRef,connected-display-literal,Critical,关键,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5518,PhInitializeStringRef,technical-value-preserved,CET,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5528,PhInitializeStringRef,connected-display-literal,Image coherency support is disabled.,映像一致性支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5534,PhInitializeStringRef,connected-display-literal,Scanning....,正在扫描...,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5553,PhInitializeStringRef,technical-value-preserved,100%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5558,PhInitializeStringRef,technical-value-preserved,>99.99%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
-SystemInformer/proctree.c,5592,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/proctree.c,5608,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5612,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5612,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5614,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5618,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5622,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5622,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5624,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5634,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5638,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5638,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5640,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5644,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5648,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5648,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5650,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
-SystemInformer/proctree.c,5696,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4825,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4833,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4841,PhInitializeStringRef,technical-value-preserved,ASLR,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4892,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4892,PhInitializeStringRef,technical-value-preserved,64,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4894,PhInitializeStringRef,technical-value-preserved,32,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,4921,PhInitializeStringRef,connected-display-literal,Not responding,无响应,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4921,PhInitializeStringRef,connected-display-literal,Running,正在运行,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,4988,PhInitializeStringRef,connected-display-literal,Virtualized,已虚拟化,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5171,PhInitializeStringRef,technical-value-preserved,Windows 10,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5174,PhInitializeStringRef,technical-value-preserved,Windows 8.1,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5177,PhInitializeStringRef,technical-value-preserved,Windows 8,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5180,PhInitializeStringRef,technical-value-preserved,Windows 7,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5183,PhInitializeStringRef,technical-value-preserved,Windows Vista,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5186,PhInitializeStringRef,technical-value-preserved,Windows XP,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5296,PhInitializeStringRef,connected-display-literal,Native,原生,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5299,PhInitializeStringRef,technical-value-preserved,Windows,窗口,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5302,PhInitializeStringRef,connected-display-literal,Console,控制台,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5305,PhInitializeStringRef,technical-value-preserved,OS/2,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5308,PhInitializeStringRef,technical-value-preserved,POSIX,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5311,PhInitializeStringRef,connected-display-literal,Unknown,未知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5334,PhInitializeStringRef,connected-display-literal,Unaware,不感知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5337,PhInitializeStringRef,connected-display-literal,System aware,系统感知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5340,PhInitializeStringRef,connected-display-literal,Per-monitor aware,每显示器感知,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5343,PhInitializeStringRef,connected-display-literal,Per-monitor V2,每显示器 V2,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5346,PhInitializeStringRef,connected-display-literal,Unaware (GDI scaled),不感知（GDI 缩放）,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5354,PhInitializeStringRef,connected-display-literal,XF Guard (audit),XF Guard（审核）,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5356,PhInitializeStringRef,technical-value-preserved,XF Guard,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5358,PhInitializeStringRef,technical-value-preserved,CF Guard,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5451,PhInitializeStringRef,connected-display-literal,Critical,关键,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5497,PhInitializeStringRef,technical-value-preserved,CET,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5507,PhInitializeStringRef,connected-display-literal,Image coherency support is disabled.,映像一致性支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5513,PhInitializeStringRef,connected-display-literal,Scanning....,正在扫描...,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5532,PhInitializeStringRef,technical-value-preserved,100%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5537,PhInitializeStringRef,technical-value-preserved,>99.99%,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
+SystemInformer/proctree.c,5571,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/proctree.c,5587,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5591,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5591,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5593,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5597,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5601,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5601,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5603,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5613,PhInitializeStringRef,technical-value-preserved,x86,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5617,PhInitializeStringRef,technical-value-preserved,x64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5617,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5619,PhInitializeStringRef,technical-value-preserved,x64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5623,PhInitializeStringRef,technical-value-preserved,ARM,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5627,PhInitializeStringRef,technical-value-preserved,ARM64 (ARM64X),,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5627,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5629,PhInitializeStringRef,technical-value-preserved,ARM64,,Operating-system/architecture/security technology name; preserve its technical spelling.,not-run
+SystemInformer/proctree.c,5675,PhInitializeStringRef,connected-display-literal,Yes,是,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/sessprp.c,613,PhSetListViewSubItem/format,technical-value-preserved,%ux%u@%u,,Numeric/version/unit format; preserve specifiers and unit symbols.,not-run
 SystemInformer/srvlist.c,1291,PhInitializeStringRef,connected-display-literal,Service digital signature support disabled.,服务数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/srvlist.c,1299,PhInitializeStringRef,connected-display-literal,Service digital signature support disabled.,服务数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run

@@ -193,6 +193,10 @@ static PH_QUEUED_LOCK PhpSidFullNameCacheLock = PH_QUEUED_LOCK_INIT;
 static PPH_HASHTABLE PhpSidResolveQueue = NULL;
 static PH_QUEUED_LOCK PhpSidResolveQueueLock = PH_QUEUED_LOCK_INIT;
 
+// The automatic sample window is capped at 4096. Larger custom windows stay private.
+static FLOAT PhpZeroCpuHistory[4096];
+static ULONG64 PhpZeroIoHistory[4096];
+
 ULONG PhStatisticsSampleCount = 512;
 BOOLEAN PhEnableProcessExtension = TRUE;
 BOOLEAN PhEnablePurgeProcessRecords = TRUE;
@@ -400,6 +404,41 @@ PPH_STRING NTAPI PhGetClientIdNameWithDisplay(
     return PhpGetClientIdNameEx(ClientId, NULL, FALSE, DisplayName);
 }
 
+static VOID PhpInitializeProcessHistories(
+    _Inout_ PPH_PROCESS_ITEM ProcessItem,
+    _In_ ULONG SampleCount
+    )
+{
+    ULONG size;
+
+    // The private bytes history supplies the normalized capacity for all six rings.
+    PhInitializeCircularBuffer_SIZE_T(&ProcessItem->PrivateBytesHistory, SampleCount);
+    size = ProcessItem->PrivateBytesHistory.Size;
+
+    PhInitializeZeroHistory_FLOAT(&ProcessItem->CpuKernelHistory, size, PhpZeroCpuHistory, RTL_NUMBER_OF(PhpZeroCpuHistory));
+    PhInitializeZeroHistory_FLOAT(&ProcessItem->CpuUserHistory, size, PhpZeroCpuHistory, RTL_NUMBER_OF(PhpZeroCpuHistory));
+    PhInitializeZeroHistory_ULONG64(&ProcessItem->IoReadHistory, size, PhpZeroIoHistory, RTL_NUMBER_OF(PhpZeroIoHistory));
+    PhInitializeZeroHistory_ULONG64(&ProcessItem->IoWriteHistory, size, PhpZeroIoHistory, RTL_NUMBER_OF(PhpZeroIoHistory));
+    PhInitializeZeroHistory_ULONG64(&ProcessItem->IoOtherHistory, size, PhpZeroIoHistory, RTL_NUMBER_OF(PhpZeroIoHistory));
+}
+
+static VOID PhpDeleteProcessHistories(
+    _Inout_ PPH_PROCESS_ITEM ProcessItem
+    )
+{
+    if (ProcessItem->CpuKernelHistory.Data != PhpZeroCpuHistory)
+        PhDeleteCircularBuffer_FLOAT(&ProcessItem->CpuKernelHistory);
+    if (ProcessItem->CpuUserHistory.Data != PhpZeroCpuHistory)
+        PhDeleteCircularBuffer_FLOAT(&ProcessItem->CpuUserHistory);
+    if (ProcessItem->IoReadHistory.Data != PhpZeroIoHistory)
+        PhDeleteCircularBuffer_ULONG64(&ProcessItem->IoReadHistory);
+    if (ProcessItem->IoWriteHistory.Data != PhpZeroIoHistory)
+        PhDeleteCircularBuffer_ULONG64(&ProcessItem->IoWriteHistory);
+    if (ProcessItem->IoOtherHistory.Data != PhpZeroIoHistory)
+        PhDeleteCircularBuffer_ULONG64(&ProcessItem->IoOtherHistory);
+    PhDeleteCircularBuffer_SIZE_T(&ProcessItem->PrivateBytesHistory);
+}
+
 /**
  * Creates a process item.
  */
@@ -419,14 +458,7 @@ PPH_PROCESS_ITEM PhCreateProcessItem(
 
     processItem->ProcessId = ProcessId;
 
-    // Create the statistics buffers.
-    PhInitializeCircularBuffer_FLOAT(&processItem->CpuKernelHistory, PhStatisticsSampleCount);
-    PhInitializeCircularBuffer_FLOAT(&processItem->CpuUserHistory, PhStatisticsSampleCount);
-    PhInitializeCircularBuffer_ULONG64(&processItem->IoReadHistory, PhStatisticsSampleCount);
-    PhInitializeCircularBuffer_ULONG64(&processItem->IoWriteHistory, PhStatisticsSampleCount);
-    PhInitializeCircularBuffer_ULONG64(&processItem->IoOtherHistory, PhStatisticsSampleCount);
-    PhInitializeCircularBuffer_SIZE_T(&processItem->PrivateBytesHistory, PhStatisticsSampleCount);
-    //PhInitializeCircularBuffer_SIZE_T(&processItem->WorkingSetHistory, PhStatisticsSampleCount);
+    PhpInitializeProcessHistories(processItem, PhStatisticsSampleCount);
 
     //
     // Initialize ImageCoherencyStatus to STATUS_PENDING and prevent items
@@ -456,13 +488,7 @@ VOID PhpProcessItemDeleteProcedure(
 
     PhEmCallObjectOperation(EmProcessItemType, processItem, EmObjectDelete);
 
-    PhDeleteCircularBuffer_FLOAT(&processItem->CpuKernelHistory);
-    PhDeleteCircularBuffer_FLOAT(&processItem->CpuUserHistory);
-    PhDeleteCircularBuffer_ULONG64(&processItem->IoReadHistory);
-    PhDeleteCircularBuffer_ULONG64(&processItem->IoWriteHistory);
-    PhDeleteCircularBuffer_ULONG64(&processItem->IoOtherHistory);
-    PhDeleteCircularBuffer_SIZE_T(&processItem->PrivateBytesHistory);
-    //PhDeleteCircularBuffer_SIZE_T(&processItem->WorkingSetHistory);
+    PhpDeleteProcessHistories(processItem);
 
     if (processItem->ServiceList)
     {
@@ -2636,8 +2662,8 @@ static VOID PhpUpdateProcessCpuHistory(
     FLOAT oldUser;
 
     // The two histories advance together. The evicted values are zero until full.
-    oldKernel = PhAddItemCircularBuffer2_FLOAT(&ProcessItem->CpuKernelHistory, ProcessItem->CpuKernelUsage);
-    oldUser = PhAddItemCircularBuffer2_FLOAT(&ProcessItem->CpuUserHistory, ProcessItem->CpuUserUsage);
+    oldKernel = PhAddZeroHistorySample_FLOAT(&ProcessItem->CpuKernelHistory, ProcessItem->CpuKernelUsage, PhpZeroCpuHistory);
+    oldUser = PhAddZeroHistorySample_FLOAT(&ProcessItem->CpuUserHistory, ProcessItem->CpuUserUsage, PhpZeroCpuHistory);
     ProcessItem->CpuUsageSum -= (DOUBLE)oldKernel + oldUser;
     ProcessItem->CpuUsageSum += (DOUBLE)ProcessItem->CpuKernelUsage + ProcessItem->CpuUserUsage;
     ProcessItem->CpuAverageUsage = (FLOAT)(ProcessItem->CpuUsageSum / ProcessItem->CpuKernelHistory.Count);
@@ -3060,12 +3086,11 @@ VOID PhProcessProviderUpdate(
             PhUpdateDelta(&processItem->PrivateBytesDelta, process->PagefileUsage);
 
             processItem->TimeSequenceNumber++;
-            PhAddItemCircularBuffer_ULONG64(&processItem->IoReadHistory, processItem->IoReadDelta.Delta);
-            PhAddItemCircularBuffer_ULONG64(&processItem->IoWriteHistory, processItem->IoWriteDelta.Delta);
-            PhAddItemCircularBuffer_ULONG64(&processItem->IoOtherHistory, processItem->IoOtherDelta.Delta);
+            PhAddZeroHistorySample_ULONG64(&processItem->IoReadHistory, processItem->IoReadDelta.Delta, PhpZeroIoHistory);
+            PhAddZeroHistorySample_ULONG64(&processItem->IoWriteHistory, processItem->IoWriteDelta.Delta, PhpZeroIoHistory);
+            PhAddZeroHistorySample_ULONG64(&processItem->IoOtherHistory, processItem->IoOtherDelta.Delta, PhpZeroIoHistory);
 
             PhAddItemCircularBuffer_SIZE_T(&processItem->PrivateBytesHistory, processItem->VmCounters.PagefileUsage);
-            //PhAddItemCircularBuffer_SIZE_T(&processItem->WorkingSetHistory, processItem->VmCounters.WorkingSetSize);
 
             if (InterlockedExchange(&processItem->JustProcessed, 0) != 0)
                 modified = TRUE;

@@ -30,29 +30,33 @@
 #include <ntstrsafe.h>
 
 BOOLEAN PhNfMiniInfoEnabled = FALSE;
-BOOLEAN PhNfMiniInfoPinned = FALSE;
+static volatile BOOLEAN PhNfMiniInfoPinned = FALSE;
 BOOLEAN PhNfTransparencyEnabled = FALSE;
 BOOLEAN PhNfPersistTrayIconPositionEnabled = FALSE;
 PPH_LIST PhTrayIconItemList = NULL;
 
 PH_NF_POINTERS PhNfpPointers;
 PH_CALLBACK_REGISTRATION PhNfpProcessesUpdatedRegistration;
-PH_NF_BITMAP PhNfpDefaultBitmapContext = { 0 };
-PH_NF_BITMAP PhNfpBlackBitmapContext = { 0 };
-HBITMAP PhNfpBlackBitmap = NULL;
-HICON PhNfpBlackIcon = NULL;
-HFONT PhNfTrayIconFont = NULL;
+static PH_ICON_BITMAP PhNfpDefaultBitmapContext = { 0 };
+static LONG PhpTrayIconDpi = USER_DEFAULT_SCREEN_DPI;
+static HFONT PhNfTrayIconFont = NULL;
 GUID PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_MAXIMUM];
 
 static POINT IconClickLocation;
 static PH_NF_MSG_SHOWMINIINFOSECTION_DATA IconClickShowMiniInfoSectionData;
 static BOOLEAN IconClickUpDueToDown = FALSE;
 static BOOLEAN IconDisableHover = FALSE;
-static HANDLE PhpTrayIconThreadHandle = NULL;
+static PH_QUEUED_LOCK PhpTrayIconLock = PH_QUEUED_LOCK_INIT;
 static HANDLE PhpTrayIconEventHandle = NULL;
-#ifdef PH_NF_ENABLE_WORKQUEUE
+static volatile LONG PhpTrayIconUpdatePending = FALSE;
+static volatile LONG PhpTrayIconTipsPending = FALSE;
+static volatile LONG PhpTrayIconShellPending = FALSE;
+static volatile BOOLEAN PhpTrayIconsNeedSamples = FALSE;
+static volatile BOOLEAN PhpTrayIconsReady = FALSE;
+static volatile BOOLEAN PhpTrayIconsEnabled = FALSE;
 static SLIST_HEADER PhpTrayIconWorkQueueListHead;
-#endif
+
+static VOID PhNfTrayIconFlushWorkQueueData(_In_ BOOLEAN Show);
 static ULONG PopupIconIndex = ULONG_MAX; // Win11 workaround (dmex)
 static PPH_NF_ICON PopupRegisteredIcon = NULL; // Win11 workaround (dmex)
 
@@ -63,9 +67,7 @@ VOID PhNfLoadStage1(
     PhTrayIconItemList = PhCreateList(20);
 
     PhNfpPointers.BeginBitmap = PhNfpBeginBitmap;
-#ifdef PH_NF_ENABLE_WORKQUEUE
     PhInitializeSListHead(&PhpTrayIconWorkQueueListHead);
-#endif
 }
 
 VOID PhNfLoadSettings(
@@ -244,53 +246,60 @@ VOID PhNfLoadGuids(
     }
 }
 
-VOID PhNfCreateIconThreadDelayed(
+static ULONG PhNfpCountEnabledTrayIcons(
     VOID
     )
 {
-    static PH_INITONCE initOnce = PH_INITONCE_INIT;
-    PPH_NF_ICON staticIcon = NULL;
-    ULONG iconCount = 0;
+    ULONG count = 0;
+
+    if (!PhTrayIconItemList)
+        return 0;
 
     for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
     {
         PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
 
-        if (!BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
-            continue;
-
-        if (icon->SubId == PH_TRAY_ICON_ID_PLAIN_ICON)
-            staticIcon = icon;
-
-        iconCount++;
-    }
-
-    if (iconCount && PhBeginInitOnce(&initOnce))
-    {
-        if (NT_SUCCESS(PhCreateEvent(
-            &PhpTrayIconEventHandle,
-            EVENT_ALL_ACCESS,
-            SynchronizationEvent,
-            !PhGetIntegerSetting(SETTING_ICON_TRAY_LAZY_START_DELAY)
-            )))
+        if (icon && BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
         {
-            // Set the event when the only icon is the static icon. (dmex)
-            if (iconCount == 1 && staticIcon)
-            {
-                NtSetEvent(PhpTrayIconEventHandle, NULL);
-            }
+            count++;
 
-            // Use a separate thread so we don't block the main GUI or
-            // the provider threads when explorer is not responding. (dmex)
-            if (NT_SUCCESS(PhCreateThreadEx(&PhpTrayIconThreadHandle, PhNfpTrayIconUpdateThread, NULL)))
-            {
-                NtClose(PhpTrayIconThreadHandle);
-                PhpTrayIconThreadHandle = NULL;
-            }
+            if (count > 1)
+                break;
         }
-
-        PhEndInitOnce(&initOnce);
     }
+
+    return count;
+}
+
+static VOID PhNfCreateIconThreadDelayed(
+    VOID
+    )
+{
+    PhAcquireQueuedLockExclusive(&PhpTrayIconLock);
+    PhpTrayIconsEnabled = !!PhNfpCountEnabledTrayIcons();
+    PhpTrayIconsReady = TRUE;
+
+    if (PhpTrayIconsEnabled && !PhpTrayIconEventHandle && !PhMainWndExiting)
+    {
+        HANDLE eventHandle;
+        BOOLEAN update = !PhGetIntegerSetting(SETTING_ICON_TRAY_LAZY_START_DELAY);
+
+        PhpTrayIconUpdatePending = update;
+        if (NT_SUCCESS(PhCreateEvent(&eventHandle, EVENT_ALL_ACCESS, SynchronizationEvent, update)))
+        {
+            // Publish the event only when a worker can service it.
+            if (NT_SUCCESS(PhCreateThread2(PhNfpTrayIconUpdateThread, eventHandle)))
+                PhpTrayIconEventHandle = eventHandle;
+            else
+                NtClose(eventHandle);
+        }
+    }
+
+    // A queued startup balloon has no consumer if no icon was registered.
+    if (!PhpTrayIconEventHandle)
+        PhNfTrayIconFlushWorkQueueData(FALSE);
+
+    PhReleaseQueuedLockExclusive(&PhpTrayIconLock);
 }
 
 PPH_NF_ICON PhNfRegisterIcon(
@@ -315,7 +324,8 @@ PPH_NF_ICON PhNfRegisterIcon(
     icon->Flags = Flags;
     icon->UpdateCallback = UpdateCallback;
     icon->MessageCallback = MessageCallback;
-    icon->TextCache = PhReferenceEmptyString();
+    icon->TextCache = !Plugin && Id == PH_TRAY_ICON_ID_PLAIN_ICON ?
+        PhCreateString(L"System Informer") : PhReferenceEmptyString();
     icon->IconId = PhTrayIconItemList->Count + 1; // HACK
     icon->IconGuid = *Guid;
 
@@ -361,15 +371,15 @@ VOID PhNfLoadStage2(
     }
 
     PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_CPU_USAGE, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_CPU_USAGE], NULL, PhLocalizeString(L"CPU &usage"), 0, PhNfpCpuUsageIconUpdateCallback, NULL);
-    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_CPU_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_CPU_HISTORY], NULL, PhLocalizeString(L"CPU &history"), 0, PhNfpCpuHistoryIconUpdateCallback, NULL);
-    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_IO_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_IO_HISTORY], NULL, PhLocalizeString(L"&I/O history"), 0, PhNfpIoHistoryIconUpdateCallback, NULL);
-    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_COMMIT_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_COMMIT_HISTORY], NULL, PhLocalizeString(L"&Commit charge history"), 0, PhNfpCommitHistoryIconUpdateCallback, NULL);
-    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_PHYSICAL_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_PHYSICAL_HISTORY], NULL, PhLocalizeString(L"&Physical memory history"), 0, PhNfpPhysicalHistoryIconUpdateCallback, NULL);
+    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_CPU_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_CPU_HISTORY], NULL, PhLocalizeString(L"CPU &history"), 0, PhNfpHistoryIconUpdateCallback, NULL);
+    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_IO_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_IO_HISTORY], NULL, PhLocalizeString(L"&I/O history"), 0, PhNfpHistoryIconUpdateCallback, NULL);
+    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_COMMIT_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_COMMIT_HISTORY], NULL, PhLocalizeString(L"&Commit charge history"), 0, PhNfpHistoryIconUpdateCallback, NULL);
+    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_PHYSICAL_HISTORY, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_PHYSICAL_HISTORY], NULL, PhLocalizeString(L"&Physical memory history"), 0, PhNfpHistoryIconUpdateCallback, NULL);
     PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_CPU_TEXT, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_CPU_TEXT], NULL, PhLocalizeString(L"CPU usage (text)"), 0, PhNfpCpuUsageTextIconUpdateCallback, NULL);
     PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_IO_TEXT, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_IO_TEXT], NULL, PhLocalizeString(L"IO usage (text)"), 0, PhNfpIoUsageTextIconUpdateCallback, NULL);
     PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_COMMIT_TEXT, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_COMMIT_TEXT], NULL, PhLocalizeString(L"Commit usage (text)"), 0, PhNfpCommitTextIconUpdateCallback, NULL);
     PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_PHYSICAL_TEXT, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_PHYSICAL_TEXT], NULL, PhLocalizeString(L"Physical usage (text)"), 0, PhNfpPhysicalUsageTextIconUpdateCallback, NULL);
-    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_PLAIN_ICON, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_PLAIN_ICON], NULL, PhLocalizeString(L"System Informer icon (static)"), 0, PhNfpPlainIconUpdateCallback, NULL);
+    PhNfRegisterIcon(NULL, PH_TRAY_ICON_ID_PLAIN_ICON, &PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_PLAIN_ICON], NULL, PhLocalizeString(L"System Informer icon (static)"), 0, NULL, NULL);
 
     if (PhPluginsEnabled)
     {
@@ -382,16 +392,6 @@ VOID PhNfLoadStage2(
 
     // Load tray icon settings.
     PhNfLoadSettings();
-
-    //for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
-    //{
-    //    PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
-    //
-    //    if (!BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
-    //        continue;
-    //
-    //    PhNfpAddNotifyIcon(icon);
-    //}
 
     PhNfCreateIconThreadDelayed();
 
@@ -407,56 +407,20 @@ VOID PhNfUninitialization(
     VOID
     )
 {
-#ifdef PH_NF_ENABLE_WORKQUEUE
-    //LARGE_INTEGER timeout;
+    PhUninitializeToastRuntime();
 
+    PhAcquireQueuedLockExclusive(&PhpTrayIconLock);
     if (PhpTrayIconEventHandle)
         NtSetEvent(PhpTrayIconEventHandle, NULL);
-#endif
-
-    // Remove all icons to prevent them hanging around after we exit.
-
-    for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
-    {
-        PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
-
-        if (RtlInterlockedClearBits(&icon->Flags, PH_NF_ICON_ENABLED) == PH_NF_ICON_ENABLED)
-        {
-            PhNfpRemoveNotifyIcon(icon);
-        }
-    }
-
-//#ifdef PH_NF_ENABLE_WORKQUEUE
-//    if (PhpTrayIconThreadHandle)
-//    {
-//        NtWaitForSingleObject(PhpTrayIconThreadHandle, FALSE, PhTimeoutFromMilliseconds(&timeout, 1000));
-//    }
-//#endif
-}
-
-ULONG PhNfpCountEnabledTrayIcons(
-    VOID
-    )
-{
-    ULONG count = 0;
-
-    if (!PhTrayIconItemList)
-        return 0;
+    PhNfTrayIconFlushWorkQueueData(FALSE);
+    PhReleaseQueuedLockExclusive(&PhpTrayIconLock);
 
     for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
     {
         PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
 
-        if (icon && BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
-        {
-            count++;
-
-            if (count > 1)
-                break;
-        }
+        PhNfpRemoveNotifyIcon(icon);
     }
-
-    return count;
 }
 
 PCWSTR PhNfpGetMiniInfoInitialSectionName(
@@ -665,65 +629,81 @@ VOID PhNfForwardMessage(
     }
 }
 
+static VOID PhNfpRequestIconUpdate(
+    _Inout_ volatile LONG *Pending
+    )
+{
+    if (PhMainWndExiting || InterlockedExchange(Pending, TRUE))
+        return;
+
+    PhAcquireQueuedLockShared(&PhpTrayIconLock);
+    if (PhpTrayIconEventHandle)
+        NtSetEvent(PhpTrayIconEventHandle, NULL);
+    PhReleaseQueuedLockShared(&PhpTrayIconLock);
+}
+
+VOID PhNfRefreshTaskbar(
+    VOID
+    )
+{
+    if (PhpTrayIconsEnabled)
+        PhNfpRequestIconUpdate(&PhpTrayIconShellPending);
+}
+
 VOID PhNfSetVisibleIcon(
     _In_ PPH_NF_ICON Icon,
     _In_ BOOLEAN Visible
     )
 {
     if (Visible)
-    {
         RtlInterlockedSetBits(&Icon->Flags, PH_NF_ICON_ENABLED);
-
-#ifndef PH_NF_ENABLE_WORKQUEUE
-        PhNfpAddNotifyIcon(Icon);
-#else
-        PPH_NF_WORKQUEUE_DATA data;
-
-        data = PhAllocateZero(sizeof(PH_NF_WORKQUEUE_DATA));
-        data->Add = TRUE;
-        data->Icon = Icon;
-
-        RtlInterlockedPushEntrySList(&PhpTrayIconWorkQueueListHead, &data->ListEntry);
-#endif
-    }
     else
-    {
         RtlInterlockedClearBits(&Icon->Flags, PH_NF_ICON_ENABLED);
 
-#ifndef PH_NF_ENABLE_WORKQUEUE
-        PhNfpRemoveNotifyIcon(Icon);
-#else
-        PPH_NF_WORKQUEUE_DATA data;
-
-        data = PhAllocateZero(sizeof(PH_NF_WORKQUEUE_DATA));
-        data->Delete = TRUE;
-        data->Icon = Icon;
-
-        RtlInterlockedPushEntrySList(&PhpTrayIconWorkQueueListHead, &data->ListEntry);
-#endif
-    }
-#ifdef PH_NF_ENABLE_WORKQUEUE
+    // Reconcile the latest state even when the last icon was disabled.
     PhNfCreateIconThreadDelayed();
+    PhNfpRequestIconUpdate(&PhpTrayIconUpdatePending);
+}
 
-    if (PhpTrayIconEventHandle)
-        NtSetEvent(PhpTrayIconEventHandle, NULL);
-#endif
+_Function_class_(INVOKE_START_ROUTINE)
+static NTSTATUS NTAPI PhpShowToastDetails(
+    _In_ PVOID Parameter
+    )
+{
+    UNREFERENCED_PARAMETER(Parameter);
+
+    PhShowDetailsForIconNotification();
+    return STATUS_SUCCESS;
 }
 
 _Function_class_(PH_TOAST_CALLBACK)
-VOID NTAPI PhpToastCallback(
+static VOID NTAPI PhpToastCallback(
     _In_ HRESULT Result,
     _In_ PH_TOAST_REASON Reason,
     _In_ PVOID Context
     )
 {
-    if (Reason == PhToastReasonActivated)
-        PhShowDetailsForIconNotification();
+    if (Reason == PhToastReasonActivated && !PhMainWndExiting)
+        PhInvokeOnMainThread(PhpShowToastDetails, NULL);
 }
 
-HRESULT PhpShowToastNotification(
-    _In_ PPH_STRING Title,
-    _In_ PPH_STRING Text,
+// Avoid allocating a second copy of the usual plain title and body.
+static PPH_STRING PhpEscapeToastText(
+    _In_ PCWSTR Text
+    )
+{
+    static const WCHAR special[] = { L'&', L'<', L'>' };
+    SIZE_T length = PhCountStringZ(Text);
+
+    if (PhFindFirstOfCharsW(Text, length, special, RTL_NUMBER_OF(special)) == length)
+        return NULL;
+
+    return PhEscapeStringForXml(Text);
+}
+
+static HRESULT PhpShowToastNotification(
+    _In_ PCWSTR Title,
+    _In_ PCWSTR Text,
     _In_ ULONG Timeout,
     _In_opt_ PPH_TOAST_CALLBACK ToastCallback,
     _In_opt_ PVOID Context,
@@ -734,6 +714,8 @@ HRESULT PhpShowToastNotification(
     static PPH_STRING iconFileName = NULL;
     PH_STRINGREF iconAppId = PH_STRINGREF_INIT(L"");
     PPH_STRING processAppId = NULL;
+    PPH_STRING escapedTitle;
+    PPH_STRING escapedText;
     HRESULT result;
     PPH_STRING toastXml;
     PH_FORMAT format[7];
@@ -743,62 +725,42 @@ HRESULT PhpShowToastNotification(
 
     if (PhBeginInitOnce(&initOnce))
     {
-        iconFileName = PhGetApplicationDirectoryFileNameZ(L"Resources\\icon.png", FALSE);
+        PPH_STRING path = PhGetApplicationDirectoryFileNameZ(L"Resources\\icon.png", FALSE);
 
-        if (!PhDoesFileExistWin32(PhGetString(iconFileName)))
-            PhClearReference(&iconFileName);
+        if (path && PhDoesFileExistWin32(path->Buffer))
+            iconFileName = PhEscapeStringForXml(path->Buffer);
 
-
+        PhClearReference(&path);
         PhEndInitOnce(&initOnce);
     }
 
-    if (!iconFileName)
+    if (!iconFileName || !Title || !Text)
         return E_FAIL;
 
-    if (HR_SUCCESS(PhAppResolverGetAppIdForProcess(NtCurrentProcessId(), &processAppId)))
+    if ((HR_SUCCESS(PhAppResolverGetAppIdForProcess(NtCurrentProcessId(), &processAppId)) ||
+        HR_SUCCESS(PhAppResolverGetAppIdForWindow(PhMainWndHandle, &processAppId))) && processAppId)
         iconAppId = processAppId->sr;
     else
-    {
-        if (HR_SUCCESS(PhAppResolverGetAppIdForWindow(PhMainWndHandle, &processAppId)))
-            iconAppId = processAppId->sr;
-        else
-        {
-            PhInitializeStringRefLongHint(&iconAppId, PhApplicationName);
-        }
-    }
+        PhInitializeStringRefLongHint(&iconAppId, PhApplicationName);
 
-    result = PhInitializeToastRuntime();
-    if (HR_FAILED(result))
-        return result;
-
-    //toastXml = PhFormatString(
-    //    L"<toast>\r\n"
-    //    L"    <visual>\r\n"
-    //    L"       <binding template=\"ToastImageAndText02\">\r\n"
-    //    L"            <image id=\"1\" src=\"%s\" alt=\"System Informer\"/>\r\n"
-    //    L"            <text id=\"1\">%ls</text>\r\n"
-    //    L"            <text id=\"2\">%ls</text>\r\n"
-    //    L"        </binding>\r\n"
-    //    L"    </visual>\r\n"
-    //    L"</toast>",
-    //    PhGetString(iconFileName),
-    //    Title,
-    //    Text
-    //    );
+    escapedTitle = PhpEscapeToastText(Title);
+    escapedText = PhpEscapeToastText(Text);
 
     PhInitFormatS(&format[0], L"<toast><visual><binding template=\"ToastImageAndText02\"><image id=\"1\" src=\"");
     PhInitFormatSR(&format[1], iconFileName->sr);
     PhInitFormatS(&format[2], L"\" alt=\"System Informer\"/><text id=\"1\">");
-    PhInitFormatSR(&format[3], Title->sr);
+    PhInitFormatS(&format[3], PhGetStringOrDefault(escapedTitle, Title));
     PhInitFormatS(&format[4], L"</text><text id=\"2\">");
-    PhInitFormatSR(&format[5], Text->sr);
+    PhInitFormatS(&format[5], PhGetStringOrDefault(escapedText, Text));
     PhInitFormatS(&format[6], L"</text></binding></visual></toast>");
     toastXml = PhFormat(format, RTL_NUMBER_OF(format), 0);
+    PhClearReference(&escapedTitle);
+    PhClearReference(&escapedText);
 
     result = PhShowToastStringRef(
         &iconAppId,
         &toastXml->sr,
-        Timeout * 1000,
+        Timeout,
         ToastCallback,
         Context
         );
@@ -853,9 +815,7 @@ BOOLEAN PhNfpShowBalloonTip(
     if (PhGetIntegerSetting(SETTING_ICON_BALLOON_MUTE_SOUND))
         SetFlag(notifyIcon.dwInfoFlags, NIIF_NOSOUND);
 
-    PhShellNotifyIcon(NIM_MODIFY, &notifyIcon);
-
-    return TRUE;
+    return PhShellNotifyIcon(NIM_MODIFY, &notifyIcon);
 }
 
 BOOLEAN PhNfShowBalloonTip(
@@ -864,24 +824,26 @@ BOOLEAN PhNfShowBalloonTip(
     _In_ ULONG Timeout
     )
 {
-    if (!PhNfIconsEnabled())
+    PPH_NF_WORKQUEUE_DATA data;
+
+    PhAcquireQueuedLockShared(&PhpTrayIconLock);
+    if (PhMainWndExiting || !PhTrayIconItemList || !PhNfIconsEnabled() ||
+        (PhpTrayIconsReady && !PhpTrayIconEventHandle))
     {
+        PhReleaseQueuedLockShared(&PhpTrayIconLock);
         return FALSE;
     }
 
-#ifndef PH_NF_ENABLE_WORKQUEUE
-    return PhNfpShowBalloonTip(Title, Text, Timeout);
-#else
-    PPH_NF_WORKQUEUE_DATA data;
-
-    data = PhAllocateZero(sizeof(PH_NF_WORKQUEUE_DATA));
-    data->ShowBalloon = TRUE;
-    data->BalloonTitle = Title ? PhCreateString(Title) : NULL;
-    data->BalloonText = Text ? PhCreateString(Text) : NULL;
+    data = PhAllocate(sizeof(PH_NF_WORKQUEUE_DATA));
+    data->BalloonTitle = PhCreateString(Title ? Title : L"");
+    data->BalloonText = PhCreateString(Text ? Text : L"");
     data->BalloonTimeout = Timeout;
 
-    RtlInterlockedPushEntrySList(&PhpTrayIconWorkQueueListHead, &data->ListEntry);
-#endif
+    // Before delayed initialization, the first worker pass drains the queue.
+    if (!RtlInterlockedPushEntrySList(&PhpTrayIconWorkQueueListHead, &data->ListEntry) && PhpTrayIconEventHandle)
+        NtSetEvent(PhpTrayIconEventHandle, NULL);
+
+    PhReleaseQueuedLockShared(&PhpTrayIconLock);
     return TRUE;
 }
 
@@ -893,53 +855,32 @@ HRESULT PhNfShowBalloonTipEx(
     _In_opt_ PVOID Context
     )
 {
-    PPH_STRING BalloonTitle;
-    PPH_STRING BalloonText;
-
-    BalloonTitle = Title ? PhCreateString(Title) : NULL;
-    BalloonText = Text ? PhCreateString(Text) : NULL;
-
-    return PhpShowToastNotification(
-        BalloonTitle,
-        BalloonText,
-        Timeout,
-        ToastCallback,
-        Context,
-        TRUE
-        );
+    return PhpShowToastNotification(Title, Text, Timeout, ToastCallback, Context, TRUE);
 }
 
 HICON PhNfBitmapToIcon(
     _In_ HBITMAP Bitmap
     )
 {
+    ICONINFO iconInfo = { 0 };
+    BITMAP bitmapInfo;
     HICON iconHandle;
-    HBITMAP mask;
-    ICONINFO iconInfo;
 
-    // Create a monochrome mask bitmap for the icon.
-    {
-        BITMAP bitmapInfo;
+    if (Bitmap == PhNfpDefaultBitmapContext.Bitmap)
+        return PhCreateCachedBitmapIcon(&PhNfpDefaultBitmapContext);
 
-        memset(&bitmapInfo, 0, sizeof(BITMAP));
+    // Plugins may return a bitmap of their own with different dimensions.
+    if (!GetObject(Bitmap, sizeof(BITMAP), &bitmapInfo))
+        return NULL;
 
-        if (GetObject(Bitmap, sizeof(BITMAP), &bitmapInfo) == 0)
-            return NULL;
-
-        if (!(mask = CreateBitmap(bitmapInfo.bmWidth, bitmapInfo.bmHeight, 1, 1, NULL)))
-            return NULL;
-    }
-
-    memset(&iconInfo, 0, sizeof(ICONINFO));
     iconInfo.fIcon = TRUE;
-    iconInfo.xHotspot = 0;
-    iconInfo.yHotspot = 0;
-    iconInfo.hbmMask = mask;
     iconInfo.hbmColor = Bitmap;
+    iconInfo.hbmMask = CreateBitmap(bitmapInfo.bmWidth, bitmapInfo.bmHeight, 1, 1, NULL);
+    if (!iconInfo.hbmMask)
+        return NULL;
 
     iconHandle = CreateIconIndirect(&iconInfo);
-    DeleteBitmap(mask);
-
+    DeleteBitmap(iconInfo.hbmMask);
     return iconHandle;
 }
 
@@ -984,34 +925,18 @@ BOOLEAN PhNfIconsEnabled(
     VOID
     )
 {
-    // Note: We can't check the list because delayed initialization (dmex)
-    //BOOLEAN enabled = FALSE;
-    //
-    //for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
-    //{
-    //    PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
-    //
-    //    if (BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
-    //    {
-    //        enabled = TRUE;
-    //        break;
-    //    }
-    //}
-    //
-    //return enabled;
-
     PPH_STRING settingsString;
+    BOOLEAN enabled;
 
+    if (PhpTrayIconsReady)
+        return PhpTrayIconsEnabled;
+
+    // Startup checks run before the icons have been registered.
     settingsString = PhGetStringSetting(SETTING_ICON_SETTINGS);
-
-    if (PhIsNullOrEmptyString(settingsString))
-    {
-        PhClearReference(&settingsString);
-        return FALSE;
-    }
+    enabled = !PhIsNullOrEmptyString(settingsString);
 
     PhClearReference(&settingsString);
-    return TRUE;
+    return enabled;
 }
 
 VOID PhNfNotifyMiniInfoPinned(
@@ -1022,69 +947,10 @@ VOID PhNfNotifyMiniInfoPinned(
     {
         PhNfMiniInfoPinned = Pinned;
 
-        // Go through every icon and set/clear the NIF_SHOWTIP flag depending on whether the mini info window is
-        // pinned. If it's pinned then we want to show normal tooltips, because the section doesn't change
-        // automatically when the cursor hovers over an icon.
-
-        for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
-        {
-            PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
-
-            if (!BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
-                continue;
-
-            PhNfpModifyNotifyIcon(icon, NIF_TIP, icon->TextCache, NULL);
-        }
+        // Let the worker refresh NIF_SHOWTIP without racing its tooltip cache.
+        if (PhpTrayIconsEnabled)
+            PhNfpRequestIconUpdate(&PhpTrayIconTipsPending);
     }
-}
-
-HICON PhNfpGetBlackIcon(
-    VOID
-    )
-{
-    if (!PhNfpBlackIcon)
-    {
-        ULONG width;
-        ULONG height;
-        SIZE_T bitsSize;
-        PVOID bits;
-        HDC hdc;
-        HBITMAP mask;
-        HBITMAP oldBitmap;
-        ICONINFO iconInfo;
-
-        PhNfpBeginBitmap2(&PhNfpBlackBitmapContext, &width, &height, &PhNfpBlackBitmap, &bits, &hdc, &oldBitmap);
-
-        if (!NT_SUCCESS(RtlSIZETMult(width, height, &bitsSize)))
-        {
-            SelectBitmap(hdc, oldBitmap);
-            return NULL;
-        }
-
-        if (!NT_SUCCESS(RtlSIZETMult(bitsSize, sizeof(RGBQUAD), &bitsSize)))
-        {
-            SelectBitmap(hdc, oldBitmap);
-            return NULL;
-        }
-
-        memset(bits, PhNfTransparencyEnabled ? 1 : 0, bitsSize);
-
-        // Create a monochrome mask bitmap for the icon.
-        if (!(mask = CreateBitmap(width, height, 1, 1, NULL)))
-            return NULL;
-
-        iconInfo.fIcon = TRUE;
-        iconInfo.xHotspot = 0;
-        iconInfo.yHotspot = 0;
-        iconInfo.hbmMask = mask;
-        iconInfo.hbmColor = PhNfpBlackBitmap;
-        PhNfpBlackIcon = CreateIconIndirect(&iconInfo);
-
-        SelectBitmap(hdc, oldBitmap);
-        DeleteBitmap(mask);
-    }
-
-    return PhNfpBlackIcon;
 }
 
 #define COLORREF_TO_BITS(Color) (_byteswap_ulong(Color) >> 8)
@@ -1100,10 +966,8 @@ VOID PhDrawTrayIconText(
     LONG width = DrawInfo->Width;
     LONG height = DrawInfo->Height;
     LONG numberOfPixels = width * height;
-    ULONG flags = DrawInfo->Flags;
     HFONT oldFont = NULL;
     SIZE textSize;
-    PH_RECTANGLE boxRectangle;
     PH_RECTANGLE textRectangle;
     PH_GRAPH_STYLE_COLORS colors;
     COLORREF textColor;
@@ -1126,31 +990,14 @@ VOID PhDrawTrayIconText(
     DrawInfo->Text = *Text;
     GetTextExtentPoint32(hdc, Text->Buffer, (ULONG)Text->Length / sizeof(WCHAR), &textSize);
 
-    // Calculate the box rectangle.
-
-    boxRectangle.Width = textSize.cx;
-    boxRectangle.Height = textSize.cy;
-    boxRectangle.Left = (DrawInfo->Width - boxRectangle.Width) / (LONG)sizeof(WCHAR);
-    boxRectangle.Top = (DrawInfo->Height - boxRectangle.Height) / (LONG)sizeof(WCHAR);
-
-    // Calculate the text rectangle.
-
-    textRectangle.Left = boxRectangle.Left;
-    textRectangle.Top = boxRectangle.Top;
+    textRectangle.Left = (width - textSize.cx) / 2;
+    textRectangle.Top = (height - textSize.cy) / 2;
     textRectangle.Width = textSize.cx;
     textRectangle.Height = textSize.cy;
-
-    // Save the rectangles.
     PhRectangleToRect(&DrawInfo->TextRect, &textRectangle);
-    PhRectangleToRect(&DrawInfo->TextBoxRect, &boxRectangle);
+    DrawInfo->TextBoxRect = DrawInfo->TextRect;
 
     SetBkMode(hdc, TRANSPARENT);
-
-    // Fill in the text box.
-    //SetDCBrushColor(hdc, DrawInfo->TextBoxColor);
-    //FillRect(hdc, &DrawInfo->TextBoxRect, GetStockBrush(DC_BRUSH));
-
-    // Draw the text.
     SetTextColor(hdc, textColor);
 
     DrawText(hdc, DrawInfo->Text.Buffer, (ULONG)DrawInfo->Text.Length / sizeof(WCHAR), &DrawInfo->TextRect, DT_NOCLIP | DT_SINGLELINE);
@@ -1220,13 +1067,24 @@ BOOLEAN PhNfpAddNotifyIcon(
     }
 
     RtlStringCchCopy(notifyIcon.szTip, RTL_NUMBER_OF(notifyIcon.szTip), PhGetStringOrDefault(Icon->TextCache, PhApplicationName));
-    //notifyIcon.hIcon = PhNfpGetBlackIcon();
-    notifyIcon.hIcon = PhGetApplicationIcon(TRUE, PhGetTaskbarDpi()); // Fixes GH#1845 (dmex)
+    notifyIcon.hIcon = PhGetApplicationIcon(TRUE, PhpTrayIconDpi); // Fixes GH#1845 (dmex)
 
     if (!PhNfMiniInfoEnabled || PhNfMiniInfoPinned || FlagOn(Icon->Flags, PH_NF_ICON_NOSHOW_MINIINFO))
         SetFlag(notifyIcon.uFlags, NIF_SHOWTIP);
 
-    PhShellNotifyIcon(NIM_ADD, &notifyIcon);
+    // A previous delete may have raced Explorer restarting. An existing
+    // icon with our ID can be adopted without another round of retries.
+    if (!PhShellNotifyIcon(NIM_ADD, &notifyIcon) && !PhShellNotifyIcon(NIM_MODIFY, &notifyIcon))
+        return FALSE;
+
+    RtlInterlockedSetBits(&Icon->Flags, PH_NF_ICON_REGISTERED);
+
+    if (PhMainWndExiting || !FlagOn(Icon->Flags, PH_NF_ICON_ENABLED))
+    {
+        PhNfpRemoveNotifyIcon(Icon);
+        return FALSE;
+    }
+
     notifyIcon.uVersion = NOTIFYICON_VERSION_4;
     PhShellNotifyIcon(NIM_SETVERSION, &notifyIcon);
 
@@ -1239,6 +1097,9 @@ BOOLEAN PhNfpRemoveNotifyIcon(
 {
     NOTIFYICONDATA notifyIcon;
 
+    if (!FlagOn(RtlInterlockedClearBits(&Icon->Flags, PH_NF_ICON_REGISTERED), PH_NF_ICON_REGISTERED))
+        return FALSE;
+
     memset(&notifyIcon, 0, sizeof(NOTIFYICONDATA));
     notifyIcon.cbSize = sizeof(NOTIFYICONDATA);
     notifyIcon.hWnd = PhMainWndHandle;
@@ -1250,23 +1111,19 @@ BOOLEAN PhNfpRemoveNotifyIcon(
         notifyIcon.guidItem = Icon->IconGuid;
     }
 
-    PhShellNotifyIcon(NIM_DELETE, &notifyIcon);
-
-    return TRUE;
+    return PhShellNotifyIcon(NIM_DELETE, &notifyIcon);
 }
 
 BOOLEAN PhNfpModifyNotifyIcon(
     _In_ PPH_NF_ICON Icon,
     _In_ ULONG Flags,
-    _In_opt_ PPH_STRING Text,
     _In_opt_ HICON IconHandle
     )
 {
     NOTIFYICONDATA notifyIcon;
 
-    if (PhMainWndExiting)
-        return FALSE;
-    if (BooleanFlagOn(Icon->Flags, PH_NF_ICON_UNAVAILABLE))
+    if (PhMainWndExiting || !FlagOn(Icon->Flags, PH_NF_ICON_ENABLED) ||
+        FlagOn(Icon->Flags, PH_NF_ICON_UNAVAILABLE))
         return FALSE;
 
     memset(&notifyIcon, 0, sizeof(NOTIFYICONDATA));
@@ -1287,163 +1144,159 @@ BOOLEAN PhNfpModifyNotifyIcon(
 
     if (FlagOn(Flags, NIF_TIP))
     {
-        PhSwapReference(&Icon->TextCache, Text);
-        RtlStringCchCopy(notifyIcon.szTip, RTL_NUMBER_OF(notifyIcon.szTip), PhGetStringOrDefault(Text, PhApplicationName));
+        RtlStringCchCopy(notifyIcon.szTip, RTL_NUMBER_OF(notifyIcon.szTip), PhGetStringOrDefault(Icon->TextCache, PhApplicationName));
     }
 
     if (!PhShellNotifyIcon(NIM_MODIFY, &notifyIcon))
     {
         // Explorer probably died and we lost our icon. Try to add the icon, and try again.
-        PhNfpAddNotifyIcon(Icon);
-        PhShellNotifyIcon(NIM_MODIFY, &notifyIcon);
+        if (!PhNfpAddNotifyIcon(Icon))
+            return FALSE;
+
+        return PhShellNotifyIcon(NIM_MODIFY, &notifyIcon);
     }
 
     return TRUE;
 }
 
-//BOOLEAN PhNfpGetNotifyIconRect(
-//    _In_ ULONG Id,
-//    _In_opt_ PPH_RECTANGLE IconRectangle
-//    )
-//{
-//    NOTIFYICONIDENTIFIER notifyIconId = { sizeof(NOTIFYICONIDENTIFIER) };
-//    PPH_NF_ICON icon;
-//    RECT notifyRect;
-//
-//    if (PhMainWndExiting)
-//        return FALSE;
-//    if ((icon = PhNfGetIconById(Id)) && (icon->Flags & PH_NF_ICON_UNAVAILABLE))
-//        return FALSE;
-//
-//    notifyIconId.hWnd = PhMainWndHandle;
-//    notifyIconId.uID = Id;
-//
-//    if (SUCCEEDED(Shell_NotifyIconGetRect(&notifyIconId, &notifyRect)))
-//    {
-//        *IconRectangle = PhRectToRectangle(notifyRect);
-//        return TRUE;
-//    }
-//
-//    return FALSE;
-//}
-
-#ifdef PH_NF_ENABLE_WORKQUEUE
-VOID PhNfTrayIconFlushWorkQueueData(
-    VOID
+static VOID PhNfTrayIconFlushWorkQueueData(
+    _In_ BOOLEAN Show
     )
 {
-    PSLIST_ENTRY entry;
-    PPH_NF_WORKQUEUE_DATA data;
+    PSLIST_ENTRY entry = RtlInterlockedFlushSList(&PhpTrayIconWorkQueueListHead);
+    PSLIST_ENTRY ordered = NULL;
 
-    entry = RtlInterlockedFlushSList(&PhpTrayIconWorkQueueListHead);
-
+    // Restore arrival order so the most recent notification is shown last.
     while (entry)
     {
-        data = CONTAINING_RECORD(entry, PH_NF_WORKQUEUE_DATA, ListEntry);
-        entry = entry->Next;
+        PSLIST_ENTRY next = entry->Next;
 
-        if (PhMainWndExiting)
-            break;
+        entry->Next = ordered;
+        ordered = entry;
+        entry = next;
+    }
 
-        if (data->Add)
+    while (ordered)
+    {
+        PPH_NF_WORKQUEUE_DATA data = CONTAINING_RECORD(ordered, PH_NF_WORKQUEUE_DATA, ListEntry);
+
+        ordered = ordered->Next;
+
+        if (Show && !PhMainWndExiting && HR_FAILED(PhpShowToastNotification(
+            data->BalloonTitle->Buffer,
+            data->BalloonText->Buffer,
+            data->BalloonTimeout,
+            PhpToastCallback,
+            NULL,
+            FALSE
+            )))
         {
-            PhNfpAddNotifyIcon(data->Icon);
+            PhNfpShowBalloonTip(
+                data->BalloonTitle->Buffer,
+                data->BalloonText->Buffer,
+                data->BalloonTimeout
+                );
         }
 
-        if (data->Delete)
-        {
-            PhNfpRemoveNotifyIcon(data->Icon);
-        }
-
-        if (data->ShowBalloon)
-        {
-            if (!HR_SUCCESS(PhpShowToastNotification(
-                data->BalloonTitle,
-                data->BalloonText,
-                data->BalloonTimeout,
-                PhpToastCallback,
-                NULL,
-                FALSE
-                )))
-            {
-                PhNfpShowBalloonTip(
-                    PhGetString(data->BalloonTitle),
-                    PhGetString(data->BalloonText),
-                    data->BalloonTimeout
-                    );
-            }
-
-            PhClearReference(&data->BalloonTitle);
-            PhClearReference(&data->BalloonText);
-        }
-
+        PhDereferenceObject(data->BalloonTitle);
+        PhDereferenceObject(data->BalloonText);
         PhFree(data);
     }
 }
-#endif
+
+static VOID PhNfpDeleteIconResources(VOID)
+{
+    PhDeleteIconBitmap(&PhNfpDefaultBitmapContext);
+    if (PhNfTrayIconFont)
+    {
+        DeleteFont(PhNfTrayIconFont);
+        PhNfTrayIconFont = NULL;
+    }
+}
 
 _Function_class_(USER_THREAD_START_ROUTINE)
 NTSTATUS PhNfpTrayIconUpdateThread(
     _In_opt_ PVOID Context
     )
 {
+    HANDLE eventHandle = Context;
+    BOOLEAN initial = TRUE;
+
     PhSetThreadName(NtCurrentThread(), L"TrayIconUpdateThread");
 
-    for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
+    // Register immediately, but honor the configured delay before the first sample.
+    do
     {
-        PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
+        BOOLEAN update = !initial && InterlockedExchange(&PhpTrayIconUpdatePending, FALSE);
+        BOOLEAN refreshTips = !!InterlockedExchange(&PhpTrayIconTipsPending, FALSE);
+        BOOLEAN refreshShell = !!InterlockedExchange(&PhpTrayIconShellPending, FALSE);
 
-        if (!BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
-            continue;
-
-        PhNfpAddNotifyIcon(icon);
-    }
-
-    while (TRUE)
-    {
-        if (PhMainWndExiting)
-            break;
-
-        if (!(PhpTrayIconEventHandle && PhNfIconsEnabled()))
+        if (initial || update || refreshShell)
         {
-            PhDelayExecution(1000);
-            continue;
+            if (PhpTrayIconsEnabled)
+                PhpTrayIconDpi = PhGetTaskbarDpi();
+            else
+                PhNfpDeleteIconResources();
         }
 
-        if (NT_SUCCESS(NtWaitForSingleObject(PhpTrayIconEventHandle, FALSE, NULL)))
+        if (initial || update || refreshTips || refreshShell)
         {
-#ifdef PH_NF_ENABLE_WORKQUEUE
-            PhNfTrayIconFlushWorkQueueData();
-#endif
-            for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
+            BOOLEAN needSamples = FALSE;
+
+            for (ULONG i = 0; i < PhTrayIconItemList->Count && !PhMainWndExiting; i++)
             {
                 PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
 
-                if (!BooleanFlagOn(icon->Flags, PH_NF_ICON_ENABLED))
-                    continue;
+                if (FlagOn(icon->Flags, PH_NF_ICON_ENABLED))
+                {
+                    BOOLEAN registered = !!FlagOn(icon->Flags, PH_NF_ICON_REGISTERED);
 
-                if (PhMainWndExiting)
-                    break;
+                    if (!registered && !PhNfpAddNotifyIcon(icon))
+                    {
+                        needSamples = TRUE; // Retry when Explorer is ready.
+                        continue;
+                    }
 
-                PhNfpUpdateRegisteredIcon(icon);
+                    if (icon->UpdateCallback)
+                    {
+                        needSamples = TRUE;
+                        if (update || refreshShell)
+                            PhNfpUpdateRegisteredIcon(icon, refreshTips || refreshShell);
+                        else if (refreshTips && registered)
+                            PhNfpModifyNotifyIcon(icon, NIF_TIP, NULL);
+                    }
+                    else if (registered && (refreshShell || refreshTips))
+                    {
+                        // NIM_ADD already supplied the static image and tooltip.
+                        HICON image = refreshShell ? PhGetApplicationIcon(TRUE, PhpTrayIconDpi) : NULL;
+
+                        if (!PhNfpModifyNotifyIcon(icon, image ? NIF_ICON | NIF_TIP : NIF_TIP, image))
+                        {
+                            RtlInterlockedClearBits(&icon->Flags, PH_NF_ICON_REGISTERED);
+                            needSamples = TRUE;
+                        }
+                    }
+                }
+                else if (FlagOn(icon->Flags, PH_NF_ICON_REGISTERED))
+                {
+                    PhNfpRemoveNotifyIcon(icon);
+                }
             }
+
+            PhpTrayIconsNeedSamples = needSamples;
         }
-    }
 
-#ifdef PH_NF_ENABLE_WORKQUEUE
-    // Remove all icons to prevent them hanging around after we exit.
+        initial = FALSE;
+        PhNfTrayIconFlushWorkQueueData(TRUE);
+    } while (!PhMainWndExiting && NT_SUCCESS(NtWaitForSingleObject(eventHandle, FALSE, NULL)));
 
-    for (ULONG i = 0; i < PhTrayIconItemList->Count; i++)
-    {
-        PPH_NF_ICON icon = PhTrayIconItemList->Items[i];
+    PhAcquireQueuedLockExclusive(&PhpTrayIconLock);
+    PhpTrayIconEventHandle = NULL;
+    PhNfTrayIconFlushWorkQueueData(FALSE);
+    PhReleaseQueuedLockExclusive(&PhpTrayIconLock);
+    NtClose(eventHandle);
 
-        if (RtlInterlockedClearBits(&icon->Flags, PH_NF_ICON_ENABLED) == PH_NF_ICON_ENABLED)
-        {
-            PhNfpRemoveNotifyIcon(icon);
-        }
-    }
-#endif
-
+    PhNfpDeleteIconResources();
     return STATUS_SUCCESS;
 }
 
@@ -1454,37 +1307,21 @@ VOID PhNfpProcessesUpdatedHandler(
     )
 {
     PPH_PROVIDER_UPDATED_EVENT updateEvent = Parameter;
-    ULONG runCount = updateEvent->RunCount;
 
-    // Update the icons on a separate thread so we don't block the main window
-    // or provider threads when explorer is not responding. (dmex)
-
-    if (runCount < 3)
-        return;
-
-    if (PhpTrayIconEventHandle)// && PhNfIconsEnabled())
-    {
-        NtSetEvent(PhpTrayIconEventHandle, NULL);
-    }
+    if (updateEvent->RunCount >= 3 && PhpTrayIconsNeedSamples)
+        PhNfpRequestIconUpdate(&PhpTrayIconUpdatePending);
 }
 
 VOID PhNfpUpdateRegisteredIcon(
-    _In_ PPH_NF_ICON Icon
+    _In_ PPH_NF_ICON Icon,
+    _In_ BOOLEAN RefreshTip
     )
 {
-    PVOID newIconOrBitmap;
-    ULONG updateFlags;
-    PPH_STRING newText;
-    HICON newIcon;
-    ULONG flags;
-
-    if (!Icon->UpdateCallback)
-        return;
-
-    newIconOrBitmap = NULL;
-    newText = NULL;
-    newIcon = NULL;
-    flags = 0;
+    PVOID newIconOrBitmap = NULL;
+    ULONG updateFlags = 0;
+    PPH_STRING newText = NULL;
+    HICON newIcon = NULL;
+    ULONG flags = RefreshTip ? NIF_TIP : 0;
 
     Icon->UpdateCallback(
         Icon,
@@ -1501,14 +1338,18 @@ VOID PhNfpUpdateRegisteredIcon(
         else
             newIcon = newIconOrBitmap;
 
-        SetFlag(flags, NIF_ICON);
+        if (newIcon)
+            SetFlag(flags, NIF_ICON);
     }
 
     if (newText)
+    {
+        PhMoveReference(&Icon->TextCache, newText);
         SetFlag(flags, NIF_TIP);
+    }
 
     if (flags != 0)
-        PhNfpModifyNotifyIcon(Icon, flags, newText, newIcon);
+        PhNfpModifyNotifyIcon(Icon, flags, newIcon);
 
     if (newIcon && FlagOn(updateFlags, PH_NF_UPDATE_IS_BITMAP))
         DestroyIcon(newIcon);
@@ -1520,9 +1361,6 @@ VOID PhNfpUpdateRegisteredIcon(
         else
             DestroyIcon(newIconOrBitmap);
     }
-
-    if (newText)
-        PhDereferenceObject(newText);
 }
 
 _Function_class_(PH_NF_BEGIN_BITMAP)
@@ -1535,163 +1373,28 @@ VOID PhNfpBeginBitmap(
     _Out_ HBITMAP *OldBitmap
     )
 {
-    PhNfpBeginBitmap2(&PhNfpDefaultBitmapContext, Width, Height, Bitmap, Bits, Hdc, OldBitmap);
+    PPH_ICON_BITMAP context = &PhNfpDefaultBitmapContext;
+    LONG oldDpi = context->Dpi;
+
+    *OldBitmap = PhBeginIconBitmap(context, PhpTrayIconDpi);
+    if (*OldBitmap && oldDpi != context->Dpi && PhNfTrayIconFont)
+        PhNfGetTrayIconFont(context->Dpi);
+
+    *Width = context->Width;
+    *Height = context->Height;
+    *Bitmap = context->Bitmap;
+    if (Bits) *Bits = context->Bits;
+    *Hdc = context->Hdc;
 }
 
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpBeginBitmap2(
-    _Inout_ PPH_NF_BITMAP Context,
-    _Out_ PULONG Width,
-    _Out_ PULONG Height,
-    _Out_ HBITMAP *Bitmap,
-    _Out_opt_ PVOID *Bits,
-    _Out_ HDC *Hdc,
-    _Out_ HBITMAP *OldBitmap
+static PPH_STRING PhNfpFormatCpuTip(
+    _In_ PCWSTR Label
     )
 {
-    LONG dpiValue = PhGetTaskbarDpi();
-
-    *Width = 0;
-    *Height = 0;
-    *Bitmap = NULL;
-    if (Bits) *Bits = NULL;
-    *Hdc = NULL;
-    *OldBitmap = NULL;
-
-    // Initialize and cache the current system metrics. (dmex)
-
-    if (Context->TaskbarDpi == 0 || Context->TaskbarDpi != dpiValue)
-    {
-        Context->Width = PhGetSystemMetrics(SM_CXSMICON, dpiValue);
-        Context->Height = PhGetSystemMetrics(SM_CYSMICON, dpiValue);
-
-        // Re-initialize fonts with updated DPI (only when there's an existing handle). (dmex)
-        //PhNfGetTrayIconFont(dpiValue);
-    }
-
-    // Cleanup existing resources when the DPI changes so we're able to re-initialize with updated DPI. (dmex)
-
-    if (Context->TaskbarDpi != 0 && Context->TaskbarDpi != dpiValue)
-    {
-        if (PhNfpBlackIcon)
-        {
-            DestroyIcon(PhNfpBlackIcon);
-            PhNfpBlackIcon = NULL;
-        }
-
-        if (Context->Hdc)
-        {
-            DeleteDC(Context->Hdc);
-            Context->Hdc = NULL;
-        }
-
-        if (Context->Bitmap)
-        {
-            DeleteBitmap(Context->Bitmap);
-            Context->Bitmap = NULL;
-        }
-
-        Context->Initialized = FALSE;
-    }
-
-    if (!Context->Initialized)
-    {
-        BITMAPINFO bitmapInfo;
-
-        memset(&bitmapInfo, 0, sizeof(BITMAPINFO));
-        bitmapInfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-        bitmapInfo.bmiHeader.biPlanes = 1;
-        bitmapInfo.bmiHeader.biCompression = BI_RGB;
-        bitmapInfo.bmiHeader.biWidth = Context->Width;
-        bitmapInfo.bmiHeader.biHeight = Context->Height;
-        bitmapInfo.bmiHeader.biBitCount = 32;
-
-        Context->Hdc = CreateCompatibleDC(NULL);
-        Context->Bitmap = CreateDIBSection(Context->Hdc, &bitmapInfo, DIB_RGB_COLORS, &Context->Bits, NULL, 0);
-
-        Context->TaskbarDpi = dpiValue;
-        Context->Initialized = TRUE;
-    }
-
-    *Width = Context->Width;
-    *Height = Context->Height;
-    *Bitmap = Context->Bitmap;
-    if (Bits) *Bits = Context->Bits;
-    *Hdc = Context->Hdc;
-    if (Context->Bitmap) *OldBitmap = SelectBitmap(Context->Hdc, Context->Bitmap);
-}
-
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpCpuHistoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    )
-{
-    *NewIconOrBitmap = NULL;
-    *Flags = 0;
-    *NewText = NULL;
-
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        PH_GRAPH_USE_LINE_2,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    PFLOAT lineData2;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    BOOLEAN transparent;
     HANDLE maxCpuProcessId;
     PPH_PROCESS_ITEM maxCpuProcessItem;
     PH_FORMAT format[8];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-    lineData2 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!(lineData1 && lineData2))
-        return;
-
-    lineDataCount = min(maxDataCount, PhCpuKernelHistory.Count);
-    PhCopyCircularBuffer_FLOAT(&PhCpuKernelHistory, lineData1, lineDataCount);
-    PhCopyCircularBuffer_FLOAT(&PhCpuUserHistory, lineData2, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    drawInfo.LineData2 = lineData2;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhCsColorCpuKernel, PhCsColorCpuUser, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
+    PPH_STRING text;
 
     if (PhMaxCpuHistory.Count != 0)
         maxCpuProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxCpuHistory, 0));
@@ -1703,7 +1406,7 @@ VOID PhNfpCpuHistoryIconUpdateCallback(
     else
         maxCpuProcessItem = NULL;
 
-    PhInitFormatS(&format[0], PhLocalizeString(L"CPU history: "));
+    PhInitFormatS(&format[0], Label);
     PhInitFormatF(&format[1], (PhCpuKernelUsage + PhCpuUserUsage) * 100, PhMaxPrecisionUnit);
     PhInitFormatC(&format[2], '%');
 
@@ -1716,100 +1419,20 @@ VOID PhNfpCpuHistoryIconUpdateCallback(
         PhInitFormatC(&format[7], '%');
     }
 
-    *NewText = PhFormat(format, maxCpuProcessItem ? 8 : 3, 0);
+    text = PhFormat(format, maxCpuProcessItem ? 8 : 3, 0);
     if (maxCpuProcessItem) PhDereferenceObject(maxCpuProcessItem);
 
-    _freea(lineData2);
-    _freea(lineData1);
+    return text;
 }
 
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpIoHistoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
+static PPH_STRING PhNfpFormatIoTip(
+    VOID
     )
 {
-    *NewIconOrBitmap = NULL;
-    *Flags = 0;
-    *NewText = NULL;
-
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        PH_GRAPH_USE_LINE_2,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    PFLOAT lineData2;
-    FLOAT max;
-    ULONG i;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    BOOLEAN transparent;
     HANDLE maxIoProcessId;
     PPH_PROCESS_ITEM maxIoProcessItem;
     PH_FORMAT format[8];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-    lineData2 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!(lineData1 && lineData2))
-        return;
-
-    lineDataCount = min(maxDataCount, PhIoReadHistory.Count);
-    max = 1024 * 1024; // minimum scaling of 1 MB.
-
-    for (i = 0; i < lineDataCount; i++)
-    {
-        lineData1[i] =
-            (FLOAT)PhGetItemCircularBuffer_ULONG64(&PhIoReadHistory, i) +
-            (FLOAT)PhGetItemCircularBuffer_ULONG64(&PhIoOtherHistory, i);
-        lineData2[i] =
-            (FLOAT)PhGetItemCircularBuffer_ULONG64(&PhIoWriteHistory, i);
-
-        if (max < lineData1[i] + lineData2[i])
-            max = lineData1[i] + lineData2[i];
-    }
-
-    PhDivideSinglesBySingle(lineData1, max, lineDataCount);
-    PhDivideSinglesBySingle(lineData2, max, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    drawInfo.LineData2 = lineData2;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhCsColorIoReadOther, PhCsColorIoWrite, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
+    PPH_STRING text;
 
     if (PhMaxIoHistory.Count != 0)
         maxIoProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxIoHistory, 0));
@@ -1834,15 +1457,58 @@ VOID PhNfpIoHistoryIconUpdateCallback(
         PhInitFormatSR(&format[7], maxIoProcessItem->ProcessName->sr);
     }
 
-    *NewText = PhFormat(format, maxIoProcessItem ? 8 : 6, 0);
+    text = PhFormat(format, maxIoProcessItem ? 8 : 6, 0);
     if (maxIoProcessItem) PhDereferenceObject(maxIoProcessItem);
 
-    _freea(lineData2);
-    _freea(lineData1);
+    return text;
+}
+
+static PPH_STRING PhNfpFormatMemoryTip(
+    _In_ PCWSTR Label,
+    _In_ ULONG_PTR Pages,
+    _In_ FLOAT Percent
+    )
+{
+    PH_FORMAT format[5];
+
+    PhInitFormatS(&format[0], Label);
+    PhInitFormatSize(&format[1], (ULONG64)Pages * PAGE_SIZE);
+    PhInitFormatS(&format[2], L" (");
+    PhInitFormatF(&format[3], Percent, PhMaxPrecisionUnit);
+    PhInitFormatS(&format[4], L"%)");
+
+    return PhFormat(format, 5, 0);
+}
+
+static PPH_STRING PhNfpFormatCommitTip(
+    _Out_opt_ PFLOAT Value
+    )
+{
+    ULONG committed = PhPerfInformation.CommittedPages;
+    ULONG limit = PhPerfInformation.CommitLimit;
+    FLOAT percent = limit ? (FLOAT)committed / limit * 100.f : 0.f;
+
+    if (Value) *Value = percent;
+
+    return PhNfpFormatMemoryTip(PhLocalizeString(L"Commit: "), committed, percent);
+}
+
+static PPH_STRING PhNfpFormatPhysicalTip(
+    _Out_opt_ PFLOAT Value
+    )
+{
+    ULONG_PTR total = PhSystemBasicInformation.NumberOfPhysicalPages;
+    ULONG available = PhPerfInformation.AvailablePages;
+    ULONG_PTR used = total > available ? total - available : 0;
+    FLOAT percent = total ? (FLOAT)used / total * 100.f : 0.f;
+
+    if (Value) *Value = percent;
+
+    return PhNfpFormatMemoryTip(PhLocalizeString(L"Physical memory: "), used, percent);
 }
 
 _Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpCommitHistoryIconUpdateCallback(
+VOID PhNfpHistoryIconUpdateCallback(
     _In_ PPH_NF_ICON Icon,
     _Out_ PVOID *NewIconOrBitmap,
     _Out_ PULONG Flags,
@@ -1850,167 +1516,105 @@ VOID PhNfpCommitHistoryIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
+    PH_GRAPH_DRAW_INFO drawInfo = { 0 };
+    ULONG width, height, capacity, stride, lines;
+    HBITMAP bitmap, oldBitmap;
+    HDC hdc;
+    PVOID bits;
+    PFLOAT data;
+    COLORREF color1, color2 = 0;
+    BOOLEAN transparent;
+
     *NewIconOrBitmap = NULL;
     *Flags = 0;
     *NewText = NULL;
 
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    ULONG i;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    BOOLEAN transparent;
-    FLOAT commitFraction;
-    PH_FORMAT format[5];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!lineData1)
+    Icon->Pointers->BeginBitmap(&width, &height, &bitmap, &bits, &hdc, &oldBitmap);
+    if (!bitmap || !bits)
         return;
 
-    lineDataCount = min(maxDataCount, PhCommitHistory.Count);
+    drawInfo.Width = width;
+    drawInfo.Height = height;
+    drawInfo.Step = 2;
+    capacity = PH_GRAPH_DATA_COUNT(width, drawInfo.Step);
+    stride = ALIGN_UP_BY(capacity, 8);
+    lines = Icon->SubId == PH_TRAY_ICON_ID_IO_HISTORY ? 3 : Icon->SubId == PH_TRAY_ICON_ID_CPU_HISTORY ? 2 : 1;
 
-    for (i = 0; i < lineDataCount; i++)
-        lineData1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(&PhCommitHistory, i);
-
-    PhDivideSinglesBySingle(lineData1, (FLOAT)PhPerfInformation.CommitLimit, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhCsColorPrivate, 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
+    data = PhAllocateStack(sizeof(FLOAT) * stride * lines);
+    if (!data)
     {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
+        SelectBitmap(hdc, oldBitmap);
+        return;
     }
 
+    drawInfo.LineData1 = data;
+    switch (Icon->SubId)
+    {
+    case PH_TRAY_ICON_ID_CPU_HISTORY:
+        drawInfo.Flags = PH_GRAPH_USE_LINE_2;
+        drawInfo.LineData2 = data + stride;
+        drawInfo.LineDataCount = min(capacity, min(PhCpuKernelHistory.Count, PhCpuUserHistory.Count));
+        PhCopyCircularBuffer_FLOAT(&PhCpuKernelHistory, data, drawInfo.LineDataCount);
+        PhCopyCircularBuffer_FLOAT(&PhCpuUserHistory, drawInfo.LineData2, drawInfo.LineDataCount);
+        color1 = PhCsColorCpuKernel;
+        color2 = PhCsColorCpuUser;
+        *NewText = PhNfpFormatCpuTip(PhLocalizeString(L"CPU history: "));
+        break;
+    case PH_TRAY_ICON_ID_IO_HISTORY:
+        {
+            ULONG count = min(capacity, PhIoReadHistory.Count);
+            PFLOAT scratch = data + 2 * stride;
+            FLOAT scale;
+
+            count = min(count, min(PhIoOtherHistory.Count, PhIoWriteHistory.Count));
+            drawInfo.Flags = PH_GRAPH_USE_LINE_2;
+            drawInfo.LineData2 = data + stride;
+            drawInfo.LineDataCount = count;
+            PhCopyConvertCircularBufferULONG64(&PhIoReadHistory, data, count);
+            PhCopyConvertCircularBufferULONG64(&PhIoWriteHistory, drawInfo.LineData2, count);
+            PhCopyConvertCircularBufferULONG64(&PhIoOtherHistory, scratch, count);
+            PhAddMemorySingles(data, scratch, count);
+            scale = PhAddPlusMaxMemorySingles(data, drawInfo.LineData2, count);
+            scale = max(scale, 1024.0f * 1024.0f);
+            PhDivideSinglesBySingle(data, scale, count);
+            PhDivideSinglesBySingle(drawInfo.LineData2, scale, count);
+            color1 = PhCsColorIoReadOther;
+            color2 = PhCsColorIoWrite;
+            *NewText = PhNfpFormatIoTip();
+        }
+        break;
+    case PH_TRAY_ICON_ID_COMMIT_HISTORY:
+    case PH_TRAY_ICON_ID_PHYSICAL_HISTORY:
+        {
+            BOOLEAN commit = Icon->SubId == PH_TRAY_ICON_ID_COMMIT_HISTORY;
+            PPH_CIRCULAR_BUFFER_ULONG history = commit ? &PhCommitHistory : &PhPhysicalHistory;
+            FLOAT limit = commit ? (FLOAT)PhPerfInformation.CommitLimit : (FLOAT)PhSystemBasicInformation.NumberOfPhysicalPages;
+
+            if (limit > 0)
+            {
+                drawInfo.LineDataCount = min(capacity, history->Count);
+                PhCopyConvertCircularBufferULONG(history, data, drawInfo.LineDataCount);
+                PhDivideSinglesBySingle(data, limit, drawInfo.LineDataCount);
+            }
+            color1 = commit ? PhCsColorPrivate : PhCsColorPhysical;
+            *NewText = commit ? PhNfpFormatCommitTip(NULL) : PhNfpFormatPhysicalTip(NULL);
+        }
+        break;
+    default:
+        PhFreeStack(data);
+        SelectBitmap(hdc, oldBitmap);
+        return;
+    }
+
+    transparent = PhSiSetGraphStyleColors(&drawInfo, color1, color2, PhGraphSurfaceIcon);
+    PhDrawGraphDirect(hdc, bits, &drawInfo);
+    if (transparent)
+        PhBitmapSetAlpha(bits, width, height);
+
+    PhFreeStack(data);
     SelectBitmap(hdc, oldBitmap);
     *NewIconOrBitmap = bitmap;
     *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    commitFraction = (FLOAT)PhPerfInformation.CommittedPages / (FLOAT)PhPerfInformation.CommitLimit;
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"Commit: "));
-    PhInitFormatSize(&format[1], UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE));
-    PhInitFormatS(&format[2], L" (");
-    PhInitFormatF(&format[3], commitFraction * 100, PhMaxPrecisionUnit);
-    PhInitFormatS(&format[4], L"%)");
-
-    *NewText = PhFormat(format, 5, 0);
-
-    _freea(lineData1);
-}
-
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpPhysicalHistoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    )
-{
-    *NewIconOrBitmap = NULL;
-    *Flags = 0;
-    *NewText = NULL;
-
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    ULONG i;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    BOOLEAN transparent;
-    ULONG_PTR physicalUsage;
-    FLOAT physicalFraction;
-    PH_FORMAT format[5];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!lineData1)
-        return;
-
-    lineDataCount = min(maxDataCount, PhPhysicalHistory.Count);
-
-    for (i = 0; i < lineDataCount; i++)
-        lineData1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(&PhPhysicalHistory, i);
-
-    PhDivideSinglesBySingle(lineData1, (FLOAT)PhSystemBasicInformation.NumberOfPhysicalPages, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhCsColorPhysical, 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    physicalUsage = PhSystemBasicInformation.NumberOfPhysicalPages - PhPerfInformation.AvailablePages;
-    physicalFraction = (FLOAT)physicalUsage / (FLOAT)PhSystemBasicInformation.NumberOfPhysicalPages;
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"Physical memory: "));
-    PhInitFormatSize(&format[1], UInt32x32To64(physicalUsage, PAGE_SIZE));
-    PhInitFormatS(&format[2], L" (");
-    PhInitFormatF(&format[3], physicalFraction * 100, PhMaxPrecisionUnit);
-    PhInitFormatS(&format[4], L"%)");
-
-    *NewText = PhFormat(format, 5, 0);
-
-    _freea(lineData1);
 }
 
 _Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
@@ -2022,20 +1626,19 @@ VOID PhNfpCpuUsageIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    LONG width;
-    LONG height;
+    ULONG width, height;
     HBITMAP bitmap;
     PVOID bits;
     HDC hdc;
     HBITMAP oldBitmap;
-    PH_FORMAT format[5];
-    HANDLE maxCpuProcessId;
-    PPH_PROCESS_ITEM maxCpuProcessItem;
-    PPH_STRING maxCpuText = NULL;
 
-    // Icon
+    *NewIconOrBitmap = NULL;
+    *Flags = 0;
+    *NewText = NULL;
 
     Icon->Pointers->BeginBitmap(&width, &height, &bitmap, &bits, &hdc, &oldBitmap);
+    if (!bitmap || !bits)
+        return;
 
     // This stuff is copied from CpuUsageIcon.cs (PH 1.x).
     {
@@ -2126,43 +1729,7 @@ VOID PhNfpCpuUsageIconUpdateCallback(
     *NewIconOrBitmap = bitmap;
     *Flags = PH_NF_UPDATE_IS_BITMAP;
 
-    // Text
-
-    if (PhMaxCpuHistory.Count != 0)
-        maxCpuProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxCpuHistory, 0));
-    else
-        maxCpuProcessId = NULL;
-
-    if (maxCpuProcessId)
-    {
-        if (maxCpuProcessItem = PhReferenceProcessItem(maxCpuProcessId))
-        {
-            // \n%s: %.2f%%
-            PhInitFormatC(&format[0], L'\n');
-            PhInitFormatSR(&format[1], maxCpuProcessItem->ProcessName->sr);
-            PhInitFormatS(&format[2], L": ");
-            PhInitFormatF(&format[3], maxCpuProcessItem->CpuUsage * 100.f, PhMaxPrecisionUnit);
-            PhInitFormatC(&format[4], L'%');
-
-            maxCpuText = PhFormat(format, 5, 0);
-            //maxCpuText = PhFormatString(
-            //    L"\n%s: %.2f%%",
-            //    maxCpuProcessItem->ProcessName->Buffer,
-            //    maxCpuProcessItem->CpuUsage * 100
-            //    );
-            PhDereferenceObject(maxCpuProcessItem);
-        }
-    }
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"CPU usage: "));
-    PhInitFormatF(&format[1], (PhCpuKernelUsage + PhCpuUserUsage) * 100, PhMaxPrecisionUnit);
-    PhInitFormatC(&format[2], L'%');
-    if (maxCpuText) PhInitFormatSR(&format[3], maxCpuText->sr);
-    else PhInitFormatC(&format[3], L' ');
-
-    *NewText = PhFormat(format, 4, 0);
-    //*NewText = PhFormatString(L"CPU usage: %.2f%%%s", (PhCpuKernelUsage + PhCpuUserUsage) * 100, PhGetStringOrEmpty(maxCpuText));
-    if (maxCpuText) PhDereferenceObject(maxCpuText);
+    *NewText = PhNfpFormatCpuTip(PhLocalizeString(L"CPU usage: "));
 }
 
 // Text icons
@@ -2186,88 +1753,12 @@ VOID PhNfpCpuUsageTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    PH_FORMAT format[5];
-    HANDLE maxCpuProcessId;
-    PPH_PROCESS_ITEM maxCpuProcessItem;
-    PPH_STRING maxCpuText = NULL;
-    PPH_STRING text;
+    PH_FORMAT format;
 
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-
-    PhInitFormatF(&format[0], (PhCpuKernelUsage + PhCpuUserUsage) * 100.f, 0);
-    text = PhFormat(format, 1, 0);
-
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhCsColorCpuKernel;
-    PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-    PhDereferenceObject(text);
-
-    if (PhNfpIsTrayIconTransparent())
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    if (PhMaxCpuHistory.Count != 0)
-        maxCpuProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxCpuHistory, 0));
-    else
-        maxCpuProcessId = NULL;
-
-    if (maxCpuProcessId)
-    {
-        if (maxCpuProcessItem = PhReferenceProcessItem(maxCpuProcessId))
-        {
-            PhInitFormatC(&format[0], L'\n');
-            PhInitFormatSR(&format[1], maxCpuProcessItem->ProcessName->sr);
-            PhInitFormatS(&format[2], L": ");
-            PhInitFormatF(&format[3], maxCpuProcessItem->CpuUsage * 100.f, PhMaxPrecisionUnit);
-            PhInitFormatC(&format[4], L'%');
-
-            maxCpuText = PhFormat(format, 5, 0);
-            //maxCpuText = PhFormatString(
-            //    L"\n%s: %.2f%%",
-            //    maxCpuProcessItem->ProcessName->Buffer,
-            //    maxCpuProcessItem->CpuUsage * 100
-            //    );
-            PhDereferenceObject(maxCpuProcessItem);
-        }
-    }
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"CPU usage: "));
-    PhInitFormatF(&format[1], (PhCpuKernelUsage + PhCpuUserUsage) * 100.f, PhMaxPrecisionUnit);
-    PhInitFormatC(&format[2], L'%');
-    if (maxCpuText) PhInitFormatSR(&format[3], maxCpuText->sr);
-    else PhInitFormatC(&format[3], L' ');
-
-    *NewText = PhFormat(format, 4, 0);
-    //*NewText = PhFormatString(L"CPU usage: %.2f%%%s", (PhCpuKernelUsage + PhCpuUserUsage) * 100, PhGetStringOrEmpty(maxCpuText));
-    if (maxCpuText) PhDereferenceObject(maxCpuText);
+    *NewText = PhNfpFormatCpuTip(PhLocalizeString(L"CPU usage: "));
+    PhInitFormatF(&format, (PhCpuKernelUsage + PhCpuUserUsage) * 100.f, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhCsColorCpuKernel, PhNfpIsTrayIconTransparent(), &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
 }
 
 _Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
@@ -2279,100 +1770,17 @@ VOID PhNfpIoUsageTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HANDLE maxIoProcessId;
-    PPH_PROCESS_ITEM maxIoProcessItem;
-    PH_FORMAT format[8];
-    PPH_STRING text;
-    SIZE_T returnLength;
-    WCHAR buffer[PH_INT64_STR_LEN_1];
-    static DOUBLE maxValue = 100000.0 * 1024; // minimum scaling of 100 MB.
-    DOUBLE ioTotal;
+    PH_FORMAT format;
+    static DOUBLE maxValue = 100000.0 * 1024;
+    DOUBLE total = (DOUBLE)PhIoReadDelta.Delta + PhIoWriteDelta.Delta + PhIoOtherDelta.Delta;
 
-    // TODO: Reset maxValue every X amount of time.
+    if (total > maxValue)
+        maxValue = total;
 
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhCsColorIoReadOther;
-
-    ioTotal = (DOUBLE)PhIoReadDelta.Delta + PhIoWriteDelta.Delta + PhIoOtherDelta.Delta;
-    if (maxValue < ioTotal)
-        maxValue = ioTotal;
-
-    PhInitFormatF(&format[0], (FLOAT)(ioTotal / maxValue * 100), 0);
-
-    if (PhFormatToBuffer(format, 1, buffer, sizeof(buffer), &returnLength))
-    {
-        PH_STRINGREF string;
-
-        string.Buffer = buffer;
-        string.Length = returnLength - sizeof(UNICODE_NULL);
-
-        PhDrawTrayIconText(hdc, bits, &drawInfo, &string);
-    }
-    else
-    {
-        text = PhFormat(format, 1, 0);
-        PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-        PhDereferenceObject(text);
-    }
-
-    if (PhNfpIsTrayIconTransparent())
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    if (PhMaxIoHistory.Count != 0)
-        maxIoProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&PhMaxIoHistory, 0));
-    else
-        maxIoProcessId = NULL;
-
-    if (maxIoProcessId)
-        maxIoProcessItem = PhReferenceProcessItem(maxIoProcessId);
-    else
-        maxIoProcessItem = NULL;
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"I/O\nR: "));
-    PhInitFormatSize(&format[1], PhIoReadDelta.Delta);
-    PhInitFormatS(&format[2], PhLocalizeString(L"\nW: "));
-    PhInitFormatSize(&format[3], PhIoWriteDelta.Delta);
-    PhInitFormatS(&format[4], PhLocalizeString(L"\nO: "));
-    PhInitFormatSize(&format[5], PhIoOtherDelta.Delta);
-
-    if (maxIoProcessItem)
-    {
-        PhInitFormatC(&format[6], '\n');
-        PhInitFormatSR(&format[7], maxIoProcessItem->ProcessName->sr);
-    }
-
-    *NewText = PhFormat(format, maxIoProcessItem ? 8 : 6, 128);
-    if (maxIoProcessItem) PhDereferenceObject(maxIoProcessItem);
+    *NewText = PhNfpFormatIoTip();
+    PhInitFormatF(&format, (FLOAT)(total / maxValue * 100), 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhCsColorIoReadOther, PhNfpIsTrayIconTransparent(), &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
 }
 
 _Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
@@ -2384,75 +1792,13 @@ VOID PhNfpCommitTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    FLOAT commitFraction;
-    PH_FORMAT format[5];
-    PPH_STRING text;
-    SIZE_T returnLength;
-    WCHAR buffer[PH_INT64_STR_LEN_1];
+    PH_FORMAT format;
+    FLOAT percent;
 
-    commitFraction = (FLOAT)PhPerfInformation.CommittedPages / PhPerfInformation.CommitLimit * 100.f;
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhCsColorPrivate;
-
-    PhInitFormatF(&format[0], commitFraction, 0);
-
-    if (PhFormatToBuffer(format, 1, buffer, sizeof(buffer), &returnLength))
-    {
-        PH_STRINGREF string;
-
-        string.Buffer = buffer;
-        string.Length = returnLength - sizeof(UNICODE_NULL);
-
-        PhDrawTrayIconText(hdc, bits, &drawInfo, &string);
-    }
-    else
-    {
-        text = PhFormat(format, 1, 0);
-        PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-        PhDereferenceObject(text);
-    }
-
-    if (PhNfpIsTrayIconTransparent())
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"Commit: "));
-    PhInitFormatSize(&format[1], UInt32x32To64(PhPerfInformation.CommittedPages, PAGE_SIZE));
-    PhInitFormatS(&format[2], L" (");
-    PhInitFormatF(&format[3], commitFraction, PhMaxPrecisionUnit);
-    PhInitFormatS(&format[4], L"%)");
-
-    *NewText = PhFormat(format, 5, 0);
+    *NewText = PhNfpFormatCommitTip(&percent);
+    PhInitFormatF(&format, percent, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhCsColorPrivate, PhNfpIsTrayIconTransparent(), &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
 }
 
 _Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
@@ -2464,100 +1810,13 @@ VOID PhNfpPhysicalUsageTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    ULONG_PTR physicalUsage;
-    FLOAT physicalFraction;
-    PH_FORMAT format[5];
-    PPH_STRING text;
-    SIZE_T returnLength;
-    WCHAR buffer[PH_INT64_STR_LEN_1];
+    PH_FORMAT format;
+    FLOAT percent;
 
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhCsColorPhysical;
-
-    physicalUsage = PhSystemBasicInformation.NumberOfPhysicalPages - PhPerfInformation.AvailablePages;
-    physicalFraction = (FLOAT)physicalUsage / PhSystemBasicInformation.NumberOfPhysicalPages;
-
-    PhInitFormatF(&format[0], physicalFraction * 100.f, 0);
-
-    if (PhFormatToBuffer(format, 1, buffer, sizeof(buffer), &returnLength))
-    {
-        PH_STRINGREF string;
-
-        string.Buffer = buffer;
-        string.Length = returnLength - sizeof(UNICODE_NULL);
-
-        PhDrawTrayIconText(hdc, bits, &drawInfo, &string);
-    }
-    else
-    {
-        text = PhFormat(format, 1, 0);
-        PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-        PhDereferenceObject(text);
-    }
-
-    if (PhNfpIsTrayIconTransparent())
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"Physical memory: "));
-    PhInitFormatSize(&format[1], UInt32x32To64(physicalUsage, PAGE_SIZE));
-    PhInitFormatS(&format[2], L" (");
-    PhInitFormatF(&format[3], physicalFraction * 100.f, PhMaxPrecisionUnit);
-    PhInitFormatS(&format[4], L"%)");
-
-    *NewText = PhFormat(format, 5, 96);
-    *NewText = PhFormat(format, 5, 0);
-}
-
-_Function_class_(PH_NF_ICON_UPDATE_CALLBACK)
-VOID PhNfpPlainIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    )
-{
-    static PPH_STRING string = NULL;
-
-    if (!string)
-    {
-        PH_STRINGREF text = PH_STRINGREF_INIT(L"System Informer");
-        string = PhCreateString2(&text);
-    }
-
-    *NewIconOrBitmap = PhGetApplicationIcon(TRUE, PhGetTaskbarDpi());
-    *NewText = PhReferenceObject(string);
-    *Flags = 0;
+    *NewText = PhNfpFormatPhysicalTip(&percent);
+    PhInitFormatF(&format, percent, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhCsColorPhysical, PhNfpIsTrayIconTransparent(), &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
 }
 
 _Success_(return)

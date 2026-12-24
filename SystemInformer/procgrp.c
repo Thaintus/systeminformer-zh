@@ -22,8 +22,10 @@
 
 typedef struct _PHP_APPLICATION_INSTALL
 {
+    PH_STRINGREF Path;
     PPH_STRING Directory;
     PPH_STRING Name;
+    PPH_STRING Key;
 } PHP_APPLICATION_INSTALL, *PPHP_APPLICATION_INSTALL;
 
 typedef struct _PHP_APPLICATION_IDENTITY
@@ -42,21 +44,44 @@ typedef struct _PHP_APPLICATION_GROUP_ENTRY
 } PHP_APPLICATION_GROUP_ENTRY, *PPHP_APPLICATION_GROUP_ENTRY;
 
 // This catalog and the grouping snapshots are owned by the main window thread
-static PPH_LIST PhpApplicationInstalls;
+static PPH_HASHTABLE PhpApplicationInstalls;
 static ULONGLONG PhpApplicationCatalogTick;
 static PPH_LIST PhpApplicationGroupSnapshot;
 static PPH_HASHTABLE PhpApplicationProcessIndex;
 
-static BOOLEAN PhpApplicationPathContains(
-    _In_ PPH_STRING Directory,
-    _In_ PPH_STRING FileName
-    )
+static BOOLEAN NTAPI PhpApplicationInstallEqual(_In_ PVOID A, _In_ PVOID B)
 {
-    SIZE_T length = Directory->Length / sizeof(WCHAR);
+    return PhEqualStringRef(&((PPHP_APPLICATION_INSTALL)A)->Path, &((PPHP_APPLICATION_INSTALL)B)->Path, TRUE);
+}
 
-    return length && FileName->Length > Directory->Length &&
-        FileName->Buffer[length] == L'\\' &&
-        _wcsnicmp(Directory->Buffer, FileName->Buffer, length) == 0;
+static ULONG NTAPI PhpApplicationInstallHash(_In_ PVOID Entry)
+{
+    return PhHashStringRefEx(&((PPHP_APPLICATION_INSTALL)Entry)->Path, TRUE, PH_STRING_HASH_X65599);
+}
+
+static VOID PhpAddApplicationInstall(_In_ PPH_STRING Directory, _In_ PPH_STRING Name)
+{
+    PHP_APPLICATION_INSTALL entry = { 0 };
+    PPHP_APPLICATION_INSTALL install;
+
+    entry.Path = Directory->sr;
+    install = PhAddEntryHashtable(PhpApplicationInstalls, &entry);
+    if (install)
+    {
+        install->Directory = PhReferenceObject(Directory);
+        install->Name = PhReferenceObject(Name);
+        install->Key = PhConcatStrings2(L"install:", Directory->Buffer);
+    }
+}
+
+static PH_STRINGREF PhpApplicationBaseName(_In_ PPH_STRING Path)
+{
+    PH_STRINGREF directory;
+    PH_STRINGREF name;
+
+    if (!PhSplitStringRefAtLastChar(&Path->sr, OBJ_NAME_PATH_SEPARATOR, &directory, &name))
+        return Path->sr;
+    return name;
 }
 
 static BOOLEAN PhpIsBroadApplicationDirectory(_In_ PPH_STRING Directory)
@@ -68,20 +93,18 @@ static BOOLEAN PhpIsBroadApplicationDirectory(_In_ PPH_STRING Directory)
         L"Programs", L"Applications", L"Apps", L"Tools", L"Downloads", L"Desktop",
         L"Documents", L"Temp", L"bin"
     };
-    PPH_STRING name;
-    BOOLEAN broad = Directory->Length <= 3 * sizeof(WCHAR);
+    PH_STRINGREF name;
 
-    name = PhGetBaseName(Directory);
+    if (Directory->Length <= 3 * sizeof(WCHAR))
+        return TRUE;
+
+    name = PhpApplicationBaseName(Directory);
     for (ULONG i = 0; i < RTL_NUMBER_OF(broadNames); i++)
     {
-        if (PhEqualString2(name, broadNames[i], TRUE))
-        {
-            broad = TRUE;
-            break;
-        }
+        if (PhEqualStringRef2(&name, broadNames[i], TRUE))
+            return TRUE;
     }
-    PhDereferenceObject(name);
-    return broad;
+    return FALSE;
 }
 
 static PPH_STRING PhpNormalizeApplicationDirectory(_In_ PPH_STRING Value)
@@ -191,19 +214,9 @@ static BOOLEAN NTAPI PhpEnumerateApplicationInstall(
     }
 
     if (directory && !PhIsNullOrEmptyString(name))
-    {
-        PPHP_APPLICATION_INSTALL install = PhAllocate(sizeof(PHP_APPLICATION_INSTALL));
-
-        install->Directory = directory;
-        install->Name = name;
-        PhAddItemList((PPH_LIST)Context, install);
-    }
-    else
-    {
-        PhClearReference(&directory);
-        PhClearReference(&name);
-    }
-
+        PhpAddApplicationInstall(directory, name);
+    PhClearReference(&directory);
+    PhClearReference(&name);
     NtClose(keyHandle);
     return TRUE;
 }
@@ -213,13 +226,15 @@ VOID PhInvalidateApplicationGroupCatalog(VOID)
     PhInvalidateApplicationGroupSnapshot();
     if (PhpApplicationInstalls)
     {
-        for (ULONG i = 0; i < PhpApplicationInstalls->Count; i++)
-        {
-            PPHP_APPLICATION_INSTALL install = PhpApplicationInstalls->Items[i];
+        PH_HASHTABLE_ENUM_CONTEXT enumerator;
+        PPHP_APPLICATION_INSTALL install;
 
+        PhBeginEnumHashtable(PhpApplicationInstalls, &enumerator);
+        while (install = PhNextEnumHashtable(&enumerator))
+        {
             PhDereferenceObject(install->Directory);
             PhDereferenceObject(install->Name);
-            PhFree(install);
+            PhDereferenceObject(install->Key);
         }
         PhClearReference(&PhpApplicationInstalls);
     }
@@ -237,7 +252,8 @@ static VOID PhpRefreshApplicationGroupCatalog(VOID)
         return;
 
     PhInvalidateApplicationGroupCatalog();
-    PhpApplicationInstalls = PhCreateList(64);
+    PhpApplicationInstalls = PhCreateHashtable(sizeof(PHP_APPLICATION_INSTALL),
+        PhpApplicationInstallEqual, PhpApplicationInstallHash, 64);
     for (ULONG i = 0; i < RTL_NUMBER_OF(roots); i++)
     {
         for (ULONG j = 0; j < RTL_NUMBER_OF(views); j++)
@@ -246,7 +262,7 @@ static VOID PhpRefreshApplicationGroupCatalog(VOID)
 
             if (NT_SUCCESS(PhOpenKeyZ(&keyHandle, KEY_ENUMERATE_SUB_KEYS | views[j], roots[i], uninstallKey, 0)))
             {
-                PhEnumerateKey(keyHandle, KeyBasicInformation, PhpEnumerateApplicationInstall, PhpApplicationInstalls);
+                PhEnumerateKey(keyHandle, KeyBasicInformation, PhpEnumerateApplicationInstall, NULL);
                 NtClose(keyHandle);
             }
         }
@@ -254,7 +270,7 @@ static VOID PhpRefreshApplicationGroupCatalog(VOID)
     PhpApplicationCatalogTick = tick;
 }
 
-static BOOLEAN PhpIsApplicationHelperDirectory(_In_ PPH_STRING Name)
+static BOOLEAN PhpIsApplicationHelperDirectory(_In_ PCPH_STRINGREF Name)
 {
     static PCWSTR helperNames[] =
     {
@@ -267,7 +283,7 @@ static BOOLEAN PhpIsApplicationHelperDirectory(_In_ PPH_STRING Name)
 
     for (ULONG i = 0; i < RTL_NUMBER_OF(helperNames); i++)
     {
-        if (PhEqualString2(Name, helperNames[i], TRUE))
+        if (PhEqualStringRef2(Name, helperNames[i], TRUE))
             return TRUE;
     }
     if (_wcsnicmp(Name->Buffer, L"app-", 4) == 0)
@@ -286,17 +302,21 @@ static BOOLEAN PhpIsApplicationHelperDirectory(_In_ PPH_STRING Name)
 
 static PPHP_APPLICATION_INSTALL PhpFindApplicationInstall(_In_ PPH_STRING FileName)
 {
-    PPHP_APPLICATION_INSTALL install = NULL;
+    PHP_APPLICATION_INSTALL lookup = { 0 };
+    PH_STRINGREF name;
+    PPHP_APPLICATION_INSTALL install;
 
-    for (ULONG i = 0; i < PhpApplicationInstalls->Count; i++)
+    // Probe whole ancestors, deepest first. A sibling with the same prefix
+    // cannot match and duplicate registrations retain the first catalog entry.
+    lookup.Path = FileName->sr;
+    while (PhSplitStringRefAtLastChar(&lookup.Path, OBJ_NAME_PATH_SEPARATOR, &lookup.Path, &name))
     {
-        PPHP_APPLICATION_INSTALL candidate = PhpApplicationInstalls->Items[i];
-
-        if ((!install || candidate->Directory->Length > install->Directory->Length) &&
-            PhpApplicationPathContains(candidate->Directory, FileName))
-            install = candidate;
+        if (lookup.Path.Length <= 3 * sizeof(WCHAR))
+            break;
+        if (install = PhFindEntryHashtable(PhpApplicationInstalls, &lookup))
+            return install;
     }
-    return install;
+    return NULL;
 }
 
 static PPHP_APPLICATION_INSTALL PhpFindHostedServiceApplication(_In_ PPH_PROCESS_ITEM Item)
@@ -415,7 +435,7 @@ static VOID PhpSetSharedHostDisplayIdentity(
 {
     PPH_STRING fileName;
     PPH_STRING sid;
-    PPH_STRING name;
+    PH_STRINGREF name;
 
     if (!Item->Sid || !(fileName = PhpGetSharedHostImagePath(Item->FileName)))
         return;
@@ -428,9 +448,8 @@ static VOID PhpSetSharedHostDisplayIdentity(
     // This is a display bucket, not evidence of application ownership
     PhMoveReference(&Identity->Key, PhFormatString(L"host-image:%lu:%s:%s",
         Item->SessionId, sid->Buffer, fileName->Buffer));
-    name = PhGetBaseName(fileName);
-    PhMoveReference(&Identity->Name, PhFormatString(PhLocalizeString(L"%s (shared host)"), name->Buffer));
-    PhDereferenceObject(name);
+    name = PhpApplicationBaseName(fileName);
+    PhMoveReference(&Identity->Name, PhFormatString(PhLocalizeString(L"%s (shared host)"), name.Buffer));
     PhDereferenceObject(sid);
     PhDereferenceObject(fileName);
 }
@@ -481,7 +500,7 @@ static VOID PhpGetApplicationIdentity(
                 install = PhpFindHostedServiceApplication(Item);
                 if (install)
                 {
-                    PhMoveReference(&Identity->Key, PhConcatStrings2(L"install:", install->Directory->Buffer));
+                    PhSwapReference(&Identity->Key, install->Key);
                     PhSwapReference(&Identity->Name, install->Name);
                     Identity->Directory = PhReferenceObject(install->Directory);
                     Identity->SharedHost = FALSE;
@@ -493,13 +512,6 @@ static VOID PhpGetApplicationIdentity(
         }
     }
 
-    fileName = PhGetFileName(Item->FileName);
-    PhGetSystemRoot(&systemRoot);
-    if (fileName->Length > systemRoot.Length &&
-        _wcsnicmp(fileName->Buffer, systemRoot.Buffer, systemRoot.Length / sizeof(WCHAR)) == 0 &&
-        fileName->Buffer[systemRoot.Length / sizeof(WCHAR)] == L'\\')
-        systemImage = TRUE;
-
     if (!PhIsNullOrEmptyString(Item->PackageFullName))
     {
         PhMoveReference(&Identity->Key, PhConcatStrings2(L"package:", Item->PackageFullName->Buffer));
@@ -508,14 +520,16 @@ static VOID PhpGetApplicationIdentity(
         goto Cleanup;
     }
 
-    if (!systemImage)
-    {
-        install = PhpFindApplicationInstall(fileName);
-    }
+    fileName = PhGetFileName(Item->FileName);
+    PhGetSystemRoot(&systemRoot);
+    if (fileName->Length > systemRoot.Length &&
+        _wcsnicmp(fileName->Buffer, systemRoot.Buffer, systemRoot.Length / sizeof(WCHAR)) == 0 &&
+        fileName->Buffer[systemRoot.Length / sizeof(WCHAR)] == L'\\')
+        systemImage = TRUE;
 
-    if (install)
+    if (!systemImage && (install = PhpFindApplicationInstall(fileName)))
     {
-        PhMoveReference(&Identity->Key, PhConcatStrings2(L"install:", install->Directory->Buffer));
+        PhSwapReference(&Identity->Key, install->Key);
         PhSwapReference(&Identity->Name, install->Name);
         Identity->Directory = PhReferenceObject(install->Directory);
         goto Cleanup;
@@ -529,18 +543,17 @@ static VOID PhpGetApplicationIdentity(
         product = Item->VersionInfo.ProductName;
     }
 
-    directory = PhGetBaseDirectory(fileName);
-    if (!systemImage && directory && !PhIsNullOrEmptyString(product) &&
+    if (!systemImage)
+        directory = PhGetBaseDirectory(fileName);
+    if (directory && !PhIsNullOrEmptyString(product) &&
         !PhIsNullOrEmptyString(Item->VersionInfo.CompanyName))
     {
         for (ULONG depth = 0; depth < 8; depth++)
         {
-            PPH_STRING name = PhGetBaseName(directory);
-            BOOLEAN helper = PhpIsApplicationHelperDirectory(name);
+            PH_STRINGREF name = PhpApplicationBaseName(directory);
             PPH_STRING parent;
 
-            PhDereferenceObject(name);
-            if (!helper)
+            if (!PhpIsApplicationHelperDirectory(&name))
                 break;
             parent = PhGetBaseDirectory(directory);
             if (!parent || PhpIsBroadApplicationDirectory(parent))
@@ -557,7 +570,8 @@ static VOID PhpGetApplicationIdentity(
                 Item->VersionInfo.CompanyName->Length, Item->VersionInfo.CompanyName->Buffer,
                 product->Length, product->Buffer));
             PhSwapReference(&Identity->Name, product);
-            Identity->Directory = PhReferenceObject(directory);
+            Identity->Directory = directory;
+            directory = NULL;
             goto Cleanup;
         }
     }
@@ -566,8 +580,8 @@ static VOID PhpGetApplicationIdentity(
     PhMoveReference(&Identity->Key, PhConcatStrings2(L"image:", fileName->Buffer));
     if (!systemImage && !PhIsNullOrEmptyString(Item->VersionInfo.FileDescription))
         PhSwapReference(&Identity->Name, Item->VersionInfo.FileDescription);
-    if (!systemImage && directory)
-        Identity->Directory = PhReferenceObject(directory);
+    Identity->Directory = directory;
+    directory = NULL;
 
 Cleanup:
     if (!Identity->Key)

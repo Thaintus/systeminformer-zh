@@ -958,6 +958,9 @@ NTSTATUS PhNsiAllocateAndGetTable(
             StaticEntrySize,
             &count);
 
+        if (NT_SUCCESS(status) && count > capacity)
+            status = STATUS_BUFFER_OVERFLOW;
+
         if (status == STATUS_BUFFER_OVERFLOW && attempt + 1 < PH_NSI_ENUMERATION_MAX_ATTEMPTS)
         {
             PhNsiFreeTable(keyBuffer, rwBuffer, rodBuffer, rosBuffer);
@@ -1099,6 +1102,9 @@ NTSTATUS PhNsiAllocateAndGetPersistentDataWithMaskTable(
             ParameterDataEntrySize,
             &count
             );
+
+        if (NT_SUCCESS(status) && count > capacity)
+            status = STATUS_BUFFER_OVERFLOW;
 
         if (status == STATUS_BUFFER_OVERFLOW && attempt + 1 < PH_NSI_ENUMERATION_MAX_ATTEMPTS)
         {
@@ -7151,7 +7157,6 @@ NTSTATUS PhGetMulticastIpAddressTable(
  * \param HeaderSize The offset of the row array in the table (FIELD_OFFSET(<table>, table)).
  * \param RowCount The number of rows.
  * \param RowSize The size, in bytes, of each row.
- * \param IncludeOneEntry TRUE to include one additional row.
  * \param Size Receives the table size, in bytes.
  * \return STATUS_SUCCESS on success, or the arithmetic failure status.
  * \sa https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-freemibtable
@@ -7160,21 +7165,16 @@ static NTSTATUS PhpNetioMibSizeofTable(
     _In_ ULONG HeaderSize,
     _In_ ULONG RowCount,
     _In_ ULONG RowSize,
-    _In_ BOOLEAN IncludeOneEntry,
     _Out_ PULONG Size
     )
 {
-    ULONG64 rows;
     ULONG64 tableSize;
 
     if (!Size)
         return STATUS_INVALID_PARAMETER;
 
-    rows = (ULONG64)RowCount + (IncludeOneEntry ? 1 : 0);
-    if (rows > MAXULONG)
-        return STATUS_INTEGER_OVERFLOW;
+    tableSize = (ULONG64)HeaderSize + (ULONG64)RowCount * RowSize;
 
-    tableSize = (ULONG64)HeaderSize + rows * RowSize;
     if (tableSize > MAXULONG)
         return STATUS_INTEGER_OVERFLOW;
 
@@ -7207,7 +7207,7 @@ static NTSTATUS PhpNetioMibCheckTableBufferSize(
     if (!SizePointer)
         return STATUS_INVALID_PARAMETER;
 
-    status = PhpNetioMibSizeofTable(HeaderSize, RowCount, RowSize, FALSE, &requiredSize);
+    status = PhpNetioMibSizeofTable(HeaderSize, RowCount, RowSize, &requiredSize);
 
     if (!NT_SUCCESS(status))
         return status;
@@ -7226,7 +7226,7 @@ static NTSTATUS PhpNetioMibCheckTableBufferSize(
  * Determines whether a buffer can hold the specified rows without overflow.
  *
  * \param HeaderSize The offset of the row array in the table (FIELD_OFFSET(<table>, table)).
- * \param RowCount The number of rows already in the table.
+ * \param RowCount The total number of rows to fit.
  * \param RowSize The size, in bytes, of each row.
  * \param BufferSize The size, in bytes, of the buffer.
  * \return STATUS_SUCCESS if the rows fit, STATUS_BUFFER_TOO_SMALL if they do not, or an arithmetic failure status.
@@ -7242,7 +7242,7 @@ static NTSTATUS PhpNetioMibTableHasCapacity(
     NTSTATUS status;
     ULONG requiredSize;
 
-    status = PhpNetioMibSizeofTable(HeaderSize, RowCount, RowSize, TRUE, &requiredSize);
+    status = PhpNetioMibSizeofTable(HeaderSize, RowCount, RowSize, &requiredSize);
     if (!NT_SUCCESS(status))
         return status;
 
@@ -7423,8 +7423,6 @@ static NTSTATUS PhpGetTcpTableInternal(
     NSI_TCP_STATUS_ROW* statusTable = NULL;
     NSI_TCP_OWNER_ROW* ownerTable = NULL;
     ULONG count = 0;
-    ULONG errorCount = 0;
-    ULONG requiredSize = 0;
     PMIB_TCPTABLE tcpTable;
 
     if (!SizePointer)
@@ -7471,18 +7469,11 @@ static NTSTATUS PhpGetTcpTableInternal(
     if (!NT_SUCCESS(status))
         return status;
 
-    status = PhpNetioMibSizeofTable(headerSize, count, rowSize, FALSE, &requiredSize);
+    status = PhpNetioMibCheckTableBufferSize(headerSize, count, rowSize, TcpTable, SizePointer);
     if (!NT_SUCCESS(status))
     {
         PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
         return status;
-    }
-
-    if (!TcpTable || *SizePointer < requiredSize)
-    {
-        *SizePointer = requiredSize;
-        PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
-        return STATUS_BUFFER_TOO_SMALL;
     }
 
     tcpTable = (PMIB_TCPTABLE)TcpTable;
@@ -7509,23 +7500,6 @@ static NTSTATUS PhpGetTcpTableInternal(
             if (statusTable[i].State == MIB_TCP_STATE_LISTEN)
                 continue;
             break;
-        }
-
-        status = PhpNetioMibTableHasCapacity(
-            headerSize,
-            tcpTable->dwNumEntries + 1,
-            rowSize,
-            *SizePointer
-            );
-        if (!NT_SUCCESS(status))
-        {
-            if (status != STATUS_BUFFER_TOO_SMALL)
-            {
-                PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
-                return status;
-            }
-            errorCount++;
-            continue;
         }
 
         switch (OwnerClass)
@@ -7603,22 +7577,8 @@ static NTSTATUS PhpGetTcpTableInternal(
 
     PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
 
-    status = PhpNetioMibSizeofTable(
-        headerSize,
-        errorCount + tcpTable->dwNumEntries,
-        rowSize,
-        errorCount != 0,
-        &requiredSize
-        );
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    *SizePointer = requiredSize;
-
-    if (errorCount)
-        return STATUS_BUFFER_TOO_SMALL;
+    // The entire input fit before filtering, so the output can only be smaller.
+    *SizePointer = headerSize + tcpTable->dwNumEntries * rowSize;
 
     return STATUS_SUCCESS;
 }
@@ -8043,8 +8003,6 @@ static NTSTATUS PhpGetTcp6TableInternal(
     NSI_TCP_STATUS_ROW* statusTable = NULL;
     NSI_TCP_OWNER_ROW* ownerTable = NULL;
     ULONG count = 0;
-    ULONG errorCount = 0;
-    ULONG requiredSize = 0;
     PMIB_TCP6TABLE tcp6Table;
 
     if (!SizePointer)
@@ -8075,7 +8033,7 @@ static NTSTATUS PhpGetTcp6TableInternal(
     status = PhNsiAllocateAndGetTable(
         NsiActive,
         &NPI_MS_TCP_MODULEID,
-        NsiTcpObjectBoundEndpoint,
+        NsiTcpObjectAllConnections,
         &keyTable,
         sizeof(NSI_TCP_KEY_ROW),
         NULL,
@@ -8091,18 +8049,11 @@ static NTSTATUS PhpGetTcp6TableInternal(
     if (!NT_SUCCESS(status))
         return status;
 
-    status = PhpNetioMibSizeofTable(headerSize, count, rowSize, FALSE, &requiredSize);
+    status = PhpNetioMibCheckTableBufferSize(headerSize, count, rowSize, TcpTable, SizePointer);
     if (!NT_SUCCESS(status))
     {
         PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
         return status;
-    }
-
-    if (!TcpTable || *SizePointer < requiredSize)
-    {
-        *SizePointer = requiredSize;
-        PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
-        return STATUS_BUFFER_TOO_SMALL;
     }
 
     tcp6Table = (PMIB_TCP6TABLE)TcpTable;
@@ -8134,23 +8085,6 @@ static NTSTATUS PhpGetTcp6TableInternal(
             if (statusTable[i].State == MIB_TCP_STATE_LISTEN)
                 continue;
             break;
-        }
-
-        status = PhpNetioMibTableHasCapacity(
-            headerSize,
-            tcp6Table->dwNumEntries + 1,
-            rowSize,
-            *SizePointer
-            );
-        if (!NT_SUCCESS(status))
-        {
-            if (status != STATUS_BUFFER_TOO_SMALL)
-            {
-                PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
-                return status;
-            }
-            errorCount++;
-            continue;
         }
 
         switch (OwnerClass)
@@ -8228,22 +8162,8 @@ static NTSTATUS PhpGetTcp6TableInternal(
 
     PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
 
-    status = PhpNetioMibSizeofTable(
-        headerSize,
-        errorCount + tcp6Table->dwNumEntries,
-        rowSize,
-        errorCount != 0,
-        &requiredSize
-        );
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    *SizePointer = requiredSize;
-
-    if (errorCount)
-        return STATUS_BUFFER_TOO_SMALL;
+    // The entire input fit before filtering, so the output can only be smaller.
+    *SizePointer = headerSize + tcp6Table->dwNumEntries * rowSize;
 
     return STATUS_SUCCESS;
 }
@@ -8273,8 +8193,6 @@ static NTSTATUS PhGetUdp6TableInternal(
     PNSI_UDP_KEY_ROW keyTable = NULL;
     PNSI_UDP_OWNER_ROW ownerTable = NULL;
     ULONG count = 0;
-    ULONG errorCount = 0;
-    ULONG requiredSize = 0;
     PMIB_UDP6TABLE udp6Table;
 
     if (!SizePointer)
@@ -8317,18 +8235,11 @@ static NTSTATUS PhGetUdp6TableInternal(
     if (!NT_SUCCESS(status))
         return status;
 
-    status = PhpNetioMibSizeofTable(headerSize, count, rowSize, FALSE, &requiredSize);
+    status = PhpNetioMibCheckTableBufferSize(headerSize, count, rowSize, UdpTable, SizePointer);
     if (!NT_SUCCESS(status))
     {
         PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
         return status;
-    }
-
-    if (!UdpTable || *SizePointer < requiredSize)
-    {
-        *SizePointer = requiredSize;
-        PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
-        return STATUS_BUFFER_TOO_SMALL;
     }
 
     udp6Table = (PMIB_UDP6TABLE)UdpTable;
@@ -8343,23 +8254,6 @@ static NTSTATUS PhGetUdp6TableInternal(
 
         if (IN6_IS_ADDR_V4MAPPED(&key->LocalAddressV6))
         {
-            continue;
-        }
-
-        status = PhpNetioMibTableHasCapacity(
-            headerSize,
-            udp6Table->dwNumEntries + 1,
-            rowSize,
-            *SizePointer
-            );
-        if (!NT_SUCCESS(status))
-        {
-            if (status != STATUS_BUFFER_TOO_SMALL)
-            {
-                PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
-                return status;
-            }
-            errorCount++;
             continue;
         }
 
@@ -8409,22 +8303,8 @@ static NTSTATUS PhGetUdp6TableInternal(
 
     PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
 
-    status = PhpNetioMibSizeofTable(
-        headerSize,
-        errorCount + udp6Table->dwNumEntries,
-        rowSize,
-        errorCount != 0,
-        &requiredSize
-        );
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    *SizePointer = requiredSize;
-
-    if (errorCount)
-        return STATUS_BUFFER_TOO_SMALL;
+    // The entire input fit before filtering, so the output can only be smaller.
+    *SizePointer = headerSize + udp6Table->dwNumEntries * rowSize;
 
     return STATUS_SUCCESS;
 }
@@ -8454,8 +8334,6 @@ static NTSTATUS PhGetUdpTableInternal(
     PNSI_UDP_KEY_ROW keyTable = NULL;
     PNSI_UDP_OWNER_ROW ownerTable = NULL;
     ULONG count = 0;
-    ULONG errorCount = 0;
-    ULONG requiredSize = 0;
     PMIB_UDPTABLE udpTable;
 
     if (!SizePointer)
@@ -8498,18 +8376,11 @@ static NTSTATUS PhGetUdpTableInternal(
     if (!NT_SUCCESS(status))
         return status;
 
-    status = PhpNetioMibSizeofTable(headerSize, count, rowSize, FALSE, &requiredSize);
+    status = PhpNetioMibCheckTableBufferSize(headerSize, count, rowSize, UdpTable, SizePointer);
     if (!NT_SUCCESS(status))
     {
         PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
         return status;
-    }
-
-    if (!UdpTable || *SizePointer < requiredSize)
-    {
-        *SizePointer = requiredSize;
-        PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
-        return STATUS_BUFFER_TOO_SMALL;
     }
 
     udpTable = (PMIB_UDPTABLE)UdpTable;
@@ -8521,23 +8392,6 @@ static NTSTATUS PhGetUdpTableInternal(
 
         if (key->AddressFamily != AF_INET)
             continue;
-
-        status = PhpNetioMibTableHasCapacity(
-            headerSize,
-            udpTable->dwNumEntries + 1,
-            rowSize,
-            *SizePointer
-            );
-        if (!NT_SUCCESS(status))
-        {
-            if (status != STATUS_BUFFER_TOO_SMALL)
-            {
-                PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
-                return status;
-            }
-            errorCount++;
-            continue;
-        }
 
         switch (TableClass)
         {
@@ -8582,22 +8436,8 @@ static NTSTATUS PhGetUdpTableInternal(
 
     PhNsiFreeTable(keyTable, NULL, NULL, ownerTable);
 
-    status = PhpNetioMibSizeofTable(
-        headerSize,
-        errorCount + udpTable->dwNumEntries,
-        rowSize,
-        errorCount != 0,
-        &requiredSize
-        );
-    if (!NT_SUCCESS(status))
-    {
-        return status;
-    }
-
-    *SizePointer = requiredSize;
-
-    if (errorCount)
-        return STATUS_BUFFER_TOO_SMALL;
+    // The entire input fit before filtering, so the output can only be smaller.
+    *SizePointer = headerSize + udpTable->dwNumEntries * rowSize;
 
     return STATUS_SUCCESS;
 }
@@ -9851,7 +9691,6 @@ NTSTATUS PhGetTcp6Table(
             FIELD_OFFSET(MIB_TCP6TABLE, table),
             errorCount + TcpTable->dwNumEntries,
             sizeof(MIB_TCP6ROW),
-            errorCount != 0,
             &requiredSize
             );
         if (NT_SUCCESS(status))
@@ -9983,7 +9822,6 @@ NTSTATUS PhGetTcp6Table2(
             FIELD_OFFSET(MIB_TCP6TABLE2, table),
             errorCount + TcpTable->dwNumEntries,
             sizeof(MIB_TCP6ROW2),
-            errorCount != 0,
             &requiredSize
             );
         if (NT_SUCCESS(status))
@@ -10108,7 +9946,6 @@ NTSTATUS PhGetUdp6Table(
             FIELD_OFFSET(MIB_UDP6TABLE, table),
             errorCount + Udp6Table->dwNumEntries,
             sizeof(MIB_UDP6ROW),
-            errorCount != 0,
             &requiredSize
             );
         if (NT_SUCCESS(status))
@@ -11831,7 +11668,7 @@ NTSTATUS PhGetIfStackTable(
         {
             dwBytes = 0;
 
-            status = PhpNetioMibSizeofTable(FIELD_OFFSET(MIB_IFSTACK_TABLE, Table), count, sizeof(MIB_IFSTACK_ROW), FALSE, &dwBytes);
+            status = PhpNetioMibSizeofTable(FIELD_OFFSET(MIB_IFSTACK_TABLE, Table), count, sizeof(MIB_IFSTACK_ROW), &dwBytes);
             if (NT_SUCCESS(status))
             {
                 memory = PhAllocateSafe(dwBytes);
@@ -15992,25 +15829,6 @@ NTSTATUS NTAPI PhCloseGetIPPhysicalInterfaceForDestination(
 }
 
 /**
- * Sort routine that orders MIB_TCPROW2 entries by local and remote endpoint.
- *
- * \param Context Unused.
- * \param Row1 The first row.
- * \param Row2 The second row.
- * \return A negative, zero or positive value.
- * \sa https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/qsort-s
- */
-static int __cdecl PhpCompareMibTcpRow2(
-    _In_opt_ PVOID Context,
-    _In_ const void* Row1,
-    _In_ const void* Row2
-    )
-{
-    // CompareMibTcpRow: local address/port, remote address/port.
-    return memcmp(&((PMIB_TCPROW2)Row1)->dwLocalAddr, &((PMIB_TCPROW2)Row2)->dwLocalAddr, sizeof(ULONG) * 4);
-}
-
-/**
  * Sort routine that orders MIB_TCP6ROW2 entries by local and remote endpoint.
  *
  * \param Context Unused.
@@ -16029,149 +15847,7 @@ static int __cdecl PhpCompareMibTcp6Row2(
     return memcmp(Row1, Row2, FIELD_OFFSET(MIB_TCP6ROW2, State));
 }
 
-/**
- * Builds a table of the TCP endpoints that are bound but not connected or listening.
- *
- * \param Family The address family (AF_INET, AF_INET6 or AF_UNSPEC).
- * \param Table Receives the allocated table. Free it with RtlFreeHeap.
- * \return An NTSTATUS value; use NT_SUCCESS() to check for success.
- * \sa https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-gettcptable2
- * \sa https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-gettcp6table2
- */
-static NTSTATUS PhpAllocateAndGetBoundTcpTable(
-    _In_ ADDRESS_FAMILY Family,
-    _Out_ PVOID* Table
-    )
-{
-    NTSTATUS status;
-    NSI_TCP_KEY_ROW* keyTable = NULL;
-    NSI_TCP_STATUS_ROW* statusTable = NULL;
-    NSI_TCP_OWNER_ROW* ownerTable = NULL;
-    ULONG count = 0;
-    ULONG numberOfEntries = 0;
-    SIZE_T tableSize;
-    PVOID table;
-
-    *Table = NULL;
-
-    status = PhNsiAllocateAndGetTable(
-        NsiActive,
-        &NPI_MS_TCP_MODULEID,
-        NsiTcpObjectBoundEndpoint,
-        &keyTable,
-        sizeof(NSI_TCP_KEY_ROW),
-        NULL,
-        0,
-        &statusTable,
-        sizeof(NSI_TCP_STATUS_ROW),
-        &ownerTable,
-        sizeof(NSI_TCP_OWNER_ROW),
-        &count,
-        0
-        );
-
-    if (!NT_SUCCESS(status))
-        return status;
-
-    if (Family == AF_INET)
-        tableSize = FIELD_OFFSET(MIB_TCPTABLE2, table) + sizeof(MIB_TCPROW2) * (SIZE_T)max(count, 1);
-    else
-        tableSize = FIELD_OFFSET(MIB_TCP6TABLE2, table) + sizeof(MIB_TCP6ROW2) * (SIZE_T)max(count, 1);
-
-    if (!(table = PhAllocateZeroSafe(tableSize)))
-    {
-        PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
-        return STATUS_NO_MEMORY;
-    }
-
-    for (ULONG i = 0; i < count; i++)
-    {
-        NSI_TCP_KEY_ROW* key = &keyTable[i];
-
-        if (Family == AF_INET)
-        {
-            PMIB_TCPROW2 row;
-            ULONG localAddress;
-            ULONG remoteAddress;
-
-            if (key->LocalAddress.si_family == AF_INET)
-            {
-                localAddress = key->LocalAddress.Ipv4.sin_addr.s_addr;
-                remoteAddress = key->RemoteAddress.Ipv4.sin_addr.s_addr;
-            }
-            else if (key->LocalAddress.si_family == AF_INET6 && (
-                IN6_IS_ADDR_V4MAPPED(&key->LocalAddress.Ipv6.sin6_addr) ||
-                (ownerTable[i].DualMode && IN6_IS_ADDR_UNSPECIFIED(&key->LocalAddress.Ipv6.sin6_addr))
-                ))
-            {
-                // IPv4-mapped endpoint, or a dual-mode IPv6 wildcard socket (listed as 0.0.0.0).
-                localAddress = *(PULONG)&key->LocalAddress.Ipv6.sin6_addr.u.Byte[12];
-                remoteAddress = *(PULONG)&key->RemoteAddress.Ipv6.sin6_addr.u.Byte[12];
-            }
-            else
-            {
-                continue;
-            }
-
-            row = &((PMIB_TCPTABLE2)table)->table[numberOfEntries++];
-            RtlZeroMemory(row, sizeof(MIB_TCPROW2));
-            row->dwState = statusTable[i].State;
-            row->dwLocalAddr = localAddress;
-            row->dwLocalPort = key->LocalAddress.Ipv4.sin_port;
-            row->dwRemoteAddr = remoteAddress;
-            row->dwRemotePort = key->RemoteAddress.Ipv4.sin_port;
-            row->dwOwningPid = ownerTable[i].OwningPid;
-            row->dwOffloadState = statusTable[i].OffloadState;
-        }
-        else
-        {
-            PMIB_TCP6ROW2 row;
-
-            if (key->LocalAddress.si_family != AF_INET6 || IN6_IS_ADDR_V4MAPPED(&key->LocalAddress.Ipv6.sin6_addr))
-                continue;
-
-            row = &((PMIB_TCP6TABLE2)table)->table[numberOfEntries++];
-            RtlZeroMemory(row, sizeof(MIB_TCP6ROW2));
-            row->LocalAddr = key->LocalAddress.Ipv6.sin6_addr;
-            row->dwLocalScopeId = key->LocalAddress.Ipv6.sin6_scope_id;
-            row->dwLocalPort = key->LocalAddress.Ipv6.sin6_port;
-            row->RemoteAddr = key->RemoteAddress.Ipv6.sin6_addr;
-            row->dwRemoteScopeId = key->RemoteAddress.Ipv6.sin6_scope_id;
-            row->dwRemotePort = key->RemoteAddress.Ipv6.sin6_port;
-            row->State = statusTable[i].State;
-            row->dwOwningPid = ownerTable[i].OwningPid;
-            row->dwOffloadState = statusTable[i].OffloadState;
-        }
-    }
-
-    PhNsiFreeTable(keyTable, NULL, statusTable, ownerTable);
-
-    // InternalGetTable always requests a sorted table.
-    // N.B. This is the only write of dwNumEntries and the heap block is not zeroed.
-
-    if (Family == AF_INET)
-    {
-        ((PMIB_TCPTABLE2)table)->dwNumEntries = numberOfEntries;
-
-        //if (numberOfEntries > 1)
-        //{
-        //    qsort_s(((PMIB_TCPTABLE2)table)->table, numberOfEntries, sizeof(MIB_TCPROW2), PhpCompareMibTcpRow2, NULL);
-        //}
-    }
-    else
-    {
-        ((PMIB_TCP6TABLE2)table)->dwNumEntries = numberOfEntries;
-
-        //if (numberOfEntries > 1)
-        //{
-        //    qsort_s(((PMIB_TCP6TABLE2)table)->table, numberOfEntries, sizeof(MIB_TCP6ROW2), PhpCompareMibTcp6Row2, NULL);
-        //}
-    }
-
-    *Table = table;
-    return STATUS_SUCCESS;
-}
-
+#ifdef PHLIB_IPHLPAPI
 /**
  * Retrieves the IPv4 TCP endpoints that are bound but not connected or listening.
  *
@@ -16183,7 +15859,6 @@ NTSTATUS WINAPI PhInternalGetBoundTcpEndpointTable(
     _Outptr_ PMIB_TCPTABLE2* BoundTcpTable
     )
 {
-#ifdef PHLIB_IPHLPAPI
     ULONG error;
 
     PhpInitializeIphlpapiImports();
@@ -16194,17 +15869,6 @@ NTSTATUS WINAPI PhInternalGetBoundTcpEndpointTable(
     error = GetBoundTcpEndpointTable_I(BoundTcpTable, PhHeapHandle, 0);
 
     return PhNetioDosErrorToNtStatus(error);
-#else
-    NTSTATUS status;
-    PVOID table;
-
-    status = PhpAllocateAndGetBoundTcpTable(AF_INET, &table);
-
-    if (NT_SUCCESS(status))
-        *BoundTcpTable = table;
-
-    return status;
-#endif
 }
 
 /**
@@ -16218,7 +15882,6 @@ NTSTATUS WINAPI PhInternalGetBoundTcp6EndpointTable(
     _Outptr_ PMIB_TCP6TABLE2* BoundTcpTable
     )
 {
-#ifdef PHLIB_IPHLPAPI
     ULONG error;
 
     PhpInitializeIphlpapiImports();
@@ -16229,18 +15892,9 @@ NTSTATUS WINAPI PhInternalGetBoundTcp6EndpointTable(
     error = GetBoundTcp6EndpointTable_I(BoundTcpTable, PhHeapHandle, 0);
 
     return PhNetioDosErrorToNtStatus(error);
-#else
-    NTSTATUS status;
-    PVOID table;
-
-    status = PhpAllocateAndGetBoundTcpTable(AF_INET6, &table);
-
-    if (NT_SUCCESS(status))
-        *BoundTcpTable = table;
-
-    return status;
-#endif
 }
+
+#endif // PHLIB_IPHLPAPI
 
 //
 // NotifyIpInterfaceChange

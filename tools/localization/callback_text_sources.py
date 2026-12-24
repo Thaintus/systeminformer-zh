@@ -29,7 +29,9 @@ def braced(source,start):
 
 
 def bodies():
-    for path in source_files():
+    for path in source_files(include_headers=True):
+        if path.suffix in {'.h', '.hpp'} and path != ROOT / 'SystemInformer/include/notifico.h':
+            continue
         source=path.read_text(encoding='utf-8-sig')
         relative=path.relative_to(ROOT).as_posix()
         counts=collections.Counter()
@@ -45,7 +47,7 @@ def bodies():
             if not match:raise ValueError('Missing mini-info definition '+name)
             body=braced(source,source.index('{',match.start()))
             yield relative,source.count('\n',0,match.start())+1,name,body
-        for api,start,args in calls(source,{'PhDrawTrayIconText'}):
+        for api,start,args in calls(source,{'PhDrawTrayIconText','PhNfDrawIconValue'}):
             if len(args)<4 or '_In_' in args[0][2]:continue
             # Protect the complete caller file, not just its final call; each
             # numeric producer was manually inspected before recording a hash.

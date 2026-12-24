@@ -45,6 +45,7 @@ def fixture(source_root):
     mini = (source_root / 'SystemInformer/miniinfo.c').read_text('utf-8-sig')
     sysinfo = (source_root / 'SystemInformer/sysinfo.c').read_text('utf-8-sig')
     sysinfo_header = (source_root / 'SystemInformer/include/sysinfo.h').read_text('utf-8-sig')
+    guisup = (source_root / 'phlib/include/guisup.h').read_text('utf-8-sig')
     extension = source_root / 'plugins/ExtendedTools'
     header = (extension / 'exttools.h').read_text('utf-8-sig')
     plugin = (extension / 'main.c').read_text('utf-8-sig')
@@ -53,10 +54,14 @@ def fixture(source_root):
         r'^static (?:PPH_HASHTABLE PhpSidFullNameCacheHashtable|'
         r'PH_QUEUED_LOCK PhpSidFullNameCacheLock)\s*=.*?;', provider, re.M))
     captured = '\n\n'.join([
+        guisup[guisup.index('typedef struct _PH_ICON_BITMAP'):guisup.index('typedef enum _PH_IMAGE_FORMAT_TYPE')],
         history,
         '#undef ET_DEFINE_PROCESS_HISTORY',
         'ET_ZERO_HISTORY EtZeroHistory;',
         function(plugin, 'EtFreeProcessHistory'),
+        *re.findall(r'^static (?:FLOAT|ULONG64) PhpZero\w+History\[\d+\];', provider, re.M),
+        function(provider, 'PhpInitializeProcessHistories'),
+        function(provider, 'PhpDeleteProcessHistories'),
         function(provider, 'PhpUpdateProcessCpuHistory'),
         function(tree, 'PhpSetProcessTreeHeaderCache'),
         re.search(r'^#define PHPRTLC_CPUHISTORY \d+', tree_header, re.M)[0],

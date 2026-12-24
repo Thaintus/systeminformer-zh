@@ -1621,6 +1621,174 @@ VOID PhpGetHvSocket(
 }
 #endif // _WIN64
 
+// A missing optional table is harmless. A truncated snapshot would report
+// connections as closed, so keep the previous sample on transient failures.
+static BOOLEAN PhpNetworkTableAbsent(
+    _In_ NTSTATUS Status
+    )
+{
+    return Status == STATUS_NO_MORE_ENTRIES || Status == STATUS_NOT_SUPPORTED ||
+        Status == STATUS_NOT_FOUND || Status == STATUS_INVALID_PARAMETER;
+}
+
+#ifdef PHLIB_IPHLPAPI
+static BOOLEAN PhpGetOwnerModuleTable(
+    _In_ BOOLEAN Tcp,
+    _In_ ULONG Family,
+    _Outptr_result_maybenull_ PVOID *Table
+    )
+{
+    PVOID table = NULL;
+    ULONG size = 0;
+
+    *Table = NULL;
+    // Allow the table to grow between the size query and the copy.
+    for (ULONG attempt = 0; attempt < 3; attempt++)
+    {
+        ULONG required = size;
+        NTSTATUS status = Tcp ?
+            PhGetExtendedTcpTable(table, &required, FALSE, Family, TCP_TABLE_OWNER_MODULE_ALL, 0) :
+            PhGetExtendedUdpTable(table, &required, FALSE, Family, UDP_TABLE_OWNER_MODULE, 0);
+
+        if (NT_SUCCESS(status))
+        {
+            *Table = table;
+            return TRUE;
+        }
+
+        if (table)
+            PhFree(table);
+
+        if (status != STATUS_BUFFER_TOO_SMALL && status != STATUS_BUFFER_OVERFLOW)
+            return PhpNetworkTableAbsent(status);
+        if (required <= size || attempt == 2)
+            break;
+
+        size = required;
+        if (!(table = PhAllocateSafe(size)))
+            break;
+    }
+
+    return FALSE;
+}
+#else
+typedef struct _PHP_TCP_SNAPSHOT
+{
+    PNSI_TCP_KEY_ROW Keys;
+    PNSI_TCP_STATUS_ROW Status;
+    PNSI_TCP_OWNER_ROW Owners;
+    ULONG Count;
+} PHP_TCP_SNAPSHOT, *PPHP_TCP_SNAPSHOT;
+
+static NTSTATUS PhpReadTcpSnapshot(
+    _In_ NSI_OBJECT_ID ObjectId,
+    _Out_ PPHP_TCP_SNAPSHOT Snapshot
+    )
+{
+    return PhNsiAllocateAndGetTable(
+        NsiActive,
+        (PNPI_MODULEID)&NPI_MS_TCP_MODULEID,
+        ObjectId,
+        (PVOID*)&Snapshot->Keys, sizeof(NSI_TCP_KEY_ROW),
+        NULL, 0,
+        (PVOID*)&Snapshot->Status, sizeof(NSI_TCP_STATUS_ROW),
+        (PVOID*)&Snapshot->Owners, sizeof(NSI_TCP_OWNER_ROW),
+        &Snapshot->Count, 0
+        );
+}
+
+static VOID PhpCopyNetworkEndpoint(
+    _In_ ADDRESS_FAMILY Family,
+    _In_ const SOCKADDR_INET *Address,
+    _Out_ PPH_IP_ENDPOINT Endpoint,
+    _Out_ PULONG ScopeId
+    )
+{
+    // Listeners may have an unspecified remote family. Use the local one.
+    if (Family == AF_INET)
+    {
+        Endpoint->Address.Type = PH_NETWORK_TYPE_IPV4;
+        Endpoint->Address.InAddr = Address->Ipv4.sin_addr;
+        Endpoint->Port = _byteswap_ushort(Address->Ipv4.sin_port);
+        *ScopeId = 0;
+    }
+    else
+    {
+        Endpoint->Address.Type = PH_NETWORK_TYPE_IPV6;
+        Endpoint->Address.In6Addr = Address->Ipv6.sin6_addr;
+        Endpoint->Port = _byteswap_ushort(Address->Ipv6.sin6_port);
+        *ScopeId = Address->Ipv6.sin6_scope_id;
+    }
+}
+
+static BOOLEAN PhpIsDualModeWildcard(
+    _In_ PPHP_TCP_SNAPSHOT Snapshot,
+    _In_ ULONG Index
+    )
+{
+    return Snapshot->Keys[Index].LocalFamily == AF_INET6 &&
+        Snapshot->Owners[Index].DualMode &&
+        IN6_IS_ADDR_UNSPECIFIED(&Snapshot->Keys[Index].LocalAddressV6);
+}
+
+// Preserve the MIB order and the extra IPv4 row for dual-mode bound sockets.
+static ULONG PhpCopyTcpSnapshot(
+    _In_ PPHP_TCP_SNAPSHOT Snapshot,
+    _In_ BOOLEAN Bound,
+    _Out_ PPH_NETWORK_CONNECTION Connections
+    )
+{
+    ULONG count = 0;
+
+    for (ULONG f = 0; f < 2; f++)
+    {
+        ADDRESS_FAMILY family = f ? AF_INET6 : AF_INET;
+
+        for (ULONG i = 0; i < Snapshot->Count; i++)
+        {
+            PNSI_TCP_KEY_ROW key = &Snapshot->Keys[i];
+            PNSI_TCP_OWNER_ROW owner = &Snapshot->Owners[i];
+            PPH_NETWORK_CONNECTION item = &Connections[count];
+
+            if (key->LocalFamily == family)
+            {
+                if (family == AF_INET6 && IN6_IS_ADDR_V4MAPPED(&key->LocalAddressV6))
+                    continue;
+
+                PhpCopyNetworkEndpoint(family, &key->LocalAddress, &item->LocalEndpoint, &item->LocalScopeId);
+                PhpCopyNetworkEndpoint(family, &key->RemoteAddress, &item->RemoteEndpoint, &item->RemoteScopeId);
+            }
+            else if (Bound && family == AF_INET && key->LocalFamily == AF_INET6 &&
+                (IN6_IS_ADDR_V4MAPPED(&key->LocalAddressV6) || PhpIsDualModeWildcard(Snapshot, i)))
+            {
+                item->LocalEndpoint.Address.Type = PH_NETWORK_TYPE_IPV4;
+                item->RemoteEndpoint.Address.Type = PH_NETWORK_TYPE_IPV4;
+                memcpy(item->LocalEndpoint.Address.Ipv4, &key->LocalAddressV6.u.Byte[12], sizeof(IN_ADDR));
+                memcpy(item->RemoteEndpoint.Address.Ipv4, &key->RemoteAddressV6.u.Byte[12], sizeof(IN_ADDR));
+                item->LocalEndpoint.Port = _byteswap_ushort(key->LocalPort);
+                item->RemoteEndpoint.Port = _byteswap_ushort(key->RemotePort);
+            }
+            else
+            {
+                continue;
+            }
+
+            item->ProtocolType = PH_PROTOCOL_TYPE_TCP | item->LocalEndpoint.Address.Type;
+            item->State = Snapshot->Status[i].State;
+            item->ProcessId = UlongToHandle(owner->OwningPid);
+            if (!Bound)
+            {
+                item->CreateTime = owner->CreateTimestamp;
+                item->OwnerInfo[0] = owner->OwningModuleInfo;
+            }
+            count++;
+        }
+    }
+
+    return count;
+}
+#endif
+
 /**
  * Gets the current network connections.
  *
@@ -1635,135 +1803,135 @@ BOOLEAN PhGetNetworkConnections(
     _Out_ PULONG NumberOfConnections
     )
 {
-    PVOID table;
-    ULONG tableSize;
-    PMIB_TCPTABLE_OWNER_MODULE tcp4Table;
-    PMIB_TCP6TABLE_OWNER_MODULE tcp6Table;
-    PMIB_UDPTABLE_OWNER_MODULE udp4Table;
-    PMIB_UDP6TABLE_OWNER_MODULE udp6Table;
-    PMIB_TCPTABLE2 boundTcpTable;
-    PMIB_TCP6TABLE2 boundTcp6Table;
-#ifdef _WIN64
-    PHVSOCKET_LISTENERS hvListeners;
-    PHVSOCKET_CONNECTIONS hvConnections;
+#ifdef PHLIB_IPHLPAPI
+    PMIB_TCPTABLE_OWNER_MODULE tcp4Table = NULL;
+    PMIB_TCP6TABLE_OWNER_MODULE tcp6Table = NULL;
+    PMIB_UDPTABLE_OWNER_MODULE udp4Table = NULL;
+    PMIB_UDP6TABLE_OWNER_MODULE udp6Table = NULL;
+    PMIB_TCPTABLE2 boundTcpTable = NULL;
+    PMIB_TCP6TABLE2 boundTcp6Table = NULL;
+#else
+    PHP_TCP_SNAPSHOT tcp = { 0 };
+    PHP_TCP_SNAPSHOT bound = { 0 };
+    PNSI_UDP_KEY_ROW udpKeys = NULL;
+    PNSI_UDP_OWNER_ROW udpOwners = NULL;
+    ULONG udpCount = 0;
 #endif
+#ifdef _WIN64
+    PHVSOCKET_LISTENERS hvListeners = NULL;
+    PHVSOCKET_CONNECTIONS hvConnections = NULL;
+#endif
+    NTSTATUS status;
     ULONG i;
-    ULONG count = 0;
     ULONG index = 0;
-    PPH_NETWORK_CONNECTION connections;
+    ULONG64 count = 0;
+    SIZE_T size;
+    PPH_NETWORK_CONNECTION connections = NULL;
 
-    // TCP IPv4
-
-    tableSize = 0;
-    PhGetExtendedTcpTable(NULL, &tableSize, FALSE, AF_INET, TCP_TABLE_OWNER_MODULE_ALL, 0);
-    table = PhAllocate(tableSize);
-
-    if (NT_SUCCESS(PhGetExtendedTcpTable(table, &tableSize, FALSE, AF_INET, TCP_TABLE_OWNER_MODULE_ALL, 0)))
+#ifdef PHLIB_IPHLPAPI
+    if (!PhpGetOwnerModuleTable(TRUE, AF_INET, (PVOID*)&tcp4Table) ||
+        !PhpGetOwnerModuleTable(TRUE, AF_INET6, (PVOID*)&tcp6Table) ||
+        !PhpGetOwnerModuleTable(FALSE, AF_INET, (PVOID*)&udp4Table) ||
+        !PhpGetOwnerModuleTable(FALSE, AF_INET6, (PVOID*)&udp6Table))
     {
-        tcp4Table = table;
-        count += tcp4Table->dwNumEntries;
-    }
-    else
-    {
-        PhFree(table);
-        tcp4Table = NULL;
+        goto CleanupExit;
     }
 
-    // TCP IPv6
-
-    tableSize = 0;
-    PhGetExtendedTcpTable(NULL, &tableSize, FALSE, AF_INET6, TCP_TABLE_OWNER_MODULE_ALL, 0);
-    table = PhAllocate(tableSize);
-
-    if (NT_SUCCESS(PhGetExtendedTcpTable(table, &tableSize, FALSE, AF_INET6, TCP_TABLE_OWNER_MODULE_ALL, 0)))
+    if (tcp4Table) count += tcp4Table->dwNumEntries;
+    if (tcp6Table) count += tcp6Table->dwNumEntries;
+    if (udp4Table) count += udp4Table->dwNumEntries;
+    if (udp6Table) count += udp6Table->dwNumEntries;
+#else
+    // Each NSI table contains both address families.
+    status = PhpReadTcpSnapshot(NsiTcpObjectAllConnections, &tcp);
+    if (!NT_SUCCESS(status))
     {
-        tcp6Table = table;
-        count += tcp6Table->dwNumEntries;
-    }
-    else
-    {
-        PhFree(table);
-        tcp6Table = NULL;
+        if (status != STATUS_NO_MORE_ENTRIES)
+            return FALSE;
+        memset(&tcp, 0, sizeof(tcp));
     }
 
-    // UDP IPv4
-
-    tableSize = 0;
-    PhGetExtendedUdpTable(NULL, &tableSize, FALSE, AF_INET, UDP_TABLE_OWNER_MODULE, 0);
-    table = PhAllocate(tableSize);
-
-    if (NT_SUCCESS(PhGetExtendedUdpTable(table, &tableSize, FALSE, AF_INET, UDP_TABLE_OWNER_MODULE, 0)))
+    status = PhNsiAllocateAndGetTable(
+        NsiActive,
+        (PNPI_MODULEID)&NPI_MS_UDP_MODULEID,
+        NsiUdpObjectEndpoint,
+        (PVOID*)&udpKeys, sizeof(NSI_UDP_KEY_ROW),
+        NULL, 0,
+        NULL, 0,
+        (PVOID*)&udpOwners, sizeof(NSI_UDP_OWNER_ROW),
+        &udpCount, 0
+        );
+    if (!NT_SUCCESS(status))
     {
-        udp4Table = table;
-        count += udp4Table->dwNumEntries;
-    }
-    else
-    {
-        PhFree(table);
-        udp4Table = NULL;
+        if (status != STATUS_NO_MORE_ENTRIES)
+        {
+            PhNsiFreeTable(tcp.Keys, NULL, tcp.Status, tcp.Owners);
+            return FALSE;
+        }
+        udpKeys = NULL;
+        udpOwners = NULL;
+        udpCount = 0;
     }
 
-    // UDP IPv6
-
-    tableSize = 0;
-    PhGetExtendedUdpTable(NULL, &tableSize, FALSE, AF_INET6, UDP_TABLE_OWNER_MODULE, 0);
-    table = PhAllocate(tableSize);
-
-    if (NT_SUCCESS(PhGetExtendedUdpTable(table, &tableSize, FALSE, AF_INET6, UDP_TABLE_OWNER_MODULE, 0)))
-    {
-        udp6Table = table;
-        count += udp6Table->dwNumEntries;
-    }
-    else
-    {
-        PhFree(table);
-        udp6Table = NULL;
-    }
+    count = (ULONG64)tcp.Count + udpCount;
+#endif
 
 #ifdef _WIN64
-    // Hyper-V
     PhpGetHvSocket(&hvListeners, &hvConnections);
-    if (hvListeners)
-    {
-        count += hvListeners->Count;
-    }
-    if (hvConnections)
-    {
-        count += hvConnections->Count;
-    }
+    if (hvListeners) count += hvListeners->Count;
+    if (hvConnections) count += hvConnections->Count;
 #endif
 
     if (PhEnableNetworkBoundConnections && WindowsVersion >= WINDOWS_10_RS5)
     {
-        // Bound TCP IPv4
-
-        if (NT_SUCCESS(PhInternalGetBoundTcpEndpointTable(&boundTcpTable)))
-        {
-            count += boundTcpTable->dwNumEntries;
-        }
-        else
+#ifdef PHLIB_IPHLPAPI
+        status = PhInternalGetBoundTcpEndpointTable(&boundTcpTable);
+        if (!NT_SUCCESS(status))
         {
             boundTcpTable = NULL;
+            if (!PhpNetworkTableAbsent(status) && status != STATUS_ACCESS_DENIED)
+                goto CleanupExit;
         }
+        else if (boundTcpTable)
+            count += boundTcpTable->dwNumEntries;
 
-        // Bound TCP IPv6
-
-        if (NT_SUCCESS(PhInternalGetBoundTcp6EndpointTable(&boundTcp6Table)))
+        status = PhInternalGetBoundTcp6EndpointTable(&boundTcp6Table);
+        if (!NT_SUCCESS(status))
         {
+            boundTcp6Table = NULL;
+            if (!PhpNetworkTableAbsent(status) && status != STATUS_ACCESS_DENIED)
+                goto CleanupExit;
+        }
+        else if (boundTcp6Table)
             count += boundTcp6Table->dwNumEntries;
+#else
+        status = PhpReadTcpSnapshot(NsiTcpObjectBoundEndpoint, &bound);
+        if (NT_SUCCESS(status))
+        {
+            count += bound.Count;
+            for (i = 0; i < bound.Count; i++)
+            {
+                if (PhpIsDualModeWildcard(&bound, i))
+                    count++;
+            }
         }
         else
         {
-            boundTcp6Table = NULL;
+            memset(&bound, 0, sizeof(bound));
+            if (!PhpNetworkTableAbsent(status) && status != STATUS_ACCESS_DENIED)
+                goto CleanupExit;
         }
-    }
-    else
-    {
-        boundTcpTable = NULL;
-        boundTcp6Table = NULL;
+#endif
     }
 
-    connections = PhAllocateZero(sizeof(PH_NETWORK_CONNECTION) * max(count, 1));
+    if (count > MAXULONG ||
+        !NT_SUCCESS(RtlSIZETMult((SIZE_T)max(count, 1), sizeof(PH_NETWORK_CONNECTION), &size)) ||
+        !(connections = PhAllocateZeroSafe(size)))
+    {
+        goto CleanupExit;
+    }
+
+#ifdef PHLIB_IPHLPAPI
 
     if (tcp4Table)
     {
@@ -1790,8 +1958,6 @@ BOOLEAN PhGetNetworkConnections(
 
             index++;
         }
-
-        PhFree(tcp4Table);
     }
 
     if (tcp6Table)
@@ -1822,8 +1988,6 @@ BOOLEAN PhGetNetworkConnections(
 
             index++;
         }
-
-        PhFree(tcp6Table);
     }
 
     if (udp4Table)
@@ -1849,8 +2013,6 @@ BOOLEAN PhGetNetworkConnections(
 
             index++;
         }
-
-        PhFree(udp4Table);
     }
 
     if (udp6Table)
@@ -1879,61 +2041,80 @@ BOOLEAN PhGetNetworkConnections(
 
             index++;
         }
-
-        PhFree(udp6Table);
     }
 
-    if (PhEnableNetworkBoundConnections && WindowsVersion >= WINDOWS_10_RS5)
+    if (boundTcpTable)
     {
-        if (boundTcpTable)
+        for (i = 0; i < boundTcpTable->dwNumEntries; i++)
         {
-            for (i = 0; i < boundTcpTable->dwNumEntries; i++)
-            {
-                connections[index].ProtocolType = PH_NETWORK_PROTOCOL_TCP4;
+            connections[index].ProtocolType = PH_NETWORK_PROTOCOL_TCP4;
 
-                connections[index].LocalEndpoint.Address.Type = PH_NETWORK_TYPE_IPV4;
-                memcpy(connections[index].LocalEndpoint.Address.Ipv4, &boundTcpTable->table[i].dwLocalAddr, sizeof(IN_ADDR));
-                connections[index].LocalEndpoint.Port = _byteswap_ushort((USHORT)boundTcpTable->table[i].dwLocalPort);
+            connections[index].LocalEndpoint.Address.Type = PH_NETWORK_TYPE_IPV4;
+            memcpy(connections[index].LocalEndpoint.Address.Ipv4, &boundTcpTable->table[i].dwLocalAddr, sizeof(IN_ADDR));
+            connections[index].LocalEndpoint.Port = _byteswap_ushort((USHORT)boundTcpTable->table[i].dwLocalPort);
 
-                connections[index].RemoteEndpoint.Address.Type = PH_NETWORK_TYPE_IPV4;
-                memcpy(connections[index].RemoteEndpoint.Address.Ipv4, &boundTcpTable->table[i].dwRemoteAddr, sizeof(IN_ADDR));
-                connections[index].RemoteEndpoint.Port = _byteswap_ushort((USHORT)boundTcpTable->table[i].dwRemotePort);
+            connections[index].RemoteEndpoint.Address.Type = PH_NETWORK_TYPE_IPV4;
+            memcpy(connections[index].RemoteEndpoint.Address.Ipv4, &boundTcpTable->table[i].dwRemoteAddr, sizeof(IN_ADDR));
+            connections[index].RemoteEndpoint.Port = _byteswap_ushort((USHORT)boundTcpTable->table[i].dwRemotePort);
 
-                connections[index].State = boundTcpTable->table[i].dwState;
-                connections[index].ProcessId = UlongToHandle(boundTcpTable->table[i].dwOwningPid);
+            connections[index].State = boundTcpTable->table[i].dwState;
+            connections[index].ProcessId = UlongToHandle(boundTcpTable->table[i].dwOwningPid);
 
-                index++;
-            }
-
-            PhFree(boundTcpTable);
-        }
-
-        if (boundTcp6Table)
-        {
-            for (i = 0; i < boundTcp6Table->dwNumEntries; i++)
-            {
-                connections[index].ProtocolType = PH_NETWORK_PROTOCOL_TCP6;
-
-                connections[index].LocalEndpoint.Address.Type = PH_NETWORK_TYPE_IPV6;
-                memcpy(connections[index].LocalEndpoint.Address.Ipv6, boundTcp6Table->table[i].LocalAddr.s6_addr, sizeof(IN6_ADDR));
-                connections[index].LocalEndpoint.Port = _byteswap_ushort((USHORT)boundTcp6Table->table[i].dwLocalPort);
-
-                connections[index].RemoteEndpoint.Address.Type = PH_NETWORK_TYPE_IPV6;
-                memcpy(connections[index].RemoteEndpoint.Address.Ipv6, boundTcp6Table->table[i].RemoteAddr.s6_addr, sizeof(IN6_ADDR));
-                connections[index].RemoteEndpoint.Port = _byteswap_ushort((USHORT)boundTcp6Table->table[i].dwRemotePort);
-
-                connections[index].State = boundTcp6Table->table[i].State;
-                connections[index].ProcessId = UlongToHandle(boundTcp6Table->table[i].dwOwningPid);
-
-                connections[index].LocalScopeId = boundTcp6Table->table[i].dwLocalScopeId;
-                connections[index].RemoteScopeId = boundTcp6Table->table[i].dwRemoteScopeId;
-
-                index++;
-            }
-
-            PhFree(boundTcp6Table);
+            index++;
         }
     }
+
+    if (boundTcp6Table)
+    {
+        for (i = 0; i < boundTcp6Table->dwNumEntries; i++)
+        {
+            connections[index].ProtocolType = PH_NETWORK_PROTOCOL_TCP6;
+
+            connections[index].LocalEndpoint.Address.Type = PH_NETWORK_TYPE_IPV6;
+            memcpy(connections[index].LocalEndpoint.Address.Ipv6, boundTcp6Table->table[i].LocalAddr.s6_addr, sizeof(IN6_ADDR));
+            connections[index].LocalEndpoint.Port = _byteswap_ushort((USHORT)boundTcp6Table->table[i].dwLocalPort);
+
+            connections[index].RemoteEndpoint.Address.Type = PH_NETWORK_TYPE_IPV6;
+            memcpy(connections[index].RemoteEndpoint.Address.Ipv6, boundTcp6Table->table[i].RemoteAddr.s6_addr, sizeof(IN6_ADDR));
+            connections[index].RemoteEndpoint.Port = _byteswap_ushort((USHORT)boundTcp6Table->table[i].dwRemotePort);
+
+            connections[index].State = boundTcp6Table->table[i].State;
+            connections[index].ProcessId = UlongToHandle(boundTcp6Table->table[i].dwOwningPid);
+
+            connections[index].LocalScopeId = boundTcp6Table->table[i].dwLocalScopeId;
+            connections[index].RemoteScopeId = boundTcp6Table->table[i].dwRemoteScopeId;
+
+            index++;
+        }
+    }
+
+#else
+    index = PhpCopyTcpSnapshot(&tcp, FALSE, connections);
+
+    for (ULONG f = 0; f < 2; f++)
+    {
+        ADDRESS_FAMILY family = f ? AF_INET6 : AF_INET;
+
+        for (i = 0; i < udpCount; i++)
+        {
+            PNSI_UDP_KEY_ROW key = &udpKeys[i];
+            PPH_NETWORK_CONNECTION item;
+
+            if (key->AddressFamily != family ||
+                (family == AF_INET6 && IN6_IS_ADDR_V4MAPPED(&key->LocalAddressV6)))
+                continue;
+
+            item = &connections[index++];
+            PhpCopyNetworkEndpoint(family, &key->LocalSockaddr, &item->LocalEndpoint, &item->LocalScopeId);
+            item->ProtocolType = PH_PROTOCOL_TYPE_UDP | item->LocalEndpoint.Address.Type;
+            item->ProcessId = UlongToHandle(udpOwners[i].OwningPid);
+            item->CreateTime = udpOwners[i].CreateTimestamp;
+            item->OwnerInfo[0] = udpOwners[i].OwningModuleInfo;
+        }
+    }
+    if (bound.Count)
+        index += PhpCopyTcpSnapshot(&bound, TRUE, &connections[index]);
+#endif
 
 #ifdef _WIN64
     if (hvListeners)
@@ -1960,8 +2141,6 @@ BOOLEAN PhGetNetworkConnections(
 
             index++;
         }
-
-        PhFree(hvListeners);
     }
 
     if (hvConnections)
@@ -1988,12 +2167,32 @@ BOOLEAN PhGetNetworkConnections(
 
             index++;
         }
-
-        PhFree(hvConnections);
     }
 #endif
 
-    *NumberOfConnections = count;
+CleanupExit:
+#ifdef PHLIB_IPHLPAPI
+    if (tcp4Table) PhFree(tcp4Table);
+    if (tcp6Table) PhFree(tcp6Table);
+    if (udp4Table) PhFree(udp4Table);
+    if (udp6Table) PhFree(udp6Table);
+    if (boundTcpTable) PhFree(boundTcpTable);
+    if (boundTcp6Table) PhFree(boundTcp6Table);
+#else
+    PhNsiFreeTable(tcp.Keys, NULL, tcp.Status, tcp.Owners);
+    PhNsiFreeTable(udpKeys, NULL, NULL, udpOwners);
+    if (bound.Keys || bound.Status || bound.Owners)
+        PhNsiFreeTable(bound.Keys, NULL, bound.Status, bound.Owners);
+#endif
+#ifdef _WIN64
+    if (hvListeners) PhFree(hvListeners);
+    if (hvConnections) PhFree(hvConnections);
+#endif
+    if (!connections)
+        return FALSE;
+
+    assert(index <= count);
+    *NumberOfConnections = index;
     *Connections = connections;
 
     return TRUE;

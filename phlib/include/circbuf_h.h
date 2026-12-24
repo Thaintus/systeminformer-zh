@@ -151,6 +151,59 @@ FORCEINLINE T T___(PhAddItemCircularBuffer2, T)(
     return oldValue;
 }
 
+#ifdef PH_CIRCULAR_BUFFER_POWER_OF_TWO_SIZE
+// Single-writer histories only. Use the same zero array for initialization,
+// updates and the ownership check at teardown. Never resize a shared history.
+FORCEINLINE VOID T___(PhInitializeZeroHistory, T)(
+    _Out_ T___(PPH_CIRCULAR_BUFFER, T) Buffer,
+    _In_ ULONG Size,
+    _In_reads_(ZeroCount) T *ZeroData,
+    _In_ ULONG ZeroCount
+    )
+{
+    if (!Size || Size > ZeroCount || (Size & (Size - 1)))
+    {
+        T___(PhInitializeCircularBuffer, T)(Buffer, Size);
+        return;
+    }
+
+    Buffer->Size = Size;
+    Buffer->SizeMinusOne = Size - 1;
+    Buffer->Count = 0;
+    Buffer->Index = 0;
+    Buffer->Data = ZeroData;
+}
+
+FORCEINLINE T T___(PhAddZeroHistorySample, T)(
+    _Inout_ T___(PPH_CIRCULAR_BUFFER, T) Buffer,
+    _In_ T Value,
+    _In_ T *ZeroData
+    )
+{
+    if (Buffer->Data == ZeroData)
+    {
+        T___(PH_CIRCULAR_BUFFER, T) storage;
+
+        if (Value == (T)0)
+        {
+            Buffer->Index = (Buffer->Index - 1) & Buffer->SizeMinusOne;
+            if (Buffer->Count < Buffer->Size)
+                Buffer->Count++;
+            return (T)0;
+        }
+
+        // Preserve the index and all preceding zero samples, including after wrap.
+        // Readers may still be using ZeroData, which has static lifetime.
+        T___(PhInitializeCircularBuffer, T)(&storage, Buffer->Size);
+        if (Buffer->Count)
+            memset(storage.Data + (Buffer->Size - Buffer->Count), 0, sizeof(T) * Buffer->Count);
+        InterlockedExchangePointer((PVOID volatile *)&Buffer->Data, storage.Data);
+    }
+
+    return T___(PhAddItemCircularBuffer2, T)(Buffer, Value);
+}
+#endif
+
 #ifdef __cplusplus
 }
 #endif

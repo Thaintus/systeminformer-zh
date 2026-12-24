@@ -87,7 +87,8 @@ VOID NTAPI ProcessesUpdatedCallback(
     if (ToolStatusConfig.StatusBarEnabled && StatusBarHandle && UpdateGraphs)
         StatusBarUpdate(FALSE);
 
-    TaskbarUpdateEvents();
+    if (TaskbarListIconType != TASKBAR_ICON_NONE)
+        TaskbarUpdateEvents();
 }
 
 _Function_class_(PH_CALLBACK_FUNCTION)
@@ -930,6 +931,7 @@ LRESULT CALLBACK MainWindowCallbackProc(
     case WM_DESTROY:
         {
             TaskbarMainWndExiting = TRUE;
+            TaskbarUpdateEvents();
 
             if (TargetingContext)
             {
@@ -944,8 +946,10 @@ LRESULT CALLBACK MainWindowCallbackProc(
         }
         break;
     case WM_ENDSESSION:
+        if (wParam)
         {
             TaskbarMainWndExiting = TRUE;
+            TaskbarUpdateEvents();
         }
         break;
     case WM_DPICHANGED:

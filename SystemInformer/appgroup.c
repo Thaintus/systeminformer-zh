@@ -15,6 +15,9 @@ typedef struct _PHP_APPLICATION_TREE_GROUP
     PPH_STRING Label;
     PPH_LIST Children;
     PPH_LIST Values;
+    ULONG ValueCount;
+    ULONG LabelCount;
+    ULONG PopupDepth;
 } PHP_APPLICATION_TREE_GROUP, *PPHP_APPLICATION_TREE_GROUP;
 
 typedef struct _PH_APPLICATION_TREE_GROUPING
@@ -25,6 +28,7 @@ typedef struct _PH_APPLICATION_TREE_GROUPING
     PPH_HASHTABLE Index;
     ULONG SortColumn;
     PH_SORT_ORDER SortOrder;
+    PCWSTR LabelPattern;
     BOOLEAN ForwardingRoot;
     BOOLEAN Destroying;
     BOOLEAN ResourceColumnsShown;
@@ -36,15 +40,30 @@ static VOID NTAPI PhpDeleteApplicationTreeGroupingObject(_In_ PVOID Object, _In_
 
 static VOID PhpClearApplicationTreeValues(_In_ PPHP_APPLICATION_TREE_GROUP Group)
 {
-    for (ULONG i = 0; i < Group->Values->Count; i++)
+    for (ULONG i = 0; i < Group->ValueCount; i++)
     {
         PPH_APPLICATION_GROUP_VALUE value = Group->Values->Items[i];
 
         PhClearReference(&value->String);
-        PhFree(value);
     }
-    PhClearList(Group->Values);
+    Group->ValueCount = 0;
+}
+
+static VOID PhpDestroyApplicationTreeGroup(_In_ PPHP_APPLICATION_TREE_GROUP Group)
+{
+    PhpClearApplicationTreeValues(Group);
+    if (Group->Values)
+    {
+        for (ULONG i = 0; i < Group->Values->Count; i++)
+            PhFree(Group->Values->Items[i]);
+        PhDereferenceObject(Group->Values);
+    }
+
     PhClearReference(&Group->Label);
+    PhDereferenceObject(Group->Key);
+    PhDereferenceObject(Group->Name);
+    PhDereferenceObject(Group->Children);
+    PhFree(Group);
 }
 
 static PPH_STRING PhpFormatApplicationTreeValue(_In_ PPH_APPLICATION_GROUP_VALUE Value)
@@ -87,14 +106,20 @@ static PPH_APPLICATION_GROUP_VALUE PhpQueryApplicationTreeValue(
 {
     PPH_APPLICATION_GROUP_VALUE value;
 
-    for (ULONG i = 0; i < Group->Values->Count; i++)
+    for (ULONG i = 0; i < Group->ValueCount; i++)
     {
         value = Group->Values->Items[i];
         if (value->Column == Column)
             return value;
     }
 
-    value = PhAllocateZero(sizeof(PH_APPLICATION_GROUP_VALUE));
+    // Reuse the slots, never the previous sample or its display string.
+    if (!Group->Values)
+        Group->Values = PhCreateList(4);
+    if (Group->ValueCount == Group->Values->Count)
+        PhAddItemList(Group->Values, PhAllocate(sizeof(PH_APPLICATION_GROUP_VALUE)));
+    value = Group->Values->Items[Group->ValueCount++];
+    memset(value, 0, sizeof(PH_APPLICATION_GROUP_VALUE));
     value->Column = Column;
     value->Available = TRUE;
     if (Column < Grouping->Config.NativeColumnCount)
@@ -137,7 +162,6 @@ static PPH_APPLICATION_GROUP_VALUE PhpQueryApplicationTreeValue(
         // 数值排序只缓存采样值，显示单元格时再分配格式化文本
         PhClearReference(&value->String);
     }
-    PhAddItemList(Group->Values, value);
     return value;
 }
 
@@ -285,6 +309,8 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
         if (entry->Value)
         {
             group = entry->Value;
+            if (group->Label && !PhEqualString(group->Name, name, FALSE))
+                PhClearReference(&group->Label);
             PhMoveReference(&group->Name, name);
             PhDereferenceObject(key);
         }
@@ -296,7 +322,6 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
             group->Key = key;
             group->Name = name;
             group->Children = PhCreateList(4);
-            group->Values = PhCreateList(4);
             entry->Value = group;
         }
         PhAddItemList(group->Children, node);
@@ -317,19 +342,36 @@ static VOID PhpRebuildApplicationTreeGroups(_In_ PPH_APPLICATION_TREE_GROUPING G
     {
         PPHP_APPLICATION_TREE_GROUP group = entry->Value;
 
+        // Keep a disappearing header through the current TreeNew restructure.
+        // A nested message loop can rebuild the tree while its menu is open.
+        if (!group->Children->Count && !group->Node.Visible && !group->PopupDepth)
+        {
+            // Removal marks the current slot free without moving subsequent entries.
+            if (PhRemoveEntryHashtable(Grouping->Groups, entry))
+            {
+                PhpDestroyApplicationTreeGroup(group);
+                continue;
+            }
+        }
+
         group->Node.Visible = group->Children->Count != 0;
         PhAddItemSimpleHashtable(Grouping->Index, &group->Node, group);
         if (!group->Node.Visible)
         {
             group->Node.Selected = FALSE;
-            // A popup may still refer to this header. Drop oversized child storage, not the node.
+            PhClearReference(&group->Label);
             if (group->Children->AllocatedCount > 4)
                 PhResizeList(group->Children, 4);
             continue;
         }
-        group->Label = PhFormatString(pattern, group->Name->Buffer, group->Children->Count);
+        if (!group->Label || group->LabelCount != group->Children->Count || Grouping->LabelPattern != pattern)
+        {
+            group->LabelCount = group->Children->Count;
+            PhMoveReference(&group->Label, PhFormatString(pattern, group->Name->Buffer, group->LabelCount));
+        }
         PhAddItemList(Grouping->Roots, group);
     }
+    Grouping->LabelPattern = pattern;
     qsort_s(Grouping->Roots->Items, Grouping->Roots->Count, sizeof(PVOID), PhpCompareApplicationTreeGroups, Grouping);
 }
 
@@ -373,16 +415,7 @@ static VOID NTAPI PhpDeleteApplicationTreeGroupingObject(_In_ PVOID Object, _In_
 
     PhBeginEnumHashtable(Grouping->Groups, &enumerator);
     while (entry = PhNextEnumHashtable(&enumerator))
-    {
-        PPHP_APPLICATION_TREE_GROUP group = entry->Value;
-
-        PhpClearApplicationTreeValues(group);
-        PhDereferenceObject(group->Key);
-        PhDereferenceObject(group->Name);
-        PhDereferenceObject(group->Children);
-        PhDereferenceObject(group->Values);
-        PhFree(group);
-    }
+        PhpDestroyApplicationTreeGroup(entry->Value);
     PhDereferenceObject(Grouping->Groups);
     PhDereferenceObject(Grouping->Roots);
     PhDereferenceObject(Grouping->Index);
@@ -564,12 +597,13 @@ BOOLEAN NTAPI PhHandleApplicationTreeGrouping(
             PPH_EMENU_ITEM item;
 
             PhReferenceObject(Grouping);
+            group->PopupDepth++;
             PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1,
                 group->Node.Expanded ? PhLocalizeString(L"Collapse") : PhLocalizeString(L"Expand"), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
             item = PhShowEMenu(menu, Grouping->Config.TreeHandle, PH_EMENU_SHOW_LEFTRIGHT,
                 PH_ALIGN_LEFT | PH_ALIGN_TOP, contextMenu->Location.x, contextMenu->Location.y);
-            if (!Grouping->Destroying && item && item->Id == 1)
+            if (!Grouping->Destroying && group->Node.Visible && item && item->Id == 1)
                 TreeNew_SetNodeExpanded(Grouping->Config.TreeHandle, &group->Node, !group->Node.Expanded);
             else if (!Grouping->Destroying && item && item->Id == 2)
             {
@@ -579,6 +613,7 @@ BOOLEAN NTAPI PhHandleApplicationTreeGrouping(
                 PhDereferenceObject(text);
             }
             PhDestroyEMenu(menu);
+            group->PopupDepth--;
             PhDereferenceObject(Grouping);
         }
         break;

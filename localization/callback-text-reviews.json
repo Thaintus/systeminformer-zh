@@ -39,33 +39,25 @@
     "sha256": "a3fd7220d99a651ee82d973543f2a1188aba708e9b269951b5bdfa05baf23656",
     "reason": "Both popups draw localized counted graph titles. The tray uses localized short Memory and Commit labels when needed. The four readings use the original numeric samples and a UTF-16 count excluding the terminator. The graph receives no overlay text."
   },
-  "SystemInformer/notifico.c|PhDrawTrayIconText:1": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
-    "reason": "The icon draws only a numeric value for CPU utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "SystemInformer/include/notifico.h|PhDrawTrayIconText:1": {
+    "sha256": "60c245c61b3d6607376a960bab51e9e58c8f5ec140a7af97d8dc8036d8f19654",
+    "reason": "The shared renderer formats a single numeric value into a counted UTF-16 buffer, with a temporary string for overflow. The painter uses the same character count for measuring and drawing. The temporary string is released after use. Native layout and DPI rendering remain untested."
   },
-  "SystemInformer/notifico.c|PhDrawTrayIconText:2": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
-    "reason": "The icon draws only a numeric value for relative I/O volume. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "SystemInformer/notifico.c|PhNfDrawIconValue:1": {
+    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "reason": "The icon formats only the numeric value for CPU utilization. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
-  "SystemInformer/notifico.c|PhDrawTrayIconText:3": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
-    "reason": "The icon draws only a numeric value for relative I/O volume. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "SystemInformer/notifico.c|PhNfDrawIconValue:2": {
+    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "reason": "The icon formats only the numeric value for I/O utilization. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
-  "SystemInformer/notifico.c|PhDrawTrayIconText:4": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
-    "reason": "The icon draws only a numeric value for commit utilization. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "SystemInformer/notifico.c|PhNfDrawIconValue:3": {
+    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "reason": "The icon formats only the numeric value for commit usage. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
-  "SystemInformer/notifico.c|PhDrawTrayIconText:5": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
-    "reason": "The icon draws only a numeric value for commit utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
-  },
-  "SystemInformer/notifico.c|PhDrawTrayIconText:6": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
-    "reason": "The icon draws only a numeric value for physical memory utilization. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
-  },
-  "SystemInformer/notifico.c|PhDrawTrayIconText:7": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
-    "reason": "The icon draws only a numeric value for physical memory utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "SystemInformer/notifico.c|PhNfDrawIconValue:4": {
+    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "reason": "The icon formats only the numeric value for physical memory usage. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
   "SystemInformer/syssccpu.c|SysInfoGraphDrawPanel:1": {
     "sha256": "0c22b62c25bd14939a51eccf9e04b5aa7b8ff1eb9d839131cef0b3d86cc4c045",
@@ -107,25 +99,25 @@
     "sha256": "7317d82d8020583c0ca01cf2279a8f6f952b45791082e8bc3e85e11593fdece1",
     "reason": "Manually reviewed Title/SubTitle/SubTitleOverflow branches. Fixed Memory/Disk/Network/Pending/Unknown labels use lookup; CPU/I/O/GPU/NPU/RAPL and numeric %, byte-size and W units stay technical. DiskIndexName is built from localized Disk prefix plus original disk index/mount points; network alias/name and GPU Description retain actual provider data. Fallback and multiline fields are owned references with lengths from their final buffers. Native layout and external plugin callbacks remain untested."
   },
-  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:1": {
-    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
-    "reason": "The icon draws only a numeric value for GPU utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "plugins/ExtendedTools/iconext.c|PhNfDrawIconValue:1": {
+    "sha256": "67744043c53cecc8184c9e4dd5fe774a99752ea69e101620251de792175604d7",
+    "reason": "The icon formats only the numeric value for GPU utilization. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
-  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:2": {
-    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
-    "reason": "The icon draws only a numeric value for relative disk transfer volume. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "plugins/ExtendedTools/iconext.c|PhNfDrawIconValue:2": {
+    "sha256": "67744043c53cecc8184c9e4dd5fe774a99752ea69e101620251de792175604d7",
+    "reason": "The icon formats only the numeric value for disk utilization. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
-  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:3": {
-    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
-    "reason": "The icon draws only a numeric value for relative network volume. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "plugins/ExtendedTools/iconext.c|PhNfDrawIconValue:3": {
+    "sha256": "67744043c53cecc8184c9e4dd5fe774a99752ea69e101620251de792175604d7",
+    "reason": "The icon formats only the numeric value for network utilization. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
-  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:4": {
-    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
-    "reason": "The icon draws only a numeric value for dedicated GPU memory utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "plugins/ExtendedTools/iconext.c|PhNfDrawIconValue:4": {
+    "sha256": "67744043c53cecc8184c9e4dd5fe774a99752ea69e101620251de792175604d7",
+    "reason": "The icon formats only the numeric value for GPU memory usage. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
-  "plugins/ExtendedTools/iconext.c|PhDrawTrayIconText:5": {
-    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
-    "reason": "The icon draws only a numeric value for GPU temperature in the configured unit. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
+  "plugins/ExtendedTools/iconext.c|PhNfDrawIconValue:5": {
+    "sha256": "67744043c53cecc8184c9e4dd5fe774a99752ea69e101620251de792175604d7",
+    "reason": "The icon formats only the numeric value for GPU temperature in the configured unit. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
   "plugins/ExtendedTools/npumini.c|MiListSectionGetUsageText:1": {
     "sha256": "2dc512fd06a98a04d137740e57a34a9ccf087bb26ebbafa9da908f05685061a2",

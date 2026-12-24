@@ -4119,6 +4119,87 @@ HBITMAP PhCreateDIBSection(
     _Out_opt_ PVOID* Bits
     );
 
+// Each icon renderer owns a cache on its drawing thread. Restore the old
+// bitmap before creating the icon or releasing the cache.
+typedef struct _PH_ICON_BITMAP
+{
+    HDC Hdc;
+    HBITMAP Bitmap;
+    HBITMAP Mask;
+    PVOID Bits;
+    LONG Width;
+    LONG Height;
+    LONG Dpi;
+} PH_ICON_BITMAP, *PPH_ICON_BITMAP;
+
+FORCEINLINE VOID PhDeleteIconBitmap(
+    _Inout_ PPH_ICON_BITMAP Context
+    )
+{
+    if (Context->Hdc)
+        DeleteDC(Context->Hdc);
+    if (Context->Bitmap)
+        DeleteObject(Context->Bitmap);
+    if (Context->Mask)
+        DeleteObject(Context->Mask);
+
+    memset(Context, 0, sizeof(PH_ICON_BITMAP));
+}
+
+_Success_(return != NULL)
+FORCEINLINE HBITMAP PhBeginIconBitmap(
+    _Inout_ PPH_ICON_BITMAP Context,
+    _In_ LONG Dpi
+    )
+{
+    HBITMAP oldBitmap;
+
+    if (!Context->Bitmap || Context->Dpi != Dpi)
+    {
+        PhDeleteIconBitmap(Context);
+        Context->Width = PhGetSystemMetrics(SM_CXSMICON, Dpi);
+        Context->Height = PhGetSystemMetrics(SM_CYSMICON, Dpi);
+        if (Context->Width <= 0 || Context->Height <= 0)
+            goto Fail;
+
+        Context->Hdc = CreateCompatibleDC(NULL);
+        if (!Context->Hdc)
+            goto Fail;
+
+        Context->Bitmap = PhCreateDIBSection(Context->Hdc, PHBF_DIB, Context->Width, Context->Height, &Context->Bits);
+        if (!Context->Bitmap || !Context->Bits)
+            goto Fail;
+
+        Context->Mask = CreateBitmap(Context->Width, Context->Height, 1, 1, NULL);
+        if (!Context->Mask)
+            goto Fail;
+
+        Context->Dpi = Dpi;
+    }
+
+    oldBitmap = (HBITMAP)SelectObject(Context->Hdc, Context->Bitmap);
+    if (!oldBitmap || oldBitmap == (HBITMAP)HGDI_ERROR)
+        goto Fail;
+
+    return oldBitmap;
+
+Fail:
+    PhDeleteIconBitmap(Context);
+    return NULL;
+}
+
+FORCEINLINE HICON PhCreateCachedBitmapIcon(
+    _In_ PPH_ICON_BITMAP Context
+    )
+{
+    ICONINFO iconInfo = { 0 };
+
+    iconInfo.fIcon = TRUE;
+    iconInfo.hbmColor = Context->Bitmap;
+    iconInfo.hbmMask = Context->Mask;
+    return CreateIconIndirect(&iconInfo);
+}
+
 typedef enum _PH_IMAGE_FORMAT_TYPE
 {
     PH_IMAGE_FORMAT_TYPE_NONE,

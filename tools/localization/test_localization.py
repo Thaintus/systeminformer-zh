@@ -415,7 +415,11 @@ class LocalizationTests(unittest.TestCase):
     def test_panel_mini_and_tray_sources_keep_data_and_counted_prefixes(self):
         from callback_text_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows), 50)
+        self.assertEqual(len(rows), 48)
+        for path, api, count in (('SystemInformer/include/notifico.h', 'PhDrawTrayIconText', 1),
+                                 ('SystemInformer/notifico.c', 'PhNfDrawIconValue', 4),
+                                 ('plugins/ExtendedTools/iconext.c', 'PhNfDrawIconValue', 5)):
+            self.assertEqual(sum(r[0] == path and r[2].startswith(api + ':') for r in rows), count)
         reviewed = json.loads((ROOT / 'localization/callback-text-reviews.json').read_text(encoding='utf-8'))
         self.assertCountEqual((f'{r[0]}|{r[2]}' for r in rows), reviewed.keys())
         for callback in ('PhMipGraphsInitCpuFormat', 'PhMipUpdateSectionText', 'PhMipOnDrawItem',

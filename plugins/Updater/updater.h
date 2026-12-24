@@ -82,9 +82,8 @@ typedef enum _UPDATE_DOWNLOAD_METHOD
 //#define FORCE_FAST_STATUS_TIMER
 #endif
 
-extern HWND UpdateDialogHandle;
-extern PH_EVENT InitializedEvent;
 extern PPH_PLUGIN PluginInstance;
+extern BOOLEAN UpdaterStopping;
 
 typedef enum _UPDATER_CRYPTO_BACKEND
 {

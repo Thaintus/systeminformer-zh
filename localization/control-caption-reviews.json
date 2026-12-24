@@ -1600,7 +1600,7 @@
     "dependencies": {
       "SystemInformer/actions.c": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
       "SystemInformer/envdlg.c": "9abedb953a4b5ef487ea988b8a3918ae36e7d1b50b556b77f0cc534bbf7c7ab8",
-      "SystemInformer/mainwnd.c": "4b865e4a2cf53f3fb764efe92be98dbb3ca2c4f6ce1f0e17907a8201a608270e",
+      "SystemInformer/mainwnd.c": "a9364d9fe827385d02928050e324a5a5c29e83db49fd18d1911f900c978f32cd",
       "SystemInformer/memedit.c": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
       "SystemInformer/memrslt.c": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
       "SystemInformer/prpgmem.c": "44d2a330f967ba0d3f5fbde1de952ae3589b40e581ce6b14bf2827467cb56e2b",
@@ -3033,7 +3033,7 @@
   "_consumers": {
     "phlib/theme.c": "5581df77d1df3b3ca47d54c00389381882f36f2ee0a7a90b6839bdf13ba4abc9",
     "tools/peview/pvtheme.c": "6f9c531fd1f54f640a33510804eba07cdc27a710a07960e8bea5df464264259b",
-    "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
+    "phlib/include/guisup.h": "e8a930972bbe973c191f507d6d4137e5a5f02e260a4816e82736680c7addfeb2"
   },
   "tools/CustomSetupTool/wizard.c": {
     "sha256": "f622d5edfd29ed20f7415d3a4e8e65d6fd4541425f0192f2a62beca24d307b65",

@@ -46,7 +46,15 @@ PPH_PROCESS_ITEM PhReferenceProcessItem(HANDLE Pid)
 static PPH_CALLBACK FakePluginCallback(PPH_PLUGIN Plugin, PH_PLUGIN_CALLBACK Callback) { return &TestPluginCallback; }
 static PPH_EMENU_ITEM FakeShowMenu(PPH_EMENU Menu, HWND Window, ULONG Flags, ULONG Align, LONG X, LONG Y)
 {
-    if (DeleteInPopup) PhDeleteApplicationTreeGrouping(PopupGrouping);
+    if (DeleteInPopup)
+    {
+        PH_TREENEW_GET_CHILDREN roots = { 0 };
+
+        CHECK(PhHandleApplicationTreeGrouping(PopupGrouping, TreeNewGetChildren, &roots, NULL, 1, NoSortOrder));
+        CHECK(PhHandleApplicationTreeGrouping(PopupGrouping, TreeNewGetChildren, &roots, NULL, 1, NoSortOrder));
+        CHECK(!roots.NumberOfChildren);
+        PhDeleteApplicationTreeGrouping(PopupGrouping);
+    }
     return Menu->Items->Items[0];
 }
 static VOID FakeExpanded(HWND Window, PPH_TREENEW_NODE Node, BOOLEAN Expanded) { Node->Expanded = Expanded; }
@@ -166,10 +174,12 @@ static VOID ResetNodes(VOID)
 }
 static VOID AddInstall(PCWSTR Directory, PCWSTR Name)
 {
-    PPHP_APPLICATION_INSTALL entry = PhAllocate(sizeof(PHP_APPLICATION_INSTALL));
-    entry->Directory = PhCreateString(Directory);
-    entry->Name = PhCreateString(Name);
-    PhAddItemList(PhpApplicationInstalls, entry);
+    PPH_STRING directory = PhCreateString(Directory);
+    PPH_STRING name = PhCreateString(Name);
+
+    PhpAddApplicationInstall(directory, name);
+    PhDereferenceObject(directory);
+    PhDereferenceObject(name);
 }
 static VOID ExpectCounts(ULONG Groups, ULONG Members)
 {
@@ -472,9 +482,13 @@ static VOID TreeTests(VOID)
         cell.Node = &records[0].Node; CHECK(!PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, DescendingSortOrder));
         first->Node.Selected = records[0].Node.Selected = TRUE; PhRefreshApplicationTreeGroupings();
         CHECK(!first->Node.Selected && !records[0].Node.Selected);
+        PPH_STRING label = PhReferenceObject(first->Label);
+        PPH_APPLICATION_GROUP_VALUE slot = first->Values->Items[0];
         records[0].Available = FALSE;
         CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 1, DescendingSortOrder));
         CHECK(((PPHP_APPLICATION_TREE_GROUP)roots.Children[0])->Children->Count == 1);
+        CHECK(first->Label == label && first->Values->Items[0] == slot);
+        PhDereferenceObject(label);
         CHECK(savedNumeric->Length != 0); // retained consumer survives cache rebuild
         PhDereferenceObject(savedNumeric);
         CHECK(!PhpQueryApplicationTreeValue(grouping, first, 1)->Available && !PhpQueryApplicationTreeValue(grouping, first, 1)->String);
@@ -491,8 +505,12 @@ static VOID TreeTests(VOID)
         CHECK(roots.NumberOfChildren == 1);
         cell.Node = &first->Node; CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetCellText, &cell, NULL, 1, NoSortOrder));
         TestGroupingEnabled = FALSE; CHECK(!PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 1, NoSortOrder)); TestGroupingEnabled = TRUE;
+        CHECK(grouping->Groups->Count == 2);
+        CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewGetChildren, &roots, NULL, 1, NoSortOrder));
+        CHECK(grouping->Groups->Count == 1 && roots.NumberOfChildren == 1);
         PopupGrouping = grouping; DeleteInPopup = TRUE;
         PH_TREENEW_CONTEXT_MENU menu = { 0 }; menu.Node = roots.Children[0];
+        records[2].Node.Visible = FALSE;
         CHECK(PhHandleApplicationTreeGrouping(grouping, TreeNewContextMenu, &menu, NULL, 1, NoSortOrder));
         CHECK(!PhpApplicationTreeViews); DeleteInPopup = FALSE;
         PhDereferenceObject(nodes);
@@ -754,8 +772,18 @@ int __cdecl main(VOID)
     CHECK(NT_SUCCESS(PhInitializePhLib(L"application-grouping-fixture")));
     PhInitializeCallback(&TestPluginCallback);
     TestNodes = PhCreateList(20); TestProcessType = PhCreateObjectType(L"FixtureProcess", 0, DeleteProcess);
-    PhpApplicationInstalls = PhCreateList(4); PhpApplicationCatalogTick = TestClock;
+    PhpApplicationInstalls = PhCreateHashtable(sizeof(PHP_APPLICATION_INSTALL),
+        PhpApplicationInstallEqual, PhpApplicationInstallHash, 4);
+    PhpApplicationCatalogTick = TestClock;
     AddInstall(L"D:\\Apps\\Foo", L"Foo"); AddInstall(L"D:\\Apps\\FooBar", L"FooBar"); AddInstall(L"D:\\Apps\\Foo\\Nested", L"Nested");
+    AddInstall(L"d:\\APPS\\FOO", L"Duplicate");
+    CHECK(PhpApplicationInstalls->Count == 3);
+    PPH_STRING path = PhCreateString(L"d:\\apps\\foo\\NESTED\\bin\\program.exe");
+    PPHP_APPLICATION_INSTALL nested = PhpFindApplicationInstall(path);
+    CHECK(nested && PhEqualString2(nested->Name, L"Nested", FALSE));
+    PhMoveReference(&path, PhCreateString(L"D:\\Apps\\Foobar2\\program.exe"));
+    CHECK(!PhpFindApplicationInstall(path));
+    PhDereferenceObject(path);
     HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests(); TelemetryTests(); GpuCounterTests(); MonitoringFaultTests(); MiniTotalRankingTests();
     PhInvalidateApplicationGroupCatalog(); PhDereferenceObject(TestNodes);
     PH_OBJECT_TYPE_INFORMATION info;

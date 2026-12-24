@@ -285,7 +285,7 @@ plugins/ExtendedTools/gpunodes.c,14,1,1,0,needs-human-review
 plugins/ExtendedTools/gpuprprp.c,5,3,1,0,needs-human-review
 plugins/ExtendedTools/gpusys.c,20,0,0,0,needs-human-review
 plugins/ExtendedTools/gpusys.h,0,0,0,0,needs-human-review
-plugins/ExtendedTools/iconext.c,57,15,0,0,needs-human-review
+plugins/ExtendedTools/iconext.c,46,15,0,0,needs-human-review
 plugins/ExtendedTools/main.c,177,54,3,0,needs-human-review
 plugins/ExtendedTools/modsrv.c,8,3,1,0,needs-human-review
 plugins/ExtendedTools/namedpipes.c,72,30,0,0,needs-human-review
@@ -399,7 +399,7 @@ plugins/OnlineChecks/scan.c,21,0,0,0,needs-human-review
 plugins/OnlineChecks/upload.c,167,2,0,0,needs-human-review
 plugins/ToolStatus/customizesb.c,0,0,0,0,needs-human-review
 plugins/ToolStatus/customizetb.c,6,1,0,0,needs-human-review
-plugins/ToolStatus/filter.c,32,0,0,0,needs-human-review
+plugins/ToolStatus/filter.c,24,0,0,0,needs-human-review
 plugins/ToolStatus/find.c,3,1,0,0,needs-human-review
 plugins/ToolStatus/graph.c,28,4,0,0,needs-human-review
 plugins/ToolStatus/main.c,77,35,0,0,needs-human-review
@@ -423,7 +423,7 @@ plugins/Updater/page3.c,7,6,0,0,needs-human-review
 plugins/Updater/page4.c,7,4,0,0,needs-human-review
 plugins/Updater/page5.c,31,24,2,0,needs-human-review
 plugins/Updater/resource.h,0,0,0,0,needs-human-review
-plugins/Updater/toastmain.c,61,14,0,0,needs-human-review
+plugins/Updater/toastmain.c,62,14,0,0,needs-human-review
 plugins/Updater/toastnotify.c,6,0,0,0,needs-human-review
 plugins/Updater/updater.c,34,3,1,0,needs-human-review
 plugins/Updater/updater.h,15,0,0,0,needs-human-review
@@ -548,7 +548,7 @@ SystemInformer/ksyscall.c,30,0,0,0,needs-human-review
 SystemInformer/log.c,31,0,0,0,needs-human-review
 SystemInformer/logwnd.c,22,9,0,0,needs-human-review
 SystemInformer/main.c,91,13,2,0,needs-human-review
-SystemInformer/mainwnd.c,220,141,1,0,needs-human-review
+SystemInformer/mainwnd.c,221,141,1,0,needs-human-review
 SystemInformer/mdump.c,41,14,1,0,needs-human-review
 SystemInformer/memcfg.c,37,20,0,0,needs-human-review
 SystemInformer/memedit.c,24,15,1,0,needs-human-review
@@ -572,8 +572,8 @@ SystemInformer/netlist.c,26,19,2,0,needs-human-review
 SystemInformer/netprv.c,26,0,0,0,needs-human-review
 SystemInformer/netstk.c,4,2,1,0,needs-human-review
 SystemInformer/netsup.c,70,0,0,0,needs-human-review
-SystemInformer/notifico.c,52,10,0,0,needs-human-review
-SystemInformer/notiftoast.cpp,26,0,0,0,needs-human-review
+SystemInformer/notifico.c,41,10,0,0,needs-human-review
+SystemInformer/notiftoast.cpp,19,0,0,0,needs-human-review
 SystemInformer/ntobjprp.c,186,45,4,0,needs-human-review
 SystemInformer/options.c,299,88,3,0,needs-human-review
 SystemInformer/pagfiles.c,10,9,0,0,needs-human-review
@@ -584,7 +584,7 @@ SystemInformer/phsvc/svcclient.c,1,0,0,0,needs-human-review
 SystemInformer/phsvc/svcmain.c,0,0,0,0,needs-human-review
 SystemInformer/plugin.c,19,1,1,0,needs-human-review
 SystemInformer/plugman.c,12,10,0,0,needs-human-review
-SystemInformer/procgrp.c,75,0,0,0,needs-human-review
+SystemInformer/procgrp.c,74,0,0,0,needs-human-review
 SystemInformer/procmtgn.c,103,0,0,0,needs-human-review
 SystemInformer/procprp.c,77,62,0,0,needs-human-review
 SystemInformer/procprv.c,7,0,0,0,needs-human-review

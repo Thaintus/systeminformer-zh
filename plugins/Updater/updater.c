@@ -11,9 +11,9 @@
 
 #include "updater.h"
 
-HWND UpdateDialogHandle = NULL;
-HANDLE UpdateDialogThreadHandle = NULL;
-PH_EVENT InitializedEvent = PH_EVENT_INIT;
+static PH_QUEUED_LOCK UpdateDialogLock = PH_QUEUED_LOCK_INIT;
+static HWND UpdateDialogHandle = NULL;
+static BOOLEAN UpdateDialogRunning = FALSE;
 PPH_OBJECT_TYPE UpdateContextType = NULL;
 PH_INITONCE UpdateContextTypeInitOnce = PH_INITONCE_INIT;
 
@@ -572,50 +572,29 @@ NTSTATUS UpdateCheckSilentThread(
         }
         else
         {
-            if (PhGetIntegerSetting(SETTING_NAME_SHOW_NOTIFICATION))
-            {
-                if (!HR_SUCCESS(PhShowIconNotificationEx(
+            if (PhGetIntegerSetting(SETTING_NAME_SHOW_NOTIFICATION) &&
+                HR_SUCCESS(PhShowIconNotificationEx(
                     L"New version of System Informer available",
                     L"Help menu > Check for updates",
-                    5000,
+                    5,
                     NULL,
                     NULL
                     )))
-                {
-                    // Keep the update data alive for the notification or dialog path.
-                    context->HaveData = TRUE;
-
-                    if (PhGetIntegerSetting(SETTING_NAME_TOAST_NOTIFICATIONS) && UpdaterShowAvailableToast(context))
-                    {
-                        PhDereferenceObject(context);
-                        goto CleanupExit;
-                    }
-
-                    ShowUpdateDialog(context);
-                }
-            }
-            else
             {
-                // Keep the update data alive for the notification or dialog path.
-                context->HaveData = TRUE;
-
-                if (PhGetIntegerSetting(SETTING_NAME_TOAST_NOTIFICATIONS) && UpdaterShowAvailableToast(context))
-                {
-                    PhDereferenceObject(context);
-                    goto CleanupExit;
-                }
-
-                // Show the dialog asynchronously on a new thread.
-                ShowUpdateDialog(context);
+                goto CleanupExit;
             }
+
+            context->HaveData = TRUE;
+            if (PhGetIntegerSetting(SETTING_NAME_TOAST_NOTIFICATIONS) && UpdaterShowAvailableToast(context))
+                goto CleanupExit;
+
+            ShowUpdateDialog(context);
+            return STATUS_SUCCESS; // The dialog consumed our reference.
         }
     }
 
 CleanupExit:
-
-    if (!context->HaveData)
-        PhDereferenceObject(context);
-
+    PhDereferenceObject(context);
     return STATUS_SUCCESS;
 }
 
@@ -1040,6 +1019,11 @@ LRESULT CALLBACK TaskDialogSubclassProc(
         {
             WriteBooleanRelease(&context->Cancel, TRUE);
 
+            PhAcquireQueuedLockExclusive(&UpdateDialogLock);
+            if (UpdateDialogHandle == WindowHandle)
+                UpdateDialogHandle = NULL;
+            PhReleaseQueuedLockExclusive(&UpdateDialogLock);
+
             PhSetWindowProcedure(WindowHandle, oldWndProc);
             PhRemoveWindowContext(WindowHandle, UCHAR_MAX);
 
@@ -1196,7 +1180,7 @@ HRESULT CALLBACK TaskDialogBootstrapCallback(
     {
     case TDN_DIALOG_CONSTRUCTED:
         {
-            UpdateDialogHandle = context->DialogHandle = WindowHandle;
+            context->DialogHandle = WindowHandle;
 
             PhSetApplicationWindowIcon(WindowHandle);
 
@@ -1209,6 +1193,14 @@ HRESULT CALLBACK TaskDialogBootstrapCallback(
             context->DefaultWindowProc = PhGetWindowProcedure(WindowHandle);
             PhSetWindowContext(WindowHandle, UCHAR_MAX, context);
             PhSetWindowProcedure(WindowHandle, TaskDialogSubclassProc);
+
+            // The dialog already has its own thread. Never block a toast or
+            // provider thread waiting for a specific page to be navigated.
+            PhAcquireQueuedLockExclusive(&UpdateDialogLock);
+            UpdateDialogHandle = WindowHandle;
+            if (UpdateDialogRunning)
+                PostMessage(WindowHandle, PH_SHOWDIALOG, 0, 0);
+            PhReleaseQueuedLockExclusive(&UpdateDialogLock);
 
             if (context->StartupCheck)
             {
@@ -1260,18 +1252,15 @@ NTSTATUS ShowUpdateDialogThread(
     config.pszContent = PhLocalizeString(L"Initializing...");
     config.lpCallbackData = (LONG_PTR)context;
     config.pfCallback = TaskDialogBootstrapCallback;
-    PhShowTaskDialog(&config, NULL, NULL, NULL);
+    if (!ReadBooleanAcquire(&UpdaterStopping))
+        PhShowTaskDialog(&config, NULL, NULL, NULL);
 
     PhDereferenceObject(context);
     PhDeleteAutoPool(&autoPool);
 
-    if (UpdateDialogThreadHandle)
-    {
-        NtClose(UpdateDialogThreadHandle);
-        UpdateDialogThreadHandle = NULL;
-    }
-
-    PhResetEvent(&InitializedEvent);
+    PhAcquireQueuedLockExclusive(&UpdateDialogLock);
+    UpdateDialogRunning = FALSE;
+    PhReleaseQueuedLockExclusive(&UpdateDialogLock);
 
     return STATUS_SUCCESS;
 }
@@ -1279,24 +1268,37 @@ NTSTATUS ShowUpdateDialogThread(
 /**
  * Shows the update dialog.
  *
- * \param Context The updater context.
+ * \param Context One owned reference, consumed even if a dialog is already open.
  */
 VOID ShowUpdateDialog(
     _In_opt_ PPH_UPDATER_CONTEXT Context
     )
 {
-    if (!UpdateDialogThreadHandle)
-    {
-        if (!NT_SUCCESS(PhCreateThreadEx(&UpdateDialogThreadHandle, ShowUpdateDialogThread, Context)))
-        {
-            PhShowError2(NULL, PhLocalizeString(L"Unable to create the window."), L"%s", L"");
-            return;
-        }
+    BOOLEAN start = FALSE;
 
-        PhWaitForEvent(&InitializedEvent, NULL);
+    PhAcquireQueuedLockExclusive(&UpdateDialogLock);
+    if (!ReadBooleanAcquire(&UpdaterStopping))
+    {
+        if (UpdateDialogHandle)
+            PostMessage(UpdateDialogHandle, PH_SHOWDIALOG, 0, 0);
+        else if (!UpdateDialogRunning)
+            start = UpdateDialogRunning = TRUE;
+    }
+    PhReleaseQueuedLockExclusive(&UpdateDialogLock);
+
+    if (start)
+    {
+        if (NT_SUCCESS(PhCreateThread2(ShowUpdateDialogThread, Context)))
+            return;
+
+        PhAcquireQueuedLockExclusive(&UpdateDialogLock);
+        UpdateDialogRunning = FALSE;
+        PhReleaseQueuedLockExclusive(&UpdateDialogLock);
+        PhShowError2(NULL, PhLocalizeString(L"Unable to create the window."), L"%s", L"");
     }
 
-    PostMessage(UpdateDialogHandle, PH_SHOWDIALOG, 0, 0);
+    if (Context)
+        PhDereferenceObject(Context);
 }
 
 /**
@@ -1387,7 +1389,7 @@ VOID ShowStartupUpdateDialog(
         if (HR_SUCCESS(PhShowIconNotificationEx(
             L"New version of System Informer available",
             L"Help menu > Check for updates",
-            5000,
+            5,
             NULL,
             NULL
             )))
@@ -1409,7 +1411,8 @@ VOID ShowStartupUpdateDialog(
         config.pszContent = PhLocalizeString(L"Initializing...");
         config.lpCallbackData = (LONG_PTR)context;
         config.pfCallback = TaskDialogBootstrapCallback;
-        PhShowTaskDialog(&config, NULL, NULL, NULL);
+        if (!ReadBooleanAcquire(&UpdaterStopping))
+            PhShowTaskDialog(&config, NULL, NULL, NULL);
     }
 
 CleanupExit:

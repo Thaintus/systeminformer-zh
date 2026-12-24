@@ -507,6 +507,7 @@ PhGetNetworkParams(
     _Inout_ PULONG SizePointer
     );
 
+#ifdef PHLIB_IPHLPAPI
 NTSTATUS
 WINAPI
 PhInternalGetBoundTcpEndpointTable(
@@ -518,6 +519,7 @@ WINAPI
 PhInternalGetBoundTcp6EndpointTable(
     _Outptr_ PMIB_TCP6TABLE2* BoundTcpTable
     );
+#endif
 
 NTSTATUS
 NTAPI

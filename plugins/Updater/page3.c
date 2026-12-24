@@ -37,9 +37,6 @@ HRESULT CALLBACK ShowAvailableCallbackProc(
 
     switch (WindowMessage)
     {
-    case TDN_NAVIGATED:
-        PhSetEvent(&InitializedEvent);
-        break;
     case TDN_BUTTON_CLICKED:
         {
             if ((LONG)wParam == IDOK)

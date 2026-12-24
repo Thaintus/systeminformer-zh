@@ -556,7 +556,6 @@ static ULONG PhpBuildApplicationServiceText(_In_ PPHP_PROCESS_DISPLAY_GROUP Grou
 static VOID PhpRebuildProcessDisplayGroups(VOID)
 {
     PPH_LIST applications;
-    PPH_HASHTABLE nodes;
     PPH_HASHTABLE groups;
     ULONG retained = 0;
 
@@ -571,7 +570,6 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
 
     groups = PhCreateHashtable(sizeof(PH_KEY_VALUE_PAIR), PhpApplicationDisplayGroupEqual,
         PhpApplicationDisplayGroupHash, max(ProcessDisplayGroups->Count, 1));
-    nodes = PhCreateSimpleHashtable(max(ProcessNodeList->Count, 1));
     PhClearList(ProcessDisplayRoots);
     for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
     {
@@ -582,22 +580,21 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
         PhpClearProcessDisplayValues(group);
         PhAddEntryHashtable(groups, &pair);
     }
-    for (ULONG i = 0; i < ProcessNodeList->Count; i++)
-    {
-        PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
-
-        PhAddItemSimpleHashtable(nodes, node->ProcessItem, node);
-    }
 
     applications = PhCreateApplicationProcessGroupList(ProcessNodeList);
     for (ULONG i = 0; i < applications->Count; i++)
     {
         PPH_PROCESS_GROUP application = applications->Items[i];
         PH_KEY_VALUE_PAIR lookup = { application->ApplicationKey, NULL };
-        PPH_KEY_VALUE_PAIR entry = PhAddEntryHashtableEx(groups, &lookup, NULL);
+        PPH_KEY_VALUE_PAIR entry = PhFindEntryHashtable(groups, &lookup);
         PPHP_PROCESS_DISPLAY_GROUP group;
 
-        if (entry->Value)
+        // Only an application with multiple members needs a synthetic row.
+        // Keep an existing header if it shrank so expansion survives a restart.
+        if (!entry && application->Processes->Count == 1)
+            continue;
+
+        if (entry)
         {
             group = entry->Value;
             PhSwapReference(&group->ApplicationName, application->ApplicationName);
@@ -613,7 +610,6 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
             group->ApplicationKey = PhReferenceObject(application->ApplicationKey);
             group->ApplicationName = PhReferenceObject(application->ApplicationName);
             PhAddItemList(ProcessDisplayGroups, group);
-            entry->Value = group;
         }
 
         PhSwapReference(&group->Header.ProcessItem, application->Representative);
@@ -621,15 +617,15 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
         group->Header.ProcessId = application->Representative->ProcessId;
         for (ULONG j = 0; j < application->Processes->Count; j++)
         {
-            PVOID *member = PhFindItemSimpleHashtable(nodes, application->Processes->Items[j]);
+            PPH_PROCESS_ITEM item = application->Processes->Items[j];
+            PPH_PROCESS_NODE member = PhFindProcessNode(item->ProcessId);
 
-            if (member && *member)
-            {
-                PhAddItemList(group->Header.Children, *member);
-                *member = NULL; // The final pass only needs ungrouped nodes.
-            }
+            // A removed row and its replacement may still share a PID.
+            if (member && member->ProcessItem == item)
+                PhAddItemList(group->Header.Children, member);
         }
     }
+    PhDereferenceObject(groups);
     PhFreeProcessGroupList(applications);
 
     for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
@@ -649,8 +645,6 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
         {
             ULONG services;
 
-            // A single process uses its native row. Retain expansion state without
-            // allocating a second set of cell strings for every singleton.
             if (!group->Text)
             {
                 group->Text = PhAllocateZero(sizeof(PPH_STRING) * PHPRTLC_MAXIMUM);
@@ -675,23 +669,20 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
         }
         else
         {
-            PhAddItemList(ProcessDisplayRoots, group->Header.Children->Items[0]);
             group->Header.Node.Selected = FALSE;
         }
     }
     ProcessDisplayGroups->Count = retained;
+    PhpRebuildProcessDisplayGroupIndex();
 
     for (ULONG i = 0; i < ProcessNodeList->Count; i++)
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        if (node->Node.Visible && PhFindItemSimpleHashtable2(nodes, node->ProcessItem))
+        if (node->Node.Visible && !PhpFindProcessMemberGroup(node))
             PhAddItemList(ProcessDisplayRoots, node);
     }
 
-    PhDereferenceObject(groups);
-    PhDereferenceObject(nodes);
-    PhpRebuildProcessDisplayGroupIndex();
     for (ULONG i = 0; i < ProcessDisplayGroups->Count; i++)
     {
         PPHP_PROCESS_DISPLAY_GROUP group = ProcessDisplayGroups->Items[i];
@@ -1213,19 +1204,11 @@ PPH_TN_FILTER_SUPPORT PhGetFilterSupportProcessTreeList(
     return &FilterSupport;
 }
 
-FORCEINLINE BOOLEAN PhCompareProcessNode(
-    _In_ PPH_PROCESS_NODE Value1,
-    _In_ PPH_PROCESS_NODE Value2
-    )
-{
-    return Value1->ProcessId == Value2->ProcessId;
-}
-
 FORCEINLINE ULONG PhHashProcessNode(
-    _In_ PPH_PROCESS_NODE Value
+    _In_ HANDLE ProcessId
     )
 {
-    return HandleToUlong(Value->ProcessId) / 4;
+    return HandleToUlong(ProcessId) / 4;
 }
 
 FORCEINLINE BOOLEAN PhpValidateParentProcessNode(
@@ -1255,7 +1238,7 @@ PPH_PROCESS_NODE PhAddProcessNode(
 {
     PPH_PROCESS_NODE processNode;
     PPH_PROCESS_NODE parentNode;
-    ULONG i;
+    ULONG retained = 0;
 
     processNode = PhAllocate(PhEmGetObjectSize(EmProcessNodeType, sizeof(PH_PROCESS_NODE)));
     memset(processNode, 0, sizeof(PH_PROCESS_NODE));
@@ -1302,9 +1285,8 @@ PPH_PROCESS_NODE PhAddProcessNode(
         PhAddItemList(ProcessNodeRootList, processNode);
     }
 
-    // Find this process' children and move them to this node.
-
-    for (i = 0; i < ProcessNodeRootList->Count; i++)
+    // Compact the root list in place while adopting children, preserving row order.
+    for (ULONG i = 0; i < ProcessNodeRootList->Count; i++)
     {
         PPH_PROCESS_NODE node = ProcessNodeRootList->Items[i];
 
@@ -1317,21 +1299,20 @@ PPH_PROCESS_NODE PhAddProcessNode(
             node->Parent = processNode;
             PhAddItemList(processNode->Children, node);
         }
+        else
+        {
+            if (retained != i)
+                ProcessNodeRootList->Items[retained] = node;
+            retained++;
+        }
     }
-
-    for (i = 0; i < processNode->Children->Count; i++)
-    {
-        PhRemoveItemList(
-            ProcessNodeRootList,
-            PhFindItemList(ProcessNodeRootList, processNode->Children->Items[i])
-            );
-    }
+    ProcessNodeRootList->Count = retained;
 
     PhAddEntryHashSet(
         ProcessNodeHashSet,
         PH_HASH_SET_SIZE(ProcessNodeHashSet),
         &processNode->HashEntry,
-        PhHashProcessNode(processNode)
+        PhHashProcessNode(ProcessItem->ProcessId)
         );
     PhAddItemList(ProcessNodeList, processNode);
 
@@ -1349,22 +1330,20 @@ PPH_PROCESS_NODE PhFindProcessNode(
     _In_ HANDLE ProcessId
     )
 {
-    PH_PROCESS_NODE lookupNode;
     PPH_HASH_ENTRY entry;
     PPH_PROCESS_NODE node;
 
-    lookupNode.ProcessId = ProcessId;
     entry = PhFindEntryHashSet(
         ProcessNodeHashSet,
         PH_HASH_SET_SIZE(ProcessNodeHashSet),
-        PhHashProcessNode(&lookupNode)
+        PhHashProcessNode(ProcessId)
         );
 
     for (; entry; entry = entry->Next)
     {
         node = CONTAINING_RECORD(entry, PH_PROCESS_NODE, HashEntry);
 
-        if (PhCompareProcessNode(&lookupNode, node))
+        if (node->ProcessId == ProcessId)
             return node;
     }
 

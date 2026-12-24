@@ -291,6 +291,11 @@ BOOLEAN PhNfIconsEnabled(
     VOID
     );
 
+// Refresh shell registration and imagery after Explorer or display changes.
+VOID PhNfRefreshTaskbar(
+    VOID
+    );
+
 /**
  * Notifies the notification icon system that the mini-information window has been pinned or unpinned.
  *
@@ -333,6 +338,55 @@ VOID PhDrawTrayIconText(
 HFONT PhNfGetTrayIconFont(
     _In_opt_ LONG DpiValue
     );
+
+// Use the same number formatting and bitmap lifetime for built-in and plugin icons.
+FORCEINLINE
+HBITMAP
+PhNfDrawIconValue(
+    _In_ PPH_NF_ICON Icon,
+    _In_ COLORREF Color,
+    _In_ BOOLEAN Transparent,
+    _In_ PPH_FORMAT Value
+    )
+{
+    PH_GRAPH_DRAW_INFO drawInfo = { 0 };
+    ULONG width, height;
+    HBITMAP bitmap, oldBitmap;
+    HDC hdc;
+    PVOID bits;
+    PH_STRINGREF text;
+    PPH_STRING fallback = NULL;
+    WCHAR buffer[PH_INT64_STR_LEN_1];
+    SIZE_T length;
+
+    Icon->Pointers->BeginBitmap(&width, &height, &bitmap, &bits, &hdc, &oldBitmap);
+    if (!bitmap || !bits)
+        return NULL;
+
+    if (PhFormatToBuffer(Value, 1, buffer, sizeof(buffer), &length))
+    {
+        text.Buffer = buffer;
+        text.Length = length - sizeof(UNICODE_NULL);
+    }
+    else
+    {
+        fallback = PhFormat(Value, 1, 0);
+        text = fallback->sr;
+    }
+
+    drawInfo.Width = width;
+    drawInfo.Height = height;
+    drawInfo.TextColor = Color;
+    drawInfo.TextFont = PhNfGetTrayIconFont(0);
+    PhDrawTrayIconText(hdc, bits, &drawInfo, &text);
+    if (fallback) PhDereferenceObject(fallback);
+
+    if (Transparent)
+        PhBitmapSetAlpha(bits, width, height);
+
+    SelectBitmap(hdc, oldBitmap);
+    return bitmap;
+}
 
 // end_phapppub
 

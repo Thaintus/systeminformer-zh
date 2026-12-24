@@ -34,8 +34,6 @@ HRESULT CALLBACK CheckingForUpdatesCallbackProc(
     {
     case TDN_NAVIGATED:
         {
-            PhSetEvent(&InitializedEvent);
-
             SendMessage(WindowHandle, TDM_SET_MARQUEE_PROGRESS_BAR, TRUE, 0);
             SendMessage(WindowHandle, TDM_SET_PROGRESS_BAR_MARQUEE, TRUE, 1);
             context->ProgressMarquee = TRUE;
@@ -47,8 +45,16 @@ HRESULT CALLBACK CheckingForUpdatesCallbackProc(
                 context->ProgressTimer = TRUE;
             }
 #endif
+            NTSTATUS status;
+
             PhReferenceObject(context);
-            PhCreateThread2(UpdateCheckThread, context);
+            status = PhCreateThread2(UpdateCheckThread, context);
+            if (!NT_SUCCESS(status))
+            {
+                context->UpdateStatus = status;
+                PhDereferenceObject(context);
+                PostMessage(WindowHandle, PH_SHOWERROR, FALSE, FALSE);
+            }
         }
         break;
     }

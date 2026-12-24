@@ -970,28 +970,8 @@ FORCEINLINE VOID EtAddProcessHistory_##Type( \
     ) \
 { \
     if (!History->Data) \
-    { \
-        if (Value == 0 && EtSampleCount && EtSampleCount <= RTL_NUMBER_OF(EtZeroHistory.Zero##Type)) \
-        { \
-            History->Size = EtSampleCount; \
-            History->SizeMinusOne = EtSampleCount - 1; \
-            History->Data = EtZeroHistory.Zero##Type; \
-        } \
-        else \
-            PhInitializeCircularBuffer_##Type(History, EtSampleCount); \
-    } \
-    if (History->Data == EtZeroHistory.Zero##Type) \
-    { \
-        if (Value == 0) \
-        { \
-            History->Index = (History->Index - 1) & History->SizeMinusOne; \
-            if (History->Count < History->Size) \
-                History->Count++; \
-            return; \
-        } \
-        History->Data = (Type *)PhAllocateZero(sizeof(Type) * History->Size); \
-    } \
-    PhAddItemCircularBuffer_##Type(History, Value); \
+        PhInitializeZeroHistory_##Type(History, EtSampleCount, EtZeroHistory.Zero##Type, RTL_NUMBER_OF(EtZeroHistory.Zero##Type)); \
+    PhAddZeroHistorySample_##Type(History, Value, EtZeroHistory.Zero##Type); \
 }
 
 ET_DEFINE_PROCESS_HISTORY(ULONG64)

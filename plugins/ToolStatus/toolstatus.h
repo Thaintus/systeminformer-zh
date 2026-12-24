@@ -882,9 +882,8 @@ typedef enum _PH_TASKBAR_ICON
     TASKBAR_ICON_CPU_USAGE,
 } PH_TASKBAR_ICON;
 
-extern PH_TASKBAR_ICON TaskbarListIconType;
-extern BOOLEAN TaskbarIsDirty;
-extern BOOLEAN TaskbarMainWndExiting;
+extern volatile PH_TASKBAR_ICON TaskbarListIconType;
+extern volatile BOOLEAN TaskbarMainWndExiting;
 
 VOID NTAPI TaskbarInitialize(
     VOID
@@ -892,31 +891,6 @@ VOID NTAPI TaskbarInitialize(
 
 VOID NTAPI TaskbarUpdateEvents(
     VOID
-    );
-
-_Function_class_(USER_THREAD_START_ROUTINE)
-NTSTATUS TaskbarIconUpdateThread(
-    _In_opt_ PVOID Context
-    );
-
-HICON PhUpdateIconCpuHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    );
-
-HICON PhUpdateIconIoHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    );
-
-HICON PhUpdateIconCommitHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    );
-
-HICON PhUpdateIconPhysicalHistory(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
-    );
-
-HICON PhUpdateIconCpuUsage(
-    _In_ PPH_PLUGIN_SYSTEM_STATISTICS Statistics
     );
 
 #endif

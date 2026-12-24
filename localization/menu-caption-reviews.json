@@ -272,7 +272,7 @@
     "dependencies": {}
   },
   "SystemInformer/mainwnd.c": {
-    "sha256": "4b865e4a2cf53f3fb764efe92be98dbb3ca2c4f6ce1f0e17907a8201a608270e",
+    "sha256": "a9364d9fe827385d02928050e324a5a5c29e83db49fd18d1911f900c978f32cd",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1529,7 +1529,7 @@
     "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued service events remain pending while display refresh is paused. Existing localized service action captions and numeric command/service identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/notifico.c": {
-    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
+    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
     "producers": [
       [
         "PhNfRegisterIcon",
@@ -1646,7 +1646,7 @@
     "dependencies": {}
   },
   "SystemInformer/plugin.c": {
-    "sha256": "168932c5448acc7547c4437b3fcfa6c6186eb2785874e70d812338374d5332e8",
+    "sha256": "b55856fdf2656e8fd1efc12f851e2426f55e3951303200ebda8a35c27b0c28e3",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3227,7 +3227,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/iconext.c": {
-    "sha256": "24e275f8e30062210be33da85877cc7d8a38892c7b6d93fa5a79d0aabc9ec4fd",
+    "sha256": "67744043c53cecc8184c9e4dd5fe774a99752ea69e101620251de792175604d7",
     "producers": [
       [
         "RegisterTrayIcon",
@@ -4148,7 +4148,7 @@
     "reason": "The Graphs submenu uses the registered display name for both menus. Built-in graph text and the unavailable suffix use lookup. Selection uses the registered graph object, independent of its caption."
   },
   "plugins/ToolStatus/main.c": {
-    "sha256": "be8d33e5936ed399841cbf15d0f5de33608739add7ee5da23a7e30a65bf55d27",
+    "sha256": "53fcea15431948ab988e8e8f97f6e147b9770d6564c9928525dc935dcf1843a2",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4301,7 +4301,7 @@
     "dependencies": {}
   },
   "plugins/Updater/main.c": {
-    "sha256": "e5b25933c80169279bb8063b686833e9c4cd870f3920356f389d4914d1247029",
+    "sha256": "296c57cd0a3d48821041d409ea9d61bb866bb80957a654b8ce3a51946efe5bbc",
     "producers": [
       [
         "PhPluginCreateEMenuItem",
@@ -5076,7 +5076,7 @@
     "reason": "The three localized commands show the main window, open the original Floating monitor settings section or disable the floating monitor. The selected numeric ID is saved before menu destruction. Sizing remains available in settings."
   },
   "SystemInformer/appgroup.c": {
-    "sha256": "1ae10a82c1590ab0332cc053c3e4ad955e638b74d78e3735178b4e75d8275eff",
+    "sha256": "3d315ab35cba1083e7c8306a3804b5d5d5d1974ee4b4d55b915905f3b401a009",
     "producers": [
       [
         "PhCreateEMenuItem",

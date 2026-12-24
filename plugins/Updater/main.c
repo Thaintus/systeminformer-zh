@@ -13,6 +13,7 @@
 #include <trace.h>
 
 PPH_PLUGIN PluginInstance;
+BOOLEAN UpdaterStopping = FALSE;
 PH_CALLBACK_REGISTRATION PluginLoadCallbackRegistration;
 PH_CALLBACK_REGISTRATION PluginUnloadCallbackRegistration;
 PH_CALLBACK_REGISTRATION PluginMenuItemCallbackRegistration;
@@ -49,10 +50,8 @@ VOID NTAPI UnloadCallback(
 {
     BOOLEAN SessionEnding = (BOOLEAN)PtrToUlong(Parameter);
 
-    if (SessionEnding)
-        return;
-
-    if (PhGetIntegerSetting(SETTING_NAME_TOAST_NOTIFICATIONS))
+    WriteBooleanRelease(&UpdaterStopping, TRUE);
+    if (!SessionEnding)
         UpdaterHideActiveToasts();
 }
 

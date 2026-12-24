@@ -49,7 +49,7 @@ typedef enum _ETP_TRAY_ICON_GUID
     ETP_TRAY_ICON_GUID_MAXIMUM
 } ETP_TRAY_ICON_GUID;
 
-VOID EtpGpuIconUpdateCallback(
+VOID EtpHistoryIconUpdateCallback(
     _In_ PPH_NF_ICON Icon,
     _Out_ PVOID *NewIconOrBitmap,
     _Out_ PULONG Flags,
@@ -71,14 +71,6 @@ BOOLEAN EtpGpuMemoryIconMessageCallback(
     _In_opt_ PVOID Context
     );
 
-VOID EtpNpuIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    );
-
 BOOLEAN EtpNpuIconMessageCallback(
     _In_ PPH_NF_ICON Icon,
     _In_ ULONG_PTR WParam,
@@ -86,26 +78,10 @@ BOOLEAN EtpNpuIconMessageCallback(
     _In_opt_ PVOID Context
     );
 
-VOID EtpDiskIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
-    );
-
 BOOLEAN EtpDiskIconMessageCallback(
     _In_ PPH_NF_ICON Icon,
     _In_ ULONG_PTR WParam,
     _In_ ULONG_PTR LParam,
-    _In_opt_ PVOID Context
-    );
-
-VOID EtpNetworkIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
     _In_opt_ PVOID Context
     );
 
@@ -140,23 +116,7 @@ VOID EtpNetworkTextIconUpdateCallback(
     _In_opt_ PVOID Context
     );
 
-VOID EtpGpuMemoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID* NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING* NewText,
-    _In_opt_ PVOID Context
-    );
-
 VOID EtpGpuMemoryTextIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID* NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING* NewText,
-    _In_opt_ PVOID Context
-    );
-
-VOID EtpGpuTemperatureIconUpdateCallback(
     _In_ PPH_NF_ICON Icon,
     _Out_ PVOID* NewIconOrBitmap,
     _Out_ PULONG Flags,
@@ -251,7 +211,7 @@ VOID EtRegisterNotifyIcons(
 
     data.MessageCallback = NULL;
 
-    data.UpdateCallback = EtpGpuIconUpdateCallback;
+    data.UpdateCallback = EtpHistoryIconUpdateCallback;
     data.MessageCallback = EtpGpuIconMessageCallback;
     Pointers->RegisterTrayIcon(
         PluginInstance,
@@ -263,7 +223,7 @@ VOID EtRegisterNotifyIcons(
         &data
         );
 
-    data.UpdateCallback = EtpNpuIconUpdateCallback;
+    data.UpdateCallback = EtpHistoryIconUpdateCallback;
     data.MessageCallback = EtpNpuIconMessageCallback;
     Pointers->RegisterTrayIcon(
         PluginInstance,
@@ -275,7 +235,7 @@ VOID EtRegisterNotifyIcons(
         &data
         );
 
-    data.UpdateCallback = EtpDiskIconUpdateCallback;
+    data.UpdateCallback = EtpHistoryIconUpdateCallback;
     data.MessageCallback = EtpDiskIconMessageCallback;
     Pointers->RegisterTrayIcon(
         PluginInstance,
@@ -287,7 +247,7 @@ VOID EtRegisterNotifyIcons(
         &data
         );
 
-    data.UpdateCallback = EtpNetworkIconUpdateCallback;
+    data.UpdateCallback = EtpHistoryIconUpdateCallback;
     data.MessageCallback = EtpNetworkIconMessageCallback;
     Pointers->RegisterTrayIcon(
         PluginInstance,
@@ -335,7 +295,7 @@ VOID EtRegisterNotifyIcons(
         &data
         );
 
-    data.UpdateCallback = EtpGpuMemoryIconUpdateCallback;
+    data.UpdateCallback = EtpHistoryIconUpdateCallback;
     data.MessageCallback = EtpGpuMemoryIconMessageCallback;
     Pointers->RegisterTrayIcon(
         PluginInstance,
@@ -361,7 +321,7 @@ VOID EtRegisterNotifyIcons(
 
     if (EtGpuSupported)
     {
-        data.UpdateCallback = EtpGpuTemperatureIconUpdateCallback;
+        data.UpdateCallback = EtpHistoryIconUpdateCallback;
         data.MessageCallback = EtpGpuIconMessageCallback;
         Pointers->RegisterTrayIcon(
             PluginInstance,
@@ -387,75 +347,14 @@ VOID EtRegisterNotifyIcons(
     }
 }
 
-VOID EtpGpuIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
+static PPH_STRING EtpFormatGpuTip(
+    VOID
     )
 {
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
     HANDLE maxGpuProcessId;
     PPH_PROCESS_ITEM maxGpuProcessItem;
     PH_FORMAT format[8];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!lineData1)
-    {
-        SelectBitmap(hdc, oldBitmap);
-        *NewIconOrBitmap = bitmap;
-        *Flags = PH_NF_UPDATE_IS_BITMAP;
-        *NewText = PhReferenceEmptyString();
-        return;
-    }
-
-    lineDataCount = min(maxDataCount, EtGpuNodeHistory.Count);
-    PhCopyCircularBuffer_FLOAT(&EtGpuNodeHistory, lineData1, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL), 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
+    PPH_STRING text;
 
     if (EtMaxGpuNodeHistory.Count != 0)
         maxGpuProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&EtMaxGpuNodeHistory, 0));
@@ -480,10 +379,10 @@ VOID EtpGpuIconUpdateCallback(
         PhInitFormatC(&format[7], '%');
     }
 
-    *NewText = PhFormat(format, maxGpuProcessItem ? 8 : 3, 0);
+    text = PhFormat(format, maxGpuProcessItem ? 8 : 3, 0);
     if (maxGpuProcessItem) PhDereferenceObject(maxGpuProcessItem);
 
-    _freea(lineData1);
+    return text;
 }
 
 BOOLEAN EtpGpuIconMessageCallback(
@@ -528,75 +427,14 @@ BOOLEAN EtpGpuMemoryIconMessageCallback(
     return FALSE;
 }
 
-VOID EtpNpuIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
+static PPH_STRING EtpFormatNpuTip(
+    VOID
     )
 {
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
     HANDLE maxNpuProcessId;
     PPH_PROCESS_ITEM maxNpuProcessItem;
     PH_FORMAT format[8];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!lineData1)
-    {
-        SelectBitmap(hdc, oldBitmap);
-        *NewIconOrBitmap = bitmap;
-        *Flags = PH_NF_UPDATE_IS_BITMAP;
-        *NewText = PhReferenceEmptyString();
-        return;
-    }
-
-    lineDataCount = min(maxDataCount, EtNpuNodeHistory.Count);
-    PhCopyCircularBuffer_FLOAT(&EtNpuNodeHistory, lineData1, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL), 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
+    PPH_STRING text;
 
     if (EtMaxNpuNodeHistory.Count != 0)
         maxNpuProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&EtMaxNpuNodeHistory, 0));
@@ -621,10 +459,10 @@ VOID EtpNpuIconUpdateCallback(
         PhInitFormatC(&format[7], '%');
     }
 
-    *NewText = PhFormat(format, maxNpuProcessItem ? 8 : 3, 0);
+    text = PhFormat(format, maxNpuProcessItem ? 8 : 3, 0);
     if (maxNpuProcessItem) PhDereferenceObject(maxNpuProcessItem);
 
-    _freea(lineData1);
+    return text;
 }
 
 BOOLEAN EtpNpuIconMessageCallback(
@@ -648,92 +486,14 @@ BOOLEAN EtpNpuIconMessageCallback(
     return FALSE;
 }
 
-VOID EtpDiskIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
+static PPH_STRING EtpFormatDiskTip(
+    VOID
     )
 {
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        PH_GRAPH_USE_LINE_2,
-        2,
-        RGB(0x00, 0x00, 0x00),
-
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    PFLOAT lineData2;
-    FLOAT max;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
     HANDLE maxDiskProcessId;
     PPH_PROCESS_ITEM maxDiskProcessItem;
     PH_FORMAT format[6];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-    lineData2 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!(lineData1 && lineData2))
-    {
-        SelectBitmap(hdc, oldBitmap);
-        *NewIconOrBitmap = bitmap;
-        *Flags = PH_NF_UPDATE_IS_BITMAP;
-        *NewText = PhReferenceEmptyString();
-        return;
-    }
-
-    lineDataCount = min(maxDataCount, EtDiskReadHistory.Count);
-    max = 1024 * 1024; // minimum scaling of 1 MB.
-
-    PhCopyConvertCircularBufferULONG(&EtDiskReadHistory, lineData1, lineDataCount);
-    PhCopyConvertCircularBufferULONG(&EtDiskWriteHistory, lineData2, lineDataCount);
-
-    {
-        FLOAT dataMax = PhAddPlusMaxMemorySingles(lineData1, lineData2, lineDataCount);
-
-        if (max < dataMax)
-            max = dataMax;
-    }
-
-    PhDivideSinglesBySingle(lineData1, max, lineDataCount);
-    PhDivideSinglesBySingle(lineData2, max, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    drawInfo.LineData2 = lineData2;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER), PhGetIntegerSetting(SETTING_COLOR_IO_WRITE), PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
+    PPH_STRING text;
 
     if (EtMaxDiskHistory.Count != 0)
         maxDiskProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&EtMaxDiskHistory, 0));
@@ -756,11 +516,10 @@ VOID EtpDiskIconUpdateCallback(
         PhInitFormatSR(&format[5], maxDiskProcessItem->ProcessName->sr);
     }
 
-    *NewText = PhFormat(format, maxDiskProcessItem ? 6 : 4, 0);
+    text = PhFormat(format, maxDiskProcessItem ? 6 : 4, 0);
     if (maxDiskProcessItem) PhDereferenceObject(maxDiskProcessItem);
 
-    _freea(lineData2);
-    _freea(lineData1);
+    return text;
 }
 
 BOOLEAN EtpDiskIconMessageCallback(
@@ -784,109 +543,14 @@ BOOLEAN EtpDiskIconMessageCallback(
     return FALSE;
 }
 
-VOID EtpNetworkIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
+static PPH_STRING EtpFormatNetworkTip(
+    VOID
     )
 {
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        PH_GRAPH_USE_LINE_2,
-        2,
-        RGB(0x00, 0x00, 0x00),
-
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    PFLOAT lineData2;
-    FLOAT max;
-    ULONG i;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
     HANDLE maxNetworkProcessId;
     PPH_PROCESS_ITEM maxNetworkProcessItem;
     PH_FORMAT format[6];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-    lineData2 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!(lineData1 && lineData2))
-    {
-        SelectBitmap(hdc, oldBitmap);
-        *NewIconOrBitmap = bitmap;
-        *Flags = PH_NF_UPDATE_IS_BITMAP;
-        *NewText = PhReferenceEmptyString();
-        return;
-    }
-
-    lineDataCount = min(maxDataCount, EtNetworkReceiveHistory.Count);
-    max = 1024 * 1024; // minimum scaling of 1 MB.
-
-    if (EtEnableAvxSupport && lineDataCount > 64) // 128
-    {
-        FLOAT data1;
-        FLOAT data2;
-
-        PhCopyConvertCircularBufferULONG(&EtNetworkReceiveHistory, lineData1, lineDataCount);
-        PhCopyConvertCircularBufferULONG(&EtNetworkSendHistory, lineData2, lineDataCount);
-
-        data1 = PhMaxMemorySingles(lineData1, lineDataCount);
-        data2 = PhMaxMemorySingles(lineData2, lineDataCount);
-
-        if (max < data1 + data2)
-            max = data1 + data2;
-    }
-    else
-    {
-        for (i = 0; i < lineDataCount; i++)
-        {
-            lineData1[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(&EtNetworkReceiveHistory, i);
-            lineData2[i] = (FLOAT)PhGetItemCircularBuffer_ULONG(&EtNetworkSendHistory, i);
-
-            if (max < lineData1[i] + lineData2[i])
-                max = lineData1[i] + lineData2[i];
-        }
-    }
-
-    PhDivideSinglesBySingle(lineData1, max, lineDataCount);
-    PhDivideSinglesBySingle(lineData2, max, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    drawInfo.LineData2 = lineData2;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER), PhGetIntegerSetting(SETTING_COLOR_IO_WRITE), PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
+    PPH_STRING text;
 
     if (EtMaxNetworkHistory.Count != 0)
         maxNetworkProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&EtMaxNetworkHistory, 0));
@@ -909,11 +573,10 @@ VOID EtpNetworkIconUpdateCallback(
         PhInitFormatSR(&format[5], maxNetworkProcessItem->ProcessName->sr);
     }
 
-    *NewText = PhFormat(format, maxNetworkProcessItem ? 6 : 4, 0);
+    text = PhFormat(format, maxNetworkProcessItem ? 6 : 4, 0);
     if (maxNetworkProcessItem) PhDereferenceObject(maxNetworkProcessItem);
 
-    _freea(lineData2);
-    _freea(lineData1);
+    return text;
 }
 
 BOOLEAN EtpNetworkIconMessageCallback(
@@ -947,78 +610,12 @@ VOID EtpGpuTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HANDLE maxGpuProcessId;
-    PPH_PROCESS_ITEM maxGpuProcessItem;
-    PH_FORMAT format[8];
-    PPH_STRING text;
+    PH_FORMAT format;
 
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-
-    PhInitFormatFD(&format[0], EtGpuNodeUsage * 100, 0);
-    text = PhFormat(format, 1, 0);
-
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL);
-    PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-    PhDereferenceObject(text);
-
-    if (EtTrayIconTransparencyEnabled)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    if (EtMaxGpuNodeHistory.Count != 0)
-        maxGpuProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&EtMaxGpuNodeHistory, 0));
-    else
-        maxGpuProcessId = NULL;
-
-    if (maxGpuProcessId)
-        maxGpuProcessItem = PhReferenceProcessItem(maxGpuProcessId);
-    else
-        maxGpuProcessItem = NULL;
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"GPU usage: "));
-    PhInitFormatFD(&format[1], EtGpuNodeUsage * 100, EtMaxPrecisionUnit);
-    PhInitFormatC(&format[2], '%');
-
-    if (maxGpuProcessItem)
-    {
-        PhInitFormatC(&format[3], '\n');
-        PhInitFormatSR(&format[4], maxGpuProcessItem->ProcessName->sr);
-        PhInitFormatS(&format[5], L": ");
-        PhInitFormatFD(&format[6], EtGetProcessBlock(maxGpuProcessItem)->GpuNodeUtilization * 100, EtMaxPrecisionUnit);
-        PhInitFormatC(&format[7], '%');
-    }
-
-    *NewText = PhFormat(format, maxGpuProcessItem ? 8 : 3, 0);
-    if (maxGpuProcessItem) PhDereferenceObject(maxGpuProcessItem);
+    PhInitFormatFD(&format, EtGpuNodeUsage * 100, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL), EtTrayIconTransparencyEnabled, &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
+    *NewText = EtpFormatGpuTip();
 }
 
 VOID EtpDiskTextIconUpdateCallback(
@@ -1029,80 +626,16 @@ VOID EtpDiskTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HANDLE maxDiskProcessId;
-    PPH_PROCESS_ITEM maxDiskProcessItem;
-    PH_FORMAT format[6];
-    PPH_STRING text;
     static ULONG64 maxValue = 100000 * 1024; // minimum scaling of 100 MB.
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
+    PH_FORMAT format;
 
     if (maxValue < ((ULONG64)EtDiskReadDelta.Delta + EtDiskWriteDelta.Delta))
         maxValue = ((ULONG64)EtDiskReadDelta.Delta + EtDiskWriteDelta.Delta);
 
-    PhInitFormatF(&format[0], ((FLOAT)EtDiskReadDelta.Delta + EtDiskWriteDelta.Delta) / maxValue * 100, 0);
-    text = PhFormat(format, 1, 0);
-
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER); // ColorIoWrite
-    PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-    PhDereferenceObject(text);
-
-    if (EtTrayIconTransparencyEnabled)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    if (EtMaxDiskHistory.Count != 0)
-        maxDiskProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&EtMaxDiskHistory, 0));
-    else
-        maxDiskProcessId = NULL;
-
-    if (maxDiskProcessId)
-        maxDiskProcessItem = PhReferenceProcessItem(maxDiskProcessId);
-    else
-        maxDiskProcessItem = NULL;
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"Disk\nR: "));
-    PhInitFormatSize(&format[1], EtDiskReadDelta.Delta);
-    PhInitFormatS(&format[2], PhLocalizeStringContext(L"disk", L"\nW: "));
-    PhInitFormatSize(&format[3], EtDiskWriteDelta.Delta);
-
-    if (maxDiskProcessItem)
-    {
-        PhInitFormatC(&format[4], '\n');
-        PhInitFormatSR(&format[5], maxDiskProcessItem->ProcessName->sr);
-    }
-
-    *NewText = PhFormat(format, maxDiskProcessItem ? 6 : 4, 0);
-    if (maxDiskProcessItem) PhDereferenceObject(maxDiskProcessItem);
+    PhInitFormatF(&format, ((FLOAT)EtDiskReadDelta.Delta + EtDiskWriteDelta.Delta) / maxValue * 100, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER), EtTrayIconTransparencyEnabled, &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
+    *NewText = EtpFormatDiskTip();
 }
 
 VOID EtpNetworkTextIconUpdateCallback(
@@ -1113,166 +646,30 @@ VOID EtpNetworkTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    HANDLE maxNetworkProcessId;
-    PPH_PROCESS_ITEM maxNetworkProcessItem;
-    PH_FORMAT format[6];
-    PPH_STRING text;
     static ULONG64 maxValue = UInt32x32To64(1024, 1024); // minimum scaling of 1 MB.
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
+    PH_FORMAT format;
 
     if (maxValue < ((ULONG64)EtNetworkReceiveDelta.Delta + EtNetworkSendDelta.Delta))
         maxValue = ((ULONG64)EtNetworkReceiveDelta.Delta + EtNetworkSendDelta.Delta);
 
-    PhInitFormatF(&format[0], ((FLOAT)EtNetworkReceiveDelta.Delta + EtNetworkSendDelta.Delta) / maxValue * 100, 0);
-    text = PhFormat(format, 1, 0);
-
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER); // ColorIoWrite
-    PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-    PhDereferenceObject(text);
-
-    if (EtTrayIconTransparencyEnabled)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    if (EtMaxNetworkHistory.Count != 0)
-        maxNetworkProcessId = UlongToHandle(PhGetItemCircularBuffer_ULONG(&EtMaxNetworkHistory, 0));
-    else
-        maxNetworkProcessId = NULL;
-
-    if (maxNetworkProcessId)
-        maxNetworkProcessItem = PhReferenceProcessItem(maxNetworkProcessId);
-    else
-        maxNetworkProcessItem = NULL;
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"Network\nR: "));
-    PhInitFormatSize(&format[1], EtNetworkReceiveDelta.Delta);
-    PhInitFormatS(&format[2], PhLocalizeString(L"\nS: "));
-    PhInitFormatSize(&format[3], EtNetworkSendDelta.Delta);
-
-    if (maxNetworkProcessItem)
-    {
-        PhInitFormatC(&format[4], '\n');
-        PhInitFormatSR(&format[5], maxNetworkProcessItem->ProcessName->sr);
-    }
-
-    *NewText = PhFormat(format, maxNetworkProcessItem ? 6 : 4, 0);
-    if (maxNetworkProcessItem) PhDereferenceObject(maxNetworkProcessItem);
+    PhInitFormatF(&format, ((FLOAT)EtNetworkReceiveDelta.Delta + EtNetworkSendDelta.Delta) / maxValue * 100, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER), EtTrayIconTransparencyEnabled, &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
+    *NewText = EtpFormatNetworkTip();
 }
 
 // GPU Memory
 
-VOID EtpGpuMemoryIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID *NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING *NewText,
-    _In_opt_ PVOID Context
+static PPH_STRING EtpFormatGpuMemoryTip(
+    VOID
     )
 {
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
     PH_FORMAT format[2];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!lineData1)
-    {
-        SelectBitmap(hdc, oldBitmap);
-        *NewIconOrBitmap = bitmap;
-        *Flags = PH_NF_UPDATE_IS_BITMAP;
-        *NewText = PhReferenceEmptyString();
-        return;
-    }
-
-    lineDataCount = min(maxDataCount, EtGpuDedicatedHistory.Count);
-    if (EtGpuDedicatedLimit)
-    {
-        PhCopyConvertCircularBufferULONG64(&EtGpuDedicatedHistory, lineData1, lineDataCount);
-        PhDivideSinglesBySingle(lineData1, (FLOAT)EtGpuDedicatedLimit, lineDataCount);
-    }
-    else
-    {
-        memset(lineData1, 0, sizeof(FLOAT) * lineDataCount);
-    }
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_PRIVATE), 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
 
     PhInitFormatS(&format[0], PhLocalizeString(L"GPU memory usage: "));
     PhInitFormatSize(&format[1], EtGpuDedicatedUsage);
 
-    *NewText = PhFormat(format, 2, 0);
-
-    _freea(lineData1);
+    return PhFormat(format, 2, 0);
 }
 
 VOID EtpGpuMemoryTextIconUpdateCallback(
@@ -1283,127 +680,21 @@ VOID EtpGpuMemoryTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    PH_FORMAT format[2];
-    PPH_STRING text;
+    PH_FORMAT format;
 
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-
-    PhInitFormatF(&format[0], EtGpuDedicatedLimit ? (EtGpuDedicatedUsage * 100.f) / EtGpuDedicatedLimit : 0.f, 0);
-    text = PhFormat(format, 1, 0);
-
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhGetIntegerSetting(SETTING_COLOR_PRIVATE);
-    PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-    PhDereferenceObject(text);
-
-    if (EtTrayIconTransparencyEnabled)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"GPU memory usage: "));
-    PhInitFormatSize(&format[1], EtGpuDedicatedUsage);
-
-    *NewText = PhFormat(format, 2, 0);
+    PhInitFormatF(&format, EtGpuDedicatedLimit ? (EtGpuDedicatedUsage * 100.f) / EtGpuDedicatedLimit : 0.f, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhGetIntegerSetting(SETTING_COLOR_PRIVATE), EtTrayIconTransparencyEnabled, &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
+    *NewText = EtpFormatGpuMemoryTip();
 }
 
 // GPU Temperature
 
-VOID EtpGpuTemperatureIconUpdateCallback(
-    _In_ PPH_NF_ICON Icon,
-    _Out_ PVOID* NewIconOrBitmap,
-    _Out_ PULONG Flags,
-    _Out_ PPH_STRING* NewText,
-    _In_opt_ PVOID Context
+static PPH_STRING EtpFormatGpuTemperatureTip(
+    VOID
     )
 {
-    BOOLEAN transparent;
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        2,
-        RGB(0x00, 0x00, 0x00),
-
-        16,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    ULONG maxDataCount;
-    ULONG lineDataCount;
-    PFLOAT lineData1;
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
     PH_FORMAT format[3];
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
-    maxDataCount = drawInfo.Width / 2 + 1;
-    lineData1 = _malloca(maxDataCount * sizeof(FLOAT));
-
-    if (!lineData1)
-    {
-        SelectBitmap(hdc, oldBitmap);
-        *NewIconOrBitmap = bitmap;
-        *Flags = PH_NF_UPDATE_IS_BITMAP;
-        *NewText = PhReferenceEmptyString();
-        return;
-    }
-
-    lineDataCount = min(maxDataCount, EtGpuTemperatureHistory.Count);
-    PhCopyCircularBuffer_FLOAT(&EtGpuTemperatureHistory, lineData1, lineDataCount);
-    PhDivideSinglesBySingle(lineData1, EtGpuTemperatureLimit, lineDataCount);
-
-    drawInfo.LineDataCount = lineDataCount;
-    drawInfo.LineData1 = lineData1;
-    transparent = PhSiSetGraphStyleColors(&drawInfo, PhGetIntegerSetting(SETTING_COLOR_TEMPERATURE), 0, PhGraphSurfaceIcon);
-    PhDrawGraphDirect(hdc, bits, &drawInfo);
-
-    if (transparent)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
 
     PhInitFormatS(&format[0], PhLocalizeString(L"GPU temperature: "));
     if (EtGpuFahrenheitEnabled)
@@ -1417,9 +708,128 @@ VOID EtpGpuTemperatureIconUpdateCallback(
         PhInitFormatS(&format[2], L"\u00b0C");
     }
 
-    *NewText = PhFormat(format, 3, 0);
+    return PhFormat(format, 3, 0);
+}
 
-    _freea(lineData1);
+VOID EtpHistoryIconUpdateCallback(
+    _In_ PPH_NF_ICON Icon,
+    _Out_ PVOID *NewIconOrBitmap,
+    _Out_ PULONG Flags,
+    _Out_ PPH_STRING *NewText,
+    _In_opt_ PVOID Context
+    )
+{
+    PH_GRAPH_DRAW_INFO drawInfo = { 0 };
+    ULONG width, height, capacity, stride;
+    HBITMAP bitmap, oldBitmap;
+    HDC hdc;
+    PVOID bits;
+    PFLOAT data;
+    COLORREF color1, color2 = 0;
+    BOOLEAN transparent, twoLines;
+
+    *NewIconOrBitmap = NULL;
+    *Flags = 0;
+    *NewText = NULL;
+
+    Icon->Pointers->BeginBitmap(&width, &height, &bitmap, &bits, &hdc, &oldBitmap);
+    if (!bitmap || !bits)
+        return;
+
+    drawInfo.Width = width;
+    drawInfo.Height = height;
+    drawInfo.Step = 2;
+    capacity = PH_GRAPH_DATA_COUNT(width, drawInfo.Step);
+    stride = ALIGN_UP_BY(capacity, 8);
+    twoLines = Icon->SubId == ETP_TRAY_ICON_ID_DISK || Icon->SubId == ETP_TRAY_ICON_ID_NETWORK;
+    data = PhAllocateStack(sizeof(FLOAT) * (twoLines ? 2 * stride : capacity));
+    if (!data)
+    {
+        SelectBitmap(hdc, oldBitmap);
+        return;
+    }
+
+    drawInfo.LineData1 = data;
+    switch (Icon->SubId)
+    {
+    case ETP_TRAY_ICON_ID_GPU:
+    case ETP_TRAY_ICON_ID_NPU:
+        {
+            BOOLEAN gpu = Icon->SubId == ETP_TRAY_ICON_ID_GPU;
+            PPH_CIRCULAR_BUFFER_FLOAT history = gpu ? &EtGpuNodeHistory : &EtNpuNodeHistory;
+
+            drawInfo.LineDataCount = min(capacity, history->Count);
+            PhCopyCircularBuffer_FLOAT(history, data, drawInfo.LineDataCount);
+            color1 = PhGetIntegerSetting(SETTING_COLOR_CPU_KERNEL);
+            *NewText = gpu ? EtpFormatGpuTip() : EtpFormatNpuTip();
+        }
+        break;
+    case ETP_TRAY_ICON_ID_DISK:
+    case ETP_TRAY_ICON_ID_NETWORK:
+        {
+            BOOLEAN disk = Icon->SubId == ETP_TRAY_ICON_ID_DISK;
+            PPH_CIRCULAR_BUFFER_ULONG first = disk ? &EtDiskReadHistory : &EtNetworkReceiveHistory;
+            PPH_CIRCULAR_BUFFER_ULONG second = disk ? &EtDiskWriteHistory : &EtNetworkSendHistory;
+            ULONG count = min(capacity, min(first->Count, second->Count));
+            FLOAT scale;
+
+            drawInfo.Flags = PH_GRAPH_USE_LINE_2;
+            drawInfo.LineData2 = data + stride;
+            drawInfo.LineDataCount = count;
+            PhCopyConvertCircularBufferULONG(first, data, count);
+            PhCopyConvertCircularBufferULONG(second, drawInfo.LineData2, count);
+            scale = PhAddPlusMaxMemorySingles(data, drawInfo.LineData2, count);
+            scale = max(scale, 1024.0f * 1024.0f);
+            PhDivideSinglesBySingle(data, scale, count);
+            PhDivideSinglesBySingle(drawInfo.LineData2, scale, count);
+            color1 = PhGetIntegerSetting(SETTING_COLOR_IO_READ_OTHER);
+            color2 = PhGetIntegerSetting(SETTING_COLOR_IO_WRITE);
+            *NewText = disk ? EtpFormatDiskTip() : EtpFormatNetworkTip();
+        }
+        break;
+    case ETP_TRAY_ICON_ID_GPUMEM:
+        {
+            FLOAT limit = (FLOAT)EtGpuDedicatedLimit;
+
+            if (limit > 0)
+            {
+                drawInfo.LineDataCount = min(capacity, EtGpuDedicatedHistory.Count);
+                PhCopyConvertCircularBufferULONG64(&EtGpuDedicatedHistory, data, drawInfo.LineDataCount);
+                PhDivideSinglesBySingle(data, limit, drawInfo.LineDataCount);
+            }
+            color1 = PhGetIntegerSetting(SETTING_COLOR_PRIVATE);
+            *NewText = EtpFormatGpuMemoryTip();
+        }
+        break;
+    case ETP_TRAY_ICON_ID_GPUTEMP:
+        {
+            FLOAT limit = EtGpuTemperatureLimit;
+
+            if (limit > 0)
+            {
+                drawInfo.LineDataCount = min(capacity, EtGpuTemperatureHistory.Count);
+                PhCopyCircularBuffer_FLOAT(&EtGpuTemperatureHistory, data, drawInfo.LineDataCount);
+                PhDivideSinglesBySingle(data, limit, drawInfo.LineDataCount);
+            }
+            color1 = PhGetIntegerSetting(SETTING_COLOR_TEMPERATURE);
+            *NewText = EtpFormatGpuTemperatureTip();
+        }
+        break;
+    default:
+        PhFreeStack(data);
+        SelectBitmap(hdc, oldBitmap);
+        return;
+    }
+
+    transparent = PhSiSetGraphStyleColors(&drawInfo, color1, color2, PhGraphSurfaceIcon);
+    PhDrawGraphDirect(hdc, bits, &drawInfo);
+    if (transparent)
+        PhBitmapSetAlpha(bits, width, height);
+
+    PhFreeStack(data);
+    SelectBitmap(hdc, oldBitmap);
+    *NewIconOrBitmap = bitmap;
+    *Flags = PH_NF_UPDATE_IS_BITMAP;
 }
 
 VOID EtpGpuTemperatureTextIconUpdateCallback(
@@ -1430,67 +840,15 @@ VOID EtpGpuTemperatureTextIconUpdateCallback(
     _In_opt_ PVOID Context
     )
 {
-    static PH_GRAPH_DRAW_INFO drawInfo =
-    {
-        16,
-        16,
-        0,
-        0,
-        RGB(0x00, 0x00, 0x00),
-        0,
-        NULL,
-        NULL,
-        0,
-        0,
-        0,
-        0
-    };
-    HBITMAP bitmap;
-    PVOID bits;
-    HDC hdc;
-    HBITMAP oldBitmap;
-    PH_FORMAT format[3];
-    PPH_STRING text;
-
-    // Icon
-
-    Icon->Pointers->BeginBitmap(&drawInfo.Width, &drawInfo.Height, &bitmap, &bits, &hdc, &oldBitmap);
+    PH_FORMAT format;
 
     if (EtGpuFahrenheitEnabled)
-        PhInitFormatF(&format[0], (EtGpuTemperature * 1.8f + 32), 0);
+        PhInitFormatF(&format, (EtGpuTemperature * 1.8f + 32), 0);
     else
-        PhInitFormatF(&format[0], EtGpuTemperature, 0);
-    text = PhFormat(format, 1, 0);
-
-    drawInfo.TextFont = PhNfGetTrayIconFont(0);
-    drawInfo.TextColor = PhGetIntegerSetting(SETTING_COLOR_TEMPERATURE);
-    PhDrawTrayIconText(hdc, bits, &drawInfo, &text->sr);
-    PhDereferenceObject(text);
-
-    if (EtTrayIconTransparencyEnabled)
-    {
-        PhBitmapSetAlpha(bits, drawInfo.Width, drawInfo.Height);
-    }
-
-    SelectBitmap(hdc, oldBitmap);
-    *NewIconOrBitmap = bitmap;
-    *Flags = PH_NF_UPDATE_IS_BITMAP;
-
-    // Text
-
-    PhInitFormatS(&format[0], PhLocalizeString(L"GPU temperature: "));
-    if (EtGpuFahrenheitEnabled)
-    {
-        PhInitFormatF(&format[1], (EtGpuTemperature * 1.8f + 32), 1);
-        PhInitFormatS(&format[2], L"\u00b0F");
-    }
-    else
-    {
-        PhInitFormatF(&format[1], EtGpuTemperature, 1);
-        PhInitFormatS(&format[2], L"\u00b0C");
-    }
-
-    *NewText = PhFormat(format, 3, 0);
+        PhInitFormatF(&format, EtGpuTemperature, 0);
+    *NewIconOrBitmap = PhNfDrawIconValue(Icon, PhGetIntegerSetting(SETTING_COLOR_TEMPERATURE), EtTrayIconTransparencyEnabled, &format);
+    *Flags = *NewIconOrBitmap ? PH_NF_UPDATE_IS_BITMAP : 0;
+    *NewText = EtpFormatGpuTemperatureTip();
 }
 
 // Toolbar graphs
