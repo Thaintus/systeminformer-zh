@@ -374,6 +374,17 @@ VOID PhMwpInitializeSectionMenuItems(
     _In_ ULONG StartIndex
     );
 
+struct _PH_NF_ICON;
+
+VOID PhOptionsUpdateTraySetting(
+    _In_ PCWSTR Name,
+    _In_ ULONG ChangedBits
+    );
+
+VOID PhOptionsUpdateTrayIcon(
+    _In_ struct _PH_NF_ICON* Icon
+    );
+
 BOOLEAN PhMwpExecuteNotificationMenuCommand(
     _In_ HWND WindowHandle,
     _In_ ULONG Id

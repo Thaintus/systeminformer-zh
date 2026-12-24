@@ -27,9 +27,10 @@ typedef struct _PVP_PE_OPTIONS_CONTEXT
     HWND ComboHandle;
     HWND ThemeModeHandle;
     PH_LAYOUT_MANAGER LayoutManager;
+    SIZE MinimumSize;
 } PVP_PE_OPTIONS_CONTEXT, *PPVP_PE_OPTIONS_CONTEXT;
 
-BOOLEAN RestartRequired = FALSE;
+static BOOLEAN RestartRequired = FALSE;
 
 #define SetDlgItemCheckForSetting(hwndDlg, Id, Name) \
     Button_SetCheck(GetDlgItem(hwndDlg, Id), PhGetIntegerSetting(Name) ? BST_CHECKED : BST_UNCHECKED)
@@ -256,7 +257,9 @@ INT_PTR CALLBACK PvOptionsWndProc(
         {
             HICON smallIcon;
             HICON largeIcon;
+            RECT rect;
 
+            RestartRequired = FALSE;
             context->WindowHandle = hwndDlg;
             context->ListViewHandle = GetDlgItem(hwndDlg, IDC_SETTINGS);
             context->ComboHandle = GetDlgItem(hwndDlg, IDC_MAXSIZEUNIT);
@@ -269,6 +272,11 @@ INT_PTR CALLBACK PvOptionsWndProc(
             SendMessage(hwndDlg, WM_SETICON, ICON_BIG, (LPARAM)largeIcon);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
+            if (PhGetWindowRect(hwndDlg, &rect))
+            {
+                context->MinimumSize.cx = PhScaleToDefault(rect.right - rect.left, context->LayoutManager.WindowDpi);
+                context->MinimumSize.cy = PhScaleToDefault(rect.bottom - rect.top, context->LayoutManager.WindowDpi);
+            }
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(hwndDlg, IDC_DBGHELPSEARCHPATH), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
@@ -281,6 +289,8 @@ INT_PTR CALLBACK PvOptionsWndProc(
             PhSetListViewStyle(context->ListViewHandle, FALSE, TRUE);
             ListView_SetExtendedListViewStyleEx(context->ListViewHandle, LVS_EX_CHECKBOXES, LVS_EX_CHECKBOXES);
             PhSetControlTheme(context->ListViewHandle, L"explorer");
+            PhAddListViewColumn(context->ListViewHandle, 0, 0, 0, LVCFMT_LEFT, 240, PhLocalizeString(L"Name"));
+            PhSetExtendedListView(context->ListViewHandle);
 
             for (ULONG i = 0; i < RTL_NUMBER_OF(PhSizeUnitNames); i++)
                 ComboBox_AddString(context->ComboHandle, PhSizeUnitNames[i]);
@@ -291,19 +301,24 @@ INT_PTR CALLBACK PvOptionsWndProc(
                 ComboBox_SetCurSel(context->ComboHandle, RTL_NUMBER_OF(PhSizeUnitNames) - 1);
 
             PvLoadGeneralPage(context);
+            ExtendedListView_SetColumnWidth(context->ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
 
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
         }
         break;
     case WM_DESTROY:
         {
+            PhDeleteLayoutManager(&context->LayoutManager);
             PhRemoveWindowContext(hwndDlg, PH_WINDOW_CONTEXT_DEFAULT);
             PhFree(context);
         }
         break;
     case WM_DPICHANGED:
         {
+            PhLayoutManagerUpdate(&context->LayoutManager, LOWORD(wParam));
             PvSetListViewImageList(context->WindowHandle, context->ListViewHandle);
+            PhLayoutManagerLayout(&context->LayoutManager);
+            ExtendedListView_SetColumnWidth(context->ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
         }
         break;
     case WM_COMMAND:
@@ -358,9 +373,22 @@ INT_PTR CALLBACK PvOptionsWndProc(
             }
         }
         break;
+    case WM_GETMINMAXINFO:
+        {
+            PMINMAXINFO limits = (PMINMAXINFO)lParam;
+            LONG dpi = PhGetWindowDpi(hwndDlg);
+
+            limits->ptMinTrackSize.x = max(limits->ptMinTrackSize.x, PhScaleToDisplay(context->MinimumSize.cx, dpi));
+            limits->ptMinTrackSize.y = max(limits->ptMinTrackSize.y, PhScaleToDisplay(context->MinimumSize.cy, dpi));
+        }
+        return TRUE;
     case WM_SIZE:
         {
-            PhLayoutManagerLayout(&context->LayoutManager);
+            if (wParam != SIZE_MINIMIZED && context->LayoutManager.List)
+            {
+                PhLayoutManagerLayout(&context->LayoutManager);
+                ExtendedListView_SetColumnWidth(context->ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
+            }
         }
         break;
     case WM_NOTIFY:
@@ -370,24 +398,17 @@ INT_PTR CALLBACK PvOptionsWndProc(
             switch (header->code)
             {
             case NM_CLICK:
-            case NM_DBLCLK:
                 {
-                    LPNMITEMACTIVATE itemActivate = (LPNMITEMACTIVATE)header;
-                    LVHITTESTINFO lvHitInfo;
+                    LPNMITEMACTIVATE click = (LPNMITEMACTIVATE)header;
+                    LVHITTESTINFO hit = { 0 };
 
-                    lvHitInfo.pt = itemActivate->ptAction;
-
-                    if (ListView_HitTest(GetDlgItem(hwndDlg, IDC_SETTINGS), &lvHitInfo) != INT_ERROR)
+                    hit.pt = click->ptAction;
+                    if (header->hwndFrom == context->ListViewHandle &&
+                        ListView_HitTest(context->ListViewHandle, &hit) != INT_ERROR &&
+                        (hit.flags & (LVHT_ONITEMLABEL | LVHT_ONITEMICON)))
                     {
-                        // Ignore click notifications for the listview checkbox region.
-                        if (!(lvHitInfo.flags & LVHT_ONITEMSTATEICON))
-                        {
-                            BOOLEAN itemChecked;
-
-                            // Emulate the checkbox control label click behavior and check/uncheck the checkbox when the listview item is clicked.
-                            itemChecked = ListView_GetCheckState(GetDlgItem(hwndDlg, IDC_SETTINGS), itemActivate->iItem) == BST_CHECKED;
-                            ListView_SetCheckState(GetDlgItem(hwndDlg, IDC_SETTINGS), itemActivate->iItem, !itemChecked);
-                        }
+                        ListView_SetCheckState(context->ListViewHandle, hit.iItem,
+                            !ListView_GetCheckState(context->ListViewHandle, hit.iItem));
                     }
                 }
                 break;
@@ -409,17 +430,6 @@ INT_PTR CALLBACK PvOptionsWndProc(
                 }
                 break;
             }
-        }
-        break;
-    case WM_CTLCOLORBTN:
-    case WM_CTLCOLORDLG:
-    case WM_CTLCOLORSTATIC:
-    case WM_CTLCOLORLISTBOX:
-        {
-            SetBkMode((HDC)wParam, TRANSPARENT);
-            SetTextColor((HDC)wParam, RGB(0, 0, 0));
-            SetDCBrushColor((HDC)wParam, RGB(255, 255, 255));
-            return (INT_PTR)PhStockDcBrush;
         }
         break;
     }

@@ -85,6 +85,8 @@ typedef enum _TOOLBAR_COMMAND_ID
     COMMAND_ID_TOOLBAR_CUSTOMIZE,
     COMMAND_ID_GRAPHS_CUSTOMIZE,
     COMMAND_ID_FIND_DIALOG,
+    COMMAND_ID_ENABLE_TOOLBAR,
+    COMMAND_ID_ENABLE_STATUSBAR,
 } TOOLBAR_COMMAND_ID;
 
 //typedef enum _TOOLBAR_THEME
@@ -518,12 +520,14 @@ VOID InvalidateMainWindowLayout(
     VOID
     );
 
-VOID ToolbarDestroyControls(
-    VOID
+VOID ToolbarApplyConfig(
+    _In_ TOOLSTATUS_CONFIG Config
     );
 
-VOID ToolbarCreateControls(
-    VOID
+_Function_class_(PH_CALLBACK_FUNCTION)
+VOID NTAPI TabPageUpdatedCallback(
+    _In_opt_ PVOID Parameter,
+    _In_opt_ PVOID Context
     );
 
 VOID ToolStatusApplyMainMenuVisibility(
@@ -631,16 +635,11 @@ VOID ToolbarUpdateGraphVisualStates(
     VOID
     );
 
-VOID ToolbarUpdateVisibleGraph(
+NTSTATUS NTAPI ToolbarUpdateVisibleGraph(
     _In_ PVOID Context
     );
 
 typedef struct _PH_TOOLBAR_GRAPH PH_TOOLBAR_GRAPH, *PPH_TOOLBAR_GRAPH;
-
-BOOLEAN ToolbarUpdateGraphsInfo(
-    _In_ HWND WindowHandle,
-    _In_ LPNMHDR Header
-    );
 
 VOID ToolbarSetVisibleGraph(
     _In_ PPH_TOOLBAR_GRAPH Icon,
@@ -658,11 +657,6 @@ PPH_TOOLBAR_GRAPH ToolbarGraphFindById(
 PPH_TOOLBAR_GRAPH ToolbarGraphFindByName(
     _In_ PCPH_STRINGREF PluginName,
     _In_ ULONG GraphId
-    );
-
-VOID ToolbarGraphCreateMenu(
-    _In_ PPH_EMENU ParentMenu,
-    _In_ ULONG MenuId
     );
 
 VOID ToolbarGraphCreatePluginMenu(

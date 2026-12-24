@@ -1061,7 +1061,7 @@ BOOLEAN NTAPI DeviceTreeCallback(
                             {
                                 if (serviceItem = PhReferenceServiceItem(&serviceName->sr))
                                 {
-                                    SystemInformer_SelectTabPage(1);
+                                    SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(1));
                                     SystemInformer_SelectServiceItem(serviceItem);
                                     PhDereferenceObject(serviceItem);
                                 }

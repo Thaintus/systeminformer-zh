@@ -499,6 +499,7 @@ socket-value,Unrestricted,不受限制,translated-display-context
 theme-mode,Automatic,自动,translated-display-context
 theme-mode,Custom,自定义,translated-display-context
 theme-mode,Dark,深色,translated-display-context
+theme-mode,Explorer,跟随资源管理器,translated-display-context
 theme-mode,Light,浅色,translated-display-context
 typed-value,.pdata,.pdata,translated-display-context
 typed-value,APLC,ALPC,translated-display-context

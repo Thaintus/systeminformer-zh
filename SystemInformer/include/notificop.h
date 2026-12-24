@@ -50,16 +50,6 @@ typedef struct _PH_NF_BITMAP
 } PH_NF_BITMAP, *PPH_NF_BITMAP;
 
 /**
- * Gets the application icon.
- *
- * \param DpiValue The DPI value.
- * \return The icon handle.
- */
-HICON PhNfGetApplicationIcon(
-    _In_opt_ LONG DpiValue
-    );
-
-/**
  * Gets the black icon.
  *
  * \return The icon handle.

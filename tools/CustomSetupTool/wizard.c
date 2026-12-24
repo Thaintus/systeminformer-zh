@@ -128,6 +128,11 @@ BOOLEAN SetupQueryDarkMode(
     )
 {
     PVOID uxthemeModule;
+    HIGHCONTRAST contrast = { sizeof(HIGHCONTRAST) };
+
+    if (SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
+        (contrast.dwFlags & HCF_HIGHCONTRASTON))
+        return FALSE;
 
     if (!(uxthemeModule = PhGetDllHandle(L"uxtheme.dll")))
         uxthemeModule = PhLoadLibrary(L"uxtheme.dll");
@@ -706,13 +711,6 @@ VOID SetupPaintControlBorder(
     ReleaseDC(WindowHandle, dcHandle);
 }
 
-static LRESULT CALLBACK SetupProgressSubclassProc(
-    _In_ HWND WindowHandle,
-    _In_ UINT Message,
-    _In_ WPARAM WParam,
-    _In_ LPARAM LParam
-    );
-
 /**
  * Subclass procedure for dark control border painting.
  */
@@ -804,91 +802,13 @@ VOID SetupApplyDarkModeToControl(
         else if (PhEqualStringZ(className, L"msctls_progress32", TRUE))
         {
             SetWindowTheme(WindowHandle, L"", L"");
-            if (!PhGetWindowContext(WindowHandle, PH_WINDOW_CONTEXT_DEFAULT))
-            {
-                WNDPROC previousProcedure = PhGetWindowProcedure(WindowHandle);
-                PhSetWindowProcedure(WindowHandle, SetupProgressSubclassProc);
-                PhSetWindowContext(WindowHandle, PH_WINDOW_CONTEXT_DEFAULT, previousProcedure);
-            }
+            // Keep native progress drawing so the marquee and determinate states
+            // both update when the installer switches between phases.
             SendMessage(WindowHandle, PBM_SETBKCOLOR, 0, SetupWizardColorControl);
             SendMessage(WindowHandle, PBM_SETBARCOLOR, 0, RGB(0, 120, 215));
             InvalidateRect(WindowHandle, NULL, TRUE);
         }
     }
-}
-
-static VOID SetupPaintDarkProgress(
-    _In_ HWND WindowHandle,
-    _In_ HDC DcHandle,
-    _In_ PRECT ProgressRect
-    )
-{
-    RECT trackRect = *ProgressRect;
-    RECT barRect = trackRect;
-    PBRANGE range = { 0 };
-    INT position = (INT)SendMessage(WindowHandle, PBM_GETPOS, 0, 0);
-    LONG width;
-
-    SetDCBrushColor(DcHandle, SetupWizardColorControl);
-    FillRect(DcHandle, &trackRect, SetupWizardStockBrush);
-
-    SendMessage(WindowHandle, PBM_GETRANGE, 0, (LPARAM)&range);
-
-    if (range.iHigh > range.iLow && position > range.iLow)
-    {
-        width = (trackRect.right - trackRect.left) * (position - range.iLow) / (range.iHigh - range.iLow);
-        barRect.right = barRect.left + width;
-        SetDCBrushColor(DcHandle, RGB(0, 120, 215));
-        FillRect(DcHandle, &barRect, SetupWizardStockBrush);
-    }
-
-    SetDCBrushColor(DcHandle, RGB(45, 45, 45));
-    FrameRect(DcHandle, &trackRect, SetupWizardStockBrush);
-}
-
-static LRESULT CALLBACK SetupProgressSubclassProc(
-    _In_ HWND WindowHandle,
-    _In_ UINT Message,
-    _In_ WPARAM WParam,
-    _In_ LPARAM LParam
-    )
-{
-    WNDPROC previousProcedure = (WNDPROC)PhGetWindowContext(WindowHandle, PH_WINDOW_CONTEXT_DEFAULT);
-
-    if (Message == WM_NCDESTROY)
-    {
-        PhSetWindowProcedure(WindowHandle, previousProcedure);
-        PhRemoveWindowContext(WindowHandle, PH_WINDOW_CONTEXT_DEFAULT);
-    }
-    else if (Message == WM_ERASEBKGND)
-    {
-        return TRUE;
-    }
-    else if (Message == WM_PAINT)
-    {
-        PAINTSTRUCT paint;
-        PH_BUFFERED_PAINT bufferedPaint;
-        HDC bufferDc;
-        RECT clientRect;
-
-        BeginPaint(WindowHandle, &paint);
-        PhGetClientRect(WindowHandle, &clientRect);
-
-        if (PhBeginBufferedPaint(paint.hdc, &clientRect, PHBF_TOPDOWNDIB, NULL, &bufferedPaint, &bufferDc))
-        {
-            SetupPaintDarkProgress(WindowHandle, bufferDc, &clientRect);
-            PhEndBufferedPaint(&bufferedPaint, TRUE);
-        }
-        else
-        {
-            SetupPaintDarkProgress(WindowHandle, paint.hdc, &clientRect);
-        }
-
-        EndPaint(WindowHandle, &paint);
-        return 0;
-    }
-
-    return CallWindowProc(previousProcedure, WindowHandle, Message, WParam, LParam);
 }
 
 LRESULT SetupHandleControlCustomDraw(
@@ -973,25 +893,18 @@ VOID SetupPaintDarkBackground(
     FillRect(DcHandle, &clipRect, SetupWizardBrushWindow);
 }
 
-/**
- * Creates a wizard font with an explicit face and logical height.
- *
- * \param WindowHandle The window handle used for DPI scaling.
- * \param FaceName The font face name.
- * \param Height The logical font height at 96 DPI.
- * \param Weight The font weight.
- * \return The created font handle, or NULL on failure.
- */
+// The installer runs before the application font is available. Keep the
+// title and body in one UI family with native coverage for the current locale.
 static HFONT SetupCreateWizardFont(
-    _In_ HWND WindowHandle,
     _In_ LONG WindowDpi,
-    _In_ PCWSTR FaceName,
-    _In_ LONG Height,
+    _In_ LONG Points,
     _In_ LONG Weight
     )
 {
+    PCWSTR faceName = PhGetCurrentLanguage() == PH_LANGUAGE_CHINESE_SIMPLIFIED ? L"Microsoft YaHei UI" : L"Segoe UI";
+
     return CreateFont(
-        -PhMultiplyDivideSigned(Height, WindowDpi, 72),
+        -PhMultiplyDivideSigned(Points, WindowDpi, 72),
         0,
         0,
         0,
@@ -1004,7 +917,7 @@ static HFONT SetupCreateWizardFont(
         CLIP_DEFAULT_PRECIS,
         CLEARTYPE_QUALITY,
         DEFAULT_PITCH,
-        FaceName
+        faceName
         );
 }
 
@@ -1048,17 +961,16 @@ VOID SetupDeleteWizardFonts(
 }
 
 BOOLEAN SetupCreateWizardFonts(
-    _In_ HWND WindowHandle,
     _In_ LONG WindowDpi,
     _Out_ PSETUP_WIZARD_FONT_CONTEXT FontContext
     )
 {
     memset(FontContext, 0, sizeof(SETUP_WIZARD_FONT_CONTEXT));
 
-    FontContext->PageFont = SetupCreateWizardFont(WindowHandle, WindowDpi, L"Segoe UI", -12, FW_NORMAL);
-    FontContext->TitleFont = SetupCreateWizardFont(WindowHandle, WindowDpi, L"Tahoma", -11, FW_BOLD);
-    FontContext->LargeTitleFont = SetupCreateWizardFont(WindowHandle, WindowDpi, L"Verdana", -16, FW_BOLD);
-    FontContext->ButtonFont = SetupCreateWizardFont(WindowHandle, WindowDpi, L"Segoe UI", -12, FW_NORMAL);
+    FontContext->PageFont = SetupCreateWizardFont(WindowDpi, 9, FW_NORMAL);
+    FontContext->TitleFont = SetupCreateWizardFont(WindowDpi, 10, FW_SEMIBOLD);
+    FontContext->LargeTitleFont = SetupCreateWizardFont(WindowDpi, 15, FW_SEMIBOLD);
+    FontContext->ButtonFont = SetupCreateWizardFont(WindowDpi, 9, FW_MEDIUM);
 
     if (
         FontContext->PageFont &&
@@ -1269,7 +1181,7 @@ VOID SetupUpdateWizardFonts(
     oldFonts = PropSheetContext->Fonts;
     PropSheetContext->DialogDpi = WindowDpi;
 
-    if (!SetupCreateWizardFonts(ParentWindowHandle, WindowDpi, &PropSheetContext->Fonts))
+    if (!SetupCreateWizardFonts(WindowDpi, &PropSheetContext->Fonts))
     {
         PropSheetContext->Fonts = oldFonts;
         return;
@@ -1280,6 +1192,21 @@ VOID SetupUpdateWizardFonts(
     InvalidateRect(ParentWindowHandle, NULL, TRUE);
     UpdateWindow(ParentWindowHandle);
     SetupDeleteWizardFonts(&oldFonts);
+}
+
+static VOID SetupSetWelcomeBitmap(
+    _In_ HWND WindowHandle,
+    _In_opt_ HBITMAP BitmapHandle
+    )
+{
+    HWND image = GetDlgItem(WindowHandle, IDC_SIDEBAR);
+    HBITMAP previous = (HBITMAP)SendMessage(image, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM)BitmapHandle);
+
+    if (previous)
+        DeleteObject(previous);
+    // A static control may keep its own copy of a 32-bit bitmap.
+    if (BitmapHandle && (HBITMAP)SendMessage(image, STM_GETIMAGE, IMAGE_BITMAP, 0) != BitmapHandle)
+        DeleteObject(BitmapHandle);
 }
 
 /**
@@ -1308,9 +1235,7 @@ VOID SetupLoadWelcomeBitmap(
         );
 
     if (bitmapHandle)
-    {
-        SendMessage(GetDlgItem(WindowHandle, IDC_SIDEBAR), STM_SETIMAGE, IMAGE_BITMAP, (LPARAM)bitmapHandle);
-    }
+        SetupSetWelcomeBitmap(WindowHandle, bitmapHandle);
 }
 
 /**
@@ -1563,6 +1488,7 @@ INT_PTR CALLBACK SetupWelcomePageDlgProc(
         break;
     case WM_DPICHANGED:
     case WM_DPICHANGED_AFTERPARENT:
+        SetupLoadWelcomeBitmap(WindowHandle);
         SetupRedrawControlBorder(WindowHandle);
         break;
     case WM_ERASEBKGND:
@@ -1581,6 +1507,9 @@ INT_PTR CALLBACK SetupWelcomePageDlgProc(
         {
             return SetupHandleDarkControlColor(wParam, lParam);
         }
+        break;
+    case WM_DESTROY:
+        SetupSetWelcomeBitmap(WindowHandle, NULL);
         break;
     case WM_NCDESTROY:
         SetupDestroyWizardPage(WindowHandle);
@@ -2250,6 +2179,13 @@ INT_PTR CALLBACK SetupUninstallPageDlgProc(
         LPPROPSHEETPAGE page = (LPPROPSHEETPAGE)lParam;
         context = (PPH_SETUP_CONTEXT)page->lParam;
         PhSetWindowContext(WindowHandle, PH_WINDOW_CONTEXT_DEFAULT, context);
+        context->ParentWindowHandle = GetParent(WindowHandle);
+        SetupInitializeWizardTitleFont(context, WindowHandle, FALSE);
+        SetupApplyDarkModeToPage(WindowHandle);
+
+        // A non-elevated wizard is relaunched before reading this checkbox.
+        if (!PhGetOwnTokenAttributes().Elevated)
+            ShowWindow(GetDlgItem(WindowHandle, IDC_REMOVESETTINGS), SW_HIDE);
     }
     else
     {
@@ -2471,23 +2407,6 @@ INT_PTR CALLBACK SetupInstallPageDlgProc(
 
     switch (uMsg)
     {
-    case WM_INITDIALOG:
-        {
-            SetupInitializeWizardTitleFont(context, WindowHandle, FALSE);
-            SetupApplyDarkModeToPage(WindowHandle);
-
-            if (PhGetOwnTokenAttributes().Elevated)
-            {
-                ShowWindow(GetDlgItem(WindowHandle, IDC_REMOVESETTINGS), SW_SHOW);
-                EnableWindow(GetDlgItem(WindowHandle, IDC_REMOVESETTINGS), TRUE);
-            }
-            else
-            {
-                ShowWindow(GetDlgItem(WindowHandle, IDC_REMOVESETTINGS), SW_HIDE);
-                EnableWindow(GetDlgItem(WindowHandle, IDC_REMOVESETTINGS), FALSE);
-            }
-        }
-        break;
     case WM_NOTIFY:
         {
             LPNMHDR header = (LPNMHDR)lParam;
@@ -2603,7 +2522,6 @@ INT_PTR CALLBACK SetupCompletedPageDlgProc(
     {
     case WM_INITDIALOG:
         {
-
             SetupInitializeWizardTitleFont(context, WindowHandle, TRUE);
             SetupApplyDarkModeToPage(WindowHandle);
             SetupLoadWelcomeBitmap(WindowHandle);
@@ -2642,6 +2560,7 @@ INT_PTR CALLBACK SetupCompletedPageDlgProc(
         break;
     case WM_DPICHANGED:
     case WM_DPICHANGED_AFTERPARENT:
+        SetupLoadWelcomeBitmap(WindowHandle);
         SetupRedrawControlBorder(WindowHandle);
         break;
     case WM_ERASEBKGND:
@@ -2657,12 +2576,10 @@ INT_PTR CALLBACK SetupCompletedPageDlgProc(
     case WM_CTLCOLORBTN:
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLOREDIT:
-        {
-      
-            {
-                return SetupHandleDarkControlColor(wParam, lParam);
-            }
-        }
+        return SetupHandleDarkControlColor(wParam, lParam);
+        break;
+    case WM_DESTROY:
+        SetupSetWelcomeBitmap(WindowHandle, NULL);
         break;
     case WM_NCDESTROY:
         SetupDestroyWizardPage(WindowHandle);
@@ -2708,10 +2625,8 @@ INT_PTR CALLBACK SetupErrorPageDlgProc(
     {
     case WM_INITDIALOG:
         {
-
             SetupInitializeWizardTitleFont(context, WindowHandle, TRUE);
             SetupApplyDarkModeToPage(WindowHandle);
-            CheckDlgButton(WindowHandle, IDC_STARTAPP, BST_CHECKED);
             SetupLoadWelcomeBitmap(WindowHandle);
         }
         break;
@@ -2764,6 +2679,7 @@ INT_PTR CALLBACK SetupErrorPageDlgProc(
         break;
     case WM_DPICHANGED:
     case WM_DPICHANGED_AFTERPARENT:
+        SetupLoadWelcomeBitmap(WindowHandle);
         SetupRedrawControlBorder(WindowHandle);
         break;
     case WM_ERASEBKGND:
@@ -2778,6 +2694,9 @@ INT_PTR CALLBACK SetupErrorPageDlgProc(
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLOREDIT:
             return SetupHandleDarkControlColor(wParam, lParam);
+        break;
+    case WM_DESTROY:
+        SetupSetWelcomeBitmap(WindowHandle, NULL);
         break;
     case WM_NCDESTROY:
         SetupDestroyWizardPage(WindowHandle);
@@ -2959,7 +2878,7 @@ INT CALLBACK SetupPropSheetProc(
             //PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
 
             context->DialogDpi = PhGetWindowDpi(WindowHandle);
-            SetupCreateWizardFonts(WindowHandle, context->DialogDpi, &context->Fonts);
+            SetupCreateWizardFonts(context->DialogDpi, &context->Fonts);
 
             context->DefaultWindowProc = PhGetWindowProcedure(WindowHandle);
             PhSetWindowContext(WindowHandle, UCHAR_MAX, context);
@@ -3010,7 +2929,8 @@ VOID SetupShowWizard(
     pages[0].dwSize = sizeof(PROPSHEETPAGE);
     pages[0].dwFlags = PSP_DEFAULT | PSP_PREMATURE;
     pages[0].hInstance = PhInstanceHandle;
-    pages[0].pszTemplate = MAKEINTRESOURCE(IDD_WELCOME);
+    pages[0].pszTemplate = Context->SetupMode == SetupCommandUninstall ?
+        MAKEINTRESOURCE(IDD_UNINSTALL_WELCOME) : MAKEINTRESOURCE(IDD_WELCOME);
     pages[0].pfnDlgProc = SetupWelcomePageDlgProc;
     pages[0].lParam = (LPARAM)Context;
 

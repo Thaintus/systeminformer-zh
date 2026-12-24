@@ -1891,7 +1891,8 @@ VOID PhTabNewUpdateCachedResources(
     PhTabNewDeleteCachedResources(Context);
 
     backgroundColor = PhTabNewBackgroundColor(Context);
-    activeColor = PhTabNewActiveColor(Context);
+    activeColor = modernTheme && Context->Skin != PhTabNewSkinWin7 ?
+        PhThemeWindowHighlight2Color : PhTabNewActiveColor(Context);
     accentColor = modernTheme ? PhThemeWindowFocusBorderColor : GetSysColor(COLOR_HIGHLIGHT);
     hotColor = modernTheme ? PhThemeWindowHighlightColor : GetSysColor(COLOR_HIGHLIGHT);
     outlineColor = modernTheme ? PhThemeWindowBorderColor : GetSysColor(COLOR_BTNTEXT);
@@ -1973,7 +1974,7 @@ VOID PhTabNewDrawItemContent(
         contentRect.left += iconCx + (LONG)Context->PaddingX;
     }
 
-    if (Item->Text && Item->Text->Length > 0)
+    if (Item->Text && Item->Text->Length > 0 && !PhRectEmpty(&contentRect))
     {
         SetBkMode(Hdc, TRANSPARENT);
         SetTextColor(Hdc, TextColor);
@@ -1983,7 +1984,7 @@ VOID PhTabNewDrawItemContent(
             Item->Text->Buffer,
             (LONG)(Item->Text->Length / sizeof(WCHAR)),
             &contentRect,
-            DT_SINGLELINE | DT_VCENTER | DT_CENTER
+            DT_SINGLELINE | DT_VCENTER | DT_CENTER | DT_END_ELLIPSIS
             );
     }
 }
@@ -2023,7 +2024,7 @@ VOID PhTabNewPaintWin10(
             // Accent indicator
             {
                 RECT accentRect = itemRect;
-                LONG t = PH_TABNEW_ACCENT_THICKNESS;
+                LONG t = max(1, PhScaleToDisplay(PH_TABNEW_ACCENT_THICKNESS, Context->WindowDpi));
 
                 switch (Context->Side)
                 {
@@ -2057,7 +2058,7 @@ static VOID PhTabNewPaintModern(
     COLORREF text = PhTabNewTextColor(Context);
     LONG gap = max(1, PhScaleToDisplay(2, Context->WindowDpi));
     LONG radius = max(1, PhScaleToDisplay(4, Context->WindowDpi));
-    LONG thickness = max(1, PhScaleToDisplay(2, Context->WindowDpi));
+    LONG thickness = max(2, PhScaleToDisplay(2, Context->WindowDpi));
     HGDIOBJ oldPen = SelectPen(Hdc, PhGetStockPen(NULL_PEN));
     HGDIOBJ oldBrush = SelectBrush(Hdc, Context->ActiveBrush);
     COLORREF oldTextColor = GetTextColor(Hdc);
@@ -2090,7 +2091,9 @@ static VOID PhTabNewPaintModern(
         if (selected)
         {
             RECT indicator = surfaceRect;
-            LONG inset = PhScaleToDisplay(8, Context->WindowDpi);
+            LONG inset = min(PhScaleToDisplay(8, Context->WindowDpi),
+                (Context->Side == TNS_LEFT || Context->Side == TNS_RIGHT ?
+                    surfaceRect.bottom - surfaceRect.top : surfaceRect.right - surfaceRect.left) / 5);
 
             if (Context->Side == TNS_LEFT || Context->Side == TNS_RIGHT)
             {
@@ -2507,7 +2510,7 @@ VOID PhTabNewPaint(
         RECT focusRect;
 
         PhTabNewGetItemRectInClient(Context, item, &focusRect);
-        PhInflateRect(&focusRect, -3, -3);
+        PhInflateRect(&focusRect, -PhScaleToDisplay(3, Context->WindowDpi), -PhScaleToDisplay(3, Context->WindowDpi));
 
         if (!PhRectEmpty(&focusRect))
             DrawFocusRect(Hdc, &focusRect);

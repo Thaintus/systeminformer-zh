@@ -36,7 +36,7 @@
     ]
   },
   "SystemInformer/findobj.c": {
-    "sha256": "4f190b7229e28d14b2d13aa79be639c53d305d5a6ff92dd7ee49a9b8494aae89",
+    "sha256": "fdf0e2996253a2c6dafd2fe44e30c5e9f03fb8cef5f4d1fb29b82c7b44f2ad86",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
@@ -55,7 +55,7 @@
     "sha256": "eee7e0247f6dcc0b49ec4f53809988bb041664fea0ac6f44fc10d2658f286837",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
-      "SystemInformer/SystemInformer.rc": "ea8a80eeb18aa1320512d0ae0a66b8850ca21bf8bbc51082d7a9d39e687aa201"
+      "SystemInformer/SystemInformer.rc": "287434c34a29e24138bc34b22edaf95463cf409d34b7ac0db63372283d459ae7"
     },
     "producers": [
       [
@@ -110,7 +110,7 @@
     ]
   },
   "SystemInformer/options.c": {
-    "sha256": "35427a80b5f14591e9d4b16cc67acf3982efe1f03d2f9b27de22dde70d3baf36",
+    "sha256": "40a4318fd26f62112b32ba2e445d1a2d1f4d17747c35939fad64282f13762ce9",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
       "SystemInformer/include/floatingball.h": "24b231f083c84a478739605abf7619f699e9eb162ac0ba1a7a537efa2126b111"
@@ -163,8 +163,13 @@
       [
         "ComboBox_AddString",
         "PhLocalizeString(sectionLabels[i])"
+      ],
+      [
+        "ComboBox_AddString",
+        "PhLocalizeStringContext(L\"theme-mode\", L\"Explorer\")"
       ]
-    ]
+    ],
+    "reason": "The unsorted theme selector maps Automatic, Light, Dark, Custom and Explorer directly to theme indices 0 through 4. External tools use edit fields and the general settings keep numeric, language and unit identities."
   },
   "SystemInformer/runas.c": {
     "sha256": "05fc9219c88271b37604cf27f4fdc99ee9a64fa8a3fca941e59d00d8d3e1e16e",
@@ -340,7 +345,7 @@
     "sha256": "24f1163a9c1d89ae811860a0ecb0f7db2850e7d39232c529344aada3d31f82b0",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
-      "plugins/AgentTools/AgentTools.rc": "617c26ecc0a3f3c0f841a526ff68dfde30810ae3fcc0b0b77544b557c7482980"
+      "plugins/AgentTools/AgentTools.rc": "092e418afbb4c634dc4e1e648e66459dcaa0ad6cda90bd7c9116e2d8007099ed"
     },
     "producers": [
       [
@@ -495,7 +500,7 @@
     ]
   },
   "plugins/ToolStatus/customizetb.c": {
-    "sha256": "3971f761494a5b261de966f5a0180c95c84ec4850ce1be931b450338a9b7892f",
+    "sha256": "8e806ef107de302c61761c33b409c01f89fe678b5ddcf25fbf8db02b118d5e32",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
@@ -512,7 +517,7 @@
     "reason": "Pause-refresh customizer review: existing display/search option arrays still use ForDisplay helpers with static original identities. Initialization and CBN_SELCHANGE persist numeric selection indices; adding pause-button selective text and refresh-state synchronization does not change combo item storage, order or readback. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "plugins/ToolStatus/options.c": {
-    "sha256": "c430b39dcd4f5b6bd112d18aa35c78ced662fd8523b25360679ae5763fcf600b",
+    "sha256": "e93aee0023dfd1172941ce98a4fad5744af00968b617720f20934d13854ace44",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
@@ -521,7 +526,8 @@
         "PhAddComboBoxStringsForDisplay",
         "(PCWSTR*)GraphTypeStrings"
       ]
-    ]
+    ],
+    "reason": "The current taskbar graph combo retains its original strings and retrieves the original name for numeric type lookup. Independent toolbar and search options are checkbox flags."
   },
   "plugins/Updater/options.c": {
     "sha256": "97c7995160d665700e83900aff467b26bd61f2748f72a6bfba6360ecb8b0c056",
@@ -544,10 +550,10 @@
     ]
   },
   "tools/peview/options.c": {
-    "sha256": "f714dbecac24d4fed886642485827ccaa3e090375ab895554fad63635911fe1d",
+    "sha256": "60b741d586d3350ef1faf3b8559fb8df8c9a72e821c0a5c256506c27b0a884e7",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
-      "tools/peview/peview.rc": "b1518f5bc9dc37fdb64ec67c011f708f5eeeda4710dc90321058f96b8c33e425"
+      "tools/peview/peview.rc": "ede59e3a34ad5f8ab81e190d975152e34ff82ce5f9a3e4d3818c41a6d633803e"
     },
     "producers": [
       [

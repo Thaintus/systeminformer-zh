@@ -47,8 +47,6 @@ def observations():
                 state='localized-thread-count';reason='Both automatic and numeric swprintf formats use lookup; the selected command ID and ThreadCount value remain numeric.'
             elif relative=='SystemInformer/miniinfo.c' and 'section->Name' in expr:
                 state='localized-section-caption';reason='Section display name is looked up on a temporary NUL-terminated copy. Original section.Name remains the lookup/settings identity.'
-            elif (relative,api,expr)==('SystemInformer/floatingball.c','PhCreateEMenuItem','sizeLabels[i]'):
-                state='technical-caption';reason='PhFormatToBuffer renders the numeric size preset and px unit. The local buffer outlives the synchronous menu. The checked command index selects the original size preset.'
             elif (relative,api,expr)==('plugins/OnlineChecks/main.c','PhPluginCreateEMenuItem','Text'):
                 state='plugin-caption-forwarder';reason='CreateScanMenuItem forwards the service name and command ID. All six callers are inventoried. The menu context retains the selected objects until ScanMenuItemDeleteFunction releases them.'
             elif (relative,api,expr) in {('SystemInformer/plugin.c','PhCreateEMenuItem','Text'),

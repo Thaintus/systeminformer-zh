@@ -609,7 +609,7 @@ INT_PTR CALLBACK PhpServicesPageProc(
                                 {
                                     SetForegroundWindow(PhMwpServiceTreeNewHandle);
 
-                                    SystemInformer_SelectTabPage(1);
+                                    SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(1));
 
                                     SetFocus(PhMwpServiceTreeNewHandle);
 
@@ -627,7 +627,7 @@ INT_PTR CALLBACK PhpServicesPageProc(
                                         {
                                             SetForegroundWindow(PhMwpProcessTreeNewHandle);
 
-                                            SystemInformer_SelectTabPage(0);
+                                            SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
 
                                             SetFocus(PhMwpProcessTreeNewHandle);
 

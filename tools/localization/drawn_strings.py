@@ -142,7 +142,7 @@ def source_review(relative, expression, literal_state, owner=''):
         return 'source-connected', 'Checkbox custom draw reads PhGetWindowText from run-as controls; IDD_RUNAS resource/explicit title setters are bilingual; count comes from the retrieved PH_STRING, not the English resource.'
     if relative == 'phlib/controls/searchbox.c' and (
             (owner == 'PhpSearchControlGlyphOffsetY' and expression == 'Text') or
-            (owner == 'PhSearchControlPaintButton' and expression == 'buttonText')):
+            (owner == 'PhSearchControlPaintButtons' and expression == 'glyph')):
         return 'source-reviewed-data', 'Search buttons draw fixed mode symbols. The measurement pass centers the not-equal glyph. Neither path renders the query or a translated caption.'
     if relative == 'phlib/controls/searchbox.c':
         return 'source-connected', 'CueBannerText copies BannerText from PhCreateSearchControl/2/Ex; built-in literal callers now translated. EM_SETCUEBANNER accepts caller data unchanged; draw count comes from PH_STRING.Length.'

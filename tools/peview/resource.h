@@ -92,7 +92,6 @@
 #define IDC_TREESEARCH                  1035
 #define IDC_HASHLIST                    1040
 #define IDC_FILTER                      1050
-#define IDC_FONT                        1079
 #define IDC_GOTO                        1079
 #define IDC_MOVEUP                      1079
 #define IDC_RESET                       1086

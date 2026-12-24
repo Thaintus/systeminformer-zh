@@ -13,7 +13,6 @@
 #include <toolstatusintf.h>
 
 static PPH_LIST PhpToolbarGraphList = NULL;
-static PPH_HASHTABLE PhpToolbarGraphHashtable = NULL;
 
 VOID ToolbarGraphLoadSettings(
     VOID
@@ -25,7 +24,10 @@ VOID ToolbarGraphLoadSettings(
     settingsString = PhGetStringSetting(SETTING_NAME_TOOLBAR_GRAPH_CONFIG);
 
     if (PhIsNullOrEmptyString(settingsString))
+    {
+        PhClearReference(&settingsString);
         return;
+    }
 
     remaining = PhGetStringRef(settingsString);
 
@@ -116,7 +118,6 @@ VOID ToolbarGraphsInitialize(
     if (!PhpToolbarGraphList)
     {
         PhpToolbarGraphList = PhCreateList(10);
-        PhpToolbarGraphHashtable = PhCreateSimpleHashtable(10);
     }
 
     ToolbarRegisterGraph(
@@ -249,8 +250,6 @@ BOOLEAN ToolbarAddGraph(
             PhInitializeGraphState(&Graph->GraphState);
             Graph_SetTooltip(Graph->GraphHandle, TRUE);
 
-            PhAddItemSimpleHashtable(PhpToolbarGraphHashtable, Graph->GraphHandle, Graph);
-
             if (!RebarBandExists(Graph->GraphId))
             {
                 RebarBandInsert(Graph->GraphId, Graph->GraphHandle, Width, Height); // height: 85
@@ -276,8 +275,6 @@ BOOLEAN ToolbarRemoveGraph(
 
     if (Graph->GraphHandle)
     {
-        PhRemoveItemSimpleHashtable(PhpToolbarGraphHashtable, Graph->GraphHandle);
-
         PhDeleteGraphState(&Graph->GraphState);
 
         DestroyWindow(Graph->GraphHandle);
@@ -379,36 +376,6 @@ VOID ToolbarUpdateGraphVisualStates(
     }
 }
 
-BOOLEAN ToolbarUpdateGraphsInfo(
-    _In_ HWND WindowHandle,
-    _In_ LPNMHDR Header
-    )
-{
-    PPH_TOOLBAR_GRAPH graph;
-
-    if (graph = PhFindItemSimpleHashtable2(PhpToolbarGraphHashtable, Header->hwndFrom))
-    {
-        if (Header->code == GCN_MOUSEEVENT) // HACK
-        {
-            PPH_GRAPH_MOUSEEVENT mouseEvent = (PPH_GRAPH_MOUSEEVENT)Header;
-
-            if (mouseEvent->Message == WM_RBUTTONUP)
-            {
-                ShowCustomizeMenu(WindowHandle);
-            }
-        }
-
-        if (graph->GraphCallback)
-        {
-            graph->GraphCallback(graph->GraphHandle, Header->code, Header, NULL, graph);
-        }
-
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
 VOID ToolbarSetVisibleGraph(
     _In_ PPH_TOOLBAR_GRAPH Graph,
     _In_ BOOLEAN Visible
@@ -493,37 +460,6 @@ PPH_TOOLBAR_GRAPH ToolbarGraphFindByName(
     return NULL;
 }
 
-VOID ToolbarGraphCreateMenu(
-    _In_ PPH_EMENU ParentMenu,
-    _In_ ULONG MenuId
-    )
-{
-    for (ULONG i = 0; i < PhpToolbarGraphList->Count; i++)
-    {
-        PPH_TOOLBAR_GRAPH graph;
-        PPH_EMENU menuItem;
-
-        graph = PhpToolbarGraphList->Items[i];
-        menuItem = PhCreateEMenuItem(0, MenuId, graph->Text, NULL, graph);
-
-        if (FlagOn(graph->Flags, TOOLSTATUS_GRAPH_ENABLED))
-        {
-            SetFlag(menuItem->Flags, PH_EMENU_CHECKED);
-        }
-
-        if (FlagOn(graph->Flags, TOOLSTATUS_GRAPH_UNAVAILABLE))
-        {
-            PPH_STRING newText;
-
-            newText = PhaConcatStrings2(graph->Text, PhLocalizeString(L" (Unavailable)"));
-            PhModifyEMenuItem(menuItem, PH_EMENU_MODIFY_TEXT, PH_EMENU_TEXT_OWNED,
-                PhAllocateCopy(newText->Buffer, newText->Length + sizeof(UNICODE_NULL)), NULL);
-        }
-
-        PhInsertEMenuItem(ParentMenu, menuItem, ULONG_MAX);
-    }
-}
-
 VOID ToolbarGraphCreatePluginMenu(
     _In_ PPH_EMENU ParentMenu,
     _In_ ULONG MenuId
@@ -546,6 +482,10 @@ VOID ToolbarGraphCreatePluginMenu(
         {
             PPH_STRING newText;
 
+            // Already visible graphs must still be removable.
+            if (!FlagOn(graph->Flags, TOOLSTATUS_GRAPH_ENABLED))
+                SetFlag(menuItem->Flags, PH_EMENU_DISABLED);
+
             newText = PhaConcatStrings2(graph->Text, PhLocalizeString(L" (Unavailable)"));
             PhModifyEMenuItem(menuItem, PH_EMENU_MODIFY_TEXT, PH_EMENU_TEXT_OWNED,
                 PhAllocateCopy(newText->Buffer, newText->Length + sizeof(UNICODE_NULL)), NULL);
@@ -555,21 +495,19 @@ VOID ToolbarGraphCreatePluginMenu(
     }
 }
 
-VOID ToolbarUpdateVisibleGraph(
+NTSTATUS NTAPI ToolbarUpdateVisibleGraph(
     _In_ PVOID Context
     )
 {
-    PPH_TOOLBAR_GRAPH icon = (PPH_TOOLBAR_GRAPH)Context;
+    PPH_TOOLBAR_GRAPH graph = (PPH_TOOLBAR_GRAPH)Context;
 
-    if (!icon)
-    {
-        return;
-    }
+    if (!graph || !RebarHandle)
+        return STATUS_INVALID_PARAMETER;
 
-    ToolbarSetVisibleGraph(icon, !(icon->Flags & TOOLSTATUS_GRAPH_ENABLED));
-
+    ToolbarSetVisibleGraph(graph, !(graph->Flags & TOOLSTATUS_GRAPH_ENABLED));
     ToolbarGraphSaveSettings();
     ReBarSaveLayoutSettings();
+    return STATUS_SUCCESS;
 }
 
 //
@@ -756,6 +694,36 @@ static PPH_STRING PhSipGetMaxIoString(
 // END copied from ProcessHacker/sysinfo.c
 //
 
+static VOID ToolbarGraphMouseEvent(
+    _In_ HWND WindowHandle,
+    _In_ PPH_GRAPH_MOUSEEVENT Event,
+    _In_ PCWSTR Section,
+    _In_opt_ PPH_PROCESS_RECORD (*ReferenceRecord)(_In_ LONG Index)
+    )
+{
+    if (Event->Message == WM_RBUTTONUP)
+    {
+        ShowCustomizeMenu(WindowHandle);
+    }
+    else if (Event->Message == WM_LBUTTONDBLCLK)
+    {
+        if (!ReferenceRecord || PhGetIntegerSetting(SETTING_NAME_SHOWSYSINFOGRAPH))
+        {
+            PhShowSystemInformationDialog(Section);
+        }
+        else if (Event->Index < Event->TotalCount)
+        {
+            PPH_PROCESS_RECORD record = ReferenceRecord((LONG)Event->Index);
+
+            if (record)
+            {
+                PhShowProcessRecordDialog(MainWindowHandle, record);
+                PhDereferenceProcessRecord(record);
+            }
+        }
+    }
+}
+
 _Function_class_(PH_GRAPH_MESSAGE_CALLBACK)
 BOOLEAN CpuHistoryGraphMessageCallback(
     _In_ HWND WindowHandle,
@@ -827,36 +795,7 @@ BOOLEAN CpuHistoryGraphMessageCallback(
         }
         break;
     case GCN_MOUSEEVENT:
-        {
-            PPH_TOOLBAR_GRAPH graph = (PPH_TOOLBAR_GRAPH)Context;
-            PPH_GRAPH_MOUSEEVENT mouseEvent = (PPH_GRAPH_MOUSEEVENT)Parameter1;
-            PPH_PROCESS_RECORD record = NULL;
-
-            if (mouseEvent->Message == WM_LBUTTONDBLCLK)
-            {
-                if (PhGetIntegerSetting(SETTING_NAME_SHOWSYSINFOGRAPH))
-                {
-                    PhShowSystemInformationDialog(L"CPU");
-                }
-                else
-                {
-                    if (mouseEvent->Index < mouseEvent->TotalCount)
-                    {
-                        record = PhSipReferenceMaxCpuRecord(mouseEvent->Index);
-                    }
-
-                    if (record)
-                    {
-                        PhShowProcessRecordDialog(MainWindowHandle, record);
-                        PhDereferenceProcessRecord(record);
-                    }
-                }
-            }
-            else if (mouseEvent->Message == WM_RBUTTONUP)
-            {
-                ShowCustomizeMenu(WindowHandle);
-            }
-        }
+        ToolbarGraphMouseEvent(WindowHandle, Parameter1, L"CPU", PhSipReferenceMaxCpuRecord);
         break;
     }
 
@@ -948,21 +887,7 @@ BOOLEAN PhysicalHistoryGraphMessageCallback(
         }
         break;
     case GCN_MOUSEEVENT:
-        {
-            PPH_GRAPH_MOUSEEVENT mouseEvent = (PPH_GRAPH_MOUSEEVENT)Parameter1;
-
-            if (mouseEvent->Message == WM_LBUTTONDBLCLK)
-            {
-                if (PhGetIntegerSetting(SETTING_NAME_SHOWSYSINFOGRAPH))
-                {
-                    PhShowSystemInformationDialog(L"Memory");
-                }
-            }
-            else if (mouseEvent->Message == WM_RBUTTONUP)
-            {
-                ShowCustomizeMenu(WindowHandle);
-            }
-        }
+        ToolbarGraphMouseEvent(WindowHandle, Parameter1, L"Memory", NULL);
         break;
     }
 
@@ -1054,21 +979,7 @@ BOOLEAN CommitHistoryGraphMessageCallback(
         }
         break;
     case GCN_MOUSEEVENT:
-        {
-            PPH_GRAPH_MOUSEEVENT mouseEvent = (PPH_GRAPH_MOUSEEVENT)Parameter1;
-
-            if (mouseEvent->Message == WM_LBUTTONDBLCLK)
-            {
-                if (PhGetIntegerSetting(SETTING_NAME_SHOWSYSINFOGRAPH))
-                {
-                    PhShowSystemInformationDialog(L"Memory");
-                }
-            }
-            else if (mouseEvent->Message == WM_RBUTTONUP)
-            {
-                ShowCustomizeMenu(WindowHandle);
-            }
-        }
+        ToolbarGraphMouseEvent(WindowHandle, Parameter1, L"Memory", NULL);
         break;
     }
 
@@ -1195,35 +1106,7 @@ BOOLEAN IoHistoryGraphMessageCallback(
         }
         break;
     case GCN_MOUSEEVENT:
-        {
-            PPH_GRAPH_MOUSEEVENT mouseEvent = (PPH_GRAPH_MOUSEEVENT)Parameter1;
-            PPH_PROCESS_RECORD record = NULL;
-
-            if (mouseEvent->Message == WM_LBUTTONDBLCLK)
-            {
-                if (PhGetIntegerSetting(SETTING_NAME_SHOWSYSINFOGRAPH))
-                {
-                    PhShowSystemInformationDialog(L"I/O");
-                }
-                else
-                {
-                    if (mouseEvent->Index < mouseEvent->TotalCount)
-                    {
-                        record = PhSipReferenceMaxIoRecord(mouseEvent->Index);
-                    }
-
-                    if (record)
-                    {
-                        PhShowProcessRecordDialog(MainWindowHandle, record);
-                        PhDereferenceProcessRecord(record);
-                    }
-                }
-            }
-            else if (mouseEvent->Message == WM_RBUTTONUP)
-            {
-                ShowCustomizeMenu(WindowHandle);
-            }
-        }
+        ToolbarGraphMouseEvent(WindowHandle, Parameter1, L"I/O", PhSipReferenceMaxIoRecord);
         break;
     }
 

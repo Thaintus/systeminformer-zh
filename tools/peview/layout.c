@@ -1322,7 +1322,7 @@ INT_PTR CALLBACK PvpPeLayoutDlgProc(
             PhAddTreeNewFilter(&context->FilterSupport, PvLayoutTreeFilterCallback, context);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
-            PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->TreeNewHandle, NULL, PH_ANCHOR_ALL);
 
             if (!NT_SUCCESS(status = PvLayoutEnumerateFileLayouts(context)))

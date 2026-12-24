@@ -274,6 +274,9 @@ add_custom_command(
     TARGET SystemInformer POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:SystemInformer>/Resources/Fonts"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${SI_ROOT}/SystemInformer/resources/systeminformer.png"
+        "$<TARGET_FILE_DIR:SystemInformer>/Resources/icon.png"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
         "${SI_ROOT}/SystemInformer/resources/Fonts/AlibabaPuHuiTi-3-55-Regular.ttf"
         "${SI_ROOT}/SystemInformer/resources/Fonts/LICENSE.txt"
         "${SI_ROOT}/SystemInformer/resources/Fonts/README.md"

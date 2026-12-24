@@ -1,46 +1,18 @@
 {
   "SystemInformer/SystemInformer.rc": {
-    "sha256": "ea8a80eeb18aa1320512d0ae0a66b8850ca21bf8bbc51082d7a9d39e687aa201",
+    "sha256": "287434c34a29e24138bc34b22edaf95463cf409d34b7ac0db63372283d459ae7",
     "producers": [
       [
         "resource:IDC_FILE",
         "File"
       ],
       [
-        "resource:IDC_INSPECT",
-        "Inspect"
-      ],
-      [
-        "resource:IDC_OPENFILENAME",
-        "Open"
-      ],
-      [
         "resource:IDC_PROCESS",
         "Process"
       ],
       [
-        "resource:IDC_VIEWPARENTCONSOLE",
-        "View"
-      ],
-      [
-        "resource:IDC_VIEWPARENTPROCESS",
-        "View"
-      ],
-      [
         "resource:IDC_VIEWMITIGATION",
         "Details"
-      ],
-      [
-        "resource:IDC_VIEWCOMMANDLINE",
-        "View"
-      ],
-      [
-        "resource:IDC_INSPECT2",
-        "Inspect"
-      ],
-      [
-        "resource:IDC_OPENFILENAME2",
-        "Open"
       ],
       [
         "resource:IDC_INTEGRITY",
@@ -1043,10 +1015,6 @@
         "File"
       ],
       [
-        "resource:IDC_OPENFILENAME",
-        "Open"
-      ],
-      [
         "resource:IDC_PROPERTIES",
         "Properties"
       ],
@@ -1331,10 +1299,6 @@
         "Apply"
       ],
       [
-        "resource:IDC_CLEANUP",
-        "Cleanup"
-      ],
-      [
         "resource:IDC_STATIC",
         "Plugin"
       ],
@@ -1557,6 +1521,70 @@
       [
         "resource:IDC_SHOW",
         "View"
+      ],
+      [
+        "resource:IDC_APPEARANCE_GROUP",
+        "Appearance"
+      ],
+      [
+        "resource:IDC_ENABLE_WINDOW_BORDER_COLOR",
+        "Use colored window borders"
+      ],
+      [
+        "resource:IDC_TRAYICON_SINGLECLICK",
+        "Single-click tray icons"
+      ],
+      [
+        "resource:IDC_TRAYICON_PERSISTLAYOUT",
+        "Persist tray icon layout"
+      ],
+      [
+        "resource:IDC_TRAYICON_TRANSPARENTICONS",
+        "Transparent tray icons"
+      ],
+      [
+        "resource:IDC_TRAYICON_TOGGLE",
+        "Icon click toggles visibility"
+      ],
+      [
+        "resource:IDC_TASK_MANAGER_GROUP",
+        "Task Manager"
+      ],
+      [
+        "resource:IDC_RESET",
+        "Reset all..."
+      ],
+      [
+        "resource:IDC_CLEANUP",
+        "Cleanup..."
+      ],
+      [
+        "resource:IDC_INSPECT",
+        "Inspect executable file"
+      ],
+      [
+        "resource:IDC_OPENFILENAME",
+        "Open file location"
+      ],
+      [
+        "resource:IDC_INSPECT2",
+        "Inspect executable file"
+      ],
+      [
+        "resource:IDC_OPENFILENAME2",
+        "Open file location"
+      ],
+      [
+        "resource:IDC_VIEWCOMMANDLINE",
+        "View command line and arguments"
+      ],
+      [
+        "resource:IDC_VIEWPARENTCONSOLE",
+        "View console host properties"
+      ],
+      [
+        "resource:IDC_VIEWPARENTPROCESS",
+        "View parent process properties"
       ]
     ],
     "dependencies": {}
@@ -1572,7 +1600,7 @@
     "dependencies": {
       "SystemInformer/actions.c": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
       "SystemInformer/envdlg.c": "9abedb953a4b5ef487ea988b8a3918ae36e7d1b50b556b77f0cc534bbf7c7ab8",
-      "SystemInformer/mainwnd.c": "001d363e608da1edb39f5e9aa76e15ddb45d2eaf3ff4b99e9c445e1b881d2cf8",
+      "SystemInformer/mainwnd.c": "4b865e4a2cf53f3fb764efe92be98dbb3ca2c4f6ce1f0e17907a8201a608270e",
       "SystemInformer/memedit.c": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
       "SystemInformer/memrslt.c": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
       "SystemInformer/prpgmem.c": "44d2a330f967ba0d3f5fbde1de952ae3589b40e581ce6b14bf2827467cb56e2b",
@@ -1580,12 +1608,12 @@
       "plugins/ExtendedServices/other.c": "efbaba009c32c5d9fef9bdfe6fe7ba7d0f757fe9e7be81f5b196c3c32117660d",
       "plugins/NetworkTools/main.c": "ca726aa7b77151dc1288e3061cc588731ef90df33002931d0e82bc2daeb32033",
       "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
-      "plugins/WindowExplorer/wnddlg.c": "5e3ed5d204edf76b2802de7d7c859e71302541b3acd9d37fb25a447725fd5278"
+      "plugins/WindowExplorer/wnddlg.c": "8e1a093a0d42ed4b3ae8854e2ed1dbc52ae8e34004e1baed34fb7ff51f7431bd"
     },
     "reason": "Fixed option captions use lookup at the caller. User entries, passwords, privilege and desktop identifiers and the option state remain separate. Window Explorer moved DPI input to a numeric slider."
   },
   "SystemInformer/findobj.c": {
-    "sha256": "4f190b7229e28d14b2d13aa79be639c53d305d5a6ff92dd7ee49a9b8494aae89",
+    "sha256": "fdf0e2996253a2c6dafd2fe44e30c5e9f03fb8cef5f4d1fb29b82c7b44f2ad86",
     "producers": [
       [
         "PhSetDialogItemText:setter:IDOK",
@@ -1611,12 +1639,12 @@
       ]
     ],
     "dependencies": {
-      "SystemInformer/SystemInformer.rc": "ea8a80eeb18aa1320512d0ae0a66b8850ca21bf8bbc51082d7a9d39e687aa201"
+      "SystemInformer/SystemInformer.rc": "287434c34a29e24138bc34b22edaf95463cf409d34b7ac0db63372283d459ae7"
     },
     "reason": "Edit and duplicate share one control. Reset text is formatted from a localized template and a display name. Reset resolves the base by ID."
   },
   "SystemInformer/miniinfo.c": {
-    "sha256": "6cade33608ba3094999117c1bd773f6d288089bb919b9aa50bf9338e59ede87e",
+    "sha256": "e70926b7205ec9043981e5b32682426fdb21653650fca30c9e39fcfdf684b961",
     "producers": [
       [
         "PhSetDialogItemText:setter:IDC_PAUSE",
@@ -1639,7 +1667,7 @@
     "reason": "The floating panel creates a localized System information command and five localized quick tabs. Numeric control IDs select the original section names. The initially empty pause button uses typed-value Paused when global updates are disabled and localized Pause or Resume for the local refresh state. The theme forwards only marked buttons to the popup. Native layout remains untested."
   },
   "SystemInformer/options.c": {
-    "sha256": "35427a80b5f14591e9d4b16cc67acf3982efe1f03d2f9b27de22dde70d3baf36",
+    "sha256": "40a4318fd26f62112b32ba2e445d1a2d1f4d17747c35939fad64282f13762ce9",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_REPLACETASKMANAGER",
@@ -1650,10 +1678,11 @@
         "PhLocalizeString(L\"Make default...\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The external tools page owns the Task Manager action. Make default and Restore default both use lookup and the button uses the existing control ID."
   },
   "SystemInformer/plugman.c": {
-    "sha256": "d6ca7e9511d00369d93df7546a0a2974130f33f2d143034f54d7f41403d48eb4",
+    "sha256": "a47c83c1573ecec58cb10dc7ac0f06359ac5177007bf0189fe82d06686cb99fa",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_DISABLED",
@@ -1685,7 +1714,7 @@
     "dependencies": {}
   },
   "SystemInformer/srvctl.c": {
-    "sha256": "b71ca5622e61ced22d7062b9b4ef9d798b86043e7d6f369775fea9957b12e9af",
+    "sha256": "75dd053b3454eaa5f2a6f7176007bc8d638e9b76044e5d6134854db6a2133d9e",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_START",
@@ -1741,7 +1770,7 @@
     "dependencies": {}
   },
   "plugins/AgentTools/AgentTools.rc": {
-    "sha256": "617c26ecc0a3f3c0f841a526ff68dfde30810ae3fcc0b0b77544b557c7482980",
+    "sha256": "092e418afbb4c634dc4e1e648e66459dcaa0ad6cda90bd7c9116e2d8007099ed",
     "producers": [
       [
         "resource:IDC_AGENTS_GROUP",
@@ -1781,7 +1810,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedNotifications/ExtendedNotifications.rc": {
-    "sha256": "73961dc850953207d54981352422981e6200cc697583778d7d8f221b9fea2d2b",
+    "sha256": "b4118007143b089755a7f98e4610cf993107fd6990a91769e024912333dd18e9",
     "producers": [
       [
         "resource:IDC_MOVEUP",
@@ -1867,7 +1896,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedServices/ExtendedServices.rc": {
-    "sha256": "86347a647573d829d7738c9d8faba48aa4064a88fb2cf10a2c72f7d538f555ce",
+    "sha256": "2528ad83296b28bce2565c4aeab564d50e7795e923ee288270c49fcfc7a815d6",
     "producers": [
       [
         "resource:IDC_RESTARTCOMPUTEROPTIONS",
@@ -1948,12 +1977,16 @@
       [
         "resource:IDC_CANCELBTN",
         "None"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Services"
       ]
     ],
     "dependencies": {}
   },
   "plugins/ExtendedTools/ExtendedTools.rc": {
-    "sha256": "e27f6f44e16bdcb170fdfe474e70492624a5708735f036880be45fede58a4b38",
+    "sha256": "28a89b46fab4cab10f705ec56e7b63fea75eea30c8cf7138d52492486bf20e63",
     "producers": [
       [
         "resource:IDC_ENV_ADD",
@@ -2314,6 +2347,18 @@
       [
         "resource:IDOK",
         "OK"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Disk and network"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "GPU and NPU"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Frame rate"
       ]
     ],
     "dependencies": {}
@@ -2363,7 +2408,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/HardwareDevices.rc": {
-    "sha256": "c27794e9ff50f079859fa679ba617e3bbbeb8c0e6a15ace3b8418b475a3f41e9",
+    "sha256": "ecf38acfe5b21eeac643842534f797a1559f052c704c63e04561db909e63909e",
     "producers": [
       [
         "resource:IDC_SHOW_HIDDEN_DEVICES",
@@ -2443,7 +2488,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/NetworkTools.rc": {
-    "sha256": "bb3d43cae679f9be94219ad7c265abc1ad1652131ef6bd7772876222b1681b7d",
+    "sha256": "3762fde61ed741f5efc4c82d166c55a8450b23e54240d624d52352cdd1b872e0",
     "producers": [
       [
         "resource:IDC_GEOCONF",
@@ -2497,7 +2542,7 @@
     "dependencies": {}
   },
   "plugins/OnlineChecks/OnlineChecks.rc": {
-    "sha256": "3968d93e9e021057e374a239946bf76d6ab9390ab3e10746e47fc4ae85079ae5",
+    "sha256": "50658fccf676e201c79525c59a092bd22798c95bf90e85581892f627d0c0e12d",
     "producers": [
       [
         "resource:IDC_ENABLE_SCANNING",
@@ -2567,7 +2612,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/ToolStatus.rc": {
-    "sha256": "bdc05af01a56cd616b9ba21939c5ab5cab5d520aee3c5c7941dec9abef2af9e3",
+    "sha256": "dca469ad1a405007101eb79aa8fef4b9a59c2e03178c89a9254288f366b9ee18",
     "producers": [
       [
         "resource:IDC_ENABLE_TOOLBAR",
@@ -2640,12 +2685,44 @@
       [
         "resource:IDCANCEL",
         "Close"
+      ],
+      [
+        "resource:IDC_ENABLE_LARGETOOLBARICON",
+        "Enable large toolbar icons"
+      ],
+      [
+        "resource:IDC_ENABLE_SEARCHBOX",
+        "Search box"
+      ],
+      [
+        "resource:IDC_ENABLE_AUTOFOCUS_SEARCH",
+        "Enable auto focus to search box"
+      ],
+      [
+        "resource:IDC_ENABLE_AUTOHIDE_MENU",
+        "Auto-hide main menu (Alt or F10 key toggle)"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Find window"
+      ],
+      [
+        "resource:IDC_RESOLVEGHOSTWINDOWS",
+        "Resolve ghost windows to hung windows"
+      ],
+      [
+        "resource:IDC_FINDWINDOW_SNAPSHOT",
+        "Use snapshot picker when finding windows"
+      ],
+      [
+        "resource:IDC_FINDWINDOW_OVERLAY",
+        "Use screen overlay when finding windows"
       ]
     ],
     "dependencies": {}
   },
   "plugins/ToolStatus/customizetb.c": {
-    "sha256": "3971f761494a5b261de966f5a0180c95c84ec4850ce1be931b450338a9b7892f",
+    "sha256": "8e806ef107de302c61761c33b409c01f89fe678b5ddcf25fbf8db02b118d5e32",
     "producers": [
       [
         "toolbar.iString",
@@ -2653,7 +2730,7 @@
       ]
     ],
     "dependencies": {},
-    "reason": "Pause-refresh toolbar review: customizer labels still use ToolbarGetText and numeric idCommand. The pause command participates in selective text and state synchronization after button movement or insertion; string storage and action identity remain separate. Static pause review only; this does not establish runtime or GUI acceptance."
+    "reason": "The customization list retains full ToolbarGetText labels and numeric commands. Inserted buttons apply the shared display policy."
   },
   "plugins/ToolStatus/menubar.c": {
     "sha256": "27e5204e7a7ee50510fcadb2ad2f216d79eb0542b135d1861508b1731a2fdc7a",
@@ -2666,7 +2743,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/toolbar.c": {
-    "sha256": "66f6d22cdf53da04e8caceea87ed07c2d3c6e6a0b630c3085505e650d33970b1",
+    "sha256": "cb3de1f682f0af2cd0001004a3ed393e6ab7bddc90757b32ca0932248eadcf45",
     "producers": [
       [
         "toolbar.iString",
@@ -2682,20 +2759,28 @@
       ]
     ],
     "dependencies": {},
-    "reason": "Pause-refresh toolbar review: default and migrated buttons resolve their caption through ToolbarGetText; Pause/Resume labels use lookup with the existing command ID. One-time layout migration persists stable ID +8, preserves empty layouts and respects later removal. Dynamic checked/enabled states and image replacement do not reinterpret localized strings as settings or command IDs. Static pause review only; this does not establish runtime or GUI acceptance. Release 1.3.0 build-fix review: the toolbar queries the image count through the equivalent SDK IImageList2 method; localized toolbar text and numeric command IDs are unchanged."
+    "reason": "ToolbarGetText supplies the full translated command labels. Compact text uses translated Pause, Resume and Find, while idCommand and saved numeric layouts remain independent of these labels."
   },
   "plugins/Updater/Updater.rc": {
-    "sha256": "206f4a73a60039db6351d6e37696434438d6bb8794756e5def7387f5116d4067",
+    "sha256": "0c0c0115cd80fd0f06ee96c6e4bff5c6ce8b8640cf9080c61ded6d5f47ab11a1",
     "producers": [
       [
         "resource:IDCANCEL",
         "OK"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Update status"
+      ],
+      [
+        "resource:IDC_STATIC",
+        "Automatic updates"
       ]
     ],
     "dependencies": {}
   },
   "plugins/UserNotes/UserNotes.rc": {
-    "sha256": "c3f84de18b4aceddb8e287da49baea1b7a2d2e6b4cf65f4a7567c89af96ab4cc",
+    "sha256": "0b91331aa1cc2e67886f30f3184473b6ea0f2a73832e5e400e73043ba80eae58",
     "producers": [
       [
         "resource:IDC_REVERT",
@@ -2705,7 +2790,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/WindowExplorer.rc": {
-    "sha256": "5555237c54c5d713eeef5ff38f2dc83f6c1f750a640d69aafabcf55c8783a767",
+    "sha256": "3915b69e437ae74f28385b02ae2d6ea9dae4db3e81ec586b093ec857cfe8ed4c",
     "producers": [
       [
         "resource:IDC_OPTIONS",
@@ -2743,7 +2828,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/wnddlg.c": {
-    "sha256": "5e3ed5d204edf76b2802de7d7c859e71302541b3acd9d37fb25a447725fd5278",
+    "sha256": "8e1a093a0d42ed4b3ae8854e2ed1dbc52ae8e34004e1baed34fb7ff51f7431bd",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_PAUSERESUME",
@@ -2776,7 +2861,7 @@
     "dependencies": {}
   },
   "tools/CustomSetupTool/resource.rc": {
-    "sha256": "8f934dabb236c58078ae9db55f09b876b0aeaa89a6b0669916c0b20976d443ce",
+    "sha256": "4a82aa37d0cfa77c090a4359a17f4e0bbc66d5e7483ccc293ac8fa76439c6a0b",
     "producers": [
       [
         "resource:IDC_BROWSE",
@@ -2802,7 +2887,7 @@
     "dependencies": {}
   },
   "tools/peview/peview.rc": {
-    "sha256": "b1518f5bc9dc37fdb64ec67c011f708f5eeeda4710dc90321058f96b8c33e425",
+    "sha256": "ede59e3a34ad5f8ab81e190d975152e34ff82ce5f9a3e4d3818c41a6d633803e",
     "producers": [
       [
         "resource:IDOK",
@@ -2873,18 +2958,6 @@
         "Cancel"
       ],
       [
-        "resource:IDC_FONT",
-        "Font..."
-      ],
-      [
-        "resource:IDRETRY",
-        "Reset"
-      ],
-      [
-        "resource:IDYES",
-        "Cleanup"
-      ],
-      [
         "resource:IDC_SETTINGS",
         "Options"
       ],
@@ -2927,6 +3000,14 @@
       [
         "resource:IDCANCEL",
         "Cancel"
+      ],
+      [
+        "resource:IDRETRY",
+        "Reset all..."
+      ],
+      [
+        "resource:IDYES",
+        "Cleanup..."
       ]
     ],
     "dependencies": {}
@@ -2950,12 +3031,12 @@
     "dependencies": {}
   },
   "_consumers": {
-    "phlib/theme.c": "083f3a0cdd30e95b6d642e2dbb50c94c60ef61a3c3fbd7646979a91b00b3364e",
+    "phlib/theme.c": "5581df77d1df3b3ca47d54c00389381882f36f2ee0a7a90b6839bdf13ba4abc9",
     "tools/peview/pvtheme.c": "6f9c531fd1f54f640a33510804eba07cdc27a710a07960e8bea5df464264259b",
     "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
   },
   "tools/CustomSetupTool/wizard.c": {
-    "sha256": "1d5bad7a9d83ef018a3355b2072799e4097f683c1d5abfacfde02c2a30eea91d",
+    "sha256": "f622d5edfd29ed20f7415d3a4e8e65d6fd4541425f0192f2a62beca24d307b65",
     "producers": [
       [
         "SetupSetWizardButtonText:setup-wizard-setter:IDC_PROPSHEET_BACK",
@@ -2982,6 +3063,6 @@
         "PhLocalizeString(L\"Retry\")"
       ]
     ],
-    "reason": "Reviewed six private PropertySheet button inputs: Back, Next, Finish, Cancel, Uninstall and Retry. The existing numeric control IDs and actions remain unchanged; setter localizes human text. Welcome-only GUI run exposed the gap; installation/progress actions are not executed."
+    "reason": "Setup controls use the bilingual resources and localized button setters. The progress bar delegates painting to the Windows control. The error and completion pages keep distinct actions and the wizard owns only its current bitmap and fonts."
   }
 }

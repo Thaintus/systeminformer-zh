@@ -12,7 +12,7 @@ from ui_strings import TOKEN,source_files
 
 MESSAGES={'SysInfoGraphDrawPanel','MiListSectionGetUsageText','MiListSectionGetTitleText'}
 FUNCTIONS={'SystemInformer/miniinfo.c':{'PhMipGraphsCreateRowNode','PhMipGraphsInitializeRows',
-    'PhMipListSectionTreeNewCallback','PhpMipDrawFloatingBallGraphCard','PhMipGraphsInitCpuFormat','PhMipGraphsFormatTooltipCpu',
+    'PhMipListSectionTreeNewCallback','PhpMipDrawGraphCard','PhMipGraphsInitCpuFormat','PhMipGraphsFormatTooltipCpu',
     'PhMipOnInitDialog','PhpMipDrawColumns','PhpMipDrawButton','PhpMipDrawSymbol','PhpMipDrawDisclosure',
     'PhpMipGroupName','PhMipGraphsTreeNewCallback',
     'PhMipUpdateSectionText','PhMipOnDrawItem','PhMipOnNotify','PhpMipDrawGroupCount','PhMipGetGroupNodeTooltip'}}

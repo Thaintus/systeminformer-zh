@@ -4010,7 +4010,21 @@ LRESULT CALLBACK PhThemeWindowDrawButton(
                         PhThemeWindowFocusBorderColor :
                         (isHighlighted ? PhThemeWindowEditHotBorderColor : PHP_THEME_WINDOW_BORDER_COLOR));
 
-                    SetTextColor(DrawInfo->hdc, isDisabled ? PHP_THEME_WINDOW_DISABLED_TEXT_COLOR : PhThemeWindowTextColor);
+                    COLORREF textColor = isDisabled ? PHP_THEME_WINDOW_DISABLED_TEXT_COLOR : PhThemeWindowTextColor;
+
+                    // The default action follows the dialog manager (including keyboard focus).
+                    // Only use a solid accent with the built-in, contrast-matched color pairs.
+                    if (!isDisabled && buttonType == BS_DEFPUSHBUTTON && !buttonIcon &&
+                        !(buttonStyle & (BS_ICON | BS_BITMAP)) &&
+                        (PhpWindowThemeCurrentId == PhWindowThemeLight || PhpWindowThemeCurrentId == PhWindowThemeDark))
+                    {
+                        textColor = PhThemeWindowBackgroundColor;
+                        fillColor = PhpBlendColor(PhThemeWindowFocusBorderColor, PhThemeWindowTextColor,
+                            isSelected ? 60 : isHighlighted ? 32 : 0);
+                        borderColor = fillColor;
+                    }
+
+                    SetTextColor(DrawInfo->hdc, textColor);
                     FillRect(DrawInfo->hdc, &DrawInfo->rc, PhThemeWindowBackgroundBrush);
                     PhpThemeDrawRoundedSurface(DrawInfo->hdc, &DrawInfo->rc, fillColor, borderColor, dpiValue);
                 }
@@ -5227,6 +5241,8 @@ VOID ThemeWindowRenderTabControl(
     LONG cxPad;
     LONG cyPad;
     RECT clipRect;
+    ULONG uiState;
+    BOOLEAN keyboardFocus;
 
     // The paint DC only covers the invalid region (a rcPaint-sized buffer or the
     // BeginPaint DC), so fill just that and skip tabs outside of it. (dmex)
@@ -5259,6 +5275,8 @@ VOID ThemeWindowRenderTabControl(
     SetDCBrushColor(bufferDc, PhThemeWindowBackgroundColor);
     FillRect(bufferDc, &contentRect, PhStockDcBrush);
 
+    uiState = (ULONG)SendMessage(WindowHandle, WM_QUERYUISTATE, 0, 0);
+    keyboardFocus = GetFocus() == WindowHandle && !(uiState & UISF_HIDEFOCUS);
     currentSelection = TabCtrl_GetCurSel(WindowHandle);
     count = TabCtrl_GetItemCount(WindowHandle);
 
@@ -5292,7 +5310,15 @@ VOID ThemeWindowRenderTabControl(
 
             if (selected || hot)
             {
-                COLORREF surfaceColor = selected ? PhThemeWindowBackground2Color : PhThemeWindowHighlightColor;
+                COLORREF surfaceColor;
+
+                if (PhpThemeHighContrast)
+                    surfaceColor = GetSysColor(COLOR_HIGHLIGHT);
+                else if (selected)
+                    surfaceColor = PhThemeWindowHighlight2Color;
+                else
+                    surfaceColor = PhThemeWindowHighlightColor;
+
                 PhpThemeDrawRoundedSurface(bufferDc, &itemRect, surfaceColor, surfaceColor, Context->WindowDpi);
             }
 
@@ -5307,8 +5333,10 @@ VOID ThemeWindowRenderTabControl(
                 indicator.bottom -= cyEdge;
                 indicator.top = indicator.bottom - thickness;
                 if (indicator.right > indicator.left)
-                    PhpThemeDrawRoundedSurface(bufferDc, &indicator,
-                        PhThemeWindowFocusBorderColor, PhThemeWindowFocusBorderColor, Context->WindowDpi);
+                {
+                    COLORREF accent = PhpThemeHighContrast ? GetSysColor(COLOR_HIGHLIGHTTEXT) : PhThemeWindowFocusBorderColor;
+                    PhpThemeDrawRoundedSurface(bufferDc, &indicator, accent, accent, Context->WindowDpi);
+                }
             }
 
             PPH_STRING text = PhGetTabControlItemText(WindowHandle, i);
@@ -5317,20 +5345,20 @@ VOID ThemeWindowRenderTabControl(
             {
                 PhInflateRect(&textRect, -cxPad, -cyPad);
 
-                SetTextColor(bufferDc, !selected && hot && PhpThemeHighContrast ?
+                SetTextColor(bufferDc, (selected || hot) && PhpThemeHighContrast ?
                     GetSysColor(COLOR_HIGHLIGHTTEXT) : PhThemeWindowTextColor);
                 DrawText(
                     bufferDc,
                     text->Buffer,
                     (UINT)(text->Length / sizeof(WCHAR)),
                     &textRect,
-                    DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_HIDEPREFIX | DT_END_ELLIPSIS
+                    DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS |
+                    ((uiState & UISF_HIDEACCEL) ? DT_HIDEPREFIX : 0)
                     );
                 PhDereferenceObject(text);
             }
 
-            if (selected && GetFocus() == WindowHandle &&
-                !(SendMessage(WindowHandle, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS))
+            if (selected && keyboardFocus)
             {
                 RECT focusRect = textRect;
                 PhInflateRect(&focusRect, PhScaleToDisplay(2, Context->WindowDpi), 0);
@@ -5522,6 +5550,11 @@ LRESULT CALLBACK PhpThemeWindowTabControlWndSubclassProc(
         {
             context->WindowDpi = PhGetWindowDpi(WindowHandle);
         }
+        break;
+    case WM_UPDATEUISTATE:
+    case WM_SETFOCUS:
+    case WM_KILLFOCUS:
+        InvalidateRect(WindowHandle, NULL, FALSE);
         break;
     case WM_ERASEBKGND:
         return TRUE;

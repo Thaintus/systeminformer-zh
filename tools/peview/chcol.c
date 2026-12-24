@@ -340,8 +340,8 @@ VOID PvSetListHeight(
 
     dpiValue = PhGetWindowDpi(hwndDlg);
 
-    ListBox_SetItemHeight(context->InactiveWindowHandle, 0, PhScaleToDisplay(16, dpiValue));
-    ListBox_SetItemHeight(context->ActiveWindowHandle, 0, PhScaleToDisplay(16, dpiValue));
+    ListBox_SetItemHeight(context->InactiveWindowHandle, 0, PhScaleToDisplay(24, dpiValue));
+    ListBox_SetItemHeight(context->ActiveWindowHandle, 0, PhScaleToDisplay(24, dpiValue));
 }
 
 /**
@@ -553,7 +553,7 @@ INT_PTR CALLBACK PvColumnsDlgProc(
 
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
 
-            PhSetDialogFocus(hwndDlg, GetDlgItem(hwndDlg, IDCANCEL));
+            PhSetDialogFocus(hwndDlg, context->SearchInactiveHandle);
         }
         break;
     case WM_DESTROY:

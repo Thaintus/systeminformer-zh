@@ -741,7 +741,7 @@ INT_PTR CALLBACK PhpProcessHandlesDlgProc(
                                 {
                                     if (processNode = PhFindProcessNode(basicInfo.UniqueProcessId))
                                     {
-                                        SystemInformer_SelectTabPage(0);
+                                        SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
                                         SystemInformer_SelectProcessNode(processNode);
                                         SystemInformer_ToggleVisible(TRUE);
                                     }

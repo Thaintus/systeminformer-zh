@@ -9469,7 +9469,7 @@ BOOLEAN TnHeaderCustomPaint(
     systemTextColor = GetSysColor(systemHighlight ? COLOR_HIGHLIGHTTEXT :
         (highContrast || Context->HeaderThemeHandle ? COLOR_BTNTEXT : COLOR_WINDOWTEXT));
 
-    if (Context->ThemeSupport)
+    if (Context->ThemeSupport && !highContrast)
     {
         RECT edgeRect = CustomDraw->rc;
         COLORREF oldColor;
@@ -9513,7 +9513,8 @@ BOOLEAN TnHeaderCustomPaint(
         HFONT oldFont;
         PH_STRINGREF headerString;
         ULONG fmt = 0;
-        LONG sdf = 0;
+        LONG arrowHalf = max(2, PhScaleToDisplay(4, Context->WindowDpi));
+        LONG arrowX = LONG_MIN;
 
         if (FlagOn(column->Alignment, PH_ALIGN_LEFT))
             SetFlag(fmt, HDF_LEFT);
@@ -9528,11 +9529,6 @@ BOOLEAN TnHeaderCustomPaint(
                 SetFlag(fmt, HDF_SORTUP);
             else if (Context->SortOrder == DescendingSortOrder)
                 SetFlag(fmt, HDF_SORTDOWN);
-
-            if (FlagOn(fmt, HDF_SORTDOWN))
-                sdf = HSAS_SORTEDDOWN;
-            else if (FlagOn(fmt, HDF_SORTUP))
-                sdf = HSAS_SORTEDUP;
         }
 
         textBuffer = column->Text;
@@ -9541,6 +9537,30 @@ BOOLEAN TnHeaderCustomPaint(
         textRect = CustomDraw->rc;
         textRect.left += Context->HeaderTextInset;
         textRect.right -= Context->HeaderTextInset;
+
+        // Reserve the edge opposite the text alignment so the sort glyph never covers
+        // the heading or the live total. Preserve the direction even in a narrow column.
+        if (FlagOn(fmt, HDF_SORTDOWN | HDF_SORTUP) &&
+            textRect.right - textRect.left >= arrowHalf * 2)
+        {
+            LONG gap = PhScaleToDisplay(4, Context->WindowDpi);
+
+            if (textRect.right - textRect.left < arrowHalf * 2 + gap + PhScaleToDisplay(8, Context->WindowDpi))
+            {
+                arrowX = (textRect.left + textRect.right) / 2;
+                textRect.right = textRect.left;
+            }
+            else if (FlagOn(fmt, HDF_RIGHT))
+            {
+                arrowX = textRect.left + arrowHalf;
+                textRect.left += arrowHalf * 2 + gap;
+            }
+            else
+            {
+                arrowX = textRect.right - arrowHalf;
+                textRect.right -= arrowHalf * 2 + gap;
+            }
+        }
 
         // The column totals take the top of the header, so the title sits at the bottom. Without
         // them the title is centered like the native header.
@@ -9588,72 +9608,38 @@ BOOLEAN TnHeaderCustomPaint(
             if (oldFont) SelectFont(CustomDraw->hdc, oldFont);
         }
 
-        if (!Context->ThemeSupport)
+        if (!Context->ThemeSupport || highContrast)
         {
             HBRUSH oldBrush;
 
-            SetDCBrushColor(CustomDraw->hdc, GetSysColor(highContrast ? COLOR_BTNTEXT : COLOR_3DSHADOW));
+            SetDCBrushColor(CustomDraw->hdc, highContrast ? systemTextColor : GetSysColor(COLOR_3DSHADOW));
             oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
             PatBlt(CustomDraw->hdc, CustomDraw->rc.right - 1, CustomDraw->rc.top, 1, CustomDraw->rc.bottom - CustomDraw->rc.top, PATCOPY);
             SelectBrush(CustomDraw->hdc, oldBrush);
         }
 
-        if (FlagOn(fmt, HDF_SORTDOWN | HDF_SORTUP))
+        if (arrowX != LONG_MIN)
         {
-            if (Context->HeaderThemeHandle && !highContrast)
-            {
-                SIZE sortArrowSize = { 0 };
+            LONG top = (CustomDraw->rc.top + CustomDraw->rc.bottom - arrowHalf) / 2;
+            POINT points[3];
+            HGDIOBJ oldPen;
+            HGDIOBJ oldBrush;
+            COLORREF oldBrushColor;
 
-                PhGetThemePartSize(
-                    Context->HeaderThemeHandle,
-                    CustomDraw->hdc,
-                    HP_HEADERSORTARROW,
-                    sdf,
-                    NULL,
-                    THEMEPARTSIZE_TRUE,
-                    &sortArrowSize
-                    );
+            points[0].x = arrowX - arrowHalf;
+            points[1].x = arrowX;
+            points[2].x = arrowX + arrowHalf;
+            points[0].y = points[2].y = FlagOn(fmt, HDF_SORTUP) ? top + arrowHalf : top;
+            points[1].y = FlagOn(fmt, HDF_SORTUP) ? top : top + arrowHalf;
 
-                CustomDraw->rc.bottom = sortArrowSize.cy;
-
-                PhDrawThemeBackground(
-                    Context->HeaderThemeHandle,
-                    CustomDraw->hdc,
-                    HP_HEADERSORTARROW,
-                    sdf,
-                    &CustomDraw->rc,
-                    NULL
-                    );
-            }
-            else
-            {
-                LONG halfWidth = max(1, PhScaleToDisplay(3, Context->WindowDpi));
-                LONG centerX = (CustomDraw->rc.left + CustomDraw->rc.right) / 2;
-                LONG top = CustomDraw->rc.top + max(1, PhScaleToDisplay(2, Context->WindowDpi));
-                POINT points[3];
-                HGDIOBJ oldPen;
-                HGDIOBJ oldBrush;
-                COLORREF oldBrushColor;
-
-                if (CustomDraw->rc.right - CustomDraw->rc.left > halfWidth * 2 &&
-                    top + halfWidth < CustomDraw->rc.bottom)
-                {
-                    points[0].x = centerX - halfWidth;
-                    points[1].x = centerX;
-                    points[2].x = centerX + halfWidth;
-                    points[0].y = points[2].y = FlagOn(fmt, HDF_SORTUP) ? top + halfWidth : top;
-                    points[1].y = FlagOn(fmt, HDF_SORTUP) ? top : top + halfWidth;
-
-                    oldPen = SelectPen(CustomDraw->hdc, PhGetStockPen(NULL_PEN));
-                    oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
-                    oldBrushColor = SetDCBrushColor(CustomDraw->hdc,
-                        highContrast || !Context->ThemeSupport ? systemTextColor : PhThemeWindowTextColor);
-                    Polygon(CustomDraw->hdc, points, RTL_NUMBER_OF(points));
-                    SetDCBrushColor(CustomDraw->hdc, oldBrushColor);
-                    SelectBrush(CustomDraw->hdc, oldBrush);
-                    SelectPen(CustomDraw->hdc, oldPen);
-                }
-            }
+            oldPen = SelectPen(CustomDraw->hdc, PhGetStockPen(NULL_PEN));
+            oldBrush = SelectBrush(CustomDraw->hdc, PhGetStockBrush(DC_BRUSH));
+            oldBrushColor = SetDCBrushColor(CustomDraw->hdc,
+                highContrast || !Context->ThemeSupport ? systemTextColor : PhThemeWindowTextColor);
+            Polygon(CustomDraw->hdc, points, RTL_NUMBER_OF(points));
+            SetDCBrushColor(CustomDraw->hdc, oldBrushColor);
+            SelectBrush(CustomDraw->hdc, oldBrush);
+            SelectPen(CustomDraw->hdc, oldPen);
         }
     }
 

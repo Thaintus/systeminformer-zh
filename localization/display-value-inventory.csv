@@ -260,10 +260,10 @@ SystemInformer/netlist.c,756,PhInitializeStringRef,connected-display-literal,Res
 SystemInformer/netlist.c,774,PhInitializeStringRef,connected-display-literal,Resolving...,正在解析...,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/netlist.c,809,PhInitializeStringRef,connected-display-literal,Connected,已连接,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/netlist.c,813,PhInitializeStringRef,connected-display-literal,Listen,监听,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3290,PhInitializeStringRef,connected-display-literal,String,字符串,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3293,PhInitializeStringRef,connected-display-literal,Integer,整数,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3296,PhInitializeStringRef,connected-display-literal,IntegerPair,整数对,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/options.c,3299,PhInitializeStringRef,connected-display-literal,ScalableIntegerPair,可缩放整数对,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/options.c,3248,PhInitializeStringRef,connected-display-literal,String,字符串,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/options.c,3251,PhInitializeStringRef,connected-display-literal,Integer,整数,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/options.c,3254,PhInitializeStringRef,connected-display-literal,IntegerPair,整数对,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/options.c,3257,PhInitializeStringRef,connected-display-literal,ScalableIntegerPair,可缩放整数对,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/proctree.c,4846,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/proctree.c,4854,PhInitializeStringRef,connected-display-literal,Image digital signature support disabled.,映像数字签名支持已禁用。,TreeNew display callback output computes reference length from the translated text.,not-run
 SystemInformer/proctree.c,4862,PhInitializeStringRef,technical-value-preserved,ASLR,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run

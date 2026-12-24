@@ -510,7 +510,7 @@ INT_PTR CALLBACK WaitChainDlgProc(
                     {
                         if (processNode = PhFindProcessNode(UlongToHandle(selectedNode->ProcessId)))
                         {
-                            SystemInformer_SelectTabPage(0);
+                            SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
                             SystemInformer_SelectProcessNode(processNode);
                             SystemInformer_ToggleVisible(FALSE);
                         }

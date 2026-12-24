@@ -63,13 +63,14 @@ static PH_SYSINFO_PARAMETERS CurrentParameters = {0};
 static PH_SYSINFO_VIEW_TYPE CurrentView;
 static PPH_SYSINFO_SECTION CurrentSection;
 static HWND ContainerControl;
+static LONG SectionContentWidth;
+static LONG SectionWheelDelta;
 static HWND SeparatorControl;
 static HWND RestoreSummaryControl;
 static WNDPROC RestoreSummaryControlOldWndProc;
 static BOOLEAN RestoreSummaryControlHot;
 static BOOLEAN RestoreSummaryControlHasFocus;
-static HTHEME ThemeData;
-static BOOLEAN ThemeHasItemBackground;
+static BOOLEAN SysInfoHighContrast;
 #if defined(SYSINFO_SCROLL_ANCHOR)
 static ULONG SummaryScrollEnabled;
 static LONG SummaryScrollOffset;
@@ -78,10 +79,15 @@ static LONG SummaryScrollPage;
 static LONG SummaryContentHeight;
 static LONG SummaryGraphHeight;
 static LONG SummaryGraphSpacing;
+static LONG SummaryWheelDelta;
 #endif
 
 VOID PhSipLayoutSummaryView(VOID);
 VOID PhSipLayoutSectionView(VOID);
+static VOID PhSipUpdateMinimumSize(VOID);
+static VOID PhpSipMeasureSectionWidth(VOID);
+static VOID PhpSipEnsureWindowSize(VOID);
+
 
 static VOID PhSipFillContainerBackground(
     _In_ HDC hdc,
@@ -457,12 +463,23 @@ INT_PTR CALLBACK PhSipSysInfoDialogProc(
 #endif
         }
         break;
+    case WM_GETMINMAXINFO:
+        if (PhSipWindow == hwndDlg && MinimumSize.right && MinimumSize.bottom)
+        {
+            LPMINMAXINFO limits = (LPMINMAXINFO)lParam;
+
+            limits->ptMinTrackSize.x = max(limits->ptMinTrackSize.x, MinimumSize.right);
+            limits->ptMinTrackSize.y = max(limits->ptMinTrackSize.y, MinimumSize.bottom);
+            return TRUE;
+        }
+        break;
     case WM_SIZING:
         {
             PhSipOnSizing((ULONG)wParam, (PRECT)lParam);
         }
         break;
     case WM_THEMECHANGED:
+    case WM_SYSCOLORCHANGE:
         {
             PhSipOnThemeChanged();
         }
@@ -522,6 +539,7 @@ INT_PTR CALLBACK PhSipSysInfoDialogProc(
         {
             PhSipInitializeParameters();
             PhSipUpdateThemeData();
+            PhSipUpdateMinimumSize();
 
             if (SectionList)
             {
@@ -536,6 +554,7 @@ INT_PTR CALLBACK PhSipSysInfoDialogProc(
                 }
             }
 
+            PhpSipMeasureSectionWidth();
             PhSipOnSize(hwndDlg, 0, 0, 0);
         }
         break;
@@ -547,6 +566,44 @@ INT_PTR CALLBACK PhSipSysInfoDialogProc(
     }
 
     return FALSE;
+}
+
+// The footer dialogs have fixed columns. Only the detail pane scrolls on a
+// narrow monitor, keeping the section list and the Back action in reach.
+static VOID PhpSipScrollSection(
+    _In_ HWND WindowHandle,
+    _In_ WPARAM Command,
+    _In_ LONG Steps
+    )
+{
+    SCROLLINFO scroll = { sizeof(SCROLLINFO), SIF_ALL };
+    LONG step = PhScaleToDisplay(32 * Steps, CurrentParameters.WindowDpi);
+
+    if (!CurrentSection || !CurrentSection->DialogHandle ||
+        !GetScrollInfo(WindowHandle, SB_HORZ, &scroll))
+        return;
+
+    switch (LOWORD(Command))
+    {
+    case SB_LINELEFT: scroll.nPos -= step; break;
+    case SB_LINERIGHT: scroll.nPos += step; break;
+    case SB_PAGELEFT: scroll.nPos -= (LONG)scroll.nPage; break;
+    case SB_PAGERIGHT: scroll.nPos += (LONG)scroll.nPage; break;
+    case SB_LEFT: scroll.nPos = scroll.nMin; break;
+    case SB_RIGHT: scroll.nPos = scroll.nMax; break;
+    case SB_THUMBTRACK:
+    case SB_THUMBPOSITION:
+        scroll.nPos = scroll.nTrackPos;
+        break;
+    default:
+        return;
+    }
+
+    scroll.fMask = SIF_POS;
+    scroll.nPos = SetScrollInfo(WindowHandle, SB_HORZ, &scroll, TRUE);
+    SetWindowPos(CurrentSection->DialogHandle, NULL,
+        CurrentParameters.WindowPadding - scroll.nPos, CurrentParameters.WindowPadding,
+        0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER);
 }
 
 _Function_class_(DLGPROC)
@@ -562,6 +619,34 @@ INT_PTR CALLBACK PhSipContainerDialogProc(
     case WM_INITDIALOG:
         {
             PhSetWindowStyle(WindowHandle, WS_CLIPCHILDREN, WS_CLIPCHILDREN);
+        }
+        break;
+    case WM_HSCROLL:
+        if (!lParam)
+        {
+            PhpSipScrollSection(WindowHandle, wParam, 1);
+            return TRUE;
+        }
+        break;
+    case WM_MOUSEHWHEEL:
+    case WM_MOUSEWHEEL:
+        if ((WindowMessage == WM_MOUSEHWHEEL || (GET_KEYSTATE_WPARAM(wParam) & MK_SHIFT)) &&
+            (PhGetWindowStyle(WindowHandle) & WS_HSCROLL))
+        {
+            LONG delta = GET_WHEEL_DELTA_WPARAM(wParam);
+
+            if (WindowMessage == WM_MOUSEWHEEL)
+                delta = -delta;
+
+            SectionWheelDelta += delta;
+            if (abs(SectionWheelDelta) >= WHEEL_DELTA)
+            {
+                LONG steps = SectionWheelDelta / WHEEL_DELTA;
+
+                SectionWheelDelta %= WHEEL_DELTA;
+                PhpSipScrollSection(WindowHandle, steps > 0 ? SB_LINERIGHT : SB_LINELEFT, abs(steps));
+            }
+            return TRUE;
         }
         break;
     case WM_ERASEBKGND:
@@ -616,7 +701,6 @@ VOID PhSipOnInitDialog(
     VOID
     )
 {
-    //RECT clientRect;
     PH_STRINGREF sectionName;
     PPH_SYSINFO_SECTION section;
 
@@ -652,6 +736,7 @@ VOID PhSipOnInitDialog(
     PhSipInitializeParameters();
     CurrentView = SysInfoSummaryView;
     CurrentSection = NULL;
+    SectionContentWidth = 0;
 
     PhSipCreateInternalSection(L"CPU", 0, PhSipCpuSectionCallback);
     PhSipCreateInternalSection(L"Memory", 0, PhSipMemorySectionCallback);
@@ -686,7 +771,7 @@ VOID PhSipOnInitDialog(
         );
     RestoreSummaryControl = PhCreateWindow(
         WC_STATIC,
-        NULL,
+        PhLocalizeString(L"Back to overview"),
         WS_CHILD | WS_CLIPSIBLINGS | WS_TABSTOP | SS_OWNERDRAW | SS_NOTIFY,
         0,
         0,
@@ -703,40 +788,19 @@ VOID PhSipOnInitDialog(
     RestoreSummaryControlOldWndProc = PhGetWindowProcedure(RestoreSummaryControl);
     PhSetWindowProcedure(RestoreSummaryControl, PhSipPanelHookWndProc);
     RestoreSummaryControlHot = FALSE;
+    RestoreSummaryControlHasFocus = FALSE;
+    SummaryScrollOffset = 0;
+    SummaryWheelDelta = 0;
 
-    //PhGetClientRect(PhSipWindow, &clientRect);
-    MinimumSize.left = 0;
-    MinimumSize.top = 0;
-    MinimumSize.right = 430;
-    MinimumSize.bottom = 290;
-    MapDialogRect(PhSipWindow, &MinimumSize);
-
-    MinimumSize.right += CurrentParameters.PanelWidth;
-    MinimumSize.right += PhGetSystemMetrics(SM_CXFRAME, CurrentParameters.WindowDpi) * 2;
-    MinimumSize.bottom += PhGetSystemMetrics(SM_CYFRAME, CurrentParameters.WindowDpi) * 2;
-
-    if (SectionList->Count != 0)
-    {
-        //ULONG newMinimumHeight;
-        //
-        //newMinimumHeight =
-        //    GetSystemMetrics(SM_CYCAPTION) +
-        //    CurrentParameters.WindowPadding +
-        //    CurrentParameters.MinimumGraphHeight * SectionList->Count +
-        //    CurrentParameters.MinimumGraphHeight + // Back button
-        //    CurrentParameters.GraphPadding * SectionList->Count +
-        //    CurrentParameters.WindowPadding +
-        //    clientRect.bottom - buttonRect.top +
-        //    GetSystemMetrics(SM_CYFRAME) * 2;
-        //
-        //if (newMinimumHeight > (ULONG)MinimumSize.bottom)
-        //    MinimumSize.bottom = newMinimumHeight;
-    }
+    PhSipUpdateMinimumSize();
 
     if (PhValidWindowPlacementFromSetting(SETTING_SYSINFO_WINDOW_POSITION))
         PhLoadWindowPlacementFromSetting(SETTING_SYSINFO_WINDOW_POSITION, SETTING_SYSINFO_WINDOW_SIZE, PhSipWindow);
     else
+    {
+        PhpSipEnsureWindowSize();
         PhCenterWindow(PhSipWindow, NULL);
+    }
 
     if (InitialSectionName)
         PhInitializeStringRefLongHint(&sectionName, InitialSectionName);
@@ -793,12 +857,6 @@ VOID PhSipOnNcDestroy(
     SectionList = NULL;
     PhSipDeleteParameters();
 
-    if (ThemeData)
-    {
-        PhCloseThemeData(ThemeData);
-        ThemeData = NULL;
-    }
-
     // Publish the window teardown last so the main thread's
     // PhShowSystemInformationDialog reaps this thread and recreates the
     // window instead of activating a destroyed handle. (dmex)
@@ -843,6 +901,49 @@ VOID PhSipOnSize(
     }
 }
 
+static VOID PhSipUpdateMinimumSize(VOID)
+{
+    RECT frame;
+    RECT client;
+    PH_RECTANGLE size = { 0 };
+
+    // The content area must fit a complete graph page in addition to the rail.
+    // Wider hardware footers can scroll without imposing their width on the overview.
+    SetRect(&MinimumSize, 0, 0, 340, 290);
+    MapDialogRect(PhSipWindow, &MinimumSize);
+    MinimumSize.right += CurrentParameters.SmallGraphWidth + CurrentParameters.SmallGraphPadding +
+        CurrentParameters.PanelWidth + CurrentParameters.SeparatorWidth + 4 * CurrentParameters.WindowPadding;
+    MinimumSize.bottom += 2 * CurrentParameters.WindowPadding;
+    if (PhGetWindowRect(PhSipWindow, &frame) && PhGetClientRect(PhSipWindow, &client))
+    {
+        MinimumSize.right += frame.right - frame.left - client.right;
+        MinimumSize.bottom += frame.bottom - frame.top - client.bottom;
+    }
+
+    PhRectToRectangle(&size, &MinimumSize);
+    PhAdjustRectangleToWorkingArea(PhSipWindow, &size);
+    MinimumSize.right = size.Width;
+    MinimumSize.bottom = size.Height;
+}
+
+static VOID PhpSipEnsureWindowSize(VOID)
+{
+    RECT rect;
+    PH_RECTANGLE size;
+
+    if (IsZoomed(PhSipWindow) || IsIconic(PhSipWindow) || !PhGetWindowRect(PhSipWindow, &rect))
+        return;
+
+    PhRectToRectangle(&size, &rect);
+    if (size.Width >= MinimumSize.right && size.Height >= MinimumSize.bottom)
+        return;
+
+    size.Width = max(size.Width, MinimumSize.right);
+    size.Height = max(size.Height, MinimumSize.bottom);
+    PhAdjustRectangleToWorkingArea(PhSipWindow, &size);
+    SetWindowPos(PhSipWindow, NULL, size.Left, size.Top, size.Width, size.Height, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
 VOID PhSipOnSizing(
     _In_ ULONG Edge,
     _In_ PRECT DragRectangle
@@ -856,6 +957,12 @@ VOID PhSipOnThemeChanged(
     )
 {
     PhSipUpdateThemeData();
+
+    if (SectionList)
+    {
+        PhSipUpdateColorParameters();
+        RedrawWindow(PhSipWindow, NULL, NULL, RDW_INVALIDATE | RDW_ALLCHILDREN);
+    }
 }
 
 VOID PhSipOnCommand(
@@ -1271,20 +1378,12 @@ VOID PhSipOnUserMessage(
                 );
             SelectFont(hdc, oldFont);
             ReleaseDC(PhSipWindow, hdc);
-            MinimumSize.right += CurrentParameters.PanelWidth - oldPanelWidth;
+            PhSipUpdateMinimumSize();
+            SummaryScrollEnabled = PhGetIntegerSetting(SETTING_SYSINFO_WINDOW_SCROLL_ENABLED);
+            CurrentParameters.MinimumGraphHeight = PhGetIntegerSetting(SETTING_SYSINFO_MINIMUM_GRAPH_HEIGHT);
 
             if (CurrentParameters.PanelWidth > oldPanelWidth)
-            {
-                RECT windowRect;
-
-                if (GetWindowRect(PhSipWindow, &windowRect) &&
-                    windowRect.right - windowRect.left < MinimumSize.right)
-                {
-                    SetWindowPos(PhSipWindow, NULL, 0, 0, MinimumSize.right,
-                        windowRect.bottom - windowRect.top,
-                        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
-                }
-            }
+                PhpSipEnsureWindowSize();
 
             PhSipUpdateColorParameters();
 
@@ -1295,6 +1394,7 @@ VOID PhSipOnUserMessage(
                     section = SectionList->Items[i];
                     Graph_GetOptions(section->GraphHandle, &options);
                     options.FadeOutBackColor = CurrentParameters.GraphBackColor;
+                    options.FadeOutWidth = CurrentParameters.PanelWidth + PH_SYSINFO_FADE_ADD;
                     Graph_SetOptions(section->GraphHandle, &options);
                 }
             }
@@ -1310,23 +1410,6 @@ VOID PhSiNotifyChangeSettings(
     )
 {
     PhSipUpdateColorParameters();
-}
-
-static HFONT PhSipCreateGraphLabelFont(
-    _In_ LONG WindowDpi
-    )
-{
-    LOGFONT logFont;
-    HFONT fontHandle;
-
-    if (PhGetSystemParametersInfo(SPI_GETICONTITLELOGFONT, sizeof(LOGFONT), &logFont, WindowDpi))
-    {
-        logFont.lfHeight += PhMultiplyDivideSigned(1, WindowDpi, 72);
-        fontHandle = CreateFontIndirect(&logFont);
-        if (fontHandle) return fontHandle;
-    }
-
-    return PhCreateApplicationFont(WindowDpi);
 }
 
 static VOID PhSipDeleteGraphFonts(
@@ -1458,7 +1541,7 @@ VOID PhSiSetColorsGraphDrawInfo(
 
         if (!DrawInfo->CachedTextFont)
         {
-            DrawInfo->CachedTextFont = PhSipCreateGraphLabelFont(WindowDpi);
+            DrawInfo->CachedTextFont = PhCreateApplicationFont(WindowDpi);
         }
 
         if (!DrawInfo->CachedLabelYFont)
@@ -1595,21 +1678,17 @@ VOID PhSipInitializeParameters(
     CurrentParameters.SysInfoWindowHandle = PhSipWindow;
     CurrentParameters.ContainerWindowHandle = ContainerControl;
 
-    if (PhGetSystemParametersInfo(SPI_GETICONTITLELOGFONT, sizeof(LOGFONT), &logFont, CurrentParameters.WindowDpi))
-    {
-        CurrentParameters.Font = CreateFontIndirect(&logFont);
-    }
-    else
-    {
+    CurrentParameters.Font = PhCreateFontHandle(PH_UI_FONT_NAME, 9, FW_NORMAL, DEFAULT_PITCH, CurrentParameters.WindowDpi);
+    if (!CurrentParameters.Font)
         CurrentParameters.Font = PhCreateApplicationFont(CurrentParameters.WindowDpi);
-    }
 
     hdc = GetDC(PhSipWindow);
 
     if (CurrentParameters.Font)
         GetObject(CurrentParameters.Font, sizeof(LOGFONT), &logFont);
 
-    logFont.lfHeight -= PhMultiplyDivideSigned(3, CurrentParameters.WindowDpi, 72);
+    logFont.lfWeight = FW_SEMIBOLD;
+    logFont.lfHeight -= PhMultiplyDivideSigned(2, CurrentParameters.WindowDpi, 72);
     CurrentParameters.MediumFont = CreateFontIndirect(&logFont);
 
     logFont.lfHeight -= PhMultiplyDivideSigned(3, CurrentParameters.WindowDpi, 72);
@@ -1695,25 +1774,11 @@ VOID PhSipUpdateColorParameters(
     VOID
     )
 {
-    switch (PhSiGetGraphPalette())
-    {
-    case PhSiGraphPaletteLight:
-        CurrentParameters.GraphBackColor = RGB(0xef, 0xef, 0xef);
-        CurrentParameters.PanelForeColor = RGB(0x00, 0x00, 0x00);
-        break;
-    case PhSiGraphPaletteDark:
-        CurrentParameters.GraphBackColor = PhThemeWindowBackgroundColor;
-        CurrentParameters.PanelForeColor = PhThemeWindowTextColor;
-        break;
-    }
+    PH_GRAPH_STYLE_COLORS colors;
 
-    // Graph backgrounds come from the graph style.
-    {
-        PH_GRAPH_STYLE_COLORS colors;
-
-        PhGsGetStyleColors(PhGraphSurfacePanel, &colors);
-        CurrentParameters.GraphBackColor = colors.BackColor;
-    }
+    PhGsGetStyleColors(PhGraphSurfacePanel, &colors);
+    CurrentParameters.GraphBackColor = colors.BackColor;
+    CurrentParameters.PanelForeColor = colors.TextColor;
 }
 
 _Function_class_(PH_SYSINFO_CREATE_SECTION)
@@ -1835,153 +1900,89 @@ PPH_SYSINFO_SECTION PhSipCreateInternalSection(
     return PhSipCreateSection(&section);
 }
 
+// The detail rail belongs to the window palette. Only the graph overlay uses graph colors.
+static COLORREF PhpSipDrawNavigationSurface(
+    _In_ HDC Hdc,
+    _In_ PRECT Rect,
+    _In_ BOOLEAN Selected,
+    _In_ BOOLEAN Hot,
+    _In_ BOOLEAN Focused
+    )
+{
+    BOOLEAN themed = PhEnableThemeSupport && !SysInfoHighContrast;
+    COLORREF background;
+    COLORREF text;
+    COLORREF previous;
+    LONG inset = max(1, PhScaleToDisplay(2, CurrentParameters.WindowDpi));
+
+    if (themed)
+    {
+        background = Selected ? PhThemeWindowHighlight2Color :
+            Hot ? PhThemeWindowHighlightColor : PhThemeWindowBackground2Color;
+        text = PhThemeWindowTextColor;
+    }
+    else
+    {
+        background = GetSysColor(Selected || Hot ? COLOR_HIGHLIGHT : COLOR_WINDOW);
+        text = GetSysColor(Selected || Hot ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT);
+    }
+
+    previous = SetDCBrushColor(Hdc, background);
+    FillRect(Hdc, Rect, PhStockDcBrush);
+
+    if (Selected)
+    {
+        RECT indicator = *Rect;
+
+        indicator.right = min(indicator.right, indicator.left + max(2, PhScaleToDisplay(3, CurrentParameters.WindowDpi)));
+        SetDCBrushColor(Hdc, themed ? PhThemeWindowFocusBorderColor : text);
+        FillRect(Hdc, &indicator, PhStockDcBrush);
+    }
+
+    if (Focused)
+    {
+        RECT focus = *Rect;
+
+        InflateRect(&focus, -inset, -inset);
+        DrawFocusRect(Hdc, &focus);
+    }
+
+    SetDCBrushColor(Hdc, previous);
+    return text;
+}
+
 VOID PhSipDrawRestoreSummaryPanel(
     _In_ PDRAWITEMSTRUCT DrawItemStruct
     )
 {
-    HDC bufferDc;
-    HBITMAP bufferBitmap;
-    HBITMAP oldBufferBitmap;
-    RECT bufferRect =
-    {
-        0, 0,
-        DrawItemStruct->rcItem.right - DrawItemStruct->rcItem.left,
-        DrawItemStruct->rcItem.bottom - DrawItemStruct->rcItem.top
-    };
+    HDC hdc = DrawItemStruct->hDC;
+    RECT rect = DrawItemStruct->rcItem;
+    BOOLEAN focused = RestoreSummaryControlHasFocus &&
+        !(SendMessage(RestoreSummaryControl, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS);
+    HFONT oldFont = SelectFont(hdc, CurrentParameters.Font);
+    INT oldMode = SetBkMode(hdc, TRANSPARENT);
+    COLORREF oldText = SetTextColor(hdc, PhpSipDrawNavigationSurface(
+        hdc, &rect, FALSE, RestoreSummaryControlHot, focused));
 
-    bufferDc = CreateCompatibleDC(DrawItemStruct->hDC);
-    bufferBitmap = PhCreateDIBSection(DrawItemStruct->hDC, PHBF_TOPDOWNDIB, bufferRect.right, bufferRect.bottom, NULL);
-    oldBufferBitmap = SelectBitmap(bufferDc, bufferBitmap);
+    DrawText(hdc, PhLocalizeString(L"Back to overview"), -1, &rect,
+        DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
 
-    SetBkMode(bufferDc, TRANSPARENT);
-
-    if (PhEnableThemeSupport)
-    {
-        switch (PhSiGetGraphPalette())
-        {
-        case PhSiGraphPaletteLight:
-            SetTextColor(bufferDc, RGB(0x00, 0x00, 0x00));
-            SetDCBrushColor(bufferDc, RGB(0xff, 0xff, 0xff));
-            FillRect(bufferDc, &bufferRect, PhStockDcBrush);
-            break;
-        case PhSiGraphPaletteDark:
-        default:
-            SetTextColor(bufferDc, PhThemeWindowTextColor);
-            FillRect(bufferDc, &bufferRect, PhThemeWindowBackgroundBrush);
-            break;
-        }
-    }
-    else
-    {
-        SetTextColor(bufferDc, PhThemeWindowTextColor);
-        FillRect(bufferDc, &bufferRect, PhThemeWindowBackgroundBrush);
-    }
-
-    if (RestoreSummaryControlHot || RestoreSummaryControlHasFocus)
-    {
-        if (ThemeHasItemBackground)
-        {
-            PhDrawThemeBackground(
-                ThemeData,
-                bufferDc,
-                TVP_TREEITEM,
-                TREIS_HOT,
-                &bufferRect,
-                &bufferRect
-                );
-        }
-        else
-        {
-            FillRect(bufferDc, &bufferRect, PhThemeWindowBackgroundBrush);
-        }
-    }
-
-    SelectFont(bufferDc, CurrentParameters.MediumFont);
-    DrawText(bufferDc, PhLocalizeString(L"Back"), -1, &bufferRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-
-    BitBlt(
-        DrawItemStruct->hDC,
-        DrawItemStruct->rcItem.left,
-        DrawItemStruct->rcItem.top,
-        DrawItemStruct->rcItem.right,
-        DrawItemStruct->rcItem.bottom,
-        bufferDc,
-        0,
-        0,
-        SRCCOPY
-        );
-
-    SelectBitmap(bufferDc, oldBufferBitmap);
-    DeleteBitmap(bufferBitmap);
-    DeleteDC(bufferDc);
+    SetTextColor(hdc, oldText);
+    SetBkMode(hdc, oldMode);
+    if (oldFont)
+        SelectFont(hdc, oldFont);
 }
 
 VOID PhSipDrawSeparator(
     _In_ PDRAWITEMSTRUCT DrawItemStruct
     )
 {
-    HDC bufferDc;
-    HBITMAP bufferBitmap;
-    HBITMAP oldBufferBitmap;
-    RECT bufferRect =
-    {
-        0, 0,
-        DrawItemStruct->rcItem.right - DrawItemStruct->rcItem.left,
-        DrawItemStruct->rcItem.bottom - DrawItemStruct->rcItem.top
-    };
+    HDC hdc = DrawItemStruct->hDC;
+    COLORREF previous = SetDCBrushColor(hdc, PhEnableThemeSupport && !SysInfoHighContrast ?
+        PhThemeWindowBorderColor : GetSysColor(COLOR_WINDOWFRAME));
 
-    bufferDc = CreateCompatibleDC(DrawItemStruct->hDC);
-    bufferBitmap = PhCreateDIBSection(DrawItemStruct->hDC, PHBF_TOPDOWNDIB, bufferRect.right, bufferRect.bottom, NULL);
-    oldBufferBitmap = SelectBitmap(bufferDc, bufferBitmap);
-
-    SetBkMode(bufferDc, TRANSPARENT);
-
-    if (PhEnableThemeSupport)
-    {
-        switch (PhSiGetGraphPalette())
-        {
-        case PhSiGraphPaletteLight:
-            {
-                //FillRect(bufferDc, &bufferRect, GetSysColorBrush(COLOR_3DFACE));
-                //bufferRect.left += 1;
-                //FillRect(bufferDc, &bufferRect, GetSysColorBrush(COLOR_3DSHADOW));
-                //bufferRect.left -= 1;
-            }
-            break;
-        case PhSiGraphPaletteDark:
-            {
-                SetDCBrushColor(bufferDc, PhThemeWindowBackgroundColor);
-                FillRect(bufferDc, &bufferRect, PhStockDcBrush);
-            }
-            break;
-        }
-    }
-    else
-    {
-        //FillRect(bufferDc, &bufferRect, GetSysColorBrush(COLOR_3DHIGHLIGHT));
-        //bufferRect.left += 1;
-        //FillRect(bufferDc, &bufferRect, GetSysColorBrush(COLOR_3DSHADOW));
-        //bufferRect.left -= 1;
-
-        SetDCBrushColor(bufferDc, RGB(0xff, 0xff, 0xff));
-        FillRect(bufferDc, &bufferRect, PhStockDcBrush);
-    }
-
-    BitBlt(
-        DrawItemStruct->hDC,
-        DrawItemStruct->rcItem.left,
-        DrawItemStruct->rcItem.top,
-        DrawItemStruct->rcItem.right,
-        DrawItemStruct->rcItem.bottom,
-        bufferDc,
-        0,
-        0,
-        SRCCOPY
-        );
-
-    SelectBitmap(bufferDc, oldBufferBitmap);
-    DeleteBitmap(bufferBitmap);
-    DeleteDC(bufferDc);
+    FillRect(hdc, &DrawItemStruct->rcItem, PhStockDcBrush);
+    SetDCBrushColor(hdc, previous);
 }
 
 VOID PhSipDrawPanel(
@@ -1990,58 +1991,24 @@ VOID PhSipDrawPanel(
     _In_ PRECT Rect
     )
 {
-    PH_SYSINFO_DRAW_PANEL sysInfoDrawPanel;
+    PH_SYSINFO_DRAW_PANEL sysInfoDrawPanel = { 0 };
+    BOOLEAN focused = Section->HasFocus && !Section->HideFocus;
+    COLORREF previous;
+    INT oldMode = SetBkMode(hdc, TRANSPARENT);
 
     if (CurrentView == SysInfoSectionView)
     {
-        if (PhEnableThemeSupport)
-        {
-            switch (PhSiGetGraphPalette())
-            {
-            case PhSiGraphPaletteLight:
-                SetDCBrushColor(hdc, RGB(0xff, 0xff, 0xff));
-                FillRect(hdc, Rect, PhGetStockBrush(DC_BRUSH));
-                break;
-            case PhSiGraphPaletteDark:
-            default:
-                SetDCBrushColor(hdc, PhThemeWindowBackgroundColor);
-                FillRect(hdc, Rect, PhGetStockBrush(DC_BRUSH));
-                break;
-            }
-        }
-        else
-        {
-            SetDCBrushColor(hdc, RGB(255, 255, 255));
-            FillRect(hdc, Rect, PhGetStockBrush(DC_BRUSH));
-        }
-
-        //if (PhEnableThemeSupport)
-        //{
-        //    switch (PhCsGraphColorMode)
-        //    {
-        //    case 0: // New colors
-        //        FillRect(hdc, Rect, GetSysColorBrush(COLOR_3DFACE));
-        //        break;
-        //    case 1: // Old colors
-        //        SetDCBrushColor(hdc, RGB(30, 30, 30));
-        //        FillRect(hdc, Rect, PhStockDcBrush);
-        //        break;
-        //    }
-        //}
-        //else
-        //{
-        //    FillRect(hdc, Rect, GetSysColorBrush(COLOR_3DFACE));
-        //}
+        previous = SetTextColor(hdc, PhpSipDrawNavigationSurface(hdc, Rect,
+            Section == CurrentSection, Section->GraphHot || Section->PanelHot, focused));
+    }
+    else
+    {
+        previous = SetTextColor(hdc, SysInfoHighContrast ? GetSysColor(COLOR_WINDOWTEXT) : CurrentParameters.PanelForeColor);
     }
 
     sysInfoDrawPanel.hdc = hdc;
     sysInfoDrawPanel.Rect = *Rect;
     sysInfoDrawPanel.Rect.right = CurrentParameters.PanelWidth;
-    sysInfoDrawPanel.CustomDraw = FALSE;
-
-    sysInfoDrawPanel.Title = NULL;
-    sysInfoDrawPanel.SubTitle = NULL;
-    sysInfoDrawPanel.SubTitleOverflow = NULL;
 
     Section->Callback(Section, SysInfoGraphDrawPanel, &sysInfoDrawPanel, NULL);
 
@@ -2051,6 +2018,25 @@ VOID PhSipDrawPanel(
         PhSipDefaultDrawPanel(Section, &sysInfoDrawPanel);
     }
 
+    if (CurrentView == SysInfoSummaryView && (focused || Section->GraphHot))
+    {
+        RECT frame = *Rect;
+        COLORREF oldColor = SetDCBrushColor(hdc, SysInfoHighContrast ?
+            GetSysColor(COLOR_HIGHLIGHT) : CurrentParameters.PanelForeColor);
+
+        FrameRect(hdc, &frame, PhStockDcBrush);
+        if (focused)
+        {
+            LONG inset = max(2, PhScaleToDisplay(3, CurrentParameters.WindowDpi));
+
+            InflateRect(&frame, -inset, -inset);
+            DrawFocusRect(hdc, &frame);
+        }
+        SetDCBrushColor(hdc, oldColor);
+    }
+
+    SetTextColor(hdc, previous);
+    SetBkMode(hdc, oldMode);
     PhClearReference(&sysInfoDrawPanel.Title);
     PhClearReference(&sysInfoDrawPanel.SubTitle);
     PhClearReference(&sysInfoDrawPanel.SubTitleOverflow);
@@ -2067,125 +2053,6 @@ VOID PhSipDefaultDrawPanel(
 
     hdc = DrawPanel->hdc;
 
-    if (ThemeHasItemBackground)
-    {
-        if (CurrentView == SysInfoSummaryView)
-        {
-            //if (Section->GraphHot)
-            //{
-            //    PhDrawThemeBackground(
-            //        ThemeData,
-            //        hdc,
-            //        TVP_TREEITEM,
-            //        TREIS_HOT,
-            //        &DrawPanel->Rect,
-            //        &DrawPanel->Rect
-            //        );
-            //}
-        }
-        else if (CurrentView == SysInfoSectionView)
-        {
-            INT stateId;
-
-            stateId = -1;
-
-            if (Section->GraphHot || Section->PanelHot || (Section->HasFocus && !Section->HideFocus))
-            {
-                if (Section == CurrentSection)
-                    stateId = TREIS_HOTSELECTED;
-                else
-                    stateId = TREIS_HOT;
-            }
-            else if (Section == CurrentSection)
-            {
-                stateId = TREIS_SELECTED;
-            }
-
-            if (stateId != -1)
-            {
-                RECT themeRect;
-
-                themeRect = DrawPanel->Rect;
-                themeRect.left -= 2; // remove left edge
-
-                PhDrawThemeBackground(
-                    ThemeData,
-                    hdc,
-                    TVP_TREEITEM,
-                    stateId,
-                    &themeRect,
-                    &DrawPanel->Rect
-                    );
-            }
-        }
-        else if (Section->HasFocus)
-        {
-            PhDrawThemeBackground(
-                ThemeData,
-                hdc,
-                TVP_TREEITEM,
-                TREIS_HOT,
-                &DrawPanel->Rect,
-                &DrawPanel->Rect
-                );
-        }
-    }
-    else
-    {
-        if (CurrentView == SysInfoSectionView)
-        {
-            HBRUSH brush = NULL;
-
-            if (Section->GraphHot || Section->PanelHot || Section->HasFocus)
-            {
-                brush = GetSysColorBrush(COLOR_HOTLIGHT);
-            }
-            else if (Section == CurrentSection)
-            {
-                brush = GetSysColorBrush(COLOR_WINDOW);
-            }
-
-            if (brush)
-            {
-                FillRect(hdc, &DrawPanel->Rect, brush);
-            }
-        }
-    }
-
-    SetBkMode(hdc, TRANSPARENT);
-
-    if (PhEnableThemeSupport)
-    {
-        switch (PhSiGetGraphPalette())
-        {
-        case PhSiGraphPaletteLight:
-            SetTextColor(hdc, RGB(0x00, 0x00, 0x00));
-            //SetDCBrushColor(hdc, RGB(0xff, 0xff, 0xff));
-            //FillRect(hdc, Rect, PhStockDcBrush);
-            break;
-        case PhSiGraphPaletteDark:
-            SetTextColor(hdc, RGB(0xff, 0xff, 0xff));
-            //SetDCBrushColor(hdc, RGB(0xff, 0xff, 0x00));
-            //FillRect(hdc, Rect, PhStockDcBrush);
-            break;
-        }
-
-        //SetTextColor(hdc, CurrentParameters.PanelForeColor);
-    }
-    else
-    {
-        //SetTextColor(hdc, RGB(0x00, 0x00, 0x00));
-
-        if (CurrentView == SysInfoSummaryView)
-        {
-            SetTextColor(hdc, CurrentParameters.PanelForeColor);
-        }
-        else
-        {
-            SetTextColor(hdc, GetSysColor(COLOR_WINDOWTEXT));
-        }
-    }
-
     rect.left = CurrentParameters.SmallGraphPadding + CurrentParameters.PanelPadding;
     rect.top = CurrentParameters.PanelPadding;
     rect.right = CurrentParameters.PanelWidth;
@@ -2194,11 +2061,20 @@ VOID PhSipDefaultDrawPanel(
     flags = DT_NOPREFIX;
 
     if (CurrentView == SysInfoSummaryView)
-        rect.right = DrawPanel->Rect.right; // allow the text to overflow
+        rect.right = DrawPanel->Rect.right;
     else
-        flags |= DT_END_ELLIPSIS;
+    {
+        LONG height = CurrentParameters.MediumFontHeight;
 
-    if (CurrentView == SysInfoSummaryView && PhGraphRenderOptions.Smooth && DrawPanel->Title)
+        if (DrawPanel->SubTitle && rect.bottom >= height + CurrentParameters.PanelPadding + (LONG)CurrentParameters.FontHeight)
+            height += CurrentParameters.PanelPadding + CurrentParameters.FontHeight;
+
+        rect.top = min(rect.top, max(0L, (rect.bottom - height) / 2));
+        rect.right = min(rect.right, DrawPanel->Rect.right - CurrentParameters.PanelPadding);
+        flags |= DT_END_ELLIPSIS;
+    }
+
+    if (CurrentView == SysInfoSummaryView && (PhGraphRenderOptions.Smooth || SysInfoHighContrast) && DrawPanel->Title)
     {
         COLORREF textColor = GetTextColor(hdc);
         RECT titleRect = rect;
@@ -2224,7 +2100,10 @@ VOID PhSipDefaultDrawPanel(
 
         InflateRect(&chipRect, CurrentParameters.PanelPadding, CurrentParameters.PanelPadding / 2);
         PhStabilizeGraphTextBox(&Section->PanelTextBoxState, &chipRect, FALSE);
-        PhDrawGraphTextBox(hdc, &chipRect, CurrentParameters.GraphBackColor, PhGsMixColor(CurrentParameters.GraphBackColor, textColor, 38));
+        if (SysInfoHighContrast)
+            FillRect(hdc, &chipRect, GetSysColorBrush(COLOR_WINDOW));
+        else
+            PhDrawGraphTextBox(hdc, &chipRect, CurrentParameters.GraphBackColor, PhGsMixColor(CurrentParameters.GraphBackColor, textColor, 38));
     }
 
     if (DrawPanel->Title)
@@ -2232,86 +2111,41 @@ VOID PhSipDefaultDrawPanel(
         HFONT oldFont = SelectFont(hdc, CurrentParameters.MediumFont);
         DrawText(hdc, DrawPanel->Title->Buffer, (ULONG)DrawPanel->Title->Length / sizeof(WCHAR), &rect, flags | DT_SINGLELINE);
         if (oldFont) SelectFont(hdc, oldFont);
-
-        // Smooth graphs: the panel values are muted under the title.
-        if (CurrentView == SysInfoSummaryView && PhGraphRenderOptions.Smooth)
-            SetTextColor(hdc, PhGsMixColor(GetTextColor(hdc), CurrentParameters.GraphBackColor, 70));
     }
 
     if (DrawPanel->SubTitle)
     {
-        HFONT oldFont;
+        PPH_STRING subtitle = DrawPanel->SubTitle;
+        HFONT oldFont = SelectFont(hdc, CurrentParameters.Font);
         RECT measureRect;
-        SIZE textSize;
-        LONG lineHeight;
-        LONG lineWidth;
-        LONG rectHeight;
-        LONG rectWidth;
-        LONG textHeight;
-        LONG textWidth;
 
-        rect.top += CurrentParameters.MediumFontHeight + CurrentParameters.PanelPadding;
+        if (DrawPanel->Title)
+            rect.top += CurrentParameters.MediumFontHeight + CurrentParameters.PanelPadding;
+
+        // Measure individual lines together, rather than treating line breaks as glyphs.
         measureRect = rect;
-
-        oldFont = SelectFont(hdc, CurrentParameters.Font);
-        GetTextExtentPoint32(hdc, DrawPanel->SubTitle->Buffer, (ULONG)DrawPanel->SubTitle->Length / sizeof(WCHAR), &textSize);
-        DrawText(hdc, DrawPanel->SubTitle->Buffer, (ULONG)DrawPanel->SubTitle->Length / sizeof(WCHAR), &measureRect, flags | DT_CALCRECT);
-
-        lineHeight = textSize.cy;
-        lineWidth = textSize.cx;
-        rectHeight = rect.bottom - rect.top;
-        rectWidth = rect.right - rect.left;
-        textHeight = measureRect.bottom - measureRect.top;
-        textWidth = measureRect.right - measureRect.left;
-        //dprintf(
-        //    "[rectHeight: %u, rectwidth: %u] [lineHeight: %u, lineWidth: %u] [textHeight: %u, textWidth: %u]\n",
-        //    rectHeight, rectWidth,
-        //    lineHeight, lineWidth,
-        //    textHeight, textWidth
-        //    );
-
-        if (rectHeight > lineHeight)
+        DrawText(hdc, subtitle->Buffer, (INT)(subtitle->Length / sizeof(WCHAR)), &measureRect, DT_NOPREFIX | DT_CALCRECT);
+        if (DrawPanel->SubTitleOverflow &&
+            (measureRect.right > rect.right || measureRect.bottom > rect.bottom))
         {
-            if (rectHeight > textHeight)
-            {
-                if (lineWidth < rectWidth || !DrawPanel->SubTitleOverflow)
-                {
-                    // Text fits; draw normally.
-                    DrawText(hdc, DrawPanel->SubTitle->Buffer, (ULONG)DrawPanel->SubTitle->Length / sizeof(WCHAR), &rect, flags);
-                }
-                else
-                {
-                    // Text doesn't fit; draw the alternative text.
-                    DrawText(hdc, DrawPanel->SubTitleOverflow->Buffer, (ULONG)DrawPanel->SubTitleOverflow->Length / sizeof(WCHAR), &rect, flags);
-                }
-            }
-            else
-            {
-                PH_STRINGREF titlePart;
-                PH_STRINGREF remainingPart;
+            subtitle = DrawPanel->SubTitleOverflow;
+            measureRect = rect;
+            DrawText(hdc, subtitle->Buffer, (INT)(subtitle->Length / sizeof(WCHAR)), &measureRect, DT_NOPREFIX | DT_CALCRECT);
+        }
 
-                // dmex: Multiline text doesn't fit; split the string and draw the first line.
-                if (DrawPanel->SubTitleOverflow)
-                {
-                    if (PhSplitStringRefAtChar(&DrawPanel->SubTitleOverflow->sr, L'\n', &titlePart, &remainingPart))
-                        DrawText(hdc, titlePart.Buffer, (ULONG)titlePart.Length / sizeof(WCHAR), &rect, flags);
-                    else
-                        DrawText(hdc, DrawPanel->SubTitleOverflow->Buffer, (ULONG)DrawPanel->SubTitleOverflow->Length / sizeof(WCHAR), &rect, flags);
-                }
-                else
-                {
-                    if (PhSplitStringRefAtChar(&DrawPanel->SubTitle->sr, L'\n', &titlePart, &remainingPart))
-                        DrawText(hdc, titlePart.Buffer, (ULONG)titlePart.Length / sizeof(WCHAR), &rect, flags);
-                    else
-                        DrawText(hdc, DrawPanel->SubTitle->Buffer, (ULONG)DrawPanel->SubTitle->Length / sizeof(WCHAR), &rect, flags);
-                }
-            }
+        if (rect.bottom - rect.top >= (LONG)CurrentParameters.FontHeight)
+        {
+            PH_STRINGREF line;
+            PH_STRINGREF remaining;
+
+            if (measureRect.bottom > rect.bottom && PhSplitStringRefAtChar(&subtitle->sr, L'\n', &line, &remaining))
+                DrawText(hdc, line.Buffer, (INT)(line.Length / sizeof(WCHAR)), &rect, flags | DT_SINGLELINE);
+            else
+                DrawText(hdc, subtitle->Buffer, (INT)(subtitle->Length / sizeof(WCHAR)), &rect, flags);
         }
 
         if (oldFont)
-        {
             SelectFont(hdc, oldFont);
-        }
     }
 }
 
@@ -2400,14 +2234,25 @@ VOID PhSipHandleSummaryVScroll(
     case SB_PAGEDOWN:
         newOffset += SummaryScrollPage;
         break;
+    case SB_TOP:
+        newOffset = 0;
+        break;
+    case SB_BOTTOM:
+        newOffset = SummaryScrollMax;
+        break;
     case SB_THUMBTRACK:
     case SB_THUMBPOSITION:
         newOffset = si.nTrackPos;
         break;
+    default:
+        return;
     }
 
-    PhSipSetSummaryScrollOffset(newOffset);
-    PhSipLayoutSummaryView();
+    if (SummaryScrollOffset != max(0L, min(SummaryScrollMax, newOffset)))
+    {
+        PhSipSetSummaryScrollOffset(newOffset);
+        PhSipLayoutSummaryView();
+    }
 }
 
 VOID PhSipHandleSummaryMouseWheel(
@@ -2417,20 +2262,23 @@ VOID PhSipHandleSummaryMouseWheel(
     if (!PhSipSummaryScrollEnabled())
         return;
 
-    SHORT delta = HIWORD(wParam);
-    if (!delta)
-        return;
+    // Fine-grained touchpad deltas must not each advance an entire graph.
+    SummaryWheelDelta += GET_WHEEL_DELTA_WPARAM(wParam);
+    if (abs(SummaryWheelDelta) >= WHEEL_DELTA)
+    {
+        LONG steps = SummaryWheelDelta / WHEEL_DELTA;
+        LONG newOffset = SummaryScrollOffset - steps * SummaryGraphSpacing;
 
-    LONG lines = delta / WHEEL_DELTA;
-    if (lines == 0)
-        lines = (delta > 0) ? 1 : -1;
-
-    LONG scrollStep = SummaryGraphSpacing ? SummaryGraphSpacing : CurrentParameters.MinimumGraphHeight;
-    PhSipSetSummaryScrollOffset(SummaryScrollOffset - lines * scrollStep);
-    PhSipLayoutSummaryView();
+        SummaryWheelDelta %= WHEEL_DELTA;
+        if (SummaryScrollOffset != max(0L, min(SummaryScrollMax, newOffset)))
+        {
+            PhSipSetSummaryScrollOffset(newOffset);
+            PhSipLayoutSummaryView();
+        }
+    }
 }
 
-VOID PhSipEnsureSummarySectionVisible(
+static VOID PhSipEnsureSummarySectionVisible(
     _In_ PPH_SYSINFO_SECTION Section
     )
 {
@@ -2461,7 +2309,7 @@ VOID PhSipEnsureSummarySectionVisible(
     LONG relativeBottom = bottom - SummaryScrollOffset;
     LONG newOffset = SummaryScrollOffset;
 
-    if (relativeTop < viewportTop)
+    if (relativeTop < viewportTop || SummaryGraphHeight > viewportBottom - viewportTop)
     {
         newOffset -= (viewportTop - relativeTop);
     }
@@ -2501,24 +2349,23 @@ VOID PhSipLayoutSummaryView(
     if (!SectionList || SectionList->Count == 0)
         return;
 
-    BOOL useScroll = PhSipSummaryScrollEnabled();
-    LONG numerator = (LONG)availableHeight - (LONG)CurrentParameters.GraphPadding * (SectionList->Count - 1);
+    if (availableWidth <= 0 || availableHeight <= 0)
+        return;
 
-    if (numerator < 0)
-        numerator = 0;
+    BOOLEAN useScroll = PhSipSummaryScrollEnabled();
+    LONG numerator = availableHeight - (LONG)CurrentParameters.GraphPadding * ((LONG)SectionList->Count - 1);
 
-    graphHeight = numerator / SectionList->Count;
+    graphHeight = max(1L, numerator / (LONG)SectionList->Count);
 
     if (useScroll)
     {
-        if ((LONG)graphHeight < (LONG)CurrentParameters.MinimumGraphHeight)
-            graphHeight = CurrentParameters.MinimumGraphHeight;
+        graphHeight = max(graphHeight, min(CurrentParameters.MinimumGraphHeight, availableHeight));
 
         SummaryGraphHeight = graphHeight;
         SummaryGraphSpacing = graphHeight + CurrentParameters.GraphPadding;
         SummaryContentHeight = CurrentParameters.WindowPadding * 2 + SectionList->Count * SummaryGraphSpacing - CurrentParameters.GraphPadding;
 
-        SummaryScrollPage = availableHeight ? availableHeight : 1;
+        SummaryScrollPage = availableHeight;
         SummaryScrollMax = max(0L, SummaryContentHeight - (LONG)clientRect.bottom);
         PhSipSetSummaryScrollOffset(SummaryScrollOffset);
     }
@@ -2569,6 +2416,37 @@ VOID PhSipLayoutSummaryView(
 #endif
 }
 
+// Measure fixed child controls, not the stretched panel width. Measuring only
+// on section/DPI changes keeps resizing and live graph updates inexpensive.
+static VOID PhpSipMeasureSectionWidth(VOID)
+{
+    HWND dialog;
+
+    SectionContentWidth = 0;
+    if (!CurrentSection || !(dialog = CurrentSection->DialogHandle))
+        return;
+
+    for (HWND panel = GetWindow(dialog, GW_CHILD); panel; panel = GetWindow(panel, GW_HWNDNEXT))
+    {
+        WCHAR className[16];
+
+        if (!GetClassName(panel, className, RTL_NUMBER_OF(className)) ||
+            !PhEqualStringZ(className, L"#32770", FALSE))
+            continue;
+
+        for (HWND child = GetWindow(panel, GW_CHILD); child; child = GetWindow(child, GW_HWNDNEXT))
+        {
+            RECT rect;
+
+            if (!(PhGetWindowStyle(child) & WS_VISIBLE) || !PhGetWindowRect(child, &rect))
+                continue;
+
+            MapWindowRect(HWND_DESKTOP, dialog, &rect);
+            SectionContentWidth = max(SectionContentWidth, rect.right + PhScaleToDisplay(3, CurrentParameters.WindowDpi));
+        }
+    }
+}
+
 VOID PhSipLayoutSectionView(
     VOID
     )
@@ -2580,8 +2458,10 @@ VOID PhSipLayoutSectionView(
     ULONG i;
     PPH_SYSINFO_SECTION section;
     HDWP deferHandle;
-    ULONG y;
-    ULONG containerLeft;
+    LONG y;
+    LONG containerLeft;
+    LONG backHeight;
+    LONG railWidth;
 
 #if defined(SYSINFO_SCROLL_ANCHOR)
     ShowScrollBar(PhSipWindow, SB_VERT, FALSE);
@@ -2592,10 +2472,15 @@ VOID PhSipLayoutSectionView(
 
     availableHeight = clientRect.bottom - CurrentParameters.WindowPadding * 2;
     availableWidth = clientRect.right - CurrentParameters.WindowPadding * 2;
-    graphHeight = (availableHeight - CurrentParameters.SmallGraphPadding * SectionList->Count) / (SectionList->Count + 1);
+    if (!SectionList || !SectionList->Count || availableWidth <= 0 || availableHeight <= 0)
+        return;
 
-    if (graphHeight > CurrentParameters.SectionViewGraphHeight)
-        graphHeight = CurrentParameters.SectionViewGraphHeight;
+    // Keep Back at the foot of the rail. A short action should not consume a whole graph row.
+    railWidth = CurrentParameters.SmallGraphWidth + CurrentParameters.SmallGraphPadding + CurrentParameters.PanelWidth;
+    backHeight = min(availableHeight / 3, max(PhScaleToDisplay(30, CurrentParameters.WindowDpi),
+        (LONG)CurrentParameters.FontHeight + 2 * CurrentParameters.PanelPadding));
+    graphHeight = (availableHeight - backHeight) / (LONG)SectionList->Count - (LONG)CurrentParameters.SmallGraphPadding;
+    graphHeight = max(1L, min(graphHeight, CurrentParameters.SectionViewGraphHeight));
 
     deferHandle = BeginDeferWindowPos(SectionList->Count * 2 + 3);
     y = CurrentParameters.WindowPadding;
@@ -2637,9 +2522,9 @@ VOID PhSipLayoutSectionView(
         RestoreSummaryControl,
         NULL,
         CurrentParameters.WindowPadding,
-        y,
-        CurrentParameters.SmallGraphWidth + CurrentParameters.SmallGraphPadding + CurrentParameters.PanelWidth,
-        graphHeight,
+        CurrentParameters.WindowPadding + availableHeight - backHeight,
+        railWidth,
+        backHeight,
         SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER
         );
     InvalidateRect(RestoreSummaryControl, NULL, TRUE);
@@ -2648,21 +2533,21 @@ VOID PhSipLayoutSectionView(
         deferHandle,
         SeparatorControl,
         NULL,
-        CurrentParameters.WindowPadding + CurrentParameters.SmallGraphWidth + CurrentParameters.SmallGraphPadding + CurrentParameters.PanelWidth + CurrentParameters.WindowPadding - 7,
+        CurrentParameters.WindowPadding + railWidth + CurrentParameters.WindowPadding / 2,
         0,
         CurrentParameters.SeparatorWidth,
         CurrentParameters.WindowPadding + availableHeight,
         SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER
         );
 
-    containerLeft = CurrentParameters.WindowPadding + CurrentParameters.SmallGraphWidth + CurrentParameters.SmallGraphPadding + CurrentParameters.PanelWidth + CurrentParameters.WindowPadding - 7 + CurrentParameters.SeparatorWidth;
+    containerLeft = CurrentParameters.WindowPadding + railWidth + CurrentParameters.WindowPadding / 2 + CurrentParameters.SeparatorWidth;
     deferHandle = DeferWindowPos(
         deferHandle,
         ContainerControl,
         NULL,
         containerLeft,
         0,
-        clientRect.right - containerLeft,
+        max(0L, clientRect.right - containerLeft),
         CurrentParameters.WindowPadding + availableHeight,
         SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER
         );
@@ -2671,12 +2556,24 @@ VOID PhSipLayoutSectionView(
 
     if (CurrentSection && CurrentSection->DialogHandle)
     {
+        LONG pageWidth = max(1L, availableWidth - containerLeft);
+        LONG width = max(SectionContentWidth, pageWidth);
+        SCROLLINFO scroll = { sizeof(SCROLLINFO), SIF_RANGE | SIF_PAGE };
+        LONG offset;
+        RECT pane;
+
+        scroll.nMax = width - 1;
+        scroll.nPage = pageWidth;
+        offset = SetScrollInfo(ContainerControl, SB_HORZ, &scroll, TRUE);
+        if (PhGetClientRect(ContainerControl, &pane))
+            availableHeight = max(1L, pane.bottom - CurrentParameters.WindowPadding);
+
         SetWindowPos(
             CurrentSection->DialogHandle,
             NULL,
+            CurrentParameters.WindowPadding - offset,
             CurrentParameters.WindowPadding,
-            CurrentParameters.WindowPadding,
-            clientRect.right - containerLeft - CurrentParameters.WindowPadding - CurrentParameters.WindowPadding,
+            width,
             availableHeight,
             SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOOWNERZORDER
             );
@@ -2707,6 +2604,9 @@ VOID PhSipEnterSectionView(
     containerDeferHandle = BeginDeferWindowPos(SectionList->Count);
 
     PhSipEnterSectionViewInner(NewSection, fromSummaryView, &deferHandle, &containerDeferHandle);
+    PhpSipMeasureSectionWidth();
+    SectionWheelDelta = 0;
+    SetScrollPos(ContainerControl, SB_HORZ, 0, FALSE);
     PhSipLayoutSectionView();
 
     for (i = 0; i < SectionList->Count; i++)
@@ -2758,7 +2658,7 @@ VOID PhSipEnterSectionViewInner(
     _Inout_ HDWP *ContainerDeferHandle
     )
 {
-    Section->HasFocus = FALSE;
+    Section->HasFocus = GetFocus() == Section->GraphHandle;
     Section->Callback(Section, SysInfoViewChanging, UlongToPtr(CurrentView), CurrentSection);
 
     if (FromSummaryView)
@@ -2790,6 +2690,8 @@ VOID PhSipRestoreSummaryView(
     ULONG i;
     PPH_SYSINFO_SECTION section;
 
+    PPH_SYSINFO_SECTION previous = CurrentSection;
+
     if (CurrentView == SysInfoSummaryView)
         return;
 
@@ -2814,6 +2716,14 @@ VOID PhSipRestoreSummaryView(
     ShowWindow(SeparatorControl, SW_HIDE);
 
     PhSipLayoutSummaryView();
+    if (previous)
+    {
+#if defined(SYSINFO_SCROLL_ANCHOR)
+        PhSipEnsureSummarySectionVisible(previous);
+#endif
+        if (GetActiveWindow() == PhSipWindow)
+            SetFocus(previous->GraphHandle);
+    }
 }
 
 VOID PhSipCreateSectionDialog(
@@ -2845,6 +2755,63 @@ VOID PhSipCreateSectionDialog(
     }
 }
 
+static VOID PhpSipInvalidateSection(
+    _In_ PPH_SYSINFO_SECTION Section
+    )
+{
+    if (CurrentView == SysInfoSummaryView)
+    {
+        Graph_Draw(Section->GraphHandle);
+        InvalidateRect(Section->GraphHandle, NULL, FALSE);
+    }
+    else
+    {
+        InvalidateRect(Section->PanelHandle, NULL, FALSE);
+    }
+}
+
+static VOID PhpSipMoveSectionFocus(
+    _In_opt_ PPH_SYSINFO_SECTION Section,
+    _In_ WPARAM Key
+    )
+{
+    LONG index;
+    LONG count;
+
+    if (!SectionList || !SectionList->Count)
+        return;
+
+    count = (LONG)SectionList->Count;
+    index = Section ? (LONG)PhFindItemList(SectionList, Section) : count;
+    if (index < 0)
+        return;
+
+    switch (Key)
+    {
+    case VK_HOME:
+        index = 0;
+        break;
+    case VK_END:
+        index = count - 1;
+        break;
+    case VK_LEFT:
+    case VK_UP:
+        index--;
+        break;
+    case VK_RIGHT:
+    case VK_DOWN:
+        index++;
+        break;
+    default:
+        return;
+    }
+
+    if (index >= 0 && index < count)
+        SetFocus(((PPH_SYSINFO_SECTION)SectionList->Items[index])->GraphHandle);
+    else if (index == count && CurrentView == SysInfoSectionView)
+        SetFocus(RestoreSummaryControl);
+}
+
 _Function_class_(WNDPROC)
 LRESULT CALLBACK PhSipGraphHookWndProc(
     _In_ HWND hwnd,
@@ -2870,118 +2837,45 @@ LRESULT CALLBACK PhSipGraphHookWndProc(
         }
         break;
     case WM_SETFOCUS:
-        {
-            section->HasFocus = TRUE;
-
-            if (CurrentView == SysInfoSummaryView)
-            {
-                Graph_Draw(section->GraphHandle);
-                InvalidateRect(section->GraphHandle, NULL, FALSE);
-            }
-            else
-            {
-                InvalidateRect(section->PanelHandle, NULL, FALSE);
-            }
-        }
+        section->HasFocus = TRUE;
+        section->HideFocus = !!(SendMessage(hwnd, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS);
+#if defined(SYSINFO_SCROLL_ANCHOR)
+        PhSipEnsureSummarySectionVisible(section);
+#endif
+        PhpSipInvalidateSection(section);
         break;
     case WM_KILLFOCUS:
-        {
-            section->HasFocus = FALSE;
-
-            if (CurrentView == SysInfoSummaryView)
-            {
-                Graph_Draw(section->GraphHandle);
-                InvalidateRect(section->GraphHandle, NULL, FALSE);
-            }
-            else
-            {
-                InvalidateRect(section->PanelHandle, NULL, FALSE);
-            }
-        }
+        section->HasFocus = FALSE;
+        PhpSipInvalidateSection(section);
         break;
     case WM_GETDLGCODE:
-        if (wParam == VK_SPACE || wParam == VK_RETURN ||
-            wParam == VK_UP || wParam == VK_DOWN ||
-            wParam == VK_LEFT || wParam == VK_RIGHT)
+        if (wParam == VK_SPACE || wParam == VK_RETURN || wParam == VK_HOME || wParam == VK_END ||
+            wParam == VK_UP || wParam == VK_DOWN || wParam == VK_LEFT || wParam == VK_RIGHT)
             return DLGC_WANTALLKEYS;
         break;
     case WM_KEYDOWN:
+        if (wParam == VK_SPACE || wParam == VK_RETURN)
         {
-            if (wParam == VK_SPACE || wParam == VK_RETURN)
-            {
-                PhSipEnterSectionView(section);
-            }
-            else if (wParam == VK_UP || wParam == VK_LEFT ||
-                wParam == VK_DOWN || wParam == VK_RIGHT)
-            {
-                ULONG i;
-
-                for (i = 0; i < SectionList->Count; i++)
-                {
-                    if (SectionList->Items[i] == section)
-                    {
-                        if ((wParam == VK_UP || wParam == VK_LEFT) && i > 0)
-                        {
-                            SetFocus(((PPH_SYSINFO_SECTION)SectionList->Items[i - 1])->GraphHandle);
-                        }
-                        else if (wParam == VK_DOWN || wParam == VK_RIGHT)
-                        {
-                            if (i < SectionList->Count - 1)
-                                SetFocus(((PPH_SYSINFO_SECTION)SectionList->Items[i + 1])->GraphHandle);
-                            else
-                                SetFocus(RestoreSummaryControl);
-                        }
-
-                        break;
-                    }
-                }
-            }
+            PhSipEnterSectionView(section);
+            return 0;
         }
+        PhpSipMoveSectionFocus(section, wParam);
         break;
     case WM_MOUSEMOVE:
+        if (!section->GraphHot)
         {
-            TRACKMOUSEEVENT trackMouseEvent;
+            TRACKMOUSEEVENT track = { sizeof(track), TME_LEAVE, hwnd, 0 };
 
-            trackMouseEvent.cbSize = sizeof(TRACKMOUSEEVENT);
-            trackMouseEvent.dwFlags = TME_LEAVE;
-            trackMouseEvent.hwndTrack = hwnd;
-            trackMouseEvent.dwHoverTime = 0;
-            TrackMouseEvent(&trackMouseEvent);
-
-            if (!(section->GraphHot || section->PanelHot))
+            if (TrackMouseEvent(&track))
             {
                 section->GraphHot = TRUE;
+                PhpSipInvalidateSection(section);
             }
-            else
-            {
-                section->GraphHot = TRUE;
-            }
-
-            Graph_Draw(section->GraphHandle);
-            InvalidateRect(section->GraphHandle, NULL, FALSE);
-            InvalidateRect(section->PanelHandle, NULL, FALSE);
         }
         break;
     case WM_MOUSELEAVE:
-        {
-            if (!section->PanelHot)
-            {
-                section->GraphHot = FALSE;
-                InvalidateRect(section->PanelHandle, NULL, FALSE);
-            }
-            else
-            {
-                section->GraphHot = FALSE;
-            }
-
-            section->HasFocus = FALSE;
-
-            if (CurrentView == SysInfoSummaryView)
-            {
-                Graph_Draw(section->GraphHandle);
-                InvalidateRect(section->GraphHandle, NULL, FALSE);
-            }
-        }
+        section->GraphHot = FALSE;
+        PhpSipInvalidateSection(section);
         break;
     case WM_NCLBUTTONDOWN:
         {
@@ -2996,22 +2890,13 @@ LRESULT CALLBACK PhSipGraphHookWndProc(
         break;
     case WM_UPDATEUISTATE:
         {
-            switch (LOWORD(wParam))
-            {
-            case UIS_SET:
-                if (HIWORD(wParam) & UISF_HIDEFOCUS)
-                    section->HideFocus = TRUE;
-                break;
-            case UIS_CLEAR:
-                if (HIWORD(wParam) & UISF_HIDEFOCUS)
-                    section->HideFocus = FALSE;
-                break;
-            case UIS_INITIALIZE:
-                section->HideFocus = !!(HIWORD(wParam) & UISF_HIDEFOCUS);
-                break;
-            }
+            LRESULT result = CallWindowProc(oldWndProc, hwnd, uMsg, wParam, lParam);
+
+            section->HideFocus = !!(SendMessage(hwnd, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS);
+            if (section->HasFocus)
+                PhpSipInvalidateSection(section);
+            return result;
         }
-        break;
     }
 
     return CallWindowProc(oldWndProc, hwnd, uMsg, wParam, lParam);
@@ -3066,82 +2951,47 @@ LRESULT CALLBACK PhSipPanelHookWndProc(
             PhSetCursor(PhLoadCursor(NULL, IDC_HAND));
         }
         return TRUE;
+    case WM_UPDATEUISTATE:
+        if (!section && RestoreSummaryControlHasFocus)
+            InvalidateRect(hwnd, NULL, FALSE);
+        break;
     case WM_GETDLGCODE:
-        if (wParam == VK_SPACE || wParam == VK_RETURN ||
-            wParam == VK_UP || wParam == VK_DOWN ||
-            wParam == VK_LEFT || wParam == VK_RIGHT)
+        if (wParam == VK_SPACE || wParam == VK_RETURN || wParam == VK_HOME || wParam == VK_END ||
+            wParam == VK_UP || wParam == VK_DOWN || wParam == VK_LEFT || wParam == VK_RIGHT)
             return DLGC_WANTALLKEYS;
         break;
     case WM_KEYDOWN:
+        if (wParam == VK_SPACE || wParam == VK_RETURN)
         {
-            if (wParam == VK_SPACE || wParam == VK_RETURN)
-            {
-                if (section)
-                    PhSipEnterSectionView(section);
-                else
-                    PhSipRestoreSummaryView();
-            }
-            else if (wParam == VK_UP || wParam == VK_LEFT)
-            {
-                if (!section && SectionList->Count != 0)
-                {
-                    SetFocus(((PPH_SYSINFO_SECTION)SectionList->Items[SectionList->Count - 1])->GraphHandle);
-                }
-            }
+            if (section)
+                PhSipEnterSectionView(section);
+            else
+                PhSipRestoreSummaryView();
+            return 0;
         }
+        PhpSipMoveSectionFocus(section, wParam);
         break;
     case WM_MOUSEMOVE:
+        if (!(section ? section->PanelHot : RestoreSummaryControlHot))
         {
-            TRACKMOUSEEVENT trackMouseEvent;
+            TRACKMOUSEEVENT track = { sizeof(track), TME_LEAVE, hwnd, 0 };
 
-            trackMouseEvent.cbSize = sizeof(TRACKMOUSEEVENT);
-            trackMouseEvent.dwFlags = TME_LEAVE;
-            trackMouseEvent.hwndTrack = hwnd;
-            trackMouseEvent.dwHoverTime = 0;
-            TrackMouseEvent(&trackMouseEvent);
-
-            if (section)
+            if (TrackMouseEvent(&track))
             {
-                if (!(section->GraphHot || section->PanelHot))
-                {
+                if (section)
                     section->PanelHot = TRUE;
-                    InvalidateRect(section->PanelHandle, NULL, FALSE);
-                }
                 else
-                {
-                    section->PanelHot = TRUE;
-                }
-            }
-            else
-            {
-                RestoreSummaryControlHot = TRUE;
-                InvalidateRect(RestoreSummaryControl, NULL, FALSE);
+                    RestoreSummaryControlHot = TRUE;
+                InvalidateRect(hwnd, NULL, FALSE);
             }
         }
         break;
     case WM_MOUSELEAVE:
-        {
-            if (section)
-            {
-                section->HasFocus = FALSE;
-
-                if (!section->GraphHot)
-                {
-                    section->PanelHot = FALSE;
-                    InvalidateRect(section->PanelHandle, NULL, FALSE);
-                }
-                else
-                {
-                    section->PanelHot = FALSE;
-                }
-            }
-            else
-            {
-                RestoreSummaryControlHasFocus = FALSE;
-                RestoreSummaryControlHot = FALSE;
-                InvalidateRect(RestoreSummaryControl, NULL, FALSE);
-            }
-        }
+        if (section)
+            section->PanelHot = FALSE;
+        else
+            RestoreSummaryControlHot = FALSE;
+        InvalidateRect(hwnd, NULL, FALSE);
         break;
     case WM_CONTEXTMENU:
         {
@@ -3161,24 +3011,10 @@ VOID PhSipUpdateThemeData(
     VOID
     )
 {
-    LONG dpi = CurrentParameters.WindowDpi;
+    HIGHCONTRAST contrast = { sizeof(HIGHCONTRAST) };
 
-    if (ThemeData)
-    {
-        PhCloseThemeData(ThemeData);
-        ThemeData = NULL;
-    }
-
-    ThemeData = PhOpenThemeData(PhSipWindow, VSCLASS_TREEVIEW, dpi);
-
-    if (ThemeData)
-    {
-        ThemeHasItemBackground = PhIsThemePartDefined(ThemeData, TVP_TREEITEM, 0);
-    }
-    else
-    {
-        ThemeHasItemBackground = FALSE;
-    }
+    SysInfoHighContrast = SystemParametersInfo(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
+        (contrast.dwFlags & HCF_HIGHCONTRASTON);
 }
 
 VOID PhSipSaveWindowState(

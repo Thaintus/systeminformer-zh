@@ -35,36 +35,36 @@
     "sha256": "84974c1b1e5059e2cf8c2f13e74a6696ed21bff45087bf727f2d4bc1e5329e47",
     "reason": "The tooltip uses the shared CPU formatter and returns an owned PH_STRING. Its numeric value comes from the same sample as the graph heading, including during paused repaints. Native rendering remains untested."
   },
-  "SystemInformer/miniinfo.c|PhpMipDrawFloatingBallGraphCard": {
-    "sha256": "31d285162695836769fa1e603d3d11000967143417d7099f9c550beba895b866",
-    "reason": "The summary and overview use localized counted titles and contextual CPU and I/O headings. Formatted values use the shared sample, a UTF-16 count excluding the terminator and a single percent glyph. The shared bitmap draws the graph without modifying captions."
+  "SystemInformer/miniinfo.c|PhpMipDrawGraphCard": {
+    "sha256": "a3fd7220d99a651ee82d973543f2a1188aba708e9b269951b5bdfa05baf23656",
+    "reason": "Both popups draw localized counted graph titles. The tray uses localized short Memory and Commit labels when needed. The four readings use the original numeric samples and a UTF-16 count excluding the terminator. The graph receives no overlay text."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:1": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "reason": "The icon draws only a numeric value for CPU utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:2": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "reason": "The icon draws only a numeric value for relative I/O volume. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:3": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "reason": "The icon draws only a numeric value for relative I/O volume. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:4": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "reason": "The icon draws only a numeric value for commit utilization. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:5": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "reason": "The icon draws only a numeric value for commit utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:6": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "reason": "The icon draws only a numeric value for physical memory utilization. The stack buffer uses the byte count from PhFormatToBuffer minus the terminator. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/notifico.c|PhDrawTrayIconText:7": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "reason": "The icon draws only a numeric value for physical memory utilization. PhFormat supplies a counted string and the caller releases it after drawing. The painter measures and draws the same UTF-16 character count. Tooltip labels are separate. No native layout or DPI rendering was tested."
   },
   "SystemInformer/syssccpu.c|SysInfoGraphDrawPanel:1": {
@@ -156,32 +156,32 @@
     "reason": "The tooltip uses the borrowed group title, the original process name and localized process-count format. Working set and Private bytes use lookup. CPU and I/O keep their technical names. Sample values are numeric and temporary usage references are released."
   },
   "SystemInformer/miniinfo.c|PhMipOnDrawItem": {
-    "sha256": "99f4d7fcf533253d341c24354b968cea665c6282dab6f9081666a5a7239645ae",
-    "reason": "Resource pages draw the matching graph node. The overview formats grouped numeric process and thread counts with localized labels. The callback strips only the disclosure prefix from the native caption and retains the exact remaining count for built-in and plugin sections."
+    "sha256": "261011c2b4f3680865ceda122d4a2e2f104f1c62f2c7744764c1224a8007237e",
+    "reason": "The tray heading and floating overview use native window text with its actual count. The arrow is drawn separately. The process and thread counters use localized labels only on the floating overview. Resource headers keep the original graph identity."
   },
   "SystemInformer/miniinfo.c|PhMipOnNotify": {
-    "sha256": "8fb073d4161084f8c520b506c79c4b4ba5aa51247fa9ded933ce099f164587d2",
-    "reason": "The native heading retains its full caption for the tooltip, minus the disclosure prefix. System information, Options, Pin and refresh tips use lookup. The disabled state uses the typed-value Paused context. The custom buttons delegate drawing by control ID."
+    "sha256": "81f5a0c485884dd2812dac1adb081eb799f925fb9d934b1159282e4f3613e8d3",
+    "reason": "The native heading supplies the tooltip without a prefix. The pin button chooses localized Pin or Unpin from its check state. System information, Options and refresh tips use lookup. Paused uses the typed-value context."
   },
   "SystemInformer/miniinfo.c|PhMipUpdateSectionText": {
-    "sha256": "9a0b59e193e7ff591eb43fbbacd3b1acdbdb489ad79402efd9818759d6f73aa0",
-    "reason": "The attached overview uses the localized Performance label. Other headings use the counted section caption or the localized section name and disclosure prefix. Tab state follows section changes independently of the caption."
+    "sha256": "5985433a68c018703604784ad14a47c513a127fb68623b02d74d8373a245b58f",
+    "reason": "The built-in graph page selects localized Performance for the floating monitor and Performance overview for the tray. A supplied section title is displayed as given. Otherwise a terminated copy of the section name is localized. Navigation keeps the original section key."
   },
   "SystemInformer/miniinfo.c|PhpMipDrawGroupCount": {
     "sha256": "6d1a65e6da9e2f241f4958f04e98422cbd39fe9f9b3878b910a1d49bdb74d0f3",
     "reason": "The compact suffix contains a numeric count in parentheses. The renderer excludes the terminator when measuring and drawing the formatted UTF-16 buffer. It omits the suffix if space is inadequate. Native layout remains untested."
   },
   "SystemInformer/miniinfo.c|PhMipGraphsTreeNewCallback": {
-    "sha256": "38655f245549f9e9783b638118f213068ecc00c6ca9e9cf11033bcd5fb92a6ab",
-    "reason": "The graph row passes its localized counted title to search, the compact renderer and the original tray path. The shared bitmap holds pixels only. Metric identity, activation and tooltip formats are unchanged."
+    "sha256": "25463f834f778fda7b6a4e9e28d43f51e5288544d349b0d49599a782b40e3fa0",
+    "reason": "Both views expose the localized counted row title to TreeNew. The tray and floating monitor retain their individual row order. Keyboard and mouse actions use the metric kind, and tooltips format the matching sample."
   },
   "SystemInformer/miniinfo.c|PhMipOnInitDialog": {
-    "sha256": "fe5cc17294cfe831901785b58f701cb6cd182d09d990cb57957e7c1b754bcbbc",
-    "reason": "The System information caption and display names of the five tabs use lookup. Tooltip targets use localized full names or request text through PhMipOnNotify. Native IDs, saved section keys and button types remain distinct from captions."
+    "sha256": "4784523edf3c649e86b23d3a827890dad816de8fc1e679ad0aaa2e748d0552a7",
+    "reason": "The five quick tabs and System information command keep their localized captions and numeric IDs. Both popups route flat button painting through the dialog and share localized tooltips. No caption is used for command dispatch."
   },
   "SystemInformer/miniinfo.c|PhpMipDrawButton": {
-    "sha256": "8b3797a85a9176be855cecae4ffe712d1cd94c0887c24df8b642ed99cb5fbf5a",
-    "reason": "Tab and action captions use the native window text with its counted length. Narrow Commit charge tabs use the localized short Commit with its own count. Icon-only commands keep their original button IDs and localized tips."
+    "sha256": "60d2b4e83d3ba83c8938a514eb426e5c9881fb31c40a1ddb731465f68219f30e",
+    "reason": "Native captions and the short localized Commit label use their own lengths. The pin and radio states come from BM_GETCHECK. Options and pin glyphs are display-only and use the original button IDs."
   },
   "SystemInformer/miniinfo.c|PhpMipDrawColumns": {
     "sha256": "bc2110726721760ff56f1003a61943f8ad0e4ec9a6f5374b4497262e593c96fa",

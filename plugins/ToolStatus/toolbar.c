@@ -22,18 +22,18 @@ TBBUTTON ToolbarButtons[MAX_TOOLBAR_ITEMS] =
     // Default toolbar buttons (displayed)
     { I_IMAGECALLBACK, PHAPP_ID_VIEW_REFRESH, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, PHAPP_ID_VIEW_UPDATEAUTOMATICALLY, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
-    { I_IMAGECALLBACK, PHAPP_ID_HACKER_OPTIONS, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { 0, 0, 0, BTNS_SEP, { 0 }, 0, 0 },
-    { I_IMAGECALLBACK, PHAPP_ID_HACKER_FINDHANDLESORDLLS, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, PHAPP_ID_VIEW_SYSTEMINFORMATION, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
+    { I_IMAGECALLBACK, PHAPP_ID_HACKER_FINDHANDLESORDLLS, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { 0, 0, 0, BTNS_SEP, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, TIDC_FINDWINDOW, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, TIDC_FINDWINDOWTHREAD, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
-    { I_IMAGECALLBACK, TIDC_FINDWINDOWKILL, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { 0, 0, 0, BTNS_SEP, { 0 }, 0, 0 },
+    { I_IMAGECALLBACK, PHAPP_ID_HACKER_OPTIONS, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
+    { I_IMAGECALLBACK, PHAPP_ID_VIEW_ALWAYSONTOP, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, PHAPP_ID_HACKER_SHOWDETAILSFORALLPROCESSES, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     // Available toolbar buttons (hidden)
-    { I_IMAGECALLBACK, PHAPP_ID_VIEW_ALWAYSONTOP, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
+    { I_IMAGECALLBACK, TIDC_FINDWINDOWKILL, TBSTATE_ENABLED, BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     { I_IMAGECALLBACK, TIDC_POWERMENUDROPDOWN, TBSTATE_ENABLED, BTNS_WHOLEDROPDOWN | BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT, { 0 }, 0, 0 },
     // TIDC_FINDDIALOG is reserved until its command handler is connected.
 };
@@ -150,17 +150,19 @@ VOID ToolbarUpdateImageList(
             ToolBarImageSize.cy = PhGetSystemMetrics(SM_CYSMICON, windowDpi);
         }
 
+        // Changing the image size clears the list, including hidden custom buttons.
+        for (ULONG i = 0; i < RTL_NUMBER_OF(ToolbarButtons); i++)
+        {
+            if (ToolbarButtons[i].idCommand)
+                ToolbarButtons[i].iBitmap = I_IMAGECALLBACK;
+        }
+
         if (ToolBarImageList)
         {
             PhImageListSetIconSize(ToolBarImageList, ToolBarImageSize.cx, ToolBarImageSize.cy);
         }
         else
         {
-            for (ULONG i = 0; i < RTL_NUMBER_OF(ToolbarButtons); i++)
-            {
-                if (ToolbarButtons[i].idCommand == PHAPP_ID_VIEW_UPDATEAUTOMATICALLY)
-                    ToolbarButtons[i].iBitmap = I_IMAGECALLBACK;
-            }
             ToolBarImageList = PhImageListCreate(
                 ToolBarImageSize.cx,
                 ToolBarImageSize.cy,
@@ -417,7 +419,7 @@ VOID SearchBoxCreate(
     SearchboxHandle = PhCreateWindowEx(
         WC_EDIT,
         NULL,
-        WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | ES_LEFT | ES_AUTOHSCROLL,
+        WS_CHILD | WS_TABSTOP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | ES_LEFT | ES_AUTOHSCROLL,
         WS_EX_CLIENTEDGE,
         0, 0, 0, 0,
         MainWindowHandle,
@@ -425,6 +427,9 @@ VOID SearchBoxCreate(
         NULL,
         NULL
         );
+
+    if (!SearchboxHandle)
+        return;
 
     PhCreateSearchControl(
         MainWindowHandle,
@@ -434,9 +439,7 @@ VOID SearchBoxCreate(
         NULL
         );
 
-    if (!SearchboxHandle)
-        return;
-
+    TabPageUpdatedCallback(LongToPtr(-1), NULL);
     ProcessTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportProcessTreeList(), ProcessTreeFilterCallback, NULL);
     ServiceTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportServiceTreeList(), ServiceTreeFilterCallback, NULL);
     NetworkTreeFilterEntry = PhAddTreeNewFilter(PhGetFilterSupportNetworkTreeList(), NetworkTreeFilterCallback, NULL);
@@ -465,7 +468,7 @@ VOID SearchBoxUpdateRebarBand(
         height = PhScaleToDisplay(22, dpiValue);
     }
 
-    width = PhScaleToDisplay(295, dpiValue);
+    width = PhScaleToDisplay(148, dpiValue);
 
     if ((bandIndex = RebarBandToIndex(REBAR_BAND_ID_SEARCHBOX)) == ULONG_MAX)
     {
@@ -545,6 +548,10 @@ VOID SearchBoxDestroy(
 {
     if (!SearchboxHandle)
         return;
+
+    // The match object belongs to the edit control. Release it in every view first.
+    if (SearchMatchHandle)
+        SearchControlCallback(0, NULL);
 
     if (ProcessTreeFilterEntry)
     {
@@ -752,31 +759,24 @@ VOID ToolBarApplySettings(
         buttonInfo.dwMask |= TBIF_TEXT;
         buttonInfo.pszText = (PWSTR)ToolbarGetText(buttonInfo.idCommand);
 
-        switch (DisplayStyle)
+        buttonInfo.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE;
+        if (DisplayStyle == TOOLBAR_DISPLAY_STYLE_ALLTEXT ||
+            (DisplayStyle == TOOLBAR_DISPLAY_STYLE_SELECTIVETEXT &&
+                (buttonInfo.idCommand == PHAPP_ID_VIEW_REFRESH ||
+                 buttonInfo.idCommand == PHAPP_ID_VIEW_UPDATEAUTOMATICALLY ||
+                 buttonInfo.idCommand == PHAPP_ID_VIEW_SYSTEMINFORMATION ||
+                 buttonInfo.idCommand == PHAPP_ID_HACKER_FINDHANDLESORDLLS ||
+                 buttonInfo.idCommand == PHAPP_ID_HACKER_OPTIONS)))
         {
-        case TOOLBAR_DISPLAY_STYLE_IMAGEONLY:
-            buttonInfo.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE;
-            break;
-        case TOOLBAR_DISPLAY_STYLE_SELECTIVETEXT:
+            SetFlag(buttonInfo.fsStyle, BTNS_SHOWTEXT);
+
+            if (DisplayStyle == TOOLBAR_DISPLAY_STYLE_SELECTIVETEXT)
             {
-                switch (buttonInfo.idCommand)
-                {
-                case PHAPP_ID_VIEW_REFRESH:
-                case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
-                case PHAPP_ID_HACKER_OPTIONS:
-                case PHAPP_ID_HACKER_FINDHANDLESORDLLS:
-                case PHAPP_ID_VIEW_SYSTEMINFORMATION:
-                    buttonInfo.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT;
-                    break;
-                default:
-                    buttonInfo.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE;
-                    break;
-                }
+                if (buttonInfo.idCommand == PHAPP_ID_VIEW_UPDATEAUTOMATICALLY)
+                    buttonInfo.pszText = (PWSTR)(UpdateAutomatically ? PhLocalizeString(L"Pause") : PhLocalizeString(L"Resume"));
+                else if (buttonInfo.idCommand == PHAPP_ID_HACKER_FINDHANDLESORDLLS)
+                    buttonInfo.pszText = (PWSTR)PhLocalizeString(L"Find");
             }
-            break;
-        case TOOLBAR_DISPLAY_STYLE_ALLTEXT:
-            buttonInfo.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT;
-            break;
         }
 
         switch (buttonInfo.idCommand)
@@ -829,9 +829,9 @@ VOID ToolBarApplySettings(
         case PHAPP_ID_VIEW_ALWAYSONTOP:
             {
                 if (PhGetIntegerSetting(SETTING_MAIN_WINDOW_ALWAYS_ON_TOP))
-                {
                     SetFlag(buttonInfo.fsState, TBSTATE_PRESSED);
-                }
+                else
+                    ClearFlag(buttonInfo.fsState, TBSTATE_PRESSED);
             }
             break;
         case TIDC_POWERMENUDROPDOWN:
@@ -882,34 +882,27 @@ VOID SearchBoxApplySettings(
     VOID
     )
 {
-    if (ToolStatusConfig.SearchBoxEnabled && RebarHandle && SearchboxHandle)
-    {
-        ShowWindow(SearchboxHandle, SW_SHOW);
-        PhUpdateWindow(SearchboxHandle);
+    if (!SearchboxHandle)
+        return;
 
-        if (SearchBoxDisplayMode == SEARCHBOX_DISPLAY_MODE_HIDEINACTIVE)
-        {
+    if (!ToolStatusConfig.SearchBoxEnabled || !RebarHandle)
+    {
+        if (RebarHandle)
             RebarBandRemove(REBAR_BAND_ID_SEARCHBOX);
-        }
-        else
-        {
-            SearchBoxUpdateRebarBand();
-        }
+        SearchBoxDestroy();
+        return;
+    }
+
+    if (SearchBoxDisplayMode == SEARCHBOX_DISPLAY_MODE_HIDEINACTIVE &&
+        GetFocus() != SearchboxHandle && !GetWindowTextLength(SearchboxHandle))
+    {
+        RebarBandRemove(REBAR_BAND_ID_SEARCHBOX);
+        ShowWindow(SearchboxHandle, SW_HIDE);
     }
     else
     {
-        RebarBandRemove(REBAR_BAND_ID_SEARCHBOX);
-
-        if (SearchboxHandle)
-        {
-            PhSearchControlClear(SearchboxHandle);
-            ShowWindow(SearchboxHandle, SW_HIDE);
-
-            if (!ToolStatusConfig.SearchBoxEnabled || !RebarHandle)
-            {
-                SearchBoxDestroy();
-            }
-        }
+        SearchBoxUpdateRebarBand();
+        ShowWindow(SearchboxHandle, SW_SHOWNA);
     }
 }
 
@@ -920,21 +913,8 @@ VOID StatusBarApplySettings(
     VOID
     )
 {
-    if (ToolStatusConfig.StatusBarEnabled)
-    {
-        if (StatusBarHandle && !IsWindowVisible(StatusBarHandle))
-        {
-            ShowWindow(StatusBarHandle, SW_SHOW);
-            PhUpdateWindow(StatusBarHandle);
-        }
-    }
-    else
-    {
-        if (StatusBarHandle && IsWindowVisible(StatusBarHandle))
-        {
-            ShowWindow(StatusBarHandle, SW_HIDE);
-        }
-    }
+    if (StatusBarHandle)
+        ShowWindow(StatusBarHandle, ToolStatusConfig.StatusBarEnabled ? SW_SHOWNA : SW_HIDE);
 }
 
 /**
@@ -953,26 +933,30 @@ VOID ToolbarLoadSettings(
         ToolbarUpdateImageList(DpiChanged);
 
         if (!RebarHandle)
-        {
             RebarCreate();
 
 #if TOOLSTATUS_ENABLE_MENUBAR
-            if (ToolStatusConfig.EnableMenuBar && MainMenu && !MenuBarHandle)
-                MenuBarCreate();
+        if (ToolStatusConfig.EnableMenuBar && MainMenu && !MenuBarHandle)
+            MenuBarCreate();
+        else if (!ToolStatusConfig.EnableMenuBar && MenuBarHandle)
+        {
+            ULONG style;
+            ULONG index;
+
+            RebarBandRemove(REBAR_BAND_ID_MENUBAR);
+            MenuBarDestroy();
+            index = RebarBandToIndex(REBAR_BAND_ID_TOOLBAR);
+            if (index != ULONG_MAX && RebarGetBandIndexStyle(index, &style))
+                RebarSetBandIndexStyle(index, style & ~RBBS_BREAK);
+        }
 #endif
 
-            if (!ToolBarHandle)
-                ToolBarCreate();
-        }
+        if (!ToolBarHandle)
+            ToolBarCreate();
 
         if (ToolStatusConfig.SearchBoxEnabled && !SearchboxHandle)
         {
             SearchBoxCreate();
-        }
-
-        if (ToolStatusConfig.StatusBarEnabled && !StatusBarHandle)
-        {
-            StatusBarCreate();
         }
 
 #if TOOLSTATUS_ENABLE_MENUBAR
@@ -988,6 +972,8 @@ VOID ToolbarLoadSettings(
     {
         if (RebarHandle)
         {
+            ToolbarDestroyGraphs();
+            SearchBoxDestroy();
 #if TOOLSTATUS_ENABLE_MENUBAR
             MenuBarDestroy();
 #endif
@@ -1002,10 +988,12 @@ VOID ToolbarLoadSettings(
         }
     }
 
+    // The status bar is a child of the main window, independent of the toolbar.
+    if (ToolStatusConfig.StatusBarEnabled && !StatusBarHandle)
+        StatusBarCreate();
+
     SearchBoxApplySettings();
     StatusBarApplySettings();
-
-    ToolbarInitialized = TRUE;
 
     // Invoke the LayoutPaddingCallback.
     InvalidateMainWindowLayout();
@@ -1024,43 +1012,49 @@ VOID ToolbarRemoveButtons(
         SendMessage(ToolBarHandle, TB_DELETEBUTTON, (WPARAM)buttonCount, 0);
 }
 
-/**
- * Creates the toolbar controls.
- */
-VOID ToolbarCreateControls(
-    VOID
+// Options and both toolbar menus use the same transition. Keep the edit control
+// (including its selection, IME and match mode) alive for unrelated changes.
+VOID ToolbarApplyConfig(
+    _In_ TOOLSTATUS_CONFIG Config
     )
 {
-    ToolbarLoadSettings(FALSE);
-    ToolbarCreateGraphs();
-    ReBarLoadLayoutSettings();
+    TOOLSTATUS_CONFIG previous = ToolStatusConfig;
+    BOOLEAN layoutChanged = Config.ToolBarEnabled != previous.ToolBarEnabled ||
+        Config.EnableMenuBar != previous.EnableMenuBar;
+    BOOLEAN iconsChanged = Config.ToolBarLargeIcons != previous.ToolBarLargeIcons;
 
-#if TOOLSTATUS_ENABLE_MENUBAR
-    MenuBarApplySettings();
-#endif
+    if (Config.Flags == previous.Flags)
+        return;
 
-    ToolStatusApplyMainMenuVisibility(MainWindowHandle);
+    // Each menu mode owns a different layout. Save before changing the key.
+    if (layoutChanged)
+        ReBarSaveLayoutSettings();
 
-    if (ToolStatusConfig.SearchBoxEnabled && ToolStatusConfig.SearchAutoFocus && SearchboxHandle)
+    ToolStatusConfig = Config;
+    PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, Config.Flags);
+
+    if (layoutChanged || iconsChanged || Config.SearchBoxEnabled != previous.SearchBoxEnabled ||
+        Config.StatusBarEnabled != previous.StatusBarEnabled)
     {
-        SetFocus(SearchboxHandle);
-    }
-}
+        ToolbarInitialized = FALSE;
+        ToolbarLoadSettings(iconsChanged && previous.ToolBarEnabled);
 
-/**
- * Destroys the toolbar controls.
- */
-VOID ToolbarDestroyControls(
-    VOID
-    )
-{
-    ToolbarDestroyGraphs();
-    SearchBoxDestroy();
-#if TOOLSTATUS_ENABLE_MENUBAR
-    MenuBarDestroy();
-#endif
-    ToolBarDestroy();
-    RebarDestroy();
+        if (Config.ToolBarEnabled && !previous.ToolBarEnabled)
+            ToolbarCreateGraphs();
+        else if (iconsChanged && Config.ToolBarEnabled)
+            ToolbarGraphsInitializeDpi();
+
+        if (layoutChanged && RebarHandle)
+            ReBarLoadLayoutSettings();
+
+        ToolbarInitialized = TRUE;
+        if (Config.StatusBarEnabled && !previous.StatusBarEnabled)
+            StatusBarUpdate(TRUE);
+        InvalidateMainWindowLayout();
+    }
+
+    if (layoutChanged || Config.AutoHideMenu != previous.AutoHideMenu)
+        ToolStatusApplyMainMenuVisibility(MainWindowHandle);
 }
 
 /**
@@ -1730,6 +1724,9 @@ VOID ReBarLoadLayoutSettings(
     PPH_STRING settingsString;
     PH_STRINGREF remaining;
 
+    if (!RebarHandle || !RebarGetBandCount(&count) || !count)
+        return;
+
     settingsString = PhGetStringSetting(
 #if TOOLSTATUS_ENABLE_MENUBAR
         ToolStatusConfig.EnableMenuBar ? SETTING_NAME_REBAR_MENUBAR_CONFIG :
@@ -1739,14 +1736,14 @@ VOID ReBarLoadLayoutSettings(
     remaining = settingsString->sr;
 
     if (remaining.Length == 0)
+    {
+        PhDereferenceObject(settingsString);
         return;
-
-    if (!RebarGetBandCount(&count))
-        return;
+    }
 
     SendMessage(RebarHandle, WM_SETREDRAW, FALSE, 0);
 
-    for (index = 0; index < count; index++)
+    for (index = 0; index < count && remaining.Length;)
     {
         PH_STRINGREF idPart;
         PH_STRINGREF cxPart;
@@ -1759,9 +1756,6 @@ VOID ReBarLoadLayoutSettings(
         ULONG bandstyle;
         ULONG bandwidth;
         BAND_STYLE_SIZE rebarBandInfo;
-
-        if (remaining.Length == 0)
-            break;
 
         PhSplitStringRefAtChar(&remaining, L'|', &idPart, &remaining);
         PhSplitStringRefAtChar(&remaining, L'|', &cxPart, &remaining);
@@ -1780,19 +1774,25 @@ VOID ReBarLoadLayoutSettings(
         if (!NT_SUCCESS(RtlULong64ToULong(styleInteger, &bandstyle)))
             continue;
 
-        if ((oldBandIndex = RebarBandToIndex(bandid)) != ULONG_MAX && oldBandIndex != index)
-        {
-            RebarBandMove(oldBandIndex, index);
-        }
+        // A hidden search box or missing plugin must not resize the next band.
+        oldBandIndex = RebarBandToIndex(bandid);
+        if (oldBandIndex == ULONG_MAX || oldBandIndex < index)
+            continue;
+        if (oldBandIndex != index && !RebarBandMove(oldBandIndex, index))
+            continue;
 
         if (RebarGetBandIndexStyleSize(index, &rebarBandInfo))
         {
-            SetFlag(rebarBandInfo.BandStyle, bandstyle);
+            // Restore wrapping only. Locking and visibility belong to the current settings.
+            rebarBandInfo.BandStyle = (rebarBandInfo.BandStyle & ~RBBS_BREAK) |
+                (index ? bandstyle & RBBS_BREAK : 0);
             rebarBandInfo.BandWidth = bandwidth;
             RebarSetBandIndexStyleSize(index, &rebarBandInfo);
         }
+        index++;
     }
 
+    PhDereferenceObject(settingsString);
     SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
     RedrawWindow(RebarHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN);
 }
@@ -1809,54 +1809,33 @@ VOID ReBarSaveLayoutSettings(
     PPH_STRING settingsString;
     PH_STRING_BUILDER stringBuilder;
 
+    if (!RebarHandle || !RebarGetBandCount(&count) || !count)
+        return;
+
     PhInitializeStringBuilder(&stringBuilder, 100);
 
-    if (RebarGetBandCount(&count))
+    for (index = 0; index < count; index++)
     {
-        SendMessage(RebarHandle, WM_SETREDRAW, FALSE, 0);
-
-        for (index = 0; index < count; index++)
+        REBARBANDINFO band =
         {
-            REBARBANDINFO rebarBandInfo =
-            {
-                sizeof(REBARBANDINFO),
-                RBBIM_STYLE | RBBIM_SIZE | RBBIM_ID
-            };
+            sizeof(REBARBANDINFO),
+            RBBIM_STYLE | RBBIM_SIZE | RBBIM_ID
+        };
 
-            SendMessage(RebarHandle, RB_GETBANDINFO, index, (LPARAM)&rebarBandInfo);
+        if (!SendMessage(RebarHandle, RB_GETBANDINFO, index, (LPARAM)&band))
+            continue;
 
-            if (FlagOn(rebarBandInfo.fStyle, RBBS_GRIPPERALWAYS))
-            {
-                ClearFlag(rebarBandInfo.fStyle, RBBS_GRIPPERALWAYS);
-            }
-
-            if (FlagOn(rebarBandInfo.fStyle, RBBS_NOGRIPPER))
-            {
-                ClearFlag(rebarBandInfo.fStyle, RBBS_NOGRIPPER);
-            }
-
-            if (FlagOn(rebarBandInfo.fStyle, RBBS_FIXEDSIZE))
-            {
-                ClearFlag(rebarBandInfo.fStyle, RBBS_FIXEDSIZE);
-            }
-
-            PhAppendFormatStringBuilder(
-                &stringBuilder,
-                L"%u|%u|%u|",
-                rebarBandInfo.wID,
-                rebarBandInfo.cx,
-                rebarBandInfo.fStyle
-                );
-        }
-
-        SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
-        RedrawWindow(RebarHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN);
-
-        if (stringBuilder.String->Length != 0)
-            PhRemoveEndStringBuilder(&stringBuilder, 1);
+        if (stringBuilder.String->Length)
+            PhAppendCharStringBuilder(&stringBuilder, L'|');
+        PhAppendFormatStringBuilder(&stringBuilder, L"%u|%u|%u", band.wID, band.cx, band.fStyle & RBBS_BREAK);
     }
 
     settingsString = PhFinalStringBuilderString(&stringBuilder);
+    if (!settingsString->Length)
+    {
+        PhDereferenceObject(settingsString);
+        return;
+    }
     PhSetStringSetting2(
 #if TOOLSTATUS_ENABLE_MENUBAR
         ToolStatusConfig.EnableMenuBar ? SETTING_NAME_REBAR_MENUBAR_CONFIG :

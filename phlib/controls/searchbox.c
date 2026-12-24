@@ -22,25 +22,26 @@
 
 typedef struct _PH_SEARCHCONTROL_BUTTON
 {
-    union
-    {
-        ULONG Flags;
-        struct
-        {
-            ULONG Hot : 1;
-            ULONG Pushed : 1;
-            ULONG Active : 1;
-            ULONG Error : 1;
-            ULONG Spare : 28;
-        };
-    };
-
-    ULONG Index;
+    BOOLEAN Active;
+    BOOLEAN Error;
     ULONG ImageIndex;
     ULONG ActiveImageIndex;
 } PH_SEARCHCONTROL_BUTTON, *PPH_SEARCHCONTROL_BUTTON;
 
-#define PH_SC_BUTTON_COUNT 5
+typedef enum _PH_SEARCH_COMMAND
+{
+    SearchUndo = 1,
+    SearchCut,
+    SearchCopy,
+    SearchPaste,
+    SearchDelete,
+    SearchSelectAll,
+    SearchCase,
+    SearchFuzzy,
+    SearchRegex,
+    SearchNegate,
+    SearchClear
+} PH_SEARCH_COMMAND;
 
 typedef struct _PH_SEARCHCONTROL_CONTEXT
 {
@@ -76,6 +77,10 @@ typedef struct _PH_SEARCHCONTROL_CONTEXT
     PH_SEARCHCONTROL_BUTTON CaseButton;
     PH_SEARCHCONTROL_BUTTON FuzzyButton;
     PH_SEARCHCONTROL_BUTTON NegateButton;
+    PH_SEARCHCONTROL_BUTTON ModesButton;
+    PPH_SEARCHCONTROL_BUTTON HotButton;
+    PPH_SEARCHCONTROL_BUTTON PressedButton;
+    ULONG ButtonCount;
 
     LONG ButtonWidth;
     LONG BorderSize;
@@ -105,8 +110,6 @@ typedef struct _PH_SEARCHCONTROL_CONTEXT
     COLORREF FrameHotColor;
     COLORREF CueBannerTextColor;
     COLORREF CueBannerBackgroundColor;
-
-    ULONG SearchDelayMs;
 
     PPH_SEARCHCONTROL_CALLBACK Callback;
     PVOID CallbackContext;
@@ -165,6 +168,16 @@ VOID PhSearchControlInitializeColors(
     Context->FrameHotColor = PhSearchControlSelectColor(palette->FocusBorderColor, GetSysColor(COLOR_HOTLIGHT));
     Context->CueBannerTextColor = PhSearchControlSelectColor(palette->DisabledTextColor, GetSysColor(COLOR_GRAYTEXT));
     Context->CueBannerBackgroundColor = PhSearchControlSelectColor(palette->EditColor, GetSysColor(COLOR_WINDOW));
+
+    if (highContrast)
+    {
+        Context->FrameHotColor = GetSysColor(COLOR_HIGHLIGHT);
+        Context->FrameDefaultColor = GetSysColor(COLOR_WINDOWTEXT);
+        Context->ButtonHotColor = Context->ButtonHotActiveColor = Context->ButtonPushedColor =
+            Context->ButtonActiveColor = Context->ButtonErrorColor = GetSysColor(COLOR_HIGHLIGHT);
+        Context->ButtonDefaultColor = Context->CueBannerBackgroundColor = GetSysColor(COLOR_WINDOW);
+        Context->CueBannerTextColor = GetSysColor(COLOR_WINDOWTEXT);
+    }
 }
 
 /**
@@ -268,13 +281,16 @@ VOID PhSearchControlInitializeFont(
     _In_ HWND WindowHandle
     )
 {
-    if (Context->WindowFont)
-    {
-        DeleteFont(Context->WindowFont);
-        Context->WindowFont = NULL;
-    }
+    HFONT previous = Context->WindowFont;
+    HFONT font = PhCreateFontHandle(PH_UI_FONT_NAME, 9, FW_NORMAL, DEFAULT_PITCH, Context->WindowDpi);
 
-    Context->WindowFont = PhCreateCommonFont(10, FW_MEDIUM, WindowHandle, Context->WindowDpi);
+    if (!font)
+        return;
+
+    Context->WindowFont = font;
+    SetWindowFont(WindowHandle, font, FALSE);
+    if (previous)
+        DeleteFont(previous);
 
     if (Context->NegateFont)
     {
@@ -333,13 +349,7 @@ VOID PhSearchControlInitializeTheme(
 
     borderSize = PhGetSystemMetrics(SM_CXBORDER, Context->WindowDpi);
 
-    Context->NegateButton.Index = 0;
-    Context->CaseButton.Index = 1;
-    Context->FuzzyButton.Index = 2;
-    Context->RegexButton.Index = 3;
-    Context->SearchButton.Index = 4;
-
-    Context->ButtonWidth = PhScaleToDisplay(20, Context->WindowDpi);
+    Context->ButtonWidth = PhScaleToDisplay(24, Context->WindowDpi);
     Context->BorderSize = borderSize;
     PhSearchControlInitializeColors(Context);
 
@@ -359,118 +369,117 @@ VOID PhSearchControlInitializeTheme(
     }
 }
 
-/**
- * Initializes the images used for the buttons in the search control.
- *
- * \param Context The search control context.
- * \param WindowHandle A handle to the search window.
- */
-VOID PhSearchControlInitializeImages(
-    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
-    _In_ HWND WindowHandle
+// The PNG resources do not change with the color scheme. Reuse their decoded
+// images between theme notifications and reload only when the pixel size changes.
+static VOID PhSearchControlInitializeImages(
+    _In_ PPH_SEARCHCONTROL_CONTEXT Context
     )
 {
-    HBITMAP bitmap;
-
-    Context->ImageWidth = PhGetSystemMetrics(SM_CXSMICON, Context->WindowDpi) + PhScaleToDisplay(4, Context->WindowDpi);
-    Context->ImageHeight = PhGetSystemMetrics(SM_CYSMICON, Context->WindowDpi) + PhScaleToDisplay(4, Context->WindowDpi);
-
-    if (Context->ImageListHandle)
+    LONG width = PhScaleToDisplay(18, Context->WindowDpi);
+    LONG height = width;
+    PCWSTR resources[] =
     {
-        PhImageListSetIconSize(
-            Context->ImageListHandle,
-            Context->ImageWidth,
-            Context->ImageHeight
-            );
-    }
-    else
+        Context->SearchButtonResource,
+        Context->SearchButtonActiveResource,
+        Context->RegexButtonResource,
+        Context->CaseButtonResource
+    };
+    PULONG indices[] =
     {
-        Context->ImageListHandle = PhImageListCreate(
-            Context->ImageWidth,
-            Context->ImageHeight,
-            ILC_MASK | ILC_COLOR32,
-            2, 0
-            );
-    }
+        &Context->SearchButton.ImageIndex,
+        &Context->SearchButton.ActiveImageIndex,
+        &Context->RegexButton.ImageIndex,
+        &Context->CaseButton.ImageIndex
+    };
 
-    PhImageListSetImageCount(Context->ImageListHandle, 4);
+    if (Context->ImageListHandle && Context->ImageWidth == width && Context->ImageHeight == height)
+        return;
 
-    // Search Button
-    Context->SearchButton.ImageIndex = ULONG_MAX;
-    Context->SearchButton.ActiveImageIndex = ULONG_MAX;
-
-    bitmap = PhLoadImageFormatFromResource(Context->ImageBaseAddress, Context->SearchButtonResource, L"PNG", PH_IMAGE_FORMAT_TYPE_PNG, Context->ImageWidth, Context->ImageHeight);
-    if (bitmap)
-    {
-        Context->SearchButton.ImageIndex = 0;
-        PhImageListReplace(Context->ImageListHandle, 0, bitmap, NULL);
-        DeleteBitmap(bitmap);
-    }
-
-    bitmap = PhLoadImageFormatFromResource(Context->ImageBaseAddress, Context->SearchButtonActiveResource, L"PNG", PH_IMAGE_FORMAT_TYPE_PNG, Context->ImageWidth, Context->ImageHeight);
-    if (bitmap)
-    {
-        Context->SearchButton.ActiveImageIndex = 1;
-        PhImageListReplace(Context->ImageListHandle, 1, bitmap, NULL);
-        DeleteBitmap(bitmap);
-    }
-
-    // Regex Button
-    Context->RegexButton.ImageIndex = ULONG_MAX;
+    Context->ImageWidth = width;
+    Context->ImageHeight = height;
     Context->RegexButton.ActiveImageIndex = ULONG_MAX;
-
-    bitmap = PhLoadImageFormatFromResource(Context->ImageBaseAddress, Context->RegexButtonResource, L"PNG", PH_IMAGE_FORMAT_TYPE_PNG, Context->ImageWidth, Context->ImageHeight);
-    if (bitmap)
-    {
-        Context->RegexButton.ImageIndex = 2;
-        PhImageListReplace(Context->ImageListHandle, 2, bitmap, NULL);
-        DeleteBitmap(bitmap);
-    }
-
-    // Case-Sensitivity Button
-    Context->CaseButton.ImageIndex = ULONG_MAX;
     Context->CaseButton.ActiveImageIndex = ULONG_MAX;
-
-    bitmap = PhLoadImageFormatFromResource(Context->ImageBaseAddress, Context->CaseButtonResource, L"PNG", PH_IMAGE_FORMAT_TYPE_PNG, Context->ImageWidth, Context->ImageHeight);
-    if (bitmap)
-    {
-        Context->CaseButton.ImageIndex = 3;
-        PhImageListReplace(Context->ImageListHandle, 3, bitmap, NULL);
-        DeleteBitmap(bitmap);
-    }
-
-    // The fuzzy and exclude buttons draw text labels instead of images.
     Context->FuzzyButton.ImageIndex = ULONG_MAX;
     Context->FuzzyButton.ActiveImageIndex = ULONG_MAX;
     Context->NegateButton.ImageIndex = ULONG_MAX;
     Context->NegateButton.ActiveImageIndex = ULONG_MAX;
+
+    if (Context->ImageListHandle)
+        PhImageListDestroy(Context->ImageListHandle);
+
+    Context->ImageListHandle = PhImageListCreate(width, height, ILC_MASK | ILC_COLOR32, RTL_NUMBER_OF(resources), 0);
+    if (Context->ImageListHandle)
+        PhImageListSetImageCount(Context->ImageListHandle, RTL_NUMBER_OF(resources));
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(resources); i++)
+    {
+        HBITMAP bitmap;
+
+        *indices[i] = ULONG_MAX;
+        if (!Context->ImageListHandle || !resources[i])
+            continue;
+
+        bitmap = PhLoadImageFormatFromResource(Context->ImageBaseAddress, resources[i], L"PNG", PH_IMAGE_FORMAT_TYPE_PNG, width, height);
+        if (bitmap)
+        {
+            if (PhImageListReplace(Context->ImageListHandle, i, bitmap, NULL))
+                *indices[i] = i;
+            DeleteBitmap(bitmap);
+        }
+    }
 }
 
-/**
- * Calculates the bounding rectangle for a search control button.
- *
- * \param Context The search control context.
- * \param Button The button to calculate the rectangle for.
- * \param WindowRect The bounding rectangle of the search window.
- * \param ButtonRect A variable which receives the calculated button rectangle.
- */
-VOID PhSearchControlButtonRect(
+// Numbered from the right edge. The same slots drive painting, hit testing
+// and tooltips. Keep room for the query even in narrow property pages.
+static PPH_SEARCHCONTROL_BUTTON PhpSearchButtonAt(
     _In_ PPH_SEARCHCONTROL_CONTEXT Context,
-    _In_ PPH_SEARCHCONTROL_BUTTON Button,
-    _In_ PRECT WindowRect,
-    _Out_ PRECT ButtonRect
+    _In_ ULONG Slot
     )
 {
-    memcpy(ButtonRect, WindowRect, sizeof(RECT));
+    switch (Slot)
+    {
+    case 0: return &Context->SearchButton;
+    case 1: return Context->ButtonCount == 2 ? &Context->ModesButton : &Context->RegexButton;
+    case 2: return &Context->FuzzyButton;
+    case 3: return &Context->CaseButton;
+    default: return &Context->NegateButton;
+    }
+}
 
-    ButtonRect->left = ((ButtonRect->right - Context->ButtonWidth) - Context->BorderSize - 1);
-    ButtonRect->top += Context->BorderSize;
-    ButtonRect->right -= Context->BorderSize;
-    ButtonRect->bottom -= Context->BorderSize;
+static RECT PhpSearchButtonRect(
+    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
+    _In_ const RECT *WindowRect,
+    _In_ ULONG Slot
+    )
+{
+    RECT rect = *WindowRect;
 
-    // Shift the button rect to the left based on the button index.
-    ButtonRect->left -= ((Context->ButtonWidth + Context->BorderSize - 1) * (PH_SC_BUTTON_COUNT - 1 - Button->Index));
-    ButtonRect->right -= ((Context->ButtonWidth + Context->BorderSize - 1) * (PH_SC_BUTTON_COUNT - 1 - Button->Index));
+    PhInflateRect(&rect, -Context->BorderSize - 1, -Context->BorderSize - 1);
+    rect.right -= (LONG)Slot * Context->ButtonWidth;
+    rect.left = rect.right - Context->ButtonWidth;
+    return rect;
+}
+
+static PPH_SEARCHCONTROL_BUTTON PhpSearchHitTest(
+    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
+    _In_ const RECT *WindowRect,
+    _In_ PPOINT Point,
+    _Out_opt_ PRECT ButtonRect
+    )
+{
+    for (ULONG i = 0; i < Context->ButtonCount; i++)
+    {
+        RECT rect = PhpSearchButtonRect(Context, WindowRect, i);
+
+        if (PhPtInRect(&rect, Point))
+        {
+            if (ButtonRect)
+                *ButtonRect = rect;
+            return PhpSearchButtonAt(Context, i);
+        }
+    }
+
+    return NULL;
 }
 
 /**
@@ -485,7 +494,7 @@ VOID PhSearchControlCreateTooltip(
     _In_ PPH_SEARCHCONTROL_CONTEXT Context,
     _In_ HWND ParentWindow,
     _In_ PRECT TooltipRect,
-    _In_ PWSTR TooltipText
+    _In_ PCWSTR TooltipText
     )
 {
     TOOLINFO toolInfo;
@@ -525,7 +534,7 @@ VOID PhSearchControlCreateTooltip(
         toolInfo.uFlags = TTF_TRANSPARENT | TTF_SUBCLASS;
         toolInfo.hwnd = ParentWindow;
         toolInfo.uId = 1;
-        toolInfo.lpszText = TooltipText;
+        toolInfo.lpszText = (PWSTR)TooltipText;
         toolInfo.rect = *TooltipRect;
         SendMessage(Context->TooltipHandle, TTM_ADDTOOL, 0, (LPARAM)&toolInfo);
         SendMessage(Context->TooltipHandle, TTM_SETDELAYTIME, TTDT_INITIAL, 0);
@@ -538,7 +547,7 @@ VOID PhSearchControlCreateTooltip(
         toolInfo.cbSize = sizeof(TOOLINFO);
         toolInfo.hwnd = ParentWindow;
         toolInfo.uId = 1;
-        toolInfo.lpszText = TooltipText;
+        toolInfo.lpszText = (PWSTR)TooltipText;
         toolInfo.rect = *TooltipRect;
         SendMessage(Context->TooltipHandle, TTM_UPDATETIPTEXT, 0, (LPARAM)&toolInfo);
         SendMessage(Context->TooltipHandle, TTM_NEWTOOLRECT, 0, (LPARAM)&toolInfo);
@@ -558,19 +567,16 @@ VOID PhSearchControlThemeChanged(
     _In_ HWND WindowHandle
     )
 {
-    PhSearchControlInitializeColors(Context);
     PhSearchControlInitializeFont(Context, WindowHandle);
     PhSearchControlInitializeTheme(Context, WindowHandle);
-    PhSearchControlInitializeImages(Context, WindowHandle);
+    PhSearchControlInitializeImages(Context);
 
-    // Reset the client area margins.
-    CallWindowProc(Context->DefaultWindowProc, WindowHandle, EM_SETMARGINS, EC_LEFTMARGIN, MAKELPARAM(0, 0));
+    // Keep the caret and the cue banner aligned inside the frame.
+    CallWindowProc(Context->DefaultWindowProc, WindowHandle, EM_SETMARGINS,
+        EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELPARAM(PhScaleToDisplay(4, Context->WindowDpi), 0));
 
-    // Refresh the non-client area.
     PhSetWindowFrameChanged(WindowHandle);
-
-    // Force the edit control to update its non-client area.
-    //RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+    RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
 }
 
 /**
@@ -586,7 +592,7 @@ COLORREF PhSearchControlFrameColor(
     )
 {
     if (GetFocus() == WindowHandle)
-        return PhEnableThemeSupport ? PhGetWindowThemePalette()->FocusBorderColor : GetSysColor(COLOR_HOTLIGHT);
+        return Context->FrameHotColor;
 
     if (Context->Hot)
         return Context->FrameHotColor;
@@ -606,10 +612,10 @@ COLORREF PhSearchControlButtonColor(
     _In_ PPH_SEARCHCONTROL_BUTTON Button
     )
 {
-    if (Button->Pushed)
+    if (Button == Context->PressedButton && Button == Context->HotButton)
         return Context->ButtonPushedColor;
 
-    if (Button->Hot)
+    if (Button == Context->HotButton)
     {
         if (Button->Active && Button->ActiveImageIndex == ULONG_MAX)
             return Context->ButtonHotActiveColor;
@@ -652,112 +658,115 @@ COLORREF PhSearchControlCueBannerBackgroundColor(
     return Context->CueBannerBackgroundColor;
 }
 
-/**
- * Paints a search control button.
- *
- * \param Context The search control context.
- * \param Button The button to paint.
- * \param Hdc A handle to the device context.
- * \param WindowRect The bounding rectangle of the search window.
- */
-VOID PhSearchControlPaintButton(
+static VOID PhSearchControlPaintButtons(
     _In_ PPH_SEARCHCONTROL_CONTEXT Context,
-    _In_ PPH_SEARCHCONTROL_BUTTON Button,
     _In_ HDC Hdc,
     _In_ PRECT WindowRect
     )
 {
-    RECT buttonRect;
-    ULONG imageIndex;
+    Context->ModesButton.Active = Context->CaseButton.Active || Context->FuzzyButton.Active ||
+        Context->RegexButton.Active || Context->NegateButton.Active;
+    Context->ModesButton.Error = Context->RegexButton.Error;
+    Context->ModesButton.ActiveImageIndex = ULONG_MAX;
 
-    PhSearchControlButtonRect(Context, Button, WindowRect, &buttonRect);
-
-    SetDCBrushColor(Hdc, PhSearchControlButtonColor(Context, Button));
-    FillRect(Hdc, &buttonRect, Context->DcBrush);
-
-    if (Button->Active && Button->ActiveImageIndex != ULONG_MAX)
-        imageIndex = Button->ActiveImageIndex;
-    else
-        imageIndex = Button->ImageIndex;
-
-    if (imageIndex == ULONG_MAX)
+    for (ULONG i = 0; i < Context->ButtonCount; i++)
     {
-        PCWSTR buttonText = NULL;
+        PPH_SEARCHCONTROL_BUTTON button = PhpSearchButtonAt(Context, i);
+        RECT rect = PhpSearchButtonRect(Context, WindowRect, i);
+        COLORREF background = PhSearchControlButtonColor(Context, button);
+        COLORREF ink = PhEnableThemeSupport ? PhGetWindowThemePalette()->TextColor : GetSysColor(COLOR_WINDOWTEXT);
+        ULONG imageIndex = button == &Context->SearchButton && button->Active ?
+            button->ActiveImageIndex : button->ImageIndex;
 
-        if (Button == &Context->FuzzyButton)
-            buttonText = L"Fz";
-        else if (Button == &Context->NegateButton)
-            buttonText = L"\x2260";
+        if (Context->HighContrast)
+            ink = GetSysColor(background == GetSysColor(COLOR_HIGHLIGHT) ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT);
 
-        if (buttonText)
+        SetDCBrushColor(Hdc, background);
+        FillRect(Hdc, &rect, Context->DcBrush);
+
+        if (button == &Context->ModesButton)
         {
-            HFONT oldFont;
-            HFONT buttonFont = Context->WindowFont;
-            COLORREF textColor = PhEnableThemeSupport ? PhGetWindowThemePalette()->TextColor : GetSysColor(COLOR_BTNTEXT);
+            LONG center = (rect.left + rect.right) / 2;
+            LONG middle = (rect.top + rect.bottom) / 2;
+            LONG unit = max(PhScaleToDisplay(1, Context->WindowDpi), 1);
 
-            // Contrast themes may use a bright highlight with dark selected text.
-            // Match the actual button fill, including hot, active and error states.
-            if (Context->HighContrast && PhSearchControlButtonColor(Context, Button) == GetSysColor(COLOR_HIGHLIGHT))
-                textColor = GetSysColor(COLOR_HIGHLIGHTTEXT);
+            SetDCBrushColor(Hdc, ink);
+            for (LONG j = -1; j <= 1; j++)
+            {
+                LONG half = PhScaleToDisplay(5 - j * 2, Context->WindowDpi);
+                LONG top = middle + j * PhScaleToDisplay(4, Context->WindowDpi);
+                RECT line = { center - half, top, center + half, top + unit };
 
-            if (Button == &Context->NegateButton && Context->NegateFont)
-                buttonFont = Context->NegateFont;
+                FillRect(Hdc, &line, Context->DcBrush);
+            }
+        }
+        else if (button == &Context->SearchButton && !button->Active && (imageIndex == ULONG_MAX || Context->HighContrast))
+        {
+            LONG center = (rect.left + rect.right) / 2;
+            LONG middle = (rect.top + rect.bottom) / 2;
+            LONG radius = max(2, PhScaleToDisplay(4, Context->WindowDpi));
+            HGDIOBJ oldPen = SelectObject(Hdc, GetStockObject(DC_PEN));
+            HGDIOBJ oldBrush = SelectObject(Hdc, GetStockObject(HOLLOW_BRUSH));
+            COLORREF oldColor = SetDCPenColor(Hdc, ink);
 
-            oldFont = SelectFont(Hdc, buttonFont);
+            Ellipse(Hdc, center - radius - radius / 2, middle - radius - radius / 2,
+                center + radius / 2 + 1, middle + radius / 2 + 1);
+            MoveToEx(Hdc, center + radius / 4, middle + radius / 4, NULL);
+            LineTo(Hdc, center + radius + radius / 2, middle + radius + radius / 2);
+            SetDCPenColor(Hdc, oldColor);
+            SelectObject(Hdc, oldBrush);
+            SelectObject(Hdc, oldPen);
+        }
+        else if (imageIndex == ULONG_MAX || Context->HighContrast)
+        {
+            PCWSTR glyph = button == &Context->CaseButton ? L"Aa" :
+                button == &Context->FuzzyButton ? L"Fz" :
+                button == &Context->RegexButton ? L".*" :
+                button == &Context->NegateButton ? L"\x2260" :
+                L"\x00d7";
+            RECT glyphRect = rect;
+            HFONT font = Context->WindowFont;
+            HFONT previousFont;
+
+            if (button == &Context->NegateButton && Context->NegateFont)
+            {
+                font = Context->NegateFont;
+                PhOffsetRect(&glyphRect, 0, Context->NegateGlyphOffsetY);
+            }
+
+            previousFont = SelectFont(Hdc, font);
+
             SetBkMode(Hdc, TRANSPARENT);
-            SetTextColor(Hdc, textColor);
-
-            if (buttonFont == Context->NegateFont)
-                PhOffsetRect(&buttonRect, 0, Context->NegateGlyphOffsetY);
-            else
-                PhOffsetRect(&buttonRect, 0, -PhScaleToDisplay(1, Context->WindowDpi));
-
-            DrawText(Hdc, buttonText, -1, &buttonRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
-            SelectFont(Hdc, oldFont);
+            SetTextColor(Hdc, ink);
+            DrawText(Hdc, glyph, -1, &glyphRect, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+            SelectFont(Hdc, previousFont);
+        }
+        else
+        {
+            PhImageListDrawIcon(
+                Context->ImageListHandle,
+                imageIndex,
+                Hdc,
+                rect.left + ((rect.right - rect.left) - Context->ImageWidth) / 2,
+                rect.top + ((rect.bottom - rect.top) - Context->ImageHeight) / 2,
+                ILD_TRANSPARENT,
+                FALSE
+                );
         }
 
-        return;
+        if (button != &Context->SearchButton && button->Active)
+        {
+            LONG inset = PhScaleToDisplay(5, Context->WindowDpi);
+
+            rect.left += inset;
+            rect.right -= inset;
+            rect.top = rect.bottom - max(PhScaleToDisplay(2, Context->WindowDpi), 1);
+            SetDCBrushColor(Hdc, Context->HighContrast || button->Error ? ink : Context->FrameHotColor);
+            FillRect(Hdc, &rect, Context->DcBrush);
+        }
     }
-
-    PhImageListDrawIcon(
-        Context->ImageListHandle,
-        imageIndex,
-        Hdc,
-        buttonRect.left + 1 /*offset*/ + ((buttonRect.right - buttonRect.left) - Context->ImageWidth) / 2,
-        buttonRect.top + ((buttonRect.bottom - buttonRect.top) - Context->ImageHeight) / 2,
-        ILD_TRANSPARENT,
-        FALSE
-        );
 }
 
-/**
- * Paints all buttons in the search control.
- *
- * \param Context The search control context.
- * \param Hdc A handle to the device context.
- * \param WindowRect The bounding rectangle of the search window.
- */
-VOID PhSearchControlPaintButtons(
-    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
-    _In_ HDC Hdc,
-    _In_ PRECT WindowRect
-    )
-{
-    PhSearchControlPaintButton(Context, &Context->SearchButton, Hdc, WindowRect);
-    PhSearchControlPaintButton(Context, &Context->RegexButton, Hdc, WindowRect);
-    PhSearchControlPaintButton(Context, &Context->CaseButton, Hdc, WindowRect);
-    PhSearchControlPaintButton(Context, &Context->FuzzyButton, Hdc, WindowRect);
-    PhSearchControlPaintButton(Context, &Context->NegateButton, Hdc, WindowRect);
-}
-
-/**
- * Paints the frame of the search control.
- *
- * \param Context The search control context.
- * \param WindowHandle A handle to the search window.
- * \param Hdc A handle to the device context.
- * \param WindowRect The bounding rectangle of the search window.
- */
 VOID PhSearchControlPaintFrame(
     _In_ PPH_SEARCHCONTROL_CONTEXT Context,
     _In_ HWND WindowHandle,
@@ -773,6 +782,12 @@ VOID PhSearchControlPaintFrame(
     SetDCBrushColor(Hdc, Context->CueBannerBackgroundColor);
     PhInflateRect(&frameRect, -1, -1);
     FrameRect(Hdc, &frameRect, Context->DcBrush);
+    if (Context->WindowFocus)
+    {
+        frameRect.top = frameRect.bottom - 1;
+        SetDCBrushColor(Hdc, Context->FrameHotColor);
+        FillRect(Hdc, &frameRect, Context->DcBrush);
+    }
 }
 
 /**
@@ -818,7 +833,7 @@ VOID PhSearchControlExcludeClient(
         Hdc,
         WindowRect->left + (Context->BorderSize + 1),
         WindowRect->top + (Context->BorderSize + 1),
-        WindowRect->right - (Context->ButtonWidth * PH_SC_BUTTON_COUNT) - (Context->BorderSize + 1),
+        WindowRect->right - Context->ButtonWidth * (LONG)Context->ButtonCount - (Context->BorderSize + 1),
         WindowRect->bottom - (Context->BorderSize + 1)
         );
 }
@@ -855,45 +870,6 @@ VOID PhpSearchUpdateRegex(
 }
 
 /**
- * Retrieves the search control text into a buffer.
- *
- * \param WindowHandle A handle to the search window.
- * \param Context The search control context.
- * \param Buffer The buffer that receives the text.
- * \param BufferLength The size of the buffer, in bytes.
- * \param ReturnLength A variable which receives the number of bytes written to the buffer.
- * \return TRUE if successful, otherwise FALSE.
- */
-BOOLEAN PhGetSearchTextToBuffer(
-    _In_ HWND WindowHandle,
-    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
-    _Out_writes_bytes_(BufferLength) PWSTR Buffer,
-    _In_ SIZE_T BufferLength,
-    _Out_ PSIZE_T ReturnLength
-    )
-{
-    SIZE_T returnLength;
-
-    returnLength = CallWindowProc(
-        Context->DefaultWindowProc,
-        WindowHandle,
-        WM_GETTEXT,
-        BufferLength,
-        (LPARAM)Buffer
-        );
-
-    if (returnLength != 0)
-    {
-        *ReturnLength = returnLength;
-        return TRUE;
-    }
-
-    Buffer[0] = UNICODE_NULL;
-    *ReturnLength = 0;
-    return TRUE;
-}
-
-/**
  * Updates the text for the search control.
  *
  * \param WindowHandle A handle to the search window.
@@ -908,23 +884,13 @@ BOOLEAN PhSearchUpdateText(
     )
 {
     ULONG_PTR matchHandle;
-    PH_STRINGREF newSearchboxText;
     PPH_STRING searchboxTextString;
-
-    //if (PhGetWindowTextLength(WindowHandle) == 0)
-    //{
-    //    return FALSE;
-    //}
 
     searchboxTextString = PhGetWindowText(WindowHandle);
     if (!searchboxTextString)
         return FALSE;
 
-    newSearchboxText.Buffer = searchboxTextString->Buffer;
-    newSearchboxText.Length = searchboxTextString->Length;
-
-    Context->SearchButton.Active = (newSearchboxText.Length > 0);
-
+    Context->SearchButton.Active = searchboxTextString->Length != 0;
     PhpSearchSyncMatchFlags(Context);
 
     if (!PhSearchMatchSetText(&Context->Match, searchboxTextString, Force))
@@ -947,19 +913,160 @@ BOOLEAN PhSearchUpdateText(
     return TRUE;
 }
 
-/**
- * Restores focus to the previous window.
- *
- * \param Context The search control context.
- */
-VOID PhSearchRestoreFocus(
-    _In_ PPH_SEARCHCONTROL_CONTEXT Context
+// A page can disappear while a search is focused. Never reactivate a hidden
+// page or an unrelated window saved before the user switched tabs.
+static HWND PhpSearchPreviousFocus(
+    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
+    _In_ HWND WindowHandle
     )
 {
-    if (Context->PreviousFocusWindowHandle)
+    HWND target = Context->PreviousFocusWindowHandle;
+
+    if (target && target != WindowHandle && IsWindowVisible(target) && IsWindowEnabled(target) &&
+        GetAncestor(target, GA_ROOT) == GetAncestor(WindowHandle, GA_ROOT))
+        return target;
+
+    return NULL;
+}
+
+static PCWSTR PhpSearchButtonHint(
+    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
+    _In_ PPH_SEARCHCONTROL_BUTTON Button
+    )
+{
+    if (Button == &Context->NegateButton)
+        return PhLocalizeString(L"Exclude Matches");
+    if (Button == &Context->CaseButton)
+        return PhLocalizeString(L"Match case");
+    if (Button == &Context->FuzzyButton)
+        return PhLocalizeString(L"Fuzzy match");
+    if (Button == &Context->RegexButton)
+        return Button->Error ? PhLocalizeString(L"Invalid regular expression") : PhLocalizeString(L"Regular expression");
+    if (Button == &Context->ModesButton)
+        return Button->Error ? PhLocalizeString(L"Invalid regular expression") : PhLocalizeString(L"Search options");
+
+    return Button->Active ? PhLocalizeString(L"Clear search") : PhLocalizeString(L"Search");
+}
+
+static VOID PhpSearchActivateButton(
+    _In_ HWND WindowHandle,
+    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
+    _In_ PPH_SEARCHCONTROL_BUTTON Button
+    )
+{
+    if (Button == &Context->SearchButton)
     {
-        SetFocus(Context->PreviousFocusWindowHandle);
-        Context->PreviousFocusWindowHandle = NULL;
+        SetFocus(WindowHandle);
+        if (!(PhGetWindowStyle(WindowHandle) & ES_READONLY) && GetWindowTextLength(WindowHandle))
+            PhSetWindowText(WindowHandle, L"");
+        return;
+    }
+
+    Button->Active = !Button->Active;
+    if (Button == &Context->CaseButton)
+        PhSetIntegerSetting(Context->CaseSetting, Button->Active);
+    else if (Button == &Context->RegexButton)
+    {
+        PhSetIntegerSetting(Context->RegexSetting, Button->Active);
+        if (Button->Active)
+        {
+            Context->FuzzyButton.Active = FALSE;
+            PhSetIntegerSetting(Context->FuzzySetting, FALSE);
+        }
+    }
+    else if (Button == &Context->FuzzyButton)
+    {
+        PhSetIntegerSetting(Context->FuzzySetting, Button->Active);
+        if (Button->Active)
+        {
+            Context->RegexButton.Active = FALSE;
+            PhSetIntegerSetting(Context->RegexSetting, FALSE);
+        }
+    }
+
+    RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+    PhSearchUpdateText(WindowHandle, Context, TRUE);
+}
+
+static VOID PhpSearchShowMenu(
+    _In_ HWND WindowHandle,
+    _In_ PPH_SEARCHCONTROL_CONTEXT Context,
+    _In_ POINT Point,
+    _In_ BOOLEAN ModesOnly
+    )
+{
+    PPH_EMENU menu = PhCreateEMenu();
+    PPH_EMENU_ITEM item;
+    ULONG command;
+
+    if (Context->TooltipHandle)
+        SendMessage(Context->TooltipHandle, TTM_POP, 0, 0);
+
+    if (!ModesOnly)
+    {
+        ULONG start = 0;
+        ULONG end = 0;
+        BOOLEAN canEdit = !(PhGetWindowStyle(WindowHandle) & ES_READONLY);
+        BOOLEAN hasText = GetWindowTextLength(WindowHandle) > 0;
+
+        if (Point.x == -1 && Point.y == -1)
+        {
+            if (GetFocus() != WindowHandle || !GetCaretPos(&Point))
+                Point.x = Point.y = 0;
+            Point.y += PhScaleToDisplay(16, Context->WindowDpi);
+            ClientToScreen(WindowHandle, &Point);
+        }
+
+        SendMessage(WindowHandle, EM_GETSEL, (WPARAM)&start, (LPARAM)&end);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, SearchUndo, PhLocalizeString(L"Undo"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, SearchCut, PhLocalizeString(L"Cut"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, SearchCopy, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, SearchPaste, PhLocalizeString(L"Paste"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, SearchDelete, PhLocalizeString(L"Delete"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, SearchSelectAll, PhLocalizeString(L"Select all"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuItem(0, SearchClear, PhLocalizeString(L"Clear search"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
+
+        PhEnableEMenuItem(menu, SearchUndo, canEdit && !!SendMessage(WindowHandle, EM_CANUNDO, 0, 0));
+        PhEnableEMenuItem(menu, SearchCut, canEdit && start != end);
+        PhEnableEMenuItem(menu, SearchCopy, start != end);
+        PhEnableEMenuItem(menu, SearchPaste, canEdit && IsClipboardFormatAvailable(CF_UNICODETEXT));
+        PhEnableEMenuItem(menu, SearchDelete, canEdit && start != end);
+        PhEnableEMenuItem(menu, SearchSelectAll, hasText);
+        PhEnableEMenuItem(menu, SearchClear, canEdit && hasText);
+    }
+
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(Context->NegateButton.Active ? PH_EMENU_CHECKED : 0,
+        SearchNegate, PhLocalizeString(L"Exclude Matches"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(Context->CaseButton.Active ? PH_EMENU_CHECKED : 0,
+        SearchCase, PhLocalizeString(L"Match case"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(Context->FuzzyButton.Active ? PH_EMENU_CHECKED : 0,
+        SearchFuzzy, PhLocalizeString(L"Fuzzy match"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(Context->RegexButton.Active ? PH_EMENU_CHECKED : 0,
+        SearchRegex, PhLocalizeString(L"Regular expression"), NULL, NULL), ULONG_MAX);
+
+    item = PhShowEMenu(menu, WindowHandle, PH_EMENU_SHOW_LEFTRIGHT, PH_ALIGN_LEFT | PH_ALIGN_TOP, Point.x, Point.y);
+    command = item ? item->Id : 0;
+    PhDestroyEMenu(menu);
+
+    // The menu runs a nested message loop and can outlive the dialog.
+    if (!command || PhGetWindowContext(WindowHandle, SHRT_MAX) != Context)
+        return;
+
+    switch (command)
+    {
+    case SearchUndo: SendMessage(WindowHandle, WM_UNDO, 0, 0); break;
+    case SearchCut: SendMessage(WindowHandle, WM_CUT, 0, 0); break;
+    case SearchCopy: SendMessage(WindowHandle, WM_COPY, 0, 0); break;
+    case SearchPaste: SendMessage(WindowHandle, WM_PASTE, 0, 0); break;
+    case SearchDelete: SendMessage(WindowHandle, WM_CLEAR, 0, 0); break;
+    case SearchSelectAll: SendMessage(WindowHandle, EM_SETSEL, 0, -1); break;
+    case SearchClear: PhpSearchActivateButton(WindowHandle, Context, &Context->SearchButton); break;
+    case SearchNegate: PhpSearchActivateButton(WindowHandle, Context, &Context->NegateButton); break;
+    case SearchCase: PhpSearchActivateButton(WindowHandle, Context, &Context->CaseButton); break;
+    case SearchFuzzy: PhpSearchActivateButton(WindowHandle, Context, &Context->FuzzyButton); break;
+    case SearchRegex: PhpSearchActivateButton(WindowHandle, Context, &Context->RegexButton); break;
     }
 }
 
@@ -1107,14 +1214,14 @@ VOID PhSearchControlPaintCueBanner(
     oldFont = SelectFont(Hdc, Context->WindowFont);
 
     textRect = *ClientRect;
-    textRect.left += 2;
+    textRect.left += PhScaleToDisplay(4, Context->WindowDpi);
 
     DrawText(
         Hdc,
         Context->CueBannerText->Buffer,
         (UINT)(Context->CueBannerText->Length / sizeof(WCHAR)),
         &textRect,
-        DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOCLIP
+        DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS
         );
 
     SelectFont(Hdc, oldFont);
@@ -1220,16 +1327,16 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
             PhSetWindowProcedure(WindowHandle, oldWndProc);
             PhRemoveWindowContext(WindowHandle, SHRT_MAX);
 
-            if (context->WindowFont)
-            {
-                DeleteFont(context->WindowFont);
-                context->WindowFont = NULL;
-            }
-
             if (context->NegateFont)
             {
                 DeleteFont(context->NegateFont);
                 context->NegateFont = NULL;
+            }
+
+            if (context->WindowFont)
+            {
+                DeleteFont(context->WindowFont);
+                context->WindowFont = NULL;
             }
 
             if (context->ImageListHandle)
@@ -1259,24 +1366,31 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
         return TRUE;
     case WM_NCCALCSIZE:
         {
-            LPNCCALCSIZE_PARAMS ncCalcSize = (NCCALCSIZE_PARAMS*)lParam;
+            PRECT client = (PRECT)lParam; // RECT or the first rectangle of NCCALCSIZE_PARAMS.
+            LONG inset = context->BorderSize + 1;
+            LONG width;
+            ULONG count;
 
-            // Let Windows handle the non-client defaults.
             CallWindowProc(oldWndProc, WindowHandle, WindowMessage, wParam, lParam);
+            PhInflateRect(client, -inset, -inset);
+            width = client->right - client->left;
+            if (width >= PhScaleToDisplay(120, context->WindowDpi) + context->ButtonWidth * 5)
+                count = 5;
+            else if (width >= PhScaleToDisplay(48, context->WindowDpi) + context->ButtonWidth * 2)
+                count = 2;
+            else if (width >= PhScaleToDisplay(24, context->WindowDpi) + context->ButtonWidth)
+                count = 1;
+            else
+                count = 0;
 
-            // Deflate the client area to accommodate the custom buttons, plus the same
-            // border inset reserved on the other three sides below - otherwise the text
-            // area butts directly against the button row with no frame between them,
-            // while the other sides show a proper 2px border. (dmex)
-            ncCalcSize->rgrc[0].right -= (context->ButtonWidth * PH_SC_BUTTON_COUNT) + (context->BorderSize + 1);
+            if (context->ButtonCount != count)
+            {
+                context->HotButton = NULL;
+                context->ButtonCount = count;
+            }
 
-            // Note: Also reserve the border drawn by PhSearchControlPaintFrame (a 2px-deep
-            // frame: the outer edge plus an inset edge). Without this, the client edit control's
-            // own rect still overlaps those pixels, so its redraws can leave stale fragments of
-            // the border behind whenever the non-client area isn't repainted alongside it. (dmex)
-            ncCalcSize->rgrc[0].left += (context->BorderSize + 1);
-            ncCalcSize->rgrc[0].top += (context->BorderSize + 1);
-            ncCalcSize->rgrc[0].bottom -= (context->BorderSize + 1);
+            client->right = max(client->left, client->right - context->ButtonWidth * (LONG)count);
+            client->bottom = max(client->top, client->bottom);
         }
         return 0;
     case WM_NCPAINT:
@@ -1286,292 +1400,89 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
         }
         break;
     case WM_NCHITTEST:
-        {
-            POINT windowPoint;
-            RECT windowRect;
-            RECT buttonRect;
-
-            // Get the screen coordinates of the mouse.
-            //if (!PhGetCursorPos(&windowPoint))
-            //    break;
-            windowPoint.x = GET_X_LPARAM(lParam);
-            windowPoint.y = GET_Y_LPARAM(lParam);
-
-            // Get the screen coordinates of the window.
-            if (!PhGetWindowRect(WindowHandle, &windowRect))
-                break;
-
-            // Get the position of the inserted buttons.
-            PhSearchControlButtonRect(context, &context->SearchButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-                return HTBORDER;
-
-            PhSearchControlButtonRect(context, &context->RegexButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-                return HTBORDER;
-
-            PhSearchControlButtonRect(context, &context->CaseButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-                return HTBORDER;
-
-            PhSearchControlButtonRect(context, &context->FuzzyButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-                return HTBORDER;
-
-            PhSearchControlButtonRect(context, &context->NegateButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-                return HTBORDER;
-        }
-        break;
     case WM_NCLBUTTONDOWN:
     case WM_NCLBUTTONDBLCLK:
         {
-            // Note: The edit class has CS_DBLCLKS, so a second click shortly after the first
-            // arrives as WM_NCLBUTTONDBLCLK instead of WM_NCLBUTTONDOWN. Treat it as a normal
-            // press, otherwise the click is dropped. (dmex)
-            UINT codeHitTest = (UINT)wParam;
-            POINT windowPoint;
-            RECT windowRect;
-            RECT buttonRect;
+            POINT point = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+            RECT rect;
+            PPH_SEARCHCONTROL_BUTTON button;
 
-            // Get the screen coordinates of the mouse.
-            //if (!PhGetMessagePos(&windowPoint))
-            //    break;
-            windowPoint.x = GET_X_LPARAM(lParam);
-            windowPoint.y = GET_Y_LPARAM(lParam);
-
-            // Get the screen coordinates of the window.
-            if (!PhGetWindowRect(WindowHandle, &windowRect))
+            if (!PhGetWindowRect(WindowHandle, &rect) ||
+                !(button = PhpSearchHitTest(context, &rect, &point, NULL)))
                 break;
 
-            PhSearchControlButtonRect(context, &context->SearchButton, &windowRect, &buttonRect);
-            context->SearchButton.Pushed = PhPtInRect(&buttonRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->RegexButton, &windowRect, &buttonRect);
-            context->RegexButton.Pushed = PhPtInRect(&buttonRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->CaseButton, &windowRect, &buttonRect);
-            context->CaseButton.Pushed = PhPtInRect(&buttonRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->FuzzyButton, &windowRect, &buttonRect);
-            context->FuzzyButton.Pushed = PhPtInRect(&buttonRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->NegateButton, &windowRect, &buttonRect);
-            context->NegateButton.Pushed = PhPtInRect(&buttonRect, &windowPoint);
+            if (WindowMessage == WM_NCHITTEST)
+                return HTBORDER;
 
             SetCapture(WindowHandle);
+            if (GetCapture() != WindowHandle)
+                return 0;
 
-            // Keep the subclassed tooltip from reopening during the press.
+            context->HotButton = context->PressedButton = button;
             if (context->TooltipHandle)
                 SendMessage(context->TooltipHandle, TTM_ACTIVATE, FALSE, 0);
-
             RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+            return 0;
         }
-        break;
     case WM_LBUTTONUP:
+        if (context->PressedButton && GetCapture() == WindowHandle)
         {
-            POINT windowPoint;
-            RECT windowRect;
-            RECT buttonRect;
+            PPH_SEARCHCONTROL_BUTTON pressed = context->PressedButton;
+            POINT point = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+            RECT rect;
+            RECT buttonRect = { 0 };
+            BOOLEAN activate = ClientToScreen(WindowHandle, &point) && PhGetWindowRect(WindowHandle, &rect) &&
+                PhpSearchHitTest(context, &rect, &point, &buttonRect) == pressed;
 
-            // Get the screen coordinates of the mouse.
-            if (!PhGetMessagePos(&windowPoint))
-                break;
-
-            // Get the screen coordinates of the window.
-            if (!PhGetWindowRect(WindowHandle, &windowRect))
-                break;
-
-            PhSearchControlButtonRect(context, &context->SearchButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
+            // Release capture before opening a menu or calling an external filter.
+            ReleaseCapture();
+            if (activate && PhGetWindowContext(WindowHandle, SHRT_MAX) == context)
             {
-                SetFocus(WindowHandle);
-                PhSetWindowText(WindowHandle, L"");
-                PhSearchUpdateText(WindowHandle, context, FALSE);
-            }
-
-            PhSearchControlButtonRect(context, &context->RegexButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-            {
-                context->RegexButton.Active = !context->RegexButton.Active;
-                PhSetIntegerSetting(context->RegexSetting, context->RegexButton.Active);
-                if (context->RegexButton.Active)
+                if (pressed == &context->ModesButton)
                 {
-                    context->FuzzyButton.Active = FALSE;
-                    PhSetIntegerSetting(context->FuzzySetting, FALSE);
+                    point.x = buttonRect.left;
+                    point.y = buttonRect.bottom;
+                    PhpSearchShowMenu(WindowHandle, context, point, TRUE);
                 }
-                PhSearchUpdateText(WindowHandle, context, TRUE);
+                else
+                    PhpSearchActivateButton(WindowHandle, context, pressed);
             }
-
-            PhSearchControlButtonRect(context, &context->CaseButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-            {
-                context->CaseButton.Active = !context->CaseButton.Active;
-                PhSetIntegerSetting(context->CaseSetting, context->CaseButton.Active);
-                PhSearchUpdateText(WindowHandle, context, TRUE);
-            }
-
-            PhSearchControlButtonRect(context, &context->FuzzyButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-            {
-                context->FuzzyButton.Active = !context->FuzzyButton.Active;
-                PhSetIntegerSetting(context->FuzzySetting, context->FuzzyButton.Active);
-                if (context->FuzzyButton.Active)
-                {
-                    context->RegexButton.Active = FALSE;
-                    PhSetIntegerSetting(context->RegexSetting, FALSE);
-                }
-                PhSearchUpdateText(WindowHandle, context, TRUE);
-            }
-
-            PhSearchControlButtonRect(context, &context->NegateButton, &windowRect, &buttonRect);
-            if (PhPtInRect(&buttonRect, &windowPoint))
-            {
-                context->NegateButton.Active = !context->NegateButton.Active;
-                PhSearchUpdateText(WindowHandle, context, TRUE);
-            }
-
-            if (GetCapture() == WindowHandle)
-            {
-                context->SearchButton.Pushed = FALSE;
-                context->RegexButton.Pushed = FALSE;
-                context->CaseButton.Pushed = FALSE;
-                context->FuzzyButton.Pushed = FALSE;
-                context->NegateButton.Pushed = FALSE;
-                ReleaseCapture();
-            }
-
-            RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+            return 0;
         }
         break;
     case WM_CAPTURECHANGED:
+        if (context->PressedButton)
         {
-            // Capture can be lost without a button-up (menus, modal dialogs);
-            // clear the pushed state so the buttons don't stay painted down.
-            context->SearchButton.Pushed = FALSE;
-            context->RegexButton.Pushed = FALSE;
-            context->CaseButton.Pushed = FALSE;
-            context->FuzzyButton.Pushed = FALSE;
-            context->NegateButton.Pushed = FALSE;
-
+            context->PressedButton = NULL;
             if (context->TooltipHandle)
                 SendMessage(context->TooltipHandle, TTM_ACTIVATE, TRUE, 0);
-
             RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
         }
         break;
     case WM_CONTEXTMENU:
         {
-            POINT windowPoint;
-            PPH_EMENU menu;
-            PPH_EMENU item;
-            ULONG selStart;
-            ULONG selEnd;
-
-            windowPoint.x = GET_X_LPARAM(lParam);
-            windowPoint.y = GET_Y_LPARAM(lParam);
-
-            CallWindowProc(oldWndProc, WindowHandle, EM_GETSEL, (WPARAM)&selStart, (LPARAM)&selEnd);
-
-            menu = PhCreateEMenu();
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"Undo"), NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"Cut"), NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, PhLocalizeString(L"Copy"), NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 4, PhLocalizeString(L"Paste"), NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 5, PhLocalizeString(L"Delete"), NULL, NULL), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-            PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 6, PhLocalizeString(L"Select All"), NULL, NULL), ULONG_MAX);
-
-            if (selStart == selEnd)
-            {
-                PhEnableEMenuItem(menu, 2, FALSE);
-                PhEnableEMenuItem(menu, 3, FALSE);
-                PhEnableEMenuItem(menu, 6, FALSE);
-            }
-
-            item = PhShowEMenu(
-                menu,
-                WindowHandle,
-                PH_EMENU_SHOW_SEND_COMMAND | PH_EMENU_SHOW_LEFTRIGHT,
-                PH_ALIGN_LEFT | PH_ALIGN_TOP,
-                windowPoint.x,
-                windowPoint.y
-                );
-
-            if (item)
-            {
-                PPH_STRING text = PhGetWindowText(WindowHandle);
-
-                switch (item->Id)
-                {
-                    case 1:
-                        {
-                            CallWindowProc(oldWndProc, WindowHandle, EM_UNDO, 0, 0);
-                            PhSearchUpdateText(WindowHandle, context, FALSE);
-                        }
-                        break;
-                    case 2:
-                        {
-                            PPH_STRING selectedText = PH_AUTO(PhSubstring(text, selStart, selEnd - selStart));
-                            PPH_STRING startText = PH_AUTO(PhSubstring(text, 0, selStart));
-                            PPH_STRING endText = PH_AUTO(PhSubstring(text, selEnd, text->Length / sizeof(WCHAR) - selEnd));
-                            PPH_STRING newText = PH_AUTO(PhConcatStringRef2(&startText->sr, &endText->sr));
-                            PhSetClipboardString(WindowHandle, &selectedText->sr);
-                            PhSetWindowText(WindowHandle, newText->Buffer);
-                            PhSearchUpdateText(WindowHandle, context, FALSE);
-                        }
-                        break;
-                    case 3:
-                        {
-                            PPH_STRING selectedText = PH_AUTO(PhSubstring(text, selStart, selEnd - selStart));
-                            PhSetClipboardString(WindowHandle, &selectedText->sr);
-                        }
-                        break;
-                    case 4:
-                        {
-                            PPH_STRING clipText = PH_AUTO(PhGetClipboardString(WindowHandle));
-                            PPH_STRING startText = PH_AUTO(PhSubstring(text, 0, selStart));
-                            PPH_STRING endText = PH_AUTO(PhSubstring(text, selEnd, text->Length / sizeof(WCHAR) - selEnd));
-                            PPH_STRING newText = PH_AUTO(PhConcatStringRef3(&startText->sr, &clipText->sr, &endText->sr));
-                            PhSetWindowText(WindowHandle, newText->Buffer);
-                            PhSearchUpdateText(WindowHandle, context, FALSE);
-                        }
-                        break;
-                    case 5:
-                        {
-                            PPH_STRING startText = PH_AUTO(PhSubstring(text, 0, selStart));
-                            PPH_STRING endText = PH_AUTO(PhSubstring(text, selEnd, text->Length / sizeof(WCHAR) - selEnd));
-                            PPH_STRING newText = PH_AUTO(PhConcatStringRef2(&startText->sr, &endText->sr));
-                            PhSetWindowText(WindowHandle, newText->Buffer);
-                            PhSearchUpdateText(WindowHandle, context, FALSE);
-                        }
-                        break;
-                    case 6:
-                        {
-                            CallWindowProc(oldWndProc, WindowHandle, EM_SETSEL, 0, -1);
-                        }
-                        break;
-                }
-
-                PhDereferenceObject(text);
-            }
-
-            PhDestroyEMenu(menu);
+            POINT point = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+            PhpSearchShowMenu(WindowHandle, context, point, FALSE);
+            return 0;
         }
-        return FALSE;
     case WM_CUT:
     case WM_CLEAR:
     case WM_PASTE:
     case WM_UNDO:
+    case EM_UNDO:
+    case EM_REPLACESEL:
+    case WM_IME_ENDCOMPOSITION:
     case WM_KEYUP:
     case WM_SETTEXT:
         {
             LRESULT result = CallWindowProc(oldWndProc, WindowHandle, WindowMessage, wParam, lParam);
 
-            PhSearchUpdateText(WindowHandle, context, FALSE);
-
-            RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+            // IME commits, menu commands and direct edits may have no matching key-up.
+            if (PhGetWindowContext(WindowHandle, SHRT_MAX) == context &&
+                PhSearchUpdateText(WindowHandle, context, FALSE))
+            {
+                RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+            }
 
             return result;
         }
@@ -1581,8 +1492,7 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
             context->WindowFocus = TRUE;
             context->PreviousFocusWindowHandle = (HWND)wParam;
 
-            //RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
-            PhInvalidateRect(WindowHandle, NULL, FALSE);
+            RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
         }
         break;
     case WM_KILLFOCUS:
@@ -1608,151 +1518,45 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
         break;
     case WM_MOUSEMOVE:
     case WM_NCMOUSEMOVE:
-        {
-            POINT windowPoint;
-            RECT windowRect;
-            RECT buttonRect;
-            BOOLEAN wasHot;
-            BOOLEAN oldHot;
-            BOOLEAN oldSearchHot;
-            BOOLEAN oldRegexHot;
-            BOOLEAN oldCaseHot;
-            BOOLEAN oldFuzzyHot;
-            BOOLEAN oldNegateHot;
-
-            if (!PhGetMessagePos(&windowPoint))
-                break;
-            if (!PhGetWindowRect(WindowHandle, &windowRect))
-                break;
-
-            oldHot = !!context->Hot;
-            oldSearchHot = !!context->SearchButton.Hot;
-            oldRegexHot = !!context->RegexButton.Hot;
-            oldCaseHot = !!context->CaseButton.Hot;
-            oldFuzzyHot = !!context->FuzzyButton.Hot;
-            oldNegateHot = !!context->NegateButton.Hot;
-
-            context->Hot = PhPtInRect(&windowRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->RegexButton, &windowRect, &buttonRect);
-            wasHot = !!context->RegexButton.Hot;
-            context->RegexButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            // Note: Only (re)pop the tooltip on the hot-state transition. Calling TTM_POPUP on
-            // every WM_MOUSEMOVE while already hot causes the tooltip to flicker. (dmex)
-            if (context->RegexButton.Hot && !wasHot)
-            {
-                PhSearchControlCreateTooltip(context, WindowHandle, &buttonRect, L"Regular Expression");
-            }
-
-            PhSearchControlButtonRect(context, &context->CaseButton, &windowRect, &buttonRect);
-            wasHot = !!context->CaseButton.Hot;
-            context->CaseButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            if (context->CaseButton.Hot && !wasHot)
-            {
-                PhSearchControlCreateTooltip(context, WindowHandle, &buttonRect, L"Match Case");
-            }
-
-            PhSearchControlButtonRect(context, &context->FuzzyButton, &windowRect, &buttonRect);
-            wasHot = !!context->FuzzyButton.Hot;
-            context->FuzzyButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            if (context->FuzzyButton.Hot && !wasHot)
-            {
-                PhSearchControlCreateTooltip(context, WindowHandle, &buttonRect, L"Fuzzy Match");
-            }
-
-            PhSearchControlButtonRect(context, &context->NegateButton, &windowRect, &buttonRect);
-            wasHot = !!context->NegateButton.Hot;
-            context->NegateButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            if (context->NegateButton.Hot && !wasHot)
-            {
-                PhSearchControlCreateTooltip(context, WindowHandle, &buttonRect, (PWSTR)PhLocalizeString(L"Exclude Matches"));
-            }
-
-            PhSearchControlButtonRect(context, &context->SearchButton, &windowRect, &buttonRect);
-            wasHot = !!context->SearchButton.Hot;
-            context->SearchButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            if (context->SearchButton.Hot && !wasHot)
-            {
-                PhSearchControlCreateTooltip(context, WindowHandle, &buttonRect, L"Clear Search");
-            }
-
-            // Check that the mouse is within the inserted button.
-            if (!context->HotTrack)
-            {
-                TRACKMOUSEEVENT trackMouseEvent;
-                trackMouseEvent.cbSize = sizeof(TRACKMOUSEEVENT);
-                trackMouseEvent.dwFlags = TME_LEAVE | TME_NONCLIENT;
-                trackMouseEvent.hwndTrack = WindowHandle;
-                trackMouseEvent.dwHoverTime = 0;
-
-                context->HotTrack = TRUE;
-
-                TrackMouseEvent(&trackMouseEvent);
-            }
-
-            // Note: The buttons are painted in the non-client area, so the frame must be
-            // invalidated for the hot state to become visible. Only redraw on the hot-state
-            // transition since WM_MOUSEMOVE is generated for every mouse movement. (dmex)
-            if (oldHot != !!context->Hot ||
-                oldSearchHot != !!context->SearchButton.Hot ||
-                oldRegexHot != !!context->RegexButton.Hot ||
-                oldCaseHot != !!context->CaseButton.Hot ||
-                oldFuzzyHot != !!context->FuzzyButton.Hot ||
-                oldNegateHot != !!context->NegateButton.Hot)
-            {
-                RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
-            }
-        }
-        break;
     case WM_MOUSELEAVE:
     case WM_NCMOUSELEAVE:
         {
-            POINT windowPoint;
-            RECT windowRect;
-            RECT buttonRect;
+            BOOLEAN leaving = WindowMessage == WM_MOUSELEAVE || WindowMessage == WM_NCMOUSELEAVE;
+            POINT point;
+            RECT rect;
+            RECT buttonRect = { 0 };
+            BOOLEAN hot;
+            PPH_SEARCHCONTROL_BUTTON button;
 
-            context->HotTrack = FALSE;
-
-            if (!PhGetMessagePos(&windowPoint))
+            if (leaving)
+                context->HotTrack = FALSE;
+            if (!PhGetMessagePos(&point) || !PhGetWindowRect(WindowHandle, &rect))
                 break;
-            if (!PhGetWindowRect(WindowHandle, &windowRect))
-                break;
 
-            // Note: The cursor can still be inside our window rect while over another window
-            // that overlaps the edit control (e.g. a child/sibling window). Only treat the
-            // control as hot when it's actually the window under the cursor. (dmex)
-            if (WindowFromPoint(windowPoint) != WindowHandle)
+            hot = PhPtInRect(&rect, &point) && (!leaving || WindowFromPoint(point) == WindowHandle);
+            button = hot ? PhpSearchHitTest(context, &rect, &point, &buttonRect) : NULL;
+
+            if (!context->HotTrack && !leaving)
             {
-                windowPoint.x = LONG_MIN;
-                windowPoint.y = LONG_MIN;
+                TRACKMOUSEEVENT track = { sizeof(TRACKMOUSEEVENT), TME_LEAVE, WindowHandle, 0 };
+
+                if (WindowMessage == WM_NCMOUSEMOVE)
+                    track.dwFlags |= TME_NONCLIENT;
+                context->HotTrack = !!TrackMouseEvent(&track);
             }
 
-            context->Hot = PhPtInRect(&windowRect, &windowPoint);
+            if (context->HotButton != button || context->Hot != hot)
+            {
+                context->Hot = hot;
+                context->HotButton = button;
 
-            PhSearchControlButtonRect(context, &context->SearchButton, &windowRect, &buttonRect);
-            context->SearchButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
+                if (button && !context->PressedButton)
+                    PhSearchControlCreateTooltip(context, WindowHandle, &buttonRect, PhpSearchButtonHint(context, button));
+                else if (context->TooltipHandle)
+                    SendMessage(context->TooltipHandle, TTM_POP, 0, 0);
 
-            PhSearchControlButtonRect(context, &context->RegexButton, &windowRect, &buttonRect);
-            context->RegexButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->CaseButton, &windowRect, &buttonRect);
-            context->CaseButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->FuzzyButton, &windowRect, &buttonRect);
-            context->FuzzyButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            PhSearchControlButtonRect(context, &context->NegateButton, &windowRect, &buttonRect);
-            context->NegateButton.Hot = PhPtInRect(&buttonRect, &windowPoint);
-
-            if (context->TooltipHandle)
-                SendMessage(context->TooltipHandle, TTM_POP, 0, 0);
-
-            RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+                RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+            }
         }
         break;
     case WM_PAINT:
@@ -1763,77 +1567,55 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
         break;
     case WM_KEYDOWN:
         {
-            // Delete previous word for ctrl+backspace (thanks to Katayama Hirofumi MZ) (modified) (dmex)
-            if (wParam == VK_BACK && GetAsyncKeyState(VK_CONTROL) < 0)
+            if (wParam == VK_BACK && GetKeyState(VK_CONTROL) < 0 && !(PhGetWindowStyle(WindowHandle) & ES_READONLY))
             {
-                LONG textStart = 0;
-                LONG textEnd = 0;
-                LONG textLength;
+                ULONG start = 0;
+                ULONG end = 0;
 
-                textLength = (LONG)CallWindowProc(oldWndProc, WindowHandle, WM_GETTEXTLENGTH, 0, 0);
-                CallWindowProc(oldWndProc, WindowHandle, EM_GETSEL, (WPARAM)&textStart, (LPARAM)&textEnd);
-
-                if (textLength > 0 && textStart == textEnd)
+                CallWindowProc(oldWndProc, WindowHandle, EM_GETSEL, (WPARAM)&start, (LPARAM)&end);
+                if (start == end && start)
                 {
-                    ULONG textBufferLength;
-                    ULONG textBufferSize;
-                    PWSTR textBuffer;
+                    PPH_STRING text = PhGetWindowText(WindowHandle);
 
-                    if (!NT_SUCCESS(RtlULongAdd((ULONG)textLength, 1, &textBufferLength)))
-                        break;
-                    if (!NT_SUCCESS(RtlULongMult(textBufferLength, sizeof(WCHAR), &textBufferSize)))
-                        break;
-
-                    textBuffer = PhAllocate(textBufferSize);
-
-                    if (!NT_SUCCESS(PhGetWindowTextToBuffer(WindowHandle, 0, textBuffer, textBufferLength, &textBufferLength)))
+                    if (text && end <= text->Length / sizeof(WCHAR))
                     {
-                        PhFree(textBuffer);
-                        break;
+                        while (start && iswspace(text->Buffer[start - 1]))
+                            start--;
+                        while (start && !iswspace(text->Buffer[start - 1]))
+                            start--;
                     }
-
-                    for (; 0 < textStart; --textStart)
-                    {
-                        if (textBuffer[textStart - 1] == L' ' && iswalnum(textBuffer[textStart]))
-                        {
-                            CallWindowProc(oldWndProc, WindowHandle, EM_SETSEL, textStart, textEnd);
-                            CallWindowProc(oldWndProc, WindowHandle, EM_REPLACESEL, TRUE, (LPARAM)L"");
-                            PhFree(textBuffer);
-                            return 1;
-                        }
-                    }
-
-                    if (textStart == 0)
-                    {
-                        PhSetWindowText(WindowHandle, L"");
-                        PhSearchUpdateText(WindowHandle, context, FALSE);
-                        PhFree(textBuffer);
-                        return 1;
-                    }
-
-                    PhFree(textBuffer);
+                    PhClearReference(&text);
                 }
-            }
-            // Clear search and restore focus for esc key
-            else if (wParam == VK_ESCAPE)
-            {
-                PhSetWindowText(WindowHandle, L"");
-                PhSearchUpdateText(WindowHandle, context, FALSE);
-                PhSearchRestoreFocus(context);
+
+                if (start < end)
+                {
+                    CallWindowProc(oldWndProc, WindowHandle, EM_SETSEL, start, end);
+                    SendMessage(WindowHandle, EM_REPLACESEL, TRUE, (LPARAM)L"");
+                }
                 return 1;
             }
-            // Up/down arrows will just restore previous focus without clearing search
-            else if (wParam == VK_DOWN || wParam == VK_UP)
+            else if (wParam == VK_ESCAPE || wParam == VK_UP || wParam == VK_DOWN)
             {
-                PhSearchRestoreFocus(context);
-                return 1;
+                HWND target = PhpSearchPreviousFocus(context, WindowHandle);
+
+                if (wParam == VK_ESCAPE && !(PhGetWindowStyle(WindowHandle) & ES_READONLY) && GetWindowTextLength(WindowHandle))
+                    PhSetWindowText(WindowHandle, L"");
+
+                if (GetFocus() == WindowHandle && target && PhGetWindowContext(WindowHandle, SHRT_MAX) == context &&
+                    PhpSearchPreviousFocus(context, WindowHandle) == target)
+                {
+                    context->PreviousFocusWindowHandle = NULL;
+                    SetFocus(target);
+                }
+                if (target || wParam == VK_ESCAPE)
+                    return 1;
             }
         }
         break;
     case WM_CHAR:
         {
-            // Delete previous word for ctrl+backspace (dmex)
-            if (wParam == VK_F16 && GetAsyncKeyState(VK_CONTROL) < 0)
+            // Ctrl+Backspace was handled in WM_KEYDOWN.
+            if (wParam == L'\x7f' && GetKeyState(VK_CONTROL) < 0)
                 return 1;
         }
         break;
@@ -1843,7 +1625,8 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
             // otherwise let the dialog manager translate it to IDCANCEL. (dmex)
             if (wParam == VK_ESCAPE && lParam && ((MSG*)lParam)->message == WM_KEYDOWN)
             {
-                if (GetWindowTextLength(WindowHandle) != 0 || context->PreviousFocusWindowHandle)
+                if ((!(PhGetWindowStyle(WindowHandle) & ES_READONLY) && GetWindowTextLength(WindowHandle)) ||
+                    PhpSearchPreviousFocus(context, WindowHandle))
                     return DLGC_WANTMESSAGE;
             }
         }
@@ -1852,9 +1635,7 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
         {
             PWSTR text = (PWSTR)lParam;
 
-            PhMoveReference(&context->CueBannerText, PhCreateString(text));
-
-            //RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
+            PhMoveReference(&context->CueBannerText, text ? PhCreateString(text) : NULL);
             PhInvalidateRect(WindowHandle, NULL, FALSE);
         }
         return TRUE;

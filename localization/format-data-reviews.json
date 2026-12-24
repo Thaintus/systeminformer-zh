@@ -67,15 +67,7 @@
   {
     "file": "SystemInformer/procrec.c",
     "category": "technical-notation",
-    "reason": "FULL is the token elevation marker appended to raw command/process details.",
-    "literals": [
-      "[FULL] %s\r\n"
-    ]
-  },
-  {
-    "file": "SystemInformer/prpggen.c",
-    "category": "technical-notation",
-    "reason": "FULL is the token elevation marker appended to raw command/process details.",
+    "reason": "The shared command-line viewer uses [FULL] for the unmodified command line after its numbered arguments. Preserve this marker when copying details from either process dialog.",
     "literals": [
       "[FULL] %s\r\n"
     ]

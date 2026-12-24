@@ -457,7 +457,7 @@ NTSTATUS CALLBACK SetupUninstallBuild(
     // Show the uninstall completed page.
     //
 
-    SetupSetProgressText(Context, L"Uninstall complete.", NULL);
+    SetupSetProgressText(Context, PhLocalizeString(L"Uninstall complete."), NULL);
     SetupSetProgressValue(Context, 100);
     Context->SetupProgressActive = FALSE;
     PostMessage(Context->DialogHandle, SETUP_SHOWUNINSTALLFINAL, 0, 0);
@@ -468,7 +468,7 @@ NTSTATUS CALLBACK SetupUninstallBuild(
     //
 
 CleanupExit:
-    SetupSetProgressText(Context, L"Uninstall failed.", NULL);
+    SetupSetProgressText(Context, PhLocalizeString(L"Uninstall failed."), NULL);
     Context->SetupProgressActive = FALSE;
     PostMessage(Context->DialogHandle, SETUP_SHOWUNINSTALLERROR, 0, 0);
     return Context->LastStatus;

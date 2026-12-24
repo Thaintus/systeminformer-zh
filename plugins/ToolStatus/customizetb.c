@@ -63,39 +63,8 @@ VOID CustomizeInsertToolbarButton(
     button.fsState = TBSTATE_ENABLED;
     button.iString = (INT_PTR)(PVOID)ToolbarGetText(ItemContext->IdCommand);
 
-    if (ItemContext->IsSeparator)
-    {
-        button.fsStyle = BTNS_SEP;
-    }
-    else
-    {
-        switch (DisplayStyle)
-        {
-        case TOOLBAR_DISPLAY_STYLE_IMAGEONLY:
-            button.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE;
-            break;
-        case TOOLBAR_DISPLAY_STYLE_SELECTIVETEXT:
-            {
-                switch (button.idCommand)
-                {
-                case PHAPP_ID_VIEW_REFRESH:
-                case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
-                case PHAPP_ID_HACKER_OPTIONS:
-                case PHAPP_ID_HACKER_FINDHANDLESORDLLS:
-                case PHAPP_ID_VIEW_SYSTEMINFORMATION:
-                    button.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT;
-                    break;
-                default:
-                    button.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE;
-                    break;
-                }
-            }
-            break;
-        case TOOLBAR_DISPLAY_STYLE_ALLTEXT:
-            button.fsStyle = BTNS_BUTTON | BTNS_AUTOSIZE | BTNS_SHOWTEXT;
-            break;
-        }
-    }
+    // ToolbarUpdateRefreshState applies the same text, state and dropdown style as initial load.
+    button.fsStyle = ItemContext->IsSeparator ? BTNS_SEP : BTNS_BUTTON | BTNS_AUTOSIZE;
 
     SendMessage(ToolBarHandle, TB_INSERTBUTTON, Index, (LPARAM)&button);
     ToolbarUpdateRefreshState();
@@ -361,6 +330,9 @@ VOID CustomizeLoadToolbarSettings(
         ToolStatusConfig.ModernIcons ? BST_CHECKED : BST_UNCHECKED);
     Button_SetCheck(GetDlgItem(Context->WindowHandle, IDC_ENABLE_AUTOHIDE_MENU),
         ToolStatusConfig.AutoHideMenu ? BST_CHECKED : BST_UNCHECKED);
+#if TOOLSTATUS_ENABLE_MENUBAR
+    EnableWindow(GetDlgItem(Context->WindowHandle, IDC_ENABLE_AUTOHIDE_MENU), !MenuBarHandle);
+#endif
 
     if (!ToolStatusConfig.SearchBoxEnabled)
     {
@@ -937,8 +909,8 @@ INT_PTR CALLBACK CustomizeToolbarDialogProc(
 
             PhCenterWindow(WindowHandle, GetParent(WindowHandle));
 
-            ListBox_SetItemHeight(context->AvailableListHandle, 0, context->CXWidth + 6); // BitmapHeight
-            ListBox_SetItemHeight(context->CurrentListHandle, 0, context->CXWidth + 6); // BitmapHeight
+            ListBox_SetItemHeight(context->AvailableListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
+            ListBox_SetItemHeight(context->CurrentListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
 
             context->DragListMessage = RegisterWindowMessage(DRAGLISTMSGSTRING);
             context->DragItemIndex = LB_ERR;
@@ -985,8 +957,8 @@ INT_PTR CALLBACK CustomizeToolbarDialogProc(
             if (context->FontHandle) DeleteFont(context->FontHandle);
             context->FontHandle = PhCreateIconTitleFont(context->WindowDpi);
             context->CXWidth = PhScaleToDisplay(16, context->WindowDpi);
-            ListBox_SetItemHeight(context->AvailableListHandle, 0, context->CXWidth + 6); // BitmapHeight
-            ListBox_SetItemHeight(context->CurrentListHandle, 0, context->CXWidth + 6); // BitmapHeight
+            ListBox_SetItemHeight(context->AvailableListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
+            ListBox_SetItemHeight(context->CurrentListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
 
             {
                 LONG dpi = SystemInformer_GetWindowDpi();
@@ -1246,11 +1218,10 @@ INT_PTR CALLBACK CustomizeToolbarDialogProc(
                 {
                     if (GET_WM_COMMAND_CMD(wParam, lParam) == BN_CLICKED)
                     {
-                        ToolStatusConfig.AutoHideMenu = !ToolStatusConfig.AutoHideMenu;
+                        TOOLSTATUS_CONFIG config = ToolStatusConfig;
 
-                        PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-                        ToolStatusApplyMainMenuVisibility(MainWindowHandle);
+                        config.AutoHideMenu = Button_GetCheck(GET_WM_COMMAND_HWND(wParam, lParam)) == BST_CHECKED;
+                        ToolbarApplyConfig(config);
                     }
                 }
                 break;

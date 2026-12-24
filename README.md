@@ -2,7 +2,7 @@
 
 <p align="center">
     <a href="https://systeminformer.com">
-        <img src="https://github.com/winsiderss/systeminformer/raw/master/SystemInformer/resources/systeminformer-128x128.png"/>
+        <img src="SystemInformer/resources/systeminformer-128x128.png" alt="System Informer"/>
     </a>
     <h1 align="center">System Informer</h1>
     <h5 align="center">A free, powerful, multi-purpose tool that helps you monitor system resources, debug software and detect malware.</h5>

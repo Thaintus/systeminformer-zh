@@ -25,7 +25,6 @@ BOOLEAN EnableThemeSupport = FALSE;
 BOOLEAN IsWindowSizeMove = FALSE;
 BOOLEAN IsWindowMinimized = FALSE;
 BOOLEAN IsWindowMaximized = FALSE;
-BOOLEAN IconSingleClick = FALSE;
 BOOLEAN EnableAvxSupport = FALSE;
 BOOLEAN EnableGraphMaxScale = FALSE;
 BOOLEAN RestoreRowAfterSearch = FALSE;
@@ -43,9 +42,8 @@ HWND MainWindowHandle = NULL;
 HMENU MainMenu = NULL;
 HACCEL AcceleratorTable = NULL;
 ULONG_PTR SearchMatchHandle = 0;
-ULONG RestoreSearchSelectedProcessId = ULONG_MAX;
-PPH_TREENEW_NODE RestoreSearchSelectedNode = NULL;
-HWND RestoreSearchTreeHandle = NULL;
+static ULONG RestoreSearchSelectedProcessId = ULONG_MAX;
+static LARGE_INTEGER RestoreSearchProcessTime;
 PH_PLUGIN_SYSTEM_STATISTICS SystemStatistics = { 0 };
 PPH_TN_FILTER_ENTRY ProcessTreeFilterEntry = NULL;
 PPH_TN_FILTER_ENTRY ServiceTreeFilterEntry = NULL;
@@ -146,6 +144,54 @@ HWND GetCurrentTreeNewHandle(
     return GetTabIndexTreeNewHandle(SelectedTabIndex);
 }
 
+static BOOLEAN AttachMainMenu(
+    _In_ HWND WindowHandle
+    )
+{
+    if (!MainMenu)
+        return FALSE;
+
+    // The window theme can change while the menu is detached.
+    PhInitializeWindowThemeMainMenu(MainMenu);
+    if (!SetMenu(WindowHandle, MainMenu))
+        return FALSE;
+
+    DrawMenuBar(WindowHandle);
+    return TRUE;
+}
+
+static BOOLEAN IsMainMenuAccelerator(
+    _In_ WCHAR Character
+    )
+{
+    LONG count = GetMenuItemCount(MainMenu);
+    WCHAR key = PhDowncaseUnicodeChar(Character);
+
+    // Check the localized captions. A doubled ampersand is a literal.
+    for (LONG i = 0; i < count; i++)
+    {
+        WCHAR text[128];
+        MENUITEMINFO info = { sizeof(MENUITEMINFO), MIIM_STRING };
+
+        info.dwTypeData = text;
+        info.cch = RTL_NUMBER_OF(text);
+        if (!GetMenuItemInfo(MainMenu, i, TRUE, &info))
+            continue;
+
+        for (ULONG j = 0; j + 1 < info.cch; j++)
+        {
+            if (text[j] != L'&')
+                continue;
+
+            j++;
+            if (text[j] != L'&' && PhDowncaseUnicodeChar(text[j]) == key)
+                return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
 VOID ToolStatusApplyMainMenuVisibility(
     _In_ HWND WindowHandle
     )
@@ -168,62 +214,125 @@ VOID ToolStatusApplyMainMenuVisibility(
     }
     else if (!GetMenu(WindowHandle))
     {
-        SetMenu(WindowHandle, MainMenu);
-        DrawMenuBar(WindowHandle);
+        AttachMainMenu(WindowHandle);
     }
 }
 
-#if TOOLSTATUS_ENABLE_MENUBAR
-static VOID ToggleMenuBar(
-    _In_ HWND WindowHandle
+static BOOLEAN ToolbarMenuVisible(
+    VOID
     )
 {
-    ULONG toolbarIndex;
-
-    ReBarSaveLayoutSettings();
-
-    ToolStatusConfig.EnableMenuBar = !ToolStatusConfig.EnableMenuBar;
-
-    PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-    if (ToolStatusConfig.EnableMenuBar)
-    {
-        if (ToolStatusConfig.ToolBarEnabled && MainMenu && !MenuBarHandle)
-        {
-            if (!RebarHandle)
-                RebarCreate();
-
-            MenuBarCreate();
-        }
-
-        MenuBarApplySettings();
-    }
-    else
-    {
-        ULONG bandStyle;
-
-        RebarBandRemove(REBAR_BAND_ID_MENUBAR);
-        MenuBarDestroy();
-
-        toolbarIndex = RebarBandToIndex(REBAR_BAND_ID_TOOLBAR);
-
-        if (toolbarIndex != ULONG_MAX && RebarGetBandIndexStyle(toolbarIndex, &bandStyle))
-        {
-            ClearFlag(bandStyle, RBBS_BREAK);
-            RebarSetBandIndexStyle(toolbarIndex, bandStyle);
-        }
-    }
-
-    ReBarLoadLayoutSettings();
-
-    if (ToolStatusConfig.EnableMenuBar)
-        MenuBarApplySettings();
-
-    ToolStatusApplyMainMenuVisibility(WindowHandle);
-    ReBarSaveLayoutSettings();
-    InvalidateMainWindowLayout();
-}
+#if TOOLSTATUS_ENABLE_MENUBAR
+    return MenuBarHandle != NULL;
+#else
+    return FALSE;
 #endif
+}
+
+static VOID AddToolbarMenuItems(
+    _In_ PPH_EMENU Menu
+    )
+{
+    PPH_EMENU_ITEM graphs;
+    ULONG disabled = ToolStatusConfig.ToolBarEnabled ? 0 : PH_EMENU_DISABLED;
+
+    PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance,
+        ToolStatusConfig.ToolBarEnabled ? PH_EMENU_CHECKED : 0, COMMAND_ID_ENABLE_TOOLBAR, PhLocalizeString(L"Enable toolbar"), NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance,
+        ToolStatusConfig.StatusBarEnabled ? PH_EMENU_CHECKED : 0, COMMAND_ID_ENABLE_STATUSBAR, PhLocalizeString(L"Enable status bar"), NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuSeparator(), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance,
+        disabled | (ToolStatusConfig.SearchBoxEnabled ? PH_EMENU_CHECKED : 0), COMMAND_ID_ENABLE_SEARCHBOX, PhLocalizeString(L"Search box"), NULL), ULONG_MAX);
+    graphs = PhCreateEMenuItem(disabled, 0, PhLocalizeString(L"Graphs"), NULL, NULL);
+    ToolbarGraphCreatePluginMenu(graphs, COMMAND_ID_GRAPHS_CUSTOMIZE);
+    PhInsertEMenuItem(Menu, graphs, ULONG_MAX);
+#if TOOLSTATUS_ENABLE_MENUBAR
+    PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance,
+        disabled | (ToolStatusConfig.EnableMenuBar ? PH_EMENU_CHECKED : 0), COMMAND_ID_ENABLE_MENUBAR, PhLocalizeString(L"Enable toolbar menu bar"), NULL), ULONG_MAX);
+#endif
+    PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance,
+        (ToolbarMenuVisible() ? PH_EMENU_DISABLED : 0) | (ToolStatusConfig.AutoHideMenu ? PH_EMENU_CHECKED : 0),
+        COMMAND_ID_ENABLE_MENU, PhLocalizeString(L"Main menu (auto-hide)"), NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuSeparator(), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance,
+        disabled | (ToolStatusConfig.ToolBarLocked ? PH_EMENU_CHECKED : 0), COMMAND_ID_TOOLBAR_LOCKUNLOCK, PhLocalizeString(L"Lock the toolbar"), NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance, disabled, COMMAND_ID_TOOLBAR_CUSTOMIZE, PhLocalizeString(L"Customize..."), NULL), ULONG_MAX);
+}
+
+static NTSTATUS NTAPI InvokeToolbarCommand(
+    _In_ PVOID Parameter
+    )
+{
+    TOOLSTATUS_CONFIG config = ToolStatusConfig;
+
+    switch (PtrToUlong(Parameter))
+    {
+    case COMMAND_ID_ENABLE_TOOLBAR:
+        config.ToolBarEnabled = !config.ToolBarEnabled;
+        break;
+    case COMMAND_ID_ENABLE_STATUSBAR:
+        config.StatusBarEnabled = !config.StatusBarEnabled;
+        break;
+    case COMMAND_ID_ENABLE_MENU:
+        config.AutoHideMenu = !config.AutoHideMenu;
+        break;
+    case COMMAND_ID_ENABLE_SEARCHBOX:
+        config.SearchBoxEnabled = !config.SearchBoxEnabled;
+        break;
+#if TOOLSTATUS_ENABLE_MENUBAR
+    case COMMAND_ID_ENABLE_MENUBAR:
+        config.EnableMenuBar = !config.EnableMenuBar;
+        break;
+#endif
+    case COMMAND_ID_TOOLBAR_LOCKUNLOCK:
+        {
+            ULONG count;
+
+            if (!RebarHandle || !RebarGetBandCount(&count))
+                return STATUS_INVALID_PARAMETER;
+
+            config.ToolBarLocked = !config.ToolBarLocked;
+            SendMessage(RebarHandle, WM_SETREDRAW, FALSE, 0);
+            for (ULONG i = 0; i < count; i++)
+            {
+                ULONG style;
+
+                if (!RebarGetBandIndexStyle(i, &style))
+                    continue;
+
+                // Toggling GRIPPERALWAYS makes the rebar recalculate its padding.
+                RebarSetBandIndexStyle(i, style | RBBS_GRIPPERALWAYS);
+                ClearFlag(style, RBBS_GRIPPERALWAYS | RBBS_NOGRIPPER);
+                if (config.ToolBarLocked)
+                    SetFlag(style, RBBS_NOGRIPPER);
+                RebarSetBandIndexStyle(i, style);
+            }
+            SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
+            RedrawWindow(RebarHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN);
+        }
+        break;
+    case COMMAND_ID_TOOLBAR_CUSTOMIZE:
+        ToolBarShowCustomizeDialog(MainWindowHandle);
+        return STATUS_SUCCESS;
+    default:
+        return STATUS_INVALID_PARAMETER;
+    }
+
+    ToolbarApplyConfig(config);
+    return STATUS_SUCCESS;
+}
+
+static VOID HandleToolbarMenuItem(
+    _In_ PPH_PLUGIN_MENU_ITEM Item
+    )
+{
+    // A command can destroy the control that opened this menu. Let its
+    // notification return first. Only the registered graph outlives the menu.
+    if (Item->Id == COMMAND_ID_GRAPHS_CUSTOMIZE)
+        SystemInformer_Invoke(ToolbarUpdateVisibleGraph, Item->Context);
+    else
+        SystemInformer_Invoke(InvokeToolbarCommand, UlongToPtr(Item->Id));
+}
 
 VOID ShowCustomizeMenu(
     _In_ HWND WindowHandle
@@ -231,40 +340,13 @@ VOID ShowCustomizeMenu(
 {
     POINT cursorPos;
     PPH_EMENU menu;
-    PPH_EMENU_ITEM mainMenuItem;
-    PPH_EMENU_ITEM searchMenuItem;
-#if TOOLSTATUS_ENABLE_MENUBAR
-    //PPH_EMENU_ITEM menuBarMenuItem;
-#endif
-    PPH_EMENU_ITEM lockMenuItem;
     PPH_EMENU_ITEM selectedItem;
 
     if (!PhGetMessagePos(&cursorPos))
         return;
 
     menu = PhCreateEMenu();
-    PhInsertEMenuItem(menu, mainMenuItem = PhCreateEMenuItem(0, COMMAND_ID_ENABLE_MENU, PhLocalizeString(L"Main menu (auto-hide)"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, searchMenuItem = PhCreateEMenuItem(0, COMMAND_ID_ENABLE_SEARCHBOX, PhLocalizeString(L"Search box"), NULL, NULL), ULONG_MAX);
-#if TOOLSTATUS_ENABLE_MENUBAR
-    //PhInsertEMenuItem(menu, menuBarMenuItem = PhCreateEMenuItem(0, COMMAND_ID_ENABLE_MENUBAR, L"Menu bar", NULL, NULL), ULONG_MAX);
-#endif
-    PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    ToolbarGraphCreateMenu(menu, COMMAND_ID_GRAPHS_CUSTOMIZE);
-    PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, lockMenuItem = PhCreateEMenuItem(0, COMMAND_ID_TOOLBAR_LOCKUNLOCK, PhLocalizeString(L"Lock the toolbar"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, COMMAND_ID_TOOLBAR_CUSTOMIZE, PhLocalizeString(L"Customize..."), NULL, NULL), ULONG_MAX);
-
-    if (ToolStatusConfig.AutoHideMenu)
-        mainMenuItem->Flags |= PH_EMENU_CHECKED;
-    if (ToolStatusConfig.SearchBoxEnabled)
-        searchMenuItem->Flags |= PH_EMENU_CHECKED;
-#if TOOLSTATUS_ENABLE_MENUBAR
-    //if (ToolStatusConfig.EnableMenuBar)
-    //    menuBarMenuItem->Flags |= PH_EMENU_CHECKED;
-#endif
-    if (ToolStatusConfig.ToolBarLocked)
-        lockMenuItem->Flags |= PH_EMENU_CHECKED;
-
+    AddToolbarMenuItems(menu);
     selectedItem = PhShowEMenu(
         menu,
         WindowHandle,
@@ -274,108 +356,8 @@ VOID ShowCustomizeMenu(
         cursorPos.y
         );
 
-    if (selectedItem && selectedItem->Id != ULONG_MAX)
-    {
-        switch (selectedItem->Id)
-        {
-        case COMMAND_ID_ENABLE_MENU:
-            {
-                ToolStatusConfig.AutoHideMenu = !ToolStatusConfig.AutoHideMenu;
-
-                PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-                ToolStatusApplyMainMenuVisibility(WindowHandle);
-            }
-            break;
-        case COMMAND_ID_ENABLE_SEARCHBOX:
-            {
-                ToolStatusConfig.SearchBoxEnabled = !ToolStatusConfig.SearchBoxEnabled;
-
-                PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-                ToolbarLoadSettings(FALSE);
-                ReBarSaveLayoutSettings();
-
-                if (ToolStatusConfig.SearchBoxEnabled) // && !ToolStatusConfig.SearchAutoFocus)
-                {
-                    // The window focus was reset by Windows while creating child
-                    // windows in ToolbarLoadSettings, so make sure we reset the focus
-                    // otherwise you can't navigate with the keyboard. (dmex)
-                    SetFocus(WindowHandle);
-                }
-            }
-            break;
-#if TOOLSTATUS_ENABLE_MENUBAR
-        case COMMAND_ID_ENABLE_MENUBAR:
-            ToggleMenuBar(WindowHandle);
-            break;
-#endif
-        case COMMAND_ID_TOOLBAR_LOCKUNLOCK:
-            {
-                ULONG bandCount;
-                ULONG bandIndex;
-
-                if (!RebarGetBandCount(&bandCount))
-                    break;
-
-                SendMessage(RebarHandle, WM_SETREDRAW, FALSE, 0);
-
-                for (bandIndex = 0; bandIndex < bandCount; bandIndex++)
-                {
-                    REBARBANDINFO rebarBandInfo =
-                    {
-                        sizeof(REBARBANDINFO),
-                        RBBIM_STYLE
-                    };
-
-                    SendMessage(RebarHandle, RB_GETBANDINFO, bandIndex, (LPARAM)&rebarBandInfo);
-
-                    if (!(rebarBandInfo.fStyle & RBBS_GRIPPERALWAYS))
-                    {
-                        // Removing the RBBS_NOGRIPPER style doesn't remove the gripper padding,
-                        // So we toggle the RBBS_GRIPPERALWAYS style to make the Toolbar remove the padding.
-
-                        SetFlag(rebarBandInfo.fStyle, RBBS_GRIPPERALWAYS);
-
-                        SendMessage(RebarHandle, RB_SETBANDINFO, bandIndex, (LPARAM)&rebarBandInfo);
-
-                        ClearFlag(rebarBandInfo.fStyle, RBBS_GRIPPERALWAYS);
-                    }
-
-                    if (rebarBandInfo.fStyle & RBBS_NOGRIPPER)
-                    {
-                        ClearFlag(rebarBandInfo.fStyle, RBBS_NOGRIPPER);
-                    }
-                    else
-                    {
-                        SetFlag(rebarBandInfo.fStyle, RBBS_NOGRIPPER);
-                    }
-
-                    SendMessage(RebarHandle, RB_SETBANDINFO, bandIndex, (LPARAM)&rebarBandInfo);
-                }
-
-                ToolStatusConfig.ToolBarLocked = !ToolStatusConfig.ToolBarLocked;
-
-                PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-                ToolbarLoadSettings(FALSE);
-
-                SendMessage(RebarHandle, WM_SETREDRAW, TRUE, 0);
-                RedrawWindow(RebarHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN);
-            }
-            break;
-        case COMMAND_ID_TOOLBAR_CUSTOMIZE:
-            {
-                ToolBarShowCustomizeDialog(WindowHandle);
-            }
-            break;
-        case COMMAND_ID_GRAPHS_CUSTOMIZE:
-            {
-                ToolbarUpdateVisibleGraph(selectedItem->Context);
-            }
-            break;
-        }
-    }
+    if (selectedItem && selectedItem->Context)
+        HandleToolbarMenuItem(selectedItem->Context);
 
     PhDestroyEMenu(menu);
 }
@@ -389,6 +371,11 @@ VOID NTAPI TabPageUpdatedCallback(
     LONG tabIndex = PtrToLong(Parameter);
     LONG builtInIndex = -1;
     PPH_MAIN_TAB_PAGE page = SystemInformer_GetTabPage(tabIndex);
+
+    if (page)
+        tabIndex = page->Index;
+    else if (tabIndex == -1)
+        tabIndex = SelectedTabIndex;
 
     SelectedTabIndex = tabIndex;
 
@@ -430,9 +417,6 @@ VOID NTAPI TabPageUpdatedCallback(
         }
         break;
     }
-
-    //if (ToolStatusConfig.SearchAutoFocus)
-    //    SetFocus(SearchboxHandle);
 }
 
 _Function_class_(PH_CALLBACK_FUNCTION)
@@ -449,20 +433,10 @@ VOID NTAPI LayoutPaddingCallback(
         RECT parentRect;
         LONG desiredHeight;
 
-        // Recalculate rows before querying the height. This is required after changing
-        // RBBS_BREAK or a band's child height on a live rebar control.
-        //SendMessage(RebarHandle, WM_SIZE, 0, 0);
-
-        // Ask the rebar for its full computed height. RB_GETBARHEIGHT returns the control's
-        // internal _cy, which the recalc accumulates as the sum of every row's line height
-        // plus the inter-row spacing (cyBottomHeight) and band-border edges. Summing
-        // RB_GETROWHEIGHT per row, or taking the max band bottom, drops that trailing
-        // spacing/edge and under-counts, clipping the last row (the toolbar/searchbox row
-        // once the menu bar pushes them onto a second row). The control's own value is the
-        // authoritative height the parent should size the rebar window to.
+        // Include row gaps and band borders, including the optional menu row.
         desiredHeight = (LONG)SendMessage(RebarHandle, RB_GETBARHEIGHT, 0, 0);
 
-       if (desiredHeight > 0)
+        if (desiredHeight > 0)
             desiredHeight += 1; // Leave room for the bottom row's child border.
 
         // Explicitly resize the rebar window to the computed height so that all rows
@@ -483,85 +457,7 @@ VOID NTAPI LayoutPaddingCallback(
         }
 
         if (PhGetClientRect(RebarHandle, &rebarRect))
-        {
-            // Adjust the PH client area and exclude the rebar height.
             layoutPadding->Padding.top += rebarRect.bottom;
-        }
-
-        // TODO: Replace CCS_TOP with CCS_NOPARENTALIGN and use below code
-        //switch (RebarDisplayLocation)
-        //{
-        //case RebarLocationLeft:
-        //    {
-        //        //x = 0;
-        //        //y = 0;
-        //        //cx = rebarRect.right - rebarRect.left;
-        //        //cy = clientRect.bottom - clientRect.top;
-        //    }
-        //    break;
-        //case RebarLocationTop:
-        //    {
-        //        //x = 0;
-        //        //y = 0;
-        //        //cx = clientRect.right - clientRect.left;
-        //        //cy = clientRect.bottom - clientRect.top;
-        //
-        //        // Adjust the PH client area and exclude the rebar height.
-        //        //layoutPadding->Padding.top += rebarRect.bottom;
-        //    }
-        //    break;
-        //case RebarLocationRight:
-        //    {
-        //        //x = clientRect.right - (rebarRect.right - rebarRect.left);
-        //        //y = 0;
-        //        //cx = rebarRect.right - rebarRect.left;
-        //        //cy = clientRect.bottom - clientRect.top;
-        //    }
-        //    break;
-        //case RebarLocationBottom:
-        //    {
-        //        //x = 0;
-        //        //y = clientRect.bottom - (rebarRect.bottom - rebarRect.top) - (StatusBarEnabled ? rebarRect.bottom + 1 : 0);
-        //        //cx = clientRect.right - clientRect.left;
-        //        //cy = rebarRect.bottom - rebarRect.top;
-        //
-        //        // Adjust the PH client area and exclude the rebar width.
-        //        //layoutPadding->Padding.bottom += rebarRect.bottom;
-        //    }
-        //    break;
-        //}
-        //MoveWindow(RebarHandle, x, y, cx, cy, TRUE);
-
-        //if (SearchBoxDisplayStyle == SearchBoxDisplayAutoHide)
-        //{
-        //    static BOOLEAN isSearchboxVisible = FALSE;
-        //    SIZE idealWidth;
-        //
-        //    // Query the Toolbar ideal width
-        //    SendMessage(ToolBarHandle, TB_GETIDEALSIZE, FALSE, (LPARAM)&idealWidth);
-        //
-        //    // Hide the Searcbox band if the window size is too small...
-        //    if (rebarRect.right > idealWidth.cx)
-        //    {
-        //        if (isSearchboxVisible)
-        //        {
-        //            if (!RebarBandExists(REBAR_BAND_ID_SEARCHBOX))
-        //                RebarBandInsert(REBAR_BAND_ID_SEARCHBOX, SearchboxHandle, 180, 20);
-        //
-        //            isSearchboxVisible = FALSE;
-        //        }
-        //    }
-        //    else
-        //    {
-        //        if (!isSearchboxVisible)
-        //        {
-        //            if (RebarBandExists(REBAR_BAND_ID_SEARCHBOX))
-        //                RebarBandRemove(REBAR_BAND_ID_SEARCHBOX);
-        //
-        //            isSearchboxVisible = TRUE;
-        //        }
-        //    }
-        //}
     }
 
     if (StatusBarHandle && ToolStatusConfig.StatusBarEnabled)
@@ -610,26 +506,17 @@ VOID InvalidateMainWindowLayout(
     MainWindowHookProc(MainWindowHandle, WM_SIZE, 0, 0);
 }
 
-VOID UpdateDpiMetrics(
-    _In_ PVOID InvokeContext
+static NTSTATUS NTAPI UpdateDpiMetrics(
+    _In_opt_ PVOID InvokeContext
     )
 {
-    // Update fonts/sizes for new DPI.
-    ToolbarWindowFont = SystemInformer_GetFont();
+    UNREFERENCED_PARAMETER(InvokeContext);
 
-    //if (RebarHandle)
-    //{
-    //    SetWindowFont(RebarHandle, ToolbarWindowFont, TRUE);
-    //}
+    ToolbarUpdateFont();
 
     if (ToolBarHandle)
     {
         SetWindowFont(ToolBarHandle, ToolbarWindowFont, TRUE);
-    }
-
-    if (SearchboxHandle)
-    {
-        SetWindowFont(SearchboxHandle, ToolbarWindowFont, TRUE);
     }
 
     if (StatusBarHandle)
@@ -638,9 +525,6 @@ VOID UpdateDpiMetrics(
     }
 
     ToolbarLoadSettings(TRUE);
-
-    // Update the command-bar reference geometry for the new DPI.
-    ToolbarUpdateBandSize();
 
     if (RebarHandle)
     {
@@ -662,6 +546,7 @@ VOID UpdateDpiMetrics(
     ToolbarGraphsInitializeDpi();
 
     InvalidateMainWindowLayout();
+    return STATUS_SUCCESS;
 }
 
 VOID UpdateLayoutMetrics(
@@ -721,23 +606,19 @@ BOOLEAN NTAPI MessageLoopFilter(
         }
 #endif
 
-        if (TranslateAccelerator(MainWindowHandle, AcceleratorTable, Message))
+        // The plugin owns plain Tab only while the search edit is focused.
+        if (SearchboxHandle && (Message->wParam != VK_TAB || GetFocus() == SearchboxHandle) &&
+            TranslateAccelerator(MainWindowHandle, AcceleratorTable, Message))
             return TRUE;
 
-        if (Message->message == WM_SYSCHAR && !ToolStatusConfig.EnableMenuBar && ToolStatusConfig.AutoHideMenu && !GetMenu(MainWindowHandle))
-        {
-            ULONG key = (ULONG)Message->wParam;
+        if (Message->message == WM_SYSCHAR && !ToolbarMenuVisible() && ToolStatusConfig.AutoHideMenu &&
+        !GetMenu(MainWindowHandle) && IsMainMenuAccelerator((WCHAR)Message->wParam) && AttachMainMenu(MainWindowHandle))
+    {
+        SendMessage(MainWindowHandle, WM_SYSCHAR, Message->wParam, Message->lParam);
+        return TRUE;
+    }
 
-            if (key == 'h' || key == 'v' || key == 't' || key == 'u' || key == 'e')
-            {
-                SetMenu(MainWindowHandle, MainMenu);
-                DrawMenuBar(MainWindowHandle);
-                SendMessage(MainWindowHandle, WM_SYSCHAR, Message->wParam, Message->lParam);
-                return TRUE;
-            }
-        }
-
-        if (Message->message == WM_KEYDOWN && Message->wParam == 'D' && PhGetKeyState(VK_CONTROL))
+    if (Message->message == WM_KEYDOWN && Message->wParam == 'D' && PhGetKeyState(VK_CONTROL))
         {
             ShowFindDialog(MainWindowHandle);
             return TRUE;
@@ -871,14 +752,14 @@ VOID ToolStatusHandleTargetingResult(
 
         if (SearchboxHandle)
         {
-            // Clear search filters before selecting the process or the
-            // selected node won't be visible if it's filtered out. (dmex)
-            PhSearchControlClear(SearchboxHandle);
+            // Clear the filter without focusing a hidden edit.
+            PhSetWindowText(SearchboxHandle, L"");
+            SearchBoxApplySettings();
         }
 
         if (processNode = PhFindProcessNode(processId))
         {
-            SystemInformer_SelectTabPage(0);
+            SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
             //SystemInformer_ToggleVisible(FALSE);
             SystemInformer_SelectProcessNode(processNode);
         }
@@ -926,35 +807,39 @@ VOID ToolStatusHandleTargetingResult(
     }
 }
 
+static VOID RestoreSearchRow(
+    _In_ HWND Tree,
+    _In_ PPH_TREENEW_NODE Node
+    )
+{
+    TreeNew_SetFocusNode(Tree, Node);
+    TreeNew_SetMarkNode(Tree, Node);
+    TreeNew_EnsureVisible(Tree, Node);
+    if (!Node->Selected)
+        TreeNew_SelectRange(Tree, Node->Index, Node->Index);
+}
+
 _Function_class_(PH_SEARCHCONTROL_CALLBACK)
 VOID NTAPI SearchControlCallback(
     _In_ ULONG_PTR MatchHandle,
     _In_opt_ PVOID Context
     )
 {
+    HWND tree = NULL;
+    PPH_TREENEW_NODE selected = NULL;
+
     SearchMatchHandle = MatchHandle;
 
     if (SearchMatchHandle)
     {
-        // Expand the nodes to ensure that they will be visible to the user.
         PhExpandAllProcessNodes(TRUE);
-
         PhDeselectAllProcessNodes();
         PhDeselectAllServiceNodes();
         PhDeselectAllNetworkNodes();
-
-        if (RestoreRowAfterSearch)
-        {
-            RestoreSearchTreeHandle = NULL;
-            RestoreSearchSelectedNode = NULL;
-        }
     }
-    else
+    else if (RestoreRowAfterSearch && (tree = GetCurrentTreeNewHandle()))
     {
-        if (RestoreRowAfterSearch && (RestoreSearchTreeHandle = GetCurrentTreeNewHandle()))
-        {
-            RestoreSearchSelectedNode = TreeNew_GetSelectedNode(RestoreSearchTreeHandle);
-        }
+        selected = TreeNew_GetSelectedNode(tree);
     }
 
     PhApplyTreeNewFilters(PhGetFilterSupportProcessTreeList());
@@ -963,70 +848,59 @@ VOID NTAPI SearchControlCallback(
 
     PluginInterfaceInvokeSearchChangedEvent(SearchMatchHandle);
 
-    if (RestoreRowAfterSearch && RestoreSearchTreeHandle && RestoreSearchSelectedNode)
+    if (selected && tree == GetCurrentTreeNewHandle())
     {
-        // Filtering can remove a process group or replace it with a single instance.
-        ULONG count = TreeNew_GetFlatNodeCount(RestoreSearchTreeHandle);
+        // A filter change can replace a group node. Only use the live list entry,
+        // and leave keyboard focus on the control the user was operating.
+        ULONG count = TreeNew_GetFlatNodeCount(tree);
 
         for (ULONG i = 0; i < count; i++)
         {
-            if (TreeNew_GetFlatNode(RestoreSearchTreeHandle, i) == RestoreSearchSelectedNode)
+            PPH_TREENEW_NODE node = TreeNew_GetFlatNode(tree, i);
+
+            if (node == selected)
             {
-                TreeNew_FocusMarkSelectNode(RestoreSearchTreeHandle, RestoreSearchSelectedNode);
-                TreeNew_EnsureVisible(RestoreSearchTreeHandle, RestoreSearchSelectedNode);
+                RestoreSearchRow(tree, node);
                 break;
             }
         }
     }
 }
 
-VOID SetSearchFocus(
-    _In_ HWND hWnd,
+static VOID SetSearchFocus(
     _In_ BOOLEAN Focus
     )
 {
-    if (SearchboxHandle && ToolStatusConfig.SearchBoxEnabled)
+    if (!SearchboxHandle || !ToolStatusConfig.SearchBoxEnabled)
+        return;
+
+    if (Focus)
     {
-        if (Focus)
+        if (SearchBoxDisplayMode == SEARCHBOX_DISPLAY_MODE_HIDEINACTIVE)
         {
-            if (SearchBoxDisplayMode == SEARCHBOX_DISPLAY_MODE_HIDEINACTIVE)
-            {
-                if (!RebarBandExists(REBAR_BAND_ID_SEARCHBOX))
-                {
-                    SearchBoxUpdateRebarBand();
-                }
+            if (!RebarBandExists(REBAR_BAND_ID_SEARCHBOX))
+                SearchBoxUpdateRebarBand();
+            ShowWindow(SearchboxHandle, SW_SHOWNA);
+        }
 
-                if (!IsWindowVisible(SearchboxHandle))
-                {
-                    ShowWindow(SearchboxHandle, SW_SHOW);
-                    PhUpdateWindow(SearchboxHandle);
-                }
-            }
+        SetFocus(SearchboxHandle);
+        Edit_SetSel(SearchboxHandle, 0, -1);
+    }
+    else
+    {
+        HWND tree = GetCurrentTreeNewHandle();
 
-            SetFocus(SearchboxHandle);
-            Edit_SetSel(SearchboxHandle, 0, -1);
+        if (tree)
+        {
+            SetFocus(tree);
+            if (!TreeNew_GetSelectedNode(tree))
+                TreeNew_SelectFirstVisibleNode(tree);
         }
         else
         {
-            HWND tnHandle;
-
-            // Return focus to the treelist.
-
-            if (tnHandle = GetCurrentTreeNewHandle())
-            {
-                // Select the first visible node.
-                TreeNew_SelectFirstVisibleNode(tnHandle);
-            }
+            SetFocus(MainWindowHandle);
         }
     }
-}
-
-VOID ToggleSearchFocus(
-    _In_ HWND hWnd
-    )
-{
-    // Check if the searchbox is already focused.
-    SetSearchFocus(hWnd, GetFocus() != SearchboxHandle);
 }
 
 LRESULT CALLBACK MainWindowCallbackProc(
@@ -1090,51 +964,47 @@ LRESULT CALLBACK MainWindowCallbackProc(
             {
             case EN_SETFOCUS:
                 {
-                    if (!SearchboxHandle)
+                    if (!SearchboxHandle || GET_WM_COMMAND_HWND(wParam, lParam) != SearchboxHandle)
                         break;
 
-                    if (GET_WM_COMMAND_HWND(wParam, lParam) != SearchboxHandle)
-                        break;
-
-                    if (RestoreRowAfterSearch)
+                    RestoreSearchSelectedProcessId = ULONG_MAX;
+                    if (RestoreRowAfterSearch && ProcessTreeNewHandle && GetCurrentTreeNewHandle() == ProcessTreeNewHandle)
                     {
                         PPH_PROCESS_ITEM processItem = PhGetSelectedProcessItem();
 
                         if (processItem)
+                        {
                             RestoreSearchSelectedProcessId = HandleToUlong(processItem->ProcessId);
-                        else
-                            RestoreSearchSelectedProcessId = ULONG_MAX;
+                            RestoreSearchProcessTime = processItem->CreateTime;
+                        }
                     }
                 }
                 break;
             case EN_KILLFOCUS:
                 {
-                    if (!SearchboxHandle)
+                    if (!SearchboxHandle || GET_WM_COMMAND_HWND(wParam, lParam) != SearchboxHandle)
                         break;
 
-                    if (GET_WM_COMMAND_HWND(wParam, lParam) != SearchboxHandle)
-                        break;
-
-                    if (RestoreRowAfterSearch && !SearchMatchHandle)
+                    if (RestoreRowAfterSearch && !SearchMatchHandle && RestoreSearchSelectedProcessId != ULONG_MAX &&
+                        ProcessTreeNewHandle && GetCurrentTreeNewHandle() == ProcessTreeNewHandle &&
+                        !TreeNew_GetSelectedNode(ProcessTreeNewHandle))
                     {
-                        if (RestoreSearchSelectedProcessId != ULONG_MAX)
+                        PPH_PROCESS_NODE node = PhFindProcessNode(UlongToHandle(RestoreSearchSelectedProcessId));
+
+                        // Do not change tabs or steal focus from the next control. A PID may have been reused.
+                        if (node && node->ProcessItem->CreateTime.QuadPart == RestoreSearchProcessTime.QuadPart &&
+                            node->Node.Visible && TreeNew_GetFlatNode(ProcessTreeNewHandle, node->Node.Index) == &node->Node)
                         {
-                            PPH_PROCESS_NODE node;
-
-                            if (node = PhFindProcessNode(UlongToHandle(RestoreSearchSelectedProcessId)))
-                            {
-                                SystemInformer_SelectTabPage(0);
-                                SystemInformer_SelectProcessNode(node);
-                            }
-
-                            RestoreSearchSelectedProcessId = ULONG_MAX;
+                            RestoreSearchRow(ProcessTreeNewHandle, &node->Node);
                         }
                     }
+                    RestoreSearchSelectedProcessId = ULONG_MAX;
 
-                    if (SearchBoxDisplayMode == SEARCHBOX_DISPLAY_MODE_HIDEINACTIVE && !SearchMatchHandle)
+                    if (ToolStatusConfig.ToolBarEnabled && ToolStatusConfig.SearchBoxEnabled &&
+                        SearchBoxDisplayMode == SEARCHBOX_DISPLAY_MODE_HIDEINACTIVE && !GetWindowTextLength(SearchboxHandle))
                     {
-                        if (RebarBandExists(REBAR_BAND_ID_SEARCHBOX))
-                            RebarBandRemove(REBAR_BAND_ID_SEARCHBOX);
+                        RebarBandRemove(REBAR_BAND_ID_SEARCHBOX);
+                        ShowWindow(SearchboxHandle, SW_HIDE);
                     }
                 }
                 goto DefaultWndProc;
@@ -1155,7 +1025,8 @@ LRESULT CALLBACK MainWindowCallbackProc(
                     if (SearchboxHandle && (GetFocus() == SearchboxHandle))
                     {
                         SendMessage(SearchboxHandle, WM_KEYDOWN, VK_ESCAPE, 0);
-                        SetSearchFocus(WindowHandle, FALSE);
+                        if (GetFocus() == SearchboxHandle)
+                            SetSearchFocus(FALSE);
 
                         goto DefaultWndProc;
                     }
@@ -1163,12 +1034,12 @@ LRESULT CALLBACK MainWindowCallbackProc(
                 break;
             case ID_SEARCH:
                 // handle keybind Ctrl + K
-                ToggleSearchFocus(WindowHandle);
+                SetSearchFocus(GetFocus() != SearchboxHandle);
                 goto DefaultWndProc;
             case ID_SEARCH_TAB:
                 // handle tab when the searchbox is focused
                 if (SearchboxHandle && (GetFocus() == SearchboxHandle))
-                    SetSearchFocus(WindowHandle, FALSE);
+                    SetSearchFocus(FALSE);
                 goto DefaultWndProc;
             case PHAPP_ID_VIEW_ALWAYSONTOP:
                 {
@@ -1365,7 +1236,8 @@ LRESULT CALLBACK MainWindowCallbackProc(
                     break;
                 case RBN_LAYOUTCHANGED:
                     {
-                        ReBarSaveLayoutSettings();
+                        if (ToolbarInitialized)
+                            ReBarSaveLayoutSettings();
                     }
                     break;
                 case NM_CUSTOMDRAW:
@@ -1396,12 +1268,45 @@ LRESULT CALLBACK MainWindowCallbackProc(
                     {
                         LPNMTBGETINFOTIP info = (LPNMTBGETINFOTIP)lParam;
 
-                        if (info->iItem == PHAPP_ID_VIEW_UPDATEAUTOMATICALLY &&
-                            info->pszText && info->cchTextMax > 0)
+                        if (info->iItem > 0 && info->pszText && info->cchTextMax > 0)
                         {
-                            PCWSTR text = UpdateAutomatically ?
-                                PhLocalizeString(L"Pause refreshing (F6)") :
-                                PhLocalizeString(L"Resume refreshing (F6)");
+                            PCWSTR text;
+
+                            switch (info->iItem)
+                            {
+                            case PHAPP_ID_VIEW_REFRESH:
+                                text = PhLocalizeString(L"Refresh (F5)");
+                                break;
+                            case PHAPP_ID_VIEW_UPDATEAUTOMATICALLY:
+                                text = UpdateAutomatically ?
+                                    PhLocalizeString(L"Pause refreshing (F6)") :
+                                    PhLocalizeString(L"Resume refreshing (F6)");
+                                break;
+                            case PHAPP_ID_VIEW_SYSTEMINFORMATION:
+                                text = PhLocalizeString(L"System information (Ctrl+I)");
+                                break;
+                            case PHAPP_ID_HACKER_FINDHANDLESORDLLS:
+                                text = PhLocalizeString(L"Find handles or DLLs (Ctrl+F)");
+                                break;
+                            case PHAPP_ID_HACKER_OPTIONS:
+                                text = PhLocalizeString(L"Options (Ctrl+,)");
+                                break;
+                            case TIDC_FINDWINDOW:
+                                text = ToolStatusConfig.FindWindowSnapshot ? ToolbarGetText(info->iItem) :
+                                    PhLocalizeString(L"Drag onto a window to select its process");
+                                break;
+                            case TIDC_FINDWINDOWTHREAD:
+                                text = ToolStatusConfig.FindWindowSnapshot ? ToolbarGetText(info->iItem) :
+                                    PhLocalizeString(L"Drag onto a window to inspect its thread");
+                                break;
+                            case TIDC_FINDWINDOWKILL:
+                                text = ToolStatusConfig.FindWindowSnapshot ? ToolbarGetText(info->iItem) :
+                                    PhLocalizeString(L"Drag onto a window to terminate its process");
+                                break;
+                            default:
+                                text = ToolbarGetText(info->iItem);
+                                break;
+                            }
 
                             PhCopyStringZ(text, min(PhCountStringZ(text), (SIZE_T)info->cchTextMax - 1),
                                 info->pszText, info->cchTextMax, NULL);
@@ -1773,7 +1678,7 @@ LRESULT CALLBACK MainWindowCallbackProc(
                     if (lParam != 0)
                         break;
 
-                    if (ToolStatusConfig.EnableMenuBar)
+                    if (ToolbarMenuVisible())
                         break;
 
                     if (!ToolStatusConfig.AutoHideMenu)
@@ -1782,11 +1687,11 @@ LRESULT CALLBACK MainWindowCallbackProc(
                     if (GetMenu(WindowHandle))
                     {
                         SetMenu(WindowHandle, NULL);
+                        DrawMenuBar(WindowHandle);
                     }
                     else
                     {
-                        SetMenu(WindowHandle, MainMenu);
-                        DrawMenuBar(WindowHandle);
+                        AttachMainMenu(WindowHandle);
                     }
                 }
                 break;
@@ -1816,7 +1721,7 @@ LRESULT CALLBACK MainWindowCallbackProc(
         break;
     case WM_EXITMENULOOP:
         {
-            if (ToolStatusConfig.EnableMenuBar)
+            if (ToolbarMenuVisible())
                 break;
 
             if (!ToolStatusConfig.AutoHideMenu)
@@ -1825,48 +1730,28 @@ LRESULT CALLBACK MainWindowCallbackProc(
             if (GetMenu(WindowHandle))
             {
                 SetMenu(WindowHandle, NULL);
+                DrawMenuBar(WindowHandle);
             }
         }
         break;
     case WM_PH_NOTIFY_ICON_MESSAGE:
         {
-            // Don't do anything when search autofocus disabled.
-            if (!ToolStatusConfig.SearchAutoFocus)
+            UINT action = LOWORD(lParam);
+            LRESULT result;
+
+            if (!SearchboxHandle || !ToolStatusConfig.SearchAutoFocus ||
+                (action != WM_LBUTTONDOWN && action != WM_LBUTTONDBLCLK))
                 break;
 
-            // Let System Informer perform the default processing.
-            LRESULT result = MainWindowHookProc(WindowHandle, WindowMessage, wParam, lParam);
+            result = MainWindowHookProc(WindowHandle, WindowMessage, wParam, lParam);
 
-            // This fixes the search focus for the 'Hide when closed' option. See GH #663 (dmex)
-            switch (LOWORD(lParam))
-            {
-            case WM_LBUTTONDOWN:
-                {
-                    if (SearchboxHandle && IconSingleClick)
-                    {
-                        if (IsWindowVisible(WindowHandle))
-                        {
-                            SetFocus(SearchboxHandle);
-                        }
-                    }
-                }
-                break;
-            case WM_LBUTTONDBLCLK:
-                {
-                    if (SearchboxHandle && !IconSingleClick)
-                    {
-                        if (IsWindowVisible(WindowHandle))
-                        {
-                            SetFocus(SearchboxHandle);
-                        }
-                    }
-                }
-                break;
-            }
+            // The tray can change the click preference without reloading the plugin.
+            if (IsWindowVisible(WindowHandle) && !IsIconic(WindowHandle) && GetForegroundWindow() == WindowHandle &&
+                (action == WM_LBUTTONDOWN) == !!PhGetIntegerSetting(SETTING_ICON_SINGLE_CLICK))
+                SetSearchFocus(TRUE);
 
             return result;
         }
-        break;
     case WM_PH_ACTIVATE:
         {
             // Don't do anything when search autofocus disabled. (dmex)
@@ -1878,13 +1763,9 @@ LRESULT CALLBACK MainWindowCallbackProc(
 
             // Re-focus the searchbox when we're already running and we're moved
             // into the foreground by the new instance. Fixes GH #178 (dmex)
-            if (SearchboxHandle && result == PH_ACTIVATE_REPLY)
-            {
-                if (IsWindowVisible(WindowHandle))
-                {
-                    SetFocus(SearchboxHandle);
-                }
-            }
+            if (SearchboxHandle && result == PH_ACTIVATE_REPLY && IsWindowVisible(WindowHandle) &&
+                !IsIconic(WindowHandle) && GetForegroundWindow() == WindowHandle)
+                SetSearchFocus(TRUE);
 
             return result;
         }
@@ -1924,6 +1805,8 @@ VOID NTAPI MainWindowShowingCallback(
     ToolbarLoadSettings(FALSE);
     ToolbarCreateGraphs();
     ReBarLoadLayoutSettings();
+    ToolbarInitialized = TRUE;
+    InvalidateMainWindowLayout();
     StatusBarLoadSettings();
     TaskbarInitialize();
 
@@ -1931,7 +1814,7 @@ VOID NTAPI MainWindowShowingCallback(
 
     if (ToolStatusConfig.SearchBoxEnabled && ToolStatusConfig.SearchAutoFocus && SearchboxHandle)
     {
-        SetFocus(SearchboxHandle);
+        SetSearchFocus(TRUE);
     }
 }
 
@@ -1945,12 +1828,6 @@ VOID NTAPI MainMenuInitializingCallback(
     ULONG insertIndex;
     PPH_EMENU_ITEM menu;
     PPH_EMENU_ITEM menuItem;
-    PPH_EMENU_ITEM mainMenuItem;
-    PPH_EMENU_ITEM searchMenuItem;
-#if TOOLSTATUS_ENABLE_MENUBAR
-    //PPH_EMENU_ITEM menuBarMenuItem;
-#endif
-    PPH_EMENU_ITEM lockMenuItem;
 
     if (menuInfo->u.MainMenu.SubMenuIndex != PH_MENU_ITEM_LOCATION_VIEW)
         return;
@@ -1961,28 +1838,7 @@ VOID NTAPI MainMenuInitializingCallback(
         insertIndex = ULONG_MAX;
 
     menu = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"Toolbar"), NULL);
-    PhInsertEMenuItem(menu, mainMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, COMMAND_ID_ENABLE_MENU, PhLocalizeString(L"Main menu (auto-hide)"), NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, searchMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, COMMAND_ID_ENABLE_SEARCHBOX, PhLocalizeString(L"Search box"), NULL), ULONG_MAX);
-#if TOOLSTATUS_ENABLE_MENUBAR
-    //PhInsertEMenuItem(menu, menuBarMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, COMMAND_ID_ENABLE_MENUBAR, L"Menu bar", NULL), ULONG_MAX);
-#endif
-    PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    ToolbarGraphCreatePluginMenu(menu, COMMAND_ID_GRAPHS_CUSTOMIZE);
-    PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, lockMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, COMMAND_ID_TOOLBAR_LOCKUNLOCK, PhLocalizeString(L"Lock the toolbar"), NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, COMMAND_ID_TOOLBAR_CUSTOMIZE, PhLocalizeString(L"Customize..."), NULL), ULONG_MAX);
-
-    if (ToolStatusConfig.AutoHideMenu)
-        mainMenuItem->Flags |= PH_EMENU_CHECKED;
-    if (ToolStatusConfig.SearchBoxEnabled)
-        searchMenuItem->Flags |= PH_EMENU_CHECKED;
-#if TOOLSTATUS_ENABLE_MENUBAR
-    //if (ToolStatusConfig.EnableMenuBar)
-    //    menuBarMenuItem->Flags |= PH_EMENU_CHECKED;
-#endif
-    if (ToolStatusConfig.ToolBarLocked)
-        lockMenuItem->Flags |= PH_EMENU_CHECKED;
-
+    AddToolbarMenuItems(menu);
     PhInsertEMenuItem(menuInfo->Menu, menu, insertIndex);
 }
 
@@ -1990,7 +1846,6 @@ VOID UpdateCachedSettings(
     VOID
     )
 {
-    IconSingleClick = !!PhGetIntegerSetting(SETTING_ICON_SINGLE_CLICK);
     EnableAvxSupport = !!PhGetIntegerSetting(SETTING_ENABLE_AVX_SUPPORT);
     EnableGraphMaxScale = !!PhGetIntegerSetting(SETTING_ENABLE_GRAPH_MAX_SCALE);
     EnableThemeSupport = !!PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT);
@@ -2077,101 +1932,8 @@ VOID NTAPI MenuItemCallback(
 {
     PPH_PLUGIN_MENU_ITEM menuItem = (PPH_PLUGIN_MENU_ITEM)Parameter;
 
-    if (menuItem && menuItem->Id != ULONG_MAX)
-    {
-        switch (menuItem->Id)
-        {
-        case COMMAND_ID_ENABLE_MENU:
-            {
-                ToolStatusConfig.AutoHideMenu = !ToolStatusConfig.AutoHideMenu;
-
-                PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-                if (ToolStatusConfig.AutoHideMenu)
-                {
-                    SetMenu(menuItem->OwnerWindow, NULL);
-                }
-                else
-                {
-                    SetMenu(menuItem->OwnerWindow, MainMenu);
-                    DrawMenuBar(menuItem->OwnerWindow);
-                }
-            }
-            break;
-        case COMMAND_ID_ENABLE_SEARCHBOX:
-            {
-                ToolStatusConfig.SearchBoxEnabled = !ToolStatusConfig.SearchBoxEnabled;
-
-                PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-                ToolbarLoadSettings(FALSE);
-                ReBarSaveLayoutSettings();
-
-                if (ToolStatusConfig.SearchBoxEnabled)
-                {
-                    // Adding the Searchbox makes it focused,
-                    // reset the focus back to the main window.
-                    SetFocus(menuItem->OwnerWindow);
-                }
-            }
-            break;
-#if TOOLSTATUS_ENABLE_MENUBAR
-        case COMMAND_ID_ENABLE_MENUBAR:
-            ToggleMenuBar(menuItem->OwnerWindow);
-            break;
-#endif
-        case COMMAND_ID_TOOLBAR_LOCKUNLOCK:
-            {
-                ULONG bandCount;
-                ULONG bandIndex;
-
-                if (RebarGetBandCount(&bandCount))
-                {
-                    for (bandIndex = 0; bandIndex < bandCount; bandIndex++)
-                    {
-                        ULONG rebarBandStyle;
-
-                        if (!RebarGetBandIndexStyle(bandIndex, &rebarBandStyle))
-                            continue;
-
-                        // Add then remove the RBBS_GRIPPERALWAYS style from the Rebar control to remove
-                        // window padding that is left behind after removing the RBBS_NOGRIPPER style. (dmex)
-
-                        if (!FlagOn(rebarBandStyle, RBBS_GRIPPERALWAYS))
-                        {
-                            SetFlag(rebarBandStyle, RBBS_GRIPPERALWAYS);
-                            RebarSetBandIndexStyle(bandIndex, rebarBandStyle);
-                            ClearFlag(rebarBandStyle, RBBS_GRIPPERALWAYS);
-                        }
-
-                        if (FlagOn(rebarBandStyle, RBBS_NOGRIPPER))
-                            ClearFlag(rebarBandStyle, RBBS_NOGRIPPER);
-                        else
-                            SetFlag(rebarBandStyle, RBBS_NOGRIPPER);
-
-                        RebarSetBandIndexStyle(bandIndex, rebarBandStyle);
-                    }
-                }
-
-                ToolStatusConfig.ToolBarLocked = !ToolStatusConfig.ToolBarLocked;
-
-                PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
-
-                ToolbarLoadSettings(FALSE);
-            }
-            break;
-        case COMMAND_ID_TOOLBAR_CUSTOMIZE:
-            {
-                ToolBarShowCustomizeDialog(menuItem->OwnerWindow);
-            }
-            break;
-        case COMMAND_ID_GRAPHS_CUSTOMIZE:
-            {
-                ToolbarUpdateVisibleGraph(menuItem->Context);
-            }
-            break;
-        }
-    }
+    if (menuItem)
+        HandleToolbarMenuItem(menuItem);
 }
 
 _Function_class_(PH_CALLBACK_FUNCTION)

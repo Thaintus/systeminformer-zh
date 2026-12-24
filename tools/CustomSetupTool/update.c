@@ -30,7 +30,7 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     context->LastStatus = STATUS_SUCCESS; // clear any error from a previous attempt (Retry)
 
 #if !defined(PH_BUILD_API)
-    SetupSetProgressText(context, L"Downloading update...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Downloading update..."), NULL);
 
     if (!NT_SUCCESS(status = SetupDownloadBuildZip(context)))
     {
@@ -44,7 +44,7 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     //
 
     SetupSetProgressMarquee(context, TRUE);
-    SetupSetProgressText(context, L"Preparing the update directory...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Preparing the update directory..."), NULL);
 
     if (!NT_SUCCESS(status = PhCreateDirectoryWin32(&context->SetupInstallPath->sr)))
     {
@@ -71,7 +71,7 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     // Stop the application.
     //
 
-    SetupSetProgressText(context, L"Stopping System Informer...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Stopping System Informer..."), NULL);
 
     if (!NT_SUCCESS(status = SetupShutdownApplication(context)))
     {
@@ -83,7 +83,7 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     // Stop the kernel driver.
     //
 
-    SetupSetProgressText(context, L"Stopping the kernel driver...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Stopping the kernel driver..."), NULL);
 
     if (!NT_SUCCESS(status = SetupUninstallDriver(context)))
     {
@@ -95,7 +95,7 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     // Create the uninstaller.
     //
 
-    SetupSetProgressText(context, L"Updating the uninstaller...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Updating the uninstaller..."), NULL);
 
     if (!NT_SUCCESS(status = SetupCreateUninstallFile(context)))
     {
@@ -107,7 +107,7 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     // Extract the updated files.
     //
 
-    SetupSetProgressText(context, L"Extracting updated files...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Extracting updated files..."), NULL);
 
     //
     // Keep the backups until the whole update succeeded so a later failure can still roll back.
@@ -129,21 +129,21 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     // Upgrade the settings file.
     //
 
-    SetupSetProgressText(context, L"Updating settings...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Updating settings..."), NULL);
     SetupUpgradeSettingsFile();
 
     //
     // Convert the settings file.
     //
 
-    SetupSetProgressText(context, L"Converting settings...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Converting settings..."), NULL);
     SetupConvertSettingsFile();
 
     //
     // Create the ARP uninstall config.
     //
 
-    SetupSetProgressText(context, L"Updating uninstall registration...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Updating uninstall registration..."), NULL);
     if (!NT_SUCCESS(status = SetupCreateUninstallKey(Context)))
     {
         context->LastStatus = status;
@@ -156,14 +156,14 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     // Create Windows Error Reporting config.
     //
 
-    SetupSetProgressText(context, L"Updating LocalDumps configuration...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Updating LocalDumps configuration..."), NULL);
     SetupCreateLocalDumpsKey();
 
     //
     // Create the application path config.
     //
 
-    SetupSetProgressText(context, L"Updating Windows integration...", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Updating Windows integration..."), NULL);
     SetupCreateWindowsOptions(Context);
 
     //
@@ -185,7 +185,7 @@ NTSTATUS CALLBACK SetupUpdateBuild(
     // Show the update success page.
     //
 
-    SetupSetProgressText(context, L"Update complete.", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Update complete."), NULL);
     SetupSetProgressValue(context, 100);
     context->SetupProgressActive = FALSE;
     SetupDeleteBuildZip(context);
@@ -203,7 +203,7 @@ CleanupExit:
     if (lockCreated)
         SetupDeleteUpdateLock(context);
 
-    SetupSetProgressText(context, L"Update failed.", NULL);
+    SetupSetProgressText(context, PhLocalizeString(L"Update failed."), NULL);
     context->SetupProgressActive = FALSE;
     SetupDeleteBuildZip(context);
     PostMessage(context->DialogHandle, SETUP_SHOWUPDATEERROR, 0, 0);

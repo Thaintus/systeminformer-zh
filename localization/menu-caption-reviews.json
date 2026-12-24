@@ -50,7 +50,7 @@
     "dependencies": {}
   },
   "SystemInformer/appsup.c": {
-    "sha256": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
+    "sha256": "ce12d33f289cb1a6d26493677795d02c9fb7152c02491378f3c4f9e65a43d151",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -102,7 +102,7 @@
     "dependencies": {}
   },
   "SystemInformer/findobj.c": {
-    "sha256": "4f190b7229e28d14b2d13aa79be639c53d305d5a6ff92dd7ee49a9b8494aae89",
+    "sha256": "fdf0e2996253a2c6dafd2fe44e30c5e9f03fb8cef5f4d1fb29b82c7b44f2ad86",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -272,7 +272,7 @@
     "dependencies": {}
   },
   "SystemInformer/mainwnd.c": {
-    "sha256": "001d363e608da1edb39f5e9aa76e15ddb45d2eaf3ff4b99e9c445e1b881d2cf8",
+    "sha256": "4b865e4a2cf53f3fb764efe92be98dbb3ca2c4f6ce1f0e17907a8201a608270e",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -369,10 +369,6 @@
       [
         "PhCreateEMenuItem",
         "PhLocalizeString(L\"&Find handles or DLLs...\\bCtrl+F\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"&Options...\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -684,7 +680,7 @@
       ],
       [
         "PhCreateEMenuItem",
-        "PhLocalizeString(L\"&Show/Hide System Informer\")"
+        "PhLocalizeString(L\"&Show main window\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -692,7 +688,7 @@
       ],
       [
         "PhCreateEMenuItem",
-        "PhLocalizeString(L\"&Floating monitor\")"
+        "PhLocalizeString(L\"&Floating ball\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -785,10 +781,34 @@
       [
         "PhCreateEMenuItem",
         "escapedName->Buffer"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Options...\\bCtrl+,\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Move tab &left\\bCtrl+Shift+PgUp\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Move tab &right\\bCtrl+Shift+PgDn\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Ta&bs\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Previous tab\\bCtrl+Shift+Tab\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"&Next tab\\bCtrl+Tab\")"
       ]
     ],
     "dependencies": {},
-    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh menu review: creation and modification select localized Pause/Resume captions with the existing F6 shortcut and ID_VIEW_UPDATEAUTOMATICALLY identity. The paused title suffix uses lookup; refresh disabling and provider-state synchronization do not change other caption producers or menu ownership. Static pause review only; this does not establish runtime or GUI acceptance. The tray and View menus now share the localized floating monitor caption, ID_VIEW_FLOATINGBALL and PhIsFloatingBallEnabled check. Tray selection forwards that numeric ID to WM_COMMAND."
+    "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh menu review: creation and modification select localized Pause/Resume captions with the existing F6 shortcut and ID_VIEW_UPDATEAUTOMATICALLY identity. The paused title suffix uses lookup; refresh disabling and provider-state synchronization do not change other caption producers or menu ownership. Static pause review only; this does not establish runtime or GUI acceptance. The tray uses its own short Floating ball caption. Tray and View still use ID_VIEW_FLOATINGBALL and the same enabled check. Show main window keeps numeric ID 10174 and always activates the main window. Both tray mnemonics are preserved. Options, tab navigation and tab movement use translated captions with the original shortcut separator. The tab menu passes numeric actions and verifies the captured page after the menu closes. Drag and keyboard changes persist the same page order."
   },
   "SystemInformer/memcfg.c": {
     "sha256": "8ab3aab8cf3ecccf0e877b8a2fd1fcca14c771eefd3dd80942cf82e7961a7204",
@@ -953,7 +973,7 @@
     "dependencies": {}
   },
   "SystemInformer/miniinfo.c": {
-    "sha256": "6cade33608ba3094999117c1bd773f6d288089bb919b9aa50bf9338e59ede87e",
+    "sha256": "e70926b7205ec9043981e5b32682426fdb21653650fca30c9e39fcfdf684b961",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1509,7 +1529,7 @@
     "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued service events remain pending while display refresh is paused. Existing localized service action captions and numeric command/service identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/notifico.c": {
-    "sha256": "6a84c6eda46c6e793185ad2b11b4550984bc177d73a888ae2d3c01b24e23345f",
+    "sha256": "03b2982f85e62545e5c1c3d9c677976fcdef844081bc819e610ecf758b8b2823",
     "producers": [
       [
         "PhNfRegisterIcon",
@@ -1577,7 +1597,7 @@
     "dependencies": {}
   },
   "SystemInformer/options.c": {
-    "sha256": "35427a80b5f14591e9d4b16cc67acf3982efe1f03d2f9b27de22dde70d3baf36",
+    "sha256": "40a4318fd26f62112b32ba2e445d1a2d1f4d17747c35939fad64282f13762ce9",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1613,7 +1633,7 @@
       ]
     ],
     "dependencies": {},
-    "reason": "The former extra Reset popup and its IDC_RESET dispatch were removed together. Remaining Reset and Copy captions use lookup and their original numeric commands."
+    "reason": "Advanced filter, reset and copy labels retain their lookups and numeric commands. Page filtering compares both the original name and the localized title without changing page identity."
   },
   "SystemInformer/pagfiles.c": {
     "sha256": "7ebd80f4388f3a598c81d365b0a8c7cfc66929a601a6488603fbba6fc116d82e",
@@ -1636,7 +1656,7 @@
     "dependencies": {}
   },
   "SystemInformer/plugman.c": {
-    "sha256": "d6ca7e9511d00369d93df7546a0a2974130f33f2d143034f54d7f41403d48eb4",
+    "sha256": "a47c83c1573ecec58cb10dc7ac0f06359ac5177007bf0189fe82d06686cb99fa",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1942,7 +1962,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpggen.c": {
-    "sha256": "7a93f7bec808505e5a501a1354d8c936095141c4ab95fe1ced4aadbd69182788",
+    "sha256": "a4d09d37b8b535582dcfd621614e3030e300245c2cc8066f1cbc7ced6ebeef72",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1960,7 +1980,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpghndl.c": {
-    "sha256": "301847fb0d91971d6c2a62d62762e0e3031b13856d5d6e9ab5079a5f7dd26795",
+    "sha256": "ee4eea2b8ee41d20db42d7bb871e857c7eb3bec85af6fee5bf28e42cabf6bbc4",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2481,7 +2501,7 @@
     "dependencies": {}
   },
   "SystemInformer/srvctl.c": {
-    "sha256": "b71ca5622e61ced22d7062b9b4ef9d798b86043e7d6f369775fea9957b12e9af",
+    "sha256": "75dd053b3454eaa5f2a6f7176007bc8d638e9b76044e5d6134854db6a2133d9e",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2495,7 +2515,7 @@
     "dependencies": {}
   },
   "SystemInformer/sysinfo.c": {
-    "sha256": "a05c779ee9a8dc0be669a0cd8556cdc138d109fc1564641f6d520ff4126c3770",
+    "sha256": "7d5063dcf53799b9441e6aa00c1649e21bc4523fde5e7854d74655636487130d",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2506,7 +2526,8 @@
         "PhLocalizeString(L\"Move Down\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "Changing focus, scrolling and returning to the summary preserve original section identifiers. The back label is localized. Menu command selection does not depend on panel text."
   },
   "SystemInformer/thrdctx.c": {
     "sha256": "bd9544f09f31f72b5cff49d10a38268b59d86258bd4ae4e26c9a9d59c01259c6",
@@ -2519,7 +2540,7 @@
     "dependencies": {}
   },
   "SystemInformer/thrdstk.c": {
-    "sha256": "7ef975b7d9f3bc6872b918be3b02773bb628eefb70ece965976f2b9ddd3814b2",
+    "sha256": "e49630caf87a8a8e99985419795b84480e39e28fd4642665de88a24b10766638",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2814,7 +2835,7 @@
     "dependencies": {}
   },
   "phlib/controls/searchbox.c": {
-    "sha256": "0e81f020469cfe292540cb9d78918e853f0f24a6e23e31de16e93a3ae88da6e5",
+    "sha256": "d94358f216538cffb5b53f8c366203f22a2c1878f0d5473bf0256a520f05b954",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2838,10 +2859,31 @@
       ],
       [
         "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Select All\")"
+        "PhLocalizeString(L\"Select all\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Clear search\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Exclude Matches\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Match case\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Fuzzy match\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Regular expression\")"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The edit menu and compact mode picker share localized captions and command IDs. Exclusion is per control and applies once to the combined match. Regex and fuzzy matching remain mutually exclusive."
   },
   "plugins/AgentTools/options.c": {
     "sha256": "24f1163a9c1d89ae811860a0ecb0f7db2850e7d39232c529344aada3d31f82b0",
@@ -2938,7 +2980,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedServices/main.c": {
-    "sha256": "f464cba4af00c582ed2910347fbfee02e49626015fbd461f2decf84ebf41230f",
+    "sha256": "95daf83b1e69689189b62fb8168adedf18e49d32869630ebb4660dc470058cba",
     "producers": [
       [
         "PhPluginCreateEMenuItem",
@@ -3074,7 +3116,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/disktab.c": {
-    "sha256": "3e3fe8d21b69baa6d7328e0eb015b604652790aa2ed15647bc3d1ad6f0bdfe9d",
+    "sha256": "6d4d8f805dd5c113006f1f99db97e7cdd1de1e0e81b4271f4a459a4d64a892d1",
     "producers": [
       [
         "PhModifyEMenuItem",
@@ -3137,7 +3179,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/fwtab.c": {
-    "sha256": "6455274a7b94b95d34456b16fad0d3731284d2b58f53e648ffba11822c17392f",
+    "sha256": "ff8f34cc604ae8cfea64d4e0e799be9c640fa48e9a6f23c9d6371e7e8bb719d0",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3560,7 +3602,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/waitchain.c": {
-    "sha256": "d49625360d2c3f6d1bec7bcb20572980fbf19bf7101002be216ae197716ebcdd",
+    "sha256": "f65636e7ecb2cd6882f74d33f0cbebfdcb908a2b0c52c01e96828bbb6eed1ca8",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3644,7 +3686,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/devicetree.c": {
-    "sha256": "b8c29b3820cef653ab9d2a39ec2c2ce14a2ae24250ee313f3e67b23aef6739d0",
+    "sha256": "c7af65824fadd21a2faca5f1982968a8f9e6b7a7900dcb8fc430ecf2b3ca6102",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4071,7 +4113,7 @@
     "reason": "The three pairs of VirusTotal and Hybrid-Analysis actions use CreateScanMenuItem. Each forwards the original scan command ID and product name. The selected objects are retained by the menu and released by ScanMenuItemDeleteFunction."
   },
   "plugins/ToolStatus/graph.c": {
-    "sha256": "c53088f743e61ceefad44d8dfba5ee3a8a48f2e4ad1f22127ea71e9658cf7362",
+    "sha256": "e47c6292ff91bdd46e14e235915a2a9798ce368c71b5dbb245801da18be6ebbe",
     "producers": [
       [
         "ToolbarRegisterGraph",
@@ -4090,10 +4132,6 @@
         "(PWSTR)PhLocalizeString(L\"I/O history\")"
       ],
       [
-        "PhCreateEMenuItem",
-        "graph->Text"
-      ],
-      [
         "PhModifyEMenuItem",
         "PhAllocateCopy(newText->Buffer, newText->Length + sizeof(UNICODE_NULL))"
       ],
@@ -4106,27 +4144,12 @@
         "PhAllocateCopy(newText->Buffer, newText->Length + sizeof(UNICODE_NULL))"
       ]
     ],
-    "dependencies": {}
+    "dependencies": {},
+    "reason": "The Graphs submenu uses the registered display name for both menus. Built-in graph text and the unavailable suffix use lookup. Selection uses the registered graph object, independent of its caption."
   },
   "plugins/ToolStatus/main.c": {
-    "sha256": "0b82d0d139356ead29aee29e459e671086fc074ff0a4ceb5976a5f48f90740e3",
+    "sha256": "be8d33e5936ed399841cbf15d0f5de33608739add7ee5da23a7e30a65bf55d27",
     "producers": [
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Main menu (auto-hide)\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Search box\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Lock the toolbar\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Customize...\")"
-      ],
       [
         "PhCreateEMenuItem",
         "ToolbarGetText(buttonInfo.idCommand)"
@@ -4246,10 +4269,26 @@
       [
         "PhPluginCreateEMenuItem",
         "PhLocalizeString(L\"Customize...\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Enable toolbar\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Enable status bar\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Graphs\")"
+      ],
+      [
+        "PhPluginCreateEMenuItem",
+        "PhLocalizeString(L\"Enable toolbar menu bar\")"
       ]
     ],
     "dependencies": {},
-    "reason": "Pause-refresh toolbar-menu review: overflow labels continue through ToolbarGetText, including localized Pause/Resume text for PHAPP_ID_VIEW_UPDATEAUTOMATICALLY; checked state means paused and Refresh is disabled. The F6 tooltip branches both use lookup and bounded copying. Callback synchronization changes state, not command identity or caption ownership. Static pause review only; this does not establish runtime or GUI acceptance."
+    "reason": "The View and context menus share localized labels and numeric plugin commands. Overflow items keep their original command and full translated text. Only top-level accelerator letters are read from localized menu captions when restoring a hidden menu. Command routing stays numeric."
   },
   "plugins/ToolStatus/statusbar.c": {
     "sha256": "245b8019a2fddaa3231d4c07bac84a3f7efb883446a10aa35b45aa13daa68db6",
@@ -4436,7 +4475,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/wnddlg.c": {
-    "sha256": "5e3ed5d204edf76b2802de7d7c859e71302541b3acd9d37fb25a447725fd5278",
+    "sha256": "8e1a093a0d42ed4b3ae8854e2ed1dbc52ae8e34004e1baed34fb7ff51f7431bd",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4698,7 +4737,7 @@
     "dependencies": {}
   },
   "tools/peview/expprp.c": {
-    "sha256": "da7b30c56113c3469050343e2eaa920c4f0d4aa47b1a5549e5dd019f987e29f7",
+    "sha256": "b3003b2107fbd029345549bd5e358f2373f9d7b6678b58bb1cdadf3ea5faad91",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4716,7 +4755,7 @@
     "dependencies": {}
   },
   "tools/peview/impprp.c": {
-    "sha256": "3fc1bc1b31752d6096d7bf413d899afeb040c6166109ad7dceeaf94c489955e4",
+    "sha256": "19f9433cdf47ec206b64ad4a116859f0a1b038b7274dca4f49df0c72c7af34be",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4726,7 +4765,7 @@
     "dependencies": {}
   },
   "tools/peview/layout.c": {
-    "sha256": "043d42352f25307a5643d1529587021eec7acbc422fdbe32d19d9f137762fa10",
+    "sha256": "cf9b2ed696d6ae6e1ef85ceb36134fb046dae8a5d0c2fe6f8089d062ab694362",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4774,7 +4813,7 @@
     "dependencies": {}
   },
   "tools/peview/pdbprp.c": {
-    "sha256": "3822a3054fbfe03dfff028af54af60ad8ebb1835f8ef4f1b138d403627f51192",
+    "sha256": "2e89ed8b87d115383dffbfb97dc36ec2ab83cc530252feb92e2ef1e815abd27c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4824,7 +4863,7 @@
     "dependencies": {}
   },
   "tools/peview/pedirprp.c": {
-    "sha256": "cfd4b25a53da49d38bd8ae99316808a0f70fcfa2ddf67094763079e312766f38",
+    "sha256": "88d5c50934fdb7a8e83e81989a4978c0fe248db0ec61c29fd2ce79b047597e4c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4834,7 +4873,7 @@
     "dependencies": {}
   },
   "tools/peview/pedynrelocprp.c": {
-    "sha256": "947c108a9ef0afe624c42339a2715a51f8e9de124c0911fb188ebeac85f4ae01",
+    "sha256": "6d0888ad26e08fd91f35f89dc9d368faf171c06a1049b2a395195d04499e7eee",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4854,7 +4893,7 @@
     "dependencies": {}
   },
   "tools/peview/pesectionprp.c": {
-    "sha256": "e11a3caa6ca77f3c7d8307c8a2231e73d22cd4d7957f003063e80c332793e062",
+    "sha256": "0a2cf6601599506a76ec1727cf7c77909e0cd9ea26568ae54a35636ae9f41a65",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4896,7 +4935,7 @@
     "dependencies": {}
   },
   "tools/peview/resprp.c": {
-    "sha256": "03e030d12895de885152e4dc173078ba9ac9bfa85e1324e1d8996b409b71c2da",
+    "sha256": "fc94cd30837a89a698d648985b952b3e271192a32d62421c8efada31218426e3",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4914,7 +4953,7 @@
     "dependencies": {}
   },
   "tools/peview/secprp.c": {
-    "sha256": "cb0afb562963f1b4cd5b75b60ec5f7c0248cae1657d2c06a90e06a2bffeff1ea",
+    "sha256": "08850b8f1a8eef46d0bba6f6ac3bb8171d71d137e82d1c5fe8cb047d5b6c060b",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4968,7 +5007,7 @@
     "dependencies": {}
   },
   "tools/peview/strings.c": {
-    "sha256": "29d614300ec29cef53a32151f9a32e6388f60091db3f698516a6e2f71a51cc63",
+    "sha256": "f3fddecee557ee274099183c51736cc932a3737a91ad7341b9d90b3db7a7fb39",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -5021,31 +5060,11 @@
     "producers": [
       [
         "PhCreateEMenuItem",
-        "PhLocalizeString(L\"CPU information\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Memory information\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"I/O information\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Size\")"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "sizeLabels[i]"
-      ],
-      [
-        "PhCreateEMenuItem",
-        "PhLocalizeString(L\"Floating monitor settings...\")"
-      ],
-      [
-        "PhCreateEMenuItem",
         "PhLocalizeString(L\"Show main window\")"
+      ],
+      [
+        "PhCreateEMenuItem",
+        "PhLocalizeString(L\"Floating monitor settings\")"
       ],
       [
         "PhCreateEMenuItem",
@@ -5053,8 +5072,8 @@
       ]
     ],
     "dependencies": {},
-    "sha256": "4589908f92bbc53005f7a5f5f5505eb3ef0ac707759bf7679b88d9d0c1132017",
-    "reason": "The localized Size submenu formats numeric presets followed by px in local buffers valid through PhShowEMenu and PhDestroyEMenu. Selection saves the numeric command first, checks the index against sizePresets and stores the corresponding size. The settings command retains a separate ID. Static source review only."
+    "sha256": "4e0886407de4d60b887095c9975f3c90a6486f7b78b6a5415ebfd56c45571d26",
+    "reason": "The three localized commands show the main window, open the original Floating monitor settings section or disable the floating monitor. The selected numeric ID is saved before menu destruction. Sizing remains available in settings."
   },
   "SystemInformer/appgroup.c": {
     "sha256": "1ae10a82c1590ab0332cc053c3e4ad955e638b74d78e3735178b4e75d8275eff",
@@ -5071,7 +5090,7 @@
     "reason": "Header menu contains only localized Expand/Collapse and Copy. IDs 1/2 remain local commands; a retained context survives nested destruction. No header is passed to process/service/connection/file mutation actions. Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Runtime optimization review: numeric application-group values are formatted only when requested for display. The localized Expand/Collapse/Copy menu and its numeric actions, raw application names and retained context ownership are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified. Release 1.3.0 grouping fix review: technical group keys now use a WCHAR hash with PhUpcaseUnicodeChar, matching case-insensitive identity comparison for Unicode paths. Display names, translated labels, typed value formatting and cell-text ownership are unchanged. Build and native regression evidence is recorded separately."
   },
   "tools/peview/pehotpatchprp.c": {
-    "sha256": "58fe07cf595a064df84c262fd48c2d90d3ca85915f4ff5e48fdfe5449626ae31",
+    "sha256": "b09c53b86ac6a2a325ceb7b29d39a25ad3c1e154a33049b0cd6053ed9bf8678d",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -5082,7 +5101,7 @@
     "reason": "Hot patch Copy uses lookup. The copy-cell handler runs first, then USHRT_MAX selects the row-copy action. Menu selection is consumed before destruction."
   },
   "tools/peview/pehotswapprp.c": {
-    "sha256": "7348ee0862b8b7d3d891344951d2eb5f6757afd492f7c9820694d915a5bedc8a",
+    "sha256": "0859d25529c49de4a9bfa6fa206a3e5fa80443c4ffce0218e11d0fb018d14071",
     "producers": [
       [
         "PhCreateEMenuItem",

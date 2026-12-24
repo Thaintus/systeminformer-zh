@@ -1063,8 +1063,8 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
                 context
                 );
 
-            ListBox_SetItemHeight(context->InactiveWindowHandle, 0, PhScaleToDisplay(16, dpiValue));
-            ListBox_SetItemHeight(context->ActiveWindowHandle, 0, PhScaleToDisplay(16, dpiValue));
+            ListBox_SetItemHeight(context->InactiveWindowHandle, 0, PhScaleToDisplay(24, dpiValue));
+            ListBox_SetItemHeight(context->ActiveWindowHandle, 0, PhScaleToDisplay(24, dpiValue));
 
             context->DragListMessage = RegisterWindowMessage(DRAGLISTMSGSTRING);
             context->DragItemIndex = LB_ERR;
@@ -1172,7 +1172,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
 
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
 
-            PhSetDialogFocus(hwndDlg, GetDlgItem(hwndDlg, IDCANCEL));
+            PhSetDialogFocus(hwndDlg, context->SearchInactiveHandle);
         }
         break;
     case WM_DESTROY:
@@ -1203,8 +1203,8 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
             if (context->ControlFont) DeleteFont(context->ControlFont);
             context->ControlFont = PhCreateMessageFont(LOWORD(wParam));
 
-            ListBox_SetItemHeight(context->InactiveWindowHandle, 0, PhScaleToDisplay(16, LOWORD(wParam)));
-            ListBox_SetItemHeight(context->ActiveWindowHandle, 0, PhScaleToDisplay(16, LOWORD(wParam)));
+            ListBox_SetItemHeight(context->InactiveWindowHandle, 0, PhScaleToDisplay(24, LOWORD(wParam)));
+            ListBox_SetItemHeight(context->ActiveWindowHandle, 0, PhScaleToDisplay(24, LOWORD(wParam)));
         }
         break;
     case WM_COMMAND:

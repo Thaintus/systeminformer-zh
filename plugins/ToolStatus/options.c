@@ -70,6 +70,25 @@ ULONG GraphTypeGetTypeInteger(
     return 0;
 }
 
+static VOID UpdateToolbarOptions(
+    _In_ HWND WindowHandle
+    )
+{
+    BOOLEAN toolbar = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_TOOLBAR)) == BST_CHECKED;
+    BOOLEAN search = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_SEARCHBOX)) == BST_CHECKED;
+    BOOLEAN snapshot = Button_GetCheck(GetDlgItem(WindowHandle, IDC_FINDWINDOW_SNAPSHOT)) == BST_CHECKED;
+
+    EnableWindow(GetDlgItem(WindowHandle, IDC_ENABLE_LARGETOOLBARICON), toolbar);
+    EnableWindow(GetDlgItem(WindowHandle, IDC_ENABLE_MENUBAR), toolbar && TOOLSTATUS_ENABLE_MENUBAR);
+    EnableWindow(GetDlgItem(WindowHandle, IDC_ENABLE_AUTOHIDE_MENU), !toolbar || !TOOLSTATUS_ENABLE_MENUBAR ||
+        Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_MENUBAR)) != BST_CHECKED);
+    EnableWindow(GetDlgItem(WindowHandle, IDC_ENABLE_SEARCHBOX), toolbar);
+    EnableWindow(GetDlgItem(WindowHandle, IDC_ENABLE_AUTOFOCUS_SEARCH), toolbar && search);
+    EnableWindow(GetDlgItem(WindowHandle, IDC_RESOLVEGHOSTWINDOWS), toolbar);
+    EnableWindow(GetDlgItem(WindowHandle, IDC_FINDWINDOW_SNAPSHOT), toolbar);
+    EnableWindow(GetDlgItem(WindowHandle, IDC_FINDWINDOW_OVERLAY), toolbar && !snapshot);
+}
+
 INT_PTR CALLBACK OptionsDlgProc(
     _In_ HWND WindowHandle,
     _In_ UINT WindowMessage,
@@ -93,51 +112,61 @@ INT_PTR CALLBACK OptionsDlgProc(
             Button_SetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_AUTOFOCUS_SEARCH), ToolStatusConfig.SearchAutoFocus ? BST_CHECKED : BST_UNCHECKED);
             Button_SetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_LARGETOOLBARICON), ToolStatusConfig.ToolBarLargeIcons ? BST_CHECKED : BST_UNCHECKED);
 
+            Button_SetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_SEARCHBOX), ToolStatusConfig.SearchBoxEnabled ? BST_CHECKED : BST_UNCHECKED);
+            Button_SetCheck(GetDlgItem(WindowHandle, IDC_FINDWINDOW_SNAPSHOT), ToolStatusConfig.FindWindowSnapshot ? BST_CHECKED : BST_UNCHECKED);
+            Button_SetCheck(GetDlgItem(WindowHandle, IDC_FINDWINDOW_OVERLAY), ToolStatusConfig.FindWindowOverlayHighlight ? BST_CHECKED : BST_UNCHECKED);
+            UpdateToolbarOptions(WindowHandle);
+
             graphTypeHandle = GetDlgItem(WindowHandle, IDC_CURRENT);
             PhAddComboBoxStringsForDisplay(graphTypeHandle, (PCWSTR*)GraphTypeStrings, RTL_NUMBER_OF(GraphTypeStrings));
             PhSelectComboBoxOriginalString(graphTypeHandle, GraphTypeGetTypeString(PhGetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE)));
         }
         break;
+    case WM_COMMAND:
+        switch (GET_WM_COMMAND_ID(wParam, lParam))
+        {
+        case IDC_ENABLE_TOOLBAR:
+        case IDC_ENABLE_MENUBAR:
+        case IDC_ENABLE_SEARCHBOX:
+        case IDC_FINDWINDOW_SNAPSHOT:
+            UpdateToolbarOptions(WindowHandle);
+            break;
+        }
+        break;
     case WM_DESTROY:
         {
+            TOOLSTATUS_CONFIG config = ToolStatusConfig;
             PPH_STRING graphTypeString;
 
-            ReBarSaveLayoutSettings();
-
-            ToolStatusConfig.ToolBarEnabled = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_TOOLBAR)) == BST_CHECKED;
-            ToolStatusConfig.StatusBarEnabled = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_STATUSBAR)) == BST_CHECKED;
-            ToolStatusConfig.ResolveGhostWindows = Button_GetCheck(GetDlgItem(WindowHandle, IDC_RESOLVEGHOSTWINDOWS)) == BST_CHECKED;
-            ToolStatusConfig.AutoHideMenu = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_AUTOHIDE_MENU)) == BST_CHECKED;
+            config.ToolBarEnabled = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_TOOLBAR)) == BST_CHECKED;
+            config.StatusBarEnabled = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_STATUSBAR)) == BST_CHECKED;
+            config.ResolveGhostWindows = Button_GetCheck(GetDlgItem(WindowHandle, IDC_RESOLVEGHOSTWINDOWS)) == BST_CHECKED;
+            config.AutoHideMenu = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_AUTOHIDE_MENU)) == BST_CHECKED;
 #if TOOLSTATUS_ENABLE_MENUBAR
-            ToolStatusConfig.EnableMenuBar = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_MENUBAR)) == BST_CHECKED;
+            config.EnableMenuBar = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_MENUBAR)) == BST_CHECKED;
 #endif
-            ToolStatusConfig.SearchAutoFocus = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_AUTOFOCUS_SEARCH)) == BST_CHECKED;
-            ToolStatusConfig.ToolBarLargeIcons = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_LARGETOOLBARICON)) == BST_CHECKED;
+            config.SearchAutoFocus = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_AUTOFOCUS_SEARCH)) == BST_CHECKED;
+            config.ToolBarLargeIcons = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_LARGETOOLBARICON)) == BST_CHECKED;
 
-            PhSetIntegerSetting(SETTING_NAME_TOOLSTATUS_CONFIG, ToolStatusConfig.Flags);
+            config.SearchBoxEnabled = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_SEARCHBOX)) == BST_CHECKED;
+            config.FindWindowSnapshot = Button_GetCheck(GetDlgItem(WindowHandle, IDC_FINDWINDOW_SNAPSHOT)) == BST_CHECKED;
+            config.FindWindowOverlayHighlight = Button_GetCheck(GetDlgItem(WindowHandle, IDC_FINDWINDOW_OVERLAY)) == BST_CHECKED;
 
-            {
-                ULONG bandStyle;
-
-                if (RebarGetBandIndexStyle(0, &bandStyle))
-                {
-                    ClearFlag(bandStyle, RBBS_BREAK);
-                    RebarSetBandIndexStyle(0, bandStyle);
-                }
-            }
-
-            ToolbarDestroyControls();
-            ToolbarCreateControls();
-            ReBarSaveLayoutSettings();
+            ToolbarApplyConfig(config);
 
             graphTypeString = PH_AUTO(PhGetComboBoxOriginalString(GetDlgItem(WindowHandle, IDC_CURRENT)));
-            PhSetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE, GraphTypeGetTypeInteger(graphTypeString->Buffer));
-            TaskbarListIconType = PhGetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE);
-            TaskbarIsDirty = TRUE;
+            if (graphTypeString)
+            {
+                PH_TASKBAR_ICON graphType = (PH_TASKBAR_ICON)GraphTypeGetTypeInteger(graphTypeString->Buffer);
 
-            TaskbarInitialize();
-
-            SendMessage(MainWindowHandle, WM_DPICHANGED, 0, 0);
+                if (graphType != TaskbarListIconType)
+                {
+                    PhSetIntegerSetting(SETTING_NAME_TASKBARDISPLAYSTYLE, graphType);
+                    TaskbarListIconType = graphType;
+                    TaskbarIsDirty = TRUE;
+                    TaskbarInitialize();
+                }
+            }
         }
         break;
     case WM_CTLCOLORBTN:

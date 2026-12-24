@@ -356,7 +356,8 @@
     "Automatic": "自动",
     "Light": "浅色",
     "Dark": "深色",
-    "Custom": "自定义"
+    "Custom": "自定义",
+    "Explorer": "跟随资源管理器"
   },
   "update-interval": {
     "1 day": "1 天",

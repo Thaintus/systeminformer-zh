@@ -33,7 +33,7 @@ VOID NTAPI MenuItemCallback(
     {
     case ID_SERVICE_GOTOSERVICE:
         {
-            SystemInformer_SelectTabPage(1);
+            SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(1));
             SystemInformer_SelectServiceItem((PPH_SERVICE_ITEM)menuItem->Context);
             SystemInformer_ToggleVisible(TRUE);
         }

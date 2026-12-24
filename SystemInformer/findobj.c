@@ -1734,7 +1734,7 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
 
                         if (processNode = PhFindProcessNode(handleObjectNode->ProcessId))
                         {
-                            SystemInformer_SelectTabPage(0);
+                            SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
                             SystemInformer_SelectProcessNode(processNode);
                             SystemInformer_ToggleVisible(TRUE);
                         }

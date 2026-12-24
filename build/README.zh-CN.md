@@ -1,5 +1,9 @@
 # 构建与验证
 
+**1.7.1** 更新主程序、静态托盘、通知和安装器图标。主程序、辅助工具和随包插件使用 Windows 文件版本 `1.7.1.0`。本地构建将通知图标复制到 `Resources\icon.png`，即使禁用 MSBuild 后置事件也会执行。
+
+**1.7.0** 新增设置页搜索、页签移动快捷键和进程记录的命令行详情入口，调整系统信息、工具栏与插件布局。主程序、辅助工具和随包插件的 Windows 文件版本为 `1.7.0.0`。
+
 **1.6.1** 包含监控性能与内存优化、编译和链接告警修复，以及个人桌面快捷方式的权限修复。随包主程序、辅助工具和插件均使用 1.6.1.0 版本号。
 
 此前 **1.6.0** 整合上游 `d6fcff543`，加入托盘悬浮球开关。上次 1.5.14 的验证结果仅适用于旧包。1.6.0 随包组件和文件哈希以本次生成的发行清单为准。
@@ -52,7 +56,7 @@ MSBuild.exe plugins\Plugins.sln /p:Configuration=Debug /p:Platform=x64 /m
 安装 Inno Setup **6.7.3** 后，在仓库根目录执行：
 
 ```powershell
-.\build\package_inno.ps1 -BuildVersion 1.5.9
+.\build\package_inno.ps1 -BuildVersion 1.7.1
 # 若编译器未安装在默认位置，追加 -CompilerPath '完整路径\ISCC.exe'
 # 若需逐文件核对暂存载荷，追加 -KeepStaging
 ```

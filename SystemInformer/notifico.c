@@ -41,7 +41,6 @@ PH_NF_BITMAP PhNfpDefaultBitmapContext = { 0 };
 PH_NF_BITMAP PhNfpBlackBitmapContext = { 0 };
 HBITMAP PhNfpBlackBitmap = NULL;
 HICON PhNfpBlackIcon = NULL;
-HICON PhNfAppTrayIcon = NULL;
 HFONT PhNfTrayIconFont = NULL;
 GUID PhNfpTrayIconItemGuids[PH_TRAY_ICON_GUID_MAXIMUM];
 
@@ -776,7 +775,7 @@ HRESULT PhpShowToastNotification(
     //    L"<toast>\r\n"
     //    L"    <visual>\r\n"
     //    L"       <binding template=\"ToastImageAndText02\">\r\n"
-    //    L"            <image id=\"1\" src=\"%s\" alt=\"red graphic\"/>\r\n"
+    //    L"            <image id=\"1\" src=\"%s\" alt=\"System Informer\"/>\r\n"
     //    L"            <text id=\"1\">%ls</text>\r\n"
     //    L"            <text id=\"2\">%ls</text>\r\n"
     //    L"        </binding>\r\n"
@@ -789,7 +788,7 @@ HRESULT PhpShowToastNotification(
 
     PhInitFormatS(&format[0], L"<toast><visual><binding template=\"ToastImageAndText02\"><image id=\"1\" src=\"");
     PhInitFormatSR(&format[1], iconFileName->sr);
-    PhInitFormatS(&format[2], L"\" alt=\"red graphic\"/><text id=\"1\">");
+    PhInitFormatS(&format[2], L"\" alt=\"System Informer\"/><text id=\"1\">");
     PhInitFormatSR(&format[3], Title->sr);
     PhInitFormatS(&format[4], L"</text><text id=\"2\">");
     PhInitFormatSR(&format[5], Text->sr);
@@ -1039,29 +1038,6 @@ VOID PhNfNotifyMiniInfoPinned(
     }
 }
 
-HICON PhNfGetApplicationIcon(
-    _In_opt_ LONG DpiValue
-    )
-{
-    if (DpiValue != 0 && PhNfAppTrayIcon)
-    {
-        DestroyIcon(PhNfAppTrayIcon);
-        PhNfAppTrayIcon = NULL;
-    }
-
-    if (!PhNfAppTrayIcon)
-    {
-        if (DpiValue == 0)
-        {
-            DpiValue = PhGetTaskbarDpi();
-        }
-
-        PhNfAppTrayIcon = PhGetApplicationIcon(FALSE, DpiValue);
-    }
-
-    return PhNfAppTrayIcon;
-}
-
 HICON PhNfpGetBlackIcon(
     VOID
     )
@@ -1245,7 +1221,7 @@ BOOLEAN PhNfpAddNotifyIcon(
 
     RtlStringCchCopy(notifyIcon.szTip, RTL_NUMBER_OF(notifyIcon.szTip), PhGetStringOrDefault(Icon->TextCache, PhApplicationName));
     //notifyIcon.hIcon = PhNfpGetBlackIcon();
-    notifyIcon.hIcon = PhNfGetApplicationIcon(0); // Fixes GH#1845 (dmex)
+    notifyIcon.hIcon = PhGetApplicationIcon(TRUE, PhGetTaskbarDpi()); // Fixes GH#1845 (dmex)
 
     if (!PhNfMiniInfoEnabled || PhNfMiniInfoPinned || FlagOn(Icon->Flags, PH_NF_ICON_NOSHOW_MINIINFO))
         SetFlag(notifyIcon.uFlags, NIF_SHOWTIP);
@@ -1591,7 +1567,6 @@ VOID PhNfpBeginBitmap2(
 
         // Re-initialize fonts with updated DPI (only when there's an existing handle). (dmex)
         //PhNfGetTrayIconFont(dpiValue);
-        //PhNfGetApplicationIcon(dpiValue);
     }
 
     // Cleanup existing resources when the DPI changes so we're able to re-initialize with updated DPI. (dmex)
@@ -2580,7 +2555,7 @@ VOID PhNfpPlainIconUpdateCallback(
         string = PhCreateString2(&text);
     }
 
-    *NewIconOrBitmap = PhNfGetApplicationIcon(0);
+    *NewIconOrBitmap = PhGetApplicationIcon(TRUE, PhGetTaskbarDpi());
     *NewText = PhReferenceObject(string);
     *Flags = 0;
 }

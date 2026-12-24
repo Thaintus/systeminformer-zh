@@ -794,7 +794,7 @@ BOOLEAN WepExecuteWindowCommand(
             {
                 if (processNode = PhFindProcessNode(processItem->ProcessId))
                 {
-                    SystemInformer_SelectTabPage(0);
+                    SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
                     SystemInformer_SelectProcessNode(processNode);
                     SystemInformer_ToggleVisible(FALSE);
                 }
@@ -1675,7 +1675,7 @@ INT_PTR CALLBACK WepWindowsDlgProc(
                         {
                             if (processNode = PhFindProcessNode(processItem->ProcessId))
                             {
-                                SystemInformer_SelectTabPage(0);
+                                SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
                                 SystemInformer_SelectProcessNode(processNode);
                                 SystemInformer_ToggleVisible(FALSE);
                             }

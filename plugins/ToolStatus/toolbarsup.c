@@ -47,6 +47,12 @@ BOOLEAN RebarBandInsert(
     rebarBandInfo.cyMinChild = ChildMinimumHeight;
     rebarBandInfo.cyChild = ChildMinimumHeight;
 
+    if (BandID == REBAR_BAND_ID_SEARCHBOX)
+    {
+        rebarBandInfo.fMask |= RBBIM_SIZE;
+        rebarBandInfo.cx = PhScaleToDisplay(295, SystemInformer_GetWindowDpi());
+    }
+
     if (ToolStatusConfig.ToolBarLocked)
         rebarBandInfo.fStyle = RBBS_VARIABLEHEIGHT | RBBS_USECHEVRON | RBBS_NOGRIPPER;
     else

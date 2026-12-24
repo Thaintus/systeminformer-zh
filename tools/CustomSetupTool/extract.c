@@ -23,7 +23,16 @@ VOID SetupSetProgressMarquee(
 
     if (progressHandle = GetDlgItem(Context->DialogHandle, IDC_PROGRESS))
     {
-        SendMessage(progressHandle, PBM_SETMARQUEE, Enable, 0);
+        if (Enable)
+        {
+            PhSetWindowStyle(progressHandle, PBS_MARQUEE, PBS_MARQUEE);
+            SendMessage(progressHandle, PBM_SETMARQUEE, TRUE, 0);
+        }
+        else if (PhGetWindowStyle(progressHandle) & PBS_MARQUEE)
+        {
+            SendMessage(progressHandle, PBM_SETMARQUEE, FALSE, 0);
+            PhSetWindowStyle(progressHandle, PBS_MARQUEE, 0);
+        }
     }
     else
     {
@@ -71,7 +80,8 @@ VOID SetupSetProgressValue(
 
     if (progressHandle = GetDlgItem(Context->DialogHandle, IDC_PROGRESS))
     {
-        SendMessage(progressHandle, PBM_SETMARQUEE, FALSE, 0);
+        if (PhGetWindowStyle(progressHandle) & PBS_MARQUEE)
+            SetupSetProgressMarquee(Context, FALSE);
         SendMessage(progressHandle, PBM_SETPOS, Value, 0);
     }
     else

@@ -926,6 +926,15 @@ INT_PTR CALLBACK PhPluginsDlgProc(
 
 // procrec
 
+HWND PhpInitializeProcessButtonTips(
+    _In_ HWND Dialog
+    );
+
+VOID PhpShowProcessCommandLine(
+    _In_ HWND Dialog,
+    _In_opt_ PPH_STRING CommandLine
+    );
+
 // begin_phapppub
 PHAPPAPI
 VOID

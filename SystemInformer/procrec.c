@@ -19,6 +19,7 @@ typedef struct _PROCESS_RECORD_CONTEXT
 {
     PPH_PROCESS_RECORD Record;
     HICON FileIcon;
+    HWND ButtonTips;
 } PROCESS_RECORD_CONTEXT, *PPROCESS_RECORD_CONTEXT;
 
 INT_PTR CALLBACK PhpProcessRecordDlgProc(
@@ -27,6 +28,71 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
     _In_ WPARAM wParam,
     _In_ LPARAM lParam
     );
+
+// Both process dialogs use localized action names for their icon buttons.
+// Ask for the current caption so tooltip and accessible name stay in sync.
+HWND PhpInitializeProcessButtonTips(
+    _In_ HWND Dialog
+    )
+{
+    static const INT buttonIds[] =
+    {
+        IDC_INSPECT, IDC_INSPECT2, IDC_OPENFILENAME, IDC_OPENFILENAME2,
+        IDC_VIEWCOMMANDLINE, IDC_VIEWPARENTPROCESS, IDC_VIEWPARENTCONSOLE
+    };
+    TOOLINFO tool = { sizeof(TOOLINFO) };
+    HWND tooltip;
+
+    if (!PhEnableTooltipSupport)
+        return NULL;
+
+    tooltip = CreateWindowEx(WS_EX_TOPMOST, TOOLTIPS_CLASS, NULL, WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP,
+        CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, Dialog, NULL, PhInstanceHandle, NULL);
+    if (!tooltip)
+        return NULL;
+
+    tool.hwnd = Dialog;
+    tool.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+    tool.lpszText = LPSTR_TEXTCALLBACK;
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(buttonIds); i++)
+    {
+        tool.uId = (UINT_PTR)GetDlgItem(Dialog, buttonIds[i]);
+        if (tool.uId)
+            SendMessage(tooltip, TTM_ADDTOOL, 0, (LPARAM)&tool);
+    }
+
+    return tooltip;
+}
+
+VOID PhpShowProcessCommandLine(
+    _In_ HWND Dialog,
+    _In_opt_ PPH_STRING CommandLine
+    )
+{
+    PPH_LIST arguments;
+    PH_STRING_BUILDER text;
+
+    if (PhIsNullOrEmptyString(CommandLine))
+        return;
+
+    if (!(arguments = PhCommandLineToList(CommandLine->Buffer)))
+    {
+        PhShowInformationDialog(Dialog, CommandLine->Buffer, 0);
+        return;
+    }
+
+    PhInitializeStringBuilder(&text, 260);
+    for (ULONG i = 0; i < arguments->Count; i++)
+        PhAppendFormatStringBuilder(&text, L"[%lu] %s\r\n\r\n", i, PhGetString(arguments->Items[i]));
+
+    PhAppendFormatStringBuilder(&text, L"[FULL] %s\r\n", CommandLine->Buffer);
+    PhDereferenceObjects(arguments->Items, arguments->Count);
+    PhDereferenceObject(arguments);
+
+    PhShowInformationDialog(Dialog, text.String->Buffer, 0);
+    PhDeleteStringBuilder(&text);
+}
 
 VOID PhShowProcessRecordDialog(
     _In_ HWND ParentWindowHandle,
@@ -202,7 +268,7 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
 
             PhSetDialogItemText(hwndDlg, IDC_CMDLINE, PhGetStringOrDefault(context->Record->CommandLine, PhLocalizeString(L"N/A")));
 
-            if (!context->Record->CommandLine)
+            if (PhIsNullOrEmptyString(context->Record->CommandLine))
                 EnableWindow(GetDlgItem(hwndDlg, IDC_VIEWCOMMANDLINE), FALSE);
 
             if (context->Record->CreateTime.QuadPart != 0)
@@ -218,6 +284,7 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
             PhSetDialogItemValue(hwndDlg, IDC_SESSIONID, context->Record->SessionId, FALSE);
 
             PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
+            context->ButtonTips = PhpInitializeProcessButtonTips(hwndDlg);
 
             if (fileName && fileName != context->Record->FileName)
                 PhDereferenceObject(fileName);
@@ -225,10 +292,20 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
         break;
     case WM_DESTROY:
         {
+            if (context->ButtonTips)
+                DestroyWindow(context->ButtonTips);
             PhRemoveWindowContext(hwndDlg, PH_WINDOW_CONTEXT_DEFAULT);
 
             if (context->FileIcon)
                 DestroyIcon(context->FileIcon);
+        }
+        break;
+    case WM_NOTIFY:
+        {
+            LPNMTTDISPINFO tip = (LPNMTTDISPINFO)lParam;
+
+            if (tip->hdr.code == TTN_GETDISPINFO && tip->hdr.hwndFrom == context->ButtonTips)
+                GetWindowText((HWND)tip->hdr.idFrom, tip->szText, RTL_NUMBER_OF(tip->szText));
         }
         break;
     case WM_COMMAND:
@@ -256,40 +333,7 @@ INT_PTR CALLBACK PhpProcessRecordDlgProc(
                 }
                 break;
             case IDC_VIEWCOMMANDLINE:
-                {
-                    if (context->Record->CommandLine)
-                    {
-                        PPH_STRING commandLineString;
-                        PPH_LIST commandLineList;
-
-                        if (commandLineList = PhCommandLineToList(PhGetString(context->Record->CommandLine)))
-                        {
-                            PH_STRING_BUILDER sb;
-
-                            PhInitializeStringBuilder(&sb, 260);
-
-                            for (ULONG i = 0; i < commandLineList->Count; i++)
-                            {
-                                PhAppendFormatStringBuilder(&sb, L"[%d] %s\r\n\r\n", i, PhGetString(commandLineList->Items[i]));
-                            }
-
-                            PhAppendFormatStringBuilder(&sb, L"[FULL] %s\r\n", PhGetString(context->Record->CommandLine));
-
-                            commandLineString = PhFinalStringBuilderString(&sb);
-
-                            PhDereferenceObjects(commandLineList->Items, commandLineList->Count);
-                            PhDereferenceObject(commandLineList);
-                        }
-                        else
-                        {
-                            commandLineString = PhReferenceObject(context->Record->CommandLine);
-                        }
-
-                        PhShowInformationDialog(hwndDlg, PhGetString(commandLineString), 0);
-
-                        PhDereferenceObject(commandLineString);
-                    }
-                }
+                PhpShowProcessCommandLine(hwndDlg, context->Record->CommandLine);
                 break;
             case IDC_PROPERTIES:
                 {

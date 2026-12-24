@@ -92,13 +92,9 @@ typedef struct _PH_FBP_RENDER_CACHE
 
 enum
 {
-    FbpMenuCpu = 1,
-    FbpMenuMemory,
-    FbpMenuIo,
+    FbpMenuMainWindow = 1,
     FbpMenuOptions,
-    FbpMenuMainWindow,
-    FbpMenuHide,
-    FbpMenuSizeFirst = 100
+    FbpMenuHide
 };
 
 static HWND PhFbpWindow;
@@ -1225,52 +1221,23 @@ static VOID PhpFbpUpdateText(VOID)
         SendMessage(PhFbpTooltip, TTM_UPDATETIPTEXT, 0, (LPARAM)&tool);
 }
 
-static VOID PhpFbpShowInformation(_In_opt_ PCWSTR Section, _In_ BOOLEAN Hide)
+static VOID PhpFbpShowInformation(_In_ BOOLEAN Hide)
 {
     PhpFbpReveal(FALSE);
-    PhShowFloatingBallInformation(PhFbpWindow, Section, Hide);
+    PhShowFloatingBallInformation(PhFbpWindow, NULL, Hide);
     PhpFbpScheduleEdge();
 }
 
 static VOID PhpFbpContextMenu(_In_ HWND WindowHandle, _In_ POINT Point)
 {
-    static const ULONG sizePresets[] =
-    {
-        PH_FLOATING_BALL_MIN_SIZE,
-        64,
-        72,
-        PH_FLOATING_BALL_MAX_SIZE
-    };
-    PPH_EMENU menu, item, sizeMenu;
-    WCHAR sizeLabels[RTL_NUMBER_OF(sizePresets)][32];
+    PPH_EMENU menu, item;
     ULONG command = 0;
 
     PhpFbpReveal(FALSE);
     PhFbpMenuActive = TRUE;
     menu = PhCreateEMenu();
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, FbpMenuCpu, PhLocalizeString(L"CPU information"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, FbpMenuMemory, PhLocalizeString(L"Memory information"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, FbpMenuIo, PhLocalizeString(L"I/O information"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    sizeMenu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Size"), NULL, NULL);
-    for (ULONG i = 0; i < RTL_NUMBER_OF(sizePresets); i++)
-    {
-        PH_FORMAT format[2];
-        ULONG flags = PH_EMENU_RADIOCHECK;
-
-        PhInitFormatU(&format[0], sizePresets[i]);
-        PhInitFormatS(&format[1], L" px");
-        if (!PhFormatToBuffer(format, RTL_NUMBER_OF(format), sizeLabels[i], sizeof(sizeLabels[i]), NULL))
-            continue;
-        if (PhFbpConfig.Size == sizePresets[i])
-            flags |= PH_EMENU_CHECKED;
-
-        // These labels stay alive until the synchronous menu is destroyed below.
-        PhInsertEMenuItem(sizeMenu, PhCreateEMenuItem(flags, FbpMenuSizeFirst + i, sizeLabels[i], NULL, NULL), ULONG_MAX);
-    }
-    PhInsertEMenuItem(menu, sizeMenu, ULONG_MAX);
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, FbpMenuOptions, PhLocalizeString(L"Floating monitor settings..."), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, FbpMenuMainWindow, PhLocalizeString(L"Show main window"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, FbpMenuOptions, PhLocalizeString(L"Floating monitor settings"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, FbpMenuHide, PhLocalizeString(L"Hide floating monitor"), NULL, NULL), ULONG_MAX);
     SetForegroundWindow(WindowHandle);
     item = PhShowEMenu(menu, WindowHandle, PH_EMENU_SHOW_LEFTRIGHT, PH_ALIGN_LEFT | PH_ALIGN_TOP, Point.x, Point.y);
@@ -1279,21 +1246,20 @@ static VOID PhpFbpContextMenu(_In_ HWND WindowHandle, _In_ POINT Point)
     PhDestroyEMenu(menu);
     PhFbpMenuActive = FALSE;
     PostMessage(WindowHandle, WM_NULL, 0, 0);
-    if (command >= FbpMenuSizeFirst && command - FbpMenuSizeFirst < RTL_NUMBER_OF(sizePresets))
+
+    switch (command)
     {
-        PhSetIntegerSetting(SETTING_FLOATING_BALL_SIZE, sizePresets[command - FbpMenuSizeFirst]);
-        PhApplyFloatingBallSettings();
-        SystemInformer_SaveAllSettings();
+    case FbpMenuMainWindow:
+        SystemInformer_ToggleVisible(TRUE);
+        break;
+    case FbpMenuOptions:
+        PhShowOptionsDialog(PhMainWndHandle, L"Floating monitor");
+        break;
+    case FbpMenuHide:
+        PhSetFloatingBallEnabled(FALSE);
+        break;
     }
-    else switch (command)
-    {
-    case FbpMenuCpu: PhpFbpShowInformation(L"CPU", FALSE); break;
-    case FbpMenuMemory: PhpFbpShowInformation(L"Physical memory", FALSE); break;
-    case FbpMenuIo: PhpFbpShowInformation(L"I/O", FALSE); break;
-    case FbpMenuOptions: PhShowOptionsDialog(PhMainWndHandle, L"Floating monitor"); break;
-    case FbpMenuMainWindow: SystemInformer_ToggleVisible(TRUE); break;
-    case FbpMenuHide: PhSetFloatingBallEnabled(FALSE); break;
-    }
+
     if (PhFbpWindow)
     {
         POINT cursor;
@@ -1410,7 +1376,7 @@ static VOID PhpFbpEndDrag(_In_ BOOLEAN Cancelled)
         PhSetCursor(PhLoadCursor(NULL, hover ? IDC_HAND : IDC_ARROW));
     PhpFbpSetHover(hover);
     if (!Cancelled && !dragged)
-        PhpFbpShowInformation(NULL, PhFbpCollapseInformation);
+        PhpFbpShowInformation(PhFbpCollapseInformation);
     else
         PhpFbpScheduleEdge();
 }
@@ -1570,7 +1536,7 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
                 PhHideFloatingBallInformation();
         }
         else if (!PhFbpCaptured && (WParam == VK_RETURN || WParam == VK_SPACE))
-            PhpFbpShowInformation(NULL, PhIsFloatingBallInformationVisible());
+            PhpFbpShowInformation(PhIsFloatingBallInformationVisible());
         return 0;
     case WM_TIMER:
         if (WParam == FBP_TIMER_ANIMATION)

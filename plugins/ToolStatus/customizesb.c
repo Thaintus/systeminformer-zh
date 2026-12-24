@@ -305,8 +305,8 @@ INT_PTR CALLBACK CustomizeStatusBarDialogProc(
 
             PhCenterWindow(WindowHandle, GetParent(WindowHandle));
 
-            ListBox_SetItemHeight(context->AvailableListHandle, 0, PhScaleToDisplay(22, context->WindowDpi)); // BitmapHeight
-            ListBox_SetItemHeight(context->CurrentListHandle, 0, PhScaleToDisplay(22, context->WindowDpi)); // BitmapHeight
+            ListBox_SetItemHeight(context->AvailableListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
+            ListBox_SetItemHeight(context->CurrentListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
 
             context->DragListMessage = RegisterWindowMessage(DRAGLISTMSGSTRING);
             context->DragItemIndex = LB_ERR;
@@ -351,8 +351,8 @@ INT_PTR CALLBACK CustomizeStatusBarDialogProc(
             context->WindowDpi = LOWORD(wParam); // PhGetWindowDpi(WindowHandle);
             if (context->FontHandle) DeleteFont(context->FontHandle);
             context->FontHandle = PhCreateIconTitleFont(context->WindowDpi);
-            ListBox_SetItemHeight(context->AvailableListHandle, 0, PhScaleToDisplay(22, context->WindowDpi)); // BitmapHeight
-            ListBox_SetItemHeight(context->CurrentListHandle, 0, PhScaleToDisplay(22, context->WindowDpi)); // BitmapHeight
+            ListBox_SetItemHeight(context->AvailableListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
+            ListBox_SetItemHeight(context->CurrentListHandle, 0, PhScaleToDisplay(24, context->WindowDpi));
 
             PhInvalidateRect(context->AvailableListHandle, NULL, TRUE);
             PhInvalidateRect(context->CurrentListHandle, NULL, TRUE);

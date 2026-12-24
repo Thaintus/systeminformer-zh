@@ -24,11 +24,11 @@ SystemInformer/kdump.c,383,connected-description,Dump files (*.dmp),转储文件
 SystemInformer/kdump.c,384,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/logwnd.c,432,connected-description,Text files (*.txt),文本文件 (*.txt),*.txt,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/logwnd.c,433,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-SystemInformer/mainwnd.c,1349,connected-description,Text files (*.txt;*.log),文本文件 (*.txt;*.log),*.txt;*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-SystemInformer/mainwnd.c,1350,connected-description,Comma-separated values (*.csv),逗号分隔值 (*.csv),*.csv,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-SystemInformer/mainwnd.c,1351,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-SystemInformer/mainwnd.c,1652,connected-description,Executable files (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),可执行文件 (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-SystemInformer/mainwnd.c,1653,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1351,connected-description,Text files (*.txt;*.log),文本文件 (*.txt;*.log),*.txt;*.log,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1352,connected-description,Comma-separated values (*.csv),逗号分隔值 (*.csv),*.csv,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1353,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1654,connected-description,Executable files (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),可执行文件 (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/mainwnd.c,1655,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/mdump.c,91,connected-description,Dump files (*.dmp),转储文件 (*.dmp),*.dmp,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/mdump.c,92,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/memedit.c,378,connected-description,Binary files (*.bin),二进制文件 (*.bin),*.bin,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run

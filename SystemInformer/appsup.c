@@ -2945,28 +2945,18 @@ VOID PhSetStaticWindowIcon(
     _In_opt_ LONG WindowDpi
     )
 {
-    HICON largeIcon;
-    HICON destroyIcon;
+    HICON largeIcon = PhGetApplicationIcon(FALSE, WindowDpi);
 
-    if (largeIcon = PhGetApplicationIcon(FALSE, WindowDpi))
-    {
-        if (destroyIcon = Static_SetIcon(WindowHandle, largeIcon))
-        {
-            DestroyIcon(destroyIcon);
-        }
-    }
+    // Application icons belong to the shared DPI cache, including the previous icon.
+    if (largeIcon)
+        Static_SetIcon(WindowHandle, largeIcon);
 }
 
 VOID PhDeleteStaticWindowIcon(
     _In_ HWND WindowHandle
     )
 {
-    HICON destroyIcon;
-
-    if (destroyIcon = Static_GetIcon(WindowHandle, 0))
-    {
-        DestroyIcon(destroyIcon);
-    }
+    Static_SetIcon(WindowHandle, NULL);
 }
 
 BOOLEAN PhWordMatchStringRef(

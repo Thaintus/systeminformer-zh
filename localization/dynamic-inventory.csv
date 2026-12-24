@@ -14,12 +14,17 @@ phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Scroll Left,向左滚�
 phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Scroll Up,向上滚动
 phlib/controls/scrollbar.c,630,PhCreateEMenuItem,2,marked,Scroll Right,向右滚动
 phlib/controls/scrollbar.c,630,PhCreateEMenuItem,2,marked,Scroll Down,向下滚动
-phlib/controls/searchbox.c,1477,PhCreateEMenuItem,2,marked,Undo,撤销
-phlib/controls/searchbox.c,1479,PhCreateEMenuItem,2,marked,Cut,剪切
-phlib/controls/searchbox.c,1480,PhCreateEMenuItem,2,marked,Copy,复制
-phlib/controls/searchbox.c,1481,PhCreateEMenuItem,2,marked,Paste,粘贴
-phlib/controls/searchbox.c,1482,PhCreateEMenuItem,2,marked,Delete,删除
-phlib/controls/searchbox.c,1484,PhCreateEMenuItem,2,marked,Select All,全选
+phlib/controls/searchbox.c,1021,PhCreateEMenuItem,2,marked,Undo,撤销
+phlib/controls/searchbox.c,1023,PhCreateEMenuItem,2,marked,Cut,剪切
+phlib/controls/searchbox.c,1024,PhCreateEMenuItem,2,marked,Copy,复制
+phlib/controls/searchbox.c,1025,PhCreateEMenuItem,2,marked,Paste,粘贴
+phlib/controls/searchbox.c,1026,PhCreateEMenuItem,2,marked,Delete,删除
+phlib/controls/searchbox.c,1027,PhCreateEMenuItem,2,marked,Select all,全选
+phlib/controls/searchbox.c,1028,PhCreateEMenuItem,2,marked,Clear search,清空搜索
+phlib/controls/searchbox.c,1041,PhCreateEMenuItem,2,marked,Exclude Matches,排除匹配项
+phlib/controls/searchbox.c,1043,PhCreateEMenuItem,2,marked,Match case,区分大小写
+phlib/controls/searchbox.c,1045,PhCreateEMenuItem,2,marked,Fuzzy match,模糊匹配
+phlib/controls/searchbox.c,1047,PhCreateEMenuItem,2,marked,Regular expression,正则表达式
 phlib/extlv.c,245,PhCreateEMenuItem,2,marked,Size column to fit,自动调整列宽
 phlib/extlv.c,246,PhCreateEMenuItem,2,marked,Size all columns to fit,自动调整所有列宽
 phlib/extlv.c,251,PhCreateEMenuItem,2,marked,Reset sort,重置排序
@@ -1881,49 +1886,49 @@ plugins/OnlineChecks/page4.c,52,UI.pszMainInstruction/format,0,marked,Error uplo
 plugins/OnlineChecks/partner.c,128,PhSetDialogItemText,2,preserved,"<a href=""https://www.hybrid-analysis.com/"">hybrid-analysis.com</a>",
 plugins/OnlineChecks/upload.c,2010,PhShowStatus,1,marked,Unable to query the service.,无法查询服务。
 plugins/OnlineChecks/upload.c,1911,UI.pszContent,0,marked,Initializing...,正在初始化...
-plugins/ToolStatus/customizetb.c,1341,DrawText,1,marked,Separator,分隔符
+plugins/ToolStatus/customizetb.c,1312,DrawText,1,marked,Separator,分隔符
 plugins/ToolStatus/find.c,529,PhShowStatus,1,marked,Unable to display Find dialog.,无法显示查找对话框。
-plugins/ToolStatus/graph.c,125,ToolbarRegisterGraph,2,marked,CPU history,CPU 历史
-plugins/ToolStatus/graph.c,134,ToolbarRegisterGraph,2,marked,Physical memory history,物理内存历史
-plugins/ToolStatus/graph.c,143,ToolbarRegisterGraph,2,marked,Commit charge history,提交用量历史
-plugins/ToolStatus/graph.c,152,ToolbarRegisterGraph,2,marked,I/O history,I/O 历史
-plugins/ToolStatus/main.c,246,PhCreateEMenuItem,2,marked,Main menu (auto-hide),主菜单（自动隐藏）
-plugins/ToolStatus/main.c,247,PhCreateEMenuItem,2,marked,Search box,搜索框
-plugins/ToolStatus/main.c,254,PhCreateEMenuItem,2,marked,Lock the toolbar,锁定工具栏
-plugins/ToolStatus/main.c,255,PhCreateEMenuItem,2,marked,Customize...,自定义...
-plugins/ToolStatus/main.c,906,PhShowError2,2,marked,The process (PID %lu) does not exist.,进程（PID %lu）不存在。
-plugins/ToolStatus/main.c,921,PhShowError2,2,marked,The process (PID %lu) does not exist.,进程（PID %lu）不存在。
-plugins/ToolStatus/main.c,1313,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
-plugins/ToolStatus/main.c,1314,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
-plugins/ToolStatus/main.c,1316,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
-plugins/ToolStatus/main.c,1317,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
-plugins/ToolStatus/main.c,1319,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
-plugins/ToolStatus/main.c,1320,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
-plugins/ToolStatus/main.c,1322,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
-plugins/ToolStatus/main.c,1323,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
-plugins/ToolStatus/main.c,1324,PhCreateEMenuItem,2,marked,Restart to boot &options,重启到启动选项(&O)
-plugins/ToolStatus/main.c,1325,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
-plugins/ToolStatus/main.c,1327,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
-plugins/ToolStatus/main.c,1328,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
-plugins/ToolStatus/main.c,1477,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
-plugins/ToolStatus/main.c,1478,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
-plugins/ToolStatus/main.c,1480,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
-plugins/ToolStatus/main.c,1481,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
-plugins/ToolStatus/main.c,1483,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
-plugins/ToolStatus/main.c,1484,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
-plugins/ToolStatus/main.c,1486,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
-plugins/ToolStatus/main.c,1487,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
-plugins/ToolStatus/main.c,1488,PhCreateEMenuItem,2,marked,Restart to boot &options,重启到启动选项(&O)
-plugins/ToolStatus/main.c,1489,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
-plugins/ToolStatus/main.c,1491,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
-plugins/ToolStatus/main.c,1492,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
-plugins/ToolStatus/main.c,1963,PhPluginCreateEMenuItem,3,marked,Toolbar,工具栏
-plugins/ToolStatus/main.c,1964,PhPluginCreateEMenuItem,3,marked,Main menu (auto-hide),主菜单（自动隐藏）
-plugins/ToolStatus/main.c,1965,PhPluginCreateEMenuItem,3,marked,Search box,搜索框
-plugins/ToolStatus/main.c,1972,PhPluginCreateEMenuItem,3,marked,Lock the toolbar,锁定工具栏
-plugins/ToolStatus/main.c,1973,PhPluginCreateEMenuItem,3,marked,Customize...,自定义...
+plugins/ToolStatus/graph.c,126,ToolbarRegisterGraph,2,marked,CPU history,CPU 历史
+plugins/ToolStatus/graph.c,135,ToolbarRegisterGraph,2,marked,Physical memory history,物理内存历史
+plugins/ToolStatus/graph.c,144,ToolbarRegisterGraph,2,marked,Commit charge history,提交用量历史
+plugins/ToolStatus/graph.c,153,ToolbarRegisterGraph,2,marked,I/O history,I/O 历史
+plugins/ToolStatus/main.c,240,PhPluginCreateEMenuItem,3,marked,Enable toolbar,启用工具栏
+plugins/ToolStatus/main.c,242,PhPluginCreateEMenuItem,3,marked,Enable status bar,启用状态栏
+plugins/ToolStatus/main.c,245,PhPluginCreateEMenuItem,3,marked,Search box,搜索框
+plugins/ToolStatus/main.c,246,PhCreateEMenuItem,2,marked,Graphs,图表
+plugins/ToolStatus/main.c,251,PhPluginCreateEMenuItem,3,marked,Enable toolbar menu bar,在工具栏中显示主菜单
+plugins/ToolStatus/main.c,255,PhPluginCreateEMenuItem,3,marked,Main menu (auto-hide),主菜单（自动隐藏）
+plugins/ToolStatus/main.c,258,PhPluginCreateEMenuItem,3,marked,Lock the toolbar,锁定工具栏
+plugins/ToolStatus/main.c,259,PhPluginCreateEMenuItem,3,marked,Customize...,自定义...
+plugins/ToolStatus/main.c,787,PhShowError2,2,marked,The process (PID %lu) does not exist.,进程（PID %lu）不存在。
+plugins/ToolStatus/main.c,802,PhShowError2,2,marked,The process (PID %lu) does not exist.,进程（PID %lu）不存在。
+plugins/ToolStatus/main.c,1184,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
+plugins/ToolStatus/main.c,1185,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
+plugins/ToolStatus/main.c,1187,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
+plugins/ToolStatus/main.c,1188,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
+plugins/ToolStatus/main.c,1190,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
+plugins/ToolStatus/main.c,1191,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
+plugins/ToolStatus/main.c,1193,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
+plugins/ToolStatus/main.c,1194,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
+plugins/ToolStatus/main.c,1195,PhCreateEMenuItem,2,marked,Restart to boot &options,重启到启动选项(&O)
+plugins/ToolStatus/main.c,1196,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
+plugins/ToolStatus/main.c,1198,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
+plugins/ToolStatus/main.c,1199,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
+plugins/ToolStatus/main.c,1382,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
+plugins/ToolStatus/main.c,1383,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
+plugins/ToolStatus/main.c,1385,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
+plugins/ToolStatus/main.c,1386,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
+plugins/ToolStatus/main.c,1388,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
+plugins/ToolStatus/main.c,1389,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
+plugins/ToolStatus/main.c,1391,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
+plugins/ToolStatus/main.c,1392,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
+plugins/ToolStatus/main.c,1393,PhCreateEMenuItem,2,marked,Restart to boot &options,重启到启动选项(&O)
+plugins/ToolStatus/main.c,1394,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
+plugins/ToolStatus/main.c,1396,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
+plugins/ToolStatus/main.c,1397,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
+plugins/ToolStatus/main.c,1840,PhPluginCreateEMenuItem,3,marked,Toolbar,工具栏
 plugins/ToolStatus/statusbar.c,211,PhCreateEMenuItem,2,marked,Customize...,自定义...
-plugins/ToolStatus/toolbar.c,432,PhCreateSearchControl,2,marked,Search Processes (Ctrl+K),搜索进程 (Ctrl+K)
+plugins/ToolStatus/toolbar.c,437,PhCreateSearchControl,2,marked,Search Processes (Ctrl+K),搜索进程 (Ctrl+K)
 plugins/Updater/downloadbits.cpp,250,UpdaterUpdateProgressToast,1,marked,Queued BITS download...,BITS 下载已排队…
 plugins/Updater/downloadbits.cpp,258,UpdaterUpdateProgressToast,1,marked,Connecting with BITS...,正在通过 BITS 连接…
 plugins/Updater/downloadbits.cpp,266,UpdaterUpdateProgressToast,1,marked,Downloading with BITS...,正在通过 BITS 下载…
@@ -2654,15 +2659,11 @@ SystemInformer/findobj.c,1869,PhShowWarning2,1,marked,Unable to search for handl
 SystemInformer/findobj.c,1870,PhShowWarning2,2,preserved,%s,
 SystemInformer/findobj.c,1871,PhShowWarning2,3,marked,Please check if there are any processes with an extremely large number of handles open.,请检查是否存在打开了大量句柄的进程。
 SystemInformer/findobj.c,1942,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/floatingball.c,1251,PhCreateEMenuItem,2,marked,CPU information,CPU 与进程信息
-SystemInformer/floatingball.c,1252,PhCreateEMenuItem,2,marked,Memory information,内存与进程信息
-SystemInformer/floatingball.c,1253,PhCreateEMenuItem,2,marked,I/O information,I/O 信息
-SystemInformer/floatingball.c,1255,PhCreateEMenuItem,2,marked,Size,大小
-SystemInformer/floatingball.c,1272,PhCreateEMenuItem,2,marked,Floating monitor settings...,悬浮球设置…
-SystemInformer/floatingball.c,1273,PhCreateEMenuItem,2,marked,Show main window,显示主窗口
-SystemInformer/floatingball.c,1274,PhCreateEMenuItem,2,marked,Hide floating monitor,关闭悬浮球
-SystemInformer/floatingball.c,1803,CreateWindowEx,2,marked,Floating monitor,桌面悬浮球
-SystemInformer/floatingball.c,1824,PhShowStatus,1,marked,Unable to create the floating monitor.,无法创建桌面悬浮球。
+SystemInformer/floatingball.c,1239,PhCreateEMenuItem,2,marked,Show main window,显示主窗口
+SystemInformer/floatingball.c,1240,PhCreateEMenuItem,2,marked,Floating monitor settings,悬浮球设置
+SystemInformer/floatingball.c,1241,PhCreateEMenuItem,2,marked,Hide floating monitor,关闭悬浮球
+SystemInformer/floatingball.c,1769,CreateWindowEx,2,marked,Floating monitor,桌面悬浮球
+SystemInformer/floatingball.c,1790,PhShowStatus,1,marked,Unable to create the floating monitor.,无法创建桌面悬浮球。
 SystemInformer/gdihndl.c,456,PhAddListViewColumn,6,marked,Type,类型
 SystemInformer/gdihndl.c,457,PhAddListViewColumn,6,marked,Handle,句柄
 SystemInformer/gdihndl.c,458,PhAddListViewColumn,6,marked,Object,对象
@@ -3006,143 +3007,148 @@ SystemInformer/main.c,1962,PhShowInformation2,3,marked,"-debug
 -channel [通道名称]
 -v"
 SystemInformer/main.c,980,UI.pszMainInstruction,0,marked,System Informer has crashed :(,System Informer 已崩溃 :(
-SystemInformer/mainwnd.c,1405,PhShowStatus,1,marked,Unable to create the file,无法创建文件
-SystemInformer/mainwnd.c,1825,PhShowStatus,1,marked,Unable to shutdown WSL instances.,无法关闭 WSL 实例。
-SystemInformer/mainwnd.c,2015,PhShowConfirmMessage,1,marked,terminate,终止
-SystemInformer/mainwnd.c,2016,PhShowConfirmMessage/format,2,marked,all %lu selected processes,所选的全部 %lu 个进程
-SystemInformer/mainwnd.c,2017,PhShowConfirmMessage,3,marked,Terminating a process will cause unsaved data to be lost.,终止进程将导致未保存的数据丢失。
-SystemInformer/mainwnd.c,2516,PhShowStatus,1,marked,Unable to close the window.,无法关闭窗口。
-SystemInformer/mainwnd.c,2546,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
-SystemInformer/mainwnd.c,2592,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,2686,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
-SystemInformer/mainwnd.c,2693,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
-SystemInformer/mainwnd.c,2726,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
-SystemInformer/mainwnd.c,2733,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
-SystemInformer/mainwnd.c,2772,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,2794,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
-SystemInformer/mainwnd.c,3467,PhShowStatus,1,marked,Unable to save application settings.,无法保存应用程序设置。
-SystemInformer/mainwnd.c,3719,PhCreateEMenuItem,2,marked,&Computer,计算机(&C)
-SystemInformer/mainwnd.c,3720,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
-SystemInformer/mainwnd.c,3721,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
-SystemInformer/mainwnd.c,3723,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
-SystemInformer/mainwnd.c,3724,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
-SystemInformer/mainwnd.c,3726,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
-SystemInformer/mainwnd.c,3727,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
-SystemInformer/mainwnd.c,3729,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
-SystemInformer/mainwnd.c,3730,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
-SystemInformer/mainwnd.c,3731,PhCreateEMenuItem,2,marked,Restart to boot options,重启到启动选项
-SystemInformer/mainwnd.c,3732,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
-SystemInformer/mainwnd.c,3737,PhCreateEMenuItem,2,marked,Windows Defender Offline Scan,Windows Defender 脱机扫描
-SystemInformer/mainwnd.c,3742,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
-SystemInformer/mainwnd.c,3743,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
-SystemInformer/mainwnd.c,3747,PhCreateEMenuItem,2,marked,R&estart (Native),重启（原生）(&E)
-SystemInformer/mainwnd.c,3748,PhCreateEMenuItem,2,marked,Shu&t down (Native),关机（原生）(&T)
-SystemInformer/mainwnd.c,3750,PhCreateEMenuItem,2,marked,R&estart (Critical),重启（关键）(&E)
-SystemInformer/mainwnd.c,3751,PhCreateEMenuItem,2,marked,Shu&t down (Critical),关机（关键）(&T)
-SystemInformer/mainwnd.c,3769,PhCreateEMenuItem,2,marked,&Run...Ctrl+R,运行...(&R)Ctrl+R
-SystemInformer/mainwnd.c,3770,PhCreateEMenuItem,2,marked,Run &as...Ctrl+Shift+R,以其他身份运行...(&A)Ctrl+Shift+R
-SystemInformer/mainwnd.c,3771,PhCreateEMenuItem,2,marked,Run as &package...Ctrl+Shift+P,以程序包身份运行...(&P)Ctrl+Shift+P
-SystemInformer/mainwnd.c,3772,PhCreateEMenuItem,2,marked,Show &details for all processes,显示所有进程的详细信息(&D)
-SystemInformer/mainwnd.c,3774,PhCreateEMenuItem,2,marked,&Save...Ctrl+S,保存...(&S)Ctrl+S
-SystemInformer/mainwnd.c,3775,PhCreateEMenuItem,2,marked,&Find handles or DLLs...Ctrl+F,查找句柄或 DLL...(&F)Ctrl+F
-SystemInformer/mainwnd.c,3776,PhCreateEMenuItem,2,marked,&Options...,选项...(&O)
-SystemInformer/mainwnd.c,3779,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
-SystemInformer/mainwnd.c,3796,PhCreateEMenuItem,2,marked,System &informationCtrl+I,系统信息(&I)Ctrl+I
-SystemInformer/mainwnd.c,3797,PhCreateEMenuItem,2,marked,&Tray icons,托盘图标(&T)
-SystemInformer/mainwnd.c,3799,PhCreateEMenuItem,2,marked,&Floating monitor,桌面悬浮球(&F)
-SystemInformer/mainwnd.c,3801,PhCreateEMenuItem,2,marked,&Group by application,按应用汇总(&G)
-SystemInformer/mainwnd.c,3803,PhCreateEMenuItem,2,preserved,<section placeholder>,
-SystemInformer/mainwnd.c,3805,PhCreateEMenuItem,2,marked,&Always on top,窗口置顶(&A)
-SystemInformer/mainwnd.c,3807,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
-SystemInformer/mainwnd.c,3817,PhCreateEMenuItem,2,marked,&Opaque,不透明(&O)
-SystemInformer/mainwnd.c,3821,PhCreateEMenuItem,2,marked,&RefreshF5,刷新(&R)F5
-SystemInformer/mainwnd.c,3823,PhCreateEMenuItem,2,marked,Refresh i&nterval,刷新间隔(&N)
-SystemInformer/mainwnd.c,3824,PhCreateEMenuItem,2,marked,&Fast (0.5s),快（0.5 秒）(&F)
-SystemInformer/mainwnd.c,3825,PhCreateEMenuItem,2,marked,&Normal (1s),正常（1 秒）(&N)
-SystemInformer/mainwnd.c,3826,PhCreateEMenuItem,2,marked,&Below normal (2s),低于正常（2 秒）(&B)
-SystemInformer/mainwnd.c,3827,PhCreateEMenuItem,2,marked,&Slow (5s),慢（5 秒）(&S)
-SystemInformer/mainwnd.c,3828,PhCreateEMenuItem,2,marked,&Very slow (10s),很慢（10 秒）(&V)
-SystemInformer/mainwnd.c,3832,PhCreateEMenuItem,2,marked,&Pause refreshingF6,暂停刷新(&P)F6
-SystemInformer/mainwnd.c,3832,PhCreateEMenuItem,2,marked,&Resume refreshingF6,恢复刷新(&R)F6
-SystemInformer/mainwnd.c,3850,PhCreateEMenuItem,2,marked,&Create service...,创建服务...(&C)
-SystemInformer/mainwnd.c,3851,PhCreateEMenuItem,2,marked,&Create live dump...,创建实时转储...(&C)
-SystemInformer/mainwnd.c,3852,PhCreateEMenuItem,2,marked,Inspect e&xecutable file...,检查可执行文件...(&X)
-SystemInformer/mainwnd.c,3853,PhCreateEMenuItem,2,marked,&Search thread stacks,搜索线程堆栈(&S)
-SystemInformer/mainwnd.c,3854,PhCreateEMenuItem,2,marked,&Zombie processes,僵尸进程(&Z)
-SystemInformer/mainwnd.c,3855,PhCreateEMenuItem,2,marked,&Pagefiles,分页文件(&P)
-SystemInformer/mainwnd.c,3856,PhCreateEMenuItem,2,marked,&Environment variables,环境变量(&E)
-SystemInformer/mainwnd.c,3859,PhCreateEMenuItem,2,marked,&Process monitor,进程监控器(&P)
-SystemInformer/mainwnd.c,3861,PhCreateEMenuItem,2,marked,Start &Task Manager,启动任务管理器(&T)
-SystemInformer/mainwnd.c,3862,PhCreateEMenuItem,2,marked,Start &Resource Monitor,启动资源监视器(&R)
-SystemInformer/mainwnd.c,3863,PhCreateEMenuItem,2,marked,Start &Performance Monitor,启动性能监视器(&P)
-SystemInformer/mainwnd.c,3865,PhCreateEMenuItem,2,marked,T&erminate WSL processes,终止 WSL 进程(&E)
-SystemInformer/mainwnd.c,3868,PhCreateEMenuItem,2,marked,&Permissions,权限(&P)
-SystemInformer/mainwnd.c,3869,PhCreateEMenuItem,2,marked,Current Power Scheme,当前电源计划
-SystemInformer/mainwnd.c,3870,PhCreateEMenuItem,2,marked,Service Control Manager,服务控制管理器
-SystemInformer/mainwnd.c,3871,PhCreateEMenuItem,2,marked,Terminal Server Listener,终端服务器侦听器
-SystemInformer/mainwnd.c,3872,PhCreateEMenuItem,2,marked,WMI Root Namespace,WMI 根命名空间
-SystemInformer/mainwnd.c,3873,PhCreateEMenuItem,2,marked,COM Access Permissions,COM 访问权限
-SystemInformer/mainwnd.c,3874,PhCreateEMenuItem,2,marked,COM Access Restrictions,COM 访问限制
-SystemInformer/mainwnd.c,3875,PhCreateEMenuItem,2,marked,COM Launch Permissions,COM 启动权限
-SystemInformer/mainwnd.c,3876,PhCreateEMenuItem,2,marked,COM Launch Restrictions,COM 启动限制
-SystemInformer/mainwnd.c,3877,PhCreateEMenuItem,2,marked,Current Window Desktop,当前窗口桌面
-SystemInformer/mainwnd.c,3878,PhCreateEMenuItem,2,marked,Current Window Station,当前窗口站
-SystemInformer/mainwnd.c,3906,PhCreateEMenuItem,2,marked,User list...,用户列表...
-SystemInformer/mainwnd.c,3921,PhCreateEMenuItem,2,marked,&LogCtrl+L,日志(&L)Ctrl+L
-SystemInformer/mainwnd.c,3923,PhCreateEMenuItem,2,marked,Debu&g console,调试控制台(&G)
-SystemInformer/mainwnd.c,3924,PhCreateEMenuItem,2,marked,&About,关于(&A)
-SystemInformer/mainwnd.c,3958,PhCreateEMenuItem,2,marked,&System,系统(&S)
-SystemInformer/mainwnd.c,3964,PhCreateEMenuItem,2,marked,&View,查看(&V)
-SystemInformer/mainwnd.c,3970,PhCreateEMenuItem,2,marked,&Tools,工具(&T)
-SystemInformer/mainwnd.c,3976,PhCreateEMenuItem,2,marked,&Users,用户(&U)
-SystemInformer/mainwnd.c,3982,PhCreateEMenuItem,2,marked,&Help,帮助(&H)
-SystemInformer/mainwnd.c,4103,PhaChoiceDialog,1,marked,Column Set Name,列集名称
-SystemInformer/mainwnd.c,4104,PhaChoiceDialog,2,marked,Enter a name for this column set:,输入此列集的名称：
-SystemInformer/mainwnd.c,4187,PhCreateEMenuItem,2,marked,N&otifications,通知(&O)
-SystemInformer/mainwnd.c,4188,PhCreateEMenuItem,2,marked,&Enable all,全部启用(&E)
-SystemInformer/mainwnd.c,4189,PhCreateEMenuItem,2,marked,&Disable all,全部禁用(&D)
-SystemInformer/mainwnd.c,4191,PhCreateEMenuItem,2,marked,New &processes,新建进程(&P)
-SystemInformer/mainwnd.c,4192,PhCreateEMenuItem,2,marked,T&erminated processes,已终止进程(&E)
-SystemInformer/mainwnd.c,4193,PhCreateEMenuItem,2,marked,New &services,新建服务(&S)
-SystemInformer/mainwnd.c,4194,PhCreateEMenuItem,2,marked,St&arted services,已启动服务(&A)
-SystemInformer/mainwnd.c,4195,PhCreateEMenuItem,2,marked,St&opped services,已停止服务(&O)
-SystemInformer/mainwnd.c,4196,PhCreateEMenuItem,2,marked,&Deleted services,已删除服务(&D)
-SystemInformer/mainwnd.c,4197,PhCreateEMenuItem,2,marked,&Modified services,已修改服务(&M)
-SystemInformer/mainwnd.c,4200,PhCreateEMenuItem,2,marked,&Arrived devices,已连接设备(&A)
-SystemInformer/mainwnd.c,4201,PhCreateEMenuItem,2,marked,&Removed devices,已移除设备(&R)
-SystemInformer/mainwnd.c,4323,PhCreateEMenuItem,2,marked,Settings,设置
-SystemInformer/mainwnd.c,4324,PhCreateEMenuItem,2,marked,Enable initialization delay,启用初始化延迟
-SystemInformer/mainwnd.c,4325,PhCreateEMenuItem,2,marked,Enable persistent layout,保存布局
-SystemInformer/mainwnd.c,4326,PhCreateEMenuItem,2,marked,Enable transparent icons,启用透明图标
-SystemInformer/mainwnd.c,4327,PhCreateEMenuItem,2,marked,Enable single click icons,启用单击图标
-SystemInformer/mainwnd.c,4329,PhCreateEMenuItem,2,marked,Reset persistent layout,重置保存的布局
-SystemInformer/mainwnd.c,4432,PhCreateEMenuItem,2,marked,&Show/Hide System Informer,显示/隐藏 System Informer(&S)
-SystemInformer/mainwnd.c,4433,PhCreateEMenuItem,2,marked,System &information,系统信息(&I)
-SystemInformer/mainwnd.c,4435,PhCreateEMenuItem,2,marked,&Floating monitor,桌面悬浮球(&F)
-SystemInformer/mainwnd.c,4438,PhCreateEMenuItem,2,marked,&Processes,进程(&P)
-SystemInformer/mainwnd.c,4441,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
-SystemInformer/mainwnd.c,5115,PhCreateEMenuItem,2,marked,&Priority class,优先级类别(&P)
-SystemInformer/mainwnd.c,5117,PhCreateEMenuItem,2,marked,&Real time,实时(&R)
-SystemInformer/mainwnd.c,5118,PhCreateEMenuItem,2,marked,&High,高(&H)
-SystemInformer/mainwnd.c,5119,PhCreateEMenuItem,2,marked,&Above normal,高于正常(&A)
-SystemInformer/mainwnd.c,5120,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
-SystemInformer/mainwnd.c,5121,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
-SystemInformer/mainwnd.c,5122,PhCreateEMenuItem,2,marked,&Idle,空闲(&I)
-SystemInformer/mainwnd.c,5126,PhCreateEMenuItem,2,marked,&I/O priority,I/O 优先级(&I)
-SystemInformer/mainwnd.c,5128,PhCreateEMenuItem,2,marked,&High,高(&H)
-SystemInformer/mainwnd.c,5129,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
-SystemInformer/mainwnd.c,5130,PhCreateEMenuItem,2,marked,&Low,低(&L)
-SystemInformer/mainwnd.c,5131,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
-SystemInformer/mainwnd.c,5135,PhCreateEMenuItem,2,marked,T&erminate,终止(&E)
-SystemInformer/mainwnd.c,5145,PhCreateEMenuItem,2,marked,&Suspend,挂起(&S)
-SystemInformer/mainwnd.c,5147,PhCreateEMenuItem,2,marked,Res&ume,恢复(&U)
-SystemInformer/mainwnd.c,5149,PhCreateEMenuItem,2,marked,Res&tart,重启(&T)
-SystemInformer/mainwnd.c,5158,PhCreateEMenuItem,2,marked,P&roperties,属性(&R)
-SystemInformer/mainwnd.c,5207,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5228,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5247,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5522,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5543,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
+SystemInformer/mainwnd.c,1407,PhShowStatus,1,marked,Unable to create the file,无法创建文件
+SystemInformer/mainwnd.c,1827,PhShowStatus,1,marked,Unable to shutdown WSL instances.,无法关闭 WSL 实例。
+SystemInformer/mainwnd.c,2017,PhShowConfirmMessage,1,marked,terminate,终止
+SystemInformer/mainwnd.c,2018,PhShowConfirmMessage/format,2,marked,all %lu selected processes,所选的全部 %lu 个进程
+SystemInformer/mainwnd.c,2019,PhShowConfirmMessage,3,marked,Terminating a process will cause unsaved data to be lost.,终止进程将导致未保存的数据丢失。
+SystemInformer/mainwnd.c,2518,PhShowStatus,1,marked,Unable to close the window.,无法关闭窗口。
+SystemInformer/mainwnd.c,2548,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
+SystemInformer/mainwnd.c,2594,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,2688,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
+SystemInformer/mainwnd.c,2695,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
+SystemInformer/mainwnd.c,2728,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
+SystemInformer/mainwnd.c,2735,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
+SystemInformer/mainwnd.c,2774,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,2796,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
+SystemInformer/mainwnd.c,3478,PhShowStatus,1,marked,Unable to save application settings.,无法保存应用程序设置。
+SystemInformer/mainwnd.c,3730,PhCreateEMenuItem,2,marked,&Computer,计算机(&C)
+SystemInformer/mainwnd.c,3731,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
+SystemInformer/mainwnd.c,3732,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
+SystemInformer/mainwnd.c,3734,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
+SystemInformer/mainwnd.c,3735,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
+SystemInformer/mainwnd.c,3737,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
+SystemInformer/mainwnd.c,3738,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
+SystemInformer/mainwnd.c,3740,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
+SystemInformer/mainwnd.c,3741,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
+SystemInformer/mainwnd.c,3742,PhCreateEMenuItem,2,marked,Restart to boot options,重启到启动选项
+SystemInformer/mainwnd.c,3743,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
+SystemInformer/mainwnd.c,3748,PhCreateEMenuItem,2,marked,Windows Defender Offline Scan,Windows Defender 脱机扫描
+SystemInformer/mainwnd.c,3753,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
+SystemInformer/mainwnd.c,3754,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
+SystemInformer/mainwnd.c,3758,PhCreateEMenuItem,2,marked,R&estart (Native),重启（原生）(&E)
+SystemInformer/mainwnd.c,3759,PhCreateEMenuItem,2,marked,Shu&t down (Native),关机（原生）(&T)
+SystemInformer/mainwnd.c,3761,PhCreateEMenuItem,2,marked,R&estart (Critical),重启（关键）(&E)
+SystemInformer/mainwnd.c,3762,PhCreateEMenuItem,2,marked,Shu&t down (Critical),关机（关键）(&T)
+SystemInformer/mainwnd.c,3780,PhCreateEMenuItem,2,marked,&Run...Ctrl+R,运行...(&R)Ctrl+R
+SystemInformer/mainwnd.c,3781,PhCreateEMenuItem,2,marked,Run &as...Ctrl+Shift+R,以其他身份运行...(&A)Ctrl+Shift+R
+SystemInformer/mainwnd.c,3782,PhCreateEMenuItem,2,marked,Run as &package...Ctrl+Shift+P,以程序包身份运行...(&P)Ctrl+Shift+P
+SystemInformer/mainwnd.c,3783,PhCreateEMenuItem,2,marked,Show &details for all processes,显示所有进程的详细信息(&D)
+SystemInformer/mainwnd.c,3785,PhCreateEMenuItem,2,marked,&Save...Ctrl+S,保存...(&S)Ctrl+S
+SystemInformer/mainwnd.c,3786,PhCreateEMenuItem,2,marked,&Find handles or DLLs...Ctrl+F,查找句柄或 DLL...(&F)Ctrl+F
+SystemInformer/mainwnd.c,3787,PhCreateEMenuItem,2,marked,"&Options...Ctrl+,","选项...(&O)Ctrl+,"
+SystemInformer/mainwnd.c,3790,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
+SystemInformer/mainwnd.c,3803,PhCreateEMenuItem,2,marked,Move tab &leftCtrl+Shift+PgUp,向左移动标签页(&L)Ctrl+Shift+PgUp
+SystemInformer/mainwnd.c,3805,PhCreateEMenuItem,2,marked,Move tab &rightCtrl+Shift+PgDn,向右移动标签页(&R)Ctrl+Shift+PgDn
+SystemInformer/mainwnd.c,3820,PhCreateEMenuItem,2,marked,System &informationCtrl+I,系统信息(&I)Ctrl+I
+SystemInformer/mainwnd.c,3821,PhCreateEMenuItem,2,marked,&Tray icons,托盘图标(&T)
+SystemInformer/mainwnd.c,3823,PhCreateEMenuItem,2,marked,&Floating monitor,桌面悬浮球(&F)
+SystemInformer/mainwnd.c,3825,PhCreateEMenuItem,2,marked,&Group by application,按应用汇总(&G)
+SystemInformer/mainwnd.c,3827,PhCreateEMenuItem,2,preserved,<section placeholder>,
+SystemInformer/mainwnd.c,3829,PhCreateEMenuItem,2,marked,Ta&bs,标签页(&B)
+SystemInformer/mainwnd.c,3830,PhCreateEMenuItem,2,marked,&Previous tabCtrl+Shift+Tab,上一个标签页(&P)Ctrl+Shift+Tab
+SystemInformer/mainwnd.c,3831,PhCreateEMenuItem,2,marked,&Next tabCtrl+Tab,下一个标签页(&N)Ctrl+Tab
+SystemInformer/mainwnd.c,3836,PhCreateEMenuItem,2,marked,&Always on top,窗口置顶(&A)
+SystemInformer/mainwnd.c,3838,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
+SystemInformer/mainwnd.c,3848,PhCreateEMenuItem,2,marked,&Opaque,不透明(&O)
+SystemInformer/mainwnd.c,3852,PhCreateEMenuItem,2,marked,&RefreshF5,刷新(&R)F5
+SystemInformer/mainwnd.c,3854,PhCreateEMenuItem,2,marked,Refresh i&nterval,刷新间隔(&N)
+SystemInformer/mainwnd.c,3855,PhCreateEMenuItem,2,marked,&Fast (0.5s),快（0.5 秒）(&F)
+SystemInformer/mainwnd.c,3856,PhCreateEMenuItem,2,marked,&Normal (1s),正常（1 秒）(&N)
+SystemInformer/mainwnd.c,3857,PhCreateEMenuItem,2,marked,&Below normal (2s),低于正常（2 秒）(&B)
+SystemInformer/mainwnd.c,3858,PhCreateEMenuItem,2,marked,&Slow (5s),慢（5 秒）(&S)
+SystemInformer/mainwnd.c,3859,PhCreateEMenuItem,2,marked,&Very slow (10s),很慢（10 秒）(&V)
+SystemInformer/mainwnd.c,3863,PhCreateEMenuItem,2,marked,&Pause refreshingF6,暂停刷新(&P)F6
+SystemInformer/mainwnd.c,3863,PhCreateEMenuItem,2,marked,&Resume refreshingF6,恢复刷新(&R)F6
+SystemInformer/mainwnd.c,3881,PhCreateEMenuItem,2,marked,&Create service...,创建服务...(&C)
+SystemInformer/mainwnd.c,3882,PhCreateEMenuItem,2,marked,&Create live dump...,创建实时转储...(&C)
+SystemInformer/mainwnd.c,3883,PhCreateEMenuItem,2,marked,Inspect e&xecutable file...,检查可执行文件...(&X)
+SystemInformer/mainwnd.c,3884,PhCreateEMenuItem,2,marked,&Search thread stacks,搜索线程堆栈(&S)
+SystemInformer/mainwnd.c,3885,PhCreateEMenuItem,2,marked,&Zombie processes,僵尸进程(&Z)
+SystemInformer/mainwnd.c,3886,PhCreateEMenuItem,2,marked,&Pagefiles,分页文件(&P)
+SystemInformer/mainwnd.c,3887,PhCreateEMenuItem,2,marked,&Environment variables,环境变量(&E)
+SystemInformer/mainwnd.c,3890,PhCreateEMenuItem,2,marked,&Process monitor,进程监控器(&P)
+SystemInformer/mainwnd.c,3892,PhCreateEMenuItem,2,marked,Start &Task Manager,启动任务管理器(&T)
+SystemInformer/mainwnd.c,3893,PhCreateEMenuItem,2,marked,Start &Resource Monitor,启动资源监视器(&R)
+SystemInformer/mainwnd.c,3894,PhCreateEMenuItem,2,marked,Start &Performance Monitor,启动性能监视器(&P)
+SystemInformer/mainwnd.c,3896,PhCreateEMenuItem,2,marked,T&erminate WSL processes,终止 WSL 进程(&E)
+SystemInformer/mainwnd.c,3899,PhCreateEMenuItem,2,marked,&Permissions,权限(&P)
+SystemInformer/mainwnd.c,3900,PhCreateEMenuItem,2,marked,Current Power Scheme,当前电源计划
+SystemInformer/mainwnd.c,3901,PhCreateEMenuItem,2,marked,Service Control Manager,服务控制管理器
+SystemInformer/mainwnd.c,3902,PhCreateEMenuItem,2,marked,Terminal Server Listener,终端服务器侦听器
+SystemInformer/mainwnd.c,3903,PhCreateEMenuItem,2,marked,WMI Root Namespace,WMI 根命名空间
+SystemInformer/mainwnd.c,3904,PhCreateEMenuItem,2,marked,COM Access Permissions,COM 访问权限
+SystemInformer/mainwnd.c,3905,PhCreateEMenuItem,2,marked,COM Access Restrictions,COM 访问限制
+SystemInformer/mainwnd.c,3906,PhCreateEMenuItem,2,marked,COM Launch Permissions,COM 启动权限
+SystemInformer/mainwnd.c,3907,PhCreateEMenuItem,2,marked,COM Launch Restrictions,COM 启动限制
+SystemInformer/mainwnd.c,3908,PhCreateEMenuItem,2,marked,Current Window Desktop,当前窗口桌面
+SystemInformer/mainwnd.c,3909,PhCreateEMenuItem,2,marked,Current Window Station,当前窗口站
+SystemInformer/mainwnd.c,3937,PhCreateEMenuItem,2,marked,User list...,用户列表...
+SystemInformer/mainwnd.c,3952,PhCreateEMenuItem,2,marked,&LogCtrl+L,日志(&L)Ctrl+L
+SystemInformer/mainwnd.c,3954,PhCreateEMenuItem,2,marked,Debu&g console,调试控制台(&G)
+SystemInformer/mainwnd.c,3955,PhCreateEMenuItem,2,marked,&About,关于(&A)
+SystemInformer/mainwnd.c,3989,PhCreateEMenuItem,2,marked,&System,系统(&S)
+SystemInformer/mainwnd.c,3995,PhCreateEMenuItem,2,marked,&View,查看(&V)
+SystemInformer/mainwnd.c,4001,PhCreateEMenuItem,2,marked,&Tools,工具(&T)
+SystemInformer/mainwnd.c,4007,PhCreateEMenuItem,2,marked,&Users,用户(&U)
+SystemInformer/mainwnd.c,4013,PhCreateEMenuItem,2,marked,&Help,帮助(&H)
+SystemInformer/mainwnd.c,4135,PhaChoiceDialog,1,marked,Column Set Name,列集名称
+SystemInformer/mainwnd.c,4136,PhaChoiceDialog,2,marked,Enter a name for this column set:,输入此列集的名称：
+SystemInformer/mainwnd.c,4219,PhCreateEMenuItem,2,marked,N&otifications,通知(&O)
+SystemInformer/mainwnd.c,4220,PhCreateEMenuItem,2,marked,&Enable all,全部启用(&E)
+SystemInformer/mainwnd.c,4221,PhCreateEMenuItem,2,marked,&Disable all,全部禁用(&D)
+SystemInformer/mainwnd.c,4223,PhCreateEMenuItem,2,marked,New &processes,新建进程(&P)
+SystemInformer/mainwnd.c,4224,PhCreateEMenuItem,2,marked,T&erminated processes,已终止进程(&E)
+SystemInformer/mainwnd.c,4225,PhCreateEMenuItem,2,marked,New &services,新建服务(&S)
+SystemInformer/mainwnd.c,4226,PhCreateEMenuItem,2,marked,St&arted services,已启动服务(&A)
+SystemInformer/mainwnd.c,4227,PhCreateEMenuItem,2,marked,St&opped services,已停止服务(&O)
+SystemInformer/mainwnd.c,4228,PhCreateEMenuItem,2,marked,&Deleted services,已删除服务(&D)
+SystemInformer/mainwnd.c,4229,PhCreateEMenuItem,2,marked,&Modified services,已修改服务(&M)
+SystemInformer/mainwnd.c,4232,PhCreateEMenuItem,2,marked,&Arrived devices,已连接设备(&A)
+SystemInformer/mainwnd.c,4233,PhCreateEMenuItem,2,marked,&Removed devices,已移除设备(&R)
+SystemInformer/mainwnd.c,4358,PhCreateEMenuItem,2,marked,Settings,设置
+SystemInformer/mainwnd.c,4359,PhCreateEMenuItem,2,marked,Enable initialization delay,启用初始化延迟
+SystemInformer/mainwnd.c,4360,PhCreateEMenuItem,2,marked,Enable persistent layout,保存布局
+SystemInformer/mainwnd.c,4361,PhCreateEMenuItem,2,marked,Enable transparent icons,启用透明图标
+SystemInformer/mainwnd.c,4362,PhCreateEMenuItem,2,marked,Enable single click icons,启用单击图标
+SystemInformer/mainwnd.c,4364,PhCreateEMenuItem,2,marked,Reset persistent layout,重置保存的布局
+SystemInformer/mainwnd.c,4471,PhCreateEMenuItem,2,marked,&Show main window,显示主窗口(&S)
+SystemInformer/mainwnd.c,4472,PhCreateEMenuItem,2,marked,System &information,系统信息(&I)
+SystemInformer/mainwnd.c,4474,PhCreateEMenuItem,2,marked,&Floating ball,悬浮球(&F)
+SystemInformer/mainwnd.c,4477,PhCreateEMenuItem,2,marked,&Processes,进程(&P)
+SystemInformer/mainwnd.c,4480,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
+SystemInformer/mainwnd.c,5193,PhCreateEMenuItem,2,marked,&Priority class,优先级类别(&P)
+SystemInformer/mainwnd.c,5195,PhCreateEMenuItem,2,marked,&Real time,实时(&R)
+SystemInformer/mainwnd.c,5196,PhCreateEMenuItem,2,marked,&High,高(&H)
+SystemInformer/mainwnd.c,5197,PhCreateEMenuItem,2,marked,&Above normal,高于正常(&A)
+SystemInformer/mainwnd.c,5198,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
+SystemInformer/mainwnd.c,5199,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
+SystemInformer/mainwnd.c,5200,PhCreateEMenuItem,2,marked,&Idle,空闲(&I)
+SystemInformer/mainwnd.c,5204,PhCreateEMenuItem,2,marked,&I/O priority,I/O 优先级(&I)
+SystemInformer/mainwnd.c,5206,PhCreateEMenuItem,2,marked,&High,高(&H)
+SystemInformer/mainwnd.c,5207,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
+SystemInformer/mainwnd.c,5208,PhCreateEMenuItem,2,marked,&Low,低(&L)
+SystemInformer/mainwnd.c,5209,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
+SystemInformer/mainwnd.c,5213,PhCreateEMenuItem,2,marked,T&erminate,终止(&E)
+SystemInformer/mainwnd.c,5223,PhCreateEMenuItem,2,marked,&Suspend,挂起(&S)
+SystemInformer/mainwnd.c,5225,PhCreateEMenuItem,2,marked,Res&ume,恢复(&U)
+SystemInformer/mainwnd.c,5227,PhCreateEMenuItem,2,marked,Res&tart,重启(&T)
+SystemInformer/mainwnd.c,5236,PhCreateEMenuItem,2,marked,P&roperties,属性(&R)
+SystemInformer/mainwnd.c,5285,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5306,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5325,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5600,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5621,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
 SystemInformer/mdump.c,231,PhShowStatus,1,marked,Unable to open the process,无法打开进程
 SystemInformer/mdump.c,253,PhShowStatus,1,marked,Unable to access the dump file,无法访问转储文件
 SystemInformer/mdump.c,521,PhShowMessage2,3,marked,The 32-bit version of System Informer could not be located.,找不到 32 位版本的 System Informer。
@@ -3365,19 +3371,20 @@ SystemInformer/memsrcht.c,1835,PhCreateEMenuItem,2,marked,Zero pad addresses,地
 SystemInformer/memsrcht.c,1836,PhCreateEMenuItem,2,marked,RefreshF5,刷新F5
 SystemInformer/memsrcht.c,2056,PhShowStatus,1,marked,Unable to open the process,无法打开进程
 SystemInformer/memsrcht.c,2072,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/miniinfo.c,269,DrawText,1,marked,Processes,进程
+SystemInformer/miniinfo.c,264,DrawText,1,marked,Processes,进程
 SystemInformer/miniinfo.c,313,PhSetDialogItemText/context=typed-value,2,marked,Paused,已暂停
 SystemInformer/miniinfo.c,314,PhSetDialogItemText,2,marked,Pause,暂停
 SystemInformer/miniinfo.c,314,PhSetDialogItemText,2,marked,Resume,继续
-SystemInformer/miniinfo.c,1662,CreateWindowEx,2,marked,System information,系统信息
-SystemInformer/miniinfo.c,2611,PhSetDialogItemText,2,marked,Performance,性能
-SystemInformer/miniinfo.c,2945,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
-SystemInformer/miniinfo.c,2955,PhCreateEMenuItem,2,marked,Opaque,不透明
-SystemInformer/miniinfo.c,2958,PhCreateEMenuItem,2,marked,&RefreshF5,刷新(&R)F5
-SystemInformer/miniinfo.c,2959,PhCreateEMenuItem,2,marked,Refresh a&utomaticallyF6,自动刷新(&U)F6
-SystemInformer/miniinfo.c,3467,PhAddTreeNewColumnEx2,3,marked,Process,进程
-SystemInformer/miniinfo.c,4411,PhCreateEMenuItem,2,marked,&Go to process,转到进程(&G)
-SystemInformer/miniinfo.c,4509,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/miniinfo.c,1653,CreateWindowEx,2,marked,System information,系统信息
+SystemInformer/miniinfo.c,2615,PhSetDialogItemText,2,marked,Performance,性能
+SystemInformer/miniinfo.c,2617,PhSetDialogItemText,2,marked,Performance overview,性能概览
+SystemInformer/miniinfo.c,2907,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
+SystemInformer/miniinfo.c,2917,PhCreateEMenuItem,2,marked,Opaque,不透明
+SystemInformer/miniinfo.c,2920,PhCreateEMenuItem,2,marked,&RefreshF5,刷新(&R)F5
+SystemInformer/miniinfo.c,2921,PhCreateEMenuItem,2,marked,Refresh a&utomaticallyF6,自动刷新(&U)F6
+SystemInformer/miniinfo.c,3425,PhAddTreeNewColumnEx2,3,marked,Process,进程
+SystemInformer/miniinfo.c,4354,PhCreateEMenuItem,2,marked,&Go to process,转到进程(&G)
+SystemInformer/miniinfo.c,4452,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
 SystemInformer/modlist.c,91,PhAddTreeNewColumn,3,marked,Name,名称
 SystemInformer/modlist.c,92,PhAddTreeNewColumn,3,marked,Base address,基址
 SystemInformer/modlist.c,93,PhAddTreeNewColumnEx,3,marked,Size,大小
@@ -3582,16 +3589,16 @@ SystemInformer/netlist.c,1160,PhShowInformation2,3,marked,This node cannot be di
 SystemInformer/netstk.c,97,PhShowError,1,preserved,%s,
 SystemInformer/netstk.c,97,PhShowError,2,marked,Unable to open the process.,无法打开进程。
 SystemInformer/netstk.c,150,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/notifico.c,364,PhNfRegisterIcon,4,marked,CPU &usage,CPU 使用率(&U)
-SystemInformer/notifico.c,365,PhNfRegisterIcon,4,marked,CPU &history,CPU 历史(&H)
-SystemInformer/notifico.c,366,PhNfRegisterIcon,4,marked,&I/O history,I/O 历史(&I)
-SystemInformer/notifico.c,367,PhNfRegisterIcon,4,marked,&Commit charge history,提交用量历史(&C)
-SystemInformer/notifico.c,368,PhNfRegisterIcon,4,marked,&Physical memory history,物理内存历史(&P)
-SystemInformer/notifico.c,369,PhNfRegisterIcon,4,marked,CPU usage (text),CPU 使用率（文字）
-SystemInformer/notifico.c,370,PhNfRegisterIcon,4,marked,IO usage (text),I/O 使用率（文字）
-SystemInformer/notifico.c,371,PhNfRegisterIcon,4,marked,Commit usage (text),提交用量（文字）
-SystemInformer/notifico.c,372,PhNfRegisterIcon,4,marked,Physical usage (text),物理内存用量（文字）
-SystemInformer/notifico.c,373,PhNfRegisterIcon,4,marked,System Informer icon (static),System Informer 图标（静态）
+SystemInformer/notifico.c,363,PhNfRegisterIcon,4,marked,CPU &usage,CPU 使用率(&U)
+SystemInformer/notifico.c,364,PhNfRegisterIcon,4,marked,CPU &history,CPU 历史(&H)
+SystemInformer/notifico.c,365,PhNfRegisterIcon,4,marked,&I/O history,I/O 历史(&I)
+SystemInformer/notifico.c,366,PhNfRegisterIcon,4,marked,&Commit charge history,提交用量历史(&C)
+SystemInformer/notifico.c,367,PhNfRegisterIcon,4,marked,&Physical memory history,物理内存历史(&P)
+SystemInformer/notifico.c,368,PhNfRegisterIcon,4,marked,CPU usage (text),CPU 使用率（文字）
+SystemInformer/notifico.c,369,PhNfRegisterIcon,4,marked,IO usage (text),I/O 使用率（文字）
+SystemInformer/notifico.c,370,PhNfRegisterIcon,4,marked,Commit usage (text),提交用量（文字）
+SystemInformer/notifico.c,371,PhNfRegisterIcon,4,marked,Physical usage (text),物理内存用量（文字）
+SystemInformer/notifico.c,372,PhNfRegisterIcon,4,marked,System Informer icon (static),System Informer 图标（静态）
 SystemInformer/ntobjprp.c,258,PhShowStatus,1,marked,Unable to open the event,无法打开事件
 SystemInformer/ntobjprp.c,335,PhShowStatus,1,marked,Unable to open the event pair,无法打开事件对
 SystemInformer/ntobjprp.c,383,PhSetDialogItemText,2,marked,Unknown,未知
@@ -3641,102 +3648,103 @@ SystemInformer/ntobjprp.c,2133,PhListView_AddGroup,2,marked,TCP information,TCP 
 SystemInformer/ntobjprp.c,2167,PhListView_AddGroup,2,marked,UDP-level options,UDP 层选项
 SystemInformer/ntobjprp.c,2172,PhListView_AddGroup,2,marked,Hyper-V-level options,Hyper-V 层选项
 SystemInformer/ntobjprp.c,2232,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-SystemInformer/options.c,537,PhShowMessage2,3,marked,Do you want to reset all settings and restart System Informer?,是否重置所有设置并重启 System Informer？
-SystemInformer/options.c,571,PhShowMessage2,3,marked,Do you want to clean up unused settings?,是否清理未使用的设置？
-SystemInformer/options.c,1193,PhShowStatus,1,marked,Unable to replace Task Manager,无法替换任务管理器
-SystemInformer/options.c,1521,PhSetWindowText,1,marked,System Informer is the default Task Manager:,System Informer 已设为默认任务管理器：
-SystemInformer/options.c,1522,PhSetWindowText,1,marked,Restore default...,恢复默认...
-SystemInformer/options.c,1526,PhSetWindowText,1,marked,System Informer is not the default Task Manager:,System Informer 尚未设为默认任务管理器：
-SystemInformer/options.c,1527,PhSetWindowText,1,marked,Make default...,设为默认...
-SystemInformer/options.c,1587,PhAddListViewItem,2,marked,Allow only one instance,仅允许运行一个实例
-SystemInformer/options.c,1588,PhAddListViewItem,2,marked,Hide when closed,关闭时隐藏
-SystemInformer/options.c,1589,PhAddListViewItem,2,marked,Hide when minimized,最小化时隐藏
-SystemInformer/options.c,1590,PhAddListViewItem,2,marked,Start when I log on,登录时启动
-SystemInformer/options.c,1591,PhAddListViewItem,2,marked,Start hidden,启动时隐藏
-SystemInformer/options.c,1592,PhAddListViewItem,2,marked,Enable warnings,启用警告
-SystemInformer/options.c,1593,PhAddListViewItem,2,marked,Enable kernel-mode driver,启用内核模式驱动程序
-SystemInformer/options.c,1594,PhAddListViewItem,2,marked,Enable monospace fonts,启用等宽字体
-SystemInformer/options.c,1595,PhAddListViewItem,2,marked,Enable plugins,启用插件
-SystemInformer/options.c,1596,PhAddListViewItem,2,marked,Enable undecorated symbols,启用去修饰符号名称
-SystemInformer/options.c,1597,PhAddListViewItem,2,marked,Enable AVX extensions (experimental),启用 AVX 扩展（实验性）
-SystemInformer/options.c,1598,PhAddListViewItem,2,marked,Enable column header totals (experimental),在列标题中显示总计（实验性）
-SystemInformer/options.c,1599,PhAddListViewItem,2,marked,Enable cycle-based CPU usage,按周期计算 CPU 使用率
-SystemInformer/options.c,1600,PhAddListViewItem,2,marked,Enable low-latency mode (experimental),启用低延迟模式（实验性）
-SystemInformer/options.c,1601,PhAddListViewItem,2,marked,Enable fixed graph scaling (experimental),启用固定图表缩放（实验性）
-SystemInformer/options.c,1602,PhAddListViewItem,2,marked,Enable tray information window,启用托盘信息窗口
-SystemInformer/options.c,1603,PhAddListViewItem,2,marked,Enable new memory strings dialog,启用新版内存字符串对话框
-SystemInformer/options.c,1604,PhAddListViewItem,2,marked,Remember last selected window,记住上次选中的页面
-SystemInformer/options.c,1605,PhAddListViewItem,2,marked,Enable theme support (experimental),启用主题支持（实验性）
-SystemInformer/options.c,1606,PhAddListViewItem,2,marked,Enable start as admin (experimental),以管理员身份启动（实验性）
-SystemInformer/options.c,1607,PhAddListViewItem,2,marked,Enable streamer mode (disable window capture) (experimental),启用直播模式（禁止窗口捕获）（实验性）
-SystemInformer/options.c,1609,PhAddListViewItem,2,marked,Resolve network addresses,解析网络地址
-SystemInformer/options.c,1610,PhAddListViewItem,2,marked,Resolve DNS over HTTPS (DoH),使用 HTTPS 解析 DNS（DoH）
-SystemInformer/options.c,1611,PhAddListViewItem,2,marked,Show tooltips instantly,立即显示工具提示
-SystemInformer/options.c,1612,PhAddListViewItem,2,marked,Check images for coherency,检查映像一致性
-SystemInformer/options.c,1613,PhAddListViewItem,2,marked,Check images for digital signatures,检查映像数字签名
-SystemInformer/options.c,1614,PhAddListViewItem,2,marked,Check services for digital signatures,检查服务数字签名
-SystemInformer/options.c,1615,PhAddListViewItem,2,marked,Single-click tray icons,单击托盘图标
-SystemInformer/options.c,1616,PhAddListViewItem,2,marked,Icon click toggles visibility,单击图标切换窗口显示状态
-SystemInformer/options.c,1617,PhAddListViewItem,2,marked,Include usage of collapsed processes,包含已折叠进程的使用量
-SystemInformer/options.c,1619,PhAddListViewItem,2,marked,Enable process monitor (experimental),启用进程监控器（实验性）
-SystemInformer/options.c,1620,PhAddListViewItem,2,marked,Show advanced options,显示高级选项
-SystemInformer/options.c,1684,PhShowMessage2,3,marked,One or more options you have changed requires a restart of System Informer.,更改的一个或多个选项需要重启 System Informer 才能生效。
-SystemInformer/options.c,1685,PhShowMessage2,4,marked,Do you want to restart System Informer now?,是否立即重启 System Informer？
-SystemInformer/options.c,1722,PhShowMessage2,3,marked,One or more options you have changed requires a restart of System Informer.,更改的一个或多个选项需要重启 System Informer 才能生效。
-SystemInformer/options.c,1723,PhShowMessage2,4,marked,Do you want to restart System Informer now?,是否立即重启 System Informer？
-SystemInformer/options.c,1770,PhShowMessage2,3,marked,WARNING: You have not installed System Informer into a secure location.,警告：System Informer 未安装在安全位置。
-SystemInformer/options.c,1771,PhShowMessage2,4,marked,"%s is not recommended when running System Informer from outside a secure location (e.g. Program Files).
+SystemInformer/options.c,617,PhShowMessage2,3,marked,Do you want to reset all settings and restart System Informer?,是否重置所有设置并重启 System Informer？
+SystemInformer/options.c,651,PhShowMessage2,3,marked,Do you want to clean up unused settings?,是否清理未使用的设置？
+SystemInformer/options.c,1202,PhShowStatus,1,marked,Unable to replace Task Manager,无法替换任务管理器
+SystemInformer/options.c,1530,PhSetWindowText,1,marked,System Informer is the default Task Manager:,System Informer 已设为默认任务管理器：
+SystemInformer/options.c,1531,PhSetWindowText,1,marked,Restore default...,恢复默认...
+SystemInformer/options.c,1535,PhSetWindowText,1,marked,System Informer is not the default Task Manager:,System Informer 尚未设为默认任务管理器：
+SystemInformer/options.c,1536,PhSetWindowText,1,marked,Make default...,设为默认...
+SystemInformer/options.c,1588,PhAddListViewGroup,2,marked,Startup and window,启动与窗口
+SystemInformer/options.c,1589,PhAddListViewGroup,2,marked,Display and interaction,显示与交互
+SystemInformer/options.c,1590,PhAddListViewGroup,2,marked,Monitoring and performance,监控与性能
+SystemInformer/options.c,1591,PhAddListViewGroup,2,marked,Network and security,网络与安全
+SystemInformer/options.c,1592,PhAddListViewGroup,2,marked,System and extensions,系统与扩展
+SystemInformer/options.c,1594,PhAddListViewGroupItem,3,marked,Allow only one instance,仅允许运行一个实例
+SystemInformer/options.c,1595,PhAddListViewGroupItem,3,marked,Start when I log on,登录时启动
+SystemInformer/options.c,1596,PhAddListViewGroupItem,3,marked,Start hidden,启动时隐藏
+SystemInformer/options.c,1597,PhAddListViewGroupItem,3,marked,Hide when closed,关闭时隐藏
+SystemInformer/options.c,1598,PhAddListViewGroupItem,3,marked,Hide when minimized,最小化时隐藏
+SystemInformer/options.c,1599,PhAddListViewGroupItem,3,marked,Remember last selected window,记住上次选中的页面
+SystemInformer/options.c,1600,PhAddListViewGroupItem,3,marked,Enable start as admin (experimental),以管理员身份启动（实验性）
+SystemInformer/options.c,1602,PhAddListViewGroupItem,3,marked,Enable theme support (experimental),启用主题支持（实验性）
+SystemInformer/options.c,1603,PhAddListViewGroupItem,3,marked,Enable monospace fonts,启用等宽字体
+SystemInformer/options.c,1604,PhAddListViewGroupItem,3,marked,Show tooltips instantly,立即显示工具提示
+SystemInformer/options.c,1605,PhAddListViewGroupItem,3,marked,Enable tray information window,启用托盘信息窗口
+SystemInformer/options.c,1606,PhAddListViewGroupItem,3,marked,Enable column header totals (experimental),在列标题中显示总计（实验性）
+SystemInformer/options.c,1607,PhAddListViewGroupItem,3,marked,Enable new memory strings dialog,启用新版内存字符串对话框
+SystemInformer/options.c,1608,PhAddListViewGroupItem,3,marked,Enable undecorated symbols,启用去修饰符号名称
+SystemInformer/options.c,1610,PhAddListViewGroupItem,3,marked,Include usage of collapsed processes,包含已折叠进程的使用量
+SystemInformer/options.c,1611,PhAddListViewGroupItem,3,marked,Enable cycle-based CPU usage,按周期计算 CPU 使用率
+SystemInformer/options.c,1612,PhAddListViewGroupItem,3,marked,Enable fixed graph scaling (experimental),启用固定图表缩放（实验性）
+SystemInformer/options.c,1613,PhAddListViewGroupItem,3,marked,Enable AVX extensions (experimental),启用 AVX 扩展（实验性）
+SystemInformer/options.c,1614,PhAddListViewGroupItem,3,marked,Enable low-latency mode (experimental),启用低延迟模式（实验性）
+SystemInformer/options.c,1616,PhAddListViewGroupItem,3,marked,Resolve network addresses,解析网络地址
+SystemInformer/options.c,1617,PhAddListViewGroupItem,3,marked,Resolve DNS over HTTPS (DoH),使用 HTTPS 解析 DNS（DoH）
+SystemInformer/options.c,1618,PhAddListViewGroupItem,3,marked,Enable warnings,启用警告
+SystemInformer/options.c,1619,PhAddListViewGroupItem,3,marked,Enable streamer mode (disable window capture) (experimental),启用直播模式（禁止窗口捕获）（实验性）
+SystemInformer/options.c,1620,PhAddListViewGroupItem,3,marked,Check images for coherency,检查映像一致性
+SystemInformer/options.c,1621,PhAddListViewGroupItem,3,marked,Check images for digital signatures,检查映像数字签名
+SystemInformer/options.c,1622,PhAddListViewGroupItem,3,marked,Check services for digital signatures,检查服务数字签名
+SystemInformer/options.c,1624,PhAddListViewGroupItem,3,marked,Enable plugins,启用插件
+SystemInformer/options.c,1625,PhAddListViewGroupItem,3,marked,Enable kernel-mode driver,启用内核模式驱动程序
+SystemInformer/options.c,1626,PhAddListViewGroupItem,3,marked,Show advanced options,显示高级选项
+SystemInformer/options.c,1628,PhAddListViewGroupItem,3,marked,Enable process monitor (experimental),启用进程监控器（实验性）
+SystemInformer/options.c,1781,PhShowMessage2,3,marked,One or more options you have changed requires a restart of System Informer.,更改的一个或多个选项需要重启 System Informer 才能生效。
+SystemInformer/options.c,1782,PhShowMessage2,4,marked,Do you want to restart System Informer now?,是否立即重启 System Informer？
+SystemInformer/options.c,1829,PhShowMessage2,3,marked,WARNING: You have not installed System Informer into a secure location.,警告：System Informer 未安装在安全位置。
+SystemInformer/options.c,1830,PhShowMessage2,4,marked,"%s is not recommended when running System Informer from outside a secure location (e.g. Program Files).
 
 Are you sure you want to continue?","从安全位置（如 Program Files）以外的位置运行 System Informer 时，不建议%s。
 
 确定要继续吗？"
-SystemInformer/options.c,1988,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/options.c,2263,PhShowInformation2,1,marked,Unable to configure this option.,无法配置此选项。
-SystemInformer/options.c,2264,PhShowInformation2,2,preserved,%s,
-SystemInformer/options.c,2265,PhShowInformation2,3,marked,You need to enable at minimum one tray icon (View menu > Tray Icons) before enabling the hide option.,启用隐藏选项之前，需要至少启用一个托盘图标（查看菜单 > 托盘图标）。
-SystemInformer/options.c,2280,PhShowInformation2,1,marked,Unable to enable option start as admin.,无法启用以管理员身份启动选项。
-SystemInformer/options.c,2281,PhShowInformation2,2,preserved,%s,
-SystemInformer/options.c,2282,PhShowInformation2,3,marked,You need to enable this option with administrative privileges.,需要以管理员权限启用此选项。
-SystemInformer/options.c,2316,PhShowStatus,1,marked,Unable to enable start as admin.,无法启用以管理员身份启动。
-SystemInformer/options.c,2462,PhSetWindowText,1,marked,Setting Editor,设置编辑器
-SystemInformer/options.c,2501,PhSetDialogItemText,2,marked,No schema description available.,没有可用的架构说明。
-SystemInformer/options.c,2558,PhShowWarning2,1,marked,The value is outside the schema's supported values.,该值超出架构支持的范围。
-SystemInformer/options.c,2559,PhShowWarning2,2,marked,"""%s"" is not one of the supported values (%s).
+SystemInformer/options.c,2081,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/options.c,2265,PhShowInformation2,1,marked,Unable to configure this option.,无法配置此选项。
+SystemInformer/options.c,2266,PhShowInformation2,2,preserved,%s,
+SystemInformer/options.c,2267,PhShowInformation2,3,marked,You need to enable at minimum one tray icon (View menu > Tray Icons) before enabling the hide option.,启用隐藏选项之前，需要至少启用一个托盘图标（查看菜单 > 托盘图标）。
+SystemInformer/options.c,2282,PhShowInformation2,1,marked,Unable to enable option start as admin.,无法启用以管理员身份启动选项。
+SystemInformer/options.c,2283,PhShowInformation2,2,preserved,%s,
+SystemInformer/options.c,2284,PhShowInformation2,3,marked,You need to enable this option with administrative privileges.,需要以管理员权限启用此选项。
+SystemInformer/options.c,2319,PhShowStatus,1,marked,Unable to enable start as admin.,无法启用以管理员身份启动。
+SystemInformer/options.c,2420,PhSetWindowText,1,marked,Setting Editor,设置编辑器
+SystemInformer/options.c,2459,PhSetDialogItemText,2,marked,No schema description available.,没有可用的架构说明。
+SystemInformer/options.c,2516,PhShowWarning2,1,marked,The value is outside the schema's supported values.,该值超出架构支持的范围。
+SystemInformer/options.c,2517,PhShowWarning2,2,marked,"""%s"" is not one of the supported values (%s).
 The value was applied anyway.","“%s”不在支持的值（%s）中。
 仍已应用该值。"
-SystemInformer/options.c,3290,PhInitializeStringRef,1,marked,String,字符串
-SystemInformer/options.c,3293,PhInitializeStringRef,1,marked,Integer,整数
-SystemInformer/options.c,3296,PhInitializeStringRef,1,marked,IntegerPair,整数对
-SystemInformer/options.c,3299,PhInitializeStringRef,1,marked,ScalableIntegerPair,可缩放整数对
-SystemInformer/options.c,3512,PhAddTreeNewColumnEx,3,marked,Name,名称
-SystemInformer/options.c,3513,PhAddTreeNewColumnEx,3,marked,Type,类型
-SystemInformer/options.c,3514,PhAddTreeNewColumnEx,3,marked,Value,值
-SystemInformer/options.c,3515,PhAddTreeNewColumnEx,3,marked,Default,默认
-SystemInformer/options.c,3516,PhAddTreeNewColumnEx,3,marked,Description,描述
-SystemInformer/options.c,3683,PhCreateSearchControl2,2,marked,Search settings...,搜索设置...
-SystemInformer/options.c,3746,PhCreateEMenuItem,2,marked,Hide modified,隐藏已修改项
-SystemInformer/options.c,3747,PhCreateEMenuItem,2,marked,Hide default,隐藏默认项
-SystemInformer/options.c,3749,PhCreateEMenuItem,2,marked,Highlight modified,高亮已修改项
-SystemInformer/options.c,3750,PhCreateEMenuItem,2,marked,Highlight default,高亮默认项
-SystemInformer/options.c,3871,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
-SystemInformer/options.c,3873,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/options.c,4081,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/options.c,4085,PhAddListViewGroup,2,marked,Processes,进程
-SystemInformer/options.c,4086,PhAddListViewGroup,2,marked,Threads,线程
-SystemInformer/options.c,4087,PhAddListViewGroup,2,marked,Network,网络
-SystemInformer/options.c,4088,PhAddListViewGroup,2,marked,Environment,环境
-SystemInformer/options.c,4089,PhAddListViewGroup,2,preserved,WMI,
-SystemInformer/options.c,4090,PhAddListViewGroup,2,marked,Token,令牌
-SystemInformer/options.c,4091,PhAddListViewGroup,2,marked,Memory,内存
-SystemInformer/options.c,4092,PhAddListViewGroup,2,marked,Modules,模块
-SystemInformer/options.c,4093,PhAddListViewGroup,2,marked,Images and DLLs,映像和 DLL
-SystemInformer/options.c,4094,PhAddListViewGroup,2,marked,Handles,句柄
-SystemInformer/options.c,4095,PhAddListViewGroup,2,marked,Services,服务
-SystemInformer/options.c,4260,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
-SystemInformer/options.c,4308,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
-SystemInformer/options.c,4401,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/options.c,4404,PhAddListViewGroup,2,marked,Notifications,通知
-SystemInformer/options.c,4405,PhAddListViewGroup,2,marked,Tray icons,托盘图标
+SystemInformer/options.c,3248,PhInitializeStringRef,1,marked,String,字符串
+SystemInformer/options.c,3251,PhInitializeStringRef,1,marked,Integer,整数
+SystemInformer/options.c,3254,PhInitializeStringRef,1,marked,IntegerPair,整数对
+SystemInformer/options.c,3257,PhInitializeStringRef,1,marked,ScalableIntegerPair,可缩放整数对
+SystemInformer/options.c,3470,PhAddTreeNewColumnEx,3,marked,Name,名称
+SystemInformer/options.c,3471,PhAddTreeNewColumnEx,3,marked,Type,类型
+SystemInformer/options.c,3472,PhAddTreeNewColumnEx,3,marked,Value,值
+SystemInformer/options.c,3473,PhAddTreeNewColumnEx,3,marked,Default,默认
+SystemInformer/options.c,3474,PhAddTreeNewColumnEx,3,marked,Description,描述
+SystemInformer/options.c,3641,PhCreateSearchControl2,2,marked,Search settings...,搜索设置...
+SystemInformer/options.c,3704,PhCreateEMenuItem,2,marked,Hide modified,隐藏已修改项
+SystemInformer/options.c,3705,PhCreateEMenuItem,2,marked,Hide default,隐藏默认项
+SystemInformer/options.c,3707,PhCreateEMenuItem,2,marked,Highlight modified,高亮已修改项
+SystemInformer/options.c,3708,PhCreateEMenuItem,2,marked,Highlight default,高亮默认项
+SystemInformer/options.c,3830,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
+SystemInformer/options.c,3832,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+SystemInformer/options.c,4040,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/options.c,4044,PhAddListViewGroup,2,marked,Processes,进程
+SystemInformer/options.c,4045,PhAddListViewGroup,2,marked,Threads,线程
+SystemInformer/options.c,4046,PhAddListViewGroup,2,marked,Network,网络
+SystemInformer/options.c,4047,PhAddListViewGroup,2,marked,Environment,环境
+SystemInformer/options.c,4048,PhAddListViewGroup,2,preserved,WMI,
+SystemInformer/options.c,4049,PhAddListViewGroup,2,marked,Token,令牌
+SystemInformer/options.c,4050,PhAddListViewGroup,2,marked,Memory,内存
+SystemInformer/options.c,4051,PhAddListViewGroup,2,marked,Modules,模块
+SystemInformer/options.c,4052,PhAddListViewGroup,2,marked,Images and DLLs,映像和 DLL
+SystemInformer/options.c,4053,PhAddListViewGroup,2,marked,Handles,句柄
+SystemInformer/options.c,4054,PhAddListViewGroup,2,marked,Services,服务
+SystemInformer/options.c,4219,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
+SystemInformer/options.c,4267,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
+SystemInformer/options.c,4425,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/options.c,4428,PhAddListViewGroup,2,marked,Notifications,通知
+SystemInformer/options.c,4429,PhAddListViewGroup,2,marked,Tray icons,托盘图标
 SystemInformer/pagfiles.c,192,PhAddListViewColumn,6,marked,File name,文件名
 SystemInformer/pagfiles.c,193,PhAddListViewColumn,6,marked,Usage,使用量
 SystemInformer/pagfiles.c,194,PhAddListViewColumn,6,marked,Peak usage,使用量峰值
@@ -3820,18 +3828,18 @@ SystemInformer/procprp.c,794,PhShowStatus,1,marked,Unable to locate the file.,�
 SystemInformer/procprp.c,931,CreateWindowEx,2,marked,Options,选项
 SystemInformer/procprp.c,973,CreateWindowEx,2,marked,Protection,保护
 SystemInformer/procprp.c,1097,PhSetDialogItemText,2,marked,Close,关闭
-SystemInformer/procrec.c,142,PhSetDialogItemText/format,2,marked,Non-existent process (%u),不存在的进程（%u）
-SystemInformer/procrec.c,150,PhSetDialogItemText/format,2,marked,Unknown process (%u),未知进程（%u）
-SystemInformer/procrec.c,192,PhSetDialogItemText/default,2,marked,N/A,不可用
-SystemInformer/procrec.c,193,PhSetDialogItemText/default,2,marked,N/A,不可用
-SystemInformer/procrec.c,194,PhSetDialogItemText/default,2,marked,N/A,不可用
-SystemInformer/procrec.c,195,PhSetDialogItemText/default,2,marked,N/A,不可用
-SystemInformer/procrec.c,203,PhSetDialogItemText/default,2,marked,N/A,不可用
-SystemInformer/procrec.c,211,PhSetDialogItemText,2,marked,N/A,不可用
-SystemInformer/procrec.c,216,PhSetDialogItemText,2,marked,N/A,不可用
-SystemInformer/procrec.c,307,PhShowError2,1,marked,Unable to show the process properties.,无法显示进程属性。
-SystemInformer/procrec.c,308,PhShowError2,2,preserved,%s,
-SystemInformer/procrec.c,309,PhShowError2,3,marked,The process has already terminated; only the process record is available.,该进程已终止，只能查看进程记录。
+SystemInformer/procrec.c,208,PhSetDialogItemText/format,2,marked,Non-existent process (%u),不存在的进程（%u）
+SystemInformer/procrec.c,216,PhSetDialogItemText/format,2,marked,Unknown process (%u),未知进程（%u）
+SystemInformer/procrec.c,258,PhSetDialogItemText/default,2,marked,N/A,不可用
+SystemInformer/procrec.c,259,PhSetDialogItemText/default,2,marked,N/A,不可用
+SystemInformer/procrec.c,260,PhSetDialogItemText/default,2,marked,N/A,不可用
+SystemInformer/procrec.c,261,PhSetDialogItemText/default,2,marked,N/A,不可用
+SystemInformer/procrec.c,269,PhSetDialogItemText/default,2,marked,N/A,不可用
+SystemInformer/procrec.c,277,PhSetDialogItemText,2,marked,N/A,不可用
+SystemInformer/procrec.c,282,PhSetDialogItemText,2,marked,N/A,不可用
+SystemInformer/procrec.c,351,PhShowError2,1,marked,Unable to show the process properties.,无法显示进程属性。
+SystemInformer/procrec.c,352,PhShowError2,2,preserved,%s,
+SystemInformer/procrec.c,353,PhShowError2,3,marked,The process has already terminated; only the process record is available.,该进程已终止，只能查看进程记录。
 SystemInformer/proctree.c,899,PhAddTreeNewColumn,3,marked,Name,名称
 SystemInformer/proctree.c,900,PhAddTreeNewColumn,3,preserved,PID,
 SystemInformer/proctree.c,901,PhAddTreeNewColumnEx,3,preserved,CPU,
@@ -4025,25 +4033,25 @@ SystemInformer/prpgenv.c,2007,PhShowStatus,1,marked,Unable to delete the environ
 SystemInformer/prpgenv.c,2011,PhShowStatus,1,marked,Unable to delete the environment variable.,无法删除环境变量。
 SystemInformer/prpggen.c,203,PhSetDialogItemText,2,marked,N/A,不可用
 SystemInformer/prpggen.c,265,PhSetDialogItemText,2,marked,None,无
-SystemInformer/prpggen.c,577,PhSetDialogItemText/format,2,marked,<a>(Verified) %s</a>,<a>（已验证）%s</a>
-SystemInformer/prpggen.c,586,PhSetDialogItemText/concat,2,marked,(Verified) ,（已验证）
-SystemInformer/prpggen.c,595,PhSetDialogItemText/concat,2,marked,(UNVERIFIED) ,（未经验证）
-SystemInformer/prpggen.c,668,PhSetDialogItemText,2,marked,N/A,不可用
-SystemInformer/prpggen.c,673,PhSetDialogItemText/format,2,marked,Non-existent process (%lu),不存在的进程（%lu）
-SystemInformer/prpggen.c,691,PhSetDialogItemText,2,marked,N/A,不可用
-SystemInformer/prpggen.c,710,PhSetDialogItemText,2,marked,N/A,不可用
-SystemInformer/prpggen.c,820,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
-SystemInformer/prpggen.c,845,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
-SystemInformer/prpggen.c,897,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/prpggen.c,913,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/prpggen.c,956,PhCreateEMenuItem,2,marked,No-Write-Up,禁止向上写入
-SystemInformer/prpggen.c,957,PhCreateEMenuItem,2,marked,No-Read-Up,禁止向上读取
-SystemInformer/prpggen.c,958,PhCreateEMenuItem,2,marked,No-Execute-Up,禁止向上执行
-SystemInformer/prpggen.c,1019,PhShowConfirmMessage,1,marked,update,更新
-SystemInformer/prpggen.c,1020,PhShowConfirmMessage,2,marked,the integrity label,完整性标签
-SystemInformer/prpggen.c,1021,PhShowConfirmMessage,3,marked,"Altering the integrity label for a process may produce undesirable results, instability or data corruption.",更改进程的完整性标签可能导致非预期结果、不稳定或数据损坏。
-SystemInformer/prpggen.c,1062,PhShowStatus,1,marked,Unable to set the integrity label,无法设置完整性标签
-SystemInformer/prpggen.c,1128,PhShowStatus,1,marked,Unable to perform the operation.,无法执行操作。
+SystemInformer/prpggen.c,579,PhSetDialogItemText/format,2,marked,<a>(Verified) %s</a>,<a>（已验证）%s</a>
+SystemInformer/prpggen.c,588,PhSetDialogItemText/concat,2,marked,(Verified) ,（已验证）
+SystemInformer/prpggen.c,597,PhSetDialogItemText/concat,2,marked,(UNVERIFIED) ,（未经验证）
+SystemInformer/prpggen.c,670,PhSetDialogItemText,2,marked,N/A,不可用
+SystemInformer/prpggen.c,675,PhSetDialogItemText/format,2,marked,Non-existent process (%lu),不存在的进程（%lu）
+SystemInformer/prpggen.c,693,PhSetDialogItemText,2,marked,N/A,不可用
+SystemInformer/prpggen.c,712,PhSetDialogItemText,2,marked,N/A,不可用
+SystemInformer/prpggen.c,826,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
+SystemInformer/prpggen.c,851,PhShowStatus,1,marked,Unable to locate the file.,找不到文件。
+SystemInformer/prpggen.c,870,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/prpggen.c,886,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/prpggen.c,929,PhCreateEMenuItem,2,marked,No-Write-Up,禁止向上写入
+SystemInformer/prpggen.c,930,PhCreateEMenuItem,2,marked,No-Read-Up,禁止向上读取
+SystemInformer/prpggen.c,931,PhCreateEMenuItem,2,marked,No-Execute-Up,禁止向上执行
+SystemInformer/prpggen.c,992,PhShowConfirmMessage,1,marked,update,更新
+SystemInformer/prpggen.c,993,PhShowConfirmMessage,2,marked,the integrity label,完整性标签
+SystemInformer/prpggen.c,994,PhShowConfirmMessage,3,marked,"Altering the integrity label for a process may produce undesirable results, instability or data corruption.",更改进程的完整性标签可能导致非预期结果、不稳定或数据损坏。
+SystemInformer/prpggen.c,1035,PhShowStatus,1,marked,Unable to set the integrity label,无法设置完整性标签
+SystemInformer/prpggen.c,1109,PhShowStatus,1,marked,Unable to perform the operation.,无法执行操作。
 SystemInformer/prpghndl.c,162,PhCreateEMenuItem,2,marked,C&loseDel,关闭(&L)Del
 SystemInformer/prpghndl.c,163,PhCreateEMenuItem,2,marked,&Protected,受保护(&P)
 SystemInformer/prpghndl.c,164,PhCreateEMenuItem,2,marked,&Inherit,可继承(&I)
@@ -4398,10 +4406,11 @@ SystemInformer/srvlist.c,1621,PhShowInformation2,3,marked,This node cannot be di
 SystemInformer/srvprp.c,620,PhSetWindowText,1,marked,password,密码
 SystemInformer/srvprp.c,630,PhSetDialogItemText,2,marked,N/A,不可用
 SystemInformer/srvprp.c,940,PhShowStatus,1,marked,Unable to change service configuration.,无法更改服务配置。
-SystemInformer/sysinfo.c,217,PhCreateEMenuItem,2,marked,Move Up,上移
-SystemInformer/sysinfo.c,218,PhCreateEMenuItem,2,marked,Move Down,下移
-SystemInformer/sysinfo.c,299,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/sysinfo.c,1900,DrawText,1,marked,Back,上一步
+SystemInformer/sysinfo.c,223,PhCreateEMenuItem,2,marked,Move Up,上移
+SystemInformer/sysinfo.c,224,PhCreateEMenuItem,2,marked,Move Down,下移
+SystemInformer/sysinfo.c,305,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/sysinfo.c,774,PhCreateWindow,1,marked,Back to overview,返回概览
+SystemInformer/sysinfo.c,1967,DrawText,1,marked,Back to overview,返回概览
 SystemInformer/syssccpu.c,1136,PhSetWindowText,1,marked,Virtual machine,虚拟机
 SystemInformer/syssccpu.c,1140,PhSetWindowText,1,marked,Enabled,已启用
 SystemInformer/syssccpu.c,1143,PhSetWindowText,1,marked,Disabled / Hyper-V,已禁用 / Hyper-V
@@ -4797,6 +4806,21 @@ SystemInformer/usrlist.c,1133,PhAddTreeNewColumn,3,marked,Password must set,必�
 SystemInformer/usrlist.c,1192,PhCreateSearchControl2,2,marked,Search Users,搜索用户
 SystemInformer/usrlist.c,1349,PhShowStatus,1,marked,Unable to locate routines.,找不到例程。
 SystemInformer/usrlist.c,1358,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+tools/CustomSetupTool/install.c,83,SetupSetProgressText,1,marked,Creating the installation directory...,正在创建安装目录...
+tools/CustomSetupTool/install.c,97,SetupSetProgressText,1,marked,Stopping System Informer...,正在停止 System Informer...
+tools/CustomSetupTool/install.c,109,SetupSetProgressText,1,marked,Stopping the kernel driver...,正在停止内核驱动程序...
+tools/CustomSetupTool/install.c,121,SetupSetProgressText,1,marked,Updating settings...,正在更新设置...
+tools/CustomSetupTool/install.c,128,SetupSetProgressText,1,marked,Converting settings...,正在转换设置...
+tools/CustomSetupTool/install.c,144,SetupSetProgressText,1,marked,Removing previous Windows integration...,正在移除旧版 Windows 集成...
+tools/CustomSetupTool/install.c,152,SetupSetProgressText,1,marked,Removing previous shortcuts...,正在移除旧版快捷方式...
+tools/CustomSetupTool/install.c,159,SetupSetProgressText,1,marked,Creating uninstall files...,正在创建卸载文件...
+tools/CustomSetupTool/install.c,171,SetupSetProgressText,1,marked,Creating LocalDumps configuration...,正在配置本地崩溃转储 (LocalDumps)...
+tools/CustomSetupTool/install.c,178,SetupSetProgressText,1,marked,Creating Windows integration...,正在配置 Windows 集成...
+tools/CustomSetupTool/install.c,204,SetupSetProgressText,1,marked,Creating shortcuts...,正在创建快捷方式...
+tools/CustomSetupTool/install.c,216,SetupSetProgressText,1,marked,Extracting files...,正在解压文件...
+tools/CustomSetupTool/install.c,233,SetupSetProgressText,1,marked,Creating uninstall registration...,正在注册卸载程序...
+tools/CustomSetupTool/install.c,244,SetupSetProgressText,1,marked,Installation complete.,安装完成。
+tools/CustomSetupTool/install.c,254,SetupSetProgressText,1,marked,Installation failed.,安装失败。
 tools/CustomSetupTool/main.c,204,UI.pszMainInstruction,0,marked,"Hey there, before we continue...",继续之前，请注意...
 tools/CustomSetupTool/main.c,206,UI.pszContent,0,marked,"- Process Hacker was renamed System Informer.
 - Process Hacker does not support Windows 10 or 11.
@@ -4838,6 +4862,8 @@ Do you want to change the directory?","所选安装目录已包含文件和数�
 
 是否更改目录？"
 tools/CustomSetupTool/startpage.c,599,UI.pszMainInstruction,0,marked,Preparing to install...,正在准备安装...
+tools/CustomSetupTool/uninstall.c,460,SetupSetProgressText,1,marked,Uninstall complete.,卸载完成。
+tools/CustomSetupTool/uninstall.c,471,SetupSetProgressText,1,marked,Uninstall failed.,卸载失败。
 tools/CustomSetupTool/uninstall.c,696,UI.pszMainInstruction,0,marked,System Informer has been uninstalled.,System Informer 已卸载。
 tools/CustomSetupTool/uninstall.c,698,UI.pszContent,0,marked,A reboot is required to complete the uninstall.,需要重启计算机才能完成卸载。
 tools/CustomSetupTool/uninstall.c,700,UI.pszContent,0,marked,Click close to exit setup.,单击“关闭”退出安装程序。
@@ -4846,46 +4872,59 @@ tools/CustomSetupTool/uninstall.c,759,UI.pszMainInstruction,0,marked,Uninstall f
 tools/CustomSetupTool/uninstall.c,760,UI.pszContent,0,marked,Click retry to try again or close to exit setup.,单击“重试”再次尝试，或单击“关闭”退出安装程序。
 tools/CustomSetupTool/uninstall.c,792,UI.pszContent,0,marked,Are you sure you want to uninstall System Informer?,确定要卸载 System Informer 吗？
 tools/CustomSetupTool/uninstall.c,794,UI.pszVerificationText,0,marked,Remove application settings,移除应用设置
+tools/CustomSetupTool/update.c,33,SetupSetProgressText,1,marked,Downloading update...,正在下载更新...
+tools/CustomSetupTool/update.c,47,SetupSetProgressText,1,marked,Preparing the update directory...,正在准备更新目录...
+tools/CustomSetupTool/update.c,74,SetupSetProgressText,1,marked,Stopping System Informer...,正在停止 System Informer...
+tools/CustomSetupTool/update.c,86,SetupSetProgressText,1,marked,Stopping the kernel driver...,正在停止内核驱动程序...
+tools/CustomSetupTool/update.c,98,SetupSetProgressText,1,marked,Updating the uninstaller...,正在更新卸载程序...
+tools/CustomSetupTool/update.c,110,SetupSetProgressText,1,marked,Extracting updated files...,正在解压更新文件...
+tools/CustomSetupTool/update.c,132,SetupSetProgressText,1,marked,Updating settings...,正在更新设置...
+tools/CustomSetupTool/update.c,139,SetupSetProgressText,1,marked,Converting settings...,正在转换设置...
+tools/CustomSetupTool/update.c,146,SetupSetProgressText,1,marked,Updating uninstall registration...,正在更新卸载注册信息...
+tools/CustomSetupTool/update.c,159,SetupSetProgressText,1,marked,Updating LocalDumps configuration...,正在更新本地崩溃转储 (LocalDumps) 设置...
+tools/CustomSetupTool/update.c,166,SetupSetProgressText,1,marked,Updating Windows integration...,正在更新 Windows 集成...
+tools/CustomSetupTool/update.c,188,SetupSetProgressText,1,marked,Update complete.,更新完成。
+tools/CustomSetupTool/update.c,206,SetupSetProgressText,1,marked,Update failed.,更新失败。
 tools/CustomSetupTool/update.c,368,UI.pszMainInstruction/format,0,marked,Updating to version %lu.%lu.%lu.%lu...,正在更新到版本 %lu.%lu.%lu.%lu...
 tools/CustomSetupTool/update.c,400,UI.pszMainInstruction,0,marked,Update complete.,更新完成。
 tools/CustomSetupTool/update.c,401,UI.pszContent,0,marked,Select Close to exit.,选择“关闭”退出。
 tools/CustomSetupTool/update.c,433,UI.pszMainInstruction,0,marked,Error updating to the latest version.,更新到最新版本时出错。
-tools/CustomSetupTool/wizard.c,1377,PhShowMessage2,3,marked,Cancel Setup?,取消安装？
-tools/CustomSetupTool/wizard.c,1378,PhShowMessage2,4,marked,"Setup is currently in progress. Cancelling now may leave System Informer partially installed or updated.
+tools/CustomSetupTool/wizard.c,1302,PhShowMessage2,3,marked,Cancel Setup?,取消安装？
+tools/CustomSetupTool/wizard.c,1303,PhShowMessage2,4,marked,"Setup is currently in progress. Cancelling now may leave System Informer partially installed or updated.
 
 Are you sure you want to cancel?","安装正在进行中。现在取消可能导致 System Informer 安装或更新不完整。
 
 确定要取消吗？"
-tools/CustomSetupTool/wizard.c,1408,SetupSetWizardButtonText,2,marked,< &Back,< 上一步(&B)
-tools/CustomSetupTool/wizard.c,1409,SetupSetWizardButtonText,2,marked,&Next >,下一步(&N)
-tools/CustomSetupTool/wizard.c,1410,SetupSetWizardButtonText,2,marked,&Finish,完成(&F)
-tools/CustomSetupTool/wizard.c,1411,SetupSetWizardButtonText,2,marked,&Cancel,取消(&C)
-tools/CustomSetupTool/wizard.c,1548,PhShowStatus,1,marked,Unable to restart the application.,无法重启应用程序。
-tools/CustomSetupTool/wizard.c,1744,PhShowError2,1,marked,Invalid install location.,无效的安装位置。
-tools/CustomSetupTool/wizard.c,1744,PhShowError2,2,preserved,%s,
-tools/CustomSetupTool/wizard.c,1744,PhShowError2,3,marked,"Enter a full path, for example C:\Program Files\SystemInformer.",请输入完整路径，例如 C:\Program Files\SystemInformer。
-tools/CustomSetupTool/wizard.c,1751,PhShowError2,1,marked,Invalid install location.,无效的安装位置。
-tools/CustomSetupTool/wizard.c,1751,PhShowError2,2,preserved,%s,
-tools/CustomSetupTool/wizard.c,1768,PhShowError2,1,marked,This location can't be used.,无法使用此位置。
-tools/CustomSetupTool/wizard.c,1769,PhShowError2,2,marked,"%s
+tools/CustomSetupTool/wizard.c,1333,SetupSetWizardButtonText,2,marked,< &Back,< 上一步(&B)
+tools/CustomSetupTool/wizard.c,1334,SetupSetWizardButtonText,2,marked,&Next >,下一步(&N)
+tools/CustomSetupTool/wizard.c,1335,SetupSetWizardButtonText,2,marked,&Finish,完成(&F)
+tools/CustomSetupTool/wizard.c,1336,SetupSetWizardButtonText,2,marked,&Cancel,取消(&C)
+tools/CustomSetupTool/wizard.c,1473,PhShowStatus,1,marked,Unable to restart the application.,无法重启应用程序。
+tools/CustomSetupTool/wizard.c,1673,PhShowError2,1,marked,Invalid install location.,无效的安装位置。
+tools/CustomSetupTool/wizard.c,1673,PhShowError2,2,preserved,%s,
+tools/CustomSetupTool/wizard.c,1673,PhShowError2,3,marked,"Enter a full path, for example C:\Program Files\SystemInformer.",请输入完整路径，例如 C:\Program Files\SystemInformer。
+tools/CustomSetupTool/wizard.c,1680,PhShowError2,1,marked,Invalid install location.,无效的安装位置。
+tools/CustomSetupTool/wizard.c,1680,PhShowError2,2,preserved,%s,
+tools/CustomSetupTool/wizard.c,1697,PhShowError2,1,marked,This location can't be used.,无法使用此位置。
+tools/CustomSetupTool/wizard.c,1698,PhShowError2,2,marked,"%s
 
 Uninstalling removes the entire install folder. Choose a dedicated folder, for example C:\Program Files\SystemInformer.","%s
 
 卸载会移除整个安装文件夹。请选择专用文件夹，例如 C:\Program Files\SystemInformer。"
-tools/CustomSetupTool/wizard.c,1783,PhShowError2,1,marked,This location can't be used.,无法使用此位置。
-tools/CustomSetupTool/wizard.c,1783,PhShowError2,2,marked,"%s
+tools/CustomSetupTool/wizard.c,1712,PhShowError2,1,marked,This location can't be used.,无法使用此位置。
+tools/CustomSetupTool/wizard.c,1712,PhShowError2,2,marked,"%s
 
 The folder could not be resolved, or it points to the root of a drive.","%s
 
 无法解析此文件夹，或它指向驱动器根目录。"
-tools/CustomSetupTool/wizard.c,1792,PhShowError2,1,marked,This location can't be used.,无法使用此位置。
-tools/CustomSetupTool/wizard.c,1792,PhShowError2,2,marked,"%s
+tools/CustomSetupTool/wizard.c,1721,PhShowError2,1,marked,This location can't be used.,无法使用此位置。
+tools/CustomSetupTool/wizard.c,1721,PhShowError2,2,marked,"%s
 
 This folder is a link to %s, which is a protected folder.","%s
 
 此文件夹是指向受保护文件夹 %s 的链接。"
-tools/CustomSetupTool/wizard.c,1802,PhShowMessage2,3,marked,The install folder is a link.,安装文件夹是一个链接。
-tools/CustomSetupTool/wizard.c,1803,PhShowMessage2,4,marked,"%s
+tools/CustomSetupTool/wizard.c,1731,PhShowMessage2,3,marked,The install folder is a link.,安装文件夹是一个链接。
+tools/CustomSetupTool/wizard.c,1732,PhShowMessage2,4,marked,"%s
 
 points to
 
@@ -4898,20 +4937,20 @@ System Informer will be installed into the target folder, and uninstalling will 
 %s
 
 System Informer 将安装到目标文件夹，卸载时会删除目标文件夹及其全部内容。是否继续？"
-tools/CustomSetupTool/wizard.c,1826,PhShowMessage2,3,marked,The install folder is not empty.,安装文件夹不为空。
-tools/CustomSetupTool/wizard.c,1827,PhShowMessage2,4,marked,"%s
+tools/CustomSetupTool/wizard.c,1755,PhShowMessage2,3,marked,The install folder is not empty.,安装文件夹不为空。
+tools/CustomSetupTool/wizard.c,1756,PhShowMessage2,4,marked,"%s
 
 Uninstalling System Informer will delete this folder and everything in it, including files that were not installed by setup. Continue?","%s
 
 卸载 System Informer 将删除此文件夹及其全部内容，包括非安装程序创建的文件。是否继续？"
-tools/CustomSetupTool/wizard.c,2193,PhShowMessage2,3,marked,Invalid Start Menu folder,无效的开始菜单文件夹
-tools/CustomSetupTool/wizard.c,2194,PhShowMessage2,4,marked,Enter a valid Start Menu folder name.,请输入有效的开始菜单文件夹名称。
-tools/CustomSetupTool/wizard.c,2282,SetupSetWizardButtonText,2,marked,&Uninstall,卸载(&U)
-tools/CustomSetupTool/wizard.c,2337,PhShowStatus,1,marked,Unable to restart the application.,无法重启应用程序。
-tools/CustomSetupTool/wizard.c,2455,PhSetDialogItemText,2,marked,Uninstalling,正在卸载
-tools/CustomSetupTool/wizard.c,2456,PhSetDialogItemText,2,marked,Please wait while Setup removes System Informer from your computer.,正在从此计算机移除 System Informer，请稍候。
-tools/CustomSetupTool/wizard.c,2743,PhSetDialogItemText,2,marked,An unknown error occurred.,发生未知错误。
-tools/CustomSetupTool/wizard.c,2747,SetupSetWizardButtonText,2,marked,Retry,重试
+tools/CustomSetupTool/wizard.c,2122,PhShowMessage2,3,marked,Invalid Start Menu folder,无效的开始菜单文件夹
+tools/CustomSetupTool/wizard.c,2123,PhShowMessage2,4,marked,Enter a valid Start Menu folder name.,请输入有效的开始菜单文件夹名称。
+tools/CustomSetupTool/wizard.c,2218,SetupSetWizardButtonText,2,marked,&Uninstall,卸载(&U)
+tools/CustomSetupTool/wizard.c,2273,PhShowStatus,1,marked,Unable to restart the application.,无法重启应用程序。
+tools/CustomSetupTool/wizard.c,2391,PhSetDialogItemText,2,marked,Uninstalling,正在卸载
+tools/CustomSetupTool/wizard.c,2392,PhSetDialogItemText,2,marked,Please wait while Setup removes System Informer from your computer.,正在从此计算机移除 System Informer，请稍候。
+tools/CustomSetupTool/wizard.c,2658,PhSetDialogItemText,2,marked,An unknown error occurred.,发生未知错误。
+tools/CustomSetupTool/wizard.c,2662,SetupSetWizardButtonText,2,marked,Retry,重试
 tools/peview/attributes.c,137,PhAddListViewColumn,6,marked,Name,名称
 tools/peview/attributes.c,138,PhAddListViewColumn,6,marked,Value,值
 tools/peview/attributes.c,202,PhCreateEMenuItem,2,marked,Delete,删除
@@ -5065,15 +5104,16 @@ tools/peview/misc.c,455,PhCreateEMenuItem,2,marked,Size all columns to fit,自�
 tools/peview/misc.c,459,PhCreateEMenuItem,2,marked,Hide column,隐藏列
 tools/peview/misc.c,460,PhCreateEMenuItem,2,marked,Choose columns...,选择列...
 tools/peview/misc.c,471,PhCreateEMenuItem,2,marked,Reset sort,重置排序
-tools/peview/options.c,129,PhAddListViewItem,2,marked,Enable theme support,启用主题支持
-tools/peview/options.c,132,PhAddListViewItem,2,marked,Enable legacy properties window,使用旧版属性窗口
-tools/peview/options.c,133,PhAddListViewItem,2,marked,Enable view borders,显示视图边框
-tools/peview/options.c,134,PhAddListViewItem,2,marked,Remember last selected window,记住上次选中的页面
-tools/peview/options.c,135,PhAddListViewItem,2,marked,Hide exports with invalid RVA,隐藏 RVA 无效的导出项
-tools/peview/options.c,219,PhShowMessage2,3,marked,One or more options you have changed requires a restart of PE Viewer.,更改的一个或多个选项需要重启 PE 查看器才能生效。
-tools/peview/options.c,220,PhShowMessage2,4,marked,Do you want to restart PE Viewer now?,是否立即重启 PE 查看器？
-tools/peview/options.c,329,PhShowMessage2,3,marked,Do you want to reset all settings and restart PE Viewer?,是否重置所有设置并重启 PE 查看器？
-tools/peview/options.c,350,PhShowMessage2,3,marked,Do you want to clean up unused settings?,是否清理未使用的设置？
+tools/peview/options.c,130,PhAddListViewItem,2,marked,Enable theme support,启用主题支持
+tools/peview/options.c,133,PhAddListViewItem,2,marked,Enable legacy properties window,使用旧版属性窗口
+tools/peview/options.c,134,PhAddListViewItem,2,marked,Enable view borders,显示视图边框
+tools/peview/options.c,135,PhAddListViewItem,2,marked,Remember last selected window,记住上次选中的页面
+tools/peview/options.c,136,PhAddListViewItem,2,marked,Hide exports with invalid RVA,隐藏 RVA 无效的导出项
+tools/peview/options.c,220,PhShowMessage2,3,marked,One or more options you have changed requires a restart of PE Viewer.,更改的一个或多个选项需要重启 PE 查看器才能生效。
+tools/peview/options.c,221,PhShowMessage2,4,marked,Do you want to restart PE Viewer now?,是否立即重启 PE 查看器？
+tools/peview/options.c,292,PhAddListViewColumn,6,marked,Name,名称
+tools/peview/options.c,344,PhShowMessage2,3,marked,Do you want to reset all settings and restart PE Viewer?,是否重置所有设置并重启 PE 查看器？
+tools/peview/options.c,365,PhShowMessage2,3,marked,Do you want to clean up unused settings?,是否清理未使用的设置？
 tools/peview/pdb.c,2460,PhShowStatus,1,marked,Unable to load the file.,无法加载文件。
 tools/peview/pdb.c,2482,PhShowStatus,1,marked,Unable to load the file.,无法加载文件。
 tools/peview/pdb.c,2490,PhShowStatus,1,marked,Unable to load the file.,无法加载文件。

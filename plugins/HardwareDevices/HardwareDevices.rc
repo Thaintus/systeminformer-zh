@@ -47,23 +47,23 @@ END
 // Dialog
 //
 
-IDD_NETADAPTER_OPTIONS DIALOGEX 0, 0, 265, 177
+IDD_NETADAPTER_OPTIONS DIALOGEX 0, 0, 316, 229
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
 CAPTION "Network Adapters"
 FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
-    CONTROL         "",IDC_NETADAPTERS_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,20,251,133
-    CONTROL         "Show hidden adapters",IDC_SHOW_HIDDEN_DEVICES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,159,87,10
-    LTEXT           "Select network devices to show on the system information window:",IDC_STATIC,7,7,230,8
+    LTEXT           "Select network devices to show on the system information window:",IDC_STATIC,7,7,302,16
+    CONTROL         "",IDC_NETADAPTERS_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,26,302,176
+    CONTROL         "Show hidden adapters",IDC_SHOW_HIDDEN_DEVICES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,209,141,12
     CONTROL         "Show physical adapters",IDC_SHOW_PHYSICAL_ADAPTERS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,99,159,91,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,154,209,155,12
 END
 
 IDD_NETADAPTER_PANEL DIALOGEX 0, 0, 330, 50
 STYLE DS_SETFONT | DS_FIXEDSYS | DS_CONTROL | WS_CHILD | WS_SYSMENU
 FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
-    LTEXT           "Bytes sent",IDC_STATIC,148,11,36,8
+    LTEXT           "Bytes sent",IDC_STATIC,148,11,39,8
     LTEXT           "Bytes received",IDC_STATIC,148,22,50,8
     RTEXT           "Static",IDC_STAT_BSENT,205,11,62,8,SS_ENDELLIPSIS
     RTEXT           "Static",IDC_STAT_BRECEIVED,205,22,62,8,SS_ENDELLIPSIS
@@ -71,7 +71,7 @@ BEGIN
     RTEXT           "Static",IDC_STAT_BTOTAL,205,33,62,8,SS_ENDELLIPSIS
     PUSHBUTTON      "Details",IDC_DETAILS,278,32,50,14
     LTEXT           "Link state",IDC_STATIC,8,11,53,8,SS_ENDELLIPSIS
-    LTEXT           "Link speed",IDC_STATIC,8,22,64,8,SS_ENDELLIPSIS
+    LTEXT           "Link speed",IDC_STATIC,8,22,54,8,SS_ENDELLIPSIS
     LTEXT           "Bytes delta",IDC_STATIC,8,33,57,8,SS_ENDELLIPSIS
     GROUPBOX        "Adapter",IDC_STATIC,0,0,135,46
     RTEXT           "Static",IDC_LINK_STATE,65,11,62,8,SS_ENDELLIPSIS
@@ -88,14 +88,14 @@ BEGIN
     CONTROL         "",IDC_DETAILS_LIST,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | WS_TABSTOP,0,0,309,265
 END
 
-IDD_DISKDRIVE_OPTIONS DIALOGEX 0, 0, 265, 177
+IDD_DISKDRIVE_OPTIONS DIALOGEX 0, 0, 316, 229
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
 CAPTION "Disk Drives"
 FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
-    CONTROL         "",IDC_DISKDRIVE_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,20,251,133
-    LTEXT           "Select disk devices to show on the system information window:",IDC_STATIC,7,7,216,8
-    CONTROL         "Show hidden devices",IDC_SHOW_HIDDEN_DEVICES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,159,83,10
+    LTEXT           "Select disk devices to show on the system information window:",IDC_STATIC,7,7,302,16
+    CONTROL         "",IDC_DISKDRIVE_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,26,302,176
+    CONTROL         "Show hidden devices",IDC_SHOW_HIDDEN_DEVICES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,209,141,12
 END
 
 IDD_DISKDRIVE_DIALOG DIALOGEX 0, 0, 315, 186
@@ -107,8 +107,8 @@ BEGIN
     RTEXT           "DISK",IDC_DEVICENAME,83,4,232,16,SS_WORDELLIPSIS
     LTEXT           "Panel layout",IDC_PANEL_LAYOUT,0,147,315,39,NOT WS_VISIBLE
     CONTROL         "",IDC_GRAPH_LAYOUT,"Static",SS_NOTIFY | NOT WS_VISIBLE,0,22,315,111
-    LTEXT           "Read:",IDC_UP_L,73,0,20,8
-    LTEXT           "Write:",IDC_DOWN_L,73,5,21,8
+    LTEXT           "Read:",IDC_UP_L,0,22,104,8
+    LTEXT           "Write:",IDC_DOWN_L,0,77,104,8
 END
 
 IDD_DISKDRIVE_PANEL DIALOGEX 0, 0, 416, 50
@@ -123,7 +123,7 @@ BEGIN
     LTEXT           "Bytes total",IDC_STATIC,148,33,37,8
     RTEXT           "Static",IDC_STAT_BTOTAL,205,33,62,8,SS_ENDELLIPSIS
     LTEXT           "Active time",IDC_STATIC,8,11,53,8,SS_ENDELLIPSIS
-    LTEXT           "Response time",IDC_STATIC,8,22,64,8,SS_ENDELLIPSIS
+    LTEXT           "Response time",IDC_STATIC,8,22,54,8,SS_ENDELLIPSIS
     LTEXT           "Bytes delta",IDC_STATIC,8,33,57,8,SS_ENDELLIPSIS
     GROUPBOX        "Disk",IDC_STATIC,0,0,135,46
     PUSHBUTTON      "Details",IDC_DETAILS,278,35,50,14
@@ -162,8 +162,8 @@ BEGIN
     RTEXT           "NET",IDC_DEVICENAME,148,4,167,16,SS_WORDELLIPSIS
     LTEXT           "Panel layout",IDC_PANEL_LAYOUT,0,147,315,39,NOT WS_VISIBLE
     CONTROL         "",IDC_GRAPH_LAYOUT,"Static",SS_NOTIFY | NOT WS_VISIBLE,0,22,315,111
-    LTEXT           "Send:",IDC_UP_L,73,0,20,8
-    LTEXT           "Receive:",IDC_DOWN_L,73,5,29,8
+    LTEXT           "Send:",IDC_UP_L,0,22,104,8
+    LTEXT           "Receive:",IDC_DOWN_L,0,77,104,8
 END
 
 IDD_RAPLDEVICE_DIALOG DIALOGEX 0, 0, 315, 186
@@ -175,10 +175,10 @@ BEGIN
     RTEXT           "RAPL name",IDC_DEVICENAME,83,4,232,16,SS_WORDELLIPSIS
     LTEXT           "Panel layout",IDC_PANEL_LAYOUT,0,146,315,39,NOT WS_VISIBLE
     CONTROL         "",IDC_GRAPH_LAYOUT,"Static",SS_NOTIFY | NOT WS_VISIBLE,0,22,315,121
-    LTEXT           "Package:",IDC_PACKAGE_L,73,0,30,8
-    LTEXT           "Core:",IDC_CORE_L,73,5,19,8
-    LTEXT           "DRAM:",IDC_DIMM_L,74,11,23,8
-    LTEXT           "Total:",IDC_TOTAL_L,74,16,54,8
+    LTEXT           "Package:",IDC_PACKAGE_L,0,22,104,8
+    LTEXT           "Core:",IDC_CORE_L,0,52,104,8
+    LTEXT           "DRAM:",IDC_DIMM_L,0,82,104,8
+    LTEXT           "Total:",IDC_TOTAL_L,0,112,104,8
 END
 
 IDD_RAPLDEVICE_PANEL DIALOGEX 0, 0, 377, 38
@@ -186,27 +186,27 @@ STYLE DS_SETFONT | DS_FIXEDSYS | DS_CONTROL | WS_CHILD | WS_CLIPCHILDREN | WS_SY
 FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Power usage",-1,0,0,373,36
-    LTEXT           "CPU package",-1,8,11,43,8
-    LTEXT           "CPU cores",-1,8,22,34,8
-    RTEXT           "Static",IDC_PACKAGE_L,56,11,54,8,SS_ENDELLIPSIS
-    RTEXT           "Static",IDC_CORE_L,56,22,54,8,SS_ENDELLIPSIS
-    LTEXT           "DRAM",-1,130,11,20,8
-    LTEXT           "GPU",-1,130,23,56,8
+    LTEXT           "CPU package",-1,8,11,48,8
+    LTEXT           "CPU cores",-1,8,22,48,8
+    RTEXT           "Static",IDC_PACKAGE_L,59,11,51,8,SS_ENDELLIPSIS
+    RTEXT           "Static",IDC_CORE_L,59,22,51,8,SS_ENDELLIPSIS
+    LTEXT           "DRAM",-1,130,11,23,8
+    LTEXT           "GPU",-1,130,22,46,8
     RTEXT           "Static",IDC_DIMM_L,182,11,54,8,SS_ENDELLIPSIS
-    RTEXT           "Static",IDC_GPUDISCRETE_L,186,23,50,8,SS_ENDELLIPSIS
-    LTEXT           "CPU components",-1,258,11,55,8
-    LTEXT           "Total usage",-1,258,23,38,8
+    RTEXT           "Static",IDC_GPUDISCRETE_L,182,22,54,8,SS_ENDELLIPSIS
+    LTEXT           "CPU components",-1,250,11,63,8
+    LTEXT           "Total usage",-1,250,22,63,8
     RTEXT           "Static",IDC_CPUCOMP_L,316,11,48,8,SS_ENDELLIPSIS
-    RTEXT           "Static",IDC_TOTALPOWER_L,317,23,47,8,SS_ENDELLIPSIS
+    RTEXT           "Static",IDC_TOTALPOWER_L,316,22,48,8,SS_ENDELLIPSIS
 END
 
-IDD_RAPLDEVICE_OPTIONS DIALOGEX 0, 0, 265, 177
+IDD_RAPLDEVICE_OPTIONS DIALOGEX 0, 0, 316, 229
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "RAPL Devices"
 FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
-    CONTROL         "",IDC_RAPLDEVICE_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,20,251,150
-    LTEXT           "Select energy devices to show on the system information window:",IDC_STATIC,7,7,226,8
+    LTEXT           "Select energy devices to show on the system information window:",IDC_STATIC,7,7,302,16
+    CONTROL         "",IDC_RAPLDEVICE_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,26,302,196
 END
 
 IDD_GPUDEVICE_DIALOG DIALOGEX 0, 0, 315, 186
@@ -218,12 +218,12 @@ BEGIN
     RTEXT           "GPU name",IDC_GPUNAME,83,4,232,16,SS_WORDELLIPSIS
     LTEXT           "Panel layout",IDC_PANEL_LAYOUT,0,146,315,39,NOT WS_VISIBLE
     CONTROL         "",IDC_GRAPH_LAYOUT,"Static",SS_NOTIFY | NOT WS_VISIBLE,0,22,315,121
-    LTEXT           "GPU:",IDC_GPU_L,73,0,17,8
-    LTEXT           "Dedicated memory:",IDC_DEDICATED_L,73,5,63,8
-    LTEXT           "Shared memory:",IDC_SHARED_L,74,11,54,8
-    LTEXT           "Power Usage:",IDC_POWER_USAGE_L,74,16,54,8
-    LTEXT           "Temperature:",IDC_TEMPERATURE_L,74,22,54,8
-    LTEXT           "Fan RPM:",IDC_FAN_RPM_L,74,27,54,8
+    LTEXT           "GPU:",IDC_GPU_L,0,22,104,8
+    LTEXT           "Dedicated memory:",IDC_DEDICATED_L,0,42,104,8
+    LTEXT           "Shared memory:",IDC_SHARED_L,0,62,104,8
+    LTEXT           "Power Usage:",IDC_POWER_USAGE_L,0,82,104,8
+    LTEXT           "Temperature:",IDC_TEMPERATURE_L,0,102,104,8
+    LTEXT           "Fan RPM:",IDC_FAN_RPM_L,0,122,104,8
 END
 
 IDD_GPUDEVICE_DETAILS DIALOGEX 0, 0, 309, 210
@@ -240,12 +240,12 @@ FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Dedicated memory",IDC_STATIC,0,0,118,35
     LTEXT           "Current",IDC_STATIC,8,11,26,8
-    LTEXT           "Limit",IDC_STATIC,8,22,15,8
+    LTEXT           "Limit",IDC_STATIC,8,22,20,8
     RTEXT           "Static",IDC_ZDEDICATEDCURRENT_V,56,11,54,8,SS_ENDELLIPSIS
     RTEXT           "Static",IDC_ZDEDICATEDLIMIT_V,56,22,54,8,SS_ENDELLIPSIS
     GROUPBOX        "Shared memory",IDC_STATIC,122,0,119,35
     LTEXT           "Current",IDC_STATIC,130,11,26,8
-    LTEXT           "Limit",IDC_STATIC,130,23,15,8
+    LTEXT           "Limit",IDC_STATIC,130,23,20,8
     RTEXT           "Static",IDC_ZSHAREDCURRENT_V,182,11,54,8,SS_ENDELLIPSIS
     RTEXT           "Static",IDC_ZSHAREDLIMIT_V,182,23,54,8,SS_ENDELLIPSIS
     PUSHBUTTON      "Nodes",IDC_NODES,244,4,50,14
@@ -260,14 +260,14 @@ BEGIN
     CONTROL         "",IDC_LAYOUT,"Static",SS_NOTIFY | NOT WS_VISIBLE,3,3,311,177
 END
 
-IDD_GPUDEVICE_OPTIONS DIALOGEX 0, 0, 265, 177
+IDD_GPUDEVICE_OPTIONS DIALOGEX 0, 0, 316, 229
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Graphics Devices"
 FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
-    CONTROL         "",IDC_GPUDEVICE_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,20,251,133
-    CONTROL         "Show hidden adapters",IDC_SHOW_HIDDEN_DEVICES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,159,87,10
-    LTEXT           "Select graphics devices to show on the system information window:",IDC_STATIC,7,7,230,8
+    LTEXT           "Select graphics devices to show on the system information window:",IDC_STATIC,7,7,302,16
+    CONTROL         "",IDC_GPUDEVICE_LISTVIEW,"SysListView32",LVS_REPORT | LVS_ALIGNLEFT | LVS_NOCOLUMNHEADER | WS_TABSTOP,7,26,302,176
+    CONTROL         "Show hidden adapters",IDC_SHOW_HIDDEN_DEVICES,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,209,141,12
 END
 
 IDD_DEVICE_GENERAL DIALOGEX 0, 0, 309, 265

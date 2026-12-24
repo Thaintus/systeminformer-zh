@@ -20,6 +20,7 @@ ARGUMENTS = {
     'PhShowMessageOneTime': {3, 4},
     'PhShowMessageOneTime2': {3, 5},
     'SetupSetWizardButtonText': {2},
+    'SetupSetProgressText': {1, 2},
     'PhShowKsiNotConnected': {1}, 'PhGetKsiNotConnectedString': {0},
     'PhGetKsiMessage': {2,3,4,5}, 'PhShowKsiMessage': {2,3},
     'PhShowKsiMessageEx': {4,5}, 'PhShowKsiMessage2': {5,6},

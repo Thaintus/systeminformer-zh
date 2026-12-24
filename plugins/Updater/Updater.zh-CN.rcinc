@@ -2,22 +2,24 @@
 // Compile the parent resource with /8 or /c65001.
 LANGUAGE 0x04, 0x02 // zh-CN
 
-IDD_OPTIONS DIALOGEX 0, 0, 288, 93
+IDD_OPTIONS DIALOGEX 0, 0, 316, 229
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU
 CAPTION "更新选项"
 FONT 8, "Alibaba PuHuiTi 3.0 55 Regular", 400, 0, 0x1
 BEGIN
+    GROUPBOX        "更新状态",IDC_STATIC,7,6,302,48
+    LTEXT           "上次检查更新：无",IDC_TEXT,16,20,282,11
+    LTEXT           "下次检查更新：无",IDC_TEXT2,16,36,282,11
+    GROUPBOX        "自动更新",IDC_STATIC,7,58,302,97
     CONTROL         "自动检查更新",IDC_AUTOCHECKBOX,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,37,142,10
-    COMBOBOX        IDC_UPDATE_INTERVAL,153,35,55,14,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "上次检查更新：无",IDC_TEXT,7,7,276,8
-    LTEXT           "下次检查更新：无",IDC_TEXT2,7,21,276,8
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,73,168,12
+    COMBOBOX        IDC_UPDATE_INTERVAL,188,71,110,86,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     CONTROL         "在主窗口前显示更新提示",IDC_SHOWSTARTPROMPTCHECK,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,51,160,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,97,282,11
     CONTROL         "跳过更新检查并自动搜索",IDC_SKIPWELCOMEPAGECHECK,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,65,169,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,115,282,11
     CONTROL         "使用更新通知代替更新提示框",IDC_SHOWUPDATENOTIFICATION,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,78,182,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,133,282,11
 END
 
 IDD_TEXT DIALOGEX 0, 0, 309, 176

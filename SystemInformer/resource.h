@@ -54,7 +54,7 @@
 #define IDD_CHOOSE                      155
 #define IDD_OPTGENERAL                  162
 #define IDD_OPTHIGHLIGHTING             163
-#define IDD_OPTTHEMES                   164
+#define IDD_OPTTOOLS                    164
 #define IDD_OPTTRAYICON                 165
 #define IDD_CHOOSECOLUMNS               166
 #define IDD_NETSTACK                    167
@@ -219,7 +219,6 @@
 #define IDC_USERSID                     1053
 #define IDC_ADVANCED                    1054
 #define IDC_OWNER                       1054
-#define IDC_ENABLETHEME                 1154
 #define IDC_THEMEMODE                   1518
 #define IDC_SCROLLBARSKIN               1519
 #define IDC_GROUPS                      1055
@@ -880,7 +879,7 @@
 #define ID_COMPUTER_SHUTDOWN_UPDATE     10171
 #define ID_TRAYICONS_IOHISTORY          10172
 #define ID_ICON_EXIT                    10173
-#define ID_ICON_SHOWHIDEPROCESSHACKER   10174
+#define ID_ICON_SHOWMAINWINDOW          10174
 #define ID_ICON_SYSTEMINFORMATION       10175
 #define ID_PROCESSES_DUMMY              10177
 #define ID_NOTIFICATIONS_ENABLEALL      10178
@@ -918,6 +917,8 @@
 #define ID_FILTER_REGEX_CASEINSENSITIVE 10221
 #define ID_TAB_NEXT                     10223
 #define ID_TAB_PREV                     10224
+#define ID_TAB_MOVELEFT                 10357
+#define ID_TAB_MOVERIGHT                10358
 #define ID_VIEW_COLLAPSEALL             10225
 #define ID_VIEW_EXPANDALL               10226
 #define ID_MISCELLANEOUS_RUNAS          10229
@@ -1046,6 +1047,10 @@
 #define IDC_FLOATING_APPEARANCE_GROUP   1645
 #define IDC_FLOATING_INTERACTION_GROUP  1646
 #define IDC_FLOATING_IO_HINT            1647
+#define IDC_PAGE_NOMATCH                1648
+#define IDC_TRAYICON_TOGGLE             1649
+#define IDC_APPEARANCE_GROUP            1650
+#define IDC_TASK_MANAGER_GROUP          1651
 
 #define IDD_THRDSHADOWSTACK             298
 #define IDC_GRAPHSTYLESTATUS            1571
@@ -1103,8 +1108,8 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        301
-#define _APS_NEXT_COMMAND_VALUE         10357
-#define _APS_NEXT_CONTROL_VALUE         1648
+#define _APS_NEXT_COMMAND_VALUE         10359
+#define _APS_NEXT_CONTROL_VALUE         1652
 #define _APS_NEXT_SYMED_VALUE           170
 #endif
 #endif

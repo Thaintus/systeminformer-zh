@@ -615,7 +615,7 @@ INT_PTR CALLBACK PvpPeHotSwapDlgProc(
             PhAddTreeNewFilter(&context->FilterSupport, PvHotSwapTreeFilterCallback, context);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
-            PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->TreeNewHandle, NULL, PH_ANCHOR_ALL);
 
             TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &LoadingHotSwapText, 0);

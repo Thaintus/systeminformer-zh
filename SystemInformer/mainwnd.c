@@ -78,6 +78,8 @@ static PPH_LIST PageList = NULL;
 static PPH_MAIN_TAB_PAGE CurrentPage = NULL;
 static LONG OldTabIndex = 0;
 
+static VOID PhpMoveMainTab(_In_ LONG Index, _In_ ULONG Command);
+
 static HMENU SubMenuHandles[5];
 static PPH_EMENU SubMenuObjects[5];
 static ULONG SelectedUserSessionId = ULONG_MAX;
@@ -911,11 +913,11 @@ VOID PhMwpOnSettingChange(
     }
     else if (Action == 0 && Metric && PhEqualStringZ(Metric, L"ImmersiveColorSet", TRUE))
     {
-        // The user toggled the Windows light/dark preference. In Automatic mode
-        // re-theme all open windows live to match.
-        if (PhEnableThemeSupport && PhGetIntegerSetting(SETTING_THEME_MODE) == PhThemeModeAutomatic)
+        ULONG mode = PhGetIntegerSetting(SETTING_THEME_MODE);
+
+        if (PhEnableThemeSupport && (mode == PhThemeModeAutomatic || mode == PhThemeModeExplorer))
         {
-            PhApplyThemeMode(PhThemeModeAutomatic, WindowHandle);
+            PhApplyThemeMode(mode, WindowHandle);
             PhSiNotifyChangeSettings();
         }
     }
@@ -2816,6 +2818,10 @@ VOID PhMwpOnCommand(
             PhCopyNetworkList();
         }
         break;
+    case ID_TAB_MOVELEFT:
+    case ID_TAB_MOVERIGHT:
+        PhpMoveMainTab(PhTabNew_GetCurSel(TabControlHandle), Id);
+        break;
     case ID_TAB_NEXT:
         {
             ULONG selectedIndex = PhTabNew_GetCurSel(TabControlHandle);
@@ -3333,6 +3339,11 @@ LRESULT PhMwpOnUserMessage(
             case 4:
                 PhMwpInvokeSelectNetworkItem((PVOID)LParam);
                 break;
+            case 5:
+                // PageList stays in registration order when the tab strip moves.
+                if (PageList && LParam < PageList->Count)
+                    return ((PPH_MAIN_TAB_PAGE)PageList->Items[LParam])->Index;
+                return -1;
             }
         }
         break;
@@ -3773,12 +3784,25 @@ PPH_EMENU PhpCreateSystemMenu(
     PhInsertEMenuItem(HackerMenu, PhCreateEMenuSeparator(), ULONG_MAX);
     PhInsertEMenuItem(HackerMenu, PhCreateEMenuItem(0, ID_HACKER_SAVE, PhLocalizeString(L"&Save...\bCtrl+S"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(HackerMenu, PhCreateEMenuItem(0, ID_HACKER_FINDHANDLESORDLLS, PhLocalizeString(L"&Find handles or DLLs...\bCtrl+F"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(HackerMenu, PhCreateEMenuItem(0, ID_HACKER_OPTIONS, PhLocalizeString(L"&Options..."), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(HackerMenu, PhCreateEMenuItem(0, ID_HACKER_OPTIONS, PhLocalizeString(L"&Options...\bCtrl+,"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(HackerMenu, PhCreateEMenuSeparator(), ULONG_MAX);
     PhInsertEMenuItem(HackerMenu, PhpCreateComputerMenu(DelayLoadMenu), ULONG_MAX);
     PhInsertEMenuItem(HackerMenu, PhCreateEMenuItem(0, ID_HACKER_EXIT, PhLocalizeString(L"E&xit"), NULL, NULL), ULONG_MAX);
 
     return HackerMenu;
+}
+
+static VOID PhpAddTabMoveCommands(
+    _In_ PPH_EMENU Menu,
+    _In_ LONG Index
+    )
+{
+    LONG count = PhTabNew_GetItemCount(TabControlHandle);
+
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(Index > 0 ? 0 : PH_EMENU_DISABLED,
+        ID_TAB_MOVELEFT, PhLocalizeString(L"Move tab &left\bCtrl+Shift+PgUp"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(Menu, PhCreateEMenuItem(Index >= 0 && Index + 1 < count ? 0 : PH_EMENU_DISABLED,
+        ID_TAB_MOVERIGHT, PhLocalizeString(L"Move tab &right\bCtrl+Shift+PgDn"), NULL, NULL), ULONG_MAX);
 }
 
 /**
@@ -3802,6 +3826,13 @@ PPH_EMENU PhpCreateViewMenu(
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuSeparator(), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_SECTIONPLACEHOLDER, L"<section placeholder>", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuSeparator(), ULONG_MAX);
+    menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Ta&bs"), NULL, NULL);
+    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_TAB_PREV, PhLocalizeString(L"&Previous tab\bCtrl+Shift+Tab"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_TAB_NEXT, PhLocalizeString(L"&Next tab\bCtrl+Tab"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
+    PhpAddTabMoveCommands(menuItem, PhTabNew_GetCurSel(TabControlHandle));
+    PhInsertEMenuItem(ViewMenu, menuItem, ULONG_MAX);
+
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_ALWAYSONTOP, PhLocalizeString(L"&Always on top"), NULL, NULL), ULONG_MAX);
 
     menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Opacity"), NULL, NULL);
@@ -4063,6 +4094,7 @@ VOID PhMwpDispatchMenuCommand(
 
                 icon = menuItem->Context;
                 PhNfSetVisibleIcon(icon, !(icon->Flags & PH_NF_ICON_ENABLED));
+                PhOptionsUpdateTrayIcon(icon);
                 PhNfSaveSettings();
             }
 
@@ -4253,10 +4285,12 @@ BOOLEAN PhMwpExecuteNotificationMenuCommand(
     case ID_NOTIFICATIONS_ENABLEALL:
         SetFlag(PhMwpNotifyIconNotifyMask, PH_NOTIFY_VALID_MASK);
         PhSetIntegerSetting(SETTING_ICON_NOTIFY_MASK, PhMwpNotifyIconNotifyMask);
+        PhOptionsUpdateTraySetting(SETTING_ICON_NOTIFY_MASK, PH_NOTIFY_VALID_MASK);
         return TRUE;
     case ID_NOTIFICATIONS_DISABLEALL:
         ClearFlag(PhMwpNotifyIconNotifyMask, PH_NOTIFY_VALID_MASK);
         PhSetIntegerSetting(SETTING_ICON_NOTIFY_MASK, PhMwpNotifyIconNotifyMask);
+        PhOptionsUpdateTraySetting(SETTING_ICON_NOTIFY_MASK, PH_NOTIFY_VALID_MASK);
         return TRUE;
     case ID_NOTIFICATIONS_NEWPROCESSES:
     case ID_NOTIFICATIONS_TERMINATEDPROCESSES:
@@ -4303,6 +4337,7 @@ BOOLEAN PhMwpExecuteNotificationMenuCommand(
 
             PhMwpNotifyIconNotifyMask ^= bit;
             PhSetIntegerSetting(SETTING_ICON_NOTIFY_MASK, PhMwpNotifyIconNotifyMask);
+            PhOptionsUpdateTraySetting(SETTING_ICON_NOTIFY_MASK, bit);
         }
         return TRUE;
     }
@@ -4381,6 +4416,7 @@ BOOLEAN PhMwpExecuteNotificationSettingsMenuCommand(
             BOOLEAN lazyTrayIconStartDelayEnabled = !!PhGetIntegerSetting(SETTING_ICON_TRAY_LAZY_START_DELAY);
 
             PhSetIntegerSetting(SETTING_ICON_TRAY_LAZY_START_DELAY, !lazyTrayIconStartDelayEnabled);
+            PhOptionsUpdateTraySetting(SETTING_ICON_TRAY_LAZY_START_DELAY, 0);
 
             PhShowOptionsRestartRequired(WindowHandle);
         }
@@ -4390,6 +4426,7 @@ BOOLEAN PhMwpExecuteNotificationSettingsMenuCommand(
             BOOLEAN persistentTrayIconLayoutEnabled = !!PhGetIntegerSetting(SETTING_ICON_TRAY_PERSIST_GUID_ENABLED);
 
             PhSetIntegerSetting(SETTING_ICON_TRAY_PERSIST_GUID_ENABLED, !persistentTrayIconLayoutEnabled);
+            PhOptionsUpdateTraySetting(SETTING_ICON_TRAY_PERSIST_GUID_ENABLED, 0);
 
             PhShowOptionsRestartRequired(WindowHandle);
         }
@@ -4402,6 +4439,7 @@ BOOLEAN PhMwpExecuteNotificationSettingsMenuCommand(
             PhNfTransparencyEnabled = !transparentTrayIconsEnabled;
 
             PhSetIntegerSetting(SETTING_ICON_TRANSPARENCY_ENABLED, !transparentTrayIconsEnabled);
+            PhOptionsUpdateTraySetting(SETTING_ICON_TRANSPARENCY_ENABLED, 0);
 
             PhShowOptionsRestartRequired(WindowHandle);
         }
@@ -4411,6 +4449,7 @@ BOOLEAN PhMwpExecuteNotificationSettingsMenuCommand(
             BOOLEAN singleClickTrayIconsEnabled = !!PhGetIntegerSetting(SETTING_ICON_SINGLE_CLICK);
 
             PhSetIntegerSetting(SETTING_ICON_SINGLE_CLICK, !singleClickTrayIconsEnabled);
+            PhOptionsUpdateTraySetting(SETTING_ICON_SINGLE_CLICK, 0);
         }
         return TRUE;
     }
@@ -4429,10 +4468,10 @@ PPH_EMENU PhpCreateIconMenu(
     PPH_EMENU menu;
 
     menu = PhCreateEMenu();
-    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ICON_SHOWHIDEPROCESSHACKER, PhLocalizeString(L"&Show/Hide System Informer"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ICON_SHOWMAINWINDOW, PhLocalizeString(L"&Show main window"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ICON_SYSTEMINFORMATION, PhLocalizeString(L"System &information"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(PhIsFloatingBallEnabled() ? PH_EMENU_CHECKED : 0,
-        ID_VIEW_FLOATINGBALL, PhLocalizeString(L"&Floating monitor"), NULL, NULL), ULONG_MAX);
+        ID_VIEW_FLOATINGBALL, PhLocalizeString(L"&Floating ball"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhpCreateNotificationMenu(), ULONG_MAX);
     PhInsertEMenuItem(menu, PhpCreateNotificationSettingsMenu(), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PROCESSES_DUMMY, PhLocalizeString(L"&Processes"), NULL, NULL), ULONG_MAX);
@@ -4792,6 +4831,32 @@ VOID PhMwpLayoutTabControl(
     }
 }
 
+// Dragging, the context menu and keyboard moves share the same persistence and callbacks.
+static VOID PhpMainTabsReordered(VOID)
+{
+    PhMwpSyncTabPageIndexes();
+    OldTabIndex = PhTabNew_GetCurSel(TabControlHandle);
+    PhMwpSaveTabLayoutSetting();
+    PhMwpUpdateTabRestoreState();
+
+    if (PhPluginsEnabled)
+        PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackMainWindowTabChanged), LongToPtr(OldTabIndex));
+}
+
+static VOID PhpMoveMainTab(
+    _In_ LONG Index,
+    _In_ ULONG Command
+    )
+{
+    LONG target = Index + (Command == ID_TAB_MOVELEFT ? -1 : 1);
+
+    if (Index >= 0 && target >= 0 && target < PhTabNew_GetItemCount(TabControlHandle) &&
+        PhTabNew_MoveItem(TabControlHandle, Index, target))
+    {
+        PhpMainTabsReordered();
+    }
+}
+
 /**
  * Handles notifications from a tab control.
  * \param Header Pointer to an NMHDR structure containing information about the notification.
@@ -4811,14 +4876,27 @@ VOID PhMwpNotifyTabControl(
     }
     else if (Header->code == PHTNN_REORDERED)
     {
-        PhMwpSyncTabPageIndexes();
-        OldTabIndex = PhTabNew_GetCurSel(TabControlHandle);
+        PhpMainTabsReordered();
+    }
+    else if (Header->code == PHTNN_RCLICK)
+    {
+        PNMTABNEW tab = (PNMTABNEW)Header;
+        POINT point;
 
-        // Persist immediately so a reorder survives an abnormal termination.
-        PhMwpSaveTabLayoutSetting();
+        if (tab->ItemIndex >= 0 && PhGetMessagePos(&point))
+        {
+            PPH_EMENU menu = PhCreateEMenu();
+            PPH_EMENU_ITEM item;
 
-        if (PhPluginsEnabled)
-            PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackMainWindowTabChanged), LongToPtr(OldTabIndex));
+            PhpAddTabMoveCommands(menu, tab->ItemIndex);
+            item = PhShowEMenu(menu, PhMainWndHandle, PH_EMENU_SHOW_LEFTRIGHT,
+                PH_ALIGN_LEFT | PH_ALIGN_TOP, point.x, point.y);
+
+            if (item && PhTabNew_GetItemParam(TabControlHandle, tab->ItemIndex) == tab->ItemParam)
+                PhpMoveMainTab(tab->ItemIndex, item->Id);
+
+            PhDestroyEMenu(menu);
+        }
     }
     else if (Header->code == PHTNN_LAYOUT)
     {
@@ -5441,8 +5519,8 @@ VOID PhShowIconContextMenu(
         {
             switch (item->Id)
             {
-            case ID_ICON_SHOWHIDEPROCESSHACKER:
-                SystemInformer_ToggleVisible(FALSE);
+            case ID_ICON_SHOWMAINWINDOW:
+                SystemInformer_ToggleVisible(TRUE);
                 break;
             case ID_ICON_SYSTEMINFORMATION:
                 SendMessage(WindowHandle, WM_COMMAND, ID_VIEW_SYSTEMINFORMATION, 0);
@@ -5698,9 +5776,12 @@ VOID PhMwpInvokeSelectTabPage(
 {
     ULONG index = PtrToUlong(Parameter);
 
+    if (!PageList || index >= PageList->Count)
+        return;
+
     PhMwpSelectPage(index);
 
-    if (CurrentPage->WindowHandle)
+    if (CurrentPage && CurrentPage->WindowHandle)
         SetFocus(CurrentPage->WindowHandle);
 }
 
@@ -6047,6 +6128,8 @@ PVOID PhPluginInvokeWindowCallback(
             return (PVOID)UlongToPtr(PhPortableEnabled);
         }
         break;
+    case PH_MAINWINDOW_CALLBACK_TYPE_PAGEINDEX:
+        return (PVOID)SendMessage(PhMainWndHandle, WM_PH_SELECT_NODE, 5, (LPARAM)wparam);
     case PH_MAINWINDOW_CALLBACK_TYPE_WINDOWDPI:
         {
             return (PVOID)UlongToPtr(LayoutWindowDpi);

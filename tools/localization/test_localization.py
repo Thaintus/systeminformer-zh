@@ -356,7 +356,13 @@ class LocalizationTests(unittest.TestCase):
     def test_control_caption_resources_factories_and_setters_are_traced(self):
         from control_caption_sources import collect
         rows=list(collect())
-        self.assertEqual(len(rows),689)
+        self.assertEqual(len(rows),710)
+        for name, text in [('IDC_TRAYICON_TOGGLE', 'Icon click toggles visibility'),
+                           ('IDC_ENABLE_WINDOW_BORDER_COLOR', 'Use colored window borders'),
+                           ('IDC_VIEWCOMMANDLINE', 'View command line and arguments'),
+                           ('IDC_ENABLE_SEARCHBOX', 'Search box')]:
+            self.assertTrue(any(row[2] == 'resource:' + name and row[4] == text and
+                                row[3] == 'bilingual-resource-caption' for row in rows), name)
         self.assertFalse([r for r in rows if r[3]=='control-caption-producer-pending'])
         self.assertEqual(sum(r[2]=='toolbar.iString' for r in rows),5)
         migrated_buttons = [r for r in rows if r[0]=='plugins/ToolStatus/toolbar.c' and
@@ -415,7 +421,7 @@ class LocalizationTests(unittest.TestCase):
         for callback in ('PhMipGraphsInitCpuFormat', 'PhMipUpdateSectionText', 'PhMipOnDrawItem',
                          'PhMipOnNotify', 'PhpMipDrawGroupCount', 'PhMipGetGroupNodeTooltip', 'PhpMipGroupName',
                          'PhMipOnInitDialog', 'PhpMipDrawColumns', 'PhpMipDrawButton', 'PhpMipDrawSymbol',
-                         'PhpMipDrawDisclosure', 'PhMipGraphsTreeNewCallback', 'PhpMipDrawFloatingBallGraphCard'):
+                         'PhpMipDrawDisclosure', 'PhMipGraphsTreeNewCallback', 'PhpMipDrawGraphCard'):
             self.assertIn('SystemInformer/miniinfo.c|' + callback, reviewed)
         self.assertFalse([r for r in rows if r[3]=='callback-review-pending'])
         source=(ROOT/'SystemInformer/miniinfo.c').read_text(encoding='utf-8-sig')
@@ -433,7 +439,9 @@ class LocalizationTests(unittest.TestCase):
         self.assertEqual(source.count('PhConcatStringRef2(&displayPrefix, &getTitleText.Title->sr)'), 2)
         self.assertIn('valueLength = (ULONG)(length / sizeof(WCHAR)) - 1;', source)
         self.assertIn('DrawText(hdc, valueText, valueLength,', source)
-        self.assertIn('PhSetDialogItemText(PhMipWindow, IDC_SECTION, PhLocalizeString(L"Performance"))', source)
+        for title in ('Performance', 'Performance overview'):
+            self.assertIn(f'PhSetDialogItemText(PhMipWindow, IDC_SECTION, PhLocalizeString(L"{title}"))', source)
+            self.assertTrue(resolved_catalog().get(title))
         self.assertIn('DrawText(Dc, buffer, (INT)length,', source)
         self.assertIn('PhAppendFormatStringBuilder(&sb, PhLocalizeString(L"%s (%u processes)")', source)
         for text in ['(Not responding) ','(Terminated) ','Private bytes','Working set','Performance','%s (%u processes)']:
@@ -449,8 +457,9 @@ class LocalizationTests(unittest.TestCase):
             ['L"VirusTotal"', 'L"Hybrid-Analysis"'] * 3,
         )
         self.assertEqual(
-            [r[3] for r in rows if r[0]=='SystemInformer/floatingball.c' and r[4]=='sizeLabels[i]'],
-            ['technical-caption'],
+            [r[4] for r in rows if r[0]=='SystemInformer/floatingball.c' and r[2]=='PhCreateEMenuItem'],
+            ['PhLocalizeString(L"'+text+'")' for text in
+             ('Show main window', 'Floating monitor settings', 'Hide floating monitor')],
         )
         source=(ROOT/'SystemInformer/prpgthrd.c').read_text(encoding='utf-8-sig')
         self.assertIn('ID_PRIORITY_TIMECRITICAL, &menuItem, NULL)',source)
@@ -491,7 +500,7 @@ class LocalizationTests(unittest.TestCase):
         for _,_,_,text in entries:
             self.assertTrue(values.get(text) or preserved(text),text)
         rows=list(collect())
-        self.assertEqual(len(rows),86)  # AgentTools now supplies client names through one table loop.
+        self.assertEqual(len(rows),87)  # Includes Explorer in the theme selector.
         self.assertEqual(sum(row[4]=='AtClientConfigs[i].Name' for row in rows),1)
         self.assertFalse([row for row in rows if row[3]=='caption-and-reader-review-pending'])
         self.assertEqual(sum(row[3]=='localized-original-identity' for row in rows),38)
@@ -536,7 +545,7 @@ class LocalizationTests(unittest.TestCase):
         self.assertEqual(sum(r[3]=='language-autonym-preserved' for r in rows),4)
         self.assertEqual(sum(r[3]=='raw-object-type-identifier' for r in rows),1)
         source=(ROOT/'SystemInformer/options.c').read_text(encoding='utf-8-sig')
-        for name in ['Automatic','Light','Dark','Custom']:
+        for name in ['Automatic','Light','Dark','Custom','Explorer']:
             self.assertIn('PhLocalizeStringContext(L"theme-mode", L"'+name+'")',source)
         self.assertIn('mode = ComboBox_GetCurSel(GetDlgItem(hwndDlg, IDC_THEMEMODE));',source)
         self.assertIn('PhSetIntegerSetting(SETTING_THEME_MODE, mode);',source)
@@ -996,7 +1005,7 @@ class LocalizationTests(unittest.TestCase):
                              {k: v for k, v in chinese[key].items() if k != 'description'}, key)
             self.assertRegex(chinese[key]['description'], r'[\u4e00-\u9fff]', key)
         options = (ROOT / 'SystemInformer/options.c').read_text(encoding='utf-8-sig')
-        callback = re.search(r'static VOID PhpOptionsNotifyChangeCallback\([^;]+?\)\s*\{(.*?)\n\}', options, re.S)[1]
+        callback = re.search(r'static NTSTATUS NTAPI PhpOptionsNotifyChangeCallback\([^;]+?\)\s*\{(.*?)\n\}', options, re.S)[1]
         self.assertLess(callback.index('PhUpdateCachedSettings();'), callback.index('PhApplyFloatingBallSettings();'))
         self.assertLess(callback.index('PhApplyFloatingBallSettings();'), callback.index('SystemInformer_SaveAllSettings();'))
 
@@ -1076,7 +1085,10 @@ class LocalizationTests(unittest.TestCase):
         source=(ROOT/'SystemInformer/options.c').read_text(encoding='utf-8-sig')
         self.assertIn('PhLocalizeStringContext(L"options-section", Text)',source)
         self.assertIn('PhInitializeStringRefLongHint(&section->Name, Name)',source)
-        self.assertEqual(len(rows),66)
+        self.assertEqual(len(rows),68)
+        for name in ('Advanced', 'External tools'):
+            self.assertTrue(any(r[0] == 'SystemInformer/options.c' and r[4] == name and
+                                r[3] == 'localized-title-stable-name' and r[5] != name for r in rows))
         self.assertTrue(any(r[4]=='DVRT' and r[3]=='localized-title-stable-name' and r[5]!=r[4] for r in rows))
         pe=(ROOT/'tools/peview/peprpwnd.c').read_text(encoding='utf-8-sig')
         self.assertIn('PhInitializeStringRefLongHint(&section->Name, Name)',pe)

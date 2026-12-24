@@ -23,6 +23,10 @@
     <Copy SourceFiles="@(_PrivateUiFontResource)" DestinationFolder="$(OutDir)Resources\Fonts" SkipUnchangedFiles="true" Retries="3" RetryDelayMilliseconds="100" />
   </Target>
 
+  <Target Name="CopySystemInformerNotificationIcon" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'SystemInformer'">
+    <Copy SourceFiles="$(SystemInformerRoot)SystemInformer\resources\systeminformer.png" DestinationFiles="$(OutDir)Resources\icon.png" SkipUnchangedFiles="true" />
+  </Target>
+
   <Target Name="All">
     <ItemGroup>
       <_AllConfigPlatforms Include="@(TargetConfigurationItem)">

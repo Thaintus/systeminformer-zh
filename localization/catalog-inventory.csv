@@ -1,5 +1,66 @@
 english,zh-CN,status,format_validation
 General,常规,chinese-text,printf-and-numbered-expansion-match
+Find a page (Ctrl+K),搜索设置页 (Ctrl+K),chinese-text,printf-and-numbered-expansion-match
+No matching pages,未找到匹配的设置页,chinese-text,printf-and-numbered-expansion-match
+Reset all...,全部重置...,chinese-text,printf-and-numbered-expansion-match
+Cleanup...,清理...,chinese-text,printf-and-numbered-expansion-match
+External tools,外部工具,chinese-text,printf-and-numbered-expansion-match
+Task Manager,任务管理器,chinese-text,printf-and-numbered-expansion-match
+Use colored window borders,使用彩色窗口边框,chinese-text,printf-and-numbered-expansion-match
+Startup and window,启动与窗口,chinese-text,printf-and-numbered-expansion-match
+Display and interaction,显示与交互,chinese-text,printf-and-numbered-expansion-match
+Monitoring and performance,监控与性能,chinese-text,printf-and-numbered-expansion-match
+Network and security,网络与安全,chinese-text,printf-and-numbered-expansion-match
+System and extensions,系统与扩展,chinese-text,printf-and-numbered-expansion-match
+Search,搜索,chinese-text,printf-and-numbered-expansion-match
+Search options,匹配方式,chinese-text,printf-and-numbered-expansion-match
+Clear search,清空搜索,chinese-text,printf-and-numbered-expansion-match
+Match case,区分大小写,chinese-text,printf-and-numbered-expansion-match
+Fuzzy match,模糊匹配,chinese-text,printf-and-numbered-expansion-match
+Regular expression,正则表达式,chinese-text,printf-and-numbered-expansion-match
+Invalid regular expression,正则表达式无效,chinese-text,printf-and-numbered-expansion-match
+System information (Ctrl+I),系统信息 (Ctrl+I),chinese-text,printf-and-numbered-expansion-match
+Find handles or DLLs (Ctrl+F),查找句柄或 DLL (Ctrl+F),chinese-text,printf-and-numbered-expansion-match
+"Options (Ctrl+,)","选项 (Ctrl+,)",chinese-text,printf-and-numbered-expansion-match
+Drag onto a window to select its process,拖到窗口上选中所属进程,chinese-text,printf-and-numbered-expansion-match
+Drag onto a window to inspect its thread,拖到窗口上查看所属线程,chinese-text,printf-and-numbered-expansion-match
+Drag onto a window to terminate its process,拖到窗口上终止所属进程,chinese-text,printf-and-numbered-expansion-match
+Ta&bs,标签页(&B),chinese-text,printf-and-numbered-expansion-match
+&Next tabCtrl+Tab,下一个标签页(&N)Ctrl+Tab,chinese-text,printf-and-numbered-expansion-match
+&Previous tabCtrl+Shift+Tab,上一个标签页(&P)Ctrl+Shift+Tab,chinese-text,printf-and-numbered-expansion-match
+Move tab &leftCtrl+Shift+PgUp,向左移动标签页(&L)Ctrl+Shift+PgUp,chinese-text,printf-and-numbered-expansion-match
+Move tab &rightCtrl+Shift+PgDn,向右移动标签页(&R)Ctrl+Shift+PgDn,chinese-text,printf-and-numbered-expansion-match
+Back to overview,返回概览,chinese-text,printf-and-numbered-expansion-match
+Automatic updates,自动更新,chinese-text,printf-and-numbered-expansion-match
+Update status,更新状态,chinese-text,printf-and-numbered-expansion-match
+Disk and network,磁盘与网络,chinese-text,printf-and-numbered-expansion-match
+GPU and NPU,GPU 与 NPU,chinese-text,printf-and-numbered-expansion-match
+Frame rate,帧率,chinese-text,printf-and-numbered-expansion-match
+Creating the installation directory...,正在创建安装目录...,chinese-text,printf-and-numbered-expansion-match
+Stopping System Informer...,正在停止 System Informer...,chinese-text,printf-and-numbered-expansion-match
+Stopping the kernel driver...,正在停止内核驱动程序...,chinese-text,printf-and-numbered-expansion-match
+Updating settings...,正在更新设置...,chinese-text,printf-and-numbered-expansion-match
+Converting settings...,正在转换设置...,chinese-text,printf-and-numbered-expansion-match
+Removing previous Windows integration...,正在移除旧版 Windows 集成...,chinese-text,printf-and-numbered-expansion-match
+Removing previous shortcuts...,正在移除旧版快捷方式...,chinese-text,printf-and-numbered-expansion-match
+Creating uninstall files...,正在创建卸载文件...,chinese-text,printf-and-numbered-expansion-match
+Creating LocalDumps configuration...,正在配置本地崩溃转储 (LocalDumps)...,chinese-text,printf-and-numbered-expansion-match
+Creating Windows integration...,正在配置 Windows 集成...,chinese-text,printf-and-numbered-expansion-match
+Creating shortcuts...,正在创建快捷方式...,chinese-text,printf-and-numbered-expansion-match
+Extracting files...,正在解压文件...,chinese-text,printf-and-numbered-expansion-match
+Creating uninstall registration...,正在注册卸载程序...,chinese-text,printf-and-numbered-expansion-match
+Installation complete.,安装完成。,chinese-text,printf-and-numbered-expansion-match
+Installation failed.,安装失败。,chinese-text,printf-and-numbered-expansion-match
+Uninstall complete.,卸载完成。,chinese-text,printf-and-numbered-expansion-match
+Uninstall failed.,卸载失败。,chinese-text,printf-and-numbered-expansion-match
+Downloading update...,正在下载更新...,chinese-text,printf-and-numbered-expansion-match
+Preparing the update directory...,正在准备更新目录...,chinese-text,printf-and-numbered-expansion-match
+Updating the uninstaller...,正在更新卸载程序...,chinese-text,printf-and-numbered-expansion-match
+Extracting updated files...,正在解压更新文件...,chinese-text,printf-and-numbered-expansion-match
+Updating uninstall registration...,正在更新卸载注册信息...,chinese-text,printf-and-numbered-expansion-match
+Updating LocalDumps configuration...,正在更新本地崩溃转储 (LocalDumps) 设置...,chinese-text,printf-and-numbered-expansion-match
+Updating Windows integration...,正在更新 Windows 集成...,chinese-text,printf-and-numbered-expansion-match
+Update failed.,更新失败。,chinese-text,printf-and-numbered-expansion-match
 Exclude Matches,排除匹配项,chinese-text,printf-and-numbered-expansion-match
 Pause refreshing,暂停刷新,chinese-text,printf-and-numbered-expansion-match
 Resume refreshing,恢复刷新,chinese-text,printf-and-numbered-expansion-match
@@ -8,11 +69,10 @@ Resume refreshing (F6),恢复刷新（F6）,chinese-text,printf-and-numbered-exp
 &Pause refreshingF6,暂停刷新(&P)F6,chinese-text,printf-and-numbered-expansion-match
 &Resume refreshingF6,恢复刷新(&R)F6,chinese-text,printf-and-numbered-expansion-match
  (Refreshing paused),（已暂停刷新）,chinese-text,printf-and-numbered-expansion-match
+Floating ball,悬浮球,chinese-text,printf-and-numbered-expansion-match
 &Floating monitor,桌面悬浮球(&F),chinese-text,printf-and-numbered-expansion-match
 Floating monitor,桌面悬浮球,chinese-text,printf-and-numbered-expansion-match
 "Floating monitor - CPU %lu%%, memory %lu%%",桌面悬浮球 - CPU %lu%%，内存 %lu%%,chinese-text,printf-and-numbered-expansion-match
-CPU information,CPU 与进程信息,chinese-text,printf-and-numbered-expansion-match
-Memory information,内存与进程信息,chinese-text,printf-and-numbered-expansion-match
 Show main window,显示主窗口,chinese-text,printf-and-numbered-expansion-match
 Hide floating monitor,关闭悬浮球,chinese-text,printf-and-numbered-expansion-match
 Click for process details. Drag to move; right-click for more options.,单击展开进程信息，拖动调整位置，右键查看更多选项。,chinese-text,printf-and-numbered-expansion-match
@@ -161,7 +221,6 @@ Configure,配置,chinese-text,printf-and-numbered-expansion-match
 Connected agents,已连接的智能体,chinese-text,printf-and-numbered-expansion-match
 Connection type:,连接类型：,chinese-text,printf-and-numbered-expansion-match
 Containers,容器,chinese-text,printf-and-numbered-expansion-match
-Content layout,内容布局,chinese-text,printf-and-numbered-expansion-match
 Context switches,上下文切换,chinese-text,printf-and-numbered-expansion-match
 Context switches delta,上下文切换增量,chinese-text,printf-and-numbered-expansion-match
 Copy,复制,chinese-text,printf-and-numbered-expansion-match
@@ -239,14 +298,14 @@ Enable all,全部启用,chinese-text,printf-and-numbered-expansion-match
 Enable auto focus to search box,自动聚焦搜索框,chinese-text,printf-and-numbered-expansion-match
 Enable column remaining space resize,自动调整列以填满剩余空间,chinese-text,printf-and-numbered-expansion-match
 Enable extended TCP statistics,启用扩展 TCP 统计,chinese-text,printf-and-numbered-expansion-match
-Enable large toolbar icons,使用大工具栏图标,chinese-text,printf-and-numbered-expansion-match
+Enable large toolbar icons,使用大图标,chinese-text,printf-and-numbered-expansion-match
 Enable modern icons,使用现代图标,chinese-text,printf-and-numbered-expansion-match
 Enable per-process GPU adapter statistics,启用各进程的 GPU 适配器统计,chinese-text,printf-and-numbered-expansion-match
 Enable scanning,启用扫描,chinese-text,printf-and-numbered-expansion-match
 Enable status bar,启用状态栏,chinese-text,printf-and-numbered-expansion-match
 Enable theme support (experimental),启用主题支持（实验性）,chinese-text,printf-and-numbered-expansion-match
 Enable toolbar,启用工具栏,chinese-text,printf-and-numbered-expansion-match
-Enable toolbar menu bar,启用工具栏菜单栏,chinese-text,printf-and-numbered-expansion-match
+Enable toolbar menu bar,在工具栏中显示主菜单,chinese-text,printf-and-numbered-expansion-match
 Enter the command to start as the specified package.,输入要以指定程序包身份运行的命令。,chinese-text,printf-and-numbered-expansion-match
 Enter the command to start as the specified user.,输入要以指定用户身份运行的命令。,chinese-text,printf-and-numbered-expansion-match
 Entry point:,入口点：,chinese-text,printf-and-numbered-expansion-match
@@ -464,6 +523,7 @@ Physical memory,物理内存,chinese-text,printf-and-numbered-expansion-match
 Physical memory:,物理内存：,chinese-text,printf-and-numbered-expansion-match
 Pids,进程 ID,chinese-text,printf-and-numbered-expansion-match
 Pin,固定,chinese-text,printf-and-numbered-expansion-match
+Unpin,取消固定,chinese-text,printf-and-numbered-expansion-match
 Ping continuously,持续 Ping,chinese-text,printf-and-numbered-expansion-match
 Ping packet length:,Ping 数据包长度：,chinese-text,printf-and-numbered-expansion-match
 Ping statistics,Ping 统计,chinese-text,printf-and-numbered-expansion-match
@@ -638,7 +698,7 @@ Show update notifications instead of update prompts,使用更新通知代替更�
 Show update prompt before main window,在主窗口前显示更新提示,chinese-text,printf-and-numbered-expansion-match
 Signaled:,已触发：,chinese-text,printf-and-numbered-expansion-match
 Signature,签名,chinese-text,printf-and-numbered-expansion-match
-Single-click tray icons,单击托盘图标,chinese-text,printf-and-numbered-expansion-match
+Single-click tray icons,单击即可激活主窗口,chinese-text,printf-and-numbered-expansion-match
 Sizes in bytes,以字节显示大小,chinese-text,printf-and-numbered-expansion-match
 Skip check for updates and search automatically,跳过更新检查并自动搜索,chinese-text,printf-and-numbered-expansion-match
 Slots used,已用插槽,chinese-text,printf-and-numbered-expansion-match
@@ -906,6 +966,9 @@ One graph per row,每行一张图表,chinese-text,printf-and-numbered-expansion-
 Opacity,不透明度,chinese-text,printf-and-numbered-expansion-match
 Opaque,不透明,chinese-text,printf-and-numbered-expansion-match
 Open file location,打开文件所在位置,chinese-text,printf-and-numbered-expansion-match
+View command line and arguments,查看完整命令行和参数,chinese-text,printf-and-numbered-expansion-match
+View parent process properties,查看父进程属性,chinese-text,printf-and-numbered-expansion-match
+View console host properties,查看控制台宿主进程属性,chinese-text,printf-and-numbered-expansion-match
 Open link,打开链接,chinese-text,printf-and-numbered-expansion-match
 Priority,优先级,chinese-text,printf-and-numbered-expansion-match
 Priority class,优先级类别,chinese-text,printf-and-numbered-expansion-match
@@ -919,7 +982,6 @@ Reset sort,重置排序,chinese-text,printf-and-numbered-expansion-match
 Restore,还原,chinese-text,printf-and-numbered-expansion-match
 Search thread stacks,搜索线程堆栈,chinese-text,printf-and-numbered-expansion-match
 Security,安全,chinese-text,printf-and-numbered-expansion-match
-Show/Hide System Informer,显示/隐藏 System Informer,chinese-text,printf-and-numbered-expansion-match
 Sleep,睡眠,chinese-text,printf-and-numbered-expansion-match
 Slow (5s),慢（5 秒）,chinese-text,printf-and-numbered-expansion-match
 Suspend,挂起,chinese-text,printf-and-numbered-expansion-match
@@ -1122,7 +1184,7 @@ Show tooltips instantly,立即显示工具提示,chinese-text,printf-and-numbere
 Check images for coherency,检查映像一致性,chinese-text,printf-and-numbered-expansion-match
 Check images for digital signatures,检查映像数字签名,chinese-text,printf-and-numbered-expansion-match
 Check services for digital signatures,检查服务数字签名,chinese-text,printf-and-numbered-expansion-match
-Icon click toggles visibility,单击图标切换窗口显示状态,chinese-text,printf-and-numbered-expansion-match
+Icon click toggles visibility,通过托盘图标切换主窗口的显示与隐藏,chinese-text,printf-and-numbered-expansion-match
 Include usage of collapsed processes,包含已折叠进程的使用量,chinese-text,printf-and-numbered-expansion-match
 Enable process monitor (experimental),启用进程监控器（实验性）,chinese-text,printf-and-numbered-expansion-match
 Show advanced options,显示高级选项,chinese-text,printf-and-numbered-expansion-match
@@ -5971,6 +6033,7 @@ Memory Address,内存地址,chinese-text,printf-and-numbered-expansion-match
 Processor ID,处理器 ID,chinese-text,printf-and-numbered-expansion-match
 Source IRQ,源 IRQ,chinese-text,printf-and-numbered-expansion-match
 Overview,概览,chinese-text,printf-and-numbered-expansion-match
+Performance overview,性能概览,chinese-text,printf-and-numbered-expansion-match
 Table,表格,chinese-text,printf-and-numbered-expansion-match
 This namespace only,仅此命名空间,chinese-text,printf-and-numbered-expansion-match
 This namespace and subnamespaces,此命名空间和子命名空间,chinese-text,printf-and-numbered-expansion-match
@@ -6267,8 +6330,7 @@ System I/O read rate,系统 I/O 读取速率,chinese-text,printf-and-numbered-ex
 System I/O write rate,系统 I/O 写入速率,chinese-text,printf-and-numbered-expansion-match
 Process count,进程数,chinese-text,printf-and-numbered-expansion-match
 Do not show,不显示,chinese-text,printf-and-numbered-expansion-match
-I/O information,I/O 信息,chinese-text,printf-and-numbered-expansion-match
-Floating monitor settings...,悬浮球设置…,chinese-text,printf-and-numbered-expansion-match
+Floating monitor settings,悬浮球设置,chinese-text,printf-and-numbered-expansion-match
 I/O read,I/O 读取,chinese-text,printf-and-numbered-expansion-match
 Appearance,外观,chinese-text,printf-and-numbered-expansion-match
 Scan failed.,扫描失败。,chinese-text,printf-and-numbered-expansion-match
@@ -6421,7 +6483,6 @@ Unknown Adapter,未知适配器,chinese-text,printf-and-numbered-expansion-match
 "Allowed, restricted",允许，受限,chinese-text,printf-and-numbered-expansion-match
 "Not allowed, not restricted",不允许，未限制,chinese-text,printf-and-numbered-expansion-match
 "Not allowed, restricted",不允许，受限,chinese-text,printf-and-numbered-expansion-match
-Select All,全选,chinese-text,printf-and-numbered-expansion-match
 remove,移除,chinese-text,printf-and-numbered-expansion-match
 &Inspect,检查(&I),chinese-text,printf-and-numbered-expansion-match
 Open &file location,打开文件所在位置(&F),chinese-text,printf-and-numbered-expansion-match
@@ -6566,7 +6627,7 @@ Run as &package...Ctrl+Shift+P,以程序包身份运行...(&P)Ctrl+Shift+P,chi
 Show &details for all processes,显示所有进程的详细信息(&D),chinese-text,printf-and-numbered-expansion-match
 &Save...Ctrl+S,保存...(&S)Ctrl+S,chinese-text,printf-and-numbered-expansion-match
 &Find handles or DLLs...Ctrl+F,查找句柄或 DLL...(&F)Ctrl+F,chinese-text,printf-and-numbered-expansion-match
-&Options...,选项...(&O),chinese-text,printf-and-numbered-expansion-match
+"&Options...Ctrl+,","选项...(&O)Ctrl+,",chinese-text,printf-and-numbered-expansion-match
 E&xit,退出(&X),chinese-text,printf-and-numbered-expansion-match
 System &informationCtrl+I,系统信息(&I)Ctrl+I,chinese-text,printf-and-numbered-expansion-match
 &Tray icons,托盘图标(&T),chinese-text,printf-and-numbered-expansion-match
@@ -6611,8 +6672,9 @@ St&opped services,已停止服务(&O),chinese-text,printf-and-numbered-expansion
 &Modified services,已修改服务(&M),chinese-text,printf-and-numbered-expansion-match
 &Arrived devices,已连接设备(&A),chinese-text,printf-and-numbered-expansion-match
 &Removed devices,已移除设备(&R),chinese-text,printf-and-numbered-expansion-match
-&Show/Hide System Informer,显示/隐藏 System Informer(&S),chinese-text,printf-and-numbered-expansion-match
+&Show main window,显示主窗口(&S),chinese-text,printf-and-numbered-expansion-match
 System &information,系统信息(&I),chinese-text,printf-and-numbered-expansion-match
+&Floating ball,悬浮球(&F),chinese-text,printf-and-numbered-expansion-match
 &Processes,进程(&P),chinese-text,printf-and-numbered-expansion-match
 &Priority class,优先级类别(&P),chinese-text,printf-and-numbered-expansion-match
 &Real time,实时(&R),chinese-text,printf-and-numbered-expansion-match

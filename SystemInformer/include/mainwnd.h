@@ -159,6 +159,8 @@ PhPluginInvokeWindowCallback(
     (PtrToUlong(PhPluginInvokeWindowCallback(PH_MAINWINDOW_CALLBACK_TYPE_VERSION, 0, 0)))
 #define SystemInformer_IsPortableMode() \
     ((BOOLEAN)PtrToUlong(PhPluginInvokeWindowCallback(PH_MAINWINDOW_CALLBACK_TYPE_PORTABLE, 0, 0)))
+// Resolve a registration index (Processes 0, Services 1, Network 2) to its
+// current position. SelectTabPage itself continues to take a display index.
 #define SystemInformer_GetTabIndex(Value) \
     (PtrToUlong(PhPluginInvokeWindowCallback(PH_MAINWINDOW_CALLBACK_TYPE_PAGEINDEX, (PVOID)(ULONG_PTR)(Value), 0)))
 // UI thread only; -1 resolves the current page, independent of its display order

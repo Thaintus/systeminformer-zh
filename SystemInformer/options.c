@@ -61,7 +61,7 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
     _In_ LPARAM lParam
     );
 
-INT_PTR CALLBACK PhpOptionsThemesDlgProc(
+INT_PTR CALLBACK PhpOptionsToolsDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
     _In_ WPARAM wParam,
@@ -95,11 +95,6 @@ VOID PhOptionsLayoutSectionView(
     VOID
     );
 
-VOID PhOptionsEnterSectionViewInner(
-    _In_ PPH_OPTIONS_SECTION Section,
-    _Inout_ HDWP *ContainerDeferHandle
-    );
-
 VOID PhOptionsCreateSectionDialog(
     _In_ PPH_OPTIONS_SECTION Section
     );
@@ -122,14 +117,6 @@ PPH_OPTIONS_SECTION PhOptionsCreateSection(
     _In_opt_ PVOID Parameter
     );
 
-PPH_OPTIONS_SECTION PhOptionsCreateSectionAdvanced(
-    _In_ PCWSTR Name,
-    _In_ PVOID Instance,
-    _In_ PCWSTR Template,
-    _In_ DLGPROC DialogProc,
-    _In_opt_ PVOID Parameter
-    );
-
 BOOLEAN PhpIsDefaultTaskManager(
     VOID
     );
@@ -144,6 +131,9 @@ static PH_LAYOUT_MANAGER WindowLayoutManager;
 static PPH_LIST SectionList = NULL;
 static PPH_OPTIONS_SECTION CurrentSection = NULL;
 static HWND OptionsTreeControl = NULL;
+static HWND OptionsPageSearch;
+static PPH_MESSAGE_LOOP_FILTER_ENTRY OptionsFilterEntry;
+static BOOLEAN UpdatingNavigation;
 static HWND ContainerControl = NULL;
 static RECT MinimumSize;
 static PCWSTR OptionsInitialSectionName = NULL;
@@ -153,7 +143,6 @@ static BOOLEAN RestartRequired = FALSE;
 
 // General
 static BOOLEAN GeneralListViewStateInitializing = FALSE;
-static BOOLEAN ThemeListViewStateInitializing = FALSE;
 static CONST PH_STRINGREF CurrentUserRunKeyName = PH_STRINGREF_INIT(L"Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 static BOOLEAN CurrentUserRunPresent = FALSE;
 static HFONT CurrentFontInstance = NULL;
@@ -161,13 +150,13 @@ static HFONT CurrentFontMonospaceInstance = NULL;
 static PPH_STRING NewFontSelection = NULL;
 static PPH_STRING NewFontMonospaceSelection = NULL;
 
-// Advanced
+// External tools
 static CONST PH_STRINGREF TaskMgrImageOptionsKeyName = PH_STRINGREF_INIT(L"Software\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\taskmgr.exe");
 static PPH_STRING OldTaskMgrDebugger = NULL;
-static HWND WindowHandleForElevate = NULL;
 
 // Highlighting
 static HWND HighlightingListViewHandle = NULL;
+static HWND TrayOptionsWindow;
 
 VOID PhShowOptionsDialog(
     _In_ HWND ParentWindowHandle,
@@ -192,6 +181,9 @@ VOID PhShowOptionsDialog(
                 );
             OptionsInitialSectionName = NULL;
 
+            if (!PhOptionsWindowHandle)
+                return;
+
             PhRegisterDialog(PhOptionsWindowHandle);
             ShowWindow(PhOptionsWindowHandle, SW_SHOW);
         }
@@ -203,7 +195,13 @@ VOID PhShowOptionsDialog(
             PhInitializeStringRef(&sectionNameSr, SectionName);
 
             if (section = PhOptionsFindSection(&sectionNameSr))
-                TreeView_SelectItem(OptionsTreeControl, section->TreeItemHandle);
+            {
+                // Direct links from the tray and plugins must escape a stale page filter.
+                if (GetWindowTextLength(OptionsPageSearch))
+                    PhSetWindowText(OptionsPageSearch, L"");
+                if (section->TreeItemHandle)
+                    TreeView_SelectItem(OptionsTreeControl, section->TreeItemHandle);
+            }
         }
 
         if (IsMinimized(PhOptionsWindowHandle))
@@ -232,94 +230,149 @@ static HTREEITEM PhpTreeViewInsertItem(
     return TreeView_InsertItem(OptionsTreeControl, &insert);
 }
 
-static VOID PhpOptionsShowHideTreeViewItem(
-    _In_ BOOLEAN Hide
-    )
+static VOID PhpOptionsRefreshNavigation(VOID)
 {
-    static CONST PH_STRINGREF generalName = PH_STRINGREF_INIT(L"General");
-    static CONST PH_STRINGREF advancedName = PH_STRINGREF_INIT(L"Advanced");
+    WCHAR text[128] = { 0 };
+    PH_STRINGREF query;
+    HWND empty = GetDlgItem(GetParent(OptionsTreeControl), IDC_PAGE_NOMATCH);
+    BOOLEAN showAdvanced = !!PhGetIntegerSetting(SETTING_ENABLE_ADVANCED_OPTIONS);
+    BOOLEAN found;
 
-    if (Hide)
+    if (UpdatingNavigation || !SectionList)
+        return;
+
+    GetWindowText(OptionsPageSearch, text, RTL_NUMBER_OF(text));
+    PhInitializeStringRef(&query, text);
+    UpdatingNavigation = TRUE;
+    SendMessage(OptionsTreeControl, WM_SETREDRAW, FALSE, 0);
+    TreeView_DeleteAllItems(OptionsTreeControl);
+
+    for (ULONG i = 0; i < SectionList->Count; i++)
     {
-        PPH_OPTIONS_SECTION advancedSection;
+        PPH_OPTIONS_SECTION section = SectionList->Items[i];
+        PH_STRINGREF caption;
 
-        if (advancedSection = PhOptionsFindSection(&advancedName))
-        {
-            if (advancedSection->TreeItemHandle)
-            {
-                TreeView_DeleteItem(OptionsTreeControl, advancedSection->TreeItemHandle);
-                advancedSection->TreeItemHandle = NULL;
-            }
-        }
+        section->TreeItemHandle = NULL;
+        if (section->DialogProc == PhpOptionsAdvancedDlgProc && !showAdvanced)
+            continue;
+
+        PhInitializeStringRef(&caption, PhLocalizeStringContext(L"options-section", section->Name.Buffer));
+        if (query.Length &&
+            PhFindStringInStringRef(&section->Name, &query, TRUE) == SIZE_MAX &&
+            PhFindStringInStringRef(&caption, &query, TRUE) == SIZE_MAX)
+            continue;
+
+        section->TreeItemHandle = PhpTreeViewInsertItem(TVI_LAST, section->Name.Buffer, section);
     }
-    else
+
+    // Filtering is navigation only. Do not initialize plugin pages while typing.
+    if (CurrentSection && CurrentSection->TreeItemHandle)
+        TreeView_SelectItem(OptionsTreeControl, CurrentSection->TreeItemHandle);
+    else if (query.Length)
+        TreeView_SelectItem(OptionsTreeControl, NULL);
+
+    found = TreeView_GetCount(OptionsTreeControl) != 0;
+    SendMessage(OptionsTreeControl, WM_SETREDRAW, TRUE, 0);
+    ShowWindow(OptionsTreeControl, found ? SW_SHOWNA : SW_HIDE);
+    ShowWindow(empty, found ? SW_HIDE : SW_SHOWNA);
+    UpdatingNavigation = FALSE;
+
+    if (found)
     {
-        PPH_OPTIONS_SECTION generalSection;
-        PPH_OPTIONS_SECTION advancedSection;
-
-        generalSection = PhOptionsFindSection(&generalName);
-        advancedSection = PhOptionsFindSection(&advancedName);
-
-        if (generalSection && advancedSection && !advancedSection->TreeItemHandle)
-        {
-            advancedSection->TreeItemHandle = PhpTreeViewInsertItem(
-                generalSection->TreeItemHandle,
-                advancedName.Buffer,
-                advancedSection
-                );
-        }
+        if (CurrentSection && CurrentSection->TreeItemHandle)
+            TreeView_EnsureVisible(OptionsTreeControl, CurrentSection->TreeItemHandle);
+        PhInvalidateRect(OptionsTreeControl, NULL, TRUE);
     }
 }
 
-VOID PhpAdvancedPageSave(
-    _In_ HWND hwndDlg
-    );
-
-static VOID PhpOptionsNotifyChangeCallback(
+_Function_class_(PH_MESSAGE_LOOP_FILTER)
+static BOOLEAN NTAPI PhpOptionsMessageFilter(
+    _In_ PMSG Message,
     _In_ PVOID Context
-    );
-
-VOID PhpAdvancedPageLoad(
-    _In_ HWND hwndDlg,
-    _In_ BOOLEAN ReloadOnly
-    );
-
-static VOID PhReloadGeneralSection(
-    VOID
     )
 {
-    static PH_STRINGREF generalName = PH_STRINGREF_INIT(L"General");
+    HWND window = (HWND)Context;
 
-    GeneralListViewStateInitializing = TRUE;
-    PhpAdvancedPageLoad(PhOptionsFindSection(&generalName)->DialogHandle, TRUE);
-    GeneralListViewStateInitializing = FALSE;
+    if (Message->message != WM_KEYDOWN || !IsChild(window, Message->hwnd) ||
+        GetKeyState(VK_MENU) < 0 || GetKeyState(VK_SHIFT) < 0)
+        return FALSE;
+
+    if (GetKeyState(VK_CONTROL) < 0)
+    {
+        if (Message->wParam != 'K')
+            return FALSE;
+
+        PhSetDialogFocus(window, OptionsPageSearch);
+        Edit_SetSel(OptionsPageSearch, 0, -1);
+        return TRUE;
+    }
+
+    if ((Message->hwnd == OptionsPageSearch || Message->hwnd == OptionsTreeControl) &&
+        Message->wParam == VK_ESCAPE && GetWindowTextLength(OptionsPageSearch))
+    {
+        PhSetWindowText(OptionsPageSearch, L"");
+        return TRUE;
+    }
+
+    if (Message->hwnd == OptionsPageSearch)
+    {
+        if (Message->wParam == VK_DOWN || Message->wParam == VK_UP || Message->wParam == VK_RETURN)
+        {
+            HTREEITEM first = TreeView_GetRoot(OptionsTreeControl);
+
+            if (first)
+            {
+                HTREEITEM item = TreeView_GetSelection(OptionsTreeControl);
+
+                if (!item || GetWindowTextLength(OptionsPageSearch))
+                    item = Message->wParam == VK_UP ? TreeView_GetLastVisible(OptionsTreeControl) : first;
+
+                TreeView_SelectItem(OptionsTreeControl, item ? item : first);
+                PhSetDialogFocus(window, OptionsTreeControl);
+            }
+            return TRUE;
+        }
+    }
+    else if (Message->hwnd == OptionsTreeControl && Message->wParam == VK_RETURN)
+    {
+        if (CurrentSection && CurrentSection->DialogHandle)
+        {
+            HWND control = GetNextDlgTabItem(CurrentSection->DialogHandle, NULL, FALSE);
+
+            if (control && IsWindowEnabled(control) && IsWindowVisible(control))
+                PhSetDialogFocus(window, control);
+        }
+        return TRUE;
+    }
+
+    return FALSE;
 }
 
-static VOID PhpApplyThemeSupportSetting(
+static VOID PhpOptionsUpdateMinimumSize(
+    _In_ HWND WindowHandle
+    )
+{
+    RECT window;
+    RECT client;
+
+    // Leave 317 x 236 dialog units for the largest built-in page and
+    // account for the current monitor's title bar and resize frame.
+    SetRect(&MinimumSize, 0, 0, 429, 262);
+    MapDialogRect(WindowHandle, &MinimumSize);
+    if (PhGetWindowRect(WindowHandle, &window) && PhGetClientRect(WindowHandle, &client))
+    {
+        MinimumSize.right += window.right - window.left - (client.right - client.left);
+        MinimumSize.bottom += window.bottom - window.top - (client.bottom - client.top);
+    }
+}
+
+static VOID PhpOptionsSaveGeneral(
     _In_ HWND hwndDlg
-    )
-{
-    BOOLEAN enableThemeSupport;
+    );
 
-    enableThemeSupport = Button_GetCheck(GetDlgItem(hwndDlg, IDC_ENABLETHEME)) == BST_CHECKED;
-    PhSetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT, enableThemeSupport);
-
-    PhUpdateCachedSettings();
-
-    // The General page also lists this setting and saves its check state when the options
-    // dialog closes, so reload it or the stale state would revert the change made here.
-    PhReloadGeneralSection();
-
-    // The theme mode combo is only meaningful while theme support is enabled.
-    EnableWindow(GetDlgItem(hwndDlg, IDC_THEMEMODE), enableThemeSupport);
-
-    // Control superclasses (statusbar, menus, dialogs) are only registered during
-    // startup while theme support is enabled, so the toggle cannot be applied to
-    // windows that already exist. PhEnableThemeSupport keeps the startup state and
-    // the new setting takes effect after a restart.
-    if (enableThemeSupport != PhEnableThemeSupport)
-        PhShowOptionsRestartRequired(hwndDlg);
-}
+static NTSTATUS NTAPI PhpOptionsNotifyChangeCallback(
+    _In_opt_ PVOID Context
+    );
 
 static VOID PhpApplyThemeModeSetting(
     _In_ HWND hwndDlg
@@ -329,7 +382,7 @@ static VOID PhpApplyThemeModeSetting(
 
     mode = ComboBox_GetCurSel(GetDlgItem(hwndDlg, IDC_THEMEMODE));
 
-    if (mode == CB_ERR)
+    if (mode < 0 || mode > PhThemeModeExplorer)
         return;
 
     PhSetIntegerSetting(SETTING_THEME_MODE, mode);
@@ -338,43 +391,37 @@ static VOID PhpApplyThemeModeSetting(
     if (PhEnableThemeSupport)
     {
         PhApplyThemeModeWithColors(mode, PhMainWndHandle);
-        PhMwpInitializeMainMenu(PhMainWndHandle);
         PhSiNotifyChangeSettings();
     }
 }
 
-static VOID PhpOptionsSetImageList(
+static VOID PhpOptionsSetRowHeight(
     _In_ HWND WindowHandle,
     _In_ BOOLEAN Treeview
     )
 {
     HIMAGELIST imageListHandle;
+    LOGFONT font;
     LONG dpiValue = PhGetWindowDpi(WindowHandle);
+    LONG height = PhScaleToDisplay(Treeview ? 30 : 24, dpiValue);
+
+    if (GetObject(GetWindowFont(WindowHandle), sizeof(font), &font))
+        height = max(height, abs(font.lfHeight) + PhScaleToDisplay(6, dpiValue));
 
     if (Treeview)
-        imageListHandle = TreeView_GetImageList(WindowHandle, TVSIL_NORMAL);
+    {
+        TreeView_SetItemHeight(WindowHandle, height);
+        return;
+    }
+
+    imageListHandle = ListView_GetImageList(WindowHandle, LVSIL_SMALL);
+    if (imageListHandle)
+        PhImageListSetIconSize(imageListHandle, 2, height);
     else
-        imageListHandle = ListView_GetImageList(WindowHandle, LVSIL_SMALL);
+        imageListHandle = PhImageListCreate(2, height, ILC_MASK | ILC_COLOR32, 1, 1);
 
     if (imageListHandle)
-    {
-        PhImageListSetIconSize(imageListHandle, 2, PhScaleToDisplay(24, dpiValue));
-
-        if (Treeview)
-            TreeView_SetImageList(WindowHandle, imageListHandle, TVSIL_NORMAL);
-        else
-            ListView_SetImageList(WindowHandle, imageListHandle, LVSIL_SMALL);
-    }
-    else
-    {
-        if (imageListHandle = PhImageListCreate(2, PhScaleToDisplay(24, dpiValue), ILC_MASK | ILC_COLOR32, 1, 1))
-        {
-            if (Treeview)
-                TreeView_SetImageList(WindowHandle, imageListHandle, TVSIL_NORMAL);
-            else
-                ListView_SetImageList(WindowHandle, imageListHandle, LVSIL_SMALL);
-        }
-    }
+        ListView_SetImageList(WindowHandle, imageListHandle, LVSIL_SMALL);
 }
 
 INT_PTR CALLBACK PhOptionsDialogProc(
@@ -389,35 +436,32 @@ INT_PTR CALLBACK PhOptionsDialogProc(
     case WM_INITDIALOG:
         {
             OptionsTreeControl = GetDlgItem(hwndDlg, IDC_SECTIONTREE);
+            RestartRequired = FALSE;
+            OptionsPageSearch = GetDlgItem(hwndDlg, IDC_SEARCH);
+            Edit_LimitText(OptionsPageSearch, 127);
+            Edit_SetCueBannerText(OptionsPageSearch, PhLocalizeString(L"Find a page (Ctrl+K)"));
+            OptionsFilterEntry = PhRegisterMessageLoopFilter(PhpOptionsMessageFilter, hwndDlg);
             ContainerControl = GetDlgItem(hwndDlg, IDD_CONTAINER);
 
             PhSetApplicationWindowIcon(hwndDlg);
+            PhpOptionsSetRowHeight(OptionsTreeControl, TRUE);
 
-            PhpOptionsSetImageList(OptionsTreeControl, TRUE);
-
-            //PhSetWindowStyle(GetDlgItem(hwndDlg, IDC_SEPARATOR), SS_OWNERDRAW, SS_OWNERDRAW);
             PhSetControlTheme(OptionsTreeControl, L"explorer");
             TreeView_SetExtendedStyle(OptionsTreeControl, TVS_EX_DOUBLEBUFFER, TVS_EX_DOUBLEBUFFER);
             TreeView_SetBkColor(OptionsTreeControl, GetSysColor(COLOR_3DFACE));
 
-            MinimumSize.left = 0;
-            MinimumSize.top = 0;
-            MinimumSize.right = 423;
-            MinimumSize.bottom = 247;
-            MapDialogRect(hwndDlg, &MinimumSize);
+            PhpOptionsUpdateMinimumSize(hwndDlg);
 
             PhInitializeLayoutManager(&WindowLayoutManager, hwndDlg);
             PhAddLayoutItem(&WindowLayoutManager, OptionsTreeControl, NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_BOTTOM);
-            //PhAddLayoutItem(&WindowLayoutManager, GetDlgItem(hwndDlg, IDC_SEPARATOR), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_BOTTOM);
             PhAddLayoutItem(&WindowLayoutManager, ContainerControl, NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT | PH_ANCHOR_BOTTOM);
             PhAddLayoutItem(&WindowLayoutManager, GetDlgItem(hwndDlg, IDC_RESET), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_BOTTOM);
             PhAddLayoutItem(&WindowLayoutManager, GetDlgItem(hwndDlg, IDC_CLEANUP), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_BOTTOM);
-            //PhAddLayoutItem(&WindowLayoutManager, GetDlgItem(hwndDlg, IDC_APPLY), NULL, PH_ANCHOR_RIGHT | PH_ANCHOR_BOTTOM);
             PhAddLayoutItem(&WindowLayoutManager, GetDlgItem(hwndDlg, IDOK), NULL, PH_ANCHOR_RIGHT | PH_ANCHOR_BOTTOM);
 
             PhRegisterWindowCallback(hwndDlg, PH_PLUGIN_WINDOW_EVENT_TYPE_TOPMOST, NULL);
 
-            if (PhEnableThemeSupport) // TODO: fix options dialog theme (dmex)
+            if (PhEnableThemeSupport)
                 PhInitializeWindowTheme(hwndDlg, TRUE);
 
             {
@@ -427,11 +471,12 @@ INT_PTR CALLBACK PhOptionsDialogProc(
                 CurrentSection = NULL;
 
                 section = PhOptionsCreateSection(L"General", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTGENERAL), PhpOptionsGeneralDlgProc, NULL);
-                PhOptionsCreateSectionAdvanced(L"Advanced", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTADVANCED), PhpOptionsAdvancedDlgProc, NULL);
-                PhOptionsCreateSection(L"Highlighting", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTHIGHLIGHTING), PhpOptionsHighlightingDlgProc, NULL);
                 PhOptionsCreateSection(L"Tray Icon", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTTRAYICON), PhpOptionsTrayIconDlgProc, NULL);
                 PhOptionsCreateSection(L"Floating monitor", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTFLOATINGBALL), PhpOptionsFloatingBallDlgProc, NULL);
                 PhOptionsCreateSection(L"Graphs", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTGRAPHS), PhGsOptionsPageDlgProc, NULL);
+                PhOptionsCreateSection(L"Highlighting", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTHIGHLIGHTING), PhpOptionsHighlightingDlgProc, NULL);
+                PhOptionsCreateSection(L"External tools", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTTOOLS), PhpOptionsToolsDlgProc, NULL);
+                PhOptionsCreateSection(L"Advanced", PhInstanceHandle, MAKEINTRESOURCE(IDD_OPTADVANCED), PhpOptionsAdvancedDlgProc, NULL);
                 PhOptionsCreateSection(L"Plugins", PhInstanceHandle, MAKEINTRESOURCE(IDD_PLUGINS), PhPluginsDlgProc, NULL);
 
                 if (PhPluginsEnabled)
@@ -453,22 +498,21 @@ INT_PTR CALLBACK PhOptionsDialogProc(
 
                     PhInitializeStringRef(&sectionNameSr, OptionsInitialSectionName);
 
-                    if (initialSection = PhOptionsFindSection(&sectionNameSr))
+                    if ((initialSection = PhOptionsFindSection(&sectionNameSr)) && initialSection->TreeItemHandle)
                         section = initialSection;
                 }
 
                 TreeView_SelectItem(OptionsTreeControl, section->TreeItemHandle);
-                PhSetDialogFocus(hwndDlg, OptionsTreeControl);
-                //PhOptionsEnterSectionView(section);
                 PhOptionsOnSize();
             }
 
-            if (PhValidWindowPlacementFromSetting(SETTING_OPTIONS_WINDOW_POSITION))
-                PhLoadWindowPlacementFromSetting(SETTING_OPTIONS_WINDOW_POSITION, SETTING_OPTIONS_WINDOW_SIZE, hwndDlg);
-            else
+            if (!PhLoadWindowPlacementFromSetting(SETTING_OPTIONS_WINDOW_POSITION, SETTING_OPTIONS_WINDOW_SIZE, hwndDlg))
                 PhCenterWindow(hwndDlg, PhMainWndHandle);
+
+            // Focus the navigation instead of selecting a hidden default action.
+            PhSetDialogFocus(hwndDlg, OptionsTreeControl);
         }
-        break;
+        return FALSE;
     case WM_DESTROY:
         {
             ULONG i;
@@ -477,51 +521,87 @@ INT_PTR CALLBACK PhOptionsDialogProc(
             PhSaveWindowPlacementToSetting(SETTING_OPTIONS_WINDOW_POSITION, SETTING_OPTIONS_WINDOW_SIZE, hwndDlg);
 
             PhDeleteLayoutManager(&WindowLayoutManager);
+            WindowLayoutManager.List = NULL;
+            UpdatingNavigation = TRUE;
+            TreeView_DeleteAllItems(OptionsTreeControl);
 
             for (i = 0; i < SectionList->Count; i++)
             {
                 section = SectionList->Items[i];
 
-            if (PhEqualStringRef2(&section->Name, L"General", TRUE))
-            {
-                PhpAdvancedPageSave(section->DialogHandle);
+                if (section->DialogProc == PhpOptionsGeneralDlgProc)
+                    PhpOptionsSaveGeneral(section->DialogHandle);
+                PhOptionsDestroySection(section);
             }
 
-            PhOptionsDestroySection(section);
-        }
-
-            SystemInformer_Invoke(PhpOptionsNotifyChangeCallback, NULL);
+            CurrentSection = NULL;
+            if (OptionsFilterEntry)
+                PhUnregisterMessageLoopFilter(OptionsFilterEntry);
+            OptionsFilterEntry = NULL;
 
             PhDereferenceObject(SectionList);
             SectionList = NULL;
+            OptionsTreeControl = NULL;
+            OptionsPageSearch = NULL;
+            UpdatingNavigation = FALSE;
 
             PhUnregisterWindowCallback(hwndDlg);
 
             PhUnregisterDialog(PhOptionsWindowHandle);
+        }
+        break;
+    case WM_NCDESTROY:
+        {
+            if (CurrentFontInstance)
+            {
+                DeleteFont(CurrentFontInstance);
+                CurrentFontInstance = NULL;
+            }
+            if (CurrentFontMonospaceInstance)
+            {
+                DeleteFont(CurrentFontMonospaceInstance);
+                CurrentFontMonospaceInstance = NULL;
+            }
+
             PhOptionsWindowHandle = NULL;
+            // Child pages save on WM_DESTROY. Post one notification after the last edit.
+            SystemInformer_Invoke(PhpOptionsNotifyChangeCallback, UlongToPtr(RestartRequired));
         }
         break;
     case WM_DPICHANGED:
         {
-            PhpOptionsSetImageList(OptionsTreeControl, TRUE);
+            PhpOptionsSetRowHeight(OptionsTreeControl, TRUE);
+            PhpOptionsUpdateMinimumSize(hwndDlg);
             PhLayoutManagerUpdate(&WindowLayoutManager, LOWORD(wParam));
             PhOptionsOnSize();
         }
         break;
     case WM_SIZE:
-        {
+        if (wParam != SIZE_MINIMIZED && WindowLayoutManager.List)
             PhOptionsOnSize();
-        }
         break;
     case WM_SIZING:
+        // Placement restoration also sends WM_SIZING for windows saved by older versions.
+        PhResizingMinimumSize((PRECT)lParam, wParam, MinimumSize.right, MinimumSize.bottom);
+        return TRUE;
+    case WM_GETMINMAXINFO:
+        if (OptionsTreeControl && GetParent(OptionsTreeControl) == hwndDlg)
         {
-            PhResizingMinimumSize((PRECT)lParam, wParam, MinimumSize.right, MinimumSize.bottom);
+            LPMINMAXINFO limits = (LPMINMAXINFO)lParam;
+
+            limits->ptMinTrackSize.x = max(limits->ptMinTrackSize.x, MinimumSize.right);
+            limits->ptMinTrackSize.y = max(limits->ptMinTrackSize.y, MinimumSize.bottom);
+            return TRUE;
         }
         break;
     case WM_COMMAND:
         {
             switch (GET_WM_COMMAND_ID(wParam, lParam))
             {
+            case IDC_SEARCH:
+                if (GET_WM_COMMAND_CMD(wParam, lParam) == EN_CHANGE && GET_WM_COMMAND_HWND(wParam, lParam) == OptionsPageSearch)
+                    PhpOptionsRefreshNavigation();
+                break;
             case IDCANCEL:
             case IDOK:
                 {
@@ -579,47 +659,6 @@ INT_PTR CALLBACK PhOptionsDialogProc(
             }
         }
         break;
-    case WM_DRAWITEM:
-        {
-            PDRAWITEMSTRUCT drawInfo = (PDRAWITEMSTRUCT)lParam;
-
-            //if (drawInfo->CtlID == IDC_SEPARATOR)
-            //{
-            //    RECT rect;
-            //
-            //    rect = drawInfo->rcItem;
-            //    rect.right = 2;
-            //
-            //    if (PhEnableThemeSupport)
-            //    {
-            //        switch (PhCsGraphColorMode)
-            //        {
-            //        case 0: // New colors
-            //            {
-            //                FillRect(drawInfo->hDC, &rect, GetSysColorBrush(COLOR_3DHIGHLIGHT));
-            //                rect.left += 1;
-            //                FillRect(drawInfo->hDC, &rect, GetSysColorBrush(COLOR_3DSHADOW));
-            //            }
-            //            break;
-            //        case 1: // Old colors
-            //            {
-            //                SetDCBrushColor(drawInfo->hDC, RGB(0, 0, 0));
-            //                FillRect(drawInfo->hDC, &rect, PhGetStockBrush(DC_BRUSH));
-            //            }
-            //            break;
-            //        }
-            //    }
-            //    else
-            //    {
-            //        FillRect(drawInfo->hDC, &rect, GetSysColorBrush(COLOR_3DHIGHLIGHT));
-            //        rect.left += 1;
-            //        FillRect(drawInfo->hDC, &rect, GetSysColorBrush(COLOR_3DSHADOW));
-            //    }
-            //
-            //    return TRUE;
-            //}
-        }
-        break;
     case WM_NOTIFY:
         {
             LPNMHDR header = (LPNMHDR)lParam;
@@ -631,10 +670,8 @@ INT_PTR CALLBACK PhOptionsDialogProc(
                     LPNMTREEVIEW treeview = (LPNMTREEVIEW)lParam;
                     PPH_OPTIONS_SECTION section = (PPH_OPTIONS_SECTION)treeview->itemNew.lParam;
 
-                    if (section)
-                    {
+                    if (!UpdatingNavigation && header->hwndFrom == OptionsTreeControl && section)
                         PhOptionsEnterSectionView(section);
-                    }
                 }
                 break;
             case NM_SETCURSOR:
@@ -685,29 +722,8 @@ PPH_OPTIONS_SECTION PhOptionsCreateSection(
     section->Template = Template;
     section->DialogProc = DialogProc;
     section->Parameter = Parameter;
-    section->TreeItemHandle = PhpTreeViewInsertItem(TVI_LAST, Name, section);
-
-    PhAddItemList(SectionList, section);
-
-    return section;
-}
-
-PPH_OPTIONS_SECTION PhOptionsCreateSectionAdvanced(
-    _In_ PCWSTR Name,
-    _In_ PVOID Instance,
-    _In_ PCWSTR Template,
-    _In_ DLGPROC DialogProc,
-    _In_opt_ PVOID Parameter
-    )
-{
-    PPH_OPTIONS_SECTION section;
-
-    section = PhAllocateZero(sizeof(PH_OPTIONS_SECTION));
-    PhInitializeStringRefLongHint(&section->Name, Name);
-    section->Instance = Instance;
-    section->Template = Template;
-    section->DialogProc = DialogProc;
-    section->Parameter = Parameter;
+    if (DialogProc != PhpOptionsAdvancedDlgProc || PhGetIntegerSetting(SETTING_ENABLE_ADVANCED_OPTIONS))
+        section->TreeItemHandle = PhpTreeViewInsertItem(TVI_LAST, Name, section);
 
     PhAddItemList(SectionList, section);
 
@@ -768,51 +784,45 @@ VOID PhOptionsEnterSectionView(
     _In_ PPH_OPTIONS_SECTION NewSection
     )
 {
-    ULONG i;
-    PPH_OPTIONS_SECTION section;
-    PPH_OPTIONS_SECTION oldSection;
-    HDWP containerDeferHandle;
+    PPH_OPTIONS_SECTION previous = CurrentSection;
 
-    if (CurrentSection == NewSection)
+    if (!NewSection)
         return;
 
-    oldSection = CurrentSection;
+    // Plugin links enter directly, bypassing TVN_SELCHANGED.
+    if (!NewSection->TreeItemHandle && GetWindowTextLength(OptionsPageSearch))
+        PhSetWindowText(OptionsPageSearch, L"");
+    if (NewSection->TreeItemHandle && TreeView_GetSelection(OptionsTreeControl) != NewSection->TreeItemHandle)
+    {
+        UpdatingNavigation = TRUE;
+        TreeView_SelectItem(OptionsTreeControl, NewSection->TreeItemHandle);
+        UpdatingNavigation = FALSE;
+    }
+    if (NewSection == previous)
+        return;
+
+    if (!NewSection->DialogHandle)
+    {
+        PhOptionsCreateSectionDialog(NewSection);
+        if (!NewSection->DialogHandle)
+        {
+            if (previous && previous->TreeItemHandle)
+                TreeView_SelectItem(OptionsTreeControl, previous->TreeItemHandle);
+            return;
+        }
+    }
+
+    if (previous && previous->DialogHandle)
+    {
+        if (IsChild(previous->DialogHandle, GetFocus()))
+            PhSetDialogFocus(GetParent(OptionsTreeControl), OptionsTreeControl);
+
+        ShowWindow(previous->DialogHandle, SW_HIDE);
+    }
+
     CurrentSection = NewSection;
-
-    containerDeferHandle = BeginDeferWindowPos(SectionList->Count);
-
-    PhOptionsEnterSectionViewInner(NewSection, &containerDeferHandle);
     PhOptionsLayoutSectionView();
-
-    for (i = 0; i < SectionList->Count; i++)
-    {
-        section = SectionList->Items[i];
-
-        if (section != NewSection)
-            PhOptionsEnterSectionViewInner(section, &containerDeferHandle);
-    }
-
-    EndDeferWindowPos(containerDeferHandle);
-
-    if (NewSection->DialogHandle)
-        RedrawWindow(NewSection->DialogHandle, NULL, NULL, RDW_ERASE | RDW_INVALIDATE | RDW_ALLCHILDREN | RDW_UPDATENOW);
-}
-
-VOID PhOptionsEnterSectionViewInner(
-    _In_ PPH_OPTIONS_SECTION Section,
-    _Inout_ HDWP *ContainerDeferHandle
-    )
-{
-    if (Section == CurrentSection && !Section->DialogHandle)
-        PhOptionsCreateSectionDialog(Section);
-
-    if (Section->DialogHandle)
-    {
-        if (Section == CurrentSection)
-            *ContainerDeferHandle = DeferWindowPos(*ContainerDeferHandle, Section->DialogHandle, NULL, 0, 0, 0, 0, SWP_SHOWWINDOW_ONLY | SWP_NOREDRAW);
-        else
-            *ContainerDeferHandle = DeferWindowPos(*ContainerDeferHandle, Section->DialogHandle, NULL, 0, 0, 0, 0, SWP_HIDEWINDOW_ONLY | SWP_NOREDRAW);
-    }
+    ShowWindow(NewSection->DialogHandle, SW_SHOWNA);
 }
 
 VOID PhOptionsCreateSectionDialog(
@@ -828,7 +838,8 @@ VOID PhOptionsCreateSectionDialog(
         Section->Parameter
         );
 
-    PhInitializeWindowTheme(Section->DialogHandle, PhEnableThemeSupport);
+    if (Section->DialogHandle)
+        PhInitializeWindowTheme(Section->DialogHandle, PhEnableThemeSupport);
 }
 
 #define SetDlgItemCheckForSetting(hwndDlg, Id, Name) \
@@ -844,8 +855,6 @@ VOID PhOptionsCreateSectionDialog(
     PhSetIntegerSetting(Name, __newValue); \
 }
 
-#define SetLvItemCheckForSetting(ListViewHandle, Index, Name) \
-    ListView_SetCheckState(ListViewHandle, Index, !!PhGetIntegerSetting(Name));
 #define SetSettingForLvItemCheck(ListViewHandle, Index, Name) \
     PhSetIntegerSetting(Name, ListView_GetCheckState(ListViewHandle, Index) == BST_CHECKED)
 #define SetSettingForLvItemCheckRestartRequired(ListViewHandle, Index, Name) \
@@ -1531,139 +1540,218 @@ VOID PhpRefreshTaskManagerState(
 typedef enum _PHP_OPTIONS_INDEX
 {
     PHP_OPTIONS_INDEX_SINGLE_INSTANCE,
-    PHP_OPTIONS_INDEX_HIDE_WHENCLOSED,
-    PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED,
     PHP_OPTIONS_INDEX_START_ATLOGON,
     PHP_OPTIONS_INDEX_START_HIDDEN,
-    PHP_OPTIONS_INDEX_ENABLE_WARNINGS,
-    PHP_OPTIONS_INDEX_ENABLE_DRIVER,
-    PHP_OPTIONS_INDEX_ENABLE_MONOSPACE,
-    PHP_OPTIONS_INDEX_ENABLE_PLUGINS,
-    PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS,
-    PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS,
-    PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS,
-    PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE,
-    PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE,
-    PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING,
-    PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW,
-    PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE,
+    PHP_OPTIONS_INDEX_HIDE_WHENCLOSED,
+    PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED,
     PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT,
-    PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT,
     PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN,
-    PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE,
+    PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT,
+    PHP_OPTIONS_INDEX_ENABLE_MONOSPACE,
+    PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS,
+    PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW,
+    PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS,
+    PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE,
+    PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS,
+    PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE,
+    PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE,
+    PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING,
+    PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS,
+    PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE,
     PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE,
     PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH,
-    PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS,
+    PHP_OPTIONS_INDEX_ENABLE_WARNINGS,
+    PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE,
     PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY,
     PHP_OPTIONS_INDEX_ENABLE_STAGE2,
     PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2,
-    PHP_OPTIONS_INDEX_ICON_SINGLE_CLICK,
-    PHP_OPTIONS_INDEX_ICON_TOGGLE_VISIBILITY,
-    PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE,
-    PHP_OPTIONS_INDEX_PROCESS_MONITOR,
-    PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS
+    PHP_OPTIONS_INDEX_ENABLE_PLUGINS,
+    PHP_OPTIONS_INDEX_ENABLE_DRIVER,
+    PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS,
+    PHP_OPTIONS_INDEX_PROCESS_MONITOR
 } PHP_OPTIONS_GENERAL_INDEX;
 
-static VOID PhpAdvancedPageLoad(
-    _In_ HWND hwndDlg,
-    _In_ BOOLEAN ReloadOnly
+typedef enum _PHP_OPTIONS_GROUP
+{
+    OptionsGroupStartup,
+    OptionsGroupDisplay,
+    OptionsGroupMonitor,
+    OptionsGroupSecurity,
+    OptionsGroupSystem
+} PHP_OPTIONS_GROUP;
+
+static VOID PhpOptionsPopulateGeneralList(
+    _In_ HWND ListViewHandle
     )
 {
-    HWND listViewHandle;
+    ListView_EnableGroupView(ListViewHandle, TRUE);
+    PhAddListViewGroup(ListViewHandle, OptionsGroupStartup, PhLocalizeString(L"Startup and window"));
+    PhAddListViewGroup(ListViewHandle, OptionsGroupDisplay, PhLocalizeString(L"Display and interaction"));
+    PhAddListViewGroup(ListViewHandle, OptionsGroupMonitor, PhLocalizeString(L"Monitoring and performance"));
+    PhAddListViewGroup(ListViewHandle, OptionsGroupSecurity, PhLocalizeString(L"Network and security"));
+    PhAddListViewGroup(ListViewHandle, OptionsGroupSystem, PhLocalizeString(L"System and extensions"));
 
-    listViewHandle = GetDlgItem(hwndDlg, IDC_SETTINGS);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupStartup, PHP_OPTIONS_INDEX_SINGLE_INSTANCE, PhLocalizeString(L"Allow only one instance"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupStartup, PHP_OPTIONS_INDEX_START_ATLOGON, PhLocalizeString(L"Start when I log on"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupStartup, PHP_OPTIONS_INDEX_START_HIDDEN, PhLocalizeString(L"Start hidden"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupStartup, PHP_OPTIONS_INDEX_HIDE_WHENCLOSED, PhLocalizeString(L"Hide when closed"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupStartup, PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED, PhLocalizeString(L"Hide when minimized"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupStartup, PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, PhLocalizeString(L"Remember last selected window"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupStartup, PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, PhLocalizeString(L"Enable start as admin (experimental)"), NULL);
 
-    ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE),
-        PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE) == PH_LANGUAGE_CHINESE_SIMPLIFIED ? 1 : 0);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupDisplay, PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, PhLocalizeString(L"Enable theme support (experimental)"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupDisplay, PHP_OPTIONS_INDEX_ENABLE_MONOSPACE, PhLocalizeString(L"Enable monospace fonts"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupDisplay, PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS, PhLocalizeString(L"Show tooltips instantly"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupDisplay, PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW, PhLocalizeString(L"Enable tray information window"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupDisplay, PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS, PhLocalizeString(L"Enable column header totals (experimental)"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupDisplay, PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE, PhLocalizeString(L"Enable new memory strings dialog"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupDisplay, PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS, PhLocalizeString(L"Enable undecorated symbols"), NULL);
 
-    PhSetDialogItemValue(hwndDlg, IDC_SAMPLECOUNT, PhGetIntegerSetting(SETTING_SAMPLE_COUNT), FALSE);
-    SetDlgItemCheckForSetting(hwndDlg, IDC_SAMPLECOUNTAUTOMATIC, SETTING_SAMPLE_COUNT_AUTOMATIC);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupMonitor, PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE, PhLocalizeString(L"Include usage of collapsed processes"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupMonitor, PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE, PhLocalizeString(L"Enable cycle-based CPU usage"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupMonitor, PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING, PhLocalizeString(L"Enable fixed graph scaling (experimental)"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupMonitor, PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS, PhLocalizeString(L"Enable AVX extensions (experimental)"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupMonitor, PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE, PhLocalizeString(L"Enable low-latency mode (experimental)"), NULL);
 
-    if (PhGetIntegerSetting(SETTING_SAMPLE_COUNT_AUTOMATIC))
-        EnableWindow(GetDlgItem(hwndDlg, IDC_SAMPLECOUNT), FALSE);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSecurity, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE, PhLocalizeString(L"Resolve network addresses"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSecurity, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH, PhLocalizeString(L"Resolve DNS over HTTPS (DoH)"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSecurity, PHP_OPTIONS_INDEX_ENABLE_WARNINGS, PhLocalizeString(L"Enable warnings"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSecurity, PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE, PhLocalizeString(L"Enable streamer mode (disable window capture) (experimental)"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSecurity, PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY, PhLocalizeString(L"Check images for coherency"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSecurity, PHP_OPTIONS_INDEX_ENABLE_STAGE2, PhLocalizeString(L"Check images for digital signatures"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSecurity, PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2, PhLocalizeString(L"Check services for digital signatures"), NULL);
 
-    if (!ReloadOnly)
-    {
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_SINGLE_INSTANCE, PhLocalizeString(L"Allow only one instance"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENCLOSED, PhLocalizeString(L"Hide when closed"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED, PhLocalizeString(L"Hide when minimized"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_START_ATLOGON, PhLocalizeString(L"Start when I log on"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_START_HIDDEN, PhLocalizeString(L"Start hidden"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_WARNINGS, PhLocalizeString(L"Enable warnings"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_DRIVER, PhLocalizeString(L"Enable kernel-mode driver"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MONOSPACE, PhLocalizeString(L"Enable monospace fonts"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_PLUGINS, PhLocalizeString(L"Enable plugins"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS, PhLocalizeString(L"Enable undecorated symbols"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS, PhLocalizeString(L"Enable AVX extensions (experimental)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS, PhLocalizeString(L"Enable column header totals (experimental)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE, PhLocalizeString(L"Enable cycle-based CPU usage"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE, PhLocalizeString(L"Enable low-latency mode (experimental)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING, PhLocalizeString(L"Enable fixed graph scaling (experimental)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW, PhLocalizeString(L"Enable tray information window"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE, PhLocalizeString(L"Enable new memory strings dialog"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, PhLocalizeString(L"Remember last selected window"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, PhLocalizeString(L"Enable theme support (experimental)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, PhLocalizeString(L"Enable start as admin (experimental)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE, PhLocalizeString(L"Enable streamer mode (disable window capture) (experimental)"), NULL);
-        //PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LINUX_SUPPORT, L"Enable Windows subsystem for Linux support", NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE, PhLocalizeString(L"Resolve network addresses"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH, PhLocalizeString(L"Resolve DNS over HTTPS (DoH)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS, PhLocalizeString(L"Show tooltips instantly"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY, PhLocalizeString(L"Check images for coherency"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STAGE2, PhLocalizeString(L"Check images for digital signatures"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2, PhLocalizeString(L"Check services for digital signatures"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ICON_SINGLE_CLICK, PhLocalizeString(L"Single-click tray icons"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_ICON_TOGGLE_VISIBILITY, PhLocalizeString(L"Icon click toggles visibility"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE, PhLocalizeString(L"Include usage of collapsed processes"), NULL);
-        if (WindowsVersion >= WINDOWS_10)
-            PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_PROCESS_MONITOR, PhLocalizeString(L"Enable process monitor (experimental)"), NULL);
-        PhAddListViewItem(listViewHandle, PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, PhLocalizeString(L"Show advanced options"), NULL);
-    }
-
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_SINGLE_INSTANCE, SETTING_ALLOW_ONLY_ONE_INSTANCE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENCLOSED, SETTING_HIDE_ON_CLOSE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED, SETTING_HIDE_ON_MINIMIZE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_START_HIDDEN, SETTING_START_HIDDEN);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW, SETTING_MINI_INFO_WINDOW_ENABLED);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE, SETTING_ENABLE_MEM_STRINGS_TREE_DIALOG);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, SETTING_MAIN_WINDOW_TAB_RESTORE_ENABLED);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_DRIVER, SETTING_KSI_ENABLE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_WARNINGS, SETTING_ENABLE_WARNINGS);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_PLUGINS, SETTING_ENABLE_PLUGINS);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS, SETTING_DBGHELP_UNDECORATE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS, SETTING_ENABLE_AVX_SUPPORT);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS, SETTING_TREE_LIST_ENABLE_HEADER_TOTALS);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING, SETTING_ENABLE_GRAPH_MAX_SCALE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE, SETTING_ENABLE_CYCLE_CPU_USAGE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE, SETTING_ENABLE_HIGH_RESOLUTION);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, SETTING_ENABLE_THEME_SUPPORT);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, SETTING_ENABLE_START_AS_ADMIN);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE, SETTING_ENABLE_STREAMER_MODE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MONOSPACE, SETTING_ENABLE_MONOSPACE_FONT);
-    //SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LINUX_SUPPORT, SETTING_ENABLE_LINUX_SUBSYSTEM_SUPPORT);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE, SETTING_ENABLE_NETWORK_RESOLVE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH, SETTING_ENABLE_NETWORK_RESOLVE_DOH);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS, SETTING_ENABLE_INSTANT_TOOLTIPS);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY, SETTING_ENABLE_IMAGE_COHERENCY_SUPPORT);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STAGE2, SETTING_ENABLE_STAGE2);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2, SETTING_ENABLE_SERVICE_STAGE2);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ICON_SINGLE_CLICK, SETTING_ICON_SINGLE_CLICK);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_ICON_TOGGLE_VISIBILITY, SETTING_ICON_TOGGLES_VISIBILITY);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE, SETTING_PROPAGATE_CPU_USAGE);
-    SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, SETTING_ENABLE_ADVANCED_OPTIONS);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSystem, PHP_OPTIONS_INDEX_ENABLE_PLUGINS, PhLocalizeString(L"Enable plugins"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSystem, PHP_OPTIONS_INDEX_ENABLE_DRIVER, PhLocalizeString(L"Enable kernel-mode driver"), NULL);
+    PhAddListViewGroupItem(ListViewHandle, OptionsGroupSystem, PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, PhLocalizeString(L"Show advanced options"), NULL);
     if (WindowsVersion >= WINDOWS_10)
-        SetLvItemCheckForSetting(listViewHandle, PHP_OPTIONS_INDEX_PROCESS_MONITOR, SETTING_ENABLE_PROCESS_MONITOR);
-
-    if (CurrentUserRunPresent)
-        ListView_SetCheckState(listViewHandle, PHP_OPTIONS_INDEX_START_ATLOGON, TRUE);
-    if (PhGetIntegerSetting(SETTING_ENABLE_ADVANCED_OPTIONS))
-        PhpOptionsShowHideTreeViewItem(FALSE);
+        PhAddListViewGroupItem(ListViewHandle, OptionsGroupSystem, PHP_OPTIONS_INDEX_PROCESS_MONITOR, PhLocalizeString(L"Enable process monitor (experimental)"), NULL);
 }
 
-static VOID PhpOptionsNotifyChangeCallback(
-    _In_ PVOID Context
+static VOID PhpOptionsLoadGeneral(
+    _In_ HWND hwndDlg,
+    _In_opt_ PCPH_STRINGREF ChangedName
     )
 {
+    static const struct
+    {
+        LONG Index;
+        PCWSTR Name;
+    } checkboxes[] =
+    {
+        { PHP_OPTIONS_INDEX_SINGLE_INSTANCE, SETTING_ALLOW_ONLY_ONE_INSTANCE },
+        { PHP_OPTIONS_INDEX_START_HIDDEN, SETTING_START_HIDDEN },
+        { PHP_OPTIONS_INDEX_HIDE_WHENCLOSED, SETTING_HIDE_ON_CLOSE },
+        { PHP_OPTIONS_INDEX_HIDE_WHENMINIMIZED, SETTING_HIDE_ON_MINIMIZE },
+        { PHP_OPTIONS_INDEX_ENABLE_LASTTAB_SUPPORT, SETTING_MAIN_WINDOW_TAB_RESTORE_ENABLED },
+        { PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, SETTING_ENABLE_START_AS_ADMIN },
+        { PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT, SETTING_ENABLE_THEME_SUPPORT },
+        { PHP_OPTIONS_INDEX_ENABLE_MONOSPACE, SETTING_ENABLE_MONOSPACE_FONT },
+        { PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS, SETTING_ENABLE_INSTANT_TOOLTIPS },
+        { PHP_OPTIONS_INDEX_ENABLE_MINIINFO_WINDOW, SETTING_MINI_INFO_WINDOW_ENABLED },
+        { PHP_OPTIONS_INDEX_ENABLE_COLUMN_HEADER_TOTALS, SETTING_TREE_LIST_ENABLE_HEADER_TOTALS },
+        { PHP_OPTIONS_INDEX_ENABLE_MEMSTRINGS_TREE, SETTING_ENABLE_MEM_STRINGS_TREE_DIALOG },
+        { PHP_OPTIONS_INDEX_ENABLE_UNDECORATE_SYMBOLS, SETTING_DBGHELP_UNDECORATE },
+        { PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE, SETTING_PROPAGATE_CPU_USAGE },
+        { PHP_OPTIONS_INDEX_ENABLE_CYCLE_CPU_USAGE, SETTING_ENABLE_CYCLE_CPU_USAGE },
+        { PHP_OPTIONS_INDEX_ENABLE_GRAPH_SCALING, SETTING_ENABLE_GRAPH_MAX_SCALE },
+        { PHP_OPTIONS_INDEX_ENABLE_AVX_EXTENSIONS, SETTING_ENABLE_AVX_SUPPORT },
+        { PHP_OPTIONS_INDEX_ENABLE_LOW_LATENCY_MODE, SETTING_ENABLE_HIGH_RESOLUTION },
+        { PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE, SETTING_ENABLE_NETWORK_RESOLVE },
+        { PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH, SETTING_ENABLE_NETWORK_RESOLVE_DOH },
+        { PHP_OPTIONS_INDEX_ENABLE_WARNINGS, SETTING_ENABLE_WARNINGS },
+        { PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE, SETTING_ENABLE_STREAMER_MODE },
+        { PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY, SETTING_ENABLE_IMAGE_COHERENCY_SUPPORT },
+        { PHP_OPTIONS_INDEX_ENABLE_STAGE2, SETTING_ENABLE_STAGE2 },
+        { PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2, SETTING_ENABLE_SERVICE_STAGE2 },
+        { PHP_OPTIONS_INDEX_ENABLE_PLUGINS, SETTING_ENABLE_PLUGINS },
+        { PHP_OPTIONS_INDEX_ENABLE_DRIVER, SETTING_KSI_ENABLE },
+        { PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, SETTING_ENABLE_ADVANCED_OPTIONS },
+        { PHP_OPTIONS_INDEX_PROCESS_MONITOR, SETTING_ENABLE_PROCESS_MONITOR },
+    };
+    HWND listViewHandle = GetDlgItem(hwndDlg, IDC_SETTINGS);
+
+    // An advanced edit refreshes only its own control, preserving pending edits on this page.
+    GeneralListViewStateInitializing = TRUE;
+    if (!ChangedName)
+    {
+        PhpOptionsPopulateGeneralList(listViewHandle);
+        ListView_SetCheckState(listViewHandle, PHP_OPTIONS_INDEX_START_ATLOGON, CurrentUserRunPresent);
+    }
+
+    if (!ChangedName || PhEqualStringRef2(ChangedName, SETTING_INTERFACE_LANGUAGE, TRUE))
+    {
+        ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE),
+            PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE) == PH_LANGUAGE_CHINESE_SIMPLIFIED ? 1 : 0);
+    }
+
+    if (!ChangedName || PhEqualStringRef2(ChangedName, SETTING_MAX_SIZE_UNIT, TRUE))
+    {
+        ULONG unit = PhGetIntegerSetting(SETTING_MAX_SIZE_UNIT);
+
+        ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_MAXSIZEUNIT), min(unit, RTL_NUMBER_OF(PhSizeUnitNames) - 1));
+    }
+
+    if (!ChangedName || PhEqualStringRef2(ChangedName, SETTING_ICON_PROCESSES, TRUE))
+        PhSetDialogItemValue(hwndDlg, IDC_ICONPROCESSES, PhGetIntegerSetting(SETTING_ICON_PROCESSES), FALSE);
+    if (!ChangedName || PhEqualStringRef2(ChangedName, SETTING_SAMPLE_COUNT, TRUE))
+        PhSetDialogItemValue(hwndDlg, IDC_SAMPLECOUNT, PhGetIntegerSetting(SETTING_SAMPLE_COUNT), FALSE);
+    if (!ChangedName || PhEqualStringRef2(ChangedName, SETTING_SAMPLE_COUNT_AUTOMATIC, TRUE))
+    {
+        SetDlgItemCheckForSetting(hwndDlg, IDC_SAMPLECOUNTAUTOMATIC, SETTING_SAMPLE_COUNT_AUTOMATIC);
+        EnableWindow(GetDlgItem(hwndDlg, IDC_SAMPLECOUNT), !PhGetIntegerSetting(SETTING_SAMPLE_COUNT_AUTOMATIC));
+    }
+
+    if (!ChangedName || PhEqualStringRef2(ChangedName, SETTING_THEME_MODE, TRUE))
+        ComboBox_SetCurSel(GetDlgItem(hwndDlg, IDC_THEMEMODE), PhGetIntegerSetting(SETTING_THEME_MODE));
+    if (!ChangedName || PhEqualStringRef2(ChangedName, SETTING_ENABLE_THEME_SUPPORT, TRUE))
+        EnableWindow(GetDlgItem(hwndDlg, IDC_THEMEMODE), !!PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT));
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(checkboxes); i++)
+    {
+        if (checkboxes[i].Index == PHP_OPTIONS_INDEX_PROCESS_MONITOR && WindowsVersion < WINDOWS_10)
+            continue;
+
+        if (!ChangedName || PhEqualStringRef2(ChangedName, checkboxes[i].Name, TRUE))
+            ListView_SetCheckState(listViewHandle, checkboxes[i].Index, !!PhGetIntegerSetting(checkboxes[i].Name));
+    }
+    GeneralListViewStateInitializing = FALSE;
+}
+
+static VOID PhpOptionsSyncAdvancedChange(
+    _In_ PPH_SETTING Setting
+    )
+{
+    static PH_STRINGREF generalName = PH_STRINGREF_INIT(L"General");
+    static PH_STRINGREF toolsName = PH_STRINGREF_INIT(L"External tools");
+    PPH_OPTIONS_SECTION general = PhOptionsFindSection(&generalName);
+    PPH_OPTIONS_SECTION tools = PhOptionsFindSection(&toolsName);
+
+    if (general && general->DialogHandle)
+        PhpOptionsLoadGeneral(general->DialogHandle, &Setting->Name);
+
+    if (PhEqualStringRef2(&Setting->Name, SETTING_ENABLE_ADVANCED_OPTIONS, TRUE))
+        PhpOptionsRefreshNavigation();
+
+    PhOptionsUpdateTraySetting(Setting->Name.Buffer, PH_NOTIFY_VALID_MASK);
+
+    if (tools && tools->DialogHandle)
+    {
+        if (PhEqualStringRef2(&Setting->Name, SETTING_SEARCH_ENGINE, TRUE))
+            PhSetDialogItemText(tools->DialogHandle, IDC_SEARCHENGINE, PhaGetStringSetting(SETTING_SEARCH_ENGINE)->Buffer);
+        else if (PhEqualStringRef2(&Setting->Name, SETTING_PROGRAM_INSPECT_EXECUTABLES, TRUE))
+            PhSetDialogItemText(tools->DialogHandle, IDC_PEVIEWER, PhaGetStringSetting(SETTING_PROGRAM_INSPECT_EXECUTABLES)->Buffer);
+        else if (PhEqualStringRef2(&Setting->Name, SETTING_DBGHELP_SEARCH_PATH, TRUE))
+            PhSetDialogItemText(tools->DialogHandle, IDC_DBGHELPSEARCHPATH, PhaGetStringSetting(SETTING_DBGHELP_SEARCH_PATH)->Buffer);
+    }
+}
+
+static NTSTATUS NTAPI PhpOptionsNotifyChangeCallback(
+    _In_opt_ PVOID Context
+    )
+{
+    BOOLEAN restart = !!PtrToUlong(Context);
+
     PhUpdateCachedSettings();
     PhApplyFloatingBallSettings();
     SystemInformer_SaveAllSettings();
@@ -1671,40 +1759,11 @@ static VOID PhpOptionsNotifyChangeCallback(
     PhReloadSettingsProcessTreeList();
     PhSiNotifyChangeSettings();
 
-    //PhReInitializeWindowTheme(PhMainWndHandle);
+    PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackSettingsUpdated), &restart);
+    if (restart)
+        PhShowOptionsRestartRequired(PhMainWndHandle);
 
-    PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackSettingsUpdated), &RestartRequired);
-
-    if (RestartRequired)
-    {
-        if (PhShowMessage2(
-            PhMainWndHandle,
-            TD_YES_BUTTON | TD_NO_BUTTON,
-            TD_INFORMATION_ICON,
-            PhLocalizeString(L"One or more options you have changed requires a restart of System Informer."),
-            PhLocalizeString(L"Do you want to restart System Informer now?")
-            ) == IDYES)
-        {
-            SystemInformer_PrepareForEarlyShutdown();
-
-            if (NT_SUCCESS(PhShellProcessHacker(
-                PhMainWndHandle,
-                L"-v -newinstance",
-                SW_SHOW,
-                PH_SHELL_EXECUTE_DEFAULT,
-                PH_SHELL_APP_PROPAGATE_PARAMETERS | PH_SHELL_APP_PROPAGATE_PARAMETERS_IGNORE_VISIBILITY,
-                0,
-                NULL
-                )))
-            {
-                SystemInformer_Destroy();
-            }
-            else
-            {
-                SystemInformer_CancelEarlyShutdown();
-            }
-        }
-    }
+    return STATUS_SUCCESS;
 }
 
 VOID PhShowOptionsRestartRequired(
@@ -1788,7 +1847,7 @@ BOOLEAN PhShowOptionsDefaultInstallLocation(
     return TRUE;
 }
 
-static VOID PhpAdvancedPageSave(
+static VOID PhpOptionsSaveGeneral(
     _In_ HWND hwndDlg
     )
 {
@@ -1825,16 +1884,8 @@ static VOID PhpAdvancedPageSave(
         RestartRequired = TRUE;
 
     PhSetIntegerSetting(SETTING_SAMPLE_COUNT, sampleCount);
-    PhSetStringSetting2(SETTING_SEARCH_ENGINE, &PhaGetDlgItemText(hwndDlg, IDC_SEARCHENGINE)->sr);
-    PhSetStringSetting2(SETTING_PROGRAM_INSPECT_EXECUTABLES, &PhaGetDlgItemText(hwndDlg, IDC_PEVIEWER)->sr);
     PhSetIntegerSetting(SETTING_MAX_SIZE_UNIT, PhMaxSizeUnit = ComboBox_GetCurSel(GetDlgItem(hwndDlg, IDC_MAXSIZEUNIT)));
     PhSetIntegerSetting(SETTING_ICON_PROCESSES, PhGetDialogItemValue(hwndDlg, IDC_ICONPROCESSES));
-
-    if (!PhEqualString(PhaGetDlgItemText(hwndDlg, IDC_DBGHELPSEARCHPATH), PhaGetStringSetting(SETTING_DBGHELP_SEARCH_PATH), TRUE))
-    {
-        PhSetStringSetting2(SETTING_DBGHELP_SEARCH_PATH, &PhaGetDlgItemText(hwndDlg, IDC_DBGHELPSEARCHPATH)->sr);
-        RestartRequired = TRUE;
-    }
 
     // When changing driver enabled setting, it only makes sense to require a restart if we're
     // already elevated. If we're not elevated and asked to restart, we would not connect to the
@@ -1867,15 +1918,12 @@ static VOID PhpAdvancedPageSave(
     SetSettingForLvItemCheck(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN, SETTING_ENABLE_START_AS_ADMIN);
     SetSettingForLvItemCheckRestartRequired(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STREAM_MODE, SETTING_ENABLE_STREAMER_MODE);
     SetSettingForLvItemCheck(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_MONOSPACE, SETTING_ENABLE_MONOSPACE_FONT);
-    //SetSettingForLvItemCheckRestartRequired(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_LINUX_SUPPORT, SETTING_ENABLE_LINUX_SUBSYSTEM_SUPPORT);
     SetSettingForLvItemCheckRestartRequired(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE, SETTING_ENABLE_NETWORK_RESOLVE);
     SetSettingForLvItemCheckRestartRequired(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_NETWORK_RESOLVE_DOH, SETTING_ENABLE_NETWORK_RESOLVE_DOH);
     SetSettingForLvItemCheck(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_INSTANT_TOOLTIPS, SETTING_ENABLE_INSTANT_TOOLTIPS);
     SetSettingForLvItemCheckRestartRequired(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_IMAGE_COHERENCY, SETTING_ENABLE_IMAGE_COHERENCY_SUPPORT);
     SetSettingForLvItemCheckRestartRequired(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_STAGE2, SETTING_ENABLE_STAGE2);
     SetSettingForLvItemCheckRestartRequired(listViewHandle, PHP_OPTIONS_INDEX_ENABLE_SERVICE_STAGE2, SETTING_ENABLE_SERVICE_STAGE2);
-    SetSettingForLvItemCheck(listViewHandle, PHP_OPTIONS_INDEX_ICON_SINGLE_CLICK, SETTING_ICON_SINGLE_CLICK);
-    SetSettingForLvItemCheck(listViewHandle, PHP_OPTIONS_INDEX_ICON_TOGGLE_VISIBILITY, SETTING_ICON_TOGGLES_VISIBILITY);
     SetSettingForLvItemCheck(listViewHandle, PHP_OPTIONS_INDEX_PROPAGATE_CPU_USAGE, SETTING_PROPAGATE_CPU_USAGE);
     SetSettingForLvItemCheck(listViewHandle, PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS, SETTING_ENABLE_ADVANCED_OPTIONS);
     if (WindowsVersion >= WINDOWS_10)
@@ -1888,15 +1936,21 @@ static VOID PhpAdvancedPageSave(
 }
 
 _Function_class_(USER_THREAD_START_ROUTINE)
-static NTSTATUS PhpElevateAdvancedThreadStart(
+static NTSTATUS NTAPI PhpElevateAdvancedThreadStart(
     _In_ PVOID Parameter
     )
 {
+    HWND window = Parameter;
+    HWND owner = GetAncestor(window, GA_ROOT);
     PPH_STRING arguments;
 
-    arguments = Parameter;
+    if (!owner || owner == window)
+        return STATUS_INVALID_HANDLE;
+
+    arguments = PhFormatString(L"-showoptions -hwnd %Ix", (ULONG_PTR)owner);
+
     PhShellProcessHacker(
-        WindowHandleForElevate,
+        window,
         arguments->Buffer,
         SW_SHOW,
         PH_SHELL_EXECUTE_ADMIN,
@@ -1906,7 +1960,8 @@ static NTSTATUS PhpElevateAdvancedThreadStart(
         );
     PhDereferenceObject(arguments);
 
-    PostMessage(WindowHandleForElevate, WM_PH_CHILD_EXIT, 0, 0);
+    if (GetAncestor(window, GA_ROOT) == owner)
+        PostMessage(window, WM_PH_CHILD_EXIT, 0, 0);
 
     return STATUS_SUCCESS;
 }
@@ -1943,6 +1998,45 @@ UINT_PTR CALLBACK PhpChooseFontDlgHookProc(
     return FALSE;
 }
 
+// All controls borrowing a preview font must switch before the old handle
+// is released. Leave their current font intact if allocation fails.
+static VOID PhpOptionsUpdateFontPreview(
+    _In_ HWND WindowHandle,
+    _In_ BOOLEAN Monospace
+    )
+{
+    LOGFONT font;
+    HFONT next;
+    HFONT previous;
+
+    if (!(Monospace ? GetCurrentFontMonospace(&font) : GetCurrentFont(&font)))
+        return;
+    if (!(next = CreateFontIndirect(&font)))
+        return;
+
+    if (Monospace)
+    {
+        previous = CurrentFontMonospaceInstance;
+        CurrentFontMonospaceInstance = next;
+        SetWindowFont(GetDlgItem(WindowHandle, IDC_FONTMONOSPACE), next, TRUE);
+    }
+    else
+    {
+        HWND list = GetDlgItem(WindowHandle, IDC_SETTINGS);
+
+        previous = CurrentFontInstance;
+        CurrentFontInstance = next;
+        SetWindowFont(OptionsTreeControl, next, TRUE);
+        SetWindowFont(list, next, TRUE);
+        SetWindowFont(GetDlgItem(WindowHandle, IDC_FONT), next, TRUE);
+        PhpOptionsSetRowHeight(OptionsTreeControl, TRUE);
+        PhpOptionsSetRowHeight(list, FALSE);
+    }
+
+    if (previous)
+        DeleteFont(previous);
+}
+
 INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
@@ -1959,28 +2053,27 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
         {
             HWND comboBoxHandle;
             ULONG i;
-            LOGFONT font;
 
             {
                 HWND languageCombo = GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE);
-                ULONG language = PhGetIntegerSetting(SETTING_INTERFACE_LANGUAGE);
 
                 ComboBox_AddString(languageCombo, L"English");
                 ComboBox_AddString(languageCombo, L"\x7b80\x4f53\x4e2d\x6587");
-                ComboBox_SetCurSel(languageCombo, language == PH_LANGUAGE_CHINESE_SIMPLIFIED ? 1 : 0);
             }
+
+            comboBoxHandle = GetDlgItem(hwndDlg, IDC_THEMEMODE);
+            ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"theme-mode", L"Automatic"));
+            ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"theme-mode", L"Light"));
+            ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"theme-mode", L"Dark"));
+            ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"theme-mode", L"Custom"));
+            ComboBox_AddString(comboBoxHandle, PhLocalizeStringContext(L"theme-mode", L"Explorer"));
 
             comboBoxHandle = GetDlgItem(hwndDlg, IDC_MAXSIZEUNIT);
             ListViewHandle = GetDlgItem(hwndDlg, IDC_SETTINGS);
 
-            PhpOptionsSetImageList(ListViewHandle, FALSE);
-
             PhInitializeLayoutManager(&LayoutManager, hwndDlg);
-            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_SEARCHENGINE), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
-            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_PEVIEWER), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
-            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_INTERFACE_LANGUAGE), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_APPEARANCE_GROUP), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&LayoutManager, ListViewHandle, NULL, PH_ANCHOR_ALL);
-            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_DBGHELPSEARCHPATH), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
 
             PhSetListViewStyle(ListViewHandle, FALSE, TRUE);
             ListView_SetExtendedListViewStyleEx(ListViewHandle, LVS_EX_CHECKBOXES, LVS_EX_CHECKBOXES);
@@ -1991,45 +2084,14 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
             for (i = 0; i < RTL_NUMBER_OF(PhSizeUnitNames); i++)
                 ComboBox_AddString(comboBoxHandle, PhSizeUnitNames[i]);
 
-            if (PhMaxSizeUnit != ULONG_MAX)
-                ComboBox_SetCurSel(comboBoxHandle, PhMaxSizeUnit);
-            else
-                ComboBox_SetCurSel(comboBoxHandle, RTL_NUMBER_OF(PhSizeUnitNames) - 1);
-
-            PhSetDialogItemText(hwndDlg, IDC_SEARCHENGINE, PhaGetStringSetting(SETTING_SEARCH_ENGINE)->Buffer);
-            PhSetDialogItemText(hwndDlg, IDC_PEVIEWER, PhaGetStringSetting(SETTING_PROGRAM_INSPECT_EXECUTABLES)->Buffer);
-            PhSetDialogItemValue(hwndDlg, IDC_ICONPROCESSES, PhGetIntegerSetting(SETTING_ICON_PROCESSES), FALSE);
-            PhSetDialogItemText(hwndDlg, IDC_DBGHELPSEARCHPATH, PhaGetStringSetting(SETTING_DBGHELP_SEARCH_PATH)->Buffer);
-
             ReadCurrentUserRun();
 
-            // Set the font of the button for a nice preview.
-            if (GetCurrentFont(&font))
-            {
-                CurrentFontInstance = CreateFontIndirect(&font);
-
-                if (CurrentFontInstance)
-                {
-                    SetWindowFont(OptionsTreeControl, CurrentFontInstance, TRUE); // HACK
-                    SetWindowFont(ListViewHandle, CurrentFontInstance, TRUE);
-                    SetWindowFont(GetDlgItem(hwndDlg, IDC_FONT), CurrentFontInstance, TRUE);
-                }
-            }
-
-            if (GetCurrentFontMonospace(&font))
-            {
-                CurrentFontMonospaceInstance = CreateFontIndirect(&font);
-
-                if (CurrentFontMonospaceInstance)
-                {
-                    SetWindowFont(GetDlgItem(hwndDlg, IDC_FONTMONOSPACE), CurrentFontMonospaceInstance, TRUE);
-                }
-            }
-
-            GeneralListViewStateInitializing = TRUE;
-            PhpAdvancedPageLoad(hwndDlg, FALSE);
-            PhpRefreshTaskManagerState(hwndDlg);
-            GeneralListViewStateInitializing = FALSE;
+            PhpOptionsUpdateFontPreview(hwndDlg, FALSE);
+            PhpOptionsUpdateFontPreview(hwndDlg, TRUE);
+            if (!CurrentFontInstance)
+                PhpOptionsSetRowHeight(ListViewHandle, FALSE);
+            PhpOptionsLoadGeneral(hwndDlg, NULL);
+            ExtendedListView_SetColumnWidth(ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
         }
         break;
     case WM_DESTROY:
@@ -2049,42 +2111,21 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                 SystemInformer_UpdateFont();
             }
 
-            if (CurrentFontInstance)
-                DeleteFont(CurrentFontInstance);
-
-            if (CurrentFontMonospaceInstance)
-                DeleteFont(CurrentFontMonospaceInstance);
-
             PhClearReference(&NewFontSelection);
             PhClearReference(&NewFontMonospaceSelection);
-            PhClearReference(&OldTaskMgrDebugger);
 
             PhDeleteLayoutManager(&LayoutManager);
         }
         break;
     case WM_DPICHANGED_AFTERPARENT:
         {
-            LOGFONT font;
-            HFONT fontHandle;
-
-            if (GetCurrentFont(&font) && (fontHandle = CreateFontIndirect(&font)))
-            {
-                PhSwapReferenceFont(&CurrentFontInstance, NULL, fontHandle, FALSE);
-                SetWindowFont(OptionsTreeControl, CurrentFontInstance, TRUE); // HACK
-                SetWindowFont(ListViewHandle, CurrentFontInstance, TRUE);
-                SetWindowFont(GetDlgItem(hwndDlg, IDC_FONT), CurrentFontInstance, TRUE);
-            }
-
-            if (GetCurrentFontMonospace(&font) && (fontHandle = CreateFontIndirect(&font)))
-            {
-                PhSwapReferenceFont(&CurrentFontMonospaceInstance, NULL, fontHandle, FALSE);
-                SetWindowFont(GetDlgItem(hwndDlg, IDC_FONTMONOSPACE), CurrentFontMonospaceInstance, TRUE);
-            }
-
-            PhLayoutManagerUpdate(&LayoutManager, LOWORD(wParam));
+            PhpOptionsUpdateFontPreview(hwndDlg, FALSE);
+            PhpOptionsUpdateFontPreview(hwndDlg, TRUE);
+            PhLayoutManagerUpdate(&LayoutManager, PhGetWindowDpi(hwndDlg));
             PhLayoutManagerLayout(&LayoutManager);
-
-            PhpOptionsSetImageList(ListViewHandle, FALSE);
+            if (!CurrentFontInstance)
+                PhpOptionsSetRowHeight(ListViewHandle, FALSE);
+            ExtendedListView_SetColumnWidth(ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
         }
         break;
     case WM_COMMAND:
@@ -2118,23 +2159,10 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                         font.lfCharSet = DEFAULT_CHARSET;
                         PhMoveReference(&NewFontSelection, PhBufferToHexString((PUCHAR)&font, sizeof(LOGFONT)));
 
-                        // Update the button's font.
-                        if (CurrentFontInstance) DeleteFont(CurrentFontInstance);
-                        CurrentFontInstance = CreateFontIndirect(&font);
+                        PhpOptionsUpdateFontPreview(hwndDlg, FALSE);
+                        ExtendedListView_SetColumnWidth(ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
 
-                        SetWindowFont(OptionsTreeControl, CurrentFontInstance, TRUE); // HACK
-                        SetWindowFont(GetDlgItem(hwndDlg, IDC_SETTINGS), CurrentFontInstance, TRUE);
-                        SetWindowFont(GetDlgItem(hwndDlg, IDC_FONT), CurrentFontInstance, TRUE);
-
-                        // Re-add the listview items for the new font (dmex)
-                        GeneralListViewStateInitializing = TRUE;
-                        ExtendedListView_SetRedraw(ListViewHandle, FALSE);
-                        ListView_DeleteAllItems(ListViewHandle);
-                        PhpAdvancedPageLoad(hwndDlg, FALSE);
-                        ExtendedListView_SetRedraw(ListViewHandle, TRUE);
-                        GeneralListViewStateInitializing = FALSE;
-
-                        RestartRequired = TRUE; // HACK: Fix ToolStatus plugin toolbar resize on font change
+                        RestartRequired = TRUE; // Rebuild plugin toolbars with the new font.
                     }
                 }
                 break;
@@ -2163,33 +2191,14 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                     {
                         PhMoveReference(&NewFontMonospaceSelection, PhBufferToHexString((PUCHAR)&font, sizeof(LOGFONT)));
 
-                        // Update the button's font.
-                        if (CurrentFontMonospaceInstance) DeleteFont(CurrentFontMonospaceInstance);
-                        CurrentFontMonospaceInstance = CreateFontIndirect(&font);
-
-                        SetWindowFont(GetDlgItem(hwndDlg, IDC_FONTMONOSPACE), CurrentFontMonospaceInstance, TRUE);
-
-                        // Re-add the listview items for the new font (dmex)
-                        GeneralListViewStateInitializing = TRUE;
-                        ExtendedListView_SetRedraw(ListViewHandle, FALSE);
-                        ListView_DeleteAllItems(ListViewHandle);
-                        PhpAdvancedPageLoad(hwndDlg, FALSE);
-                        ExtendedListView_SetRedraw(ListViewHandle, TRUE);
-                        GeneralListViewStateInitializing = FALSE;
-
-                        RestartRequired = TRUE; // HACK: Fix ToolStatus plugin toolbar resize on font change
+                        PhpOptionsUpdateFontPreview(hwndDlg, TRUE);
+                        RestartRequired = TRUE; // Rebuild plugin toolbars with the new font.
                     }
                 }
                 break;
-            case IDC_REPLACETASKMANAGER:
-                {
-                    WindowHandleForElevate = hwndDlg;
-
-                    PhCreateThread2(PhpElevateAdvancedThreadStart, PhFormatString(
-                        L"-showoptions -hwnd %Ix",
-                        (ULONG_PTR)PhOptionsWindowHandle // GetParent(GetParent(hwndDlg))
-                        ));
-                }
+            case IDC_THEMEMODE:
+                if (GET_WM_COMMAND_CMD(wParam, lParam) == CBN_SELCHANGE)
+                    PhpApplyThemeModeSetting(hwndDlg);
                 break;
             case IDC_SAMPLECOUNTAUTOMATIC:
                 {
@@ -2199,41 +2208,33 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
             }
         }
         break;
-    case WM_PH_CHILD_EXIT:
-        {
-            PhpRefreshTaskManagerState(hwndDlg);
-        }
-        break;
     case WM_SIZE:
         {
             PhLayoutManagerLayout(&LayoutManager);
+            ExtendedListView_SetColumnWidth(ListViewHandle, 0, ELVSCW_AUTOSIZE_REMAININGSPACE);
         }
         break;
     case WM_NOTIFY:
         {
             LPNMHDR header = (LPNMHDR)lParam;
 
+            if (header->hwndFrom != ListViewHandle)
+                break;
+
             switch (header->code)
             {
             case NM_CLICK:
-            case NM_DBLCLK:
                 {
-                    LPNMITEMACTIVATE itemActivate = (LPNMITEMACTIVATE)header;
-                    LVHITTESTINFO lvHitInfo;
+                    LPNMITEMACTIVATE click = (LPNMITEMACTIVATE)header;
+                    LVHITTESTINFO hit = { 0 };
 
-                    lvHitInfo.pt = itemActivate->ptAction;
-
-                    if (ListView_HitTest(ListViewHandle, &lvHitInfo) != INT_ERROR)
+                    // The native control toggles the checkbox itself. A double click
+                    // on the label must not immediately undo the first click.
+                    hit.pt = click->ptAction;
+                    if (ListView_HitTest(ListViewHandle, &hit) != INT_ERROR &&
+                        (hit.flags & (LVHT_ONITEMLABEL | LVHT_ONITEMICON)))
                     {
-                        // Ignore click notifications for the listview checkbox region.
-                        if (!(lvHitInfo.flags & LVHT_ONITEMSTATEICON))
-                        {
-                            BOOLEAN itemChecked;
-
-                            // Emulate the checkbox control label click behavior and check/uncheck the checkbox when the listview item is clicked.
-                            itemChecked = ListView_GetCheckState(ListViewHandle, itemActivate->iItem) == BST_CHECKED;
-                            ListView_SetCheckState(ListViewHandle, itemActivate->iItem, !itemChecked);
-                        }
+                        ListView_SetCheckState(ListViewHandle, hit.iItem, !ListView_GetCheckState(ListViewHandle, hit.iItem));
                     }
                 }
                 break;
@@ -2241,7 +2242,8 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
                 {
                     LPNM_LISTVIEW listView = (LPNM_LISTVIEW)lParam;
 
-                    if (listView->uChanged & LVIF_STATE)
+                    if ((listView->uChanged & LVIF_STATE) &&
+                        ((listView->uNewState ^ listView->uOldState) & LVIS_STATEIMAGEMASK))
                     {
                         if (GeneralListViewStateInitializing)
                             break;
@@ -2294,6 +2296,7 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
 
                                             if (!PhShowOptionsDefaultInstallLocation(PhOptionsWindowHandle, L"Enabling the 'start as admin' option"))
                                             {
+                                                PhDereferenceObject(applicationFileName);
                                                 SetWindowLongPtr(hwndDlg, DWLP_MSGRESULT, TRUE);
                                                 return TRUE;
                                             }
@@ -2337,77 +2340,32 @@ INT_PTR CALLBACK PhpOptionsGeneralDlgProc(
             case LVN_ITEMCHANGED:
                 {
                     LPNM_LISTVIEW listView = (LPNM_LISTVIEW)lParam;
+                    ULONG state = listView->uNewState & LVIS_STATEIMAGEMASK;
+                    BOOLEAN checked = state == INDEXTOSTATEIMAGEMASK(2);
 
-                    if (listView->uChanged & LVIF_STATE)
+                    if (GeneralListViewStateInitializing || !(listView->uChanged & LVIF_STATE) ||
+                        state == (listView->uOldState & LVIS_STATEIMAGEMASK) || !state)
+                        break;
+
+                    switch (listView->iItem)
                     {
-                        if (GeneralListViewStateInitializing)
-                            break;
-
-                        switch (listView->uNewState & LVIS_STATEIMAGEMASK)
-                        {
-                        case INDEXTOSTATEIMAGEMASK(2): // checked
-                            {
-                                switch (listView->iItem)
-                                {
-                                case PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS:
-                                    {
-                                        PhSetIntegerSetting(SETTING_ENABLE_ADVANCED_OPTIONS, TRUE);
-                                        PhpOptionsShowHideTreeViewItem(FALSE);
-                                    }
-                                    break;
-                                case PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN:
-                                    break;
-                                }
-                            }
-                            break;
-                        case INDEXTOSTATEIMAGEMASK(1): // unchecked
-                            {
-                                switch (listView->iItem)
-                                {
-                                case PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS:
-                                    {
-                                        PhSetIntegerSetting(SETTING_ENABLE_ADVANCED_OPTIONS, FALSE);
-                                        PhpOptionsShowHideTreeViewItem(TRUE);
-                                    }
-                                    break;
-                                case PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN:
-                                    {
-                                        if (PhGetIntegerSetting(SETTING_ENABLE_START_AS_ADMIN))
-                                        {
-                                            PhDeleteAdminTask(&SI_RUNAS_ADMIN_TASK_NAME);
-                                        }
-                                    }
-                                    break;
-                                }
-                            }
-                            break;
-                        }
+                    case PHP_OPTIONS_INDEX_ENABLE_THEME_SUPPORT:
+                        EnableWindow(GetDlgItem(hwndDlg, IDC_THEMEMODE), checked);
+                        break;
+                    case PHP_OPTIONS_INDEX_SHOW_ADVANCED_OPTIONS:
+                        PhSetIntegerSetting(SETTING_ENABLE_ADVANCED_OPTIONS, checked);
+                        PhpOptionsRefreshNavigation();
+                        break;
+                    case PHP_OPTIONS_INDEX_ENABLE_START_ASADMIN:
+                        if (!checked && PhGetIntegerSetting(SETTING_ENABLE_START_AS_ADMIN))
+                            PhDeleteAdminTask(&SI_RUNAS_ADMIN_TASK_NAME);
+                        break;
                     }
                 }
                 break;
             }
         }
         break;
-    //case WM_CTLCOLORSTATIC:
-    //    {
-    //        static HFONT BoldFont = NULL; // leak
-    //        HWND control = (HWND)lParam;
-    //        HDC hdc = (HDC)wParam;
-    //
-    //        if (GetDlgCtrlID(control) == IDC_DEFSTATE)
-    //        {
-    //            if (!BoldFont)
-    //                BoldFont = PhDuplicateFontWithNewWeight(GetWindowFont(control), FW_BOLD);
-    //
-    //            SetBkMode(hdc, TRANSPARENT);
-    //
-    //            if (!PhpIsDefaultTaskManager())
-    //            {
-    //                SelectFont(hdc, BoldFont);
-    //            }
-    //        }
-    //    }
-    //    break;
     case WM_CTLCOLORBTN:
         return HANDLE_WM_CTLCOLORBTN(hwndDlg, wParam, lParam, PhWindowThemeControlColor);
     case WM_CTLCOLORDLG:
@@ -2579,7 +2537,7 @@ static INT_PTR CALLBACK PhpOptionsAdvancedEditDlgProc(
                             );
                     }
 
-                    PhReloadGeneralSection();
+                    PhpOptionsSyncAdvancedChange(setting);
 
                     EndDialog(hwndDlg, IDOK);
                 }
@@ -3691,7 +3649,7 @@ INT_PTR CALLBACK PhpOptionsAdvancedDlgProc(
             context->TreeFilterEntry = PhAddTreeNewFilter(&context->TreeFilterSupport, PhpOptionsAdvancedTreeFilterCallback, context);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
-            PhAddLayoutItem(&context->LayoutManager, context->SearchBoxHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&context->LayoutManager, context->SearchBoxHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->TreeNewHandle, NULL, PH_ANCHOR_ALL);
 
             PhEnumSettings(PhpOptionsSettingsCallback, context);
@@ -3841,11 +3799,12 @@ INT_PTR CALLBACK PhpOptionsAdvancedDlgProc(
                             &nodes[i]->ValueString,
                             PhSettingToString(nodes[i]->Setting->Type, nodes[i]->Setting)
                             );
+                        PhpOptionsSyncAdvancedChange(nodes[i]->Setting);
                     }
+
+                    PhFree(nodes);
                     TreeNew_NodesStructured(context->TreeNewHandle);
                     PhApplyTreeNewFilters(&context->TreeFilterSupport);
-
-                    PhReloadGeneralSection();
                 }
                 break;
             }
@@ -4118,7 +4077,7 @@ INT_PTR CALLBACK PhpOptionsHighlightingDlgProc(
             PH_SET_INTEGER_CACHED_SETTING(ColorNew, ColorBox_GetColor(GetDlgItem(hwndDlg, IDC_NEWOBJECTS)));
             PH_SET_INTEGER_CACHED_SETTING(ColorRemoved, ColorBox_GetColor(GetDlgItem(hwndDlg, IDC_REMOVEDOBJECTS)));
 
-            PhSetIntegerSetting(SETTING_ENABLE_WINDOW_BORDER_COLOR, Button_GetCheck(GetDlgItem(hwndDlg, IDC_ENABLE_WINDOW_BORDER_COLOR)) == BST_CHECKED);
+            SetSettingForDlgItemCheckRestartRequired(hwndDlg, IDC_ENABLE_WINDOW_BORDER_COLOR, SETTING_ENABLE_WINDOW_BORDER_COLOR);
 
             for (ULONG i = 0; i < RTL_NUMBER_OF(ColorItems); i++)
             {
@@ -4369,6 +4328,75 @@ static PH_TRAYICON_NOTIFY_ITEM TrayIconNotifyItems[] =
 #define PH_OPTIONS_TRAY_ICON_GROUP_NOTIFICATIONS 1
 #define PH_OPTIONS_TRAY_ICON_GROUP_TRAY_ICONS 2
 
+static const struct
+{
+    INT Id;
+    PCWSTR Name;
+    BOOLEAN RequiresRestart;
+} TrayOptions[] =
+{
+    { IDC_TRAYICON_LAZYSTART, SETTING_ICON_TRAY_LAZY_START_DELAY, TRUE },
+    { IDC_TRAYICON_PERSISTLAYOUT, SETTING_ICON_TRAY_PERSIST_GUID_ENABLED, TRUE },
+    { IDC_TRAYICON_TRANSPARENTICONS, SETTING_ICON_TRANSPARENCY_ENABLED, TRUE },
+    { IDC_TRAYICON_SINGLECLICK, SETTING_ICON_SINGLE_CLICK, FALSE },
+    { IDC_TRAYICON_TOGGLE, SETTING_ICON_TOGGLES_VISIBILITY, FALSE }
+};
+
+// The modeless page may stay open while the user changes a different option
+// from the tray or the View menu. Update only the affected controls.
+VOID PhOptionsUpdateTraySetting(
+    _In_ PCWSTR Name,
+    _In_ ULONG ChangedBits
+    )
+{
+    if (!TrayOptionsWindow)
+        return;
+
+    if (PhEqualStringZ(Name, SETTING_ICON_NOTIFY_MASK, TRUE))
+    {
+        HWND list = GetDlgItem(TrayOptionsWindow, IDC_TRAYICON_ICONLIST);
+        ULONG mask = PhGetIntegerSetting(SETTING_ICON_NOTIFY_MASK);
+
+        for (ULONG i = 0; i < RTL_NUMBER_OF(TrayIconNotifyItems); i++)
+        {
+            INT index;
+
+            if (!(ChangedBits & TrayIconNotifyItems[i].Bit))
+                continue;
+
+            index = PhFindListViewItemByParam(list, INT_ERROR, &TrayIconNotifyItems[i]);
+            if (index != INT_ERROR)
+                ListView_SetCheckState(list, index, !!(mask & TrayIconNotifyItems[i].Bit));
+        }
+        return;
+    }
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(TrayOptions); i++)
+    {
+        if (PhEqualStringZ(Name, TrayOptions[i].Name, TRUE))
+        {
+            SetDlgItemCheckForSetting(TrayOptionsWindow, TrayOptions[i].Id, TrayOptions[i].Name);
+            break;
+        }
+    }
+}
+
+VOID PhOptionsUpdateTrayIcon(
+    _In_ PPH_NF_ICON Icon
+    )
+{
+    HWND list;
+    INT index;
+
+    if (!TrayOptionsWindow)
+        return;
+
+    list = GetDlgItem(TrayOptionsWindow, IDC_TRAYICON_ICONLIST);
+    index = PhFindListViewItemByParam(list, INT_ERROR, Icon);
+    if (index != INT_ERROR)
+        ListView_SetCheckState(list, index, !!(Icon->Flags & PH_NF_ICON_ENABLED));
+}
+
 INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
@@ -4378,7 +4406,6 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
 {
     static PH_LAYOUT_MANAGER LayoutManager;
     static HWND IconListViewHandle;
-    static BOOLEAN RestartRequired;
 
     switch (uMsg)
     {
@@ -4386,12 +4413,9 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
         {
             ULONG notifyMask;
 
-            RestartRequired = FALSE;
-
-            Button_SetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_LAZYSTART), PhGetIntegerSetting(SETTING_ICON_TRAY_LAZY_START_DELAY) ? BST_CHECKED : BST_UNCHECKED);
-            Button_SetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_PERSISTLAYOUT), PhGetIntegerSetting(SETTING_ICON_TRAY_PERSIST_GUID_ENABLED) ? BST_CHECKED : BST_UNCHECKED);
-            Button_SetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_TRANSPARENTICONS), PhGetIntegerSetting(SETTING_ICON_TRANSPARENCY_ENABLED) ? BST_CHECKED : BST_UNCHECKED);
-            Button_SetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_SINGLECLICK), PhGetIntegerSetting(SETTING_ICON_SINGLE_CLICK) ? BST_CHECKED : BST_UNCHECKED);
+            TrayOptionsWindow = hwndDlg;
+            for (ULONG i = 0; i < RTL_NUMBER_OF(TrayOptions); i++)
+                SetDlgItemCheckForSetting(hwndDlg, TrayOptions[i].Id, TrayOptions[i].Name);
 
             notifyMask = PhGetIntegerSetting(SETTING_ICON_NOTIFY_MASK);
 
@@ -4444,45 +4468,43 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
             PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_TRAYICON_PERSISTLAYOUT), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
             PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_TRAYICON_TRANSPARENTICONS), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
             PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_TRAYICON_SINGLECLICK), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
-            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_TRAYICON_RESETLAYOUT), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_TRAYICON_TOGGLE), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_TRAYICON_RESETLAYOUT), NULL, PH_ANCHOR_BOTTOM | PH_ANCHOR_LEFT);
             PhAddLayoutItem(&LayoutManager, IconListViewHandle, NULL, PH_ANCHOR_ALL);
         }
         break;
     case WM_DESTROY:
         {
             EXTERN_C BOOLEAN PhNfTransparencyEnabled;
-            BOOLEAN lazyStart;
-            BOOLEAN persistLayout;
-            BOOLEAN transparentIcons;
-            ULONG notifyMask;
+            BOOLEAN iconsChanged = FALSE;
+            ULONG notifyMask = PhGetIntegerSetting(SETTING_ICON_NOTIFY_MASK);
 
-            lazyStart = Button_GetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_LAZYSTART)) == BST_CHECKED;
-            persistLayout = Button_GetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_PERSISTLAYOUT)) == BST_CHECKED;
-            transparentIcons = Button_GetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_TRANSPARENTICONS)) == BST_CHECKED;
+            TrayOptionsWindow = NULL;
+            for (ULONG i = 0; i < RTL_NUMBER_OF(TrayOptions); i++)
+            {
+                BOOLEAN checked = Button_GetCheck(GetDlgItem(hwndDlg, TrayOptions[i].Id)) == BST_CHECKED;
 
-            if (lazyStart != !!PhGetIntegerSetting(SETTING_ICON_TRAY_LAZY_START_DELAY))
-                RestartRequired = TRUE;
-            if (persistLayout != !!PhGetIntegerSetting(SETTING_ICON_TRAY_PERSIST_GUID_ENABLED))
-                RestartRequired = TRUE;
-            if (transparentIcons != !!PhGetIntegerSetting(SETTING_ICON_TRANSPARENCY_ENABLED))
-                RestartRequired = TRUE;
+                if (checked == !!PhGetIntegerSetting(TrayOptions[i].Name))
+                    continue;
 
-            PhSetIntegerSetting(SETTING_ICON_TRAY_LAZY_START_DELAY, lazyStart);
-            PhSetIntegerSetting(SETTING_ICON_TRAY_PERSIST_GUID_ENABLED, persistLayout);
-            PhSetIntegerSetting(SETTING_ICON_TRANSPARENCY_ENABLED, transparentIcons);
-            PhSetIntegerSetting(SETTING_ICON_SINGLE_CLICK, Button_GetCheck(GetDlgItem(hwndDlg, IDC_TRAYICON_SINGLECLICK)) == BST_CHECKED);
-
-            PhNfTransparencyEnabled = transparentIcons;
-
-            notifyMask = 0;
+                PhSetIntegerSetting(TrayOptions[i].Name, checked);
+                if (TrayOptions[i].RequiresRestart)
+                    RestartRequired = TRUE;
+            }
+            PhNfTransparencyEnabled = !!PhGetIntegerSetting(SETTING_ICON_TRANSPARENCY_ENABLED);
 
             for (ULONG i = 0; i < RTL_NUMBER_OF(TrayIconNotifyItems); i++)
             {
                 INT index;
 
                 index = PhFindListViewItemByParam(IconListViewHandle, INT_ERROR, &TrayIconNotifyItems[i]);
-                if (index != INT_ERROR && ListView_GetCheckState(IconListViewHandle, index))
-                    notifyMask |= TrayIconNotifyItems[i].Bit;
+                if (index == INT_ERROR)
+                    continue;
+
+                if (ListView_GetCheckState(IconListViewHandle, index))
+                    SetFlag(notifyMask, TrayIconNotifyItems[i].Bit);
+                else
+                    ClearFlag(notifyMask, TrayIconNotifyItems[i].Bit);
             }
 
             PhSetIntegerSetting(SETTING_ICON_NOTIFY_MASK, notifyMask);
@@ -4495,13 +4517,19 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
 
                 index = PhFindListViewItemByParam(IconListViewHandle, INT_ERROR, icon);
                 if (index != INT_ERROR)
-                    PhNfSetVisibleIcon(icon, !!ListView_GetCheckState(IconListViewHandle, index));
+                {
+                    BOOLEAN visible = !!ListView_GetCheckState(IconListViewHandle, index);
+
+                    if (visible != !!(icon->Flags & PH_NF_ICON_ENABLED))
+                    {
+                        PhNfSetVisibleIcon(icon, visible);
+                        iconsChanged = TRUE;
+                    }
+                }
             }
 
-            PhNfSaveSettings();
-
-            if (RestartRequired)
-                PhShowOptionsRestartRequired(hwndDlg);
+            if (iconsChanged)
+                PhNfSaveSettings();
 
             PhDeleteLayoutManager(&LayoutManager);
         }
@@ -4546,7 +4574,7 @@ INT_PTR CALLBACK PhpOptionsTrayIconDlgProc(
     return FALSE;
 }
 
-INT_PTR CALLBACK PhpOptionsThemesDlgProc(
+INT_PTR CALLBACK PhpOptionsToolsDlgProc(
     _In_ HWND hwndDlg,
     _In_ UINT uMsg,
     _In_ WPARAM wParam,
@@ -4559,40 +4587,59 @@ INT_PTR CALLBACK PhpOptionsThemesDlgProc(
     {
     case WM_INITDIALOG:
         {
-            HWND comboHandle;
-
             PhInitializeLayoutManager(&LayoutManager, hwndDlg);
-            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_ENABLETHEME), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
-            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_THEMEMODE), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
-
-            SetDlgItemCheckForSetting(hwndDlg, IDC_ENABLETHEME, SETTING_ENABLE_THEME_SUPPORT);
-
-            comboHandle = GetDlgItem(hwndDlg, IDC_THEMEMODE);
-            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Automatic"));
-            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Light"));
-            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Dark"));
-            ComboBox_AddString(comboHandle, PhLocalizeStringContext(L"theme-mode", L"Custom"));
-            ComboBox_SetCurSel(comboHandle, PhGetIntegerSetting(SETTING_THEME_MODE));
-            EnableWindow(comboHandle, PhGetIntegerSetting(SETTING_ENABLE_THEME_SUPPORT) != 0);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_TASK_MANAGER_GROUP), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_DEFSTATE), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_SEARCHENGINE), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_PEVIEWER), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&LayoutManager, GetDlgItem(hwndDlg, IDC_DBGHELPSEARCHPATH), NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhSetDialogItemText(hwndDlg, IDC_SEARCHENGINE, PhaGetStringSetting(SETTING_SEARCH_ENGINE)->Buffer);
+            PhSetDialogItemText(hwndDlg, IDC_PEVIEWER, PhaGetStringSetting(SETTING_PROGRAM_INSPECT_EXECUTABLES)->Buffer);
+            PhSetDialogItemText(hwndDlg, IDC_DBGHELPSEARCHPATH, PhaGetStringSetting(SETTING_DBGHELP_SEARCH_PATH)->Buffer);
+            PhpRefreshTaskManagerState(hwndDlg);
         }
         break;
     case WM_DESTROY:
         {
+            if (Edit_GetModify(GetDlgItem(hwndDlg, IDC_SEARCHENGINE)))
+                PhSetStringSetting2(SETTING_SEARCH_ENGINE, &PhaGetDlgItemText(hwndDlg, IDC_SEARCHENGINE)->sr);
+            if (Edit_GetModify(GetDlgItem(hwndDlg, IDC_PEVIEWER)))
+                PhSetStringSetting2(SETTING_PROGRAM_INSPECT_EXECUTABLES, &PhaGetDlgItemText(hwndDlg, IDC_PEVIEWER)->sr);
+            if (Edit_GetModify(GetDlgItem(hwndDlg, IDC_DBGHELPSEARCHPATH)) &&
+                !PhEqualString(PhaGetDlgItemText(hwndDlg, IDC_DBGHELPSEARCHPATH), PhaGetStringSetting(SETTING_DBGHELP_SEARCH_PATH), TRUE))
+            {
+                PhSetStringSetting2(SETTING_DBGHELP_SEARCH_PATH, &PhaGetDlgItemText(hwndDlg, IDC_DBGHELPSEARCHPATH)->sr);
+                RestartRequired = TRUE;
+            }
+
+            PhClearReference(&OldTaskMgrDebugger);
             PhDeleteLayoutManager(&LayoutManager);
         }
         break;
+    case WM_DPICHANGED_AFTERPARENT:
+        PhLayoutManagerUpdate(&LayoutManager, PhGetWindowDpi(hwndDlg));
+        PhLayoutManagerLayout(&LayoutManager);
+        break;
+    case WM_SIZE:
+        PhLayoutManagerLayout(&LayoutManager);
+        break;
     case WM_COMMAND:
+        switch (GET_WM_COMMAND_ID(wParam, lParam))
         {
-            if (GET_WM_COMMAND_ID(wParam, lParam) == IDC_ENABLETHEME && !ThemeListViewStateInitializing)
+        case IDC_REPLACETASKMANAGER:
             {
-                PhpApplyThemeSupportSetting(hwndDlg);
+                HWND button = GetDlgItem(hwndDlg, IDC_REPLACETASKMANAGER);
+
+                EnableWindow(button, FALSE);
+                if (!NT_SUCCESS(PhCreateThread2(PhpElevateAdvancedThreadStart, hwndDlg)))
+                    EnableWindow(button, TRUE);
             }
-            else if (GET_WM_COMMAND_ID(wParam, lParam) == IDC_THEMEMODE &&
-                GET_WM_COMMAND_CMD(wParam, lParam) == CBN_SELCHANGE && !ThemeListViewStateInitializing)
-            {
-                PhpApplyThemeModeSetting(hwndDlg);
-            }
+            break;
         }
+        break;
+    case WM_PH_CHILD_EXIT:
+        EnableWindow(GetDlgItem(hwndDlg, IDC_REPLACETASKMANAGER), TRUE);
+        PhpRefreshTaskManagerState(hwndDlg);
         break;
     }
 

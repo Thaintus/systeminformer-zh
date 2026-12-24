@@ -51,11 +51,10 @@ typedef void *HANDLE;
 typedef struct { LONG cx, cy; } SIZE;
 typedef struct { LONG X, Y; } PH_INTEGER_PAIR;
 typedef struct { PH_INTEGER_PAIR Pair; LONG Scale; } PH_SCALABLE_INTEGER_PAIR;
-typedef struct { LONG lfHeight; } LOGFONT;
+typedef struct { LONG lfHeight, lfWeight; } LOGFONT;
 typedef struct { LONG tmHeight, tmAveCharWidth; } TEXTMETRIC;
 typedef struct { LONG height; BOOLEAN deleted; } TEST_FONT, *HFONT;
 typedef struct { HFONT selected; } TEST_DC, *HDC;
-typedef struct { LONG WindowDpi; } PH_LAYOUT_MANAGER;
 typedef struct { LONG left, top, right, bottom; } RECT, *PRECT;
 typedef struct { ULONG cbSize; RECT rcMonitor, rcWork; } MONITORINFO;
 typedef enum { NoAdjustPinResult, ShowAdjustPinResult, HideAdjustPinResult } PH_MIP_ADJUST_PIN_RESULT;
@@ -87,6 +86,7 @@ typedef enum { NoAdjustPinResult, ShowAdjustPinResult, HideAdjustPinResult } PH_
 #define VK_CONTROL 17
 #define ID_PROCESS_GOTOPROCESS 1
 #define IDC_SECTION 10
+#define FW_SEMIBOLD 600
 #define SPI_GETICONTITLELOGFONT 31
 #define RDW_INVALIDATE 1
 #define RDW_ALLCHILDREN 128
@@ -124,7 +124,6 @@ static HFONT PhMipFloatingBallFont, PhMipFloatingBallTitleFont, PhMipFloatingBal
 static HFONT PhMipReadingFont, PhMipSymbolFont;
 static PH_SCALABLE_INTEGER_PAIR storedPanelPreference;
 static unsigned preferenceReads;
-static PH_LAYOUT_MANAGER PhMipLayoutManager;
 typedef struct
 {
     HWND ContainerWindowHandle, MiniInfoWindowHandle;
@@ -250,7 +249,6 @@ static void PhpMipSetQuickSectionFont(HFONT font)
 { assert(font && !font->deleted); quickSectionFont = font; }
 static BOOLEAN IsWindow(HWND window) { return window != NULL; }
 static BOOLEAN IsWindowVisible(HWND window) { return window != NULL && testWindowVisible; }
-static void PhLayoutManagerUpdate(PH_LAYOUT_MANAGER *manager, LONG dpi) { manager->WindowDpi = dpi; }
 static void PhMipLayout(void) { layoutCalls++; }
 static void PhpMipRefreshListAppearances(void) { appearanceCalls++; }
 static void RedrawWindow(HWND window, void *rect, void *region, ULONG flags)
@@ -790,7 +788,7 @@ static void FontCases(void)
 
     Reset();
     PhMipInitializeParameters();
-    LOGFONT privateFont = { -20 };
+    LOGFONT privateFont = { -20, FW_SEMIBOLD };
     PhMipFloatingBallFont = CreateFontIndirect(&privateFont);
     PhMipFloatingBallTitleFont = CreateFontIndirect(&privateFont);
     PhMipFloatingBallValueFont = CreateFontIndirect(&privateFont);
@@ -812,12 +810,13 @@ static void FontCases(void)
     assert(PhMipParametersFontDpi == 144 && CurrentParameters.FontHeight == 18);
     assert(sectionFont == CurrentParameters.MediumFont && attachedFont->deleted && attachedTitleFont->deleted);
     assert(attachedValueFont->deleted && !PhMipFloatingBallValueFont);
-    assert(readingFont->deleted && symbolFont->deleted && !PhMipReadingFont && !PhMipSymbolFont);
+    assert(readingFont->deleted && !PhMipReadingFont);
+    assert(!symbolFont->deleted && PhMipSymbolFont == symbolFont); // Shared with the tray toolbar.
     assert(!PhMipFloatingBallValueFontHeight && !PhMipFloatingBallValueLineHeight);
     assert(!PhMipFloatingBallTextBaselineOffset && !PhMipFloatingBallValueBaselineOffset);
     assert(!PhMipFloatingBallSizeMove && !PhMipFloatingBallResizeAxes);
     assert(panelRect.right - panelRect.left == 600 && panelRect.bottom - panelRect.top == 450);
-    assert(PhMipLayoutManager.WindowDpi == 144 && layoutCalls == 1 && appearanceCalls == 1);
+    assert(layoutCalls == 1 && appearanceCalls == 1);
 }
 
 static void RefreshCases(void)

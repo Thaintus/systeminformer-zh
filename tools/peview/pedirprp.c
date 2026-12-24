@@ -448,7 +448,7 @@ INT_PTR CALLBACK PvPeDirectoryDlgProc(
             TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &LoadingDirectoriesText, 0);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
-            PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&context->LayoutManager, context->SearchHandle, NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->TreeNewHandle, NULL, PH_ANCHOR_ALL);
 
             PhAcquireRundownProtection(&context->WorkerRundown);

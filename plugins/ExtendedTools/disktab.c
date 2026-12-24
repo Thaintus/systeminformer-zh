@@ -1459,7 +1459,7 @@ VOID EtHandleDiskCommand(
 
                     if (found)
                     {
-                        SystemInformer_SelectTabPage(0);
+                        SystemInformer_SelectTabPage(SystemInformer_GetTabIndex(0));
                         SystemInformer_SelectProcessNode(processNode);
                     }
                     else

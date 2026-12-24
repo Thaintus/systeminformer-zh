@@ -281,6 +281,7 @@ typedef struct _PH_PROCGENERAL_CONTEXT
 {
     HWND WindowHandle;
     HWND StartedLabelHandle;
+    HWND ButtonTips;
     PPH_STRING StartedText;
     PPH_STRING CurrentDirectory;
     BOOLEAN Enabled;
@@ -494,6 +495,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                 PhInitializeWindowTheme(hwndDlg, PhEnableThemeSupport);
 
             PphProcessGeneralDlgUpdateIcons(hwndDlg);
+            context->ButtonTips = PhpInitializeProcessButtonTips(hwndDlg);
 
             HWND fileGroupHandle = GetDlgItem(hwndDlg, IDC_FILE);
             PhSetWindowStyle(fileGroupHandle, WS_CLIPSIBLINGS, WS_CLIPSIBLINGS);
@@ -606,7 +608,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
 
             PhSetDialogItemText(hwndDlg, IDC_CMDLINE, PhpGetStringOrNa(processItem->CommandLine));
 
-            if (!processItem->CommandLine)
+            if (PhIsNullOrEmptyString(processItem->CommandLine))
                 EnableWindow(GetDlgItem(hwndDlg, IDC_VIEWCOMMANDLINE), FALSE);
 
             // Current Directory
@@ -739,6 +741,9 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
         {
             PhKillTimer(hwndDlg, PH_WINDOW_TIMER_DEFAULT);
 
+            if (context->ButtonTips)
+                DestroyWindow(context->ButtonTips);
+
             if (context->ProgramIcon)
             {
                 DestroyIcon(context->ProgramIcon);
@@ -785,10 +790,11 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                 PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_VIEWPARENTCONSOLE), dialogItem, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
                 PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_MITIGATION), dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
                 PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_VIEWMITIGATION), dialogItem, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
-                PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_INTEGRITY), dialogItem, PH_ANCHOR_RIGHT | PH_ANCHOR_TOP);
+                PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_PROCESSTYPETEXT), dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+                PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_INTEGRITY), dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP);
                 PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_TERMINATE), dialogItem, PH_ANCHOR_RIGHT | PH_ANCHOR_TOP);
-                PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_PERMISSIONS), dialogItem, PH_ANCHOR_RIGHT | PH_ANCHOR_TOP);
-                PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_PROCESS), dialogItem, PH_ANCHOR_ALL);
+                PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_PERMISSIONS), dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP);
+                PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_PROCESS), dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
                 PhEndPropPageLayout(hwndDlg, propPageContext);
             }
         }
@@ -848,40 +854,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                 }
                 break;
             case IDC_VIEWCOMMANDLINE:
-                {
-                    if (processItem->CommandLine)
-                    {
-                        PPH_STRING commandLineString;
-                        PPH_LIST commandLineList;
-
-                        if (commandLineList = PhCommandLineToList(PhGetString(processItem->CommandLine)))
-                        {
-                            PH_STRING_BUILDER sb;
-
-                            PhInitializeStringBuilder(&sb, 260);
-
-                            for (ULONG i = 0; i < commandLineList->Count; i++)
-                            {
-                                PhAppendFormatStringBuilder(&sb, L"[%d] %s\r\n\r\n", i, PhGetString(commandLineList->Items[i]));
-                            }
-
-                            PhAppendFormatStringBuilder(&sb, L"[FULL] %s\r\n", PhGetString(processItem->CommandLine));
-
-                            commandLineString = PhFinalStringBuilderString(&sb);
-
-                            PhDereferenceObjects(commandLineList->Items, commandLineList->Count);
-                            PhDereferenceObject(commandLineList);
-                        }
-                        else
-                        {
-                            commandLineString = PhReferenceObject(processItem->CommandLine);
-                        }
-
-                        PhShowInformationDialog(hwndDlg, PhGetString(commandLineString), 0);
-
-                        PhDereferenceObject(commandLineString);
-                    }
-                }
+                PhpShowProcessCommandLine(hwndDlg, processItem->CommandLine);
                 break;
             case IDC_VIEWPARENTPROCESS:
                 {
@@ -1080,6 +1053,14 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
 
             switch (header->code)
             {
+            case TTN_GETDISPINFO:
+                if (header->hwndFrom == context->ButtonTips)
+                {
+                    LPNMTTDISPINFO tip = (LPNMTTDISPINFO)header;
+
+                    GetWindowText((HWND)header->idFrom, tip->szText, RTL_NUMBER_OF(tip->szText));
+                }
+                break;
             case PSN_SETACTIVE:
                 context->Enabled = TRUE;
                 break;
