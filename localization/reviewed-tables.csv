@@ -132,19 +132,19 @@ SystemInformer/devprv.c,3598,device power flag display copy,connected-at-display
 SystemInformer/devprv.c,3599,device power flag display copy,connected-at-display,Wake from D2,从 D2 唤醒
 SystemInformer/devprv.c,3600,device power flag display copy,connected-at-display,Wake from D3,从 D3 唤醒
 SystemInformer/devprv.c,3601,device power flag display copy,connected-at-display,Warm eject,温态弹出
-"phlib/symprv.c","3934","DIA attribute display branch","connected-at-display","Stripped, ","已剥离, "
-"phlib/symprv.c","3939","DIA attribute display branch","connected-at-display","Static, ","静态, "
-"phlib/symprv.c","3944","DIA attribute display branch","connected-at-display","Inline, ","内联, "
-"phlib/symprv.c","3949","DIA attribute display branch","connected-at-display","Hotpatchable, ","支持热补丁, "
-"phlib/symprv.c","3954","DIA attribute display branch","connected-at-display","Has Alloca, ","使用 Alloca, "
-"phlib/symprv.c","3959","DIA attribute display branch","connected-at-display","Has Inline ASM, ","包含内联汇编, "
-"phlib/symprv.c","3964","DIA attribute display branch","connected-at-display","Has SetJump, ","使用 SetJump, "
-"phlib/symprv.c","3969","DIA attribute display branch","connected-at-display","Has LongJump, ","使用 LongJump, "
-"phlib/symprv.c","3974","DIA attribute display branch","connected-at-display","Has SEH, ","包含 SEH, "
-"phlib/symprv.c","3979","DIA attribute display branch","connected-at-display","Has SecurityChecks, ","包含安全检查, "
-"phlib/symprv.c","3984","DIA attribute display branch","connected-at-display","Has CFG, ","包含 CFG, "
-"phlib/symprv.c","3989","DIA attribute display branch","connected-at-display","OptimizedForSpeed, ","针对速度优化, "
-"phlib/symprv.c","3999","DIA attribute display branch","connected-at-display","Has exception handler (0x%p), ","包含异常处理程序 (0x%p), "
+"phlib/symprv.c","3937","DIA attribute display branch","connected-at-display","Stripped, ","已剥离, "
+"phlib/symprv.c","3942","DIA attribute display branch","connected-at-display","Static, ","静态, "
+"phlib/symprv.c","3947","DIA attribute display branch","connected-at-display","Inline, ","内联, "
+"phlib/symprv.c","3952","DIA attribute display branch","connected-at-display","Hotpatchable, ","支持热补丁, "
+"phlib/symprv.c","3957","DIA attribute display branch","connected-at-display","Has Alloca, ","使用 Alloca, "
+"phlib/symprv.c","3962","DIA attribute display branch","connected-at-display","Has Inline ASM, ","包含内联汇编, "
+"phlib/symprv.c","3967","DIA attribute display branch","connected-at-display","Has SetJump, ","使用 SetJump, "
+"phlib/symprv.c","3972","DIA attribute display branch","connected-at-display","Has LongJump, ","使用 LongJump, "
+"phlib/symprv.c","3977","DIA attribute display branch","connected-at-display","Has SEH, ","包含 SEH, "
+"phlib/symprv.c","3982","DIA attribute display branch","connected-at-display","Has SecurityChecks, ","包含安全检查, "
+"phlib/symprv.c","3987","DIA attribute display branch","connected-at-display","Has CFG, ","包含 CFG, "
+"phlib/symprv.c","3992","DIA attribute display branch","connected-at-display","OptimizedForSpeed, ","针对速度优化, "
+"phlib/symprv.c","4002","DIA attribute display branch","connected-at-display","Has exception handler (0x%p), ","包含异常处理程序 (0x%p), "
 plugins/ExtendedTools/pwrgrid.c,285,power forecast relative time,connected-at-display,in moments,即将到来
 plugins/ExtendedTools/pwrgrid.c,285,power forecast relative time,connected-at-display,just now,刚刚
 plugins/ExtendedTools/pwrgrid.c,291,power forecast relative time,connected-at-display,in %u h %u m %u s,%u 小时 %u 分 %u 秒后
@@ -277,133 +277,133 @@ SystemInformer/thrdlist.c,2734,COM flag display copy,connected-at-display,ASTA-t
 SystemInformer/thrdlist.c,2735,COM flag display copy,connected-at-display,Detected user initialized,检测到用户初始化
 SystemInformer/thrdlist.c,2736,COM flag display copy,connected-at-display,Bridge STA,桥接 STA
 SystemInformer/thrdlist.c,2737,COM flag display copy,connected-at-display,NTA initializing,NTA 正在初始化
-SystemInformer/options.c,3949,COLOR_ITEM.name,connected-at-display,Own processes,当前用户进程
-SystemInformer/options.c,3949,COLOR_ITEM.description,connected-at-display,Processes running under the same user account as System Informer.,与 System Informer 使用同一用户账户运行的进程。
-SystemInformer/options.c,3950,COLOR_ITEM.name,connected-at-display,System processes,系统进程
-SystemInformer/options.c,3950,COLOR_ITEM.description,connected-at-display,Processes running under the NT AUTHORITY\SYSTEM user account.,以 NT AUTHORITY\SYSTEM 用户账户运行的进程。
-SystemInformer/options.c,3951,COLOR_ITEM.name,connected-at-display,Service processes,服务进程
-SystemInformer/options.c,3951,COLOR_ITEM.description,connected-at-display,Processes which host one or more services.,承载一个或多个服务的进程。
-SystemInformer/options.c,3952,COLOR_ITEM.name,connected-at-display,Background processes,后台进程
-SystemInformer/options.c,3952,COLOR_ITEM.description,connected-at-display,Processes with a background scheduling priority.,具有后台调度优先级的进程。
-SystemInformer/options.c,3953,COLOR_ITEM.name,connected-at-display,Job processes,作业进程
-SystemInformer/options.c,3953,COLOR_ITEM.description,connected-at-display,Processes associated with a job.,与作业关联的进程。
-SystemInformer/options.c,3955,COLOR_ITEM.name,connected-at-display,32-bit processes,32 位进程
-SystemInformer/options.c,3955,COLOR_ITEM.description,connected-at-display,"Processes running under WOW64, i.e. 32-bit.",在 WOW64 下运行的 32 位进程。
-SystemInformer/options.c,3957,COLOR_ITEM.name,connected-at-display,Debugged processes,被调试的进程
-SystemInformer/options.c,3957,COLOR_ITEM.description,connected-at-display,Processes that are currently being debugged.,当前正在被调试的进程。
-SystemInformer/options.c,3958,COLOR_ITEM.name,connected-at-display,Elevated processes,已提升权限的进程
-SystemInformer/options.c,3958,COLOR_ITEM.description,connected-at-display,Processes with full privileges on a system with UAC enabled.,在启用 UAC 的系统上具有完整权限的进程。
-SystemInformer/options.c,3959,COLOR_ITEM.name,connected-at-display,UIAccess processes,UIAccess 进程
-SystemInformer/options.c,3959,COLOR_ITEM.description,connected-at-display,Processes with UIAccess privileges.,具有 UIAccess 权限的进程。
-SystemInformer/options.c,3960,COLOR_ITEM.name,connected-at-display,Pico processes,Pico 进程
-SystemInformer/options.c,3960,COLOR_ITEM.description,connected-at-display,Processes that belong to the Windows subsystem for Linux.,属于适用于 Linux 的 Windows 子系统的进程。
-SystemInformer/options.c,3961,COLOR_ITEM.name,connected-at-display,Immersive processes and DLLs,沉浸式进程和 DLL
-SystemInformer/options.c,3961,COLOR_ITEM.description,connected-at-display,Processes and DLLs that belong to a Modern UI app.,属于 Modern UI 应用的进程和 DLL。
-SystemInformer/options.c,3962,COLOR_ITEM.name,connected-at-display,Suspended processes and threads,已挂起的进程和线程
-SystemInformer/options.c,3962,COLOR_ITEM.description,connected-at-display,Processes and threads that are suspended from execution.,已暂停执行的进程和线程。
-SystemInformer/options.c,3963,COLOR_ITEM.name,connected-at-display,Partially suspended processes and threads,部分挂起的进程和线程
-SystemInformer/options.c,3963,COLOR_ITEM.description,connected-at-display,Processes and threads that are partially suspended from execution.,部分暂停执行的进程和线程。
-SystemInformer/options.c,3964,COLOR_ITEM.name,connected-at-display,.NET processes and DLLs,.NET 进程和 DLL
-SystemInformer/options.c,3964,COLOR_ITEM.description,connected-at-display,.NET (i.e. managed) processes and DLLs.,.NET（托管）进程和 DLL。
-SystemInformer/options.c,3965,COLOR_ITEM.name,connected-at-display,Packed processes,加壳进程
-SystemInformer/options.c,3965,COLOR_ITEM.description,connected-at-display,"Executables are sometimes ""packed"" to reduce their size.",某些可执行文件会通过“加壳”缩小体积。
-SystemInformer/options.c,3966,COLOR_ITEM.name,connected-at-display,Low process image coherency,进程映像一致性低
-SystemInformer/options.c,3966,COLOR_ITEM.description,connected-at-display,The image file backing the process has low coherency when compared to the mapped image.,进程对应的映像文件与已映射映像相比一致性较低。
-SystemInformer/options.c,3967,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
-SystemInformer/options.c,3967,COLOR_ITEM.description,connected-at-display,Threads that have made at least one GUI-related system call.,至少执行过一次图形界面相关系统调用的线程。
-SystemInformer/options.c,3968,COLOR_ITEM.name,connected-at-display,Suspended,已挂起
-SystemInformer/options.c,3968,COLOR_ITEM.description,connected-at-display,Highlight suspended threads in the Threads list.,在线程列表中高亮已挂起线程。
-SystemInformer/options.c,3969,COLOR_ITEM.name,connected-at-display,Delay execution,延迟执行
-SystemInformer/options.c,3969,COLOR_ITEM.description,connected-at-display,Highlight delay-execution waits in the Threads list.,在线程列表中高亮延迟执行等待。
-SystemInformer/options.c,3970,COLOR_ITEM.name,connected-at-display,User request,用户请求
-SystemInformer/options.c,3970,COLOR_ITEM.description,connected-at-display,Highlight user-request waits in the Threads list.,在线程列表中高亮用户请求等待。
-SystemInformer/options.c,3971,COLOR_ITEM.name,connected-at-display,Alert by thread ID,按线程 ID 警报
-SystemInformer/options.c,3971,COLOR_ITEM.description,connected-at-display,Highlight alert-by-thread-ID waits in the Threads list.,在线程列表中高亮按线程 ID 警报等待。
-SystemInformer/options.c,3972,COLOR_ITEM.name,connected-at-display,Queue,队列
-SystemInformer/options.c,3972,COLOR_ITEM.description,connected-at-display,Highlight queue waits in the Threads list.,在线程列表中高亮队列等待。
-SystemInformer/options.c,3973,COLOR_ITEM.name,connected-at-display,Executive,执行体
-SystemInformer/options.c,3973,COLOR_ITEM.description,connected-at-display,Highlight executive waits in the Threads list.,在线程列表中高亮执行体等待。
-SystemInformer/options.c,3974,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
-SystemInformer/options.c,3974,COLOR_ITEM.description,connected-at-display,Highlight GUI threads in the Threads list.,在线程列表中高亮图形界面线程。
-SystemInformer/options.c,3975,COLOR_ITEM.name,connected-at-display,Unknown process,未知进程
-SystemInformer/options.c,3975,COLOR_ITEM.description,connected-at-display,Highlight network items whose owning process is unknown.,高亮所属进程未知的网络项目。
-SystemInformer/options.c,3976,COLOR_ITEM.name,connected-at-display,Subsystem process,子系统进程
-SystemInformer/options.c,3976,COLOR_ITEM.description,connected-at-display,Highlight network items owned by subsystem processes.,高亮子系统进程拥有的网络项目。
-SystemInformer/options.c,3977,COLOR_ITEM.name,connected-at-display,Process environment,进程环境变量
-SystemInformer/options.c,3977,COLOR_ITEM.description,connected-at-display,Highlight process environment variables in the Environment page.,在环境页面中高亮进程环境变量。
-SystemInformer/options.c,3978,COLOR_ITEM.name,connected-at-display,User environment,用户环境变量
-SystemInformer/options.c,3978,COLOR_ITEM.description,connected-at-display,Highlight user environment variables in the Environment page.,在环境页面中高亮用户环境变量。
-SystemInformer/options.c,3979,COLOR_ITEM.name,connected-at-display,System environment,系统环境变量
-SystemInformer/options.c,3979,COLOR_ITEM.description,connected-at-display,Highlight system environment variables in the Environment page.,在环境页面中高亮系统环境变量。
-SystemInformer/options.c,3980,COLOR_ITEM.name,connected-at-display,CMD variables,CMD 变量
-SystemInformer/options.c,3980,COLOR_ITEM.description,connected-at-display,Highlight CMD-style environment variables in the Environment page.,在环境页面中高亮 CMD 风格的环境变量。
-SystemInformer/options.c,3981,COLOR_ITEM.name,connected-at-display,Default namespace,默认命名空间
-SystemInformer/options.c,3981,COLOR_ITEM.description,connected-at-display,Highlight providers in the default WMI namespace.,高亮默认 WMI 命名空间中的提供程序。
-SystemInformer/options.c,3982,COLOR_ITEM.name,connected-at-display,Enabled by default,默认启用
-SystemInformer/options.c,3982,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled by default.,默认启用的令牌组或特权。
-SystemInformer/options.c,3983,COLOR_ITEM.name,connected-at-display,Enabled,已启用
-SystemInformer/options.c,3983,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled.,已启用的令牌组或特权。
-SystemInformer/options.c,3984,COLOR_ITEM.name,connected-at-display,Disabled by default,默认禁用
-SystemInformer/options.c,3984,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled but enabled by default.,当前禁用但默认启用的令牌组或特权。
-SystemInformer/options.c,3985,COLOR_ITEM.name,connected-at-display,Disabled,已禁用
-SystemInformer/options.c,3985,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled.,已禁用的令牌组或特权。
-SystemInformer/options.c,3986,COLOR_ITEM.name,connected-at-display,Removed privilege,已移除特权
-SystemInformer/options.c,3986,COLOR_ITEM.description,connected-at-display,Token privileges that have been removed.,已移除的令牌特权。
-SystemInformer/options.c,3987,COLOR_ITEM.name,connected-at-display,Elevated,已提升权限
-SystemInformer/options.c,3987,COLOR_ITEM.description,connected-at-display,Token groups or privileges that cause the token to report as elevated.,使令牌报告为已提升权限的组或特权。
-SystemInformer/options.c,3988,COLOR_ITEM.name,connected-at-display,Dangerous flag,危险标志
-SystemInformer/options.c,3988,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are enabled.,令牌中已启用的危险标志。
-SystemInformer/options.c,3989,COLOR_ITEM.name,connected-at-display,Normal flag,正常标志
-SystemInformer/options.c,3989,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are disabled.,令牌中已禁用的危险标志。
-SystemInformer/options.c,3990,COLOR_ITEM.name,connected-at-display,Private pages,私有页面
-SystemInformer/options.c,3990,COLOR_ITEM.description,connected-at-display,Highlight private pages in the Memory list.,在内存列表中高亮私有页面。
-SystemInformer/options.c,3991,COLOR_ITEM.name,connected-at-display,System pages,系统页面
-SystemInformer/options.c,3991,COLOR_ITEM.description,connected-at-display,Highlight system image pages in the Memory list.,在内存列表中高亮系统映像页面。
-SystemInformer/options.c,3992,COLOR_ITEM.name,connected-at-display,CFG pages,CFG 页面
-SystemInformer/options.c,3992,COLOR_ITEM.description,connected-at-display,Highlight CFG bitmap pages in the Memory list.,在内存列表中高亮 CFG 位图页面。
-SystemInformer/options.c,3993,COLOR_ITEM.name,connected-at-display,Execute pages,可执行页面
-SystemInformer/options.c,3993,COLOR_ITEM.description,connected-at-display,Highlight executable pages in the Memory list.,在内存列表中高亮可执行页面。
-SystemInformer/options.c,3994,COLOR_ITEM.name,connected-at-display,Untrusted modules,不可信模块
-SystemInformer/options.c,3994,COLOR_ITEM.description,connected-at-display,Modules that are not digitally signed or otherwise untrusted.,没有数字签名或因其他原因不可信的模块。
-SystemInformer/options.c,3995,COLOR_ITEM.name,connected-at-display,Low image coherency,映像一致性低
-SystemInformer/options.c,3995,COLOR_ITEM.description,connected-at-display,Modules whose backing image file has low coherency.,对应映像文件一致性较低的模块。
-SystemInformer/options.c,3996,COLOR_ITEM.name,connected-at-display,.NET modules,.NET 模块
-SystemInformer/options.c,3996,COLOR_ITEM.description,connected-at-display,Modules that contain managed .NET code.,包含托管 .NET 代码的模块。
-SystemInformer/options.c,3997,COLOR_ITEM.name,connected-at-display,Immersive modules,沉浸式模块
-SystemInformer/options.c,3997,COLOR_ITEM.description,connected-at-display,Modules associated with app-container or immersive applications.,与应用容器或沉浸式应用关联的模块。
-SystemInformer/options.c,3998,COLOR_ITEM.name,connected-at-display,Relocated modules,已重定位模块
-SystemInformer/options.c,3998,COLOR_ITEM.description,connected-at-display,Modules that were not loaded at their preferred image base.,未加载到首选映像基址的模块。
-SystemInformer/options.c,3999,COLOR_ITEM.name,connected-at-display,Known DLLs,已知 DLL
-SystemInformer/options.c,3999,COLOR_ITEM.description,connected-at-display,Modules loaded from the KnownDLLs image set.,从 KnownDLLs 映像集合加载的模块。
-SystemInformer/options.c,4000,COLOR_ITEM.name,connected-at-display,Native modules,原生模块
-SystemInformer/options.c,4000,COLOR_ITEM.description,connected-at-display,"Standard loaded native modules, including trusted Microsoft modules.",标准的已加载原生模块，包括可信的 Microsoft 模块。
-SystemInformer/options.c,4001,COLOR_ITEM.name,connected-at-display,Mapped modules,映射模块
-SystemInformer/options.c,4001,COLOR_ITEM.description,connected-at-display,"Mapped files, mapped images, and enclave modules.",映射文件、映射映像和安全区模块。
-SystemInformer/options.c,4002,COLOR_ITEM.name,connected-at-display,Relocated DLLs,已重定位 DLL
-SystemInformer/options.c,4002,COLOR_ITEM.description,connected-at-display,DLLs that were not loaded at their preferred image bases.,未加载到首选映像基址的 DLL。
-SystemInformer/options.c,4003,COLOR_ITEM.name,connected-at-display,Protected handles,受保护句柄
-SystemInformer/options.c,4003,COLOR_ITEM.description,connected-at-display,Handles that are protected from being closed.,受到关闭保护的句柄。
-SystemInformer/options.c,4004,COLOR_ITEM.name,connected-at-display,Protected processes,受保护进程
-SystemInformer/options.c,4004,COLOR_ITEM.description,connected-at-display,Processes with built-in protection levels.,具有内置保护级别的进程。
-SystemInformer/options.c,4005,COLOR_ITEM.name,connected-at-display,Inheritable handles,可继承句柄
-SystemInformer/options.c,4005,COLOR_ITEM.description,connected-at-display,Handles that can be inherited by child processes.,可由子进程继承的句柄。
-SystemInformer/options.c,4006,COLOR_ITEM.name,connected-at-display,Filtered processes,受筛选进程
-SystemInformer/options.c,4006,COLOR_ITEM.description,connected-at-display,Processes that are protected by handle object callbacks.,受句柄对象回调保护的进程。
-SystemInformer/options.c,4007,COLOR_ITEM.name,connected-at-display,Untrusted DLLs and Services,不可信 DLL 和服务
-SystemInformer/options.c,4007,COLOR_ITEM.description,connected-at-display,Services and DLLs which are not digitally signed.,没有数字签名的服务和 DLL。
-SystemInformer/options.c,4008,COLOR_ITEM.name,connected-at-display,Disabled Services,已禁用服务
-SystemInformer/options.c,4008,COLOR_ITEM.description,connected-at-display,Services which have been disabled.,已禁用的服务。
-SystemInformer/options.c,4010,COLOR_ITEM.name,connected-at-display,Power efficiency,能效
-SystemInformer/options.c,4010,COLOR_ITEM.description,connected-at-display,Processes and threads with power efficiency.,使用能效模式的进程和线程。
-SystemInformer/options.c,4359,TrayIconNotifyItems,connected-at-display,New processes,新建进程
-SystemInformer/options.c,4360,TrayIconNotifyItems,connected-at-display,Terminated processes,已终止进程
-SystemInformer/options.c,4361,TrayIconNotifyItems,connected-at-display,New services,新建服务
-SystemInformer/options.c,4362,TrayIconNotifyItems,connected-at-display,Started services,已启动服务
-SystemInformer/options.c,4363,TrayIconNotifyItems,connected-at-display,Stopped services,已停止服务
-SystemInformer/options.c,4364,TrayIconNotifyItems,connected-at-display,Deleted services,已删除服务
-SystemInformer/options.c,4365,TrayIconNotifyItems,connected-at-display,Modified services,已修改服务
-SystemInformer/options.c,4366,TrayIconNotifyItems,connected-at-display,Arrived devices,已连接设备
-SystemInformer/options.c,4367,TrayIconNotifyItems,connected-at-display,Removed devices,已移除设备
+SystemInformer/options.c,3948,COLOR_ITEM.name,connected-at-display,Own processes,当前用户进程
+SystemInformer/options.c,3948,COLOR_ITEM.description,connected-at-display,Processes running under the same user account as System Informer.,与 System Informer 使用同一用户账户运行的进程。
+SystemInformer/options.c,3949,COLOR_ITEM.name,connected-at-display,System processes,系统进程
+SystemInformer/options.c,3949,COLOR_ITEM.description,connected-at-display,Processes running under the NT AUTHORITY\SYSTEM user account.,以 NT AUTHORITY\SYSTEM 用户账户运行的进程。
+SystemInformer/options.c,3950,COLOR_ITEM.name,connected-at-display,Service processes,服务进程
+SystemInformer/options.c,3950,COLOR_ITEM.description,connected-at-display,Processes which host one or more services.,承载一个或多个服务的进程。
+SystemInformer/options.c,3951,COLOR_ITEM.name,connected-at-display,Background processes,后台进程
+SystemInformer/options.c,3951,COLOR_ITEM.description,connected-at-display,Processes with a background scheduling priority.,具有后台调度优先级的进程。
+SystemInformer/options.c,3952,COLOR_ITEM.name,connected-at-display,Job processes,作业进程
+SystemInformer/options.c,3952,COLOR_ITEM.description,connected-at-display,Processes associated with a job.,与作业关联的进程。
+SystemInformer/options.c,3954,COLOR_ITEM.name,connected-at-display,32-bit processes,32 位进程
+SystemInformer/options.c,3954,COLOR_ITEM.description,connected-at-display,"Processes running under WOW64, i.e. 32-bit.",在 WOW64 下运行的 32 位进程。
+SystemInformer/options.c,3956,COLOR_ITEM.name,connected-at-display,Debugged processes,被调试的进程
+SystemInformer/options.c,3956,COLOR_ITEM.description,connected-at-display,Processes that are currently being debugged.,当前正在被调试的进程。
+SystemInformer/options.c,3957,COLOR_ITEM.name,connected-at-display,Elevated processes,已提升权限的进程
+SystemInformer/options.c,3957,COLOR_ITEM.description,connected-at-display,Processes with full privileges on a system with UAC enabled.,在启用 UAC 的系统上具有完整权限的进程。
+SystemInformer/options.c,3958,COLOR_ITEM.name,connected-at-display,UIAccess processes,UIAccess 进程
+SystemInformer/options.c,3958,COLOR_ITEM.description,connected-at-display,Processes with UIAccess privileges.,具有 UIAccess 权限的进程。
+SystemInformer/options.c,3959,COLOR_ITEM.name,connected-at-display,Pico processes,Pico 进程
+SystemInformer/options.c,3959,COLOR_ITEM.description,connected-at-display,Processes that belong to the Windows subsystem for Linux.,属于适用于 Linux 的 Windows 子系统的进程。
+SystemInformer/options.c,3960,COLOR_ITEM.name,connected-at-display,Immersive processes and DLLs,沉浸式进程和 DLL
+SystemInformer/options.c,3960,COLOR_ITEM.description,connected-at-display,Processes and DLLs that belong to a Modern UI app.,属于 Modern UI 应用的进程和 DLL。
+SystemInformer/options.c,3961,COLOR_ITEM.name,connected-at-display,Suspended processes and threads,已挂起的进程和线程
+SystemInformer/options.c,3961,COLOR_ITEM.description,connected-at-display,Processes and threads that are suspended from execution.,已暂停执行的进程和线程。
+SystemInformer/options.c,3962,COLOR_ITEM.name,connected-at-display,Partially suspended processes and threads,部分挂起的进程和线程
+SystemInformer/options.c,3962,COLOR_ITEM.description,connected-at-display,Processes and threads that are partially suspended from execution.,部分暂停执行的进程和线程。
+SystemInformer/options.c,3963,COLOR_ITEM.name,connected-at-display,.NET processes and DLLs,.NET 进程和 DLL
+SystemInformer/options.c,3963,COLOR_ITEM.description,connected-at-display,.NET (i.e. managed) processes and DLLs.,.NET（托管）进程和 DLL。
+SystemInformer/options.c,3964,COLOR_ITEM.name,connected-at-display,Packed processes,加壳进程
+SystemInformer/options.c,3964,COLOR_ITEM.description,connected-at-display,"Executables are sometimes ""packed"" to reduce their size.",某些可执行文件会通过“加壳”缩小体积。
+SystemInformer/options.c,3965,COLOR_ITEM.name,connected-at-display,Low process image coherency,进程映像一致性低
+SystemInformer/options.c,3965,COLOR_ITEM.description,connected-at-display,The image file backing the process has low coherency when compared to the mapped image.,进程对应的映像文件与已映射映像相比一致性较低。
+SystemInformer/options.c,3966,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
+SystemInformer/options.c,3966,COLOR_ITEM.description,connected-at-display,Threads that have made at least one GUI-related system call.,至少执行过一次图形界面相关系统调用的线程。
+SystemInformer/options.c,3967,COLOR_ITEM.name,connected-at-display,Suspended,已挂起
+SystemInformer/options.c,3967,COLOR_ITEM.description,connected-at-display,Highlight suspended threads in the Threads list.,在线程列表中高亮已挂起线程。
+SystemInformer/options.c,3968,COLOR_ITEM.name,connected-at-display,Delay execution,延迟执行
+SystemInformer/options.c,3968,COLOR_ITEM.description,connected-at-display,Highlight delay-execution waits in the Threads list.,在线程列表中高亮延迟执行等待。
+SystemInformer/options.c,3969,COLOR_ITEM.name,connected-at-display,User request,用户请求
+SystemInformer/options.c,3969,COLOR_ITEM.description,connected-at-display,Highlight user-request waits in the Threads list.,在线程列表中高亮用户请求等待。
+SystemInformer/options.c,3970,COLOR_ITEM.name,connected-at-display,Alert by thread ID,按线程 ID 警报
+SystemInformer/options.c,3970,COLOR_ITEM.description,connected-at-display,Highlight alert-by-thread-ID waits in the Threads list.,在线程列表中高亮按线程 ID 警报等待。
+SystemInformer/options.c,3971,COLOR_ITEM.name,connected-at-display,Queue,队列
+SystemInformer/options.c,3971,COLOR_ITEM.description,connected-at-display,Highlight queue waits in the Threads list.,在线程列表中高亮队列等待。
+SystemInformer/options.c,3972,COLOR_ITEM.name,connected-at-display,Executive,执行体
+SystemInformer/options.c,3972,COLOR_ITEM.description,connected-at-display,Highlight executive waits in the Threads list.,在线程列表中高亮执行体等待。
+SystemInformer/options.c,3973,COLOR_ITEM.name,connected-at-display,GUI threads,图形界面线程
+SystemInformer/options.c,3973,COLOR_ITEM.description,connected-at-display,Highlight GUI threads in the Threads list.,在线程列表中高亮图形界面线程。
+SystemInformer/options.c,3974,COLOR_ITEM.name,connected-at-display,Unknown process,未知进程
+SystemInformer/options.c,3974,COLOR_ITEM.description,connected-at-display,Highlight network items whose owning process is unknown.,高亮所属进程未知的网络项目。
+SystemInformer/options.c,3975,COLOR_ITEM.name,connected-at-display,Subsystem process,子系统进程
+SystemInformer/options.c,3975,COLOR_ITEM.description,connected-at-display,Highlight network items owned by subsystem processes.,高亮子系统进程拥有的网络项目。
+SystemInformer/options.c,3976,COLOR_ITEM.name,connected-at-display,Process environment,进程环境变量
+SystemInformer/options.c,3976,COLOR_ITEM.description,connected-at-display,Highlight process environment variables in the Environment page.,在环境页面中高亮进程环境变量。
+SystemInformer/options.c,3977,COLOR_ITEM.name,connected-at-display,User environment,用户环境变量
+SystemInformer/options.c,3977,COLOR_ITEM.description,connected-at-display,Highlight user environment variables in the Environment page.,在环境页面中高亮用户环境变量。
+SystemInformer/options.c,3978,COLOR_ITEM.name,connected-at-display,System environment,系统环境变量
+SystemInformer/options.c,3978,COLOR_ITEM.description,connected-at-display,Highlight system environment variables in the Environment page.,在环境页面中高亮系统环境变量。
+SystemInformer/options.c,3979,COLOR_ITEM.name,connected-at-display,CMD variables,CMD 变量
+SystemInformer/options.c,3979,COLOR_ITEM.description,connected-at-display,Highlight CMD-style environment variables in the Environment page.,在环境页面中高亮 CMD 风格的环境变量。
+SystemInformer/options.c,3980,COLOR_ITEM.name,connected-at-display,Default namespace,默认命名空间
+SystemInformer/options.c,3980,COLOR_ITEM.description,connected-at-display,Highlight providers in the default WMI namespace.,高亮默认 WMI 命名空间中的提供程序。
+SystemInformer/options.c,3981,COLOR_ITEM.name,connected-at-display,Enabled by default,默认启用
+SystemInformer/options.c,3981,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled by default.,默认启用的令牌组或特权。
+SystemInformer/options.c,3982,COLOR_ITEM.name,connected-at-display,Enabled,已启用
+SystemInformer/options.c,3982,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are enabled.,已启用的令牌组或特权。
+SystemInformer/options.c,3983,COLOR_ITEM.name,connected-at-display,Disabled by default,默认禁用
+SystemInformer/options.c,3983,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled but enabled by default.,当前禁用但默认启用的令牌组或特权。
+SystemInformer/options.c,3984,COLOR_ITEM.name,connected-at-display,Disabled,已禁用
+SystemInformer/options.c,3984,COLOR_ITEM.description,connected-at-display,Token groups or privileges that are disabled.,已禁用的令牌组或特权。
+SystemInformer/options.c,3985,COLOR_ITEM.name,connected-at-display,Removed privilege,已移除特权
+SystemInformer/options.c,3985,COLOR_ITEM.description,connected-at-display,Token privileges that have been removed.,已移除的令牌特权。
+SystemInformer/options.c,3986,COLOR_ITEM.name,connected-at-display,Elevated,已提升权限
+SystemInformer/options.c,3986,COLOR_ITEM.description,connected-at-display,Token groups or privileges that cause the token to report as elevated.,使令牌报告为已提升权限的组或特权。
+SystemInformer/options.c,3987,COLOR_ITEM.name,connected-at-display,Dangerous flag,危险标志
+SystemInformer/options.c,3987,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are enabled.,令牌中已启用的危险标志。
+SystemInformer/options.c,3988,COLOR_ITEM.name,connected-at-display,Normal flag,正常标志
+SystemInformer/options.c,3988,COLOR_ITEM.description,connected-at-display,Token dangerous flags that are disabled.,令牌中已禁用的危险标志。
+SystemInformer/options.c,3989,COLOR_ITEM.name,connected-at-display,Private pages,私有页面
+SystemInformer/options.c,3989,COLOR_ITEM.description,connected-at-display,Highlight private pages in the Memory list.,在内存列表中高亮私有页面。
+SystemInformer/options.c,3990,COLOR_ITEM.name,connected-at-display,System pages,系统页面
+SystemInformer/options.c,3990,COLOR_ITEM.description,connected-at-display,Highlight system image pages in the Memory list.,在内存列表中高亮系统映像页面。
+SystemInformer/options.c,3991,COLOR_ITEM.name,connected-at-display,CFG pages,CFG 页面
+SystemInformer/options.c,3991,COLOR_ITEM.description,connected-at-display,Highlight CFG bitmap pages in the Memory list.,在内存列表中高亮 CFG 位图页面。
+SystemInformer/options.c,3992,COLOR_ITEM.name,connected-at-display,Execute pages,可执行页面
+SystemInformer/options.c,3992,COLOR_ITEM.description,connected-at-display,Highlight executable pages in the Memory list.,在内存列表中高亮可执行页面。
+SystemInformer/options.c,3993,COLOR_ITEM.name,connected-at-display,Untrusted modules,不可信模块
+SystemInformer/options.c,3993,COLOR_ITEM.description,connected-at-display,Modules that are not digitally signed or otherwise untrusted.,没有数字签名或因其他原因不可信的模块。
+SystemInformer/options.c,3994,COLOR_ITEM.name,connected-at-display,Low image coherency,映像一致性低
+SystemInformer/options.c,3994,COLOR_ITEM.description,connected-at-display,Modules whose backing image file has low coherency.,对应映像文件一致性较低的模块。
+SystemInformer/options.c,3995,COLOR_ITEM.name,connected-at-display,.NET modules,.NET 模块
+SystemInformer/options.c,3995,COLOR_ITEM.description,connected-at-display,Modules that contain managed .NET code.,包含托管 .NET 代码的模块。
+SystemInformer/options.c,3996,COLOR_ITEM.name,connected-at-display,Immersive modules,沉浸式模块
+SystemInformer/options.c,3996,COLOR_ITEM.description,connected-at-display,Modules associated with app-container or immersive applications.,与应用容器或沉浸式应用关联的模块。
+SystemInformer/options.c,3997,COLOR_ITEM.name,connected-at-display,Relocated modules,已重定位模块
+SystemInformer/options.c,3997,COLOR_ITEM.description,connected-at-display,Modules that were not loaded at their preferred image base.,未加载到首选映像基址的模块。
+SystemInformer/options.c,3998,COLOR_ITEM.name,connected-at-display,Known DLLs,已知 DLL
+SystemInformer/options.c,3998,COLOR_ITEM.description,connected-at-display,Modules loaded from the KnownDLLs image set.,从 KnownDLLs 映像集合加载的模块。
+SystemInformer/options.c,3999,COLOR_ITEM.name,connected-at-display,Native modules,原生模块
+SystemInformer/options.c,3999,COLOR_ITEM.description,connected-at-display,"Standard loaded native modules, including trusted Microsoft modules.",标准的已加载原生模块，包括可信的 Microsoft 模块。
+SystemInformer/options.c,4000,COLOR_ITEM.name,connected-at-display,Mapped modules,映射模块
+SystemInformer/options.c,4000,COLOR_ITEM.description,connected-at-display,"Mapped files, mapped images, and enclave modules.",映射文件、映射映像和安全区模块。
+SystemInformer/options.c,4001,COLOR_ITEM.name,connected-at-display,Relocated DLLs,已重定位 DLL
+SystemInformer/options.c,4001,COLOR_ITEM.description,connected-at-display,DLLs that were not loaded at their preferred image bases.,未加载到首选映像基址的 DLL。
+SystemInformer/options.c,4002,COLOR_ITEM.name,connected-at-display,Protected handles,受保护句柄
+SystemInformer/options.c,4002,COLOR_ITEM.description,connected-at-display,Handles that are protected from being closed.,受到关闭保护的句柄。
+SystemInformer/options.c,4003,COLOR_ITEM.name,connected-at-display,Protected processes,受保护进程
+SystemInformer/options.c,4003,COLOR_ITEM.description,connected-at-display,Processes with built-in protection levels.,具有内置保护级别的进程。
+SystemInformer/options.c,4004,COLOR_ITEM.name,connected-at-display,Inheritable handles,可继承句柄
+SystemInformer/options.c,4004,COLOR_ITEM.description,connected-at-display,Handles that can be inherited by child processes.,可由子进程继承的句柄。
+SystemInformer/options.c,4005,COLOR_ITEM.name,connected-at-display,Filtered processes,受筛选进程
+SystemInformer/options.c,4005,COLOR_ITEM.description,connected-at-display,Processes that are protected by handle object callbacks.,受句柄对象回调保护的进程。
+SystemInformer/options.c,4006,COLOR_ITEM.name,connected-at-display,Untrusted DLLs and Services,不可信 DLL 和服务
+SystemInformer/options.c,4006,COLOR_ITEM.description,connected-at-display,Services and DLLs which are not digitally signed.,没有数字签名的服务和 DLL。
+SystemInformer/options.c,4007,COLOR_ITEM.name,connected-at-display,Disabled Services,已禁用服务
+SystemInformer/options.c,4007,COLOR_ITEM.description,connected-at-display,Services which have been disabled.,已禁用的服务。
+SystemInformer/options.c,4009,COLOR_ITEM.name,connected-at-display,Power efficiency,能效
+SystemInformer/options.c,4009,COLOR_ITEM.description,connected-at-display,Processes and threads with power efficiency.,使用能效模式的进程和线程。
+SystemInformer/options.c,4358,TrayIconNotifyItems,connected-at-display,New processes,新建进程
+SystemInformer/options.c,4359,TrayIconNotifyItems,connected-at-display,Terminated processes,已终止进程
+SystemInformer/options.c,4360,TrayIconNotifyItems,connected-at-display,New services,新建服务
+SystemInformer/options.c,4361,TrayIconNotifyItems,connected-at-display,Started services,已启动服务
+SystemInformer/options.c,4362,TrayIconNotifyItems,connected-at-display,Stopped services,已停止服务
+SystemInformer/options.c,4363,TrayIconNotifyItems,connected-at-display,Deleted services,已删除服务
+SystemInformer/options.c,4364,TrayIconNotifyItems,connected-at-display,Modified services,已修改服务
+SystemInformer/options.c,4365,TrayIconNotifyItems,connected-at-display,Arrived devices,已连接设备
+SystemInformer/options.c,4366,TrayIconNotifyItems,connected-at-display,Removed devices,已移除设备
 plugins/ToolStatus/toolbar.c,1183,ToolbarGetText,connected-at-display,Refresh,刷新
 plugins/ToolStatus/toolbar.c,1185,ToolbarGetText,connected-at-display,Pause refreshing,暂停刷新
 plugins/ToolStatus/toolbar.c,1185,ToolbarGetText,connected-at-display,Resume refreshing,恢复刷新
@@ -465,11 +465,11 @@ phlib/controls/graphbar.c,64,memory graph legend,connected-at-display,In Use,使
 phlib/controls/graphbar.c,67,memory graph legend,connected-at-display,Modified,已修改
 phlib/controls/graphbar.c,70,memory graph legend,connected-at-display,Standby,备用
 phlib/controls/graphbar.c,73,memory graph legend,connected-at-display,Free,空闲
-plugins/AgentTools/consent.c,689,session policy selector,connected-at-display,Authorization this session:,本次会话授权：
-plugins/AgentTools/consent.c,690,session policy selector,connected-at-display,This session:,本次会话：
-plugins/AgentTools/consent.c,691,session policy selector,connected-at-display,Ask every time,每次询问
-plugins/AgentTools/consent.c,691,session policy selector,connected-at-display,Allow for this session,在本次会话中允许
-plugins/AgentTools/consent.c,691,session policy selector,connected-at-display,Delegate to client,交由客户端确认
+plugins/AgentTools/consent.c,779,session policy selector,connected-at-display,Authorization this session:,本次会话授权：
+plugins/AgentTools/consent.c,780,session policy selector,connected-at-display,This session:,本次会话：
+plugins/AgentTools/consent.c,781,session policy selector,connected-at-display,Ask every time,每次询问
+plugins/AgentTools/consent.c,781,session policy selector,connected-at-display,Allow for this session,在本次会话中允许
+plugins/AgentTools/consent.c,781,session policy selector,connected-at-display,Delegate to client,交由客户端确认
 plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Scanning...,正在扫描...
 plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Unauthorized,未授权
 plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Clean,未检出威胁
@@ -527,199 +527,203 @@ plugins/AgentTools/schema.c,111,agent action.Verb,connected-at-display,search ev
 plugins/AgentTools/schema.c,111,agent action.Headline,connected-at-display,Search every process for handles,在所有进程中搜索句柄
 plugins/AgentTools/schema.c,115,agent action.Verb,connected-at-display,search every process for a loaded module,在所有进程中搜索已加载模块
 plugins/AgentTools/schema.c,115,agent action.Headline,connected-at-display,Allow searching processes for modules,允许在进程中搜索模块
-plugins/AgentTools/schema.c,119,agent action.Verb,connected-at-display,find which processes are using a file,查找正在使用某个文件的进程
-plugins/AgentTools/schema.c,119,agent action.Headline,connected-at-display,Allow finding which processes use a file,允许查找正在使用某个文件的进程
-plugins/AgentTools/schema.c,123,agent action.Verb,connected-at-display,list the kernel object namespace,列出内核对象命名空间
-plugins/AgentTools/schema.c,123,agent action.Headline,connected-at-display,Allow listing the object namespace,允许列出对象命名空间
-plugins/AgentTools/schema.c,127,agent action.Verb,connected-at-display,inspect a kernel object,检查内核对象
-plugins/AgentTools/schema.c,127,agent action.Headline,connected-at-display,Allow inspecting kernel objects,允许检查内核对象
-plugins/AgentTools/schema.c,131,agent action.Verb,connected-at-display,inspect an ALPC port,检查 ALPC 端口
-plugins/AgentTools/schema.c,131,agent action.Headline,connected-at-display,Allow inspecting ALPC ports of,允许检查以下进程的 ALPC 端口：
-plugins/AgentTools/schema.c,135,agent action.Verb,connected-at-display,inspect the object behind a handle,检查句柄所指的对象
-plugins/AgentTools/schema.c,135,agent action.Headline,connected-at-display,Inspect the objects held by,检查以下进程持有的对象：
-plugins/AgentTools/schema.c,139,agent action.Verb,connected-at-display,list named pipes,列出命名管道
-plugins/AgentTools/schema.c,139,agent action.Headline,connected-at-display,Allow listing named pipes,允许列出命名管道
-plugins/AgentTools/schema.c,143,agent action.Verb,connected-at-display,list which processes map a section,列出映射某个节对象的进程
-plugins/AgentTools/schema.c,143,agent action.Headline,connected-at-display,List which processes map a section,列出映射某个节对象的进程
-plugins/AgentTools/schema.c,147,agent action.Verb,connected-at-display,find every handle to one object,查找指向某个对象的所有句柄
-plugins/AgentTools/schema.c,147,agent action.Headline,connected-at-display,Find every handle to an object,查找指向某个对象的所有句柄
-plugins/AgentTools/schema.c,151,agent action.Verb,connected-at-display,read thread stacks,读取线程堆栈
-plugins/AgentTools/schema.c,151,agent action.Headline,connected-at-display,Read the stack of,读取以下线程的堆栈：
-plugins/AgentTools/schema.c,155,agent action.Verb,connected-at-display,read thread stacks,读取线程堆栈
-plugins/AgentTools/schema.c,155,agent action.Headline,connected-at-display,Read the thread stacks of,读取以下进程的线程堆栈：
-plugins/AgentTools/schema.c,159,agent action.Verb,connected-at-display,read wait chains,读取等待链
-plugins/AgentTools/schema.c,159,agent action.Headline,connected-at-display,Read the wait chains of,读取以下进程的等待链：
-plugins/AgentTools/schema.c,163,agent action.Verb,connected-at-display,analyze what a thread is waiting on,分析线程正在等待的对象
-plugins/AgentTools/schema.c,163,agent action.Headline,connected-at-display,Analyze the wait of,分析以下线程的等待状态：
-plugins/AgentTools/schema.c,167,agent action.Verb,connected-at-display,resolve symbols,解析符号
-plugins/AgentTools/schema.c,167,agent action.Headline,connected-at-display,Resolve symbols,解析符号
-plugins/AgentTools/schema.c,171,agent action.Verb,connected-at-display,read the strings in the memory of,读取以下进程内存中的字符串：
-plugins/AgentTools/schema.c,171,agent action.Headline,connected-at-display,Read the strings in the memory of,读取以下进程内存中的字符串：
-plugins/AgentTools/schema.c,175,agent action.Verb,connected-at-display,list unloaded modules,列出已卸载模块
-plugins/AgentTools/schema.c,175,agent action.Headline,connected-at-display,Allow listing unloaded modules,允许列出已卸载模块
-plugins/AgentTools/schema.c,179,agent action.Verb,connected-at-display,compare the images in memory with their files for,比较以下进程内存中的映像及对应文件：
-plugins/AgentTools/schema.c,179,agent action.Headline,connected-at-display,Compare the images in memory with their files for,比较以下进程内存中的映像及对应文件：
-plugins/AgentTools/schema.c,183,agent action.Verb,connected-at-display,find the modified pages of an image in,查找以下进程中已修改的映像页面：
-plugins/AgentTools/schema.c,183,agent action.Headline,connected-at-display,Find the modified image pages in,查找以下进程中已修改的映像页面：
-plugins/AgentTools/schema.c,187,agent action.Verb,connected-at-display,read job objects,读取作业对象
-plugins/AgentTools/schema.c,187,agent action.Headline,connected-at-display,Read job objects,读取作业对象
-plugins/AgentTools/schema.c,191,agent action.Verb,connected-at-display,terminate the following process,终止以下进程
-plugins/AgentTools/schema.c,191,agent action.Headline,connected-at-display,Terminate,终止
-plugins/AgentTools/schema.c,195,agent action.Verb,connected-at-display,suspend the following process,挂起以下进程
-plugins/AgentTools/schema.c,195,agent action.Headline,connected-at-display,Suspend,挂起
-plugins/AgentTools/schema.c,199,agent action.Verb,connected-at-display,resume the following process,恢复以下进程
-plugins/AgentTools/schema.c,199,agent action.Headline,connected-at-display,Resume,继续
-plugins/AgentTools/schema.c,203,agent action.Verb,connected-at-display,set the priority of the following process,设置以下进程的优先级
-plugins/AgentTools/schema.c,203,agent action.Headline,connected-at-display,Set the priority of,设置以下进程的优先级：
-plugins/AgentTools/schema.c,207,agent action.Verb,connected-at-display,set the I/O priority of the following process,设置以下进程的 I/O 优先级
-plugins/AgentTools/schema.c,207,agent action.Headline,connected-at-display,Set the I/O priority of,设置以下进程的 I/O 优先级：
-plugins/AgentTools/schema.c,211,agent action.Verb,connected-at-display,write a memory dump of the following process,写入以下进程的内存转储
-plugins/AgentTools/schema.c,211,agent action.Headline,connected-at-display,Write a memory dump of,写入以下进程的内存转储：
-plugins/AgentTools/schema.c,217,agent action.Verb,connected-at-display,close the following handle,关闭以下句柄
-plugins/AgentTools/schema.c,217,agent action.Headline,connected-at-display,Close,关闭
-plugins/AgentTools/schema.c,222,agent action.Verb,connected-at-display,suspend the following thread,挂起以下线程
-plugins/AgentTools/schema.c,222,agent action.Headline,connected-at-display,Suspend,挂起
-plugins/AgentTools/schema.c,226,agent action.Verb,connected-at-display,resume the following thread,恢复以下线程
-plugins/AgentTools/schema.c,226,agent action.Headline,connected-at-display,Resume,继续
-plugins/AgentTools/schema.c,230,agent action.Verb,connected-at-display,terminate the following thread,终止以下线程
-plugins/AgentTools/schema.c,230,agent action.Headline,connected-at-display,Terminate,终止
-plugins/AgentTools/schema.c,234,agent action.Verb,connected-at-display,cancel the synchronous I/O of the following thread,取消以下线程的同步 I/O
-plugins/AgentTools/schema.c,234,agent action.Headline,connected-at-display,Cancel the I/O of,取消以下线程的 I/O：
-plugins/AgentTools/schema.c,239,agent action.Verb,connected-at-display,list services,列出服务
-plugins/AgentTools/schema.c,239,agent action.Headline,connected-at-display,Allow listing services,允许列出服务
-plugins/AgentTools/schema.c,243,agent action.Verb,connected-at-display,read service details,读取服务详情
-plugins/AgentTools/schema.c,243,agent action.Headline,connected-at-display,Allow reading service details,允许读取服务详情
-plugins/AgentTools/schema.c,247,agent action.Verb,connected-at-display,start the following service,启动以下服务
-plugins/AgentTools/schema.c,247,agent action.Headline,connected-at-display,Start,启动
-plugins/AgentTools/schema.c,252,agent action.Verb,connected-at-display,pause the following service,暂停以下服务
-plugins/AgentTools/schema.c,252,agent action.Headline,connected-at-display,Pause,暂停
-plugins/AgentTools/schema.c,257,agent action.Verb,connected-at-display,continue the following service,继续运行以下服务
-plugins/AgentTools/schema.c,257,agent action.Headline,connected-at-display,Continue,继续
-plugins/AgentTools/schema.c,261,agent action.Verb,connected-at-display,stop the following service,停止以下服务
-plugins/AgentTools/schema.c,261,agent action.Headline,connected-at-display,Stop,停止
-plugins/AgentTools/schema.c,265,agent action.Verb,connected-at-display,restart the following service,重新启动以下服务
-plugins/AgentTools/schema.c,265,agent action.Headline,connected-at-display,Restart,重启
-plugins/AgentTools/schema.c,269,agent action.Verb,connected-at-display,change the configuration of the following service,更改以下服务的配置
-plugins/AgentTools/schema.c,269,agent action.Headline,connected-at-display,Change the configuration of,更改以下服务的配置：
-plugins/AgentTools/schema.c,274,agent action.Verb,connected-at-display,read disk performance counters,读取磁盘性能计数器
-plugins/AgentTools/schema.c,274,agent action.Headline,connected-at-display,Allow reading disk performance,允许读取磁盘性能
-plugins/AgentTools/schema.c,278,agent action.Verb,connected-at-display,read the make and model of the disks,读取磁盘的制造商和型号
-plugins/AgentTools/schema.c,278,agent action.Headline,connected-at-display,Allow reading disk identity,允许读取磁盘标识信息
-plugins/AgentTools/schema.c,282,agent action.Verb,connected-at-display,read the health data of the disks,读取磁盘健康数据
-plugins/AgentTools/schema.c,282,agent action.Headline,connected-at-display,Read the health data of the disks,读取磁盘健康数据
-plugins/AgentTools/schema.c,287,agent action.Verb,connected-at-display,list the network adapters,列出网络适配器
-plugins/AgentTools/schema.c,287,agent action.Headline,connected-at-display,Allow listing network adapters,允许列出网络适配器
-plugins/AgentTools/schema.c,291,agent action.Verb,connected-at-display,look up which country an address belongs to,查询地址所属国家或地区
-plugins/AgentTools/schema.c,291,agent action.Headline,connected-at-display,Allow looking up address countries,允许查询地址所属国家或地区
-plugins/AgentTools/schema.c,295,agent action.Verb,connected-at-display,send ICMP echo requests to the following address,向以下地址发送 ICMP 回显请求
-plugins/AgentTools/schema.c,295,agent action.Headline,connected-at-display,Send pings to,向以下地址发送 Ping 请求：
-plugins/AgentTools/schema.c,299,agent action.Verb,connected-at-display,query whois servers about the following address,向 WHOIS 服务器查询以下地址
-plugins/AgentTools/schema.c,299,agent action.Headline,connected-at-display,Query whois servers about,向 WHOIS 服务器查询以下地址：
-plugins/AgentTools/schema.c,303,agent action.Verb,connected-at-display,read the firewall event log,读取防火墙事件日志
-plugins/AgentTools/schema.c,303,agent action.Headline,connected-at-display,Read the firewall event log,读取防火墙事件日志
-plugins/AgentTools/schema.c,307,agent action.Verb,connected-at-display,list network connections,列出网络连接
-plugins/AgentTools/schema.c,307,agent action.Headline,connected-at-display,Allow listing network connections,允许列出网络连接
-plugins/AgentTools/schema.c,311,agent action.Verb,connected-at-display,close the following network connection,关闭以下网络连接
-plugins/AgentTools/schema.c,311,agent action.Headline,connected-at-display,Close,关闭
-plugins/AgentTools/schema.c,316,agent action.Verb,connected-at-display,read system information,读取系统信息
-plugins/AgentTools/schema.c,316,agent action.Headline,connected-at-display,Allow reading system information,允许读取系统信息
-plugins/AgentTools/schema.c,320,agent action.Verb,connected-at-display,read the recent history of the system,读取系统的近期历史
-plugins/AgentTools/schema.c,320,agent action.Headline,connected-at-display,Allow reading system history,允许读取系统历史
-plugins/AgentTools/schema.c,324,agent action.Verb,connected-at-display,read graphics adapter utilization,读取图形适配器利用率
-plugins/AgentTools/schema.c,324,agent action.Headline,connected-at-display,Allow reading GPU utilization,允许读取 GPU 利用率
-plugins/AgentTools/schema.c,328,agent action.Verb,connected-at-display,list the graphics adapters,列出图形适配器
-plugins/AgentTools/schema.c,328,agent action.Headline,connected-at-display,Allow listing graphics adapters,允许列出图形适配器
-plugins/AgentTools/schema.c,332,agent action.Verb,connected-at-display,read the graphics usage of processes,读取进程的图形资源使用情况
-plugins/AgentTools/schema.c,332,agent action.Headline,connected-at-display,Allow reading process GPU usage,允许读取进程 GPU 使用情况
-plugins/AgentTools/schema.c,336,agent action.Verb,connected-at-display,list the devices installed on this machine,列出本机已安装的设备
-plugins/AgentTools/schema.c,336,agent action.Headline,connected-at-display,Allow listing devices,允许列出设备
-plugins/AgentTools/schema.c,340,agent action.Verb,connected-at-display,read the hardware resources of a device,读取设备的硬件资源
-plugins/AgentTools/schema.c,340,agent action.Headline,connected-at-display,Allow reading device resources,允许读取设备资源
-plugins/AgentTools/schema.c,344,agent action.Verb,connected-at-display,enable or disable the following device,启用或禁用以下设备
-plugins/AgentTools/schema.c,344,agent action.Headline,connected-at-display,Change the state of,更改以下设备的状态：
-plugins/AgentTools/schema.c,348,agent action.Verb,connected-at-display,read the disk and network I/O of processes,读取进程的磁盘和网络 I/O
-plugins/AgentTools/schema.c,348,agent action.Headline,connected-at-display,Allow reading process I/O rates,允许读取进程 I/O 速率
-plugins/AgentTools/schema.c,352,agent action.Verb,connected-at-display,list kernel drivers,列出内核驱动程序
-plugins/AgentTools/schema.c,352,agent action.Headline,connected-at-display,Allow listing kernel drivers,允许列出内核驱动程序
-plugins/AgentTools/schema.c,356,agent action.Verb,connected-at-display,read the kernel driver status,读取内核驱动程序状态
-plugins/AgentTools/schema.c,356,agent action.Headline,connected-at-display,Allow reading the kernel driver status,允许读取内核驱动程序状态
-plugins/AgentTools/schema.c,360,agent action.Verb,connected-at-display,read whether System Informer is running,读取 System Informer 是否正在运行
-plugins/AgentTools/schema.c,360,agent action.Headline,connected-at-display,Allow reading whether System Informer is running,允许读取 System Informer 是否正在运行
-plugins/AgentTools/schema.c,364,agent action.Verb,connected-at-display,read pagefile information,读取页面文件信息
-plugins/AgentTools/schema.c,364,agent action.Headline,connected-at-display,Allow reading pagefile information,允许读取页面文件信息
-plugins/AgentTools/schema.c,368,agent action.Verb,connected-at-display,list autostart entries,列出自动启动项
-plugins/AgentTools/schema.c,368,agent action.Headline,connected-at-display,Allow listing autostart entries,允许列出自动启动项
-plugins/AgentTools/schema.c,372,agent action.Verb,connected-at-display,read SMBIOS information,读取 SMBIOS 信息
-plugins/AgentTools/schema.c,372,agent action.Headline,connected-at-display,Allow reading SMBIOS information,允许读取 SMBIOS 信息
-plugins/AgentTools/schema.c,376,agent action.Verb,connected-at-display,read UEFI variables,读取 UEFI 变量
-plugins/AgentTools/schema.c,376,agent action.Headline,connected-at-display,Allow reading UEFI variables,允许读取 UEFI 变量
-plugins/AgentTools/schema.c,380,agent action.Verb,connected-at-display,read TPM information,读取 TPM 信息
-plugins/AgentTools/schema.c,380,agent action.Headline,connected-at-display,Allow reading TPM information,允许读取 TPM 信息
-plugins/AgentTools/schema.c,384,agent action.Verb,connected-at-display,read the persisted system and user environment variables,读取持久保存的系统和用户环境变量
-plugins/AgentTools/schema.c,384,agent action.Headline,connected-at-display,Allow reading system environment variables,允许读取系统环境变量
-plugins/AgentTools/schema.c,388,agent action.Verb,connected-at-display,read where the machine's memory is,读取本机内存分布
-plugins/AgentTools/schema.c,388,agent action.Headline,connected-at-display,Allow reading memory details,允许读取内存详情
-plugins/AgentTools/schema.c,392,agent action.Verb,connected-at-display,read the machine's security configuration,读取本机安全配置
-plugins/AgentTools/schema.c,392,agent action.Headline,connected-at-display,Allow reading the security configuration,允许读取安全配置
-plugins/AgentTools/schema.c,396,agent action.Verb,connected-at-display,read the processor layout,读取处理器布局
-plugins/AgentTools/schema.c,396,agent action.Headline,connected-at-display,Allow reading the processor layout,允许读取处理器布局
-plugins/AgentTools/schema.c,400,agent action.Verb,connected-at-display,list who is logged on,列出已登录用户
-plugins/AgentTools/schema.c,400,agent action.Headline,connected-at-display,List the logon sessions,列出登录会话
-plugins/AgentTools/schema.c,404,agent action.Verb,connected-at-display,list the terminal services sessions,列出终端服务会话
-plugins/AgentTools/schema.c,404,agent action.Headline,connected-at-display,Allow listing terminal sessions,允许列出终端会话
-plugins/AgentTools/schema.c,408,agent action.Verb,connected-at-display,look up accounts and SIDs,查询帐户和 SID
-plugins/AgentTools/schema.c,408,agent action.Headline,connected-at-display,Allow looking up accounts,允许查询帐户
-plugins/AgentTools/schema.c,412,agent action.Verb,connected-at-display,list the scheduled tasks,列出计划任务
-plugins/AgentTools/schema.c,412,agent action.Headline,connected-at-display,Allow listing scheduled tasks,允许列出计划任务
-plugins/AgentTools/schema.c,416,agent action.Verb,connected-at-display,list the WMI event subscriptions,列出 WMI 事件订阅
-plugins/AgentTools/schema.c,416,agent action.Headline,connected-at-display,Allow listing WMI event subscriptions,允许列出 WMI 事件订阅
-plugins/AgentTools/schema.c,420,agent action.Verb,connected-at-display,scan for processes the process list does not report,扫描进程列表未报告的进程
-plugins/AgentTools/schema.c,420,agent action.Headline,connected-at-display,Allow scanning for hidden processes,允许扫描隐藏进程
-plugins/AgentTools/schema.c,424,agent action.Verb,connected-at-display,read the driver's view of a process,读取驱动程序中的进程视图
-plugins/AgentTools/schema.c,424,agent action.Headline,connected-at-display,Allow reading the driver's view of a process,允许读取驱动程序中的进程视图
-plugins/AgentTools/schema.c,428,agent action.Verb,connected-at-display,read a driver or device object,读取驱动程序或设备对象
-plugins/AgentTools/schema.c,428,agent action.Headline,connected-at-display,Allow reading driver and device objects,允许读取驱动程序和设备对象
-plugins/AgentTools/schema.c,432,agent action.Verb,connected-at-display,list the contents of a directory,列出目录内容
-plugins/AgentTools/schema.c,432,agent action.Headline,connected-at-display,Allow listing directories,允许列出目录
-plugins/AgentTools/schema.c,436,agent action.Verb,connected-at-display,read who is allowed what on an object,读取对象上的访问权限
-plugins/AgentTools/schema.c,436,agent action.Headline,connected-at-display,Allow reading object security,允许读取对象安全信息
-plugins/AgentTools/schema.c,440,agent action.Verb,connected-at-display,read kernel pool usage by tag,按标记读取内核池使用情况
-plugins/AgentTools/schema.c,440,agent action.Headline,connected-at-display,Allow reading kernel pool usage,允许读取内核池使用情况
-plugins/AgentTools/schema.c,445,agent action.Verb,connected-at-display,set which processors the following process may run on,设置以下进程允许运行的处理器
-plugins/AgentTools/schema.c,445,agent action.Headline,connected-at-display,Set the processor affinity of,设置以下进程的处理器关联性：
-plugins/AgentTools/schema.c,450,agent action.Verb,connected-at-display,set the memory priority of the following process,设置以下进程的内存优先级
-plugins/AgentTools/schema.c,450,agent action.Headline,connected-at-display,Set the memory priority of,设置以下进程的内存优先级：
-plugins/AgentTools/schema.c,458,agent action.Verb,connected-at-display,empty the working set of the following process,清空以下进程的工作集
-plugins/AgentTools/schema.c,458,agent action.Headline,connected-at-display,Empty the working set of,清空以下进程的工作集：
-plugins/AgentTools/schema.c,464,agent action.Verb,connected-at-display,freeze the following process,冻结以下进程
-plugins/AgentTools/schema.c,464,agent action.Headline,connected-at-display,Freeze,冻结
-plugins/AgentTools/schema.c,470,agent action.Verb,connected-at-display,thaw the following process,解冻以下进程
-plugins/AgentTools/schema.c,470,agent action.Headline,connected-at-display,Thaw,解冻
-plugins/AgentTools/schema.c,475,agent action.Verb,connected-at-display,verify file signatures,验证文件签名
-plugins/AgentTools/schema.c,475,agent action.Headline,connected-at-display,Allow verifying file signatures,允许验证文件签名
-plugins/AgentTools/schema.c,479,agent action.Verb,connected-at-display,hash a file,计算文件哈希
-plugins/AgentTools/schema.c,479,agent action.Headline,connected-at-display,Allow hashing files,允许计算文件哈希
-plugins/AgentTools/schema.c,483,agent action.Verb,connected-at-display,read the strings in a file,读取文件中的字符串
-plugins/AgentTools/schema.c,483,agent action.Headline,connected-at-display,Allow reading strings out of files,允许读取文件中的字符串
-plugins/AgentTools/schema.c,487,agent action.Verb,connected-at-display,read file metadata,读取文件元数据
-plugins/AgentTools/schema.c,487,agent action.Headline,connected-at-display,Allow reading file metadata,允许读取文件元数据
-plugins/AgentTools/schema.c,491,agent action.Verb,connected-at-display,read a cached scan verdict,读取缓存的扫描结论
-plugins/AgentTools/schema.c,491,agent action.Headline,connected-at-display,Allow reading cached scan verdicts,允许读取缓存的扫描结论
-plugins/AgentTools/schema.c,495,agent action.Verb,connected-at-display,ask VirusTotal about a file hash,向 VirusTotal 查询文件哈希
-plugins/AgentTools/schema.c,495,agent action.Headline,connected-at-display,Send a file hash to VirusTotal,向 VirusTotal 发送文件哈希
-plugins/AgentTools/schema.c,499,agent action.Verb,connected-at-display,ask Hybrid Analysis about a file hash,向 Hybrid Analysis 查询文件哈希
-plugins/AgentTools/schema.c,499,agent action.Headline,connected-at-display,Send a file hash to Hybrid Analysis,向 Hybrid Analysis 发送文件哈希
-plugins/AgentTools/schema.c,503,agent action.Verb,connected-at-display,read a registry key,读取注册表项
-plugins/AgentTools/schema.c,503,agent action.Headline,connected-at-display,Allow reading registry keys,允许读取注册表项
-plugins/AgentTools/schema.c,507,agent action.Verb,connected-at-display,inspect executable images,检查可执行映像
-plugins/AgentTools/schema.c,507,agent action.Headline,connected-at-display,Allow inspecting executable images,允许检查可执行映像
-plugins/AgentTools/schema.c,511,agent action.Verb,connected-at-display,read the memory of processes,读取进程内存
-plugins/AgentTools/schema.c,511,agent action.Headline,connected-at-display,Read the memory of,读取以下进程的内存：
-plugins/AgentTools/schema.c,515,agent action.Verb,connected-at-display,search the memory of processes,搜索进程内存
-plugins/AgentTools/schema.c,515,agent action.Headline,connected-at-display,Search the memory of,搜索以下进程的内存：
-plugins/AgentTools/consent.c,1332,agent grant scope,connected-at-display,"reading the names of the objects behind handles, in any process",读取任意进程中句柄所指对象的名称
-plugins/AgentTools/consent.c,1334,agent grant scope,connected-at-display,"reading thread stacks and their symbols, in any process",读取任意进程的线程堆栈及其符号
-plugins/AgentTools/consent.c,1336,agent grant scope,connected-at-display,"reading the contents of process memory, in any process",读取任意进程的内存内容
+plugins/AgentTools/schema.c,119,agent action.Verb,connected-at-display,search folders for files by name,按名称在文件夹中查找文件
+plugins/AgentTools/schema.c,119,agent action.Headline,connected-at-display,Allow searching for files by name,允许按名称查找文件
+plugins/AgentTools/schema.c,123,agent action.Verb,connected-at-display,search the registry for keys and values,查找注册表项和值
+plugins/AgentTools/schema.c,123,agent action.Headline,connected-at-display,Allow searching the registry,允许搜索注册表
+plugins/AgentTools/schema.c,127,agent action.Verb,connected-at-display,find which processes are using a file,查找正在使用某个文件的进程
+plugins/AgentTools/schema.c,127,agent action.Headline,connected-at-display,Allow finding which processes use a file,允许查找正在使用某个文件的进程
+plugins/AgentTools/schema.c,131,agent action.Verb,connected-at-display,list the kernel object namespace,列出内核对象命名空间
+plugins/AgentTools/schema.c,131,agent action.Headline,connected-at-display,Allow listing the object namespace,允许列出对象命名空间
+plugins/AgentTools/schema.c,135,agent action.Verb,connected-at-display,inspect a kernel object,检查内核对象
+plugins/AgentTools/schema.c,135,agent action.Headline,connected-at-display,Allow inspecting kernel objects,允许检查内核对象
+plugins/AgentTools/schema.c,139,agent action.Verb,connected-at-display,inspect an ALPC port,检查 ALPC 端口
+plugins/AgentTools/schema.c,139,agent action.Headline,connected-at-display,Allow inspecting ALPC ports of,允许检查以下进程的 ALPC 端口：
+plugins/AgentTools/schema.c,143,agent action.Verb,connected-at-display,inspect the object behind a handle,检查句柄所指的对象
+plugins/AgentTools/schema.c,143,agent action.Headline,connected-at-display,Inspect the objects held by,检查以下进程持有的对象：
+plugins/AgentTools/schema.c,147,agent action.Verb,connected-at-display,list named pipes,列出命名管道
+plugins/AgentTools/schema.c,147,agent action.Headline,connected-at-display,Allow listing named pipes,允许列出命名管道
+plugins/AgentTools/schema.c,151,agent action.Verb,connected-at-display,list which processes map a section,列出映射某个节对象的进程
+plugins/AgentTools/schema.c,151,agent action.Headline,connected-at-display,List which processes map a section,列出映射某个节对象的进程
+plugins/AgentTools/schema.c,155,agent action.Verb,connected-at-display,find every handle to one object,查找指向某个对象的所有句柄
+plugins/AgentTools/schema.c,155,agent action.Headline,connected-at-display,Find every handle to an object,查找指向某个对象的所有句柄
+plugins/AgentTools/schema.c,159,agent action.Verb,connected-at-display,read thread stacks,读取线程堆栈
+plugins/AgentTools/schema.c,159,agent action.Headline,connected-at-display,Read the stack of,读取以下线程的堆栈：
+plugins/AgentTools/schema.c,163,agent action.Verb,connected-at-display,read thread stacks,读取线程堆栈
+plugins/AgentTools/schema.c,163,agent action.Headline,connected-at-display,Read the thread stacks of,读取以下进程的线程堆栈：
+plugins/AgentTools/schema.c,167,agent action.Verb,connected-at-display,read wait chains,读取等待链
+plugins/AgentTools/schema.c,167,agent action.Headline,connected-at-display,Read the wait chains of,读取以下进程的等待链：
+plugins/AgentTools/schema.c,171,agent action.Verb,connected-at-display,analyze what a thread is waiting on,分析线程正在等待的对象
+plugins/AgentTools/schema.c,171,agent action.Headline,connected-at-display,Analyze the wait of,分析以下线程的等待状态：
+plugins/AgentTools/schema.c,175,agent action.Verb,connected-at-display,resolve symbols,解析符号
+plugins/AgentTools/schema.c,175,agent action.Headline,connected-at-display,Resolve symbols,解析符号
+plugins/AgentTools/schema.c,179,agent action.Verb,connected-at-display,read the strings in the memory of,读取以下进程内存中的字符串：
+plugins/AgentTools/schema.c,179,agent action.Headline,connected-at-display,Read the strings in the memory of,读取以下进程内存中的字符串：
+plugins/AgentTools/schema.c,183,agent action.Verb,connected-at-display,list unloaded modules,列出已卸载模块
+plugins/AgentTools/schema.c,183,agent action.Headline,connected-at-display,Allow listing unloaded modules,允许列出已卸载模块
+plugins/AgentTools/schema.c,187,agent action.Verb,connected-at-display,compare the images in memory with their files for,比较以下进程内存中的映像及对应文件：
+plugins/AgentTools/schema.c,187,agent action.Headline,connected-at-display,Compare the images in memory with their files for,比较以下进程内存中的映像及对应文件：
+plugins/AgentTools/schema.c,191,agent action.Verb,connected-at-display,find the modified pages of an image in,查找以下进程中已修改的映像页面：
+plugins/AgentTools/schema.c,191,agent action.Headline,connected-at-display,Find the modified image pages in,查找以下进程中已修改的映像页面：
+plugins/AgentTools/schema.c,195,agent action.Verb,connected-at-display,read job objects,读取作业对象
+plugins/AgentTools/schema.c,195,agent action.Headline,connected-at-display,Read job objects,读取作业对象
+plugins/AgentTools/schema.c,199,agent action.Verb,connected-at-display,terminate the following process,终止以下进程
+plugins/AgentTools/schema.c,199,agent action.Headline,connected-at-display,Terminate,终止
+plugins/AgentTools/schema.c,203,agent action.Verb,connected-at-display,suspend the following process,挂起以下进程
+plugins/AgentTools/schema.c,203,agent action.Headline,connected-at-display,Suspend,挂起
+plugins/AgentTools/schema.c,207,agent action.Verb,connected-at-display,resume the following process,恢复以下进程
+plugins/AgentTools/schema.c,207,agent action.Headline,connected-at-display,Resume,继续
+plugins/AgentTools/schema.c,211,agent action.Verb,connected-at-display,set the priority of the following process,设置以下进程的优先级
+plugins/AgentTools/schema.c,211,agent action.Headline,connected-at-display,Set the priority of,设置以下进程的优先级：
+plugins/AgentTools/schema.c,215,agent action.Verb,connected-at-display,set the I/O priority of the following process,设置以下进程的 I/O 优先级
+plugins/AgentTools/schema.c,215,agent action.Headline,connected-at-display,Set the I/O priority of,设置以下进程的 I/O 优先级：
+plugins/AgentTools/schema.c,219,agent action.Verb,connected-at-display,write a memory dump of the following process,写入以下进程的内存转储
+plugins/AgentTools/schema.c,219,agent action.Headline,connected-at-display,Write a memory dump of,写入以下进程的内存转储：
+plugins/AgentTools/schema.c,225,agent action.Verb,connected-at-display,close the following handle,关闭以下句柄
+plugins/AgentTools/schema.c,225,agent action.Headline,connected-at-display,Close,关闭
+plugins/AgentTools/schema.c,230,agent action.Verb,connected-at-display,suspend the following thread,挂起以下线程
+plugins/AgentTools/schema.c,230,agent action.Headline,connected-at-display,Suspend,挂起
+plugins/AgentTools/schema.c,234,agent action.Verb,connected-at-display,resume the following thread,恢复以下线程
+plugins/AgentTools/schema.c,234,agent action.Headline,connected-at-display,Resume,继续
+plugins/AgentTools/schema.c,238,agent action.Verb,connected-at-display,terminate the following thread,终止以下线程
+plugins/AgentTools/schema.c,238,agent action.Headline,connected-at-display,Terminate,终止
+plugins/AgentTools/schema.c,242,agent action.Verb,connected-at-display,cancel the synchronous I/O of the following thread,取消以下线程的同步 I/O
+plugins/AgentTools/schema.c,242,agent action.Headline,connected-at-display,Cancel the I/O of,取消以下线程的 I/O：
+plugins/AgentTools/schema.c,247,agent action.Verb,connected-at-display,list services,列出服务
+plugins/AgentTools/schema.c,247,agent action.Headline,connected-at-display,Allow listing services,允许列出服务
+plugins/AgentTools/schema.c,251,agent action.Verb,connected-at-display,read service details,读取服务详情
+plugins/AgentTools/schema.c,251,agent action.Headline,connected-at-display,Allow reading service details,允许读取服务详情
+plugins/AgentTools/schema.c,255,agent action.Verb,connected-at-display,start the following service,启动以下服务
+plugins/AgentTools/schema.c,255,agent action.Headline,connected-at-display,Start,启动
+plugins/AgentTools/schema.c,260,agent action.Verb,connected-at-display,pause the following service,暂停以下服务
+plugins/AgentTools/schema.c,260,agent action.Headline,connected-at-display,Pause,暂停
+plugins/AgentTools/schema.c,265,agent action.Verb,connected-at-display,continue the following service,继续运行以下服务
+plugins/AgentTools/schema.c,265,agent action.Headline,connected-at-display,Continue,继续
+plugins/AgentTools/schema.c,269,agent action.Verb,connected-at-display,stop the following service,停止以下服务
+plugins/AgentTools/schema.c,269,agent action.Headline,connected-at-display,Stop,停止
+plugins/AgentTools/schema.c,273,agent action.Verb,connected-at-display,restart the following service,重新启动以下服务
+plugins/AgentTools/schema.c,273,agent action.Headline,connected-at-display,Restart,重启
+plugins/AgentTools/schema.c,277,agent action.Verb,connected-at-display,change the configuration of the following service,更改以下服务的配置
+plugins/AgentTools/schema.c,277,agent action.Headline,connected-at-display,Change the configuration of,更改以下服务的配置：
+plugins/AgentTools/schema.c,282,agent action.Verb,connected-at-display,read disk performance counters,读取磁盘性能计数器
+plugins/AgentTools/schema.c,282,agent action.Headline,connected-at-display,Allow reading disk performance,允许读取磁盘性能
+plugins/AgentTools/schema.c,286,agent action.Verb,connected-at-display,read the make and model of the disks,读取磁盘的制造商和型号
+plugins/AgentTools/schema.c,286,agent action.Headline,connected-at-display,Allow reading disk identity,允许读取磁盘标识信息
+plugins/AgentTools/schema.c,290,agent action.Verb,connected-at-display,read the health data of the disks,读取磁盘健康数据
+plugins/AgentTools/schema.c,290,agent action.Headline,connected-at-display,Read the health data of the disks,读取磁盘健康数据
+plugins/AgentTools/schema.c,295,agent action.Verb,connected-at-display,list the network adapters,列出网络适配器
+plugins/AgentTools/schema.c,295,agent action.Headline,connected-at-display,Allow listing network adapters,允许列出网络适配器
+plugins/AgentTools/schema.c,299,agent action.Verb,connected-at-display,look up which country an address belongs to,查询地址所属国家或地区
+plugins/AgentTools/schema.c,299,agent action.Headline,connected-at-display,Allow looking up address countries,允许查询地址所属国家或地区
+plugins/AgentTools/schema.c,303,agent action.Verb,connected-at-display,send ICMP echo requests to the following address,向以下地址发送 ICMP 回显请求
+plugins/AgentTools/schema.c,303,agent action.Headline,connected-at-display,Send pings to,向以下地址发送 Ping 请求：
+plugins/AgentTools/schema.c,307,agent action.Verb,connected-at-display,query whois servers about the following address,向 WHOIS 服务器查询以下地址
+plugins/AgentTools/schema.c,307,agent action.Headline,connected-at-display,Query whois servers about,向 WHOIS 服务器查询以下地址：
+plugins/AgentTools/schema.c,311,agent action.Verb,connected-at-display,read the firewall event log,读取防火墙事件日志
+plugins/AgentTools/schema.c,311,agent action.Headline,connected-at-display,Read the firewall event log,读取防火墙事件日志
+plugins/AgentTools/schema.c,315,agent action.Verb,connected-at-display,list network connections,列出网络连接
+plugins/AgentTools/schema.c,315,agent action.Headline,connected-at-display,Allow listing network connections,允许列出网络连接
+plugins/AgentTools/schema.c,319,agent action.Verb,connected-at-display,close the following network connection,关闭以下网络连接
+plugins/AgentTools/schema.c,319,agent action.Headline,connected-at-display,Close,关闭
+plugins/AgentTools/schema.c,324,agent action.Verb,connected-at-display,read system information,读取系统信息
+plugins/AgentTools/schema.c,324,agent action.Headline,connected-at-display,Allow reading system information,允许读取系统信息
+plugins/AgentTools/schema.c,328,agent action.Verb,connected-at-display,read the recent history of the system,读取系统的近期历史
+plugins/AgentTools/schema.c,328,agent action.Headline,connected-at-display,Allow reading system history,允许读取系统历史
+plugins/AgentTools/schema.c,332,agent action.Verb,connected-at-display,read graphics adapter utilization,读取图形适配器利用率
+plugins/AgentTools/schema.c,332,agent action.Headline,connected-at-display,Allow reading GPU utilization,允许读取 GPU 利用率
+plugins/AgentTools/schema.c,336,agent action.Verb,connected-at-display,list the graphics adapters,列出图形适配器
+plugins/AgentTools/schema.c,336,agent action.Headline,connected-at-display,Allow listing graphics adapters,允许列出图形适配器
+plugins/AgentTools/schema.c,340,agent action.Verb,connected-at-display,read the graphics usage of processes,读取进程的图形资源使用情况
+plugins/AgentTools/schema.c,340,agent action.Headline,connected-at-display,Allow reading process GPU usage,允许读取进程 GPU 使用情况
+plugins/AgentTools/schema.c,344,agent action.Verb,connected-at-display,list the devices installed on this machine,列出本机已安装的设备
+plugins/AgentTools/schema.c,344,agent action.Headline,connected-at-display,Allow listing devices,允许列出设备
+plugins/AgentTools/schema.c,348,agent action.Verb,connected-at-display,read the hardware resources of a device,读取设备的硬件资源
+plugins/AgentTools/schema.c,348,agent action.Headline,connected-at-display,Allow reading device resources,允许读取设备资源
+plugins/AgentTools/schema.c,352,agent action.Verb,connected-at-display,enable or disable the following device,启用或禁用以下设备
+plugins/AgentTools/schema.c,352,agent action.Headline,connected-at-display,Change the state of,更改以下设备的状态：
+plugins/AgentTools/schema.c,356,agent action.Verb,connected-at-display,read the disk and network I/O of processes,读取进程的磁盘和网络 I/O
+plugins/AgentTools/schema.c,356,agent action.Headline,connected-at-display,Allow reading process I/O rates,允许读取进程 I/O 速率
+plugins/AgentTools/schema.c,360,agent action.Verb,connected-at-display,list kernel drivers,列出内核驱动程序
+plugins/AgentTools/schema.c,360,agent action.Headline,connected-at-display,Allow listing kernel drivers,允许列出内核驱动程序
+plugins/AgentTools/schema.c,364,agent action.Verb,connected-at-display,read the kernel driver status,读取内核驱动程序状态
+plugins/AgentTools/schema.c,364,agent action.Headline,connected-at-display,Allow reading the kernel driver status,允许读取内核驱动程序状态
+plugins/AgentTools/schema.c,368,agent action.Verb,connected-at-display,read whether System Informer is running,读取 System Informer 是否正在运行
+plugins/AgentTools/schema.c,368,agent action.Headline,connected-at-display,Allow reading whether System Informer is running,允许读取 System Informer 是否正在运行
+plugins/AgentTools/schema.c,372,agent action.Verb,connected-at-display,read pagefile information,读取页面文件信息
+plugins/AgentTools/schema.c,372,agent action.Headline,connected-at-display,Allow reading pagefile information,允许读取页面文件信息
+plugins/AgentTools/schema.c,376,agent action.Verb,connected-at-display,list autostart entries,列出自动启动项
+plugins/AgentTools/schema.c,376,agent action.Headline,connected-at-display,Allow listing autostart entries,允许列出自动启动项
+plugins/AgentTools/schema.c,380,agent action.Verb,connected-at-display,read SMBIOS information,读取 SMBIOS 信息
+plugins/AgentTools/schema.c,380,agent action.Headline,connected-at-display,Allow reading SMBIOS information,允许读取 SMBIOS 信息
+plugins/AgentTools/schema.c,384,agent action.Verb,connected-at-display,read UEFI variables,读取 UEFI 变量
+plugins/AgentTools/schema.c,384,agent action.Headline,connected-at-display,Allow reading UEFI variables,允许读取 UEFI 变量
+plugins/AgentTools/schema.c,388,agent action.Verb,connected-at-display,read TPM information,读取 TPM 信息
+plugins/AgentTools/schema.c,388,agent action.Headline,connected-at-display,Allow reading TPM information,允许读取 TPM 信息
+plugins/AgentTools/schema.c,392,agent action.Verb,connected-at-display,read the persisted system and user environment variables,读取持久保存的系统和用户环境变量
+plugins/AgentTools/schema.c,392,agent action.Headline,connected-at-display,Allow reading system environment variables,允许读取系统环境变量
+plugins/AgentTools/schema.c,396,agent action.Verb,connected-at-display,read where the machine's memory is,读取本机内存分布
+plugins/AgentTools/schema.c,396,agent action.Headline,connected-at-display,Allow reading memory details,允许读取内存详情
+plugins/AgentTools/schema.c,400,agent action.Verb,connected-at-display,read the machine's security configuration,读取本机安全配置
+plugins/AgentTools/schema.c,400,agent action.Headline,connected-at-display,Allow reading the security configuration,允许读取安全配置
+plugins/AgentTools/schema.c,404,agent action.Verb,connected-at-display,read the processor layout,读取处理器布局
+plugins/AgentTools/schema.c,404,agent action.Headline,connected-at-display,Allow reading the processor layout,允许读取处理器布局
+plugins/AgentTools/schema.c,408,agent action.Verb,connected-at-display,list who is logged on,列出已登录用户
+plugins/AgentTools/schema.c,408,agent action.Headline,connected-at-display,List the logon sessions,列出登录会话
+plugins/AgentTools/schema.c,412,agent action.Verb,connected-at-display,list the terminal services sessions,列出终端服务会话
+plugins/AgentTools/schema.c,412,agent action.Headline,connected-at-display,Allow listing terminal sessions,允许列出终端会话
+plugins/AgentTools/schema.c,416,agent action.Verb,connected-at-display,look up accounts and SIDs,查询帐户和 SID
+plugins/AgentTools/schema.c,416,agent action.Headline,connected-at-display,Allow looking up accounts,允许查询帐户
+plugins/AgentTools/schema.c,420,agent action.Verb,connected-at-display,list the scheduled tasks,列出计划任务
+plugins/AgentTools/schema.c,420,agent action.Headline,connected-at-display,Allow listing scheduled tasks,允许列出计划任务
+plugins/AgentTools/schema.c,424,agent action.Verb,connected-at-display,list the WMI event subscriptions,列出 WMI 事件订阅
+plugins/AgentTools/schema.c,424,agent action.Headline,connected-at-display,Allow listing WMI event subscriptions,允许列出 WMI 事件订阅
+plugins/AgentTools/schema.c,428,agent action.Verb,connected-at-display,scan for processes the process list does not report,扫描进程列表未报告的进程
+plugins/AgentTools/schema.c,428,agent action.Headline,connected-at-display,Allow scanning for hidden processes,允许扫描隐藏进程
+plugins/AgentTools/schema.c,432,agent action.Verb,connected-at-display,read the driver's view of a process,读取驱动程序中的进程视图
+plugins/AgentTools/schema.c,432,agent action.Headline,connected-at-display,Allow reading the driver's view of a process,允许读取驱动程序中的进程视图
+plugins/AgentTools/schema.c,436,agent action.Verb,connected-at-display,read a driver or device object,读取驱动程序或设备对象
+plugins/AgentTools/schema.c,436,agent action.Headline,connected-at-display,Allow reading driver and device objects,允许读取驱动程序和设备对象
+plugins/AgentTools/schema.c,440,agent action.Verb,connected-at-display,list the contents of a directory,列出目录内容
+plugins/AgentTools/schema.c,440,agent action.Headline,connected-at-display,Allow listing directories,允许列出目录
+plugins/AgentTools/schema.c,444,agent action.Verb,connected-at-display,read who is allowed what on an object,读取对象上的访问权限
+plugins/AgentTools/schema.c,444,agent action.Headline,connected-at-display,Allow reading object security,允许读取对象安全信息
+plugins/AgentTools/schema.c,448,agent action.Verb,connected-at-display,read kernel pool usage by tag,按标记读取内核池使用情况
+plugins/AgentTools/schema.c,448,agent action.Headline,connected-at-display,Allow reading kernel pool usage,允许读取内核池使用情况
+plugins/AgentTools/schema.c,453,agent action.Verb,connected-at-display,set which processors the following process may run on,设置以下进程允许运行的处理器
+plugins/AgentTools/schema.c,453,agent action.Headline,connected-at-display,Set the processor affinity of,设置以下进程的处理器关联性：
+plugins/AgentTools/schema.c,458,agent action.Verb,connected-at-display,set the memory priority of the following process,设置以下进程的内存优先级
+plugins/AgentTools/schema.c,458,agent action.Headline,connected-at-display,Set the memory priority of,设置以下进程的内存优先级：
+plugins/AgentTools/schema.c,466,agent action.Verb,connected-at-display,empty the working set of the following process,清空以下进程的工作集
+plugins/AgentTools/schema.c,466,agent action.Headline,connected-at-display,Empty the working set of,清空以下进程的工作集：
+plugins/AgentTools/schema.c,472,agent action.Verb,connected-at-display,freeze the following process,冻结以下进程
+plugins/AgentTools/schema.c,472,agent action.Headline,connected-at-display,Freeze,冻结
+plugins/AgentTools/schema.c,478,agent action.Verb,connected-at-display,thaw the following process,解冻以下进程
+plugins/AgentTools/schema.c,478,agent action.Headline,connected-at-display,Thaw,解冻
+plugins/AgentTools/schema.c,483,agent action.Verb,connected-at-display,verify file signatures,验证文件签名
+plugins/AgentTools/schema.c,483,agent action.Headline,connected-at-display,Allow verifying file signatures,允许验证文件签名
+plugins/AgentTools/schema.c,487,agent action.Verb,connected-at-display,hash a file,计算文件哈希
+plugins/AgentTools/schema.c,487,agent action.Headline,connected-at-display,Allow hashing files,允许计算文件哈希
+plugins/AgentTools/schema.c,491,agent action.Verb,connected-at-display,read the strings in a file,读取文件中的字符串
+plugins/AgentTools/schema.c,491,agent action.Headline,connected-at-display,Allow reading strings out of files,允许读取文件中的字符串
+plugins/AgentTools/schema.c,495,agent action.Verb,connected-at-display,read file metadata,读取文件元数据
+plugins/AgentTools/schema.c,495,agent action.Headline,connected-at-display,Allow reading file metadata,允许读取文件元数据
+plugins/AgentTools/schema.c,499,agent action.Verb,connected-at-display,read a cached scan verdict,读取缓存的扫描结论
+plugins/AgentTools/schema.c,499,agent action.Headline,connected-at-display,Allow reading cached scan verdicts,允许读取缓存的扫描结论
+plugins/AgentTools/schema.c,503,agent action.Verb,connected-at-display,ask VirusTotal about a file hash,向 VirusTotal 查询文件哈希
+plugins/AgentTools/schema.c,503,agent action.Headline,connected-at-display,Send a file hash to VirusTotal,向 VirusTotal 发送文件哈希
+plugins/AgentTools/schema.c,507,agent action.Verb,connected-at-display,ask Hybrid Analysis about a file hash,向 Hybrid Analysis 查询文件哈希
+plugins/AgentTools/schema.c,507,agent action.Headline,connected-at-display,Send a file hash to Hybrid Analysis,向 Hybrid Analysis 发送文件哈希
+plugins/AgentTools/schema.c,511,agent action.Verb,connected-at-display,read a registry key,读取注册表项
+plugins/AgentTools/schema.c,511,agent action.Headline,connected-at-display,Allow reading registry keys,允许读取注册表项
+plugins/AgentTools/schema.c,515,agent action.Verb,connected-at-display,inspect executable images,检查可执行映像
+plugins/AgentTools/schema.c,515,agent action.Headline,connected-at-display,Allow inspecting executable images,允许检查可执行映像
+plugins/AgentTools/schema.c,519,agent action.Verb,connected-at-display,read the memory of processes,读取进程内存
+plugins/AgentTools/schema.c,519,agent action.Headline,connected-at-display,Read the memory of,读取以下进程的内存：
+plugins/AgentTools/schema.c,523,agent action.Verb,connected-at-display,search the memory of processes,搜索进程内存
+plugins/AgentTools/schema.c,523,agent action.Headline,connected-at-display,Search the memory of,搜索以下进程的内存：
+plugins/AgentTools/consent.c,1447,agent grant scope,connected-at-display,read the names of the objects behind handles,读取句柄所指对象的名称
+plugins/AgentTools/consent.c,1449,agent grant scope,connected-at-display,read thread stacks and their symbols,读取线程堆栈及其符号
+plugins/AgentTools/consent.c,1451,agent grant scope,connected-at-display,read the contents of process memory,读取进程内存的内容
 tools/peview/pdb.c,1001,DIA detail.PrintHex,connected-at-display,Language,语言
 tools/peview/pdb.c,1006,DIA detail.PrintBool,connected-at-display,Was Inlined,已内联
 tools/peview/pdb.c,1009,DIA detail.PrintBSTR,connected-at-display,Source File,源文件

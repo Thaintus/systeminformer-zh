@@ -2690,17 +2690,13 @@ ULONG64 PhpInformerGetStartKey(
     return ctx ? ctx->ProcessStartKey : 0;
 }
 
-_Function_class_(PH_TN_FILTER_FUNCTION)
-BOOLEAN NTAPI PhpInformerSearchFilterCallback(
+static BOOLEAN PhpInformerSearchMatch(
     _In_ PPH_TREENEW_NODE Node,
     _In_opt_ PVOID Context
     )
 {
     PPH_INFORMERW_CONTEXT context = Context;
     PPH_INFORMERW_NODE node = (PPH_INFORMERW_NODE)Node;
-
-    if (!context->SearchMatchHandle)
-        return TRUE;
 
     PhpInformerEnsureTexts(context, node);
 
@@ -2724,6 +2720,20 @@ BOOLEAN NTAPI PhpInformerSearchFilterCallback(
         return TRUE;
 
     return FALSE;
+}
+
+_Function_class_(PH_TN_FILTER_FUNCTION)
+BOOLEAN NTAPI PhpInformerSearchFilterCallback(
+    _In_ PPH_TREENEW_NODE Node,
+    _In_opt_ PVOID Context
+    )
+{
+    PPH_INFORMERW_CONTEXT context = Context;
+
+    if (!context->SearchMatchHandle)
+        return TRUE;
+
+    return PhSearchControlMatchResult(context->SearchMatchHandle, PhpInformerSearchMatch(Node, Context));
 }
 
 _Function_class_(PH_TN_FILTER_FUNCTION)
@@ -3972,7 +3982,7 @@ INT_PTR CALLBACK PhpInformerDlgProc(
             PhpInformerInitializeDialog(context, hwndDlg, SETTING_PROCESS_MONITOR_TREE_LIST_COLUMNS);
             PhInitializeLayoutManager(&PhpInformerLayoutManager, hwndDlg);
             PhAddLayoutItem(&PhpInformerLayoutManager, context->TreeNewHandle, NULL, PH_ANCHOR_ALL);
-            PhAddLayoutItem(&PhpInformerLayoutManager, context->SearchboxHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+            PhAddLayoutItem(&PhpInformerLayoutManager, context->SearchboxHandle, NULL, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&PhpInformerLayoutManager, context->CaptureHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
             PhAddLayoutItem(&PhpInformerLayoutManager, context->FilterHandle, NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
             PhAddLayoutItem(&PhpInformerLayoutManager, GetDlgItem(hwndDlg, IDC_CLEAR), NULL, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
@@ -4132,7 +4142,7 @@ INT_PTR CALLBACK PhpProcessInformerDlgProc(
                 PhAddPropPageLayoutItem(hwndDlg, context->CaptureHandle, dialogItem, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
                 PhAddPropPageLayoutItem(hwndDlg, context->FilterHandle, dialogItem, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
                 PhAddPropPageLayoutItem(hwndDlg, GetDlgItem(hwndDlg, IDC_CLEAR), dialogItem, PH_ANCHOR_TOP | PH_ANCHOR_LEFT);
-                PhAddPropPageLayoutItem(hwndDlg, context->SearchboxHandle, dialogItem, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+                PhAddPropPageLayoutItem(hwndDlg, context->SearchboxHandle, dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
                 PhAddPropPageLayoutItem(hwndDlg, context->TreeNewHandle, dialogItem, PH_ANCHOR_ALL);
                 PhEndPropPageLayout(hwndDlg, propPageContext);
             }

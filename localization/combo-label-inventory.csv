@@ -3,14 +3,14 @@ SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-p
 SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-preserved,Solid,纯色
 SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-preserved,Translucent,半透明
 SystemInformer/graphstyledlg.c,523,PhpGseFillNames,translated-display-identity-preserved,Gradient,渐变
-SystemInformer/options.c,4734,metricLabels,translated-display-identity-preserved,CPU usage,CPU 使用率
-SystemInformer/options.c,4735,metricLabels,translated-display-identity-preserved,Physical memory usage,物理内存使用率
-SystemInformer/options.c,4736,metricLabels,translated-display-identity-preserved,System I/O read rate,系统 I/O 读取速率
-SystemInformer/options.c,4737,metricLabels,translated-display-identity-preserved,System I/O write rate,系统 I/O 写入速率
-SystemInformer/options.c,4738,metricLabels,translated-display-identity-preserved,Process count,进程数
-SystemInformer/options.c,4742,sectionLabels,technical-label,CPU,
-SystemInformer/options.c,4743,sectionLabels,translated-display-identity-preserved,Physical memory,物理内存
-SystemInformer/options.c,4744,sectionLabels,technical-label,I/O,
+SystemInformer/options.c,4733,metricLabels,translated-display-identity-preserved,CPU usage,CPU 使用率
+SystemInformer/options.c,4734,metricLabels,translated-display-identity-preserved,Physical memory usage,物理内存使用率
+SystemInformer/options.c,4735,metricLabels,translated-display-identity-preserved,System I/O read rate,系统 I/O 读取速率
+SystemInformer/options.c,4736,metricLabels,translated-display-identity-preserved,System I/O write rate,系统 I/O 写入速率
+SystemInformer/options.c,4737,metricLabels,translated-display-identity-preserved,Process count,进程数
+SystemInformer/options.c,4741,sectionLabels,technical-label,CPU,
+SystemInformer/options.c,4742,sectionLabels,translated-display-identity-preserved,Physical memory,物理内存
+SystemInformer/options.c,4743,sectionLabels,technical-label,I/O,
 phlib/svcsup.c,70,PhServiceTypeStrings,translated-display-identity-preserved,Driver,驱动程序
 phlib/svcsup.c,71,PhServiceTypeStrings,translated-display-identity-preserved,FS driver,文件系统驱动
 phlib/svcsup.c,72,PhServiceTypeStrings,translated-display-identity-preserved,Own process,独立进程

@@ -99,7 +99,7 @@
     }
   },
   "plugins/NetworkTools/ping.c": {
-    "sha256": "65b40d51361de4533937094fe92822a7176192bd6546f1ecc691f57265ce086f",
+    "sha256": "369333c0d2aded084da251420ccf386b988186efa7c8a63658b94f05eeefa12b",
     "expressions": [
       "&context->PingGraphState.Text->sr"
     ],

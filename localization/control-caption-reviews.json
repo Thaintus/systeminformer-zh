@@ -1,6 +1,6 @@
 {
   "SystemInformer/SystemInformer.rc": {
-    "sha256": "1afe1314ae347fff5c7d9c998c6ec8eee2ad6a383e0bdb4551073e843d019851",
+    "sha256": "ea8a80eeb18aa1320512d0ae0a66b8850ca21bf8bbc51082d7a9d39e687aa201",
     "producers": [
       [
         "resource:IDC_FILE",
@@ -1571,12 +1571,12 @@
     ],
     "dependencies": {
       "SystemInformer/actions.c": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
-      "SystemInformer/envdlg.c": "4043c38c74533aabb482e68226559ddf8abed5a5be540a6748bd004b83b86fc3",
+      "SystemInformer/envdlg.c": "9abedb953a4b5ef487ea988b8a3918ae36e7d1b50b556b77f0cc534bbf7c7ab8",
       "SystemInformer/mainwnd.c": "001d363e608da1edb39f5e9aa76e15ddb45d2eaf3ff4b99e9c445e1b881d2cf8",
       "SystemInformer/memedit.c": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
       "SystemInformer/memrslt.c": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
-      "SystemInformer/prpgmem.c": "834e3af42fb3b221b30c730eabf67d2c0c2ace2b51cf8fa251af7b8214f6cf3a",
-      "SystemInformer/tokprp.c": "0e25ca16ff40273ffba583505fe22fd53a82bf45b53e55c13c7b82642b74938d",
+      "SystemInformer/prpgmem.c": "44d2a330f967ba0d3f5fbde1de952ae3589b40e581ce6b14bf2827467cb56e2b",
+      "SystemInformer/tokprp.c": "5eff5ed6c86536152a21b8fb2996a2b8ad4234aef5265ba4b38eaefc683cf12c",
       "plugins/ExtendedServices/other.c": "efbaba009c32c5d9fef9bdfe6fe7ba7d0f757fe9e7be81f5b196c3c32117660d",
       "plugins/NetworkTools/main.c": "ca726aa7b77151dc1288e3061cc588731ef90df33002931d0e82bc2daeb32033",
       "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
@@ -1585,7 +1585,7 @@
     "reason": "Fixed option captions use lookup at the caller. User entries, passwords, privilege and desktop identifiers and the option state remain separate. Window Explorer moved DPI input to a numeric slider."
   },
   "SystemInformer/findobj.c": {
-    "sha256": "9c3279d3cd204bc1a4a837a11396d6585f0accfe2e8475d500b6b1fe78a146b6",
+    "sha256": "4f190b7229e28d14b2d13aa79be639c53d305d5a6ff92dd7ee49a9b8494aae89",
     "producers": [
       [
         "PhSetDialogItemText:setter:IDOK",
@@ -1611,7 +1611,7 @@
       ]
     ],
     "dependencies": {
-      "SystemInformer/SystemInformer.rc": "1afe1314ae347fff5c7d9c998c6ec8eee2ad6a383e0bdb4551073e843d019851"
+      "SystemInformer/SystemInformer.rc": "ea8a80eeb18aa1320512d0ae0a66b8850ca21bf8bbc51082d7a9d39e687aa201"
     },
     "reason": "Edit and duplicate share one control. Reset text is formatted from a localized template and a display name. Reset resolves the base by ID."
   },
@@ -1639,7 +1639,7 @@
     "reason": "The floating panel creates a localized System information command and five localized quick tabs. Numeric control IDs select the original section names. The initially empty pause button uses typed-value Paused when global updates are disabled and localized Pause or Resume for the local refresh state. The theme forwards only marked buttons to the popup. Native layout remains untested."
   },
   "SystemInformer/options.c": {
-    "sha256": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
+    "sha256": "35427a80b5f14591e9d4b16cc67acf3982efe1f03d2f9b27de22dde70d3baf36",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_REPLACETASKMANAGER",
@@ -1731,7 +1731,7 @@
     "dependencies": {}
   },
   "phlib/controls/propwnd.c": {
-    "sha256": "5e72b91c8f7cd743d68f630b53fb5ccae08aa48a857c1bc2c48d5fca4e15c01e",
+    "sha256": "e5624f31aa544a5bf9280bcb481e9a20e6f5f55166b884d2853dd96ad080db14",
     "producers": [
       [
         "PhCreateWindow:factory:WC_BUTTON",
@@ -1767,7 +1767,7 @@
     "dependencies": {}
   },
   "plugins/DotNetTools/DotNetTools.rc": {
-    "sha256": "057df24f95041d8e74243758c59a2b0f6b5b853944cbd9c0c761d7b2f250a7b0",
+    "sha256": "230c1db8320e0238eecd5a73a5925574993a68f4f7de97e603b08ef5044ec74e",
     "producers": [
       [
         "resource:IDC_OPTIONS",
@@ -1953,7 +1953,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/ExtendedTools.rc": {
-    "sha256": "7d9196f06f1757f95d4b75a76b321607729facc2b45c4205d182a91962b92374",
+    "sha256": "e27f6f44e16bdcb170fdfe474e70492624a5708735f036880be45fede58a4b38",
     "producers": [
       [
         "resource:IDC_ENV_ADD",
@@ -2666,7 +2666,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/toolbar.c": {
-    "sha256": "78a7b0d710691d5b000e9b7e6190b24c68cc71bcbccb37c65a43bbe3e39dbd56",
+    "sha256": "66f6d22cdf53da04e8caceea87ed07c2d3c6e6a0b630c3085505e650d33970b1",
     "producers": [
       [
         "toolbar.iString",
@@ -2802,7 +2802,7 @@
     "dependencies": {}
   },
   "tools/peview/peview.rc": {
-    "sha256": "e58b3b63f9f97bc073a520fe0adb114d2bb6c4906dfd92d2546f27b0a8880792",
+    "sha256": "b1518f5bc9dc37fdb64ec67c011f708f5eeeda4710dc90321058f96b8c33e425",
     "producers": [
       [
         "resource:IDOK",
@@ -2950,7 +2950,7 @@
     "dependencies": {}
   },
   "_consumers": {
-    "phlib/theme.c": "88b6cd1d5462bb534cd1e0545f3885c06007ef3eed5adc8e815837282ec15707",
+    "phlib/theme.c": "083f3a0cdd30e95b6d642e2dbb50c94c60ef61a3c3fbd7646979a91b00b3364e",
     "tools/peview/pvtheme.c": "6f9c531fd1f54f640a33510804eba07cdc27a710a07960e8bea5df464264259b",
     "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
   },

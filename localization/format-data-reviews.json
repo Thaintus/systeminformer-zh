@@ -213,6 +213,27 @@
     ]
   },
   {
+    "file": "plugins/AgentTools/tools.c",
+    "category": "compatibility-output",
+    "reason": "Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",
+    "literals": [
+      " or ",
+      "%s must be %s. ",
+      "%s must be one of ",
+      "%s must be %lld characters or fewer. ",
+      "%s must be at least %lld. ",
+      "%s must be at most %lld. ",
+      "%s must have %lld or more items. ",
+      "%s must have %lld or fewer items. ",
+      "every item of %s",
+      "%hs has no argument named %s. ",
+      "%s is required: %s. ",
+      "%s is required. ",
+      "Its arguments are %s. ",
+      "It takes no arguments. "
+    ]
+  },
+  {
     "file": "plugins/AgentTools/toolsvc.c",
     "category": "compatibility-output",
     "reason": "Machine-facing service change description returned by the MCP tool; actual confirmation messages use display resources.",

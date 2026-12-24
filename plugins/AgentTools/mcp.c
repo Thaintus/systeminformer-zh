@@ -883,7 +883,7 @@ VOID AtpHandleToolsCall(
     {
         AtSetToolError(&result, "disabled", STATUS_SUCCESS, L"This tool is disabled in System Informer's AgentTools options.");
     }
-    else
+    else if (AtValidateToolArguments(tool, call.Arguments, &result))
     {
         BOOLEAN gate;
 
@@ -1455,7 +1455,7 @@ PVOID AtpCreateElicitationParams(
     else if (Action->Tier == AtTierSensitiveRead)
     {
         message = PhFormatString(
-            PhLocalizeString(L"System Informer: allow the connected agent to %s for the rest of this session?\n\nFirst target: %s\n\nRequested by: %s\n\nConfirm only if you intended it."),
+            PhLocalizeString(L"System Informer: allow the connected agent to %s?\n\nTarget: %s\n\nRequested by: %s\n\nConfirm only if you intended it."),
             PhLocalizeString(Action->Verb),
             PhGetStringOrDefault(target, PhLocalizeString(L"(none)")),
             PhGetString(caller)
@@ -1474,7 +1474,7 @@ PVOID AtpCreateElicitationParams(
     else
     {
         message = PhFormatString(
-            PhLocalizeString(L"System Informer: allow the connected agent to %s for the rest of this session?\n\nRequested by: %s\n\nConfirm only if you intended it."),
+            PhLocalizeString(L"System Informer: allow the connected agent to %s?\n\nRequested by: %s\n\nConfirm only if you intended it."),
             PhLocalizeString(Action->Verb),
             PhGetString(caller)
             );

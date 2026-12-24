@@ -443,15 +443,18 @@ BOOLEAN NTAPI AtpToolsFilterCallback(
 {
     PAT_TOOLS_CONTEXT context = Context;
     PAT_TOOL_NODE node = (PAT_TOOL_NODE)Node;
+    BOOLEAN matched;
 
     if (!context || !context->SearchMatchHandle)
         return TRUE;
 
-    if (PhSearchControlMatchZ(context->SearchMatchHandle, PhLocalizeStringContext(L"agent-tool", node->Tool->DisplayName)) ||
-        PhSearchControlMatchZ(context->SearchMatchHandle, node->Tool->DisplayName))
-        return TRUE;
+    matched = PhSearchControlMatchZ(context->SearchMatchHandle, PhLocalizeStringContext(L"agent-tool", node->Tool->DisplayName)) ||
+        PhSearchControlMatchZ(context->SearchMatchHandle, node->Tool->DisplayName);
 
-    return PhSearchControlMatchZ(context->SearchMatchHandle, PH_AUTO_T(PH_STRING, PhZeroExtendToUtf16(node->Tool->Name))->Buffer);
+    if (!matched)
+        matched = PhSearchControlMatchZ(context->SearchMatchHandle, PH_AUTO_T(PH_STRING, PhZeroExtendToUtf16(node->Tool->Name))->Buffer);
+
+    return PhSearchControlMatchResult(context->SearchMatchHandle, matched);
 }
 
 _Function_class_(PH_SEARCHCONTROL_CALLBACK)
@@ -801,35 +804,49 @@ PAT_AGENT_NODE AtpCreateAgentNode(
 
     PhInitializeStringBuilder(&grants, 64);
 
+    // Grants name the tool, or the class for a class grant, and the target they cover.
+    for (i = 0; i < Connection->Grants->Count; i++)
+    {
+        PAT_SESSION_GRANT grant = Connection->Grants->Items[i];
+
+        if (grants.String->Length)
+            PhAppendStringBuilder2(&grants, L", ");
+
+        if (grant->Class != AtConsentClassNone)
+            PhAppendStringBuilder2(&grants, PhLocalizeString(AtConsentClassDescription(grant->Class)));
+        else
+            PhAppendStringBuilder2(&grants, AtActionInfo[grant->Action].AuditName);
+
+        PhAppendStringBuilder2(&grants, PhLocalizeStringContext(L"agent-prompt", L" on "));
+        PhAppendStringBuilder(&grants, &grant->ScopeText->sr);
+    }
+
+    // Delegations are per tool, or per class, whatever the target.
     for (i = 0; i < AtActionMaximum; i++)
     {
-        // A class grant is named once, by the class, not by every action that shares it.
+        // A class delegation is named once, by the class, not by every action that shares it.
         if (AtActionInfo[i].Class != AtConsentClassNone)
             continue;
 
-        if (Connection->SessionPolicy[i] != AtSessionAsk)
+        if (Connection->SessionPolicy[i] == AtSessionDelegate)
         {
             if (grants.String->Length)
                 PhAppendStringBuilder2(&grants, L", ");
 
             PhAppendStringBuilder2(&grants, AtActionInfo[i].AuditName);
-
-            if (Connection->SessionPolicy[i] == AtSessionDelegate)
-                PhAppendStringBuilder2(&grants, PhLocalizeString(L" (client)"));
+            PhAppendStringBuilder2(&grants, PhLocalizeString(L" (client)"));
         }
     }
 
     for (i = AtConsentClassNone + 1; i < AtConsentClassMaximum; i++)
     {
-        if (Connection->ClassPolicy[i] != AtSessionAsk)
+        if (Connection->ClassPolicy[i] == AtSessionDelegate)
         {
             if (grants.String->Length)
                 PhAppendStringBuilder2(&grants, L", ");
 
             PhAppendStringBuilder2(&grants, PhLocalizeString(AtConsentClassDescription(i)));
-
-            if (Connection->ClassPolicy[i] == AtSessionDelegate)
-                PhAppendStringBuilder2(&grants, PhLocalizeString(L" (client)"));
+            PhAppendStringBuilder2(&grants, PhLocalizeString(L" (client)"));
         }
     }
 

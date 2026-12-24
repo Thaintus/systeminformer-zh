@@ -84,7 +84,7 @@
     "dependencies": {}
   },
   "SystemInformer/envdlg.c": {
-    "sha256": "4043c38c74533aabb482e68226559ddf8abed5a5be540a6748bd004b83b86fc3",
+    "sha256": "9abedb953a4b5ef487ea988b8a3918ae36e7d1b50b556b77f0cc534bbf7c7ab8",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -102,7 +102,7 @@
     "dependencies": {}
   },
   "SystemInformer/findobj.c": {
-    "sha256": "9c3279d3cd204bc1a4a837a11396d6585f0accfe2e8475d500b6b1fe78a146b6",
+    "sha256": "4f190b7229e28d14b2d13aa79be639c53d305d5a6ff92dd7ee49a9b8494aae89",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -238,7 +238,7 @@
     "dependencies": {}
   },
   "SystemInformer/informerwnd.c": {
-    "sha256": "104784221e20f0fe098184623c4b4b81633d5bfba814f92b7322a1487b7bc8a1",
+    "sha256": "ba3df58330245cd161406fdb5781a8185fae61b828038aca3d84c672b48ba8a5",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -262,7 +262,7 @@
     "dependencies": {}
   },
   "SystemInformer/logwnd.c": {
-    "sha256": "ccd5edfcc96c44ffb4bf3e8eba2549a4822fec11682790dbbc2f5b5205424e09",
+    "sha256": "cbb92859754cb17f747c1f9cd8bfdcdeb9c13b85f9c867192d6bdac628d08cdc",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -899,7 +899,7 @@
     "dependencies": {}
   },
   "SystemInformer/memsrcht.c": {
-    "sha256": "777ec77a83ea9beebf783d4fe2fa08204855fe894d6d7bc180587188860898f7",
+    "sha256": "85a63208f2efaa41b19ac77150631ed5167b82be1a113cc5a0f9fd7dc2c4e0ef",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1577,7 +1577,7 @@
     "dependencies": {}
   },
   "SystemInformer/options.c": {
-    "sha256": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
+    "sha256": "35427a80b5f14591e9d4b16cc67acf3982efe1f03d2f9b27de22dde70d3baf36",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1888,7 +1888,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgenv.c": {
-    "sha256": "6d086fa06f15c5c4b847d03fae70acd1ce6c5ad50a8e020bb140d6ee866d5242",
+    "sha256": "0301010bf2557c679e8a4d754746b76cda30e1b2c96469ab719a8c05afa7da73",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1960,7 +1960,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpghndl.c": {
-    "sha256": "513268d922fce2f8758b1fc4db718ceb1e9e1a1c1d7e57035ed0c88cb4881d84",
+    "sha256": "301847fb0d91971d6c2a62d62762e0e3031b13856d5d6e9ab5079a5f7dd26795",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2022,7 +2022,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgmem.c": {
-    "sha256": "834e3af42fb3b221b30c730eabf67d2c0c2ace2b51cf8fa251af7b8214f6cf3a",
+    "sha256": "44d2a330f967ba0d3f5fbde1de952ae3589b40e581ce6b14bf2827467cb56e2b",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2116,7 +2116,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgmod.c": {
-    "sha256": "9313a85288aa716f679e3efbcc05f6ee5a978da1808b0e450f986f78b200b19b",
+    "sha256": "9f5bbc1e51e65645fc5fbdc7642d4fa1aebe65860594adfd665bd4720624e9d0",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2224,7 +2224,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgthrd.c": {
-    "sha256": "c12c0f3de12353b9dd4ce668d716cf57d997b9a9ede1f87adad9d500f262a642",
+    "sha256": "69929e029fc809c47ccd6c46440e3ec65f9c5e37c07ac717b934fce7cfe98e4b",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2429,7 +2429,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgwmi.c": {
-    "sha256": "632e55bcd9bc7319112bb47c430b57219a3134032d25ca2b96de871084b09dc3",
+    "sha256": "76de49496650896ebfa798e06505d6bd36c762befb52a467e036710aa35ad9c1",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2519,7 +2519,7 @@
     "dependencies": {}
   },
   "SystemInformer/thrdstk.c": {
-    "sha256": "f4780d2d0ec24c52798e06ff917f3033ca15961605b688addc9fbc06ed838259",
+    "sha256": "7ef975b7d9f3bc6872b918be3b02773bb628eefb70ece965976f2b9ddd3814b2",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2586,7 +2586,7 @@
     "reason": "The localized shadow stack command is gated on query status. Both the context menu and option 7 dispatch PH_THREAD_STACK_MENUITEM_SHADOWSTACK. Option 8 retains the selected frame check and dispatches the registers action."
   },
   "SystemInformer/thrdstks.c": {
-    "sha256": "30cbd38aec7cfb915a88736976b4fe081b7e22c05dfa9520d6082c60b4614f2c",
+    "sha256": "476a147964d6e5947e37136d1edb12410327e712ffab7fecc1dfd059dcbbf28d",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2636,7 +2636,7 @@
     "dependencies": {}
   },
   "SystemInformer/tokprp.c": {
-    "sha256": "0e25ca16ff40273ffba583505fe22fd53a82bf45b53e55c13c7b82642b74938d",
+    "sha256": "5eff5ed6c86536152a21b8fb2996a2b8ad4234aef5265ba4b38eaefc683cf12c",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2738,7 +2738,7 @@
     "dependencies": {}
   },
   "SystemInformer/usrlist.c": {
-    "sha256": "0aa87380448743425569a8ad960923c10cbaaff2904876f71c484c12790cc8ac",
+    "sha256": "fffec97a1882a3df8da2e0184077c206aa48c6358fc5cd2d65e1262b00d335d6",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2814,7 +2814,7 @@
     "dependencies": {}
   },
   "phlib/controls/searchbox.c": {
-    "sha256": "386c976d67dd9faad27861ab27cd0a417461493842f7ec050d2a968a25ed96f1",
+    "sha256": "0e81f020469cfe292540cb9d78918e853f0f24a6e23e31de16e93a3ae88da6e5",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2844,7 +2844,7 @@
     "dependencies": {}
   },
   "plugins/AgentTools/options.c": {
-    "sha256": "7735ab7aa4436af40e3c8695465623c9f20d9845e123144dd80bd275fe758732",
+    "sha256": "24f1163a9c1d89ae811860a0ecb0f7db2850e7d39232c529344aada3d31f82b0",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2886,7 +2886,7 @@
     "dependencies": {}
   },
   "plugins/DotNetTools/asmpage.c": {
-    "sha256": "aac2c11e6692d4b2520aa200535d4dd2a50ab971504715d6909958dff63b4e05",
+    "sha256": "c5960249d49266da476a659ead9801222fec18e16e06fd1d12802cf4a5b89738",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3060,7 +3060,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/cacheprp.c": {
-    "sha256": "5463828b287fcad746618c33c685f300b749fdeac8c3a5eec65aaf24cbc5bb13",
+    "sha256": "ee7cd35eea31ae58da3b5eb2aaae6a285b6f333a477f065e203f714ea4c78794",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3074,7 +3074,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/disktab.c": {
-    "sha256": "d2a07e725652fa112e7a3e7e4548260cf7dda69f8e69ef8920a6114e4b87b806",
+    "sha256": "3e3fe8d21b69baa6d7328e0eb015b604652790aa2ed15647bc3d1ad6f0bdfe9d",
     "producers": [
       [
         "PhModifyEMenuItem",
@@ -3137,7 +3137,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/fwtab.c": {
-    "sha256": "a451c957cf479d795afd13ca16c8dee709cf107b0f976c4cf66155fb3e1e84a4",
+    "sha256": "6455274a7b94b95d34456b16fad0d3731284d2b58f53e648ffba11822c17392f",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3344,7 +3344,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/objmgr.c": {
-    "sha256": "777b89e1d20207f6d7d96199048484228bc0732b6f886cdbd45d5d3e31b4fcb7",
+    "sha256": "c471523e82150001b0bd4f0f0d2c949ba6f868cb03b532b776abc38026d92549",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3480,7 +3480,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/pooldialog.c": {
-    "sha256": "623f17502739e6b38b60651a315206a42e9e62fe85408985dd7fc8f62f57d294",
+    "sha256": "b6b3dd69cb633836ceb7d52fa0fd85a4b7fcd4f043aec4b7ddd1c893d5847d78",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3644,7 +3644,7 @@
     "dependencies": {}
   },
   "plugins/HardwareDevices/devicetree.c": {
-    "sha256": "0234a30cea611faaee2b0c443bbd012c25bcecf3654b17bd7e7b5ce2df2ab4c3",
+    "sha256": "b8c29b3820cef653ab9d2a39ec2c2ce14a2ae24250ee313f3e67b23aef6739d0",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3888,7 +3888,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/tracert.c": {
-    "sha256": "bf0109571cb75d6481f13ef0942fb84b940de27f46b0611addbad355092fb2de",
+    "sha256": "9be9820d8c0060053cef1aa2dfb8ab2e1ac9bf9cc3d0d4588f2973502101f8a0",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3910,7 +3910,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/whois.c": {
-    "sha256": "331c9b2c3c60a0ec2ebc93c8c8fa6d57d859b779ae992359c137516d1a76433f",
+    "sha256": "432fb222873663bed58eb2a5df8927385fcaa323a4ba9ab0c3330be8ae43a387",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4698,7 +4698,7 @@
     "dependencies": {}
   },
   "tools/peview/expprp.c": {
-    "sha256": "4dfd0a12ea7d04bfdc2a062ab7c56c49baa8fabf573c3017cfef6181988c8b0c",
+    "sha256": "da7b30c56113c3469050343e2eaa920c4f0d4aa47b1a5549e5dd019f987e29f7",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4716,7 +4716,7 @@
     "dependencies": {}
   },
   "tools/peview/impprp.c": {
-    "sha256": "6b6bc1a09f0a2fcfa0becb8ce9360477fcf9f18f2b5c235ee4a973621894c364",
+    "sha256": "3fc1bc1b31752d6096d7bf413d899afeb040c6166109ad7dceeaf94c489955e4",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4726,7 +4726,7 @@
     "dependencies": {}
   },
   "tools/peview/layout.c": {
-    "sha256": "5d2527715eee7d2dbea22fb85bff58f4f37196296294a920caa220e4390c513d",
+    "sha256": "043d42352f25307a5643d1529587021eec7acbc422fdbe32d19d9f137762fa10",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4774,7 +4774,7 @@
     "dependencies": {}
   },
   "tools/peview/pdbprp.c": {
-    "sha256": "a28bd412c3b34c690eaef934937831f1faf7bd9dc5ff6a4684b99ee2306287f4",
+    "sha256": "3822a3054fbfe03dfff028af54af60ad8ebb1835f8ef4f1b138d403627f51192",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4824,7 +4824,7 @@
     "dependencies": {}
   },
   "tools/peview/pedirprp.c": {
-    "sha256": "6b002a035fdaa8e11dd3e29e6098654a51dcc84883b790c66e0cf749f81c72d8",
+    "sha256": "cfd4b25a53da49d38bd8ae99316808a0f70fcfa2ddf67094763079e312766f38",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4834,7 +4834,7 @@
     "dependencies": {}
   },
   "tools/peview/pedynrelocprp.c": {
-    "sha256": "78866a2e8f295ecc6361b42fbdfb5801b56d9f0da8019ee0ee758269d3a0c309",
+    "sha256": "947c108a9ef0afe624c42339a2715a51f8e9de124c0911fb188ebeac85f4ae01",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4854,7 +4854,7 @@
     "dependencies": {}
   },
   "tools/peview/pesectionprp.c": {
-    "sha256": "6f62c06070c319309a111bce71321d790e0db8a610343899b19793e2375fd325",
+    "sha256": "e11a3caa6ca77f3c7d8307c8a2231e73d22cd4d7957f003063e80c332793e062",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4896,7 +4896,7 @@
     "dependencies": {}
   },
   "tools/peview/resprp.c": {
-    "sha256": "d4b30d9f4f3504e508fa9fa83e1d322d445a1336ff96e2deef82161cc8a165dc",
+    "sha256": "03e030d12895de885152e4dc173078ba9ac9bfa85e1324e1d8996b409b71c2da",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4914,7 +4914,7 @@
     "dependencies": {}
   },
   "tools/peview/secprp.c": {
-    "sha256": "e47e3d6d4f7e29726fca1139698074b229c4f75e53e16135336ba9af13a3dffd",
+    "sha256": "cb0afb562963f1b4cd5b75b60ec5f7c0248cae1657d2c06a90e06a2bffeff1ea",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4932,7 +4932,7 @@
     "dependencies": {}
   },
   "tools/peview/start.c": {
-    "sha256": "21f19c488b648c5ed0c7e37ee5245d30a88c8379aedd16da1e8ed4430d7d65e0",
+    "sha256": "d57cd42286ba019dfe84473604733d551691a4dbcc68d367ebde9d1e219eada1",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4968,7 +4968,7 @@
     "dependencies": {}
   },
   "tools/peview/strings.c": {
-    "sha256": "9c8a8bf1ece794d71dfe4a2d57ee18f0ad121c3f36e6da7296bf6c03103b01dc",
+    "sha256": "29d614300ec29cef53a32151f9a32e6388f60091db3f698516a6e2f71a51cc63",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -5071,7 +5071,7 @@
     "reason": "Header menu contains only localized Expand/Collapse and Copy. IDs 1/2 remain local commands; a retained context survives nested destruction. No header is passed to process/service/connection/file mutation actions. Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Runtime optimization review: numeric application-group values are formatted only when requested for display. The localized Expand/Collapse/Copy menu and its numeric actions, raw application names and retained context ownership are unchanged. This revision received static source review only; native rendering, runtime behavior and measured resource savings were not verified. Release 1.3.0 grouping fix review: technical group keys now use a WCHAR hash with PhUpcaseUnicodeChar, matching case-insensitive identity comparison for Unicode paths. Display names, translated labels, typed value formatting and cell-text ownership are unchanged. Build and native regression evidence is recorded separately."
   },
   "tools/peview/pehotpatchprp.c": {
-    "sha256": "5e31bc2d75ddac0bef5efae7d4ec304eb4fb4a5328ab2153904d8c767fbb7c9b",
+    "sha256": "58fe07cf595a064df84c262fd48c2d90d3ca85915f4ff5e48fdfe5449626ae31",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -5082,7 +5082,7 @@
     "reason": "Hot patch Copy uses lookup. The copy-cell handler runs first, then USHRT_MAX selects the row-copy action. Menu selection is consumed before destruction."
   },
   "tools/peview/pehotswapprp.c": {
-    "sha256": "f4298f739fc9bb1a0d62b0c86b8693aee0c7e14b2c9ab5f50add8e43a3267168",
+    "sha256": "7348ee0862b8b7d3d891344951d2eb5f6757afd492f7c9820694d915a5bedc8a",
     "producers": [
       [
         "PhCreateEMenuItem",

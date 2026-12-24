@@ -387,22 +387,13 @@ static NTSTATUS PhpCloseThreadTokenObject(
     return STATUS_SUCCESS;
 }
 
-_Function_class_(PH_TN_FILTER_FUNCTION)
-BOOLEAN PhpThreadTreeFilterCallback(
+static BOOLEAN PhpThreadTreeSearchMatch(
     _In_ PPH_TREENEW_NODE Node,
-    _In_opt_ PPH_THREADS_CONTEXT Context
+    _In_ PPH_THREADS_CONTEXT Context
     )
 {
     PPH_THREAD_NODE threadNode = (PPH_THREAD_NODE)Node;
     PPH_THREAD_ITEM threadItem = threadNode->ThreadItem;
-
-    if (Context->ListContext.HideSuspended && threadItem->WaitReason == Suspended)
-        return FALSE;
-    if (Context->ListContext.HideGuiThreads && threadItem->IsGuiThread)
-        return FALSE;
-
-    if (!Context->SearchMatchHandle)
-        return TRUE;
 
     // thread properties
 
@@ -515,6 +506,26 @@ BOOLEAN PhpThreadTreeFilterCallback(
     }
 
     return FALSE;
+}
+
+_Function_class_(PH_TN_FILTER_FUNCTION)
+BOOLEAN PhpThreadTreeFilterCallback(
+    _In_ PPH_TREENEW_NODE Node,
+    _In_opt_ PPH_THREADS_CONTEXT Context
+    )
+{
+    PPH_THREAD_NODE threadNode = (PPH_THREAD_NODE)Node;
+    PPH_THREAD_ITEM threadItem = threadNode->ThreadItem;
+
+    if (Context->ListContext.HideSuspended && threadItem->WaitReason == Suspended)
+        return FALSE;
+    if (Context->ListContext.HideGuiThreads && threadItem->IsGuiThread)
+        return FALSE;
+
+    if (!Context->SearchMatchHandle)
+        return TRUE;
+
+    return PhSearchControlMatchResult(Context->SearchMatchHandle, PhpThreadTreeSearchMatch(Node, Context));
 }
 
 PPH_EMENU PhpCreateThreadMenu(
@@ -1192,8 +1203,8 @@ INT_PTR CALLBACK PhpProcessThreadsDlgProc(
 
             if (dialogItem = PhBeginPropPageLayout(hwndDlg, propPageContext))
             {
-                PhAddPropPageLayoutItem(hwndDlg, threadsContext->StatusHandle, dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT | PH_LAYOUT_FORCE_INVALIDATE);
-                PhAddPropPageLayoutItem(hwndDlg, threadsContext->SearchboxHandle, dialogItem, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
+                PhAddPropPageLayoutItem(hwndDlg, threadsContext->StatusHandle, dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_BOTTOM | PH_ANCHOR_RIGHT | PH_LAYOUT_FORCE_INVALIDATE);
+                PhAddPropPageLayoutItem(hwndDlg, threadsContext->SearchboxHandle, dialogItem, PH_ANCHOR_LEFT | PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
                 PhAddPropPageLayoutItem(hwndDlg, threadsContext->TreeNewHandle, dialogItem, PH_ANCHOR_ALL);
                 PhEndPropPageLayout(hwndDlg, propPageContext);
             }

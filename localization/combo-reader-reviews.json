@@ -36,7 +36,7 @@
     ]
   },
   "SystemInformer/findobj.c": {
-    "sha256": "9c3279d3cd204bc1a4a837a11396d6585f0accfe2e8475d500b6b1fe78a146b6",
+    "sha256": "4f190b7229e28d14b2d13aa79be639c53d305d5a6ff92dd7ee49a9b8494aae89",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
@@ -55,7 +55,7 @@
     "sha256": "eee7e0247f6dcc0b49ec4f53809988bb041664fea0ac6f44fc10d2658f286837",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
-      "SystemInformer/SystemInformer.rc": "1afe1314ae347fff5c7d9c998c6ec8eee2ad6a383e0bdb4551073e843d019851"
+      "SystemInformer/SystemInformer.rc": "ea8a80eeb18aa1320512d0ae0a66b8850ca21bf8bbc51082d7a9d39e687aa201"
     },
     "producers": [
       [
@@ -110,7 +110,7 @@
     ]
   },
   "SystemInformer/options.c": {
-    "sha256": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
+    "sha256": "35427a80b5f14591e9d4b16cc67acf3982efe1f03d2f9b27de22dde70d3baf36",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
       "SystemInformer/include/floatingball.h": "24b231f083c84a478739605abf7619f699e9eb162ac0ba1a7a537efa2126b111"
@@ -223,7 +223,7 @@
     ]
   },
   "SystemInformer/runaspkg.c": {
-    "sha256": "539b0da49e4aabf9cca5c5cbd43303a84c2f35cceec3f40b01cc187fe00ef2cf",
+    "sha256": "784c2475b7220e26d3f1945524f3296f2b33e7b3bbf7a99fbfe8263ca3bd3159",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
@@ -317,7 +317,7 @@
     ]
   },
   "plugins/AgentTools/consent.c": {
-    "sha256": "48e3614124e9e5e85679533d3e01a24df68302215f5995692c00d81f2fc0c7ba",
+    "sha256": "15f4ab24c5edbeffc70bc9f2afa647415689d70810e15ef7e83aa091620313df",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
@@ -337,7 +337,7 @@
     ]
   },
   "plugins/AgentTools/options.c": {
-    "sha256": "7735ab7aa4436af40e3c8695465623c9f20d9845e123144dd80bd275fe758732",
+    "sha256": "24f1163a9c1d89ae811860a0ecb0f7db2850e7d39232c529344aada3d31f82b0",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
       "plugins/AgentTools/AgentTools.rc": "617c26ecc0a3f3c0f841a526ff68dfde30810ae3fcc0b0b77544b557c7482980"
@@ -431,7 +431,7 @@
     ]
   },
   "plugins/ExtendedTools/objmgr.c": {
-    "sha256": "777b89e1d20207f6d7d96199048484228bc0732b6f886cdbd45d5d3e31b4fcb7",
+    "sha256": "c471523e82150001b0bd4f0f0d2c949ba6f868cb03b532b776abc38026d92549",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6"
     },
@@ -547,7 +547,7 @@
     "sha256": "f714dbecac24d4fed886642485827ccaa3e090375ab895554fad63635911fe1d",
     "dependencies": {
       "phlib/include/guisup.h": "24881c12fdfba85efa109ff655db2e88c219cad4ebe5ed11a3ef751226b725f6",
-      "tools/peview/peview.rc": "e58b3b63f9f97bc073a520fe0adb114d2bb6c4906dfd92d2546f27b0a8880792"
+      "tools/peview/peview.rc": "b1518f5bc9dc37fdb64ec67c011f708f5eeeda4710dc90321058f96b8c33e425"
     },
     "producers": [
       [

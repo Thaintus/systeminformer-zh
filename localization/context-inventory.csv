@@ -1,4 +1,5 @@
 context,english,zh-CN,status
+agent-prompt, on ,，目标为,translated-display-context
 agent-prompt, to ,为 ,translated-display-context
 agent-tool,Analyze thread wait,分析线程等待,translated-display-context
 agent-tool,Ask Hybrid Analysis about a hash,向 Hybrid Analysis 查询哈希,translated-display-context
@@ -11,9 +12,11 @@ agent-tool,Close network connection,关闭网络连接,translated-display-contex
 agent-tool,Continue service,继续服务,translated-display-context
 agent-tool,Empty a process working set,清空进程工作集,translated-display-context
 agent-tool,Enable or disable a device,启用或禁用设备,translated-display-context
+agent-tool,Find files,查找文件,translated-display-context
 agent-tool,Find handles,查找句柄,translated-display-context
 agent-tool,Find handles to an object,查找指向对象的句柄,translated-display-context
 agent-tool,Find modules,查找模块,translated-display-context
+agent-tool,Find registry keys,查找注册表项,translated-display-context
 agent-tool,Find who is using a file,查找正在使用文件的进程,translated-display-context
 agent-tool,Freeze a process,冻结进程,translated-display-context
 agent-tool,Get .NET assemblies,获取 .NET 程序集,translated-display-context

@@ -963,6 +963,9 @@ static NTSTATUS NTAPI SearchHandleFunction(
     static const PH_HANDLE_NAME_DISPLAY_CALLBACKS callbacks = {
         PhGetClientIdName, PhGetClientIdNameWithDisplay
     };
+    BOOLEAN pointerMatched;
+    BOOLEAN matched;
+    BOOLEAN show;
 
     if (NT_SUCCESS(PhGetHandleInformationExWithDisplay(
         handleContext->ProcessHandle,
@@ -979,12 +982,26 @@ static NTSTATUS NTAPI SearchHandleFunction(
         &callbacks
         )) && NT_SUCCESS(subStatus))
     {
-        if (
+        pointerMatched =
             PhSearchControlMatchPointer(context->SearchMatchHandle, handleContext->HandleInfo->Object) ||
-            PhSearchControlMatchPointer(context->SearchMatchHandle, handleContext->HandleInfo->HandleValue) ||
-            ((context->SearchAll || MatchSearchString(context, &objectName->sr) || MatchSearchString(context, &bestObjectName->sr) ||
-                (displayBestObjectName && MatchSearchString(context, &displayBestObjectName->sr))) &&
-            MatchTypeString(context, &typeName->sr)))
+            PhSearchControlMatchPointer(context->SearchMatchHandle, handleContext->HandleInfo->HandleValue);
+
+        if (context->SearchAll)
+        {
+            show = pointerMatched || MatchTypeString(context, &typeName->sr);
+        }
+        else
+        {
+            matched = pointerMatched || MatchSearchString(context, &objectName->sr) ||
+                MatchSearchString(context, &bestObjectName->sr) ||
+                (displayBestObjectName && MatchSearchString(context, &displayBestObjectName->sr));
+
+            // Pointer matches bypass the type filter.
+            show = PhSearchControlMatchResult(context->SearchMatchHandle, matched) &&
+                (pointerMatched || MatchTypeString(context, &typeName->sr));
+        }
+
+        if (show)
         {
             PPHP_OBJECT_SEARCH_RESULT searchResult;
 
@@ -1040,14 +1057,24 @@ static BOOLEAN NTAPI EnumModulesCallback(
 {
     PPH_HANDLE_SEARCH_CONTEXT context = Context->WindowContext;
     PPH_STRING filenameWin32;
+    BOOLEAN matched;
 
     filenameWin32 = PhGetFileName(Module->FileName);
 
-    if (
-        context->SearchAll ||
-        PhSearchControlMatchPointer(context->SearchMatchHandle, Module->BaseAddress) ||
-        MatchSearchString(context, &filenameWin32->sr) ||
-        MatchSearchString(context, &Module->FileName->sr))
+    if (context->SearchAll)
+    {
+        matched = TRUE;
+    }
+    else
+    {
+        matched =
+            PhSearchControlMatchPointer(context->SearchMatchHandle, Module->BaseAddress) ||
+            MatchSearchString(context, &filenameWin32->sr) ||
+            MatchSearchString(context, &Module->FileName->sr);
+        matched = PhSearchControlMatchResult(context->SearchMatchHandle, matched);
+    }
+
+    if (matched)
     {
         PPHP_OBJECT_SEARCH_RESULT searchResult;
         PCWSTR typeName;

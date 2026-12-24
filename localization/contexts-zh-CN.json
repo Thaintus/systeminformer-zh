@@ -1,6 +1,7 @@
 {
   "agent-prompt": {
-    " to ": "为 "
+    " to ": "为 ",
+    " on ": "，目标为"
   },
   "cpu": {
     "% (K: ": "% (内核: ",
@@ -659,6 +660,8 @@
     "Read process handle names": "读取进程句柄名称",
     "Find handles": "查找句柄",
     "Find modules": "查找模块",
+    "Find files": "查找文件",
+    "Find registry keys": "查找注册表项",
     "Find who is using a file": "查找正在使用文件的进程",
     "List the object namespace": "列出对象命名空间",
     "Get object info": "获取对象信息",

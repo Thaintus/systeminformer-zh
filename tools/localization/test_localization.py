@@ -181,9 +181,9 @@ class LocalizationTests(unittest.TestCase):
     def test_agent_tool_display_registry_keeps_protocol_identities(self):
         from agent_options import collect
         rows=collect();tools=[r for r in rows if r[2]]
-        self.assertEqual(len(tools),119)
+        self.assertEqual(len(tools),121)
         self.assertFalse([r for r in rows if r[5]=='review-required'])
-        self.assertEqual(len({r[2] for r in tools}),119)
+        self.assertEqual(len({r[2] for r in tools}),121)
         self.assertTrue(all(r[2]!=r[4] for r in tools))
         source=(ROOT/'plugins/AgentTools/options.c').read_text(encoding='utf-8-sig')
         self.assertIn('PhSearchControlMatchZ(context->SearchMatchHandle, node->Tool->DisplayName)',source)

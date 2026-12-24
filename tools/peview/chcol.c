@@ -262,10 +262,12 @@ VOID PvColumnsResetListBox(
         for (ULONG i = 0; i < Array->Count; i++)
         {
             PH_STRINGREF text;
+            BOOLEAN matched;
 
             PhInitializeStringRefLongHint(&text, ((PPH_TREENEW_COLUMN)Array->Items[i])->Text);
+            matched = PvSearchControlMatch(SearchMatchHandle, &text);
 
-            if (PvSearchControlMatch(SearchMatchHandle, &text))
+            if (PvSearchControlMatchResult(SearchMatchHandle, matched))
             {
                 PvColumnsInsertItem(ListBoxHandle, index, Array->Items[i]);
                 index++;

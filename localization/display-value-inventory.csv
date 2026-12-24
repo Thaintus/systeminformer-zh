@@ -338,37 +338,37 @@ SystemInformer/tokprp.c,1070,PhSetListViewSubItem,connected-display-literal,N/A,
 SystemInformer/tokprp.c,1444,PhSetListViewSubItem,connected-display-literal,Enabled (modified),已启用（已修改）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 SystemInformer/tokprp.c,1444,PhSetListViewSubItem,connected-display-literal,Disabled (modified),已禁用（已修改）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 SystemInformer/tokprp.c,1963,PhSetListViewSubItem/default,connected-display-literal,[Unknown SID],[未知 SID],Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3335,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3336,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3367,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3368,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3369,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3399,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3403,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3427,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3428,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3440,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3441,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3442,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,3443,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,5217,PhSetListViewSubItem,connected-display-literal,Child,子级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,5220,PhSetListViewSubItem,connected-display-literal,Parent,父级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/tokprp.c,5241,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
-SystemInformer/tokprp.c,5241,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
-SystemInformer/tokprp.c,5246,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
-SystemInformer/usrlist.c,767,PhInitializeStringRef,connected-display-literal,Undefined,未定义,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,770,PhInitializeStringRef,connected-display-literal,Interactive,交互式,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,773,PhInitializeStringRef,connected-display-literal,Network,网络,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,776,PhInitializeStringRef,connected-display-literal,Batch,批处理,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,779,PhInitializeStringRef,connected-display-literal,Service,服务,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,782,PhInitializeStringRef,connected-display-literal,Proxy,代理,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,785,PhInitializeStringRef,connected-display-literal,Unlock,解锁,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,788,PhInitializeStringRef,connected-display-literal,Network cleartext,网络明文,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,791,PhInitializeStringRef,connected-display-literal,New credentials,新凭据,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,794,PhInitializeStringRef,connected-display-literal,Remote interactive,远程交互式,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,797,PhInitializeStringRef,connected-display-literal,Cached interactive,缓存交互式,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,800,PhInitializeStringRef,connected-display-literal,Cached remote interactive,缓存远程交互式,TreeNew display callback output computes reference length from the translated text.,not-run
-SystemInformer/usrlist.c,803,PhInitializeStringRef,connected-display-literal,Cached unlock,缓存解锁,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/tokprp.c,3340,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3341,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3372,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3373,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3374,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3404,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3408,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3432,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3433,PhSetListViewSubItem/default,connected-display-literal,N/A,不可用,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3445,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3446,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3447,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,3448,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,5222,PhSetListViewSubItem,connected-display-literal,Child,子级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,5225,PhSetListViewSubItem,connected-display-literal,Parent,父级,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/tokprp.c,5246,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
+SystemInformer/tokprp.c,5246,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
+SystemInformer/tokprp.c,5251,PhSetListViewSubItem/default,connected-display-literal,Unknown,未知,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
+SystemInformer/usrlist.c,777,PhInitializeStringRef,connected-display-literal,Undefined,未定义,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,780,PhInitializeStringRef,connected-display-literal,Interactive,交互式,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,783,PhInitializeStringRef,connected-display-literal,Network,网络,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,786,PhInitializeStringRef,connected-display-literal,Batch,批处理,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,789,PhInitializeStringRef,connected-display-literal,Service,服务,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,792,PhInitializeStringRef,connected-display-literal,Proxy,代理,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,795,PhInitializeStringRef,connected-display-literal,Unlock,解锁,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,798,PhInitializeStringRef,connected-display-literal,Network cleartext,网络明文,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,801,PhInitializeStringRef,connected-display-literal,New credentials,新凭据,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,804,PhInitializeStringRef,connected-display-literal,Remote interactive,远程交互式,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,807,PhInitializeStringRef,connected-display-literal,Cached interactive,缓存交互式,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,810,PhInitializeStringRef,connected-display-literal,Cached remote interactive,缓存远程交互式,TreeNew display callback output computes reference length from the translated text.,not-run
+SystemInformer/usrlist.c,813,PhInitializeStringRef,connected-display-literal,Cached unlock,缓存解锁,TreeNew display callback output computes reference length from the translated text.,not-run
 tools/peview/cfgprp.c,53,PhSetListViewSubItem,connected-display-literal,Function,函数,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 tools/peview/cfgprp.c,56,PhSetListViewSubItem,connected-display-literal,IATEntry,IAT 项,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 tools/peview/cfgprp.c,59,PhSetListViewSubItem,connected-display-literal,LongJump,长跳转,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
@@ -424,8 +424,8 @@ tools/peview/richprp.c,611,PhSetListViewSubItem,technical-value-preserved,False,
 tools/peview/richprp.c,615,PhSetListViewSubItem,technical-value-preserved,True,,Typed pointer/boolean value; preserve literal representation.,not-run
 tools/peview/richprp.c,688,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
 tools/peview/richprp.c,689,PhSetListViewSubItem,technical-value-preserved,False,,Typed pointer/boolean value; preserve literal representation.,not-run
-tools/peview/secprp.c,585,PhInitializeStringRef,connected-display-literal,Image,映像,TreeNew display callback output computes reference length from the translated text.,not-run
-tools/peview/secprp.c,592,PhInitializeStringRef,connected-display-literal,Nested,嵌套,TreeNew display callback output computes reference length from the translated text.,not-run
+tools/peview/secprp.c,595,PhInitializeStringRef,connected-display-literal,Image,映像,TreeNew display callback output computes reference length from the translated text.,not-run
+tools/peview/secprp.c,602,PhInitializeStringRef,connected-display-literal,Nested,嵌套,TreeNew display callback output computes reference length from the translated text.,not-run
 tools/peview/volatileprp.c,47,PhSetListViewSubItem/format,technical-value-preserved,%s - %s,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 tools/peview/volatileprp.c,106,PhSetListViewSubItem/format,technical-value-preserved,%s+0x%llx,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 tools/peview/volatileprp.c,121,PhSetListViewSubItem,connected-display-literal,(unnamed),（未命名）,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run

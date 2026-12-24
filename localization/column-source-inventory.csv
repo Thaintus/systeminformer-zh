@@ -3,16 +3,16 @@ phlib/guisuplistview.cpp,157,PhAddListViewColumnDpi,forwarded-caption-api,Text,"
 phlib/guisuplistview.cpp,199,PhAddIListViewColumnDpi,forwarded-caption-api,Text,"Window/IListView/DPI convenience wrappers forward their Text parameter; concrete caller captions are listed separately; widths, subitem indices and order stay numeric."
 phlib/guisuplistview.cpp,1701,PhAddIListViewColumn,forwarded-caption-api,Text,"Window/IListView/DPI convenience wrappers forward their Text parameter; concrete caller captions are listed separately; widths, subitem indices and order stay numeric."
 phlib/guisuplistview.cpp,1705,PhAddListViewColumn,forwarded-caption-api,Text,"Window/IListView/DPI convenience wrappers forward their Text parameter; concrete caller captions are listed separately; widths, subitem indices and order stay numeric."
-plugins/AgentTools/options.c,618,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Tool"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,619,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Access"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,620,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Authorization"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,1360,PhAddTreeNewColumn,technical-caption-preserved,"L""Id""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-plugins/AgentTools/options.c,1361,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,1362,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Client"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,1363,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Launcher"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,1364,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Connected"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,1365,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Calls"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/AgentTools/options.c,1366,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Session grants"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,621,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Tool"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,622,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Access"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,623,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Authorization"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,1377,PhAddTreeNewColumn,technical-caption-preserved,"L""Id""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+plugins/AgentTools/options.c,1378,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,1379,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Client"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,1380,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Launcher"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,1381,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Connected"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,1382,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Calls"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/AgentTools/options.c,1383,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Session grants"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/DotNetTools/asmpage.c,1114,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Structure"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/DotNetTools/asmpage.c,1115,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/DotNetTools/asmpage.c,1116,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Flags"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -123,10 +123,10 @@ plugins/ExtendedTools/namedpipes.c,1160,PhAddListViewColumn,literal-lookup,"PhLo
 plugins/ExtendedTools/namedpipes.c,1161,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Completion mode"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/npudetails.c,355,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Property"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/npudetails.c,356,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3099,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3100,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3101,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Target"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3104,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Object address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3104,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3105,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3106,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Target"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3109,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Object address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/objprp.c,1282,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/objprp.c,1283,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Original name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/objprp.c,1579,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -236,7 +236,7 @@ plugins/HardwareDevices/deviceprops.c,893,PhAddListViewColumn,literal-lookup,"Ph
 plugins/HardwareDevices/deviceprops.c,894,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/HardwareDevices/deviceprops.c,1028,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Resource type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/HardwareDevices/deviceprops.c,1029,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Setting"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/HardwareDevices/devicetree.c,1461,PhAddTreeNewColumn,table-lookup,PhLocalizeString(entry->ColumnName),"224 fixed property captions separately inventoried; PropertyClass IDs, widths and order remain raw."
+plugins/HardwareDevices/devicetree.c,1469,PhAddTreeNewColumn,table-lookup,PhLocalizeString(entry->ColumnName),"224 fixed property captions separately inventoried; PropertyClass IDs, widths and order remain raw."
 plugins/HardwareDevices/diskdetails.c,417,PhAddListViewColumn,literal-lookup,"PhaFormatString(
                         PhLocalizeString(L""Volume %wc: [%s]""), entry->DeviceLetter,
                         PhaCreateStringEx(volumeInfo->VolumeLabel, volumeInfo->VolumeLabelLength)->Buffer
@@ -301,12 +301,12 @@ plugins/WindowExplorer/wndprp.c,4110,PhAddListViewColumn,literal-lookup,"PhLocal
 plugins/WindowExplorer/wndprp.c,4111,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Text"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/WindowExplorer/wndprp.c,4112,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Process ID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/WindowExplorer/wndprp.c,4113,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Thread ID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/WindowExplorer/wndtree.c,130,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Class"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/WindowExplorer/wndtree.c,131,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Handle"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/WindowExplorer/wndtree.c,132,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Text"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/WindowExplorer/wndtree.c,133,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/WindowExplorer/wndtree.c,134,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Thread"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/WindowExplorer/wndtree.c,135,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Module"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/WindowExplorer/wndtree.c,138,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Class"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/WindowExplorer/wndtree.c,139,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Handle"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/WindowExplorer/wndtree.c,140,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Text"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/WindowExplorer/wndtree.c,141,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/WindowExplorer/wndtree.c,142,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Thread"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/WindowExplorer/wndtree.c,143,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Module"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/appgroup.c,224,TreeNew_SetColumn,layout-only,&column,Mask changes visibility/width only; it cannot replace caption Text.
 SystemInformer/appsup.c,2056,TreeNew_SetColumn,layout-only,&column,Mask changes visibility/width only; it cannot replace caption Text.
 SystemInformer/chcol.c,1244,TreeNew_SetColumn,layout-only,column,Mask changes visibility/width only; it cannot replace caption Text.
@@ -318,9 +318,9 @@ SystemInformer/colmgr.c,566,TreeNew_SetColumn,layout-only,&setColumn,Mask change
 SystemInformer/colmgr.c,587,TreeNew_SetColumn,layout-only,&setColumn,Mask changes visibility/width only; it cannot replace caption Text.
 SystemInformer/colmgr.c,595,TreeNew_SetColumn,layout-only,&setColumn,Mask changes visibility/width only; it cannot replace caption Text.
 SystemInformer/colsetmgr.c,404,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/envdlg.c,872,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/envdlg.c,1397,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/envdlg.c,1398,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/envdlg.c,873,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/envdlg.c,1398,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/envdlg.c,1399,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/findobj.c,579,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/findobj.c,580,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/findobj.c,581,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -385,20 +385,20 @@ SystemInformer/hndlprp.c,3340,PhAddListViewColumn,literal-lookup,"PhLocalizeStri
 SystemInformer/hndlprp.c,3341,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Access"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/hndlstat.c,164,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/hndlstat.c,165,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Count"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3049,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3050,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Duration"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3051,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3052,PhAddTreeNewColumn,technical-caption-preserved,"L""PID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/informerwnd.c,3053,PhAddTreeNewColumn,technical-caption-preserved,"L""TID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/informerwnd.c,3054,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Start key"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3055,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Attached process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3056,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Attached PID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3057,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Attached start key"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3058,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Category"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3059,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Event"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3060,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Path"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3061,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Result"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/informerwnd.c,3062,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Details"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3059,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3060,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Duration"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3061,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3062,PhAddTreeNewColumn,technical-caption-preserved,"L""PID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+SystemInformer/informerwnd.c,3063,PhAddTreeNewColumn,technical-caption-preserved,"L""TID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+SystemInformer/informerwnd.c,3064,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Start key"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3065,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Attached process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3066,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Attached PID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3067,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Attached start key"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3068,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Category"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3069,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Event"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3070,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Path"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3071,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Result"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/informerwnd.c,3072,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Details"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/jobprp.c,353,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/jobprp.c,354,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/jobprp.c,355,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -516,8 +516,8 @@ SystemInformer/options.c,3513,PhAddTreeNewColumnEx,literal-lookup,"PhLocalizeStr
 SystemInformer/options.c,3514,PhAddTreeNewColumnEx,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/options.c,3515,PhAddTreeNewColumnEx,literal-lookup,"PhLocalizeString(L""Default"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/options.c,3516,PhAddTreeNewColumnEx,literal-lookup,"PhLocalizeString(L""Description"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/options.c,4082,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/options.c,4402,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/options.c,4081,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/options.c,4401,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/pagfiles.c,192,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""File name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/pagfiles.c,193,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Usage"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/pagfiles.c,194,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Peak usage"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -654,7 +654,7 @@ SystemInformer/prpgwmi.c,2544,PhAddTreeNewColumn,literal-lookup,"PhLocalizeStrin
 SystemInformer/prpgwmi.c,2545,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Namespace"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/prpgwmi.c,2546,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""File name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/prpgwmi.c,2547,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/runaspkg.c,599,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Package"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/runaspkg.c,597,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Package"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/sessprp.c,655,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/sessprp.c,656,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/srvctl.c,340,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -733,47 +733,47 @@ SystemInformer/thrdshstk.c,72,PhAddListViewColumn,literal-lookup,"PhLocalizeStri
 SystemInformer/thrdshstk.c,73,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/thrdshstk.c,74,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Symbol"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/thrdshstk.c,75,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1109,PhAddTreeNewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/thrdstk.c,1110,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1111,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1112,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1113,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #1"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1114,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #2"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1115,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #3"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1116,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #4"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1117,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Control address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1118,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Return address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1119,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""File name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1120,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Line number"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1121,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Architecture"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1122,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame distance"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1123,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Protection"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1124,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1125,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack valid"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1126,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Unwind"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1127,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""CFG target"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1128,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Language"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstk.c,1129,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Shadow stack"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1583,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Symbol"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1584,PhAddTreeNewColumn,technical-caption-preserved,"L""PID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/thrdstks.c,1585,PhAddTreeNewColumn,technical-caption-preserved,"L""TID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/thrdstks.c,1586,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1587,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Architecture"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1589,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1590,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1591,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #1"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1592,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #2"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1593,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #3"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1594,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #4"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1595,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Control address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1596,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Return address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1597,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""File name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1598,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Line number"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1599,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame distance"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1600,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Start address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1601,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Start address (symbolic)"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1602,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Process name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/thrdstks.c,1603,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Thread name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1118,PhAddTreeNewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+SystemInformer/thrdstk.c,1119,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1120,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1121,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1122,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #1"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1123,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #2"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1124,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #3"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1125,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #4"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1126,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Control address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1127,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Return address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1128,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""File name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1129,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Line number"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1130,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Architecture"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1131,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame distance"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1132,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Protection"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1133,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1134,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack valid"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1135,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Unwind"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1136,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""CFG target"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1137,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Language"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstk.c,1138,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Shadow stack"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1588,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Symbol"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1589,PhAddTreeNewColumn,technical-caption-preserved,"L""PID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+SystemInformer/thrdstks.c,1590,PhAddTreeNewColumn,technical-caption-preserved,"L""TID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+SystemInformer/thrdstks.c,1591,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1592,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Architecture"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1594,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1595,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1596,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #1"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1597,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #2"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1598,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #3"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1599,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Stack parameter #4"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1600,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Control address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1601,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Return address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1602,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""File name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1603,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Line number"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1604,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Frame distance"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1605,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Start address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1606,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Start address (symbolic)"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1607,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Process name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/thrdstks.c,1608,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Thread name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/tokprp.c,1765,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/tokprp.c,1766,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Status"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/tokprp.c,1767,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Description"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -782,38 +782,38 @@ SystemInformer/tokprp.c,1769,PhAddListViewColumn,literal-lookup,"PhLocalizeStrin
 SystemInformer/tokprp.c,1770,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Use"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/tokprp.c,1771,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Identifier Authority"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/tokprp.c,1772,PhAddListViewColumn,technical-caption-preserved,"L""RID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/tokprp.c,3265,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/tokprp.c,3266,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/tokprp.c,3773,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Attributes"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/tokprp.c,3968,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Capabilities"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/tokprp.c,5154,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/tokprp.c,5155,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/tokprp.c,6933,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Policy"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/tokprp.c,6934,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1099,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1100,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon domain"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1101,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Session ID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1102,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1103,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Authentication package"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1104,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""DNS domain name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1105,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1106,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Password last set"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1107,PhAddTreeNewColumn,technical-caption-preserved,"L""SID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/usrlist.c,1109,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon ID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1110,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon server"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1111,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User principal name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1112,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User flags"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1113,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Failed logon attempts since"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1114,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Last successful logon"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1115,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Last failed logon"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1116,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Longon script"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1117,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Profile path"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1118,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Home directory"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1119,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Home directory drive"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1120,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logoff time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1121,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Kickoff time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1122,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Password can set"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/usrlist.c,1123,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Password must set"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,3270,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,3271,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,3778,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Attributes"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,3973,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Capabilities"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,5159,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,5160,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,6938,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Policy"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/tokprp.c,6939,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1109,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1110,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon domain"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1111,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Session ID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1112,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1113,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Authentication package"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1114,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""DNS domain name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1115,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1116,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Password last set"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1117,PhAddTreeNewColumn,technical-caption-preserved,"L""SID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+SystemInformer/usrlist.c,1119,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon ID"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1120,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logon server"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1121,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User principal name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1122,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""User flags"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1123,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Failed logon attempts since"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1124,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Last successful logon"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1125,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Last failed logon"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1126,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Longon script"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1127,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Profile path"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1128,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Home directory"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1129,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Home directory drive"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1130,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Logoff time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1131,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Kickoff time"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1132,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Password can set"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/usrlist.c,1133,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Password must set"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/attributes.c,136,PhAddListViewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/attributes.c,137,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/attributes.c,138,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -823,7 +823,7 @@ tools/peview/cfgprp.c,221,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L
 tools/peview/cfgprp.c,222,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/cfgprp.c,223,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Flags"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/cfgprp.c,224,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""XFG Hash"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/chcol.c,614,TreeNew_SetColumn,layout-only,column,Mask changes visibility/width only; it cannot replace caption Text.
+tools/peview/chcol.c,616,TreeNew_SetColumn,layout-only,column,Mask changes visibility/width only; it cannot replace caption Text.
 tools/peview/clrprp.c,472,PhAddListViewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/clrprp.c,473,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/clrprp.c,474,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""RVA (start)"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -1044,31 +1044,31 @@ tools/peview/richprp.c,760,PhAddListViewColumn,literal-lookup,"PhLocalizeString(
 tools/peview/richprp.c,761,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Count"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/runtimedebugprp.c,334,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/runtimedebugprp.c,335,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,197,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,198,PhAddTreeNewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-tools/peview/secprp.c,199,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,200,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Issuer"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,201,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""From"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,202,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""To"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,203,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Thumbprint"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,204,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Size"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,205,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Algorithm"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,206,PhAddTreeNewColumn,technical-caption-preserved,"L""SubjectPublicKeyInfo (SHA-256)""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-tools/peview/secprp.c,207,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""SPC program name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/secprp.c,208,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""SPC publisher/more-information URL"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/start.c,769,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/start.c,770,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Path"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/start.c,771,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Date modified"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,207,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,208,PhAddTreeNewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+tools/peview/secprp.c,209,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,210,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Issuer"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,211,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""From"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,212,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""To"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,213,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Thumbprint"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,214,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Size"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,215,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Algorithm"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,216,PhAddTreeNewColumn,technical-caption-preserved,"L""SubjectPublicKeyInfo (SHA-256)""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+tools/peview/secprp.c,217,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""SPC program name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/secprp.c,218,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""SPC publisher/more-information URL"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/start.c,773,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/start.c,774,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Path"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/start.c,775,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Date modified"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/streams.c,194,PhAddListViewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/streams.c,195,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/streams.c,196,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Size"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/streams.c,197,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Attributes"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/strings.c,870,PhAddTreeNewColumnEx2,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-tools/peview/strings.c,871,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Section"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/strings.c,872,PhAddTreeNewColumnEx2,technical-caption-preserved,"L""RVA""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-tools/peview/strings.c,873,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/strings.c,874,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Length"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/strings.c,875,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""String"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/strings.c,873,PhAddTreeNewColumnEx2,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+tools/peview/strings.c,874,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Section"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/strings.c,875,PhAddTreeNewColumnEx2,technical-caption-preserved,"L""RVA""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+tools/peview/strings.c,876,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/strings.c,877,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Length"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/strings.c,878,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""String"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/tlsprp.c,114,PhAddListViewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/tlsprp.c,115,PhAddListViewColumn,technical-caption-preserved,"L""RVA""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/tlsprp.c,116,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Symbol"")",Literal lookup; the inline wrapper forwards Text without altering column identity.

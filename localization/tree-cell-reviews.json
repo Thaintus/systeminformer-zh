@@ -29,7 +29,7 @@
     "sha256": "0ae6f5aed3250ad7f890f8bc3d9cd02c58bce00fbccf9bebf12a61b7e0b16436",
     "reason": "Client IDs use explicit display adapters. A single captured handle query returns raw BestObjectName and DisplayBestObjectName. Search matches either; sorting/cells/errors use display, property callbacks and synthetic handle items retain raw data plus the private display cache. Cancellation and transfer release both owned channels. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/findobj.c": "9c3279d3cd204bc1a4a837a11396d6585f0accfe2e8475d500b6b1fe78a146b6",
+      "SystemInformer/findobj.c": "4f190b7229e28d14b2d13aa79be639c53d305d5a6ff92dd7ee49a9b8494aae89",
       "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
@@ -79,7 +79,7 @@
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
-      "SystemInformer/informerwnd.c": "104784221e20f0fe098184623c4b4b81633d5bfba814f92b7322a1487b7bc8a1",
+      "SystemInformer/informerwnd.c": "ba3df58330245cd161406fdb5781a8185fae61b828038aca3d84c672b48ba8a5",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
@@ -121,7 +121,7 @@
     "sha256": "7b8cd667f3608e537bcc0f0a751a36c46c6ba0defd7f08806ff9e6fc58552718",
     "reason": "Memory Type uses typed-value lookup; protection expressions, addresses, ANSI/Unicode tags and the matched arbitrary counted StringRef remain exact. Index/length are numeric; search results are not dictionary translated. Counted display/copy paths were source reviewed. Native counted-string/filter/cache/callback fixtures pass; GUI claims are limited to the explicitly recorded pages at 144 DPI. Full cell/locale/DPI matrix remains open.",
     "dependencies": {
-      "SystemInformer/memsrcht.c": "777ec77a83ea9beebf783d4fe2fa08204855fe894d6d7bc180587188860898f7",
+      "SystemInformer/memsrcht.c": "85a63208f2efaa41b19ac77150631ed5167b82be1a113cc5a0f9fd7dc2c4e0ef",
       "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
@@ -208,7 +208,7 @@
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
-      "SystemInformer/options.c": "ed42994b94f317f77cbbe47db44c9e6f3d02fbcc75f14335f2ee0fe0279cef19",
+      "SystemInformer/options.c": "35427a80b5f14591e9d4b16cc67acf3982efe1f03d2f9b27de22dde70d3baf36",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
@@ -286,7 +286,7 @@
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
-      "SystemInformer/prpgenv.c": "6d086fa06f15c5c4b847d03fae70acd1ce6c5ad50a8e020bb140d6ee866d5242",
+      "SystemInformer/prpgenv.c": "0301010bf2557c679e8a4d754746b76cda30e1b2c96469ab719a8c05afa7da73",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
@@ -306,7 +306,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "SystemInformer/prpgwmi.c": "632e55bcd9bc7319112bb47c430b57219a3134032d25ca2b96de871084b09dc3",
+      "SystemInformer/prpgwmi.c": "76de49496650896ebfa798e06505d6bd36c762befb52a467e036710aa35ad9c1",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -334,7 +334,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "SystemInformer/runaspkg.c": "539b0da49e4aabf9cca5c5cbd43303a84c2f35cceec3f40b01cc187fe00ef2cf",
+      "SystemInformer/runaspkg.c": "784c2475b7220e26d3f1945524f3296f2b33e7b3bbf7a99fbfe8263ca3bd3159",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
@@ -392,7 +392,7 @@
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
-      "SystemInformer/thrdstk.c": "f4780d2d0ec24c52798e06ff917f3033ca15961605b688addc9fbc06ed838259",
+      "SystemInformer/thrdstk.c": "7ef975b7d9f3bc6872b918be3b02773bb628eefb70ece965976f2b9ddd3814b2",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
@@ -424,7 +424,7 @@
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
-      "SystemInformer/thrdstks.c": "30cbd38aec7cfb915a88736976b4fe081b7e22c05dfa9520d6082c60b4614f2c",
+      "SystemInformer/thrdstks.c": "476a147964d6e5947e37136d1edb12410327e712ffab7fecc1dfd059dcbbf28d",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
@@ -440,7 +440,7 @@
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
-      "SystemInformer/tokprp.c": "0e25ca16ff40273ffba583505fe22fd53a82bf45b53e55c13c7b82642b74938d",
+      "SystemInformer/tokprp.c": "5eff5ed6c86536152a21b8fb2996a2b8ad4234aef5265ba4b38eaefc683cf12c",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
@@ -463,7 +463,7 @@
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
-      "SystemInformer/tokprp.c": "0e25ca16ff40273ffba583505fe22fd53a82bf45b53e55c13c7b82642b74938d",
+      "SystemInformer/tokprp.c": "5eff5ed6c86536152a21b8fb2996a2b8ad4234aef5265ba4b38eaefc683cf12c",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
@@ -494,14 +494,14 @@
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
-      "SystemInformer/usrlist.c": "0aa87380448743425569a8ad960923c10cbaaff2904876f71c484c12790cc8ac",
+      "SystemInformer/usrlist.c": "fffec97a1882a3df8da2e0184077c206aa48c6358fc5cd2d65e1262b00d335d6",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
   "plugins/AgentTools/options.c|1": {
     "sha256": "a12121c63d091aec399e2df9a92e0a042fe2153eeaed581fa0bd2fc34876eea9",
-    "reason": "Actual GUI review found the previous tool-name/policy display claim was incorrect. First callback now explicitly localizes the 119 tool labels and five policy labels; localized sorting/filtering preserve original label and ASCII MCP-name search. Second callback preserves actual session/client identities. The immutable schema, Definition JSON, policy setting names and numeric values remain untouched. GUI acceptance is restricted to recorded pages and visible rows; no agent listener or tool action is invoked.",
+    "reason": "The options list localizes 121 tool labels and five policy labels. Sorting and filtering keep the original tool names searchable. Localization leaves schema JSON, setting keys and policy values intact.",
     "dependencies": {
       "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
@@ -513,7 +513,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "plugins/AgentTools/options.c": "7735ab7aa4436af40e3c8695465623c9f20d9845e123144dd80bd275fe758732",
+      "plugins/AgentTools/options.c": "24f1163a9c1d89ae811860a0ecb0f7db2850e7d39232c529344aada3d31f82b0",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -524,7 +524,7 @@
   },
   "plugins/AgentTools/options.c|2": {
     "sha256": "c103118b8a00419fe467a902933511ca23704b994b78b8b284d6da9c5236b861",
-    "reason": "Actual GUI review found the previous tool-name/policy display claim was incorrect. First callback now explicitly localizes the 119 tool labels and five policy labels; localized sorting/filtering preserve original label and ASCII MCP-name search. Second callback preserves actual session/client identities. The immutable schema, Definition JSON, policy setting names and numeric values remain untouched. GUI acceptance is restricted to recorded pages and visible rows; no agent listener or tool action is invoked.",
+    "reason": "The connection list preserves client and session identities. It displays the grant scope separately from client delegation. Only human-readable class descriptions, connectors and the default target are translated. This review covers source only.",
     "dependencies": {
       "SystemInformer/netprv.c": "46ecddcc1c28e9796ea75bfb37a8b5d6edd340d938962235c29c15037ac7f1e2",
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
@@ -536,7 +536,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "plugins/AgentTools/options.c": "7735ab7aa4436af40e3c8695465623c9f20d9845e123144dd80bd275fe758732",
+      "plugins/AgentTools/options.c": "24f1163a9c1d89ae811860a0ecb0f7db2850e7d39232c529344aada3d31f82b0",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -563,7 +563,7 @@
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
-      "plugins/DotNetTools/asmpage.c": "aac2c11e6692d4b2520aa200535d4dd2a50ab971504715d6909958dff63b4e05",
+      "plugins/DotNetTools/asmpage.c": "c5960249d49266da476a659ead9801222fec18e16e06fd1d12802cf4a5b89738",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
@@ -576,7 +576,7 @@
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
-      "plugins/ExtendedTools/disktab.c": "d2a07e725652fa112e7a3e7e4548260cf7dda69f8e69ef8920a6114e4b87b806",
+      "plugins/ExtendedTools/disktab.c": "3e3fe8d21b69baa6d7328e0eb015b604652790aa2ed15647bc3d1ad6f0bdfe9d",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
@@ -610,7 +610,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "plugins/ExtendedTools/fwtab.c": "a451c957cf479d795afd13ca16c8dee709cf107b0f976c4cf66155fb3e1e84a4",
+      "plugins/ExtendedTools/fwtab.c": "6455274a7b94b95d34456b16fad0d3731284d2b58f53e648ffba11822c17392f",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
@@ -679,7 +679,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "plugins/HardwareDevices/devicetree.c": "0234a30cea611faaee2b0c443bbd012c25bcecf3654b17bd7e7b5ce2df2ab4c3",
+      "plugins/HardwareDevices/devicetree.c": "b8c29b3820cef653ab9d2a39ec2c2ce14a2ae24250ee313f3e67b23aef6739d0",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
@@ -789,7 +789,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "plugins/WindowExplorer/wndtree.c": "ba60e983742c242714824fb46ebd8d5a0458e1297d1a4bb79c4d330a259616bd",
+      "plugins/WindowExplorer/wndtree.c": "65ae8781f8205e8dda056cf1d46aee3002ceb5088d7ffb819ef57d4dd2adc5f2",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -817,7 +817,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "tools/peview/expprp.c": "4dfd0a12ea7d04bfdc2a062ab7c56c49baa8fabf573c3017cfef6181988c8b0c",
+      "tools/peview/expprp.c": "da7b30c56113c3469050343e2eaa920c4f0d4aa47b1a5549e5dd019f987e29f7",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
@@ -835,7 +835,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "tools/peview/impprp.c": "6b6bc1a09f0a2fcfa0becb8ce9360477fcf9f18f2b5c235ee4a973621894c364",
+      "tools/peview/impprp.c": "3fc1bc1b31752d6096d7bf413d899afeb040c6166109ad7dceeaf94c489955e4",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -852,7 +852,7 @@
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
-      "tools/peview/layout.c": "5d2527715eee7d2dbea22fb85bff58f4f37196296294a920caa220e4390c513d",
+      "tools/peview/layout.c": "043d42352f25307a5643d1529587021eec7acbc422fdbe32d19d9f137762fa10",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
@@ -875,7 +875,7 @@
       "phlib/verify.c": "a0a8af011782c93b09cee0d4356824f20c28e6bf9ae112840c259f8b4628f8d1",
       "phlib/nativetoken.c": "02e85533f8c45a8df18688cbac23bc0e835dde36142c9c77c0109f0363fd5386",
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
-      "tools/peview/pdbprp.c": "a28bd412c3b34c690eaef934937831f1faf7bd9dc5ff6a4684b99ee2306287f4",
+      "tools/peview/pdbprp.c": "3822a3054fbfe03dfff028af54af60ad8ebb1835f8ef4f1b138d403627f51192",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
@@ -907,7 +907,7 @@
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
-      "tools/peview/pedirprp.c": "6b002a035fdaa8e11dd3e29e6098654a51dcc84883b790c66e0cf749f81c72d8",
+      "tools/peview/pedirprp.c": "cfd4b25a53da49d38bd8ae99316808a0f70fcfa2ddf67094763079e312766f38",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
@@ -932,7 +932,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "tools/peview/pedynrelocprp.c": "78866a2e8f295ecc6361b42fbdfb5801b56d9f0da8019ee0ee758269d3a0c309",
+      "tools/peview/pedynrelocprp.c": "947c108a9ef0afe624c42339a2715a51f8e9de124c0911fb188ebeac85f4ae01",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
@@ -954,7 +954,7 @@
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
-      "tools/peview/pesectionprp.c": "6f62c06070c319309a111bce71321d790e0db8a610343899b19793e2375fd325",
+      "tools/peview/pesectionprp.c": "e11a3caa6ca77f3c7d8307c8a2231e73d22cd4d7957f003063e80c332793e062",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
@@ -969,7 +969,7 @@
       "plugins/ExtendedTools/fwmon.c": "63ca07695ce027102da38bef5f9d100a23cb93d30afba789556af90bbbebc5b2",
       "phlib/include/localization.h": "e12e72a23962fd19ee453418e1cd892ca62922edcea21f876101d09757cc1901",
       "SystemInformer/devprv.c": "d4e00e482b623667708e0d9274a27b72aa250b91bbdf60089d4dfc75cec52dce",
-      "tools/peview/resprp.c": "d4b30d9f4f3504e508fa9fa83e1d322d445a1336ff96e2deef82161cc8a165dc",
+      "tools/peview/resprp.c": "03e030d12895de885152e4dc173078ba9ac9bfa85e1324e1d8996b409b71c2da",
       "SystemInformer/modprv.c": "cfcad07e5970b9ff3b2d34e3f91c19f82eb5ce13f439011c3f5923bfba79b8bc",
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
@@ -996,7 +996,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "34bba4a1ada43dccfd5e1523265a97fa2ea361ff7651b86c938fbff9c25a41b0",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "tools/peview/secprp.c": "e47e3d6d4f7e29726fca1139698074b229c4f75e53e16135336ba9af13a3dffd",
+      "tools/peview/secprp.c": "cb0afb562963f1b4cd5b75b60ec5f7c0248cae1657d2c06a90e06a2bffeff1ea",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
@@ -1024,7 +1024,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "tools/peview/strings.c": "9c8a8bf1ece794d71dfe4a2d57ee18f0ad121c3f36e6da7296bf6c03103b01dc",
+      "tools/peview/strings.c": "29d614300ec29cef53a32151f9a32e6388f60091db3f698516a6e2f71a51cc63",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
@@ -1055,7 +1055,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "tools/peview/pehotpatchprp.c": "5e31bc2d75ddac0bef5efae7d4ec304eb4fb4a5328ab2153904d8c767fbb7c9b",
+      "tools/peview/pehotpatchprp.c": "58fe07cf595a064df84c262fd48c2d90d3ca85915f4ff5e48fdfe5449626ae31",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   },
@@ -1078,7 +1078,7 @@
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",
       "SystemInformer/hndlprv.c": "65dc125142c73d215bced3f4086469a7d8b5311c4d5ca4f91e899c9a9d44e72c",
       "phlib/include/localizationp.h": "112be9a9ab20247b5db2602391efb928a642606ee35288e5c76599a6a949a3bb",
-      "tools/peview/pehotswapprp.c": "f4298f739fc9bb1a0d62b0c86b8693aee0c7e14b2c9ab5f50add8e43a3267168",
+      "tools/peview/pehotswapprp.c": "7348ee0862b8b7d3d891344951d2eb5f6757afd492f7c9820694d915a5bedc8a",
       "phlib/localization.c": "608044fb93f2b364e6ff71a4fa85988a6af044328553080e6b5abe8ab005a014"
     }
   }

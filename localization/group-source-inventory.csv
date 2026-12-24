@@ -56,8 +56,8 @@ plugins/WindowExplorer/wndprp.c,3643,PhAddListViewGroup,localized-heading,"PhLoc
 plugins/WindowExplorer/wndprp.c,3644,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""State"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 plugins/WindowExplorer/wndprp.c,3645,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Accessibility"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 plugins/WindowExplorer/wndprp.c,3646,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Patterns"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/envdlg.c,1404,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""User"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/envdlg.c,1405,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""System"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/envdlg.c,1405,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""User"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/envdlg.c,1406,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""System"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/graphstyledlg.c,1160,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Built-in"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/graphstyledlg.c,1161,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Custom"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/hndlprp.c,601,PhListView_AddGroup,localized-heading,"PhLocalizeString(L""Basic information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
@@ -84,19 +84,19 @@ SystemInformer/ntobjprp.c,2114,PhListView_AddGroup,localized-heading,"PhLocalize
 SystemInformer/ntobjprp.c,2133,PhListView_AddGroup,localized-heading,"PhLocalizeString(L""TCP information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/ntobjprp.c,2167,PhListView_AddGroup,localized-heading,"PhLocalizeString(L""UDP-level options"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/ntobjprp.c,2172,PhListView_AddGroup,localized-heading,"PhLocalizeString(L""Hyper-V-level options"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4086,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Processes"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4087,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Threads"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4088,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Network"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4089,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Environment"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4090,PhAddListViewGroup,technical-heading,"L""WMI""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
-SystemInformer/options.c,4091,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Token"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4092,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Memory"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4093,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Modules"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4094,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Images and DLLs"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4095,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Handles"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4096,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Services"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4405,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Notifications"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/options.c,4406,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Tray icons"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4085,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Processes"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4086,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Threads"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4087,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Network"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4088,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Environment"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4089,PhAddListViewGroup,technical-heading,"L""WMI""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
+SystemInformer/options.c,4090,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Token"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4091,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Memory"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4092,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Modules"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4093,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Images and DLLs"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4094,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Handles"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4095,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Services"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4404,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Notifications"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/options.c,4405,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Tray icons"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/prpgstat.c,160,PhListView_AddGroup,technical-heading,"L""CPU""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
 SystemInformer/prpgstat.c,161,PhListView_AddGroup,localized-heading,"PhLocalizeString(L""Memory"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/prpgstat.c,162,PhListView_AddGroup,technical-heading,"L""I/O""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
@@ -128,19 +128,19 @@ SystemInformer/tokprp.c,1780,PhAddListViewGroup,localized-heading,"PhLocalizeStr
 SystemInformer/tokprp.c,1781,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Groups"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/tokprp.c,1782,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Groups (Logon SID)"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 SystemInformer/tokprp.c,1783,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Groups (Mandatory label)"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,3274,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""General"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,3275,PhAddListViewGroup,technical-heading,"L""LUIDs""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
-SystemInformer/tokprp.c,3276,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Memory"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,3277,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Properties"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,3332,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""TrustLevel"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,3353,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Anti-tamper"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,3395,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Profile"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,3423,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""System ID"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,5163,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""General"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,5164,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Properties"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,5165,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Parent"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,5166,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Package"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-SystemInformer/tokprp.c,5167,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Profile"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,3279,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""General"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,3280,PhAddListViewGroup,technical-heading,"L""LUIDs""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
+SystemInformer/tokprp.c,3281,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Memory"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,3282,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Properties"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,3337,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""TrustLevel"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,3358,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Anti-tamper"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,3400,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Profile"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,3428,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""System ID"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,5168,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""General"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,5169,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Properties"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,5170,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Parent"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,5171,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Package"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+SystemInformer/tokprp.c,5172,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Profile"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 tools/peview/debugprp.c,414,PhAddListViewGroup,technical-heading,"PhaFormatString(
                         L""#%lu %s"",
                         ++count,
@@ -181,7 +181,7 @@ tools/peview/runtimedebugprp.c,468,PhAddListViewGroup,localized-heading,"PhaForm
                                     i,
                                     PvRuntimeDebugSectionName(row->Type)
                                     )->Buffer",Own UI heading/format uses the catalog; IDs and order stay numeric.
-tools/peview/start.c,444,PhAddListViewGroup,localized-heading,PvGetRecentFileGroupName(groupId),Six recent-file group labels use lookup; enum group IDs and time bucketing stay unchanged.
+tools/peview/start.c,448,PhAddListViewGroup,localized-heading,PvGetRecentFileGroupName(groupId),Six recent-file group labels use lookup; enum group IDs and time bucketing stay unchanged.
 tools/peview/versioninfoprp.c,565,PhAddListViewGroup,technical-heading,"L""FixedFileInfo""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
 tools/peview/versioninfoprp.c,566,PhAddListViewGroup,technical-heading,"L""StringFileInfo""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
 tools/peview/versioninfoprp.c,567,PhAddListViewGroup,technical-heading,"L""VarFileInfo""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."

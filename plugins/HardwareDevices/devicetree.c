@@ -480,8 +480,10 @@ BOOLEAN NTAPI DeviceTreeFilterCallback(
     )
 {
     PDEVICE_NODE node = (PDEVICE_NODE)Node;
+    ULONG_PTR searchMatchHandle;
+    BOOLEAN matched = FALSE;
 
-    if (!ToolStatusInterface->GetSearchMatchHandle())
+    if (!(searchMatchHandle = ToolStatusInterface->GetSearchMatchHandle()))
         return TRUE;
 
     for (ULONG i = 0; i < ARRAYSIZE(node->DeviceItem->Properties); i++)
@@ -497,7 +499,10 @@ BOOLEAN NTAPI DeviceTreeFilterCallback(
             continue;
 
         if (ToolStatusInterface->WordMatch(&prop->AsString->sr))
-            return TRUE;
+        {
+            matched = TRUE;
+            break;
+        }
 
         // Search both the displayed description and the original technical
         // representation, without changing the provider's cached value.
@@ -505,11 +510,14 @@ BOOLEAN NTAPI DeviceTreeFilterCallback(
         {
             PPH_STRING displayText = DeviceTreeGetDisplayText(node, i);
             if (!PhIsNullOrEmptyString(displayText) && ToolStatusInterface->WordMatch(&displayText->sr))
-                return TRUE;
+            {
+                matched = TRUE;
+                break;
+            }
         }
     }
 
-    return FALSE;
+    return PhSearchControlMatchResult(searchMatchHandle, matched);
 }
 
 _Function_class_(PH_CALLBACK_FUNCTION)

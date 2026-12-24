@@ -1,6 +1,6 @@
 file,line,api,argument,status,english,zh-CN
-phlib/controls/propwnd.c,1089,PhCreateWindow,1,marked,Close,关闭
-phlib/controls/propwnd.c,1747,PhShowError,1,marked,Unable to register window class.,无法注册窗口类。
+phlib/controls/propwnd.c,1112,PhCreateWindow,1,marked,Close,关闭
+phlib/controls/propwnd.c,1770,PhShowError,1,marked,Unable to register window class.,无法注册窗口类。
 phlib/controls/scrollbar.c,621,PhCreateEMenuItem,2,marked,Scroll Here,滚动到此处
 phlib/controls/scrollbar.c,623,PhCreateEMenuItem,2,marked,Left Edge,最左侧
 phlib/controls/scrollbar.c,623,PhCreateEMenuItem,2,marked,Top,顶部
@@ -14,13 +14,12 @@ phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Scroll Left,向左滚�
 phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Scroll Up,向上滚动
 phlib/controls/scrollbar.c,630,PhCreateEMenuItem,2,marked,Scroll Right,向右滚动
 phlib/controls/scrollbar.c,630,PhCreateEMenuItem,2,marked,Scroll Down,向下滚动
-phlib/controls/searchbox.c,573,DrawText,1,preserved,Fz,
-phlib/controls/searchbox.c,1311,PhCreateEMenuItem,2,marked,Undo,撤销
-phlib/controls/searchbox.c,1313,PhCreateEMenuItem,2,marked,Cut,剪切
-phlib/controls/searchbox.c,1314,PhCreateEMenuItem,2,marked,Copy,复制
-phlib/controls/searchbox.c,1315,PhCreateEMenuItem,2,marked,Paste,粘贴
-phlib/controls/searchbox.c,1316,PhCreateEMenuItem,2,marked,Delete,删除
-phlib/controls/searchbox.c,1318,PhCreateEMenuItem,2,marked,Select All,全选
+phlib/controls/searchbox.c,1477,PhCreateEMenuItem,2,marked,Undo,撤销
+phlib/controls/searchbox.c,1479,PhCreateEMenuItem,2,marked,Cut,剪切
+phlib/controls/searchbox.c,1480,PhCreateEMenuItem,2,marked,Copy,复制
+phlib/controls/searchbox.c,1481,PhCreateEMenuItem,2,marked,Paste,粘贴
+phlib/controls/searchbox.c,1482,PhCreateEMenuItem,2,marked,Delete,删除
+phlib/controls/searchbox.c,1484,PhCreateEMenuItem,2,marked,Select All,全选
 phlib/extlv.c,245,PhCreateEMenuItem,2,marked,Size column to fit,自动调整列宽
 phlib/extlv.c,246,PhCreateEMenuItem,2,marked,Size all columns to fit,自动调整所有列宽
 phlib/extlv.c,251,PhCreateEMenuItem,2,marked,Reset sort,重置排序
@@ -61,14 +60,14 @@ phlib/util.c,7766,PhShowStatus,1,marked,Unable to execute the program.,无法执
 phlib/util.c,7929,PhShowStatus,1,marked,Unable to execute the program.,无法执行程序。
 phlib/util.c,1237,UI.pszVerificationText,0,marked,Don't show this message again,不再显示此消息
 phlib/util.c,1612,UI.pszButtonText,0,marked,Cancel,取消
-plugins/AgentTools/consent.c,873,PhShowIconNotification,0,marked,Agent connection denied,智能体连接已拒绝
-plugins/AgentTools/consent.c,874,PhShowIconNotification,1,marked,An agent connected to System Informer and nobody allowed it in time. It was disconnected.,智能体已连接到 System Informer，但未在规定时间内获得允许。连接已断开。
-plugins/AgentTools/consent.c,1126,PhShowIconNotification,0,marked,Agent request denied,智能体请求已拒绝
-plugins/AgentTools/consent.c,1127,PhShowIconNotification,1,marked,An agent asked System Informer to perform an action and nobody confirmed it in time. The request was denied.,智能体请求 System Informer 执行操作，但未在规定时间内得到确认。此请求已被拒绝。
-plugins/AgentTools/consent.c,921,UI.pszWindowTitle,0,preserved,System Informer,
-plugins/AgentTools/consent.c,941,UI.pszVerificationText,0,marked,Use this answer for all connections until restart,重启前对所有连接使用此答案
-plugins/AgentTools/consent.c,944,UI.pszButtonText,0,marked,Approve,批准
-plugins/AgentTools/consent.c,946,UI.pszButtonText,0,marked,Deny,拒绝
+plugins/AgentTools/consent.c,967,PhShowIconNotification,0,marked,Agent connection denied,智能体连接已拒绝
+plugins/AgentTools/consent.c,968,PhShowIconNotification,1,marked,An agent connected to System Informer and nobody allowed it in time. It was disconnected.,智能体已连接到 System Informer，但未在规定时间内获得允许。连接已断开。
+plugins/AgentTools/consent.c,1223,PhShowIconNotification,0,marked,Agent request denied,智能体请求已拒绝
+plugins/AgentTools/consent.c,1224,PhShowIconNotification,1,marked,An agent asked System Informer to perform an action and nobody confirmed it in time. The request was denied.,智能体请求 System Informer 执行操作，但未在规定时间内得到确认。此请求已被拒绝。
+plugins/AgentTools/consent.c,1015,UI.pszWindowTitle,0,preserved,System Informer,
+plugins/AgentTools/consent.c,1038,UI.pszVerificationText,0,marked,Don't ask again for this agent's session,此智能体会话中不再询问
+plugins/AgentTools/consent.c,1041,UI.pszButtonText,0,marked,Approve,批准
+plugins/AgentTools/consent.c,1043,UI.pszButtonText,0,marked,Deny,拒绝
 plugins/AgentTools/mcp.c,1495,AtJsonAddStringZ,2,marked,Allow,允许
 plugins/AgentTools/mcp.c,1496,AtJsonAddStringZ,2,marked,Set to true to allow the action described in the message.,将此项设为 true 以允许消息中描述的操作。
 plugins/AgentTools/options.c,226,AtpCreateRadioItem,1,marked,Allowed,允许
@@ -82,39 +81,39 @@ plugins/AgentTools/options.c,380,PhCreateEMenuItem,2,marked,Access,访问
 plugins/AgentTools/options.c,381,PhCreateEMenuItem,2,marked,Authorization,授权
 plugins/AgentTools/options.c,387,PhCreateEMenuItem,2,marked,Reset to defaults,重置为默认值
 plugins/AgentTools/options.c,387,PhCreateEMenuItem,2,marked,Reset all to defaults,全部重置为默认值
-plugins/AgentTools/options.c,618,PhAddTreeNewColumn,3,marked,Tool,工具
-plugins/AgentTools/options.c,619,PhAddTreeNewColumn,3,marked,Access,访问
-plugins/AgentTools/options.c,620,PhAddTreeNewColumn,3,marked,Authorization,授权
-plugins/AgentTools/options.c,630,PhCreateSearchControl,2,marked,Search tools,搜索工具
-plugins/AgentTools/options.c,1360,PhAddTreeNewColumn,3,preserved,Id,
-plugins/AgentTools/options.c,1361,PhAddTreeNewColumn,3,marked,User,用户
-plugins/AgentTools/options.c,1362,PhAddTreeNewColumn,3,marked,Client,客户端
-plugins/AgentTools/options.c,1363,PhAddTreeNewColumn,3,marked,Launcher,启动程序
-plugins/AgentTools/options.c,1364,PhAddTreeNewColumn,3,marked,Connected,已连接
-plugins/AgentTools/options.c,1365,PhAddTreeNewColumn,3,marked,Calls,调用次数
-plugins/AgentTools/options.c,1366,PhAddTreeNewColumn,3,marked,Session grants,会话授权
-"plugins/AgentTools/target.c","937","AtpAppendDisplayValue","1","marked","
+plugins/AgentTools/options.c,621,PhAddTreeNewColumn,3,marked,Tool,工具
+plugins/AgentTools/options.c,622,PhAddTreeNewColumn,3,marked,Access,访问
+plugins/AgentTools/options.c,623,PhAddTreeNewColumn,3,marked,Authorization,授权
+plugins/AgentTools/options.c,633,PhCreateSearchControl,2,marked,Search tools,搜索工具
+plugins/AgentTools/options.c,1377,PhAddTreeNewColumn,3,preserved,Id,
+plugins/AgentTools/options.c,1378,PhAddTreeNewColumn,3,marked,User,用户
+plugins/AgentTools/options.c,1379,PhAddTreeNewColumn,3,marked,Client,客户端
+plugins/AgentTools/options.c,1380,PhAddTreeNewColumn,3,marked,Launcher,启动程序
+plugins/AgentTools/options.c,1381,PhAddTreeNewColumn,3,marked,Connected,已连接
+plugins/AgentTools/options.c,1382,PhAddTreeNewColumn,3,marked,Calls,调用次数
+plugins/AgentTools/options.c,1383,PhAddTreeNewColumn,3,marked,Session grants,会话授权
+"plugins/AgentTools/target.c","949","AtpAppendDisplayValue","1","marked","
 Image: ","
 映像: "
-plugins/AgentTools/target.c,941,AtpAppendDisplayValue,1,marked,"
+plugins/AgentTools/target.c,953,AtpAppendDisplayValue,1,marked,"
 Signer: Trusted (","
 签名者: 受信任 ("
-"plugins/AgentTools/target.c","954","AtpAppendDisplayValue","1","marked","
+"plugins/AgentTools/target.c","966","AtpAppendDisplayValue","1","marked","
 User: ","
 用户: "
-"plugins/AgentTools/target.c","978","AtpAppendDisplayValue","1","marked","
+"plugins/AgentTools/target.c","990","AtpAppendDisplayValue","1","marked","
 Image: ","
 映像: "
-plugins/AgentTools/target.c,982,AtpAppendDisplayValue,1,marked,"
+plugins/AgentTools/target.c,994,AtpAppendDisplayValue,1,marked,"
 Signer: Trusted (","
 签名者: 受信任 ("
-"plugins/AgentTools/target.c","1000","AtpAppendDisplayValue","1","marked","
+"plugins/AgentTools/target.c","1012","AtpAppendDisplayValue","1","marked","
 Object: ","
 对象: "
-"plugins/AgentTools/target.c","1013","AtpAppendDisplayValue","1","marked","
+"plugins/AgentTools/target.c","1025","AtpAppendDisplayValue","1","marked","
 Class: ","
 类别: "
-"plugins/AgentTools/target.c","1015","AtpAppendDisplayValue","1","marked","
+"plugins/AgentTools/target.c","1027","AtpAppendDisplayValue","1","marked","
 Instance: ","
 实例: "
 plugins/DotNetTools/asmpage.c,670,PhCreateEMenuItem,2,marked,&Inspect,检查(&I)
@@ -129,11 +128,11 @@ plugins/DotNetTools/asmpage.c,1117,PhAddTreeNewColumn,3,marked,File name,文件�
 plugins/DotNetTools/asmpage.c,1118,PhAddTreeNewColumn,3,marked,Native image path,原生映像路径
 plugins/DotNetTools/asmpage.c,1119,PhAddTreeNewColumn,3,marked,Base address,基址
 plugins/DotNetTools/asmpage.c,1120,PhAddTreeNewColumn,3,preserved,MVID,
-plugins/DotNetTools/asmpage.c,2381,PhCreateSearchControl,2,marked,Search Assemblies (Ctrl+K),搜索程序集 (Ctrl+K)
-plugins/DotNetTools/asmpage.c,2463,PhCreateEMenuItem,2,marked,Hide dynamic,隐藏动态项
-plugins/DotNetTools/asmpage.c,2464,PhCreateEMenuItem,2,marked,Hide native,隐藏原生项
-plugins/DotNetTools/asmpage.c,2466,PhCreateEMenuItem,2,marked,Highlight dynamic,高亮动态项
-plugins/DotNetTools/asmpage.c,2467,PhCreateEMenuItem,2,marked,Highlight native,高亮原生项
+plugins/DotNetTools/asmpage.c,2389,PhCreateSearchControl,2,marked,Search Assemblies (Ctrl+K),搜索程序集 (Ctrl+K)
+plugins/DotNetTools/asmpage.c,2471,PhCreateEMenuItem,2,marked,Hide dynamic,隐藏动态项
+plugins/DotNetTools/asmpage.c,2472,PhCreateEMenuItem,2,marked,Hide native,隐藏原生项
+plugins/DotNetTools/asmpage.c,2474,PhCreateEMenuItem,2,marked,Highlight dynamic,高亮动态项
+plugins/DotNetTools/asmpage.c,2475,PhCreateEMenuItem,2,marked,Highlight native,高亮原生项
 plugins/DotNetTools/perfpage.c,206,PhAddListViewGroup,2,marked,.NET CLR Memory,.NET CLR 内存
 plugins/DotNetTools/perfpage.c,207,PhAddListViewGroup,2,marked,.NET CLR Exceptions,.NET CLR 异常
 plugins/DotNetTools/perfpage.c,208,PhAddListViewGroup,2,marked,.NET CLR Interop,.NET CLR 互操作
@@ -637,42 +636,42 @@ plugins/ExtendedTools/npuprprp.c,530,PhCreateWindow,1,preserved,NPU,
 plugins/ExtendedTools/npuprprp.c,545,PhCreateWindow,1,marked,Dedicated memory,专用内存
 plugins/ExtendedTools/npuprprp.c,560,PhCreateWindow,1,marked,Shared memory,共享内存
 plugins/ExtendedTools/npuprprp.c,575,PhCreateWindow,1,marked,Commit memory,已提交内存
-plugins/ExtendedTools/objmgr.c,1518,PhShowStatus,1,marked,Unable to query directory object.,无法查询目录对象。
-plugins/ExtendedTools/objmgr.c,1525,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
-plugins/ExtendedTools/objmgr.c,2129,PhShowStatus,1,marked,Unidentified third party object.,无法识别的第三方对象。
-plugins/ExtendedTools/objmgr.c,2596,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
-plugins/ExtendedTools/objmgr.c,2780,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
-plugins/ExtendedTools/objmgr.c,3099,PhAddListViewColumn,6,marked,Name,名称
-plugins/ExtendedTools/objmgr.c,3100,PhAddListViewColumn,6,marked,Type,类型
-plugins/ExtendedTools/objmgr.c,3101,PhAddListViewColumn,6,marked,Target,目标
-plugins/ExtendedTools/objmgr.c,3104,PhAddListViewColumn,6,marked,Object address,对象地址
-plugins/ExtendedTools/objmgr.c,3129,PhCreateSearchControl,2,marked,Search Objects (Ctrl+K),搜索对象 (Ctrl+K)
-plugins/ExtendedTools/objmgr.c,3510,PhCreateEMenuItem,2,marked,&Reset sort,重置排序(&R)
-plugins/ExtendedTools/objmgr.c,3550,PhCreateEMenuItem,2,marked,Prope&rtiesEnter,属性(&R)Enter
-plugins/ExtendedTools/objmgr.c,3550,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
-plugins/ExtendedTools/objmgr.c,3552,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
-plugins/ExtendedTools/objmgr.c,3558,PhCreateEMenuItem,2,marked,&Open linkEnter,打开链接(&O)Enter
-plugins/ExtendedTools/objmgr.c,3564,PhCreateEMenuItem,2,marked,Go to &upper device driver,转到上层设备驱动程序(&U)
-plugins/ExtendedTools/objmgr.c,3565,PhCreateEMenuItem,2,marked,&Go to lower device driver,转到下层设备驱动程序(&G)
-plugins/ExtendedTools/objmgr.c,3569,PhCreateEMenuItem,2,marked,&Go to device driver,转到设备驱动程序(&G)
-plugins/ExtendedTools/objmgr.c,3575,PhCreateEMenuItem,2,marked,&Go to process...,转到进程...(&G)
-plugins/ExtendedTools/objmgr.c,3580,PhCreateEMenuItem,2,marked,&Go to thread...,转到线程...(&G)
-plugins/ExtendedTools/objmgr.c,3588,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
-plugins/ExtendedTools/objmgr.c,3596,PhCreateEMenuItem,2,marked,Sh&ow drive volume,显示驱动器卷(&O)
-plugins/ExtendedTools/objmgr.c,3596,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
-plugins/ExtendedTools/objmgr.c,3600,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
-plugins/ExtendedTools/objmgr.c,3602,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
-plugins/ExtendedTools/objmgr.c,3603,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
-plugins/ExtendedTools/objmgr.c,3605,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/objmgr.c,3706,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
-plugins/ExtendedTools/objmgr.c,3763,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
-plugins/ExtendedTools/objmgr.c,3765,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
-plugins/ExtendedTools/objmgr.c,3767,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
-plugins/ExtendedTools/objmgr.c,3769,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
-plugins/ExtendedTools/objmgr.c,3770,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
-plugins/ExtendedTools/objmgr.c,3772,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/objmgr.c,4014,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-plugins/ExtendedTools/objmgr.c,4014,PhShowError2,2,preserved,%s,
+plugins/ExtendedTools/objmgr.c,1519,PhShowStatus,1,marked,Unable to query directory object.,无法查询目录对象。
+plugins/ExtendedTools/objmgr.c,1526,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
+plugins/ExtendedTools/objmgr.c,2130,PhShowStatus,1,marked,Unidentified third party object.,无法识别的第三方对象。
+plugins/ExtendedTools/objmgr.c,2597,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
+plugins/ExtendedTools/objmgr.c,2785,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
+plugins/ExtendedTools/objmgr.c,3104,PhAddListViewColumn,6,marked,Name,名称
+plugins/ExtendedTools/objmgr.c,3105,PhAddListViewColumn,6,marked,Type,类型
+plugins/ExtendedTools/objmgr.c,3106,PhAddListViewColumn,6,marked,Target,目标
+plugins/ExtendedTools/objmgr.c,3109,PhAddListViewColumn,6,marked,Object address,对象地址
+plugins/ExtendedTools/objmgr.c,3134,PhCreateSearchControl,2,marked,Search Objects (Ctrl+K),搜索对象 (Ctrl+K)
+plugins/ExtendedTools/objmgr.c,3515,PhCreateEMenuItem,2,marked,&Reset sort,重置排序(&R)
+plugins/ExtendedTools/objmgr.c,3555,PhCreateEMenuItem,2,marked,Prope&rtiesEnter,属性(&R)Enter
+plugins/ExtendedTools/objmgr.c,3555,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
+plugins/ExtendedTools/objmgr.c,3557,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
+plugins/ExtendedTools/objmgr.c,3563,PhCreateEMenuItem,2,marked,&Open linkEnter,打开链接(&O)Enter
+plugins/ExtendedTools/objmgr.c,3569,PhCreateEMenuItem,2,marked,Go to &upper device driver,转到上层设备驱动程序(&U)
+plugins/ExtendedTools/objmgr.c,3570,PhCreateEMenuItem,2,marked,&Go to lower device driver,转到下层设备驱动程序(&G)
+plugins/ExtendedTools/objmgr.c,3574,PhCreateEMenuItem,2,marked,&Go to device driver,转到设备驱动程序(&G)
+plugins/ExtendedTools/objmgr.c,3580,PhCreateEMenuItem,2,marked,&Go to process...,转到进程...(&G)
+plugins/ExtendedTools/objmgr.c,3585,PhCreateEMenuItem,2,marked,&Go to thread...,转到线程...(&G)
+plugins/ExtendedTools/objmgr.c,3593,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
+plugins/ExtendedTools/objmgr.c,3601,PhCreateEMenuItem,2,marked,Sh&ow drive volume,显示驱动器卷(&O)
+plugins/ExtendedTools/objmgr.c,3601,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
+plugins/ExtendedTools/objmgr.c,3605,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
+plugins/ExtendedTools/objmgr.c,3607,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
+plugins/ExtendedTools/objmgr.c,3608,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
+plugins/ExtendedTools/objmgr.c,3610,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/objmgr.c,3711,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
+plugins/ExtendedTools/objmgr.c,3768,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
+plugins/ExtendedTools/objmgr.c,3770,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
+plugins/ExtendedTools/objmgr.c,3772,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
+plugins/ExtendedTools/objmgr.c,3774,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
+plugins/ExtendedTools/objmgr.c,3775,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
+plugins/ExtendedTools/objmgr.c,3777,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/objmgr.c,4019,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+plugins/ExtendedTools/objmgr.c,4019,PhShowError2,2,preserved,%s,
 plugins/ExtendedTools/objprp.c,267,PhAddListViewGroupItem,3,marked,Object attributes,对象属性
 plugins/ExtendedTools/objprp.c,305,PhAddListViewGroup,2,marked,Driver information,驱动信息
 plugins/ExtendedTools/objprp.c,306,PhAddListViewGroupItem,3,marked,Driver Image,驱动映像
@@ -769,11 +768,11 @@ plugins/ExtendedTools/objprp.c,2387,PhAddListViewGroupItem,3,marked,Paged,分页
 plugins/ExtendedTools/objprp.c,2388,PhAddListViewGroupItem,3,marked,Non-paged,非分页
 plugins/ExtendedTools/objprp.c,2411,PhSetListViewSubItem,3,marked,N/A,不可用
 plugins/ExtendedTools/objprp.c,2510,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/pooldialog.c,217,PhCreateSearchControl,2,marked,Search Pool Tags (Ctrl+K),搜索池标记 (Ctrl+K)
-plugins/ExtendedTools/pooldialog.c,351,PhCreateEMenuItem,2,marked,Show allocations,显示分配
-plugins/ExtendedTools/pooldialog.c,353,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/pooldialog.c,479,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-plugins/ExtendedTools/pooldialog.c,479,PhShowError2,2,preserved,%s,
+plugins/ExtendedTools/pooldialog.c,225,PhCreateSearchControl,2,marked,Search Pool Tags (Ctrl+K),搜索池标记 (Ctrl+K)
+plugins/ExtendedTools/pooldialog.c,359,PhCreateEMenuItem,2,marked,Show allocations,显示分配
+plugins/ExtendedTools/pooldialog.c,361,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/pooldialog.c,487,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+plugins/ExtendedTools/pooldialog.c,487,PhShowError2,2,preserved,%s,
 plugins/ExtendedTools/pooldialogbig.c,57,PhSetListViewSubItem,3,marked,Yes,是
 plugins/ExtendedTools/pooldialogbig.c,66,PhSetListViewSubItem,3,marked,No,否
 plugins/ExtendedTools/pooldialogbig.c,110,PhSetWindowText/format,1,marked,Large Allocations (%s),大内存分配（%s）
@@ -1459,33 +1458,33 @@ plugins/HardwareDevices/deviceprops.c,961,PhCreateEMenuItem,2,marked,&Copy,复�
 plugins/HardwareDevices/deviceprops.c,1028,PhAddListViewColumn,6,marked,Resource type,资源类型
 plugins/HardwareDevices/deviceprops.c,1029,PhAddListViewColumn,6,marked,Setting,设置
 plugins/HardwareDevices/deviceprops.c,1101,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-plugins/HardwareDevices/devicetree.c,897,PhCreateEMenuItem,2,marked,Go to service...,转到服务...
-plugins/HardwareDevices/devicetree.c,899,PhCreateEMenuItem,2,marked,Search &onlineCtrl+M,在线搜索(&O)Ctrl+M
-plugins/HardwareDevices/devicetree.c,900,PhCreateEMenuItem,2,marked,Search driver update,搜索驱动更新
-plugins/HardwareDevices/devicetree.c,902,PhCreateEMenuItem,2,marked,Enable,启用
-plugins/HardwareDevices/devicetree.c,903,PhCreateEMenuItem,2,marked,Disable,禁用
-plugins/HardwareDevices/devicetree.c,904,PhCreateEMenuItem,2,marked,Restart,重启
-plugins/HardwareDevices/devicetree.c,905,PhCreateEMenuItem,2,marked,Uninstall,卸载
-plugins/HardwareDevices/devicetree.c,907,PhCreateEMenuItem,2,marked,Open key,打开注册表项
-plugins/HardwareDevices/devicetree.c,908,PhCreateEMenuItem,2,marked,Hardware,硬件
-plugins/HardwareDevices/devicetree.c,909,PhCreateEMenuItem,2,marked,Software,软件
-plugins/HardwareDevices/devicetree.c,910,PhCreateEMenuItem,2,marked,User,用户
-plugins/HardwareDevices/devicetree.c,911,PhCreateEMenuItem,2,marked,Config,配置
-plugins/HardwareDevices/devicetree.c,914,PhCreateEMenuItem,2,marked,Properties,属性
-plugins/HardwareDevices/devicetree.c,916,PhCreateEMenuItem,2,marked,Copy,复制
-plugins/HardwareDevices/devicetree.c,1638,PhCreateEMenuItem,2,marked,Devices,设备
-plugins/HardwareDevices/devicetree.c,1641,PhPluginCreateEMenuItem,3,marked,Collapse all,全部折叠
-plugins/HardwareDevices/devicetree.c,1642,PhPluginCreateEMenuItem,3,marked,Expand all,全部展开
-plugins/HardwareDevices/devicetree.c,1644,PhPluginCreateEMenuItem,3,marked,Refresh,刷新
-plugins/HardwareDevices/devicetree.c,1645,PhPluginCreateEMenuItem,3,marked,Refresh automatically,自动刷新
-plugins/HardwareDevices/devicetree.c,1647,PhPluginCreateEMenuItem,3,marked,Show disconnected devices,显示已断开的设备
-plugins/HardwareDevices/devicetree.c,1648,PhPluginCreateEMenuItem,3,marked,Show software components,显示软件组件
-plugins/HardwareDevices/devicetree.c,1649,PhPluginCreateEMenuItem,3,marked,Show device interfaces,显示设备接口
-plugins/HardwareDevices/devicetree.c,1650,PhPluginCreateEMenuItem,3,marked,Show disabled device interfaces,显示已禁用的设备接口
-plugins/HardwareDevices/devicetree.c,1651,PhPluginCreateEMenuItem,3,marked,Sort child devices,对子设备排序
-plugins/HardwareDevices/devicetree.c,1652,PhPluginCreateEMenuItem,3,marked,Sort root devices,对根设备排序
-plugins/HardwareDevices/devicetree.c,1653,PhPluginCreateEMenuItem,3,marked,Highlight upper filtered,突出显示有上层筛选器的设备
-plugins/HardwareDevices/devicetree.c,1654,PhPluginCreateEMenuItem,3,marked,Highlight lower filtered,突出显示有下层筛选器的设备
+plugins/HardwareDevices/devicetree.c,905,PhCreateEMenuItem,2,marked,Go to service...,转到服务...
+plugins/HardwareDevices/devicetree.c,907,PhCreateEMenuItem,2,marked,Search &onlineCtrl+M,在线搜索(&O)Ctrl+M
+plugins/HardwareDevices/devicetree.c,908,PhCreateEMenuItem,2,marked,Search driver update,搜索驱动更新
+plugins/HardwareDevices/devicetree.c,910,PhCreateEMenuItem,2,marked,Enable,启用
+plugins/HardwareDevices/devicetree.c,911,PhCreateEMenuItem,2,marked,Disable,禁用
+plugins/HardwareDevices/devicetree.c,912,PhCreateEMenuItem,2,marked,Restart,重启
+plugins/HardwareDevices/devicetree.c,913,PhCreateEMenuItem,2,marked,Uninstall,卸载
+plugins/HardwareDevices/devicetree.c,915,PhCreateEMenuItem,2,marked,Open key,打开注册表项
+plugins/HardwareDevices/devicetree.c,916,PhCreateEMenuItem,2,marked,Hardware,硬件
+plugins/HardwareDevices/devicetree.c,917,PhCreateEMenuItem,2,marked,Software,软件
+plugins/HardwareDevices/devicetree.c,918,PhCreateEMenuItem,2,marked,User,用户
+plugins/HardwareDevices/devicetree.c,919,PhCreateEMenuItem,2,marked,Config,配置
+plugins/HardwareDevices/devicetree.c,922,PhCreateEMenuItem,2,marked,Properties,属性
+plugins/HardwareDevices/devicetree.c,924,PhCreateEMenuItem,2,marked,Copy,复制
+plugins/HardwareDevices/devicetree.c,1646,PhCreateEMenuItem,2,marked,Devices,设备
+plugins/HardwareDevices/devicetree.c,1649,PhPluginCreateEMenuItem,3,marked,Collapse all,全部折叠
+plugins/HardwareDevices/devicetree.c,1650,PhPluginCreateEMenuItem,3,marked,Expand all,全部展开
+plugins/HardwareDevices/devicetree.c,1652,PhPluginCreateEMenuItem,3,marked,Refresh,刷新
+plugins/HardwareDevices/devicetree.c,1653,PhPluginCreateEMenuItem,3,marked,Refresh automatically,自动刷新
+plugins/HardwareDevices/devicetree.c,1655,PhPluginCreateEMenuItem,3,marked,Show disconnected devices,显示已断开的设备
+plugins/HardwareDevices/devicetree.c,1656,PhPluginCreateEMenuItem,3,marked,Show software components,显示软件组件
+plugins/HardwareDevices/devicetree.c,1657,PhPluginCreateEMenuItem,3,marked,Show device interfaces,显示设备接口
+plugins/HardwareDevices/devicetree.c,1658,PhPluginCreateEMenuItem,3,marked,Show disabled device interfaces,显示已禁用的设备接口
+plugins/HardwareDevices/devicetree.c,1659,PhPluginCreateEMenuItem,3,marked,Sort child devices,对子设备排序
+plugins/HardwareDevices/devicetree.c,1660,PhPluginCreateEMenuItem,3,marked,Sort root devices,对根设备排序
+plugins/HardwareDevices/devicetree.c,1661,PhPluginCreateEMenuItem,3,marked,Highlight upper filtered,突出显示有上层筛选器的设备
+plugins/HardwareDevices/devicetree.c,1662,PhPluginCreateEMenuItem,3,marked,Highlight lower filtered,突出显示有下层筛选器的设备
 plugins/HardwareDevices/diskdetails.c,18,PhAddListViewItem,2,marked,Volume creation time,卷创建时间
 plugins/HardwareDevices/diskdetails.c,19,PhAddListViewItem,2,marked,Volume serial number,卷序列号
 plugins/HardwareDevices/diskdetails.c,20,PhAddListViewItem,2,marked,Volume unique identifier,卷唯一标识符
@@ -2353,12 +2352,12 @@ plugins/WindowExplorer/wndprp.c,4112,PhAddListViewColumn,6,marked,Process ID,进
 plugins/WindowExplorer/wndprp.c,4113,PhAddListViewColumn,6,marked,Thread ID,线程 ID
 plugins/WindowExplorer/wndprp.c,4204,PhCreateEMenuItem,2,marked,&Properties,属性(&P)
 plugins/WindowExplorer/wndprp.c,4205,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-plugins/WindowExplorer/wndtree.c,130,PhAddTreeNewColumn,3,marked,Class,类
-plugins/WindowExplorer/wndtree.c,131,PhAddTreeNewColumn,3,marked,Handle,句柄
-plugins/WindowExplorer/wndtree.c,132,PhAddTreeNewColumn,3,marked,Text,文本
-plugins/WindowExplorer/wndtree.c,133,PhAddTreeNewColumn,3,marked,Process,进程
-plugins/WindowExplorer/wndtree.c,134,PhAddTreeNewColumn,3,marked,Thread,线程
-plugins/WindowExplorer/wndtree.c,135,PhAddTreeNewColumn,3,marked,Module,模块
+plugins/WindowExplorer/wndtree.c,138,PhAddTreeNewColumn,3,marked,Class,类
+plugins/WindowExplorer/wndtree.c,139,PhAddTreeNewColumn,3,marked,Handle,句柄
+plugins/WindowExplorer/wndtree.c,140,PhAddTreeNewColumn,3,marked,Text,文本
+plugins/WindowExplorer/wndtree.c,141,PhAddTreeNewColumn,3,marked,Process,进程
+plugins/WindowExplorer/wndtree.c,142,PhAddTreeNewColumn,3,marked,Thread,线程
+plugins/WindowExplorer/wndtree.c,143,PhAddTreeNewColumn,3,marked,Module,模块
 SystemInformer/about.c,61,PhSetDialogItemText,2,marked,"Thanks to:
     <a href=""https://github.com/wj32"">wj32</a> - Wen Jia Liu
     <a href=""https://github.com/dmex"">dmex</a> - Steven G
@@ -2598,30 +2597,30 @@ SystemInformer/delayhook.c,1696,PhShowStatus,1,marked,Unable to register window 
 SystemInformer/delayhook.c,1719,PhShowStatus,1,marked,Unable to register window class.,无法注册窗口类。
 SystemInformer/delayhook.c,1742,PhShowStatus,1,marked,Unable to register window class.,无法注册窗口类。
 SystemInformer/delayhook.c,2865,PhShowStatus,1,marked,Unable to commit detours transaction.,无法提交 Detours 事务。
-SystemInformer/envdlg.c,870,PhSetWindowText/format,1,marked,Edit %s,编辑 %s
-SystemInformer/envdlg.c,872,PhAddListViewColumn,6,marked,Value,值
-SystemInformer/envdlg.c,942,PhaChoiceDialog,1,marked,New entry,新建条目
-SystemInformer/envdlg.c,943,PhaChoiceDialog,2,marked,Enter the new value:,输入新值：
-SystemInformer/envdlg.c,978,PhaChoiceDialog,1,marked,Edit entry,编辑条目
-SystemInformer/envdlg.c,979,PhaChoiceDialog,2,marked,Edit the value:,编辑值：
-SystemInformer/envdlg.c,1203,PhShowStatus,1,marked,Unable to set the environment variable.,无法设置环境变量。
-SystemInformer/envdlg.c,1247,PhShowStatus,1,marked,Unable to set the environment variable.,无法设置环境变量。
-SystemInformer/envdlg.c,1286,PhShowStatus,1,marked,Unable to set the environment variable.,无法设置环境变量。
-SystemInformer/envdlg.c,1317,PhShowConfirmMessage,1,marked,delete,删除
-SystemInformer/envdlg.c,1318,PhShowConfirmMessage/format,2,marked,"the environment variable ""%s""",环境变量“%s”
-SystemInformer/envdlg.c,1335,PhShowStatus,1,marked,Unable to delete the environment variable.,无法删除环境变量。
-SystemInformer/envdlg.c,1390,PhCreateSearchControl2,2,marked,Search Environment Variables,搜索环境变量
-SystemInformer/envdlg.c,1397,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/envdlg.c,1398,PhAddListViewColumn,6,marked,Value,值
-SystemInformer/envdlg.c,1404,PhAddListViewGroup,2,marked,User,用户
-SystemInformer/envdlg.c,1405,PhAddListViewGroup,2,marked,System,系统
-SystemInformer/envdlg.c,1493,PhCreateEMenuItem,2,marked,&Add,添加(&A)
-SystemInformer/envdlg.c,1495,PhCreateEMenuItem,2,marked,&Edit,编辑(&E)
-SystemInformer/envdlg.c,1496,PhCreateEMenuItem,2,marked,&Delete,删除(&D)
-SystemInformer/envdlg.c,1581,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/envdlg.c,1581,PhShowError2,2,preserved,%s,
-SystemInformer/envdlg.c,1641,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/envdlg.c,1641,PhShowError2,2,preserved,%s,
+SystemInformer/envdlg.c,871,PhSetWindowText/format,1,marked,Edit %s,编辑 %s
+SystemInformer/envdlg.c,873,PhAddListViewColumn,6,marked,Value,值
+SystemInformer/envdlg.c,943,PhaChoiceDialog,1,marked,New entry,新建条目
+SystemInformer/envdlg.c,944,PhaChoiceDialog,2,marked,Enter the new value:,输入新值：
+SystemInformer/envdlg.c,979,PhaChoiceDialog,1,marked,Edit entry,编辑条目
+SystemInformer/envdlg.c,980,PhaChoiceDialog,2,marked,Edit the value:,编辑值：
+SystemInformer/envdlg.c,1204,PhShowStatus,1,marked,Unable to set the environment variable.,无法设置环境变量。
+SystemInformer/envdlg.c,1248,PhShowStatus,1,marked,Unable to set the environment variable.,无法设置环境变量。
+SystemInformer/envdlg.c,1287,PhShowStatus,1,marked,Unable to set the environment variable.,无法设置环境变量。
+SystemInformer/envdlg.c,1318,PhShowConfirmMessage,1,marked,delete,删除
+SystemInformer/envdlg.c,1319,PhShowConfirmMessage/format,2,marked,"the environment variable ""%s""",环境变量“%s”
+SystemInformer/envdlg.c,1336,PhShowStatus,1,marked,Unable to delete the environment variable.,无法删除环境变量。
+SystemInformer/envdlg.c,1391,PhCreateSearchControl2,2,marked,Search Environment Variables,搜索环境变量
+SystemInformer/envdlg.c,1398,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/envdlg.c,1399,PhAddListViewColumn,6,marked,Value,值
+SystemInformer/envdlg.c,1405,PhAddListViewGroup,2,marked,User,用户
+SystemInformer/envdlg.c,1406,PhAddListViewGroup,2,marked,System,系统
+SystemInformer/envdlg.c,1494,PhCreateEMenuItem,2,marked,&Add,添加(&A)
+SystemInformer/envdlg.c,1496,PhCreateEMenuItem,2,marked,&Edit,编辑(&E)
+SystemInformer/envdlg.c,1497,PhCreateEMenuItem,2,marked,&Delete,删除(&D)
+SystemInformer/envdlg.c,1582,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/envdlg.c,1582,PhShowError2,2,preserved,%s,
+SystemInformer/envdlg.c,1642,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/envdlg.c,1642,PhShowError2,2,preserved,%s,
 SystemInformer/findobj.c,579,PhAddTreeNewColumn,3,marked,Process,进程
 SystemInformer/findobj.c,580,PhAddTreeNewColumn,3,marked,Type,类型
 SystemInformer/findobj.c,581,PhAddTreeNewColumn,3,marked,Name,名称
@@ -2629,32 +2628,32 @@ SystemInformer/findobj.c,582,PhAddTreeNewColumn,3,marked,Handle,句柄
 SystemInformer/findobj.c,584,PhAddTreeNewColumn,3,marked,Object address,对象地址
 SystemInformer/findobj.c,585,PhAddTreeNewColumn,3,marked,Original name,原始名称
 SystemInformer/findobj.c,586,PhAddTreeNewColumn,3,marked,Granted access,已授予访问权限
-SystemInformer/findobj.c,1194,PhShowStatus,1,marked,Unidentified third party object.,无法识别的第三方对象。
-SystemInformer/findobj.c,1342,PhCreateSearchControl2,2,marked,Find Handles or DLLs,查找句柄或 DLL
-SystemInformer/findobj.c,1481,PhSetDialogItemText,2,marked,Cancel,取消
-SystemInformer/findobj.c,1511,PhCreateEMenuItem,2,marked,C&loseDel,关闭(&L)Del
-SystemInformer/findobj.c,1513,PhCreateEMenuItem,2,marked,Go to &process...,转到进程...(&P)
-SystemInformer/findobj.c,1515,PhCreateEMenuItem,2,marked,Prope&rties,属性(&R)
-SystemInformer/findobj.c,1517,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/findobj.c,1566,PhShowConfirmMessage,1,marked,close,关闭
-SystemInformer/findobj.c,1567,PhShowConfirmMessage,2,marked,the selected handle,所选句柄
-SystemInformer/findobj.c,1567,PhShowConfirmMessage,2,marked,the selected handles,所选句柄
-SystemInformer/findobj.c,1568,PhShowConfirmMessage,3,marked,Closing handles may cause system instability and data corruption.,关闭句柄可能导致系统不稳定和数据损坏。
-SystemInformer/findobj.c,1627,PhShowConfirmMessage,1,marked,close,关闭
-SystemInformer/findobj.c,1628,PhShowConfirmMessage,2,marked,critical handle(s),关键句柄
-SystemInformer/findobj.c,1629,PhShowConfirmMessage,3,marked,"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.
+SystemInformer/findobj.c,1221,PhShowStatus,1,marked,Unidentified third party object.,无法识别的第三方对象。
+SystemInformer/findobj.c,1369,PhCreateSearchControl2,2,marked,Find Handles or DLLs,查找句柄或 DLL
+SystemInformer/findobj.c,1508,PhSetDialogItemText,2,marked,Cancel,取消
+SystemInformer/findobj.c,1538,PhCreateEMenuItem,2,marked,C&loseDel,关闭(&L)Del
+SystemInformer/findobj.c,1540,PhCreateEMenuItem,2,marked,Go to &process...,转到进程...(&P)
+SystemInformer/findobj.c,1542,PhCreateEMenuItem,2,marked,Prope&rties,属性(&R)
+SystemInformer/findobj.c,1544,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+SystemInformer/findobj.c,1593,PhShowConfirmMessage,1,marked,close,关闭
+SystemInformer/findobj.c,1594,PhShowConfirmMessage,2,marked,the selected handle,所选句柄
+SystemInformer/findobj.c,1594,PhShowConfirmMessage,2,marked,the selected handles,所选句柄
+SystemInformer/findobj.c,1595,PhShowConfirmMessage,3,marked,Closing handles may cause system instability and data corruption.,关闭句柄可能导致系统不稳定和数据损坏。
+SystemInformer/findobj.c,1654,PhShowConfirmMessage,1,marked,close,关闭
+SystemInformer/findobj.c,1655,PhShowConfirmMessage,2,marked,critical handle(s),关键句柄
+SystemInformer/findobj.c,1656,PhShowConfirmMessage,3,marked,"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.
 
 ","您即将关闭启用了严格句柄检查的关键进程的一个或多个句柄。这将立即关闭操作系统。
 
 "
-SystemInformer/findobj.c,1667,PhShowContinueStatus/format,1,marked,"Unable to close ""%s""",无法关闭“%s”
-SystemInformer/findobj.c,1716,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/findobj.c,1823,PhSetWindowText/format,1,marked,%s (%lu results),%s（%lu 个结果）
-SystemInformer/findobj.c,1833,PhSetDialogItemText,2,marked,Find,查找
-SystemInformer/findobj.c,1842,PhShowWarning2,1,marked,Unable to search for handles because the total number of handles on the system is too large.,系统句柄总数过多，无法搜索句柄。
-SystemInformer/findobj.c,1843,PhShowWarning2,2,preserved,%s,
-SystemInformer/findobj.c,1844,PhShowWarning2,3,marked,Please check if there are any processes with an extremely large number of handles open.,请检查是否存在打开了大量句柄的进程。
-SystemInformer/findobj.c,1915,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/findobj.c,1694,PhShowContinueStatus/format,1,marked,"Unable to close ""%s""",无法关闭“%s”
+SystemInformer/findobj.c,1743,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/findobj.c,1850,PhSetWindowText/format,1,marked,%s (%lu results),%s（%lu 个结果）
+SystemInformer/findobj.c,1860,PhSetDialogItemText,2,marked,Find,查找
+SystemInformer/findobj.c,1869,PhShowWarning2,1,marked,Unable to search for handles because the total number of handles on the system is too large.,系统句柄总数过多，无法搜索句柄。
+SystemInformer/findobj.c,1870,PhShowWarning2,2,preserved,%s,
+SystemInformer/findobj.c,1871,PhShowWarning2,3,marked,Please check if there are any processes with an extremely large number of handles open.,请检查是否存在打开了大量句柄的进程。
+SystemInformer/findobj.c,1942,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
 SystemInformer/floatingball.c,1251,PhCreateEMenuItem,2,marked,CPU information,CPU 与进程信息
 SystemInformer/floatingball.c,1252,PhCreateEMenuItem,2,marked,Memory information,内存与进程信息
 SystemInformer/floatingball.c,1253,PhCreateEMenuItem,2,marked,I/O information,I/O 信息
@@ -2855,23 +2854,23 @@ SystemInformer/include/ksisup.h,103,PhGetKsiMessage,2,preserved,"%s
 SystemInformer/include/ksisup.h,104,PhGetKsiMessage,3,marked,Kernel driver not connected,未连接内核驱动程序
 SystemInformer/include/ksisup.h,105,PhGetKsiMessage,4,marked,"System Informer is not connected to the kernel driver or lacks the required state necessary for this feature. Make sure that the ""Enable kernel-mode driver"" option is enabled and that System Informer is running with administrator privileges.",System Informer 未连接内核驱动程序，或不具备此功能所需的状态。请确认已启用“启用内核模式驱动程序”选项，并且 System Informer 正以管理员权限运行。
 SystemInformer/infodlg.c,173,PhShowStatus,1,marked,Unable to create the file,无法创建文件
-SystemInformer/informerwnd.c,2985,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/informerwnd.c,3049,PhAddTreeNewColumn,3,marked,Time,时间
-SystemInformer/informerwnd.c,3050,PhAddTreeNewColumn,3,marked,Duration,持续时间
-SystemInformer/informerwnd.c,3051,PhAddTreeNewColumn,3,marked,Process,进程
-SystemInformer/informerwnd.c,3052,PhAddTreeNewColumn,3,preserved,PID,
-SystemInformer/informerwnd.c,3053,PhAddTreeNewColumn,3,preserved,TID,
-SystemInformer/informerwnd.c,3054,PhAddTreeNewColumn,3,marked,Start key,启动键
-SystemInformer/informerwnd.c,3055,PhAddTreeNewColumn,3,marked,Attached process,附加进程
-SystemInformer/informerwnd.c,3056,PhAddTreeNewColumn,3,marked,Attached PID,附加进程 ID
-SystemInformer/informerwnd.c,3057,PhAddTreeNewColumn,3,marked,Attached start key,附加启动键
-SystemInformer/informerwnd.c,3058,PhAddTreeNewColumn,3,marked,Category,类别
-SystemInformer/informerwnd.c,3059,PhAddTreeNewColumn,3,marked,Event,事件
-SystemInformer/informerwnd.c,3060,PhAddTreeNewColumn,3,marked,Path,路径
-SystemInformer/informerwnd.c,3061,PhAddTreeNewColumn,3,marked,Result,结果
-SystemInformer/informerwnd.c,3062,PhAddTreeNewColumn,3,marked,Details,详情
-SystemInformer/informerwnd.c,3656,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
-SystemInformer/informerwnd.c,4108,PhShowStatus,1,marked,Failed to get process start key.,无法获取进程启动键。
+SystemInformer/informerwnd.c,2995,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+SystemInformer/informerwnd.c,3059,PhAddTreeNewColumn,3,marked,Time,时间
+SystemInformer/informerwnd.c,3060,PhAddTreeNewColumn,3,marked,Duration,持续时间
+SystemInformer/informerwnd.c,3061,PhAddTreeNewColumn,3,marked,Process,进程
+SystemInformer/informerwnd.c,3062,PhAddTreeNewColumn,3,preserved,PID,
+SystemInformer/informerwnd.c,3063,PhAddTreeNewColumn,3,preserved,TID,
+SystemInformer/informerwnd.c,3064,PhAddTreeNewColumn,3,marked,Start key,启动键
+SystemInformer/informerwnd.c,3065,PhAddTreeNewColumn,3,marked,Attached process,附加进程
+SystemInformer/informerwnd.c,3066,PhAddTreeNewColumn,3,marked,Attached PID,附加进程 ID
+SystemInformer/informerwnd.c,3067,PhAddTreeNewColumn,3,marked,Attached start key,附加启动键
+SystemInformer/informerwnd.c,3068,PhAddTreeNewColumn,3,marked,Category,类别
+SystemInformer/informerwnd.c,3069,PhAddTreeNewColumn,3,marked,Event,事件
+SystemInformer/informerwnd.c,3070,PhAddTreeNewColumn,3,marked,Path,路径
+SystemInformer/informerwnd.c,3071,PhAddTreeNewColumn,3,marked,Result,结果
+SystemInformer/informerwnd.c,3072,PhAddTreeNewColumn,3,marked,Details,详情
+SystemInformer/informerwnd.c,3666,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
+SystemInformer/informerwnd.c,4118,PhShowStatus,1,marked,Failed to get process start key.,无法获取进程启动键。
 SystemInformer/jobprp.c,353,PhAddListViewColumn,6,marked,Name,名称
 SystemInformer/jobprp.c,354,PhAddListViewColumn,6,marked,Name,名称
 SystemInformer/jobprp.c,355,PhAddListViewColumn,6,marked,Value,值
@@ -3714,30 +3713,30 @@ SystemInformer/options.c,3513,PhAddTreeNewColumnEx,3,marked,Type,类型
 SystemInformer/options.c,3514,PhAddTreeNewColumnEx,3,marked,Value,值
 SystemInformer/options.c,3515,PhAddTreeNewColumnEx,3,marked,Default,默认
 SystemInformer/options.c,3516,PhAddTreeNewColumnEx,3,marked,Description,描述
-SystemInformer/options.c,3684,PhCreateSearchControl2,2,marked,Search settings...,搜索设置...
-SystemInformer/options.c,3747,PhCreateEMenuItem,2,marked,Hide modified,隐藏已修改项
-SystemInformer/options.c,3748,PhCreateEMenuItem,2,marked,Hide default,隐藏默认项
-SystemInformer/options.c,3750,PhCreateEMenuItem,2,marked,Highlight modified,高亮已修改项
-SystemInformer/options.c,3751,PhCreateEMenuItem,2,marked,Highlight default,高亮默认项
-SystemInformer/options.c,3872,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
-SystemInformer/options.c,3874,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/options.c,4082,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/options.c,4086,PhAddListViewGroup,2,marked,Processes,进程
-SystemInformer/options.c,4087,PhAddListViewGroup,2,marked,Threads,线程
-SystemInformer/options.c,4088,PhAddListViewGroup,2,marked,Network,网络
-SystemInformer/options.c,4089,PhAddListViewGroup,2,marked,Environment,环境
-SystemInformer/options.c,4090,PhAddListViewGroup,2,preserved,WMI,
-SystemInformer/options.c,4091,PhAddListViewGroup,2,marked,Token,令牌
-SystemInformer/options.c,4092,PhAddListViewGroup,2,marked,Memory,内存
-SystemInformer/options.c,4093,PhAddListViewGroup,2,marked,Modules,模块
-SystemInformer/options.c,4094,PhAddListViewGroup,2,marked,Images and DLLs,映像和 DLL
-SystemInformer/options.c,4095,PhAddListViewGroup,2,marked,Handles,句柄
-SystemInformer/options.c,4096,PhAddListViewGroup,2,marked,Services,服务
-SystemInformer/options.c,4261,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
-SystemInformer/options.c,4309,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
-SystemInformer/options.c,4402,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/options.c,4405,PhAddListViewGroup,2,marked,Notifications,通知
-SystemInformer/options.c,4406,PhAddListViewGroup,2,marked,Tray icons,托盘图标
+SystemInformer/options.c,3683,PhCreateSearchControl2,2,marked,Search settings...,搜索设置...
+SystemInformer/options.c,3746,PhCreateEMenuItem,2,marked,Hide modified,隐藏已修改项
+SystemInformer/options.c,3747,PhCreateEMenuItem,2,marked,Hide default,隐藏默认项
+SystemInformer/options.c,3749,PhCreateEMenuItem,2,marked,Highlight modified,高亮已修改项
+SystemInformer/options.c,3750,PhCreateEMenuItem,2,marked,Highlight default,高亮默认项
+SystemInformer/options.c,3871,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
+SystemInformer/options.c,3873,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+SystemInformer/options.c,4081,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/options.c,4085,PhAddListViewGroup,2,marked,Processes,进程
+SystemInformer/options.c,4086,PhAddListViewGroup,2,marked,Threads,线程
+SystemInformer/options.c,4087,PhAddListViewGroup,2,marked,Network,网络
+SystemInformer/options.c,4088,PhAddListViewGroup,2,marked,Environment,环境
+SystemInformer/options.c,4089,PhAddListViewGroup,2,preserved,WMI,
+SystemInformer/options.c,4090,PhAddListViewGroup,2,marked,Token,令牌
+SystemInformer/options.c,4091,PhAddListViewGroup,2,marked,Memory,内存
+SystemInformer/options.c,4092,PhAddListViewGroup,2,marked,Modules,模块
+SystemInformer/options.c,4093,PhAddListViewGroup,2,marked,Images and DLLs,映像和 DLL
+SystemInformer/options.c,4094,PhAddListViewGroup,2,marked,Handles,句柄
+SystemInformer/options.c,4095,PhAddListViewGroup,2,marked,Services,服务
+SystemInformer/options.c,4260,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
+SystemInformer/options.c,4308,PhCreateEMenuItem,2,marked,&Reset,重置(&R)
+SystemInformer/options.c,4401,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/options.c,4404,PhAddListViewGroup,2,marked,Notifications,通知
+SystemInformer/options.c,4405,PhAddListViewGroup,2,marked,Tray icons,托盘图标
 SystemInformer/pagfiles.c,192,PhAddListViewColumn,6,marked,File name,文件名
 SystemInformer/pagfiles.c,193,PhAddListViewColumn,6,marked,Usage,使用量
 SystemInformer/pagfiles.c,194,PhAddListViewColumn,6,marked,Peak usage,使用量峰值
@@ -4009,21 +4008,21 @@ SystemInformer/prpgenv.c,1016,PhCreateEMenuItem,2,marked,Delete,删除
 SystemInformer/prpgenv.c,1019,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
 SystemInformer/prpgenv.c,1617,PhAddTreeNewColumn,3,marked,Name,名称
 SystemInformer/prpgenv.c,1618,PhAddTreeNewColumn,3,marked,Value,值
-SystemInformer/prpgenv.c,1737,PhCreateSearchControl2,2,marked,Search Environment (Ctrl+K),搜索环境变量 (Ctrl+K)
-SystemInformer/prpgenv.c,1838,PhCreateEMenuItem,2,marked,Hide process,隐藏进程变量
-SystemInformer/prpgenv.c,1839,PhCreateEMenuItem,2,marked,Hide user,隐藏用户项
-SystemInformer/prpgenv.c,1840,PhCreateEMenuItem,2,marked,Hide system,隐藏系统项
-SystemInformer/prpgenv.c,1841,PhCreateEMenuItem,2,marked,Hide cmd,隐藏命令行变量
-SystemInformer/prpgenv.c,1842,PhCreateEMenuItem,2,marked,Highlight process,高亮进程变量
-SystemInformer/prpgenv.c,1843,PhCreateEMenuItem,2,marked,Highlight user,高亮用户项
-SystemInformer/prpgenv.c,1844,PhCreateEMenuItem,2,marked,Highlight system,高亮系统项
-SystemInformer/prpgenv.c,1845,PhCreateEMenuItem,2,marked,Highlight cmd,高亮命令行变量
-SystemInformer/prpgenv.c,1846,PhCreateEMenuItem,2,marked,New variable...,新建变量...
-SystemInformer/prpgenv.c,1980,PhShowConfirmMessage,1,marked,delete,删除
-SystemInformer/prpgenv.c,1981,PhShowConfirmMessage,2,marked,the selected environment variable,选定的环境变量
-SystemInformer/prpgenv.c,1982,PhShowConfirmMessage,3,marked,Some programs may restrict access or ban your account when editing the environment variable(s) of the process.,编辑进程环境变量可能导致某些程序限制访问或封禁您的账户。
-SystemInformer/prpgenv.c,2006,PhShowStatus,1,marked,Unable to delete the environment variable.,无法删除环境变量。
-SystemInformer/prpgenv.c,2010,PhShowStatus,1,marked,Unable to delete the environment variable.,无法删除环境变量。
+SystemInformer/prpgenv.c,1738,PhCreateSearchControl2,2,marked,Search Environment (Ctrl+K),搜索环境变量 (Ctrl+K)
+SystemInformer/prpgenv.c,1839,PhCreateEMenuItem,2,marked,Hide process,隐藏进程变量
+SystemInformer/prpgenv.c,1840,PhCreateEMenuItem,2,marked,Hide user,隐藏用户项
+SystemInformer/prpgenv.c,1841,PhCreateEMenuItem,2,marked,Hide system,隐藏系统项
+SystemInformer/prpgenv.c,1842,PhCreateEMenuItem,2,marked,Hide cmd,隐藏命令行变量
+SystemInformer/prpgenv.c,1843,PhCreateEMenuItem,2,marked,Highlight process,高亮进程变量
+SystemInformer/prpgenv.c,1844,PhCreateEMenuItem,2,marked,Highlight user,高亮用户项
+SystemInformer/prpgenv.c,1845,PhCreateEMenuItem,2,marked,Highlight system,高亮系统项
+SystemInformer/prpgenv.c,1846,PhCreateEMenuItem,2,marked,Highlight cmd,高亮命令行变量
+SystemInformer/prpgenv.c,1847,PhCreateEMenuItem,2,marked,New variable...,新建变量...
+SystemInformer/prpgenv.c,1981,PhShowConfirmMessage,1,marked,delete,删除
+SystemInformer/prpgenv.c,1982,PhShowConfirmMessage,2,marked,the selected environment variable,选定的环境变量
+SystemInformer/prpgenv.c,1983,PhShowConfirmMessage,3,marked,Some programs may restrict access or ban your account when editing the environment variable(s) of the process.,编辑进程环境变量可能导致某些程序限制访问或封禁您的账户。
+SystemInformer/prpgenv.c,2007,PhShowStatus,1,marked,Unable to delete the environment variable.,无法删除环境变量。
+SystemInformer/prpgenv.c,2011,PhShowStatus,1,marked,Unable to delete the environment variable.,无法删除环境变量。
 SystemInformer/prpggen.c,203,PhSetDialogItemText,2,marked,N/A,不可用
 SystemInformer/prpggen.c,265,PhSetDialogItemText,2,marked,None,无
 SystemInformer/prpggen.c,577,PhSetDialogItemText/format,2,marked,<a>(Verified) %s</a>,<a>（已验证）%s</a>
@@ -4051,17 +4050,17 @@ SystemInformer/prpghndl.c,164,PhCreateEMenuItem,2,marked,&Inherit,可继承(&I)
 SystemInformer/prpghndl.c,166,PhCreateEMenuItem,2,marked,Secu&rity,安全(&R)
 SystemInformer/prpghndl.c,168,PhCreateEMenuItem,2,marked,Prope&rtiesEnter,属性(&R)Enter
 SystemInformer/prpghndl.c,170,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/prpghndl.c,515,PhCreateSearchControl2,2,marked,Search Handles (Ctrl+K),搜索句柄 (Ctrl+K)
-SystemInformer/prpghndl.c,738,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/prpghndl.c,750,PhShowStatus,1,marked,Unable to query the process.,无法查询进程。
-SystemInformer/prpghndl.c,814,PhCreateEMenuItem,2,marked,Hide protected handles,隐藏受保护句柄
-SystemInformer/prpghndl.c,815,PhCreateEMenuItem,2,marked,Hide inherit handles,隐藏可继承句柄
-SystemInformer/prpghndl.c,816,PhCreateEMenuItem,2,marked,Hide unnamed handles,隐藏未命名句柄
-SystemInformer/prpghndl.c,817,PhCreateEMenuItem,2,marked,Hide etw handles,隐藏 ETW 句柄
-SystemInformer/prpghndl.c,819,PhCreateEMenuItem,2,marked,Handle snapshots,句柄快照
-SystemInformer/prpghndl.c,821,PhCreateEMenuItem,2,marked,Highlight protected handles,高亮受保护句柄
-SystemInformer/prpghndl.c,822,PhCreateEMenuItem,2,marked,Highlight inherit handles,高亮可继承句柄
-SystemInformer/prpghndl.c,824,PhCreateEMenuItem,2,marked,Statistics,统计
+SystemInformer/prpghndl.c,527,PhCreateSearchControl2,2,marked,Search Handles (Ctrl+K),搜索句柄 (Ctrl+K)
+SystemInformer/prpghndl.c,750,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/prpghndl.c,762,PhShowStatus,1,marked,Unable to query the process.,无法查询进程。
+SystemInformer/prpghndl.c,826,PhCreateEMenuItem,2,marked,Hide protected handles,隐藏受保护句柄
+SystemInformer/prpghndl.c,827,PhCreateEMenuItem,2,marked,Hide inherit handles,隐藏可继承句柄
+SystemInformer/prpghndl.c,828,PhCreateEMenuItem,2,marked,Hide unnamed handles,隐藏未命名句柄
+SystemInformer/prpghndl.c,829,PhCreateEMenuItem,2,marked,Hide etw handles,隐藏 ETW 句柄
+SystemInformer/prpghndl.c,831,PhCreateEMenuItem,2,marked,Handle snapshots,句柄快照
+SystemInformer/prpghndl.c,833,PhCreateEMenuItem,2,marked,Highlight protected handles,高亮受保护句柄
+SystemInformer/prpghndl.c,834,PhCreateEMenuItem,2,marked,Highlight inherit handles,高亮可继承句柄
+SystemInformer/prpghndl.c,836,PhCreateEMenuItem,2,marked,Statistics,统计
 SystemInformer/prpgmem.c,162,PhCreateEMenuItem,2,marked,&Read/Write memory...,读写内存...(&R)
 SystemInformer/prpgmem.c,163,PhCreateEMenuItem,2,marked,Change &protection...,更改保护...(&P)
 SystemInformer/prpgmem.c,164,PhCreateEMenuItem,2,marked,&Empty working set...,清空工作集...(&E)
@@ -4069,56 +4068,56 @@ SystemInformer/prpgmem.c,166,PhCreateEMenuItem,2,marked,&Free,空闲(&F)
 SystemInformer/prpgmem.c,167,PhCreateEMenuItem,2,marked,&Decommit,取消提交(&D)
 SystemInformer/prpgmem.c,169,PhCreateEMenuItem,2,marked,&Save...,保存...(&S)
 SystemInformer/prpgmem.c,171,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/prpgmem.c,497,PhShowStatus,1,marked,Unable to create the file,无法创建文件
-SystemInformer/prpgmem.c,610,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
-SystemInformer/prpgmem.c,727,PhShowStatus,1,marked,Unable to open the process,无法打开进程
-SystemInformer/prpgmem.c,800,PhShowStatus,1,marked,Unable to create the file,无法创建文件
-SystemInformer/prpgmem.c,927,PhCreateEMenuItem,2,marked,Hide free pages,隐藏空闲页面
-SystemInformer/prpgmem.c,928,PhCreateEMenuItem,2,marked,Hide reserved pages,隐藏保留页面
-SystemInformer/prpgmem.c,929,PhCreateEMenuItem,2,marked,Hide guard pages,隐藏保护页面
-SystemInformer/prpgmem.c,931,PhCreateEMenuItem,2,marked,Highlight private pages,高亮私有页面
-SystemInformer/prpgmem.c,932,PhCreateEMenuItem,2,marked,Highlight system pages,高亮系统页面
-SystemInformer/prpgmem.c,933,PhCreateEMenuItem,2,marked,Highlight CFG pages,高亮 CFG 页面
-SystemInformer/prpgmem.c,934,PhCreateEMenuItem,2,marked,Highlight executable pages,高亮可执行页面
-SystemInformer/prpgmem.c,935,PhCreateEMenuItem,2,marked,Highlight modified/COW pages,高亮已修改/写时复制页面
-SystemInformer/prpgmem.c,937,PhCreateEMenuItem,2,marked,Zero pad addresses,地址前补零
-SystemInformer/prpgmem.c,939,PhCreateEMenuItem,2,marked,Read/Write &address...,读写地址...(&A)
-SystemInformer/prpgmem.c,940,PhCreateEMenuItem,2,marked,Heaps...,堆...
-SystemInformer/prpgmem.c,941,PhCreateEMenuItem,2,marked,Modified...,已修改...
-SystemInformer/prpgmem.c,942,PhCreateEMenuItem,2,marked,Strings...,字符串...
-SystemInformer/prpgmem.c,944,PhCreateEMenuItem,2,marked,CFG bitmap...,CFG 位图...
-SystemInformer/prpgmem.c,946,PhCreateEMenuItem,2,marked,Save...,保存...
-SystemInformer/prpgmem.c,1065,PhaChoiceDialog,1,marked,Read/Write Address,读写地址
-SystemInformer/prpgmem.c,1066,PhaChoiceDialog,2,marked,Enter an address:,输入地址：
-SystemInformer/prpgmem.c,1105,PhShowStatus,1,marked,Unable to find the memory region for the selected address.,找不到所选地址对应的内存区域。
+SystemInformer/prpgmem.c,509,PhShowStatus,1,marked,Unable to create the file,无法创建文件
+SystemInformer/prpgmem.c,622,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
+SystemInformer/prpgmem.c,739,PhShowStatus,1,marked,Unable to open the process,无法打开进程
+SystemInformer/prpgmem.c,812,PhShowStatus,1,marked,Unable to create the file,无法创建文件
+SystemInformer/prpgmem.c,939,PhCreateEMenuItem,2,marked,Hide free pages,隐藏空闲页面
+SystemInformer/prpgmem.c,940,PhCreateEMenuItem,2,marked,Hide reserved pages,隐藏保留页面
+SystemInformer/prpgmem.c,941,PhCreateEMenuItem,2,marked,Hide guard pages,隐藏保护页面
+SystemInformer/prpgmem.c,943,PhCreateEMenuItem,2,marked,Highlight private pages,高亮私有页面
+SystemInformer/prpgmem.c,944,PhCreateEMenuItem,2,marked,Highlight system pages,高亮系统页面
+SystemInformer/prpgmem.c,945,PhCreateEMenuItem,2,marked,Highlight CFG pages,高亮 CFG 页面
+SystemInformer/prpgmem.c,946,PhCreateEMenuItem,2,marked,Highlight executable pages,高亮可执行页面
+SystemInformer/prpgmem.c,947,PhCreateEMenuItem,2,marked,Highlight modified/COW pages,高亮已修改/写时复制页面
+SystemInformer/prpgmem.c,949,PhCreateEMenuItem,2,marked,Zero pad addresses,地址前补零
+SystemInformer/prpgmem.c,951,PhCreateEMenuItem,2,marked,Read/Write &address...,读写地址...(&A)
+SystemInformer/prpgmem.c,952,PhCreateEMenuItem,2,marked,Heaps...,堆...
+SystemInformer/prpgmem.c,953,PhCreateEMenuItem,2,marked,Modified...,已修改...
+SystemInformer/prpgmem.c,954,PhCreateEMenuItem,2,marked,Strings...,字符串...
+SystemInformer/prpgmem.c,956,PhCreateEMenuItem,2,marked,CFG bitmap...,CFG 位图...
+SystemInformer/prpgmem.c,958,PhCreateEMenuItem,2,marked,Save...,保存...
+SystemInformer/prpgmem.c,1077,PhaChoiceDialog,1,marked,Read/Write Address,读写地址
+SystemInformer/prpgmem.c,1078,PhaChoiceDialog,2,marked,Enter an address:,输入地址：
+SystemInformer/prpgmem.c,1117,PhShowStatus,1,marked,Unable to find the memory region for the selected address.,找不到所选地址对应的内存区域。
 SystemInformer/prpgmod.c,129,PhCreateEMenuItem,2,marked,&UnloadDel,卸载(&U)Del
 SystemInformer/prpgmod.c,131,PhCreateEMenuItem,2,marked,Open &file locationCtrl+Enter,打开文件所在位置(&F)Ctrl+Enter
 SystemInformer/prpgmod.c,132,PhCreateEMenuItem,2,marked,P&roperties,属性(&R)
 SystemInformer/prpgmod.c,134,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/prpgmod.c,658,PhShowStatus,1,marked,Unable to create the file,无法创建文件
-SystemInformer/prpgmod.c,773,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
-SystemInformer/prpgmod.c,989,PhCreateEMenuItem,2,marked,Hide dynamic,隐藏动态项
-SystemInformer/prpgmod.c,990,PhCreateEMenuItem,2,marked,Hide mapped,隐藏映射项
-SystemInformer/prpgmod.c,991,PhCreateEMenuItem,2,marked,Hide static,隐藏静态项
-SystemInformer/prpgmod.c,992,PhCreateEMenuItem,2,marked,Hide verified,隐藏已验证项
-SystemInformer/prpgmod.c,993,PhCreateEMenuItem,2,marked,Hide system,隐藏系统项
-SystemInformer/prpgmod.c,994,PhCreateEMenuItem,2,marked,Hide low image coherency,隐藏低一致性映像
-SystemInformer/prpgmod.c,995,PhCreateEMenuItem,2,marked,Hide knowndlls images,隐藏 KnownDLLs 映像
-SystemInformer/prpgmod.c,997,PhCreateEMenuItem,2,marked,Highlight .NET modules,高亮 .NET 模块
-SystemInformer/prpgmod.c,998,PhCreateEMenuItem,2,marked,Highlight immersive modules,高亮沉浸式模块
-SystemInformer/prpgmod.c,999,PhCreateEMenuItem,2,marked,Highlight relocated modules,高亮重定位模块
-SystemInformer/prpgmod.c,1000,PhCreateEMenuItem,2,marked,Highlight untrusted modules,高亮不可信模块
-SystemInformer/prpgmod.c,1001,PhCreateEMenuItem,2,marked,Highlight system modules,高亮系统模块
-SystemInformer/prpgmod.c,1002,PhCreateEMenuItem,2,marked,Highlight low image coherency,高亮低一致性映像
-SystemInformer/prpgmod.c,1003,PhCreateEMenuItem,2,marked,Highlight knowndlls images,高亮 KnownDLLs 映像
-SystemInformer/prpgmod.c,1004,PhCreateEMenuItem,2,marked,Highlight native modules,高亮原生模块
-SystemInformer/prpgmod.c,1005,PhCreateEMenuItem,2,marked,Highlight mapped modules,高亮映射模块
-SystemInformer/prpgmod.c,1007,PhCreateEMenuItem,2,marked,Zero pad addresses,地址前补零
-SystemInformer/prpgmod.c,1009,PhCreateEMenuItem,2,marked,Load module...,加载模块...
-SystemInformer/prpgmod.c,1012,PhCreateEMenuItem,2,marked,Save...,保存...
-SystemInformer/prpgmod.c,1064,PhShowConfirmMessage,1,marked,load,加载
-SystemInformer/prpgmod.c,1065,PhShowConfirmMessage,2,marked,a module,模块
-SystemInformer/prpgmod.c,1066,PhShowConfirmMessage,3,marked,Some programs may restrict access or ban your account when loading modules into the process.,向进程加载模块可能导致某些程序限制访问或封禁您的账户。
+SystemInformer/prpgmod.c,669,PhShowStatus,1,marked,Unable to create the file,无法创建文件
+SystemInformer/prpgmod.c,784,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
+SystemInformer/prpgmod.c,1000,PhCreateEMenuItem,2,marked,Hide dynamic,隐藏动态项
+SystemInformer/prpgmod.c,1001,PhCreateEMenuItem,2,marked,Hide mapped,隐藏映射项
+SystemInformer/prpgmod.c,1002,PhCreateEMenuItem,2,marked,Hide static,隐藏静态项
+SystemInformer/prpgmod.c,1003,PhCreateEMenuItem,2,marked,Hide verified,隐藏已验证项
+SystemInformer/prpgmod.c,1004,PhCreateEMenuItem,2,marked,Hide system,隐藏系统项
+SystemInformer/prpgmod.c,1005,PhCreateEMenuItem,2,marked,Hide low image coherency,隐藏低一致性映像
+SystemInformer/prpgmod.c,1006,PhCreateEMenuItem,2,marked,Hide knowndlls images,隐藏 KnownDLLs 映像
+SystemInformer/prpgmod.c,1008,PhCreateEMenuItem,2,marked,Highlight .NET modules,高亮 .NET 模块
+SystemInformer/prpgmod.c,1009,PhCreateEMenuItem,2,marked,Highlight immersive modules,高亮沉浸式模块
+SystemInformer/prpgmod.c,1010,PhCreateEMenuItem,2,marked,Highlight relocated modules,高亮重定位模块
+SystemInformer/prpgmod.c,1011,PhCreateEMenuItem,2,marked,Highlight untrusted modules,高亮不可信模块
+SystemInformer/prpgmod.c,1012,PhCreateEMenuItem,2,marked,Highlight system modules,高亮系统模块
+SystemInformer/prpgmod.c,1013,PhCreateEMenuItem,2,marked,Highlight low image coherency,高亮低一致性映像
+SystemInformer/prpgmod.c,1014,PhCreateEMenuItem,2,marked,Highlight knowndlls images,高亮 KnownDLLs 映像
+SystemInformer/prpgmod.c,1015,PhCreateEMenuItem,2,marked,Highlight native modules,高亮原生模块
+SystemInformer/prpgmod.c,1016,PhCreateEMenuItem,2,marked,Highlight mapped modules,高亮映射模块
+SystemInformer/prpgmod.c,1018,PhCreateEMenuItem,2,marked,Zero pad addresses,地址前补零
+SystemInformer/prpgmod.c,1020,PhCreateEMenuItem,2,marked,Load module...,加载模块...
+SystemInformer/prpgmod.c,1023,PhCreateEMenuItem,2,marked,Save...,保存...
+SystemInformer/prpgmod.c,1075,PhShowConfirmMessage,1,marked,load,加载
+SystemInformer/prpgmod.c,1076,PhShowConfirmMessage,2,marked,a module,模块
+SystemInformer/prpgmod.c,1077,PhShowConfirmMessage,3,marked,Some programs may restrict access or ban your account when loading modules into the process.,向进程加载模块可能导致某些程序限制访问或封禁您的账户。
 SystemInformer/prpgstat.c,160,PhListView_AddGroup,2,preserved,CPU,
 SystemInformer/prpgstat.c,161,PhListView_AddGroup,2,marked,Memory,内存
 SystemInformer/prpgstat.c,162,PhListView_AddGroup,2,preserved,I/O,
@@ -4235,60 +4234,60 @@ SystemInformer/prpgstat.c,2303,PhListView_AddColumn,6,marked,Difference,差值
 SystemInformer/prpgstat.c,2304,PhListView_AddColumn,6,marked,Average,平均值
 SystemInformer/prpgstat.c,2305,PhListView_AddColumn,6,marked,Median,中位数
 SystemInformer/prpgstat.c,3680,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-SystemInformer/prpgthrd.c,528,PhCreateEMenuItem,2,marked,&InspectEnter,检查(&I)Enter
-SystemInformer/prpgthrd.c,529,PhCreateEMenuItem,2,marked,T&erminateDel,终止(&E)Del
-SystemInformer/prpgthrd.c,530,PhCreateEMenuItem,2,marked,&Suspend,挂起(&S)
-SystemInformer/prpgthrd.c,531,PhCreateEMenuItem,2,marked,Res&ume,恢复(&U)
-SystemInformer/prpgthrd.c,532,PhCreateEMenuItem,2,marked,&Freeze,冻结(&F)
-SystemInformer/prpgthrd.c,533,PhCreateEMenuItem,2,marked,&Thaw,解冻(&T)
-SystemInformer/prpgthrd.c,535,PhCreateEMenuItem,2,marked,Analy&ze,分析(&Z)
-SystemInformer/prpgthrd.c,536,PhCreateEMenuItem,2,marked,&Affinity,处理器关联性(&A)
-SystemInformer/prpgthrd.c,537,PhCreateEMenuItem,2,marked,&Boost,提升(&B)
-SystemInformer/prpgthrd.c,538,PhCreateEMenuItem,2,marked,Critical,关键
-SystemInformer/prpgthrd.c,539,PhCreateEMenuItem,2,marked,Per&missions,权限(&M)
-SystemInformer/prpgthrd.c,540,PhCreateEMenuItem,2,marked,Registe&rs,寄存器(&R)
-SystemInformer/prpgthrd.c,541,PhCreateEMenuItem,2,marked,Shadow stack,影子栈
-SystemInformer/prpgthrd.c,542,PhCreateEMenuItem,2,marked,&Token,令牌(&T)
-SystemInformer/prpgthrd.c,544,PhCreateEMenuItem,2,marked,&Priority,优先级(&P)
-SystemInformer/prpgthrd.c,545,PhCreateEMenuItem,2,marked,Time &critical,时间关键(&C)
-SystemInformer/prpgthrd.c,546,PhCreateEMenuItem,2,marked,&Highest,最高(&H)
-SystemInformer/prpgthrd.c,547,PhCreateEMenuItem,2,marked,&Above normal,高于正常(&A)
-SystemInformer/prpgthrd.c,548,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
-SystemInformer/prpgthrd.c,549,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
-SystemInformer/prpgthrd.c,550,PhCreateEMenuItem,2,marked,&Lowest,最低(&L)
-SystemInformer/prpgthrd.c,551,PhCreateEMenuItem,2,marked,&Idle,空闲(&I)
-SystemInformer/prpgthrd.c,554,PhCreateEMenuItem,2,marked,&I/O priority,I/O 优先级(&I)
-SystemInformer/prpgthrd.c,555,PhCreateEMenuItem,2,marked,&High,高(&H)
-SystemInformer/prpgthrd.c,556,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
-SystemInformer/prpgthrd.c,557,PhCreateEMenuItem,2,marked,&Low,低(&L)
-SystemInformer/prpgthrd.c,558,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
-SystemInformer/prpgthrd.c,561,PhCreateEMenuItem,2,marked,Pa&ge priority,页面优先级(&G)
-SystemInformer/prpgthrd.c,562,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
-SystemInformer/prpgthrd.c,563,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
-SystemInformer/prpgthrd.c,564,PhCreateEMenuItem,2,marked,&Medium,中(&M)
-SystemInformer/prpgthrd.c,565,PhCreateEMenuItem,2,marked,&Low,低(&L)
-SystemInformer/prpgthrd.c,566,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
-SystemInformer/prpgthrd.c,570,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/prpgthrd.c,920,PhShowStatus,1,marked,Unable to create the file,无法创建文件
-SystemInformer/prpgthrd.c,1058,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
-SystemInformer/prpgthrd.c,1387,PhShowStatus/format,1,marked,Unable to %s thread %lu,无法%s线程 %lu
-SystemInformer/prpgthrd.c,1422,PhShowConfirmMessage,1,marked,enable,启用
-SystemInformer/prpgthrd.c,1423,PhShowConfirmMessage,2,marked,critical status on the thread,线程的关键状态
-SystemInformer/prpgthrd.c,1424,PhShowConfirmMessage,3,marked,"If the process ends, the operating system will shut down immediately.",如果此进程结束，操作系统将立即关闭。
-SystemInformer/prpgthrd.c,1432,PhShowConfirmMessage,1,marked,disable,禁用
-SystemInformer/prpgthrd.c,1433,PhShowConfirmMessage,2,marked,critical status on the thread,线程的关键状态
-SystemInformer/prpgthrd.c,1447,PhShowStatus,1,marked,Unable to change the thread critical status.,无法更改线程关键状态。
-SystemInformer/prpgthrd.c,1496,PhShowStatus,1,marked,Unable to open the thread,无法打开线程
-SystemInformer/prpgthrd.c,1690,PhCreateEMenuItem,2,marked,Hide suspended,隐藏挂起项
-SystemInformer/prpgthrd.c,1691,PhCreateEMenuItem,2,marked,Hide gui,隐藏图形界面线程
-SystemInformer/prpgthrd.c,1692,PhCreateEMenuItem,2,marked,Highlight suspended,高亮挂起项
-SystemInformer/prpgthrd.c,1693,PhCreateEMenuItem,2,marked,Highlight delay execution,高亮延迟执行
-SystemInformer/prpgthrd.c,1694,PhCreateEMenuItem,2,marked,Highlight user request,高亮用户请求等待
-SystemInformer/prpgthrd.c,1695,PhCreateEMenuItem,2,marked,Highlight alert by thread ID,高亮按线程 ID 警报
-SystemInformer/prpgthrd.c,1696,PhCreateEMenuItem,2,marked,Highlight queue,高亮队列等待
-SystemInformer/prpgthrd.c,1697,PhCreateEMenuItem,2,marked,Highlight executive,高亮执行体等待
-SystemInformer/prpgthrd.c,1698,PhCreateEMenuItem,2,marked,Highlight gui,高亮图形界面线程
-SystemInformer/prpgthrd.c,1699,PhCreateEMenuItem,2,marked,Save...,保存...
+SystemInformer/prpgthrd.c,539,PhCreateEMenuItem,2,marked,&InspectEnter,检查(&I)Enter
+SystemInformer/prpgthrd.c,540,PhCreateEMenuItem,2,marked,T&erminateDel,终止(&E)Del
+SystemInformer/prpgthrd.c,541,PhCreateEMenuItem,2,marked,&Suspend,挂起(&S)
+SystemInformer/prpgthrd.c,542,PhCreateEMenuItem,2,marked,Res&ume,恢复(&U)
+SystemInformer/prpgthrd.c,543,PhCreateEMenuItem,2,marked,&Freeze,冻结(&F)
+SystemInformer/prpgthrd.c,544,PhCreateEMenuItem,2,marked,&Thaw,解冻(&T)
+SystemInformer/prpgthrd.c,546,PhCreateEMenuItem,2,marked,Analy&ze,分析(&Z)
+SystemInformer/prpgthrd.c,547,PhCreateEMenuItem,2,marked,&Affinity,处理器关联性(&A)
+SystemInformer/prpgthrd.c,548,PhCreateEMenuItem,2,marked,&Boost,提升(&B)
+SystemInformer/prpgthrd.c,549,PhCreateEMenuItem,2,marked,Critical,关键
+SystemInformer/prpgthrd.c,550,PhCreateEMenuItem,2,marked,Per&missions,权限(&M)
+SystemInformer/prpgthrd.c,551,PhCreateEMenuItem,2,marked,Registe&rs,寄存器(&R)
+SystemInformer/prpgthrd.c,552,PhCreateEMenuItem,2,marked,Shadow stack,影子栈
+SystemInformer/prpgthrd.c,553,PhCreateEMenuItem,2,marked,&Token,令牌(&T)
+SystemInformer/prpgthrd.c,555,PhCreateEMenuItem,2,marked,&Priority,优先级(&P)
+SystemInformer/prpgthrd.c,556,PhCreateEMenuItem,2,marked,Time &critical,时间关键(&C)
+SystemInformer/prpgthrd.c,557,PhCreateEMenuItem,2,marked,&Highest,最高(&H)
+SystemInformer/prpgthrd.c,558,PhCreateEMenuItem,2,marked,&Above normal,高于正常(&A)
+SystemInformer/prpgthrd.c,559,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
+SystemInformer/prpgthrd.c,560,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
+SystemInformer/prpgthrd.c,561,PhCreateEMenuItem,2,marked,&Lowest,最低(&L)
+SystemInformer/prpgthrd.c,562,PhCreateEMenuItem,2,marked,&Idle,空闲(&I)
+SystemInformer/prpgthrd.c,565,PhCreateEMenuItem,2,marked,&I/O priority,I/O 优先级(&I)
+SystemInformer/prpgthrd.c,566,PhCreateEMenuItem,2,marked,&High,高(&H)
+SystemInformer/prpgthrd.c,567,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
+SystemInformer/prpgthrd.c,568,PhCreateEMenuItem,2,marked,&Low,低(&L)
+SystemInformer/prpgthrd.c,569,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
+SystemInformer/prpgthrd.c,572,PhCreateEMenuItem,2,marked,Pa&ge priority,页面优先级(&G)
+SystemInformer/prpgthrd.c,573,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
+SystemInformer/prpgthrd.c,574,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
+SystemInformer/prpgthrd.c,575,PhCreateEMenuItem,2,marked,&Medium,中(&M)
+SystemInformer/prpgthrd.c,576,PhCreateEMenuItem,2,marked,&Low,低(&L)
+SystemInformer/prpgthrd.c,577,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
+SystemInformer/prpgthrd.c,581,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+SystemInformer/prpgthrd.c,931,PhShowStatus,1,marked,Unable to create the file,无法创建文件
+SystemInformer/prpgthrd.c,1069,PhCreateSearchControl2,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
+SystemInformer/prpgthrd.c,1398,PhShowStatus/format,1,marked,Unable to %s thread %lu,无法%s线程 %lu
+SystemInformer/prpgthrd.c,1433,PhShowConfirmMessage,1,marked,enable,启用
+SystemInformer/prpgthrd.c,1434,PhShowConfirmMessage,2,marked,critical status on the thread,线程的关键状态
+SystemInformer/prpgthrd.c,1435,PhShowConfirmMessage,3,marked,"If the process ends, the operating system will shut down immediately.",如果此进程结束，操作系统将立即关闭。
+SystemInformer/prpgthrd.c,1443,PhShowConfirmMessage,1,marked,disable,禁用
+SystemInformer/prpgthrd.c,1444,PhShowConfirmMessage,2,marked,critical status on the thread,线程的关键状态
+SystemInformer/prpgthrd.c,1458,PhShowStatus,1,marked,Unable to change the thread critical status.,无法更改线程关键状态。
+SystemInformer/prpgthrd.c,1507,PhShowStatus,1,marked,Unable to open the thread,无法打开线程
+SystemInformer/prpgthrd.c,1701,PhCreateEMenuItem,2,marked,Hide suspended,隐藏挂起项
+SystemInformer/prpgthrd.c,1702,PhCreateEMenuItem,2,marked,Hide gui,隐藏图形界面线程
+SystemInformer/prpgthrd.c,1703,PhCreateEMenuItem,2,marked,Highlight suspended,高亮挂起项
+SystemInformer/prpgthrd.c,1704,PhCreateEMenuItem,2,marked,Highlight delay execution,高亮延迟执行
+SystemInformer/prpgthrd.c,1705,PhCreateEMenuItem,2,marked,Highlight user request,高亮用户请求等待
+SystemInformer/prpgthrd.c,1706,PhCreateEMenuItem,2,marked,Highlight alert by thread ID,高亮按线程 ID 警报
+SystemInformer/prpgthrd.c,1707,PhCreateEMenuItem,2,marked,Highlight queue,高亮队列等待
+SystemInformer/prpgthrd.c,1708,PhCreateEMenuItem,2,marked,Highlight executive,高亮执行体等待
+SystemInformer/prpgthrd.c,1709,PhCreateEMenuItem,2,marked,Highlight gui,高亮图形界面线程
+SystemInformer/prpgthrd.c,1710,PhCreateEMenuItem,2,marked,Save...,保存...
 SystemInformer/prpgvdm.c,280,PhAddListViewColumn,6,marked,Module name,模块名称
 SystemInformer/prpgvdm.c,281,PhAddListViewColumn,6,marked,File name,文件名
 SystemInformer/prpgvdm.c,282,PhAddListViewColumn,6,marked,Thread Id,线程 ID
@@ -4315,18 +4314,18 @@ SystemInformer/prpgwmi.c,2544,PhAddTreeNewColumn,3,marked,Provider,提供程序
 SystemInformer/prpgwmi.c,2545,PhAddTreeNewColumn,3,marked,Namespace,命名空间
 SystemInformer/prpgwmi.c,2546,PhAddTreeNewColumn,3,marked,File name,文件名
 SystemInformer/prpgwmi.c,2547,PhAddTreeNewColumn,3,marked,User,用户
-SystemInformer/prpgwmi.c,2684,PhCreateSearchControl2,2,marked,Search WMI Providers (Ctrl+K),搜索 WMI 提供程序 (Ctrl+K)
-SystemInformer/prpgwmi.c,2787,PhCreateEMenuItem,2,marked,Hide default namespace,隐藏默认命名空间
-SystemInformer/prpgwmi.c,2788,PhCreateEMenuItem,2,marked,Highlight default namespace,高亮默认命名空间
+SystemInformer/prpgwmi.c,2695,PhCreateSearchControl2,2,marked,Search WMI Providers (Ctrl+K),搜索 WMI 提供程序 (Ctrl+K)
+SystemInformer/prpgwmi.c,2798,PhCreateEMenuItem,2,marked,Hide default namespace,隐藏默认命名空间
+SystemInformer/prpgwmi.c,2799,PhCreateEMenuItem,2,marked,Highlight default namespace,高亮默认命名空间
 SystemInformer/runas.c,1366,PhShowStatus,1,marked,Unable to start the program.,无法启动程序。
 SystemInformer/runas.c,1501,PhShowError2,1,marked,Unable to start the program.,无法启动程序。
 SystemInformer/runas.c,1502,PhShowError2,2,preserved,%s,
 SystemInformer/runas.c,1503,PhShowError2,3,marked,Unable to start the execution alias with a process token.,无法使用进程令牌启动执行别名。
 SystemInformer/runas.c,1510,PhShowStatus,1,marked,Unable to start the program.,无法启动程序。
 SystemInformer/runas.c,3545,PhShowStatus,1,marked,Unable to execute the command.,无法执行命令。
-SystemInformer/runaspkg.c,599,PhAddTreeNewColumnEx2,3,marked,Package,程序包
-SystemInformer/runaspkg.c,828,PhCreateSearchControl2,2,marked,Search Packages,搜索程序包
-SystemInformer/runaspkg.c,1012,PhShowStatus,1,marked,Unable to execute the command.,无法执行命令。
+SystemInformer/runaspkg.c,597,PhAddTreeNewColumnEx2,3,marked,Package,程序包
+SystemInformer/runaspkg.c,826,PhCreateSearchControl2,2,marked,Search Packages,搜索程序包
+SystemInformer/runaspkg.c,1010,PhShowStatus,1,marked,Unable to execute the command.,无法执行命令。
 SystemInformer/sessmsg.c,57,PhSetDialogItemText/format,2,marked,Message from %s,来自 %s 的消息
 SystemInformer/sessmsg.c,122,PhShowStatus,1,marked,Unable to send the message,无法发送消息
 SystemInformer/sessprp.c,613,PhSetListViewSubItem/format,3,preserved,%ux%u@%u,
@@ -4526,87 +4525,87 @@ SystemInformer/thrdshstk.c,94,PhAddListViewItem/format,2,preserved,%lu,
 SystemInformer/thrdshstk.c,96,PhSetListViewSubItem/format,3,preserved,0x%016I64x,
 SystemInformer/thrdshstk.c,97,PhSetListViewSubItem/format,3,preserved,0x%016I64x,
 SystemInformer/thrdshstk.c,109,PhSetListViewSubItem,3,marked,Restore token,恢复令牌
-SystemInformer/thrdstk.c,1110,PhAddTreeNewColumn,3,marked,Name,名称
-SystemInformer/thrdstk.c,1111,PhAddTreeNewColumn,3,marked,Stack address,堆栈地址
-SystemInformer/thrdstk.c,1112,PhAddTreeNewColumn,3,marked,Frame address,帧地址
-SystemInformer/thrdstk.c,1113,PhAddTreeNewColumn,3,marked,Stack parameter #1,堆栈参数 #1
-SystemInformer/thrdstk.c,1114,PhAddTreeNewColumn,3,marked,Stack parameter #2,堆栈参数 #2
-SystemInformer/thrdstk.c,1115,PhAddTreeNewColumn,3,marked,Stack parameter #3,堆栈参数 #3
-SystemInformer/thrdstk.c,1116,PhAddTreeNewColumn,3,marked,Stack parameter #4,堆栈参数 #4
-SystemInformer/thrdstk.c,1117,PhAddTreeNewColumn,3,marked,Control address,控制地址
-SystemInformer/thrdstk.c,1118,PhAddTreeNewColumn,3,marked,Return address,返回地址
-SystemInformer/thrdstk.c,1119,PhAddTreeNewColumn,3,marked,File name,文件名
-SystemInformer/thrdstk.c,1120,PhAddTreeNewColumn,3,marked,Line number,行号
-SystemInformer/thrdstk.c,1121,PhAddTreeNewColumn,3,marked,Architecture,体系结构
-SystemInformer/thrdstk.c,1122,PhAddTreeNewColumn,3,marked,Frame distance,帧间距
-SystemInformer/thrdstk.c,1123,PhAddTreeNewColumn,3,marked,Protection,保护
-SystemInformer/thrdstk.c,1124,PhAddTreeNewColumn,3,marked,Type,类型
-SystemInformer/thrdstk.c,1125,PhAddTreeNewColumn,3,marked,Stack valid,堆栈有效
-SystemInformer/thrdstk.c,1126,PhAddTreeNewColumn,3,marked,Unwind,展开
-SystemInformer/thrdstk.c,1127,PhAddTreeNewColumn,3,marked,CFG target,CFG 目标
-SystemInformer/thrdstk.c,1128,PhAddTreeNewColumn,3,marked,Language,语言
-SystemInformer/thrdstk.c,1129,PhAddTreeNewColumn,3,marked,Shadow stack,影子栈
-SystemInformer/thrdstk.c,1276,PhShowKsiNotConnected,1,marked,Inspecting kernel stacks requires a connection to the kernel driver.,检查内核堆栈需要连接内核驱动程序。
-SystemInformer/thrdstk.c,1285,PhShowStatus,1,marked,Unable to open the thread.,无法打开线程。
-SystemInformer/thrdstk.c,1304,PhShowStatus,1,marked,Unable to open the thread.,无法打开线程。
-SystemInformer/thrdstk.c,1339,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/thrdstk.c,1453,PhSetWindowText/format,1,marked,Stack - thread %lu,堆栈 - 线程 %lu
-SystemInformer/thrdstk.c,1466,PhCreateSearchControl,2,marked,Search stack frames,搜索堆栈帧
-SystemInformer/thrdstk.c,1533,PhShowStatus,1,marked,Unable to load the stack.,无法加载堆栈。
-SystemInformer/thrdstk.c,1599,PhShowStatus,1,marked,Unable to refresh the stack.,无法刷新堆栈。
-SystemInformer/thrdstk.c,1617,PhCreateEMenuItem,2,marked,&Registers...,寄存器...(&R)
-SystemInformer/thrdstk.c,1618,PhCreateEMenuItem,2,marked,S&hadow stack...,影子栈(&H)…
-SystemInformer/thrdstk.c,1620,PhCreateEMenuItem,2,marked,&Inspect,检查(&I)
-SystemInformer/thrdstk.c,1621,PhCreateEMenuItem,2,marked,Open &file location,打开文件所在位置(&F)
-SystemInformer/thrdstk.c,1622,PhCreateEMenuItem,2,marked,Open &source link,打开源链接(&S)
-SystemInformer/thrdstk.c,1623,PhCreateEMenuItem,2,marked,Copy source &link,复制源链接(&L)
-SystemInformer/thrdstk.c,1625,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/thrdstk.c,1761,PhCreateEMenuItem,2,marked,Hide user frames,隐藏用户帧
-SystemInformer/thrdstk.c,1762,PhCreateEMenuItem,2,marked,Hide system frames,隐藏系统帧
-SystemInformer/thrdstk.c,1763,PhCreateEMenuItem,2,marked,Hide inline frames,隐藏内联帧
-SystemInformer/thrdstk.c,1765,PhCreateEMenuItem,2,marked,Highlight user frames,高亮用户帧
-SystemInformer/thrdstk.c,1766,PhCreateEMenuItem,2,marked,Highlight system frames,高亮系统帧
-SystemInformer/thrdstk.c,1767,PhCreateEMenuItem,2,marked,Highlight inline frames,高亮内联帧
-SystemInformer/thrdstk.c,1772,PhCreateEMenuItem,2,marked,Shadow stack...,影子栈…
-SystemInformer/thrdstk.c,1781,PhCreateEMenuItem,2,marked,&Registers...,寄存器...(&R)
-SystemInformer/thrdstk.c,1986,PhShowStatus,1,marked,Unable to load the stack.,无法加载堆栈。
-SystemInformer/thrdstk.c,2253,PhShowStatus,1,marked,Unable to query the thread shadow stack.,无法查询线程影子栈。
-SystemInformer/thrdstk.c,3604,PhSetWindowText/format,1,marked,"%lu frames, symbols loaded",%lu 帧，符号已加载
-SystemInformer/thrdstk.c,3109,UI.pszMainInstruction,0,marked,Processing stack frames...,正在处理堆栈帧...
-SystemInformer/thrdstk.c,3110,UI.pszContent/default,0,marked,Loading symbols for image...,正在加载映像的符号...
-SystemInformer/thrdstks.c,1370,PhCreateEMenuItem,2,marked,Go to process...,转到进程...
-SystemInformer/thrdstks.c,1371,PhCreateEMenuItem,2,marked,Go to thread...,转到线程...
-SystemInformer/thrdstks.c,1373,PhCreateEMenuItem,2,marked,Expand all,全部展开
-SystemInformer/thrdstks.c,1374,PhCreateEMenuItem,2,marked,Collapse all,全部折叠
-SystemInformer/thrdstks.c,1376,PhCreateEMenuItem,2,marked,Hide user frames,隐藏用户帧
-SystemInformer/thrdstks.c,1377,PhCreateEMenuItem,2,marked,Hide system frames,隐藏系统帧
-SystemInformer/thrdstks.c,1378,PhCreateEMenuItem,2,marked,Hide inline frames,隐藏内联帧
-SystemInformer/thrdstks.c,1380,PhCreateEMenuItem,2,marked,Highlight user frames,高亮用户帧
-SystemInformer/thrdstks.c,1381,PhCreateEMenuItem,2,marked,Highlight system frames,高亮系统帧
-SystemInformer/thrdstks.c,1382,PhCreateEMenuItem,2,marked,Highlight inline frames,高亮内联帧
-SystemInformer/thrdstks.c,1384,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/thrdstks.c,1583,PhAddTreeNewColumn,3,marked,Symbol,符号
-SystemInformer/thrdstks.c,1584,PhAddTreeNewColumn,3,preserved,PID,
-SystemInformer/thrdstks.c,1585,PhAddTreeNewColumn,3,preserved,TID,
-SystemInformer/thrdstks.c,1586,PhAddTreeNewColumn,3,marked,Frame,帧
-SystemInformer/thrdstks.c,1587,PhAddTreeNewColumn,3,marked,Architecture,体系结构
-SystemInformer/thrdstks.c,1589,PhAddTreeNewColumn,3,marked,Stack address,堆栈地址
-SystemInformer/thrdstks.c,1590,PhAddTreeNewColumn,3,marked,Frame address,帧地址
-SystemInformer/thrdstks.c,1591,PhAddTreeNewColumn,3,marked,Stack parameter #1,堆栈参数 #1
-SystemInformer/thrdstks.c,1592,PhAddTreeNewColumn,3,marked,Stack parameter #2,堆栈参数 #2
-SystemInformer/thrdstks.c,1593,PhAddTreeNewColumn,3,marked,Stack parameter #3,堆栈参数 #3
-SystemInformer/thrdstks.c,1594,PhAddTreeNewColumn,3,marked,Stack parameter #4,堆栈参数 #4
-SystemInformer/thrdstks.c,1595,PhAddTreeNewColumn,3,marked,Control address,控制地址
-SystemInformer/thrdstks.c,1596,PhAddTreeNewColumn,3,marked,Return address,返回地址
-SystemInformer/thrdstks.c,1597,PhAddTreeNewColumn,3,marked,File name,文件名
-SystemInformer/thrdstks.c,1598,PhAddTreeNewColumn,3,marked,Line number,行号
-SystemInformer/thrdstks.c,1599,PhAddTreeNewColumn,3,marked,Frame distance,帧间距
-SystemInformer/thrdstks.c,1600,PhAddTreeNewColumn,3,marked,Start address,起始地址
-SystemInformer/thrdstks.c,1601,PhAddTreeNewColumn,3,marked,Start address (symbolic),起始地址（符号）
-SystemInformer/thrdstks.c,1602,PhAddTreeNewColumn,3,marked,Process name,进程名称
-SystemInformer/thrdstks.c,1603,PhAddTreeNewColumn,3,marked,Thread name,线程名称
-SystemInformer/thrdstks.c,1681,PhCreateSearchControl2,2,marked,Search Thread Stacks,搜索线程堆栈
-SystemInformer/thrdstks.c,1900,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/thrdstk.c,1119,PhAddTreeNewColumn,3,marked,Name,名称
+SystemInformer/thrdstk.c,1120,PhAddTreeNewColumn,3,marked,Stack address,堆栈地址
+SystemInformer/thrdstk.c,1121,PhAddTreeNewColumn,3,marked,Frame address,帧地址
+SystemInformer/thrdstk.c,1122,PhAddTreeNewColumn,3,marked,Stack parameter #1,堆栈参数 #1
+SystemInformer/thrdstk.c,1123,PhAddTreeNewColumn,3,marked,Stack parameter #2,堆栈参数 #2
+SystemInformer/thrdstk.c,1124,PhAddTreeNewColumn,3,marked,Stack parameter #3,堆栈参数 #3
+SystemInformer/thrdstk.c,1125,PhAddTreeNewColumn,3,marked,Stack parameter #4,堆栈参数 #4
+SystemInformer/thrdstk.c,1126,PhAddTreeNewColumn,3,marked,Control address,控制地址
+SystemInformer/thrdstk.c,1127,PhAddTreeNewColumn,3,marked,Return address,返回地址
+SystemInformer/thrdstk.c,1128,PhAddTreeNewColumn,3,marked,File name,文件名
+SystemInformer/thrdstk.c,1129,PhAddTreeNewColumn,3,marked,Line number,行号
+SystemInformer/thrdstk.c,1130,PhAddTreeNewColumn,3,marked,Architecture,体系结构
+SystemInformer/thrdstk.c,1131,PhAddTreeNewColumn,3,marked,Frame distance,帧间距
+SystemInformer/thrdstk.c,1132,PhAddTreeNewColumn,3,marked,Protection,保护
+SystemInformer/thrdstk.c,1133,PhAddTreeNewColumn,3,marked,Type,类型
+SystemInformer/thrdstk.c,1134,PhAddTreeNewColumn,3,marked,Stack valid,堆栈有效
+SystemInformer/thrdstk.c,1135,PhAddTreeNewColumn,3,marked,Unwind,展开
+SystemInformer/thrdstk.c,1136,PhAddTreeNewColumn,3,marked,CFG target,CFG 目标
+SystemInformer/thrdstk.c,1137,PhAddTreeNewColumn,3,marked,Language,语言
+SystemInformer/thrdstk.c,1138,PhAddTreeNewColumn,3,marked,Shadow stack,影子栈
+SystemInformer/thrdstk.c,1285,PhShowKsiNotConnected,1,marked,Inspecting kernel stacks requires a connection to the kernel driver.,检查内核堆栈需要连接内核驱动程序。
+SystemInformer/thrdstk.c,1294,PhShowStatus,1,marked,Unable to open the thread.,无法打开线程。
+SystemInformer/thrdstk.c,1313,PhShowStatus,1,marked,Unable to open the thread.,无法打开线程。
+SystemInformer/thrdstk.c,1348,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/thrdstk.c,1462,PhSetWindowText/format,1,marked,Stack - thread %lu,堆栈 - 线程 %lu
+SystemInformer/thrdstk.c,1475,PhCreateSearchControl,2,marked,Search stack frames,搜索堆栈帧
+SystemInformer/thrdstk.c,1542,PhShowStatus,1,marked,Unable to load the stack.,无法加载堆栈。
+SystemInformer/thrdstk.c,1608,PhShowStatus,1,marked,Unable to refresh the stack.,无法刷新堆栈。
+SystemInformer/thrdstk.c,1626,PhCreateEMenuItem,2,marked,&Registers...,寄存器...(&R)
+SystemInformer/thrdstk.c,1627,PhCreateEMenuItem,2,marked,S&hadow stack...,影子栈(&H)…
+SystemInformer/thrdstk.c,1629,PhCreateEMenuItem,2,marked,&Inspect,检查(&I)
+SystemInformer/thrdstk.c,1630,PhCreateEMenuItem,2,marked,Open &file location,打开文件所在位置(&F)
+SystemInformer/thrdstk.c,1631,PhCreateEMenuItem,2,marked,Open &source link,打开源链接(&S)
+SystemInformer/thrdstk.c,1632,PhCreateEMenuItem,2,marked,Copy source &link,复制源链接(&L)
+SystemInformer/thrdstk.c,1634,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/thrdstk.c,1770,PhCreateEMenuItem,2,marked,Hide user frames,隐藏用户帧
+SystemInformer/thrdstk.c,1771,PhCreateEMenuItem,2,marked,Hide system frames,隐藏系统帧
+SystemInformer/thrdstk.c,1772,PhCreateEMenuItem,2,marked,Hide inline frames,隐藏内联帧
+SystemInformer/thrdstk.c,1774,PhCreateEMenuItem,2,marked,Highlight user frames,高亮用户帧
+SystemInformer/thrdstk.c,1775,PhCreateEMenuItem,2,marked,Highlight system frames,高亮系统帧
+SystemInformer/thrdstk.c,1776,PhCreateEMenuItem,2,marked,Highlight inline frames,高亮内联帧
+SystemInformer/thrdstk.c,1781,PhCreateEMenuItem,2,marked,Shadow stack...,影子栈…
+SystemInformer/thrdstk.c,1790,PhCreateEMenuItem,2,marked,&Registers...,寄存器...(&R)
+SystemInformer/thrdstk.c,1995,PhShowStatus,1,marked,Unable to load the stack.,无法加载堆栈。
+SystemInformer/thrdstk.c,2262,PhShowStatus,1,marked,Unable to query the thread shadow stack.,无法查询线程影子栈。
+SystemInformer/thrdstk.c,3613,PhSetWindowText/format,1,marked,"%lu frames, symbols loaded",%lu 帧，符号已加载
+SystemInformer/thrdstk.c,3118,UI.pszMainInstruction,0,marked,Processing stack frames...,正在处理堆栈帧...
+SystemInformer/thrdstk.c,3119,UI.pszContent/default,0,marked,Loading symbols for image...,正在加载映像的符号...
+SystemInformer/thrdstks.c,1375,PhCreateEMenuItem,2,marked,Go to process...,转到进程...
+SystemInformer/thrdstks.c,1376,PhCreateEMenuItem,2,marked,Go to thread...,转到线程...
+SystemInformer/thrdstks.c,1378,PhCreateEMenuItem,2,marked,Expand all,全部展开
+SystemInformer/thrdstks.c,1379,PhCreateEMenuItem,2,marked,Collapse all,全部折叠
+SystemInformer/thrdstks.c,1381,PhCreateEMenuItem,2,marked,Hide user frames,隐藏用户帧
+SystemInformer/thrdstks.c,1382,PhCreateEMenuItem,2,marked,Hide system frames,隐藏系统帧
+SystemInformer/thrdstks.c,1383,PhCreateEMenuItem,2,marked,Hide inline frames,隐藏内联帧
+SystemInformer/thrdstks.c,1385,PhCreateEMenuItem,2,marked,Highlight user frames,高亮用户帧
+SystemInformer/thrdstks.c,1386,PhCreateEMenuItem,2,marked,Highlight system frames,高亮系统帧
+SystemInformer/thrdstks.c,1387,PhCreateEMenuItem,2,marked,Highlight inline frames,高亮内联帧
+SystemInformer/thrdstks.c,1389,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/thrdstks.c,1588,PhAddTreeNewColumn,3,marked,Symbol,符号
+SystemInformer/thrdstks.c,1589,PhAddTreeNewColumn,3,preserved,PID,
+SystemInformer/thrdstks.c,1590,PhAddTreeNewColumn,3,preserved,TID,
+SystemInformer/thrdstks.c,1591,PhAddTreeNewColumn,3,marked,Frame,帧
+SystemInformer/thrdstks.c,1592,PhAddTreeNewColumn,3,marked,Architecture,体系结构
+SystemInformer/thrdstks.c,1594,PhAddTreeNewColumn,3,marked,Stack address,堆栈地址
+SystemInformer/thrdstks.c,1595,PhAddTreeNewColumn,3,marked,Frame address,帧地址
+SystemInformer/thrdstks.c,1596,PhAddTreeNewColumn,3,marked,Stack parameter #1,堆栈参数 #1
+SystemInformer/thrdstks.c,1597,PhAddTreeNewColumn,3,marked,Stack parameter #2,堆栈参数 #2
+SystemInformer/thrdstks.c,1598,PhAddTreeNewColumn,3,marked,Stack parameter #3,堆栈参数 #3
+SystemInformer/thrdstks.c,1599,PhAddTreeNewColumn,3,marked,Stack parameter #4,堆栈参数 #4
+SystemInformer/thrdstks.c,1600,PhAddTreeNewColumn,3,marked,Control address,控制地址
+SystemInformer/thrdstks.c,1601,PhAddTreeNewColumn,3,marked,Return address,返回地址
+SystemInformer/thrdstks.c,1602,PhAddTreeNewColumn,3,marked,File name,文件名
+SystemInformer/thrdstks.c,1603,PhAddTreeNewColumn,3,marked,Line number,行号
+SystemInformer/thrdstks.c,1604,PhAddTreeNewColumn,3,marked,Frame distance,帧间距
+SystemInformer/thrdstks.c,1605,PhAddTreeNewColumn,3,marked,Start address,起始地址
+SystemInformer/thrdstks.c,1606,PhAddTreeNewColumn,3,marked,Start address (symbolic),起始地址（符号）
+SystemInformer/thrdstks.c,1607,PhAddTreeNewColumn,3,marked,Process name,进程名称
+SystemInformer/thrdstks.c,1608,PhAddTreeNewColumn,3,marked,Thread name,线程名称
+SystemInformer/thrdstks.c,1686,PhCreateSearchControl2,2,marked,Search Thread Stacks,搜索线程堆栈
+SystemInformer/thrdstks.c,1905,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
 SystemInformer/tokprp.c,347,PhShowStatus,1,marked,Unable to duplicate the token.,无法复制令牌。
 SystemInformer/tokprp.c,1069,PhSetListViewSubItem,3,marked,N/A,不可用
 SystemInformer/tokprp.c,1070,PhSetListViewSubItem,3,marked,N/A,不可用
@@ -4674,130 +4673,130 @@ SystemInformer/tokprp.c,2763,PhCreateEMenuItem,2,marked,&Disable,禁用(&D)
 SystemInformer/tokprp.c,2764,PhCreateEMenuItem,2,marked,Re&set,重置(&S)
 SystemInformer/tokprp.c,2771,PhCreateEMenuItem,2,marked,&Remove,移除(&R)
 SystemInformer/tokprp.c,2777,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-SystemInformer/tokprp.c,3111,PhSetDialogItemText/default,2,marked,Unknown,未知
-SystemInformer/tokprp.c,3112,PhSetDialogItemText/default,2,marked,Unknown,未知
-SystemInformer/tokprp.c,3113,PhSetDialogItemText/default,2,marked,Unknown,未知
-SystemInformer/tokprp.c,3114,PhSetDialogItemText/default,2,marked,Unknown,未知
-SystemInformer/tokprp.c,3119,PhSetDialogItemText,2,marked,Unknown,未知
+SystemInformer/tokprp.c,3116,PhSetDialogItemText/default,2,marked,Unknown,未知
+SystemInformer/tokprp.c,3117,PhSetDialogItemText/default,2,marked,Unknown,未知
+SystemInformer/tokprp.c,3118,PhSetDialogItemText/default,2,marked,Unknown,未知
+SystemInformer/tokprp.c,3119,PhSetDialogItemText/default,2,marked,Unknown,未知
 SystemInformer/tokprp.c,3124,PhSetDialogItemText,2,marked,Unknown,未知
-SystemInformer/tokprp.c,3179,PhShowStatus,1,marked,Unable to open the token,无法打开令牌
-SystemInformer/tokprp.c,3265,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/tokprp.c,3266,PhAddListViewColumn,6,marked,Value,值
-SystemInformer/tokprp.c,3274,PhAddListViewGroup,2,marked,General,常规
-SystemInformer/tokprp.c,3275,PhAddListViewGroup,2,preserved,LUIDs,
-SystemInformer/tokprp.c,3276,PhAddListViewGroup,2,marked,Memory,内存
-SystemInformer/tokprp.c,3277,PhAddListViewGroup,2,marked,Properties,属性
-SystemInformer/tokprp.c,3278,PhAddListViewGroupItem,3,marked,Type,类型
-SystemInformer/tokprp.c,3279,PhAddListViewGroupItem,3,marked,Impersonation level,模拟级别
-SystemInformer/tokprp.c,3280,PhAddListViewGroupItem,3,preserved,Token LUID,
-SystemInformer/tokprp.c,3281,PhAddListViewGroupItem,3,marked,Authentication LUID,身份验证 LUID
-SystemInformer/tokprp.c,3282,PhAddListViewGroupItem,3,preserved,ModifiedId LUID,
-SystemInformer/tokprp.c,3283,PhAddListViewGroupItem,3,preserved,Origin LUID,
-SystemInformer/tokprp.c,3284,PhAddListViewGroupItem,3,marked,Memory used,已用内存
-SystemInformer/tokprp.c,3285,PhAddListViewGroupItem,3,marked,Memory available,可用内存
-SystemInformer/tokprp.c,3286,PhAddListViewGroupItem,3,marked,Token object path,令牌对象路径
-SystemInformer/tokprp.c,3287,PhAddListViewGroupItem,3,preserved,Token SDDL,
-SystemInformer/tokprp.c,3332,PhAddListViewGroup,2,marked,TrustLevel,信任级别
-SystemInformer/tokprp.c,3333,PhAddListViewGroupItem,3,marked,TrustLevel Sid,信任级别 SID
-SystemInformer/tokprp.c,3334,PhAddListViewGroupItem,3,marked,TrustLevel Name,信任级别名称
-SystemInformer/tokprp.c,3335,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3336,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3353,PhAddListViewGroup,2,marked,Anti-tamper,防篡改
-SystemInformer/tokprp.c,3354,PhAddListViewGroupItem,3,marked,App identity SID,应用标识 SID
-SystemInformer/tokprp.c,3355,PhAddListViewGroupItem,3,marked,App instance SID,应用实例 SID
-SystemInformer/tokprp.c,3356,PhAddListViewGroupItem,3,marked,App suite SID,应用套件 SID
-SystemInformer/tokprp.c,3367,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3368,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3369,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3395,PhAddListViewGroup,2,marked,Profile,配置文件
-SystemInformer/tokprp.c,3396,PhAddListViewGroupItem,3,marked,Folder path,文件夹路径
-SystemInformer/tokprp.c,3397,PhAddListViewGroupItem,3,marked,Registry path,注册表路径
-SystemInformer/tokprp.c,3399,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3403,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3423,PhAddListViewGroup,2,marked,System ID,系统 ID
-SystemInformer/tokprp.c,3424,PhAddListViewGroupItem,3,marked,HWID (Publisher),HWID（发布者）
-SystemInformer/tokprp.c,3425,PhAddListViewGroupItem,3,marked,HWID (User),HWID（用户）
-SystemInformer/tokprp.c,3427,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3428,PhSetListViewSubItem/default,3,marked,N/A,不可用
-SystemInformer/tokprp.c,3440,PhSetListViewSubItem/default,3,marked,Unknown,未知
-SystemInformer/tokprp.c,3441,PhSetListViewSubItem/default,3,marked,Unknown,未知
-SystemInformer/tokprp.c,3442,PhSetListViewSubItem/default,3,marked,Unknown,未知
-SystemInformer/tokprp.c,3443,PhSetListViewSubItem/default,3,marked,Unknown,未知
-SystemInformer/tokprp.c,3502,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-SystemInformer/tokprp.c,3773,PhAddTreeNewColumnEx2,3,marked,Attributes,属性
-SystemInformer/tokprp.c,3968,PhAddTreeNewColumnEx2,3,marked,Capabilities,能力
-SystemInformer/tokprp.c,4009,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/tokprp.c,4600,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/tokprp.c,4779,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/tokprp.c,5154,PhAddListViewColumn,6,marked,Name,名称
-SystemInformer/tokprp.c,5155,PhAddListViewColumn,6,marked,Value,值
-SystemInformer/tokprp.c,5163,PhAddListViewGroup,2,marked,General,常规
-SystemInformer/tokprp.c,5164,PhAddListViewGroup,2,marked,Properties,属性
-SystemInformer/tokprp.c,5165,PhAddListViewGroup,2,marked,Parent,父级
-SystemInformer/tokprp.c,5166,PhAddListViewGroup,2,marked,Package,程序包
-SystemInformer/tokprp.c,5167,PhAddListViewGroup,2,marked,Profile,配置文件
-SystemInformer/tokprp.c,5169,PhAddListViewGroupItem,3,marked,Name,名称
-SystemInformer/tokprp.c,5170,PhAddListViewGroupItem,3,marked,Type,类型
-SystemInformer/tokprp.c,5171,PhAddListViewGroupItem,3,preserved,SID,
-SystemInformer/tokprp.c,5172,PhAddListViewGroupItem,3,marked,Number,编号
-SystemInformer/tokprp.c,5173,PhAddListViewGroupItem,3,preserved,LPAC,
-SystemInformer/tokprp.c,5174,PhAddListViewGroupItem,3,marked,Token object path,令牌对象路径
-SystemInformer/tokprp.c,5175,PhAddListViewGroupItem,3,marked,Name,名称
+SystemInformer/tokprp.c,3129,PhSetDialogItemText,2,marked,Unknown,未知
+SystemInformer/tokprp.c,3184,PhShowStatus,1,marked,Unable to open the token,无法打开令牌
+SystemInformer/tokprp.c,3270,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/tokprp.c,3271,PhAddListViewColumn,6,marked,Value,值
+SystemInformer/tokprp.c,3279,PhAddListViewGroup,2,marked,General,常规
+SystemInformer/tokprp.c,3280,PhAddListViewGroup,2,preserved,LUIDs,
+SystemInformer/tokprp.c,3281,PhAddListViewGroup,2,marked,Memory,内存
+SystemInformer/tokprp.c,3282,PhAddListViewGroup,2,marked,Properties,属性
+SystemInformer/tokprp.c,3283,PhAddListViewGroupItem,3,marked,Type,类型
+SystemInformer/tokprp.c,3284,PhAddListViewGroupItem,3,marked,Impersonation level,模拟级别
+SystemInformer/tokprp.c,3285,PhAddListViewGroupItem,3,preserved,Token LUID,
+SystemInformer/tokprp.c,3286,PhAddListViewGroupItem,3,marked,Authentication LUID,身份验证 LUID
+SystemInformer/tokprp.c,3287,PhAddListViewGroupItem,3,preserved,ModifiedId LUID,
+SystemInformer/tokprp.c,3288,PhAddListViewGroupItem,3,preserved,Origin LUID,
+SystemInformer/tokprp.c,3289,PhAddListViewGroupItem,3,marked,Memory used,已用内存
+SystemInformer/tokprp.c,3290,PhAddListViewGroupItem,3,marked,Memory available,可用内存
+SystemInformer/tokprp.c,3291,PhAddListViewGroupItem,3,marked,Token object path,令牌对象路径
+SystemInformer/tokprp.c,3292,PhAddListViewGroupItem,3,preserved,Token SDDL,
+SystemInformer/tokprp.c,3337,PhAddListViewGroup,2,marked,TrustLevel,信任级别
+SystemInformer/tokprp.c,3338,PhAddListViewGroupItem,3,marked,TrustLevel Sid,信任级别 SID
+SystemInformer/tokprp.c,3339,PhAddListViewGroupItem,3,marked,TrustLevel Name,信任级别名称
+SystemInformer/tokprp.c,3340,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3341,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3358,PhAddListViewGroup,2,marked,Anti-tamper,防篡改
+SystemInformer/tokprp.c,3359,PhAddListViewGroupItem,3,marked,App identity SID,应用标识 SID
+SystemInformer/tokprp.c,3360,PhAddListViewGroupItem,3,marked,App instance SID,应用实例 SID
+SystemInformer/tokprp.c,3361,PhAddListViewGroupItem,3,marked,App suite SID,应用套件 SID
+SystemInformer/tokprp.c,3372,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3373,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3374,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3400,PhAddListViewGroup,2,marked,Profile,配置文件
+SystemInformer/tokprp.c,3401,PhAddListViewGroupItem,3,marked,Folder path,文件夹路径
+SystemInformer/tokprp.c,3402,PhAddListViewGroupItem,3,marked,Registry path,注册表路径
+SystemInformer/tokprp.c,3404,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3408,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3428,PhAddListViewGroup,2,marked,System ID,系统 ID
+SystemInformer/tokprp.c,3429,PhAddListViewGroupItem,3,marked,HWID (Publisher),HWID（发布者）
+SystemInformer/tokprp.c,3430,PhAddListViewGroupItem,3,marked,HWID (User),HWID（用户）
+SystemInformer/tokprp.c,3432,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3433,PhSetListViewSubItem/default,3,marked,N/A,不可用
+SystemInformer/tokprp.c,3445,PhSetListViewSubItem/default,3,marked,Unknown,未知
+SystemInformer/tokprp.c,3446,PhSetListViewSubItem/default,3,marked,Unknown,未知
+SystemInformer/tokprp.c,3447,PhSetListViewSubItem/default,3,marked,Unknown,未知
+SystemInformer/tokprp.c,3448,PhSetListViewSubItem/default,3,marked,Unknown,未知
+SystemInformer/tokprp.c,3507,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
+SystemInformer/tokprp.c,3778,PhAddTreeNewColumnEx2,3,marked,Attributes,属性
+SystemInformer/tokprp.c,3973,PhAddTreeNewColumnEx2,3,marked,Capabilities,能力
+SystemInformer/tokprp.c,4014,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/tokprp.c,4605,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/tokprp.c,4784,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/tokprp.c,5159,PhAddListViewColumn,6,marked,Name,名称
+SystemInformer/tokprp.c,5160,PhAddListViewColumn,6,marked,Value,值
+SystemInformer/tokprp.c,5168,PhAddListViewGroup,2,marked,General,常规
+SystemInformer/tokprp.c,5169,PhAddListViewGroup,2,marked,Properties,属性
+SystemInformer/tokprp.c,5170,PhAddListViewGroup,2,marked,Parent,父级
+SystemInformer/tokprp.c,5171,PhAddListViewGroup,2,marked,Package,程序包
+SystemInformer/tokprp.c,5172,PhAddListViewGroup,2,marked,Profile,配置文件
+SystemInformer/tokprp.c,5174,PhAddListViewGroupItem,3,marked,Name,名称
+SystemInformer/tokprp.c,5175,PhAddListViewGroupItem,3,marked,Type,类型
 SystemInformer/tokprp.c,5176,PhAddListViewGroupItem,3,preserved,SID,
-SystemInformer/tokprp.c,5177,PhAddListViewGroupItem,3,marked,Name,名称
-SystemInformer/tokprp.c,5178,PhAddListViewGroupItem,3,marked,Path,路径
-SystemInformer/tokprp.c,5179,PhAddListViewGroupItem,3,marked,Folder path,文件夹路径
-SystemInformer/tokprp.c,5180,PhAddListViewGroupItem,3,marked,Registry path,注册表路径
-SystemInformer/tokprp.c,5217,PhSetListViewSubItem,3,marked,Child,子级
-SystemInformer/tokprp.c,5220,PhSetListViewSubItem,3,marked,Parent,父级
-SystemInformer/tokprp.c,5241,PhSetListViewSubItem,3,preserved,True,
-SystemInformer/tokprp.c,5241,PhSetListViewSubItem,3,preserved,False,
-SystemInformer/tokprp.c,5246,PhSetListViewSubItem/default,3,marked,Unknown,未知
-SystemInformer/tokprp.c,5383,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-SystemInformer/tokprp.c,6933,PhAddTreeNewColumnEx2,3,marked,Policy,策略
-SystemInformer/tokprp.c,6934,PhAddTreeNewColumnEx2,3,marked,Value,值
-SystemInformer/tokprp.c,6992,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/usrlist.c,767,PhInitializeStringRef,1,marked,Undefined,未定义
-SystemInformer/usrlist.c,770,PhInitializeStringRef,1,marked,Interactive,交互式
-SystemInformer/usrlist.c,773,PhInitializeStringRef,1,marked,Network,网络
-SystemInformer/usrlist.c,776,PhInitializeStringRef,1,marked,Batch,批处理
-SystemInformer/usrlist.c,779,PhInitializeStringRef,1,marked,Service,服务
-SystemInformer/usrlist.c,782,PhInitializeStringRef,1,marked,Proxy,代理
-SystemInformer/usrlist.c,785,PhInitializeStringRef,1,marked,Unlock,解锁
-SystemInformer/usrlist.c,788,PhInitializeStringRef,1,marked,Network cleartext,网络明文
-SystemInformer/usrlist.c,791,PhInitializeStringRef,1,marked,New credentials,新凭据
-SystemInformer/usrlist.c,794,PhInitializeStringRef,1,marked,Remote interactive,远程交互式
-SystemInformer/usrlist.c,797,PhInitializeStringRef,1,marked,Cached interactive,缓存交互式
-SystemInformer/usrlist.c,800,PhInitializeStringRef,1,marked,Cached remote interactive,缓存远程交互式
-SystemInformer/usrlist.c,803,PhInitializeStringRef,1,marked,Cached unlock,缓存解锁
-SystemInformer/usrlist.c,1014,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/usrlist.c,1099,PhAddTreeNewColumn,3,marked,User name,用户名
-SystemInformer/usrlist.c,1100,PhAddTreeNewColumn,3,marked,Logon domain,登录域
-SystemInformer/usrlist.c,1101,PhAddTreeNewColumn,3,marked,Session ID,会话 ID
-SystemInformer/usrlist.c,1102,PhAddTreeNewColumn,3,marked,Logon type,登录类型
-SystemInformer/usrlist.c,1103,PhAddTreeNewColumn,3,marked,Authentication package,身份验证包
-SystemInformer/usrlist.c,1104,PhAddTreeNewColumn,3,marked,DNS domain name,DNS 域名
-SystemInformer/usrlist.c,1105,PhAddTreeNewColumn,3,marked,Logon time,登录时间
-SystemInformer/usrlist.c,1106,PhAddTreeNewColumn,3,marked,Password last set,上次设置密码时间
-SystemInformer/usrlist.c,1107,PhAddTreeNewColumn,3,preserved,SID,
-SystemInformer/usrlist.c,1109,PhAddTreeNewColumn,3,marked,Logon ID,登录 ID
-SystemInformer/usrlist.c,1110,PhAddTreeNewColumn,3,marked,Logon server,登录服务器
-SystemInformer/usrlist.c,1111,PhAddTreeNewColumn,3,marked,User principal name,用户主体名称
-SystemInformer/usrlist.c,1112,PhAddTreeNewColumn,3,marked,User flags,用户标志
-SystemInformer/usrlist.c,1113,PhAddTreeNewColumn,3,marked,Failed logon attempts since,失败登录尝试起始时间
-SystemInformer/usrlist.c,1114,PhAddTreeNewColumn,3,marked,Last successful logon,上次成功登录
-SystemInformer/usrlist.c,1115,PhAddTreeNewColumn,3,marked,Last failed logon,上次失败登录
-SystemInformer/usrlist.c,1116,PhAddTreeNewColumn,3,marked,Longon script,登录脚本
-SystemInformer/usrlist.c,1117,PhAddTreeNewColumn,3,marked,Profile path,配置文件路径
-SystemInformer/usrlist.c,1118,PhAddTreeNewColumn,3,marked,Home directory,主目录
-SystemInformer/usrlist.c,1119,PhAddTreeNewColumn,3,marked,Home directory drive,主目录驱动器
-SystemInformer/usrlist.c,1120,PhAddTreeNewColumn,3,marked,Logoff time,注销时间
-SystemInformer/usrlist.c,1121,PhAddTreeNewColumn,3,marked,Kickoff time,强制注销时间
-SystemInformer/usrlist.c,1122,PhAddTreeNewColumn,3,marked,Password can set,允许更改密码时间
-SystemInformer/usrlist.c,1123,PhAddTreeNewColumn,3,marked,Password must set,必须更改密码时间
-SystemInformer/usrlist.c,1182,PhCreateSearchControl2,2,marked,Search Users,搜索用户
-SystemInformer/usrlist.c,1339,PhShowStatus,1,marked,Unable to locate routines.,找不到例程。
-SystemInformer/usrlist.c,1348,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/tokprp.c,5177,PhAddListViewGroupItem,3,marked,Number,编号
+SystemInformer/tokprp.c,5178,PhAddListViewGroupItem,3,preserved,LPAC,
+SystemInformer/tokprp.c,5179,PhAddListViewGroupItem,3,marked,Token object path,令牌对象路径
+SystemInformer/tokprp.c,5180,PhAddListViewGroupItem,3,marked,Name,名称
+SystemInformer/tokprp.c,5181,PhAddListViewGroupItem,3,preserved,SID,
+SystemInformer/tokprp.c,5182,PhAddListViewGroupItem,3,marked,Name,名称
+SystemInformer/tokprp.c,5183,PhAddListViewGroupItem,3,marked,Path,路径
+SystemInformer/tokprp.c,5184,PhAddListViewGroupItem,3,marked,Folder path,文件夹路径
+SystemInformer/tokprp.c,5185,PhAddListViewGroupItem,3,marked,Registry path,注册表路径
+SystemInformer/tokprp.c,5222,PhSetListViewSubItem,3,marked,Child,子级
+SystemInformer/tokprp.c,5225,PhSetListViewSubItem,3,marked,Parent,父级
+SystemInformer/tokprp.c,5246,PhSetListViewSubItem,3,preserved,True,
+SystemInformer/tokprp.c,5246,PhSetListViewSubItem,3,preserved,False,
+SystemInformer/tokprp.c,5251,PhSetListViewSubItem/default,3,marked,Unknown,未知
+SystemInformer/tokprp.c,5388,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
+SystemInformer/tokprp.c,6938,PhAddTreeNewColumnEx2,3,marked,Policy,策略
+SystemInformer/tokprp.c,6939,PhAddTreeNewColumnEx2,3,marked,Value,值
+SystemInformer/tokprp.c,6997,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/usrlist.c,777,PhInitializeStringRef,1,marked,Undefined,未定义
+SystemInformer/usrlist.c,780,PhInitializeStringRef,1,marked,Interactive,交互式
+SystemInformer/usrlist.c,783,PhInitializeStringRef,1,marked,Network,网络
+SystemInformer/usrlist.c,786,PhInitializeStringRef,1,marked,Batch,批处理
+SystemInformer/usrlist.c,789,PhInitializeStringRef,1,marked,Service,服务
+SystemInformer/usrlist.c,792,PhInitializeStringRef,1,marked,Proxy,代理
+SystemInformer/usrlist.c,795,PhInitializeStringRef,1,marked,Unlock,解锁
+SystemInformer/usrlist.c,798,PhInitializeStringRef,1,marked,Network cleartext,网络明文
+SystemInformer/usrlist.c,801,PhInitializeStringRef,1,marked,New credentials,新凭据
+SystemInformer/usrlist.c,804,PhInitializeStringRef,1,marked,Remote interactive,远程交互式
+SystemInformer/usrlist.c,807,PhInitializeStringRef,1,marked,Cached interactive,缓存交互式
+SystemInformer/usrlist.c,810,PhInitializeStringRef,1,marked,Cached remote interactive,缓存远程交互式
+SystemInformer/usrlist.c,813,PhInitializeStringRef,1,marked,Cached unlock,缓存解锁
+SystemInformer/usrlist.c,1024,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/usrlist.c,1109,PhAddTreeNewColumn,3,marked,User name,用户名
+SystemInformer/usrlist.c,1110,PhAddTreeNewColumn,3,marked,Logon domain,登录域
+SystemInformer/usrlist.c,1111,PhAddTreeNewColumn,3,marked,Session ID,会话 ID
+SystemInformer/usrlist.c,1112,PhAddTreeNewColumn,3,marked,Logon type,登录类型
+SystemInformer/usrlist.c,1113,PhAddTreeNewColumn,3,marked,Authentication package,身份验证包
+SystemInformer/usrlist.c,1114,PhAddTreeNewColumn,3,marked,DNS domain name,DNS 域名
+SystemInformer/usrlist.c,1115,PhAddTreeNewColumn,3,marked,Logon time,登录时间
+SystemInformer/usrlist.c,1116,PhAddTreeNewColumn,3,marked,Password last set,上次设置密码时间
+SystemInformer/usrlist.c,1117,PhAddTreeNewColumn,3,preserved,SID,
+SystemInformer/usrlist.c,1119,PhAddTreeNewColumn,3,marked,Logon ID,登录 ID
+SystemInformer/usrlist.c,1120,PhAddTreeNewColumn,3,marked,Logon server,登录服务器
+SystemInformer/usrlist.c,1121,PhAddTreeNewColumn,3,marked,User principal name,用户主体名称
+SystemInformer/usrlist.c,1122,PhAddTreeNewColumn,3,marked,User flags,用户标志
+SystemInformer/usrlist.c,1123,PhAddTreeNewColumn,3,marked,Failed logon attempts since,失败登录尝试起始时间
+SystemInformer/usrlist.c,1124,PhAddTreeNewColumn,3,marked,Last successful logon,上次成功登录
+SystemInformer/usrlist.c,1125,PhAddTreeNewColumn,3,marked,Last failed logon,上次失败登录
+SystemInformer/usrlist.c,1126,PhAddTreeNewColumn,3,marked,Longon script,登录脚本
+SystemInformer/usrlist.c,1127,PhAddTreeNewColumn,3,marked,Profile path,配置文件路径
+SystemInformer/usrlist.c,1128,PhAddTreeNewColumn,3,marked,Home directory,主目录
+SystemInformer/usrlist.c,1129,PhAddTreeNewColumn,3,marked,Home directory drive,主目录驱动器
+SystemInformer/usrlist.c,1130,PhAddTreeNewColumn,3,marked,Logoff time,注销时间
+SystemInformer/usrlist.c,1131,PhAddTreeNewColumn,3,marked,Kickoff time,强制注销时间
+SystemInformer/usrlist.c,1132,PhAddTreeNewColumn,3,marked,Password can set,允许更改密码时间
+SystemInformer/usrlist.c,1133,PhAddTreeNewColumn,3,marked,Password must set,必须更改密码时间
+SystemInformer/usrlist.c,1192,PhCreateSearchControl2,2,marked,Search Users,搜索用户
+SystemInformer/usrlist.c,1349,PhShowStatus,1,marked,Unable to locate routines.,找不到例程。
+SystemInformer/usrlist.c,1358,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
 tools/CustomSetupTool/main.c,204,UI.pszMainInstruction,0,marked,"Hey there, before we continue...",继续之前，请注意...
 tools/CustomSetupTool/main.c,206,UI.pszContent,0,marked,"- Process Hacker was renamed System Informer.
 - Process Hacker does not support Windows 10 or 11.
@@ -5027,7 +5026,7 @@ tools/peview/impprp.c,1091,PhAddTreeNewColumnEx2,3,marked,Ordinal name,序号名
 tools/peview/impprp.c,1092,PhAddTreeNewColumnEx2,3,marked,Undecorated name,去修饰名称
 tools/peview/layout.c,96,PhAddTreeNewColumn,3,marked,Name,名称
 tools/peview/layout.c,97,PhAddTreeNewColumn,3,marked,Value,值
-tools/peview/layout.c,1387,PhCreateEMenuItem,2,marked,Copy,复制
+tools/peview/layout.c,1388,PhCreateEMenuItem,2,marked,Copy,复制
 tools/peview/ldprp.c,267,PhAddListViewColumn,6,marked,Name,名称
 tools/peview/ldprp.c,268,PhAddListViewColumn,6,marked,Value,值
 tools/peview/libprp.c,35,PhShowStatus,1,marked,Unable to load the archive file,无法加载归档文件
@@ -5099,18 +5098,18 @@ tools/peview/pdbprp.c,676,PhAddTreeNewColumnEx2,3,marked,Size,大小
 tools/peview/pdbprp.c,677,PhAddTreeNewColumnEx2,3,marked,Offset,偏移量
 tools/peview/pdbprp.c,678,PhAddTreeNewColumnEx2,3,marked,Value,值
 tools/peview/pdbprp.c,679,PhAddTreeNewColumnEx2,3,marked,Section,节
-tools/peview/pdbprp.c,1037,PhCreateEMenuItem,2,marked,Hide writable,隐藏可写项
-tools/peview/pdbprp.c,1038,PhCreateEMenuItem,2,marked,Hide executable,隐藏可执行项
-tools/peview/pdbprp.c,1039,PhCreateEMenuItem,2,marked,Hide code,隐藏代码
-tools/peview/pdbprp.c,1040,PhCreateEMenuItem,2,marked,Hide readable,隐藏可读项
-tools/peview/pdbprp.c,1041,PhCreateEMenuItem,2,marked,Hide parameters,隐藏参数
-tools/peview/pdbprp.c,1042,PhCreateEMenuItem,2,marked,Filter non-writable,筛除不可写项
-tools/peview/pdbprp.c,1043,PhCreateEMenuItem,2,marked,Highlight writable,高亮可写项
-tools/peview/pdbprp.c,1044,PhCreateEMenuItem,2,marked,Highlight executable,高亮可执行项
-tools/peview/pdbprp.c,1045,PhCreateEMenuItem,2,marked,Highlight code,高亮代码
-tools/peview/pdbprp.c,1046,PhCreateEMenuItem,2,marked,Highlight readable,高亮可读项
-tools/peview/pdbprp.c,1146,PhCreateEMenuItem,2,marked,Copy,复制
-tools/peview/pdbprp.c,1216,PhShowStatus,1,marked,Unable to load the pdb file,无法加载 PDB 文件
+tools/peview/pdbprp.c,1048,PhCreateEMenuItem,2,marked,Hide writable,隐藏可写项
+tools/peview/pdbprp.c,1049,PhCreateEMenuItem,2,marked,Hide executable,隐藏可执行项
+tools/peview/pdbprp.c,1050,PhCreateEMenuItem,2,marked,Hide code,隐藏代码
+tools/peview/pdbprp.c,1051,PhCreateEMenuItem,2,marked,Hide readable,隐藏可读项
+tools/peview/pdbprp.c,1052,PhCreateEMenuItem,2,marked,Hide parameters,隐藏参数
+tools/peview/pdbprp.c,1053,PhCreateEMenuItem,2,marked,Filter non-writable,筛除不可写项
+tools/peview/pdbprp.c,1054,PhCreateEMenuItem,2,marked,Highlight writable,高亮可写项
+tools/peview/pdbprp.c,1055,PhCreateEMenuItem,2,marked,Highlight executable,高亮可执行项
+tools/peview/pdbprp.c,1056,PhCreateEMenuItem,2,marked,Highlight code,高亮代码
+tools/peview/pdbprp.c,1057,PhCreateEMenuItem,2,marked,Highlight readable,高亮可读项
+tools/peview/pdbprp.c,1157,PhCreateEMenuItem,2,marked,Copy,复制
+tools/peview/pdbprp.c,1227,PhShowStatus,1,marked,Unable to load the pdb file,无法加载 PDB 文件
 tools/peview/pechpeprp.c,113,PhAddListViewColumn,6,marked,Name,名称
 tools/peview/pechpeprp.c,114,PhAddListViewColumn,6,marked,Value,值
 tools/peview/pechpeprp.c,115,PhAddListViewColumn,6,marked,Symbol,符号
@@ -5132,7 +5131,7 @@ tools/peview/pedynrelocprp.c,1157,PhAddTreeNewColumn,3,marked,Type,类型
 tools/peview/pedynrelocprp.c,1158,PhAddTreeNewColumn,3,marked,Info,信息
 tools/peview/pedynrelocprp.c,1159,PhAddTreeNewColumn,3,marked,Section,节
 tools/peview/pedynrelocprp.c,1160,PhAddTreeNewColumn,3,marked,Symbol,符号
-tools/peview/pedynrelocprp.c,1631,PhCreateEMenuItem,2,marked,Copy,复制
+tools/peview/pedynrelocprp.c,1641,PhCreateEMenuItem,2,marked,Copy,复制
 tools/peview/peexceptprp.c,329,PhSetListViewSubItem,3,marked,Full,完整
 tools/peview/peexceptprp.c,348,PhSetListViewSubItem,3,marked,Function,函数
 tools/peview/peexceptprp.c,358,PhSetListViewSubItem,3,marked,Fragment,片段
@@ -5235,14 +5234,14 @@ tools/peview/pehotpatchprp.c,381,PhAddTreeNewColumn,3,marked,Value,值
 tools/peview/pehotpatchprp.c,382,PhAddTreeNewColumn,3,marked,Patch RVA,补丁 RVA
 tools/peview/pehotpatchprp.c,383,PhAddTreeNewColumn,3,marked,Base RVA,基址 RVA
 tools/peview/pehotpatchprp.c,384,PhAddTreeNewColumn,3,marked,Symbol,符号
-tools/peview/pehotpatchprp.c,811,PhCreateEMenuItem,2,marked,Copy,复制
+tools/peview/pehotpatchprp.c,821,PhCreateEMenuItem,2,marked,Copy,复制
 tools/peview/pehotswapprp.c,256,PhAddTreeNewColumn,3,marked,Name,名称
 tools/peview/pehotswapprp.c,257,PhAddTreeNewColumn,3,preserved,RVA,
 tools/peview/pehotswapprp.c,258,PhAddTreeNewColumn,3,marked,Arguments,参数
 tools/peview/pehotswapprp.c,259,PhAddTreeNewColumn,3,marked,Stack size,栈大小
 tools/peview/pehotswapprp.c,260,PhAddTreeNewColumn,3,marked,Return,返回值
 tools/peview/pehotswapprp.c,261,PhAddTreeNewColumn,3,marked,Symbol,符号
-tools/peview/pehotswapprp.c,670,PhCreateEMenuItem,2,marked,Copy,复制
+tools/peview/pehotswapprp.c,680,PhCreateEMenuItem,2,marked,Copy,复制
 tools/peview/pemuiprp.c,166,PhAddListViewGroup,2,preserved,MUI,
 tools/peview/pemuiprp.c,167,PhAddListViewGroup,2,marked,Checksums,校验和
 tools/peview/pemuiprp.c,168,PhAddListViewGroup,2,preserved,MainNameTypes,
@@ -5488,57 +5487,57 @@ tools/peview/runtimedebugprp.c,486,PvRuntimeDebugAdd,2,marked,Not found in reada
 tools/peview/runtimedebugprp.c,493,PvRuntimeDebugAdd,1,marked,Header bytes (preview),标头字节（预览）
 tools/peview/runtimedebugprp.c,499,PvRuntimeDebugAdd,1,marked,Status,状态
 tools/peview/runtimedebugprp.c,499,PvRuntimeDebugAdd,2,marked,Export address is outside the mapped image.,导出地址超出映射映像范围。
-tools/peview/secprp.c,197,PhAddTreeNewColumn,3,marked,Name,名称
-tools/peview/secprp.c,199,PhAddTreeNewColumn,3,marked,Type,类型
-tools/peview/secprp.c,200,PhAddTreeNewColumn,3,marked,Issuer,颁发者
-tools/peview/secprp.c,201,PhAddTreeNewColumn,3,marked,From,来源
-tools/peview/secprp.c,202,PhAddTreeNewColumn,3,marked,To,目标
-tools/peview/secprp.c,203,PhAddTreeNewColumn,3,marked,Thumbprint,指纹
-tools/peview/secprp.c,204,PhAddTreeNewColumn,3,marked,Size,大小
-tools/peview/secprp.c,205,PhAddTreeNewColumn,3,marked,Algorithm,算法
-tools/peview/secprp.c,206,PhAddTreeNewColumn,3,preserved,SubjectPublicKeyInfo (SHA-256),
-tools/peview/secprp.c,207,PhAddTreeNewColumn,3,marked,SPC program name,SPC 程序名称
-tools/peview/secprp.c,208,PhAddTreeNewColumn,3,marked,SPC publisher/more-information URL,SPC 发布者/更多信息 URL
-tools/peview/secprp.c,585,PhInitializeStringRef,1,marked,Image,映像
-tools/peview/secprp.c,592,PhInitializeStringRef,1,marked,Nested,嵌套
-tools/peview/secprp.c,1517,PhSetWindowText/format,1,marked,Size: %s (Certs: %s),大小：%s（证书：%s）
-tools/peview/secprp.c,1712,PhCreateEMenuItem,2,marked,View certificate...,查看证书...
-tools/peview/secprp.c,1713,PhCreateEMenuItem,2,marked,Save certificate...,保存证书...
-tools/peview/secprp.c,1715,PhCreateEMenuItem,2,marked,Copy,复制
+tools/peview/secprp.c,207,PhAddTreeNewColumn,3,marked,Name,名称
+tools/peview/secprp.c,209,PhAddTreeNewColumn,3,marked,Type,类型
+tools/peview/secprp.c,210,PhAddTreeNewColumn,3,marked,Issuer,颁发者
+tools/peview/secprp.c,211,PhAddTreeNewColumn,3,marked,From,来源
+tools/peview/secprp.c,212,PhAddTreeNewColumn,3,marked,To,目标
+tools/peview/secprp.c,213,PhAddTreeNewColumn,3,marked,Thumbprint,指纹
+tools/peview/secprp.c,214,PhAddTreeNewColumn,3,marked,Size,大小
+tools/peview/secprp.c,215,PhAddTreeNewColumn,3,marked,Algorithm,算法
+tools/peview/secprp.c,216,PhAddTreeNewColumn,3,preserved,SubjectPublicKeyInfo (SHA-256),
+tools/peview/secprp.c,217,PhAddTreeNewColumn,3,marked,SPC program name,SPC 程序名称
+tools/peview/secprp.c,218,PhAddTreeNewColumn,3,marked,SPC publisher/more-information URL,SPC 发布者/更多信息 URL
+tools/peview/secprp.c,595,PhInitializeStringRef,1,marked,Image,映像
+tools/peview/secprp.c,602,PhInitializeStringRef,1,marked,Nested,嵌套
+tools/peview/secprp.c,1527,PhSetWindowText/format,1,marked,Size: %s (Certs: %s),大小：%s（证书：%s）
+tools/peview/secprp.c,1722,PhCreateEMenuItem,2,marked,View certificate...,查看证书...
+tools/peview/secprp.c,1723,PhCreateEMenuItem,2,marked,Save certificate...,保存证书...
+tools/peview/secprp.c,1725,PhCreateEMenuItem,2,marked,Copy,复制
 tools/peview/settings.c,186,PhShowMessage2,3,marked,PE View's settings file is corrupt. Do you want to reset it?,PE 查看器的设置文件已损坏。是否重置？
 tools/peview/settings.c,187,PhShowMessage2,4,marked,"If you select No, the settings system will not function properly.",如果选择“否”，设置系统将无法正常工作。
-tools/peview/start.c,486,PhSetWindowText,1,marked,No recent files,没有最近使用的文件
-tools/peview/start.c,490,PhSetWindowText,1,marked,Open recent,打开最近使用的文件
-tools/peview/start.c,577,PhCreateEMenuItem,2,marked,&Open,打开(&O)
-tools/peview/start.c,578,PhCreateEMenuItem,2,marked,Open &containing folder,打开所在文件夹(&C)
-tools/peview/start.c,579,PhCreateEMenuItem,2,marked,Copy &path,复制路径(&P)
-tools/peview/start.c,581,PhCreateEMenuItem,2,marked,&Remove from list,从列表中移除(&R)
-tools/peview/start.c,582,PhCreateEMenuItem,2,marked,Clear &list,清空列表(&L)
-tools/peview/start.c,769,PhAddListViewColumn,6,marked,Name,名称
-tools/peview/start.c,770,PhAddListViewColumn,6,marked,Path,路径
-tools/peview/start.c,771,PhAddListViewColumn,6,marked,Date modified,修改日期
+tools/peview/start.c,490,PhSetWindowText,1,marked,No recent files,没有最近使用的文件
+tools/peview/start.c,494,PhSetWindowText,1,marked,Open recent,打开最近使用的文件
+tools/peview/start.c,581,PhCreateEMenuItem,2,marked,&Open,打开(&O)
+tools/peview/start.c,582,PhCreateEMenuItem,2,marked,Open &containing folder,打开所在文件夹(&C)
+tools/peview/start.c,583,PhCreateEMenuItem,2,marked,Copy &path,复制路径(&P)
+tools/peview/start.c,585,PhCreateEMenuItem,2,marked,&Remove from list,从列表中移除(&R)
+tools/peview/start.c,586,PhCreateEMenuItem,2,marked,Clear &list,清空列表(&L)
+tools/peview/start.c,773,PhAddListViewColumn,6,marked,Name,名称
+tools/peview/start.c,774,PhAddListViewColumn,6,marked,Path,路径
+tools/peview/start.c,775,PhAddListViewColumn,6,marked,Date modified,修改日期
 tools/peview/streams.c,195,PhAddListViewColumn,6,marked,Name,名称
 tools/peview/streams.c,196,PhAddListViewColumn,6,marked,Size,大小
 tools/peview/streams.c,197,PhAddListViewColumn,6,marked,Attributes,属性
 tools/peview/streams.c,260,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-tools/peview/strings.c,871,PhAddTreeNewColumnEx2,3,marked,Section,节
-tools/peview/strings.c,872,PhAddTreeNewColumnEx2,3,preserved,RVA,
-tools/peview/strings.c,873,PhAddTreeNewColumnEx2,3,marked,Type,类型
-tools/peview/strings.c,874,PhAddTreeNewColumnEx2,3,marked,Length,长度
-tools/peview/strings.c,875,PhAddTreeNewColumnEx2,3,marked,String,字符串
-tools/peview/strings.c,947,PhShowError2,1,marked,Invalid minimum length,无效的最小长度
-tools/peview/strings.c,947,PhShowError2,2,preserved,%s,
-tools/peview/strings.c,1110,PhCreateEMenuItem,2,marked,Copy,复制
-tools/peview/strings.c,1165,PhCreateEMenuItem,2,preserved,ANSI,
-tools/peview/strings.c,1166,PhCreateEMenuItem,2,preserved,UTF-8,
-tools/peview/strings.c,1167,PhCreateEMenuItem,2,preserved,UTF-16,
-tools/peview/strings.c,1168,PhCreateEMenuItem,2,marked,Extended character set,扩展字符集
-tools/peview/strings.c,1169,PhCreateEMenuItem,2,marked,Skip .text section,跳过 .text 节
-tools/peview/strings.c,1170,PhCreateEMenuItem,2,marked,Skip high entropy sections,跳过高熵节
-tools/peview/strings.c,1171,PhCreateEMenuItem,2,marked,Skip strings with numbers,跳过含数字的字符串
-tools/peview/strings.c,1172,PhCreateEMenuItem,2,marked,Skip strings with symbols,跳过含符号的字符串
-tools/peview/strings.c,1173,PhCreateEMenuItem,2,marked,Minimum length...,最小长度...
-tools/peview/strings.c,1174,PhCreateEMenuItem,2,marked,Refresh,刷新
+tools/peview/strings.c,874,PhAddTreeNewColumnEx2,3,marked,Section,节
+tools/peview/strings.c,875,PhAddTreeNewColumnEx2,3,preserved,RVA,
+tools/peview/strings.c,876,PhAddTreeNewColumnEx2,3,marked,Type,类型
+tools/peview/strings.c,877,PhAddTreeNewColumnEx2,3,marked,Length,长度
+tools/peview/strings.c,878,PhAddTreeNewColumnEx2,3,marked,String,字符串
+tools/peview/strings.c,950,PhShowError2,1,marked,Invalid minimum length,无效的最小长度
+tools/peview/strings.c,950,PhShowError2,2,preserved,%s,
+tools/peview/strings.c,1113,PhCreateEMenuItem,2,marked,Copy,复制
+tools/peview/strings.c,1168,PhCreateEMenuItem,2,preserved,ANSI,
+tools/peview/strings.c,1169,PhCreateEMenuItem,2,preserved,UTF-8,
+tools/peview/strings.c,1170,PhCreateEMenuItem,2,preserved,UTF-16,
+tools/peview/strings.c,1171,PhCreateEMenuItem,2,marked,Extended character set,扩展字符集
+tools/peview/strings.c,1172,PhCreateEMenuItem,2,marked,Skip .text section,跳过 .text 节
+tools/peview/strings.c,1173,PhCreateEMenuItem,2,marked,Skip high entropy sections,跳过高熵节
+tools/peview/strings.c,1174,PhCreateEMenuItem,2,marked,Skip strings with numbers,跳过含数字的字符串
+tools/peview/strings.c,1175,PhCreateEMenuItem,2,marked,Skip strings with symbols,跳过含符号的字符串
+tools/peview/strings.c,1176,PhCreateEMenuItem,2,marked,Minimum length...,最小长度...
+tools/peview/strings.c,1177,PhCreateEMenuItem,2,marked,Refresh,刷新
 tools/peview/tlsprp.c,115,PhAddListViewColumn,6,preserved,RVA,
 tools/peview/tlsprp.c,116,PhAddListViewColumn,6,marked,Symbol,符号
 tools/peview/versioninfoprp.c,555,PhAddListViewColumn,6,marked,Name,名称

@@ -103,6 +103,7 @@ typedef struct _ET_OBJECT_CONTEXT
     PPH_STRING CurrentPath;
     PPH_LIST CurrentDirectoryList;
     BOOLEAN DisableSelChanged;
+    ULONG_PTR SearchMatchHandle;
 
     struct _RESOLVER_THREAD_CONTEXT* ResolverThreadContext;
     ULONG ResolverGeneration;
@@ -1528,7 +1529,7 @@ NTSTATUS EtEnumCurrentDirectoryObjects(
     PPH_STRING curentFilter = PH_AUTO(PhGetWindowText(Context->SearchBoxHandle));
     if (!PhIsNullOrEmptyString(curentFilter))
     {
-        EtpObjectManagerSearchControlCallback((ULONG_PTR)PhGetWindowContext(Context->SearchBoxHandle, SHRT_MAX), Context); // HACK
+        EtpObjectManagerSearchControlCallback(Context->SearchMatchHandle, Context);
     }
 
     ExtendedListView_GetSort(Context->ListViewHandle, &sortColumn, &sortOrder);
@@ -2738,6 +2739,8 @@ VOID NTAPI EtpObjectManagerSearchControlCallback(
 
     assert(context);
 
+    context->SearchMatchHandle = MatchHandle;
+
     if (PhGetSelectedListViewItemParams(context->ListViewHandle, &listviewItems, &numberOfItems))
         oldSelect = PhReferenceObject(listviewItems[0]->Name);
 
@@ -2749,13 +2752,15 @@ VOID NTAPI EtpObjectManagerSearchControlCallback(
     for (ULONG i = 0; i < Array->Count; i++)
     {
         PET_OBJECT_ENTRY entry = Array->Items[i];
+        BOOLEAN matched;
 
-        if (!MatchHandle ||
+        matched = !MatchHandle ||
             PhSearchControlMatch(MatchHandle, &entry->Name->sr) ||
             PhSearchControlMatch(MatchHandle, &entry->TypeName->sr) ||
             entry->Target && PhSearchControlMatch(MatchHandle, &entry->Target->sr) ||
-            entry->Object && PhSearchControlMatchPointer(MatchHandle, entry->Object)
-            )
+            entry->Object && PhSearchControlMatchPointer(MatchHandle, entry->Object);
+
+        if (PhSearchControlMatchResult(MatchHandle, matched))
         {
             entry->ItemIndex = PhAddListViewItem(context->ListViewHandle, MAXINT, LPSTR_TEXTCALLBACK, entry);
             PhSetListViewItemImageIndex(context->ListViewHandle, entry->ItemIndex, entry->EtObjectType);
@@ -3249,7 +3254,7 @@ INT_PTR CALLBACK WinObjDlgProc(
                 PPH_STRING currentFilter = PH_AUTO(PhGetWindowText(context->SearchBoxHandle));
                 if (!PhIsNullOrEmptyString(currentFilter))
                 {
-                    EtpObjectManagerSearchControlCallback((ULONG_PTR)PhGetWindowContext(context->SearchBoxHandle, SHRT_MAX), context);  // HACK
+                    EtpObjectManagerSearchControlCallback(context->SearchMatchHandle, context);
                 }
                 else
                 {

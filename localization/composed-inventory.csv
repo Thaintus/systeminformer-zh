@@ -104,29 +104,29 @@ phlib/svcsup.c,1499,PhAppendFormatStringBuilder,technical-format-preserved,needs
 phlib/symprv.c,294,PhInitFormatS/default,connected-ui,needs-context-review,image,映像
 "phlib/symprv.c","308","PhInitFormatS","connected-ui","needs-context-review","Loading symbols for ","正在加载符号: "
 phlib/symprv.c,309,PhInitFormatS,connected-ui,needs-context-review,image,映像
-phlib/symprv.c,1171,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
-phlib/symprv.c,1201,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
-phlib/symprv.c,3365,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
-phlib/symprv.c,3393,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
-"phlib/symprv.c","3934","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Stripped, ","已剥离, "
-"phlib/symprv.c","3939","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Static, ","静态, "
-"phlib/symprv.c","3944","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Inline, ","内联, "
-"phlib/symprv.c","3949","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Hotpatchable, ","支持热补丁, "
-"phlib/symprv.c","3954","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has Alloca, ","使用 Alloca, "
-"phlib/symprv.c","3959","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has Inline ASM, ","包含内联汇编, "
-"phlib/symprv.c","3964","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has SetJump, ","使用 SetJump, "
-"phlib/symprv.c","3969","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has LongJump, ","使用 LongJump, "
-"phlib/symprv.c","3974","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has SEH, ","包含 SEH, "
-"phlib/symprv.c","3979","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has SecurityChecks, ","包含安全检查, "
-"phlib/symprv.c","3984","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has CFG, ","包含 CFG, "
-"phlib/symprv.c","3989","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","OptimizedForSpeed, ","针对速度优化, "
-phlib/symprv.c,3994,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"PGO, ",
-"phlib/symprv.c","3999","PhAppendFormatStringBuilder/display-adapter","connected-ui","needs-context-review","Has exception handler (0x%p), ","包含异常处理程序 (0x%p), "
-phlib/symprv.c,4319,PhFormatString,technical-format-preserved,reviewed technical format,https://github.com/%.*s/%.*s/blob/%.*s/%.*s#L%lu,
-phlib/symprv.c,4329,PhFormatString,technical-format-preserved,reviewed technical format,https://github.com/%.*s/%.*s/blob/%.*s/%.*s,
-phlib/symprv.c,4356,PhFormatString,technical-format-preserved,reviewed technical format,%.*s/_git/%.*s?path=%.*s&version=GC%.*s&line=%lu&lineEnd=%lu&lineStartColumn=1&lineEndColumn=1,
-phlib/symprv.c,4367,PhFormatString,technical-format-preserved,reviewed technical format,%.*s/_git/%.*s?path=%.*s&version=GC%.*s,
-phlib/tabnew.c,2665,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%lu:,
+phlib/symprv.c,1174,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
+phlib/symprv.c,1204,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
+phlib/symprv.c,3368,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
+phlib/symprv.c,3396,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
+"phlib/symprv.c","3937","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Stripped, ","已剥离, "
+"phlib/symprv.c","3942","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Static, ","静态, "
+"phlib/symprv.c","3947","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Inline, ","内联, "
+"phlib/symprv.c","3952","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Hotpatchable, ","支持热补丁, "
+"phlib/symprv.c","3957","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has Alloca, ","使用 Alloca, "
+"phlib/symprv.c","3962","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has Inline ASM, ","包含内联汇编, "
+"phlib/symprv.c","3967","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has SetJump, ","使用 SetJump, "
+"phlib/symprv.c","3972","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has LongJump, ","使用 LongJump, "
+"phlib/symprv.c","3977","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has SEH, ","包含 SEH, "
+"phlib/symprv.c","3982","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has SecurityChecks, ","包含安全检查, "
+"phlib/symprv.c","3987","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","Has CFG, ","包含 CFG, "
+"phlib/symprv.c","3992","PhAppendStringBuilder2/display-adapter","connected-ui","needs-context-review","OptimizedForSpeed, ","针对速度优化, "
+phlib/symprv.c,3997,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"PGO, ",
+"phlib/symprv.c","4002","PhAppendFormatStringBuilder/display-adapter","connected-ui","needs-context-review","Has exception handler (0x%p), ","包含异常处理程序 (0x%p), "
+phlib/symprv.c,4322,PhFormatString,technical-format-preserved,reviewed technical format,https://github.com/%.*s/%.*s/blob/%.*s/%.*s#L%lu,
+phlib/symprv.c,4332,PhFormatString,technical-format-preserved,reviewed technical format,https://github.com/%.*s/%.*s/blob/%.*s/%.*s,
+phlib/symprv.c,4359,PhFormatString,technical-format-preserved,reviewed technical format,%.*s/_git/%.*s?path=%.*s&version=GC%.*s&line=%lu&lineEnd=%lu&lineStartColumn=1&lineEndColumn=1,
+phlib/symprv.c,4370,PhFormatString,technical-format-preserved,reviewed technical format,%.*s/_git/%.*s?path=%.*s&version=GC%.*s,
+phlib/tabnew.c,2670,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%lu:,
 phlib/util.c,1589,PhFormatString,connected-ui,needs-context-review,Do you want to %s?,是否要%s？
 phlib/util.c,1592,PhConcatStrings2,connected-ui,needs-context-review, Are you sure you want to continue?, 确定要继续吗？
 phlib/util.c,2300,PhFormatString,technical-format-preserved,needs-context-review,%s.%lu,
@@ -179,64 +179,65 @@ phlib/wslsup.c,589,PhInitFormatS,technical-format-preserved,reviewed technical f
 phlib/wslsup.c,631,PhInitFormatS,technical-format-preserved,reviewed technical format,"dpkg -S """,
 phlib/wslsup.c,653,PhInitFormatS,technical-format-preserved,reviewed technical format,"dpkg -S """,
 phlib/wslsup.c,693,PhInitFormatS,technical-format-preserved,reviewed technical format,"dpkg-query -W -f=${Version}|${Maintainer}|${binary:Summary} """,
-plugins/AgentTools/consent.c,201,PhFormatString,technical-format-preserved,reviewed UI format,%s (%lu),
-plugins/AgentTools/consent.c,213,PhAppendFormatStringBuilder,technical-format-preserved,reviewed technical format,pid %lu,
-plugins/AgentTools/consent.c,260,PhAppendStringBuilder2,connected-ui,reviewed UI format,Requested by ,请求方：
-plugins/AgentTools/consent.c,274,PhAppendStringBuilder2,connected-ui,reviewed UI format,an unidentified client,未标明身份的客户端
-plugins/AgentTools/consent.c,282,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,210,PhFormatString,technical-format-preserved,reviewed UI format,%s (%lu),
+plugins/AgentTools/consent.c,222,PhAppendFormatStringBuilder,technical-format-preserved,reviewed technical format,pid %lu,
+plugins/AgentTools/consent.c,350,PhAppendStringBuilder2,connected-ui,reviewed UI format,Requested by ,请求方：
+plugins/AgentTools/consent.c,364,PhAppendStringBuilder2,connected-ui,reviewed UI format,an unidentified client,未标明身份的客户端
+plugins/AgentTools/consent.c,372,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Client: ","
 客户端："
-plugins/AgentTools/consent.c,286,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,376,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Client: a console","
 客户端：控制台"
-plugins/AgentTools/consent.c,289,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,379,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Client: not verified","
 客户端：未经验证"
-plugins/AgentTools/consent.c,296,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,386,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 Broker: %s (verified)","
 代理程序：%s（已验证）"
-plugins/AgentTools/consent.c,304,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,394,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 Launcher: %s (self-reported)","
 启动程序：%s（自行报告）"
-plugins/AgentTools/consent.c,307,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,397,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 User: %s","
 用户：%s"
-plugins/AgentTools/consent.c,458,PhAppendStringBuilder2,connected-ui,reviewed UI format,an MCP client that did not identify itself,未标明身份的 MCP 客户端
-"plugins/AgentTools/consent.c","461","PhAppendStringBuilder2","connected-ui","reviewed UI format"," (unverified) launched via ","（未经验证），启动程序为 "
-plugins/AgentTools/consent.c,462,PhAppendStringBuilder2/default,connected-ui,reviewed UI format,an unknown process,未知进程
-plugins/AgentTools/consent.c,463,PhAppendStringBuilder2,connected-ui,reviewed UI format, (unverified),（未经验证）
-plugins/AgentTools/consent.c,467,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,; running as %s at %s integrity,；以 %s 身份运行，完整性级别为 %s
-plugins/AgentTools/consent.c,498,PhFormatString,technical-format-preserved,reviewed technical format,"AgentTools: connection %u (%s, client %s) %s on %s%s%s: %s",
-plugins/AgentTools/consent.c,512,PhFormatString,technical-format-preserved,reviewed technical format,"AgentTools: connection %u (%s, client %s) %s: %s",
-"plugins/AgentTools/consent.c","632","PhInitFormatS","connected-ui","reviewed UI format","Automatically denied in ","将在 "
-plugins/AgentTools/consent.c,634,PhInitFormatS,connected-ui,reviewed UI format, seconds., 秒后自动拒绝。
-plugins/AgentTools/consent.c,1001,PhFormatString,connected-ui,reviewed UI format,Automatically denied in %u seconds.,将在 %u 秒后自动拒绝。
-plugins/AgentTools/consent.c,1096,PhFormatString,technical-format-preserved,reviewed UI format,%s %s%s%s?,
-plugins/AgentTools/consent.c,1106,PhFormatString,technical-format-preserved,reviewed UI format,%s?,
-plugins/AgentTools/consent.c,1114,PhFormatString,connected-ui,reviewed UI format,"%s
+plugins/AgentTools/consent.c,548,PhAppendStringBuilder2,connected-ui,reviewed UI format,an MCP client that did not identify itself,未标明身份的 MCP 客户端
+"plugins/AgentTools/consent.c","551","PhAppendStringBuilder2","connected-ui","reviewed UI format"," (unverified) launched via ","（未经验证），启动程序为 "
+plugins/AgentTools/consent.c,552,PhAppendStringBuilder2/default,connected-ui,reviewed UI format,an unknown process,未知进程
+plugins/AgentTools/consent.c,553,PhAppendStringBuilder2,connected-ui,reviewed UI format, (unverified),（未经验证）
+plugins/AgentTools/consent.c,557,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,; running as %s at %s integrity,；以 %s 身份运行，完整性级别为 %s
+plugins/AgentTools/consent.c,588,PhFormatString,technical-format-preserved,reviewed technical format,"AgentTools: connection %u (%s, client %s) %s on %s%s%s: %s",
+plugins/AgentTools/consent.c,602,PhFormatString,technical-format-preserved,reviewed technical format,"AgentTools: connection %u (%s, client %s) %s: %s",
+"plugins/AgentTools/consent.c","722","PhInitFormatS","connected-ui","reviewed UI format","Automatically denied in ","将在 "
+plugins/AgentTools/consent.c,724,PhInitFormatS,connected-ui,reviewed UI format, seconds., 秒后自动拒绝。
+plugins/AgentTools/consent.c,1098,PhFormatString,connected-ui,reviewed UI format,Automatically denied in %u seconds.,将在 %u 秒后自动拒绝。
+plugins/AgentTools/consent.c,1193,PhFormatString,technical-format-preserved,reviewed UI format,%s %s%s%s?,
+plugins/AgentTools/consent.c,1203,PhFormatString,technical-format-preserved,reviewed UI format,%s?,
+plugins/AgentTools/consent.c,1211,PhFormatString,connected-ui,reviewed UI format,"%s
 
 This sends the request off this machine to a service on the internet.","%s
 
 此操作会将请求发送到本机以外的互联网服务。"
-plugins/AgentTools/consent.c,1154,PhFormatString,connected-ui,reviewed UI format,No answer in %u seconds keeps asking each time.,%u 秒内未作答，将继续每次询问。
-plugins/AgentTools/consent.c,1160,PhFormatString,connected-ui,reviewed UI format,"Later requests to %s are confirmed by the connected client instead of by System Informer, which cannot check how the client presents them.",此后%s的请求将由已连接的客户端确认。System Informer 无法检查客户端如何展示这些请求。
-plugins/AgentTools/consent.c,1173,PhFormatString,connected-ui,reviewed UI format,This connection will be able to %s without being asked again.,此连接此后可%s，无需再次询问。
-plugins/AgentTools/consent.c,1175,PhFormatString,connected-ui,reviewed UI format,"This connection will be able to %s, against any target, without being asked again.",此连接此后可对任意目标%s，无需再次询问。
-plugins/AgentTools/consent.c,1208,PhAppendStringBuilder2,connected-ui,reviewed UI format,Requested by ,请求方：
-plugins/AgentTools/consent.c,1225,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,Process: %s (PID %lu)%s,进程：%s (PID %lu)%s
-plugins/AgentTools/consent.c,1233,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,1253,PhFormatString,connected-ui,reviewed UI format,No answer in %u seconds keeps asking each time.,%u 秒内未作答，将继续每次询问。
+plugins/AgentTools/consent.c,1259,PhFormatString,connected-ui,reviewed UI format,"Later requests to %s are confirmed by the connected client instead of by System Informer, which cannot check how the client presents them.",此后%s的请求将由已连接的客户端确认。System Informer 无法检查客户端如何展示这些请求。
+plugins/AgentTools/consent.c,1276,PhFormatString,connected-ui,reviewed UI format,This connection will be able to %s in %s without being asked again.,此连接此后可%s，无需再次询问。授权范围为%s。
+plugins/AgentTools/consent.c,1282,PhFormatString,connected-ui,reviewed UI format,"This connection will be able to %s without being asked again, for %s only.",此连接此后可%s，无需再次询问。仅限以下目标：%s。
+plugins/AgentTools/consent.c,1287,PhFormatString,connected-ui,reviewed UI format,"This connection will be able to %s, against any target, without being asked again.",此连接此后可对任意目标%s，无需再次询问。
+plugins/AgentTools/consent.c,1322,PhAppendStringBuilder2,connected-ui,reviewed UI format,Requested by ,请求方：
+plugins/AgentTools/consent.c,1339,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,Process: %s (PID %lu)%s,进程：%s (PID %lu)%s
+plugins/AgentTools/consent.c,1347,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 Signer: %s (trusted)","
 签名者：%s（受信任）"
-plugins/AgentTools/consent.c,1235,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,1349,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Signer: not verified","
 签名者：未经验证"
-plugins/AgentTools/consent.c,1237,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,1351,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Signer: not trusted","
 签名者：不受信任"
-plugins/AgentTools/consent.c,1239,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/consent.c,1353,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 User: %s","
 用户：%s"
-plugins/AgentTools/consent.c,1277,PhFormatString,technical-format-preserved,reviewed UI format,%s?,
+plugins/AgentTools/consent.c,1392,PhFormatString,technical-format-preserved,reviewed UI format,%s?,
 plugins/AgentTools/mcp.c,660,PhFormatString,technical-format-preserved,needs-context-review,{%hs},
 plugins/AgentTools/mcp.c,1447,PhFormatString,connected-ui,needs-context-review,"System Informer: allow the connected agent to %s%s%s?
 
@@ -251,19 +252,19 @@ This request was made by an AI agent through System Informer. Confirm only if yo
 请求方: %s
 
 此请求由 AI 智能体通过 System Informer 发起。仅在您确实有意执行时确认。"
-plugins/AgentTools/mcp.c,1458,PhFormatString,connected-ui,needs-context-review,"System Informer: allow the connected agent to %s for the rest of this session?
+plugins/AgentTools/mcp.c,1458,PhFormatString,connected-ui,needs-context-review,"System Informer: allow the connected agent to %s?
 
-First target: %s
+Target: %s
 
 Requested by: %s
 
-Confirm only if you intended it.","System Informer：是否允许已连接的智能体在本次会话剩余时间内%s？
+Confirm only if you intended it.","System Informer：是否允许已连接的智能体%s？
 
-首个目标: %s
+目标：%s
 
-请求方: %s
+请求方：%s
 
-仅在您确实有意执行时确认。"
+请仅在您确实希望执行此操作时确认。"
 plugins/AgentTools/mcp.c,1467,PhFormatString,connected-ui,needs-context-review,"System Informer: allow the connected agent to %s%s%s?
 
 Requested by: %s
@@ -273,78 +274,93 @@ This sends the request off this machine to a service on the internet. Confirm on
 请求方: %s
 
 此操作会将请求从本机发送到互联网上的服务。仅在您确实有意执行时确认。"
-plugins/AgentTools/mcp.c,1477,PhFormatString,connected-ui,needs-context-review,"System Informer: allow the connected agent to %s for the rest of this session?
+plugins/AgentTools/mcp.c,1477,PhFormatString,connected-ui,needs-context-review,"System Informer: allow the connected agent to %s?
 
 Requested by: %s
 
-Confirm only if you intended it.","System Informer：是否允许已连接的智能体在本次会话剩余时间内%s？
+Confirm only if you intended it.","System Informer：是否允许已连接的智能体%s？
 
-请求方: %s
+请求方：%s
 
-仅在您确实有意执行时确认。"
+请仅在您确实希望执行此操作时确认。"
 plugins/AgentTools/options.c,114,PhFormatString,connected-ui,reviewed UI format,Server running. Pipe: %s%s%u,服务正在运行。管道：%s%s%u
 plugins/AgentTools/options.c,127,PhFormatString,connected-ui,reviewed UI format,Not started: %s,未启动：%s
 plugins/AgentTools/options.c,268,PhFormatString,connected-ui,reviewed UI format,the authorization for %u tools,%u 个工具的授权
-plugins/AgentTools/options.c,777,PhFormatString,technical-format-preserved,reviewed UI format,%s %s,
-plugins/AgentTools/options.c,792,PhConcatStrings2,connected-ui,reviewed UI format, (awaiting approval),（等待批准）
-plugins/AgentTools/options.c,795,PhConcatStrings2,connected-ui,reviewed UI format, (denied),（已拒绝）
-plugins/AgentTools/options.c,818,PhAppendStringBuilder2,connected-ui,reviewed UI format, (client),（客户端）
-plugins/AgentTools/options.c,832,PhAppendStringBuilder2,connected-ui,reviewed UI format, (client),（客户端）
-plugins/AgentTools/options.c,837,PhAppendStringBuilder2,connected-ui,reviewed UI format,none,无
+plugins/AgentTools/options.c,780,PhFormatString,technical-format-preserved,reviewed UI format,%s %s,
+plugins/AgentTools/options.c,795,PhConcatStrings2,connected-ui,reviewed UI format, (awaiting approval),（等待批准）
+plugins/AgentTools/options.c,798,PhConcatStrings2,connected-ui,reviewed UI format, (denied),（已拒绝）
+plugins/AgentTools/options.c,820,PhAppendStringBuilder2/context=agent-prompt,connected-ui,reviewed UI format, on ,，目标为
+plugins/AgentTools/options.c,837,PhAppendStringBuilder2,connected-ui,reviewed UI format, (client),（客户端）
+plugins/AgentTools/options.c,849,PhAppendStringBuilder2,connected-ui,reviewed UI format, (client),（客户端）
+plugins/AgentTools/options.c,854,PhAppendStringBuilder2,connected-ui,reviewed UI format,none,无
 plugins/AgentTools/target.c,521,PhFormatString,technical-format-preserved,reviewed UI format,%s %s -> %s,
 plugins/AgentTools/target.c,621,PhFormatString,technical-format-preserved,reviewed technical format,group %I64u mask 0x%I64x,
 plugins/AgentTools/target.c,623,PhFormatString,technical-format-preserved,reviewed technical format,mask 0x%I64x,
 plugins/AgentTools/target.c,680,PhFormatString,technical-format-preserved,reviewed technical format,window 0x%I64x %s,
 plugins/AgentTools/target.c,685,PhFormatString,technical-format-preserved,reviewed technical format,window 0x%I64x,
 plugins/AgentTools/target.c,702,PhFormatString,technical-format-preserved,reviewed technical format,page priority %I64u (%s),
-plugins/AgentTools/target.c,847,PhFormatString,technical-format-preserved,reviewed technical format,%s (PID %lu),
-plugins/AgentTools/target.c,875,PhFormatString/display-adapter,connected-ui,reviewed UI format,thread %lu of %s,线程 %lu (所属进程 %s)
-plugins/AgentTools/target.c,879,PhFormatString/display-adapter,connected-ui,reviewed UI format,service %s (%s),服务 %s (%s)
-plugins/AgentTools/target.c,881,PhFormatString/display-adapter,connected-ui,reviewed UI format,service %s,服务 %s
-plugins/AgentTools/target.c,884,PhFormatString/display-adapter,connected-ui,reviewed UI format,handle 0x%Ix (%s) in %s,句柄 0x%Ix (%s)，所属进程 %s
-plugins/AgentTools/target.c,891,PhFormatString/display-adapter,connected-ui,reviewed UI format,connection %s of %s,连接 %s (所属进程 %s)
-plugins/AgentTools/target.c,894,PhFormatString/display-adapter,connected-ui,reviewed UI format,device %s,设备 %s
-plugins/AgentTools/target.c,936,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,859,PhFormatString,technical-format-preserved,reviewed technical format,%s (PID %lu),
+plugins/AgentTools/target.c,887,PhFormatString/display-adapter,connected-ui,reviewed UI format,thread %lu of %s,线程 %lu (所属进程 %s)
+plugins/AgentTools/target.c,891,PhFormatString/display-adapter,connected-ui,reviewed UI format,service %s (%s),服务 %s (%s)
+plugins/AgentTools/target.c,893,PhFormatString/display-adapter,connected-ui,reviewed UI format,service %s,服务 %s
+plugins/AgentTools/target.c,896,PhFormatString/display-adapter,connected-ui,reviewed UI format,handle 0x%Ix (%s) in %s,句柄 0x%Ix (%s)，所属进程 %s
+plugins/AgentTools/target.c,903,PhFormatString/display-adapter,connected-ui,reviewed UI format,connection %s of %s,连接 %s (所属进程 %s)
+plugins/AgentTools/target.c,906,PhFormatString/display-adapter,connected-ui,reviewed UI format,device %s,设备 %s
+plugins/AgentTools/target.c,948,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 Sequence: %I64u","
 序列号: %I64u"
-plugins/AgentTools/target.c,946,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,958,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Signer: not verified","
 签名者：未经验证"
-plugins/AgentTools/target.c,950,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,962,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Signer: not trusted","
 签名者：不受信任"
-plugins/AgentTools/target.c,976,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,988,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 State: %s","
 状态: %s"
-plugins/AgentTools/target.c,977,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,989,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 Start type: %s","
 启动类型: %s"
-plugins/AgentTools/target.c,987,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,999,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Signer: not verified","
 签名者：未经验证"
-plugins/AgentTools/target.c,991,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,1003,PhAppendStringBuilder2,connected-ui,reviewed UI format,"
 Signer: not trusted","
 签名者：不受信任"
-plugins/AgentTools/target.c,995,PhAppendFormatStringBuilder,technical-format-preserved,reviewed technical format,"
+plugins/AgentTools/target.c,1007,PhAppendFormatStringBuilder,technical-format-preserved,reviewed technical format,"
 PID: %lu",
-plugins/AgentTools/target.c,1006,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
+plugins/AgentTools/target.c,1018,PhAppendFormatStringBuilder,connected-ui,reviewed UI format,"
 State: %s","
 状态: %s"
-plugins/AgentTools/target.c,1041,PhFormatString,technical-format-preserved,reviewed technical format,"%s [sequence %I64u, %s]",
-plugins/AgentTools/target.c,1050,PhFormatString,technical-format-preserved,reviewed UI format,%s [%s],
+plugins/AgentTools/target.c,1098,PhFormatString,technical-format-preserved,reviewed technical format,"%s [sequence %I64u, %s]",
+plugins/AgentTools/target.c,1107,PhFormatString,technical-format-preserved,reviewed UI format,%s [%s],
 plugins/AgentTools/tooladpt.c,142,PhFormatString,technical-format-preserved,needs-context-review,%s/%lu,
 plugins/AgentTools/tooladpt.c,220,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%02X,
 plugins/AgentTools/toolgpu.c,529,PhFormatString,technical-format-preserved,needs-context-review,%lu.%lu,
 plugins/AgentTools/toolhndl.c,1089,PhConcatStrings2,technical-format-preserved,path: Actual Win32 named-pipe namespace.,\\.\pipe\,
-plugins/AgentTools/toolimg.c,1410,PhFormatString,technical-format-preserved,identifier: Synthetic ordinal import/export name participates in image metadata/hash representation.,ord%u,
+plugins/AgentTools/toolimg.c,1433,PhFormatString,technical-format-preserved,identifier: Synthetic ordinal import/export name participates in image metadata/hash representation.,ord%u,
 plugins/AgentTools/toolmod.c,444,PhFormatString,technical-format-preserved,needs-context-review,%hu.%hu.%hu.%hu,
 plugins/AgentTools/toolnet.c,259,PhFormatString,technical-format-preserved,needs-context-review,%s:%lu,
 plugins/AgentTools/toolpe.c,1309,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-plugins/AgentTools/toolproc.c,1802,PhFormatString,technical-format-preserved,compatibility-output: MCP tool response diagnostic text stays in the machine interface; the separate user confirmation request is localized.,"The process is in a job, but opening one has no user-mode route: it comes from the System Informer driver, which is not available to this instance (access level: %s).",
-plugins/AgentTools/toolproc.c,2113,PhFormatString,technical-format-preserved,compatibility-output: MCP tool response diagnostic text stays in the machine interface; the separate user confirmation request is localized.,The %s scan,
-plugins/AgentTools/tools.c,1011,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+plugins/AgentTools/toolproc.c,1791,PhFormatString,technical-format-preserved,compatibility-output: MCP tool response diagnostic text stays in the machine interface; the separate user confirmation request is localized.,"The process is in a job, but opening one has no user-mode route: it comes from the System Informer driver, which is not available to this instance (access level: %s).",
+plugins/AgentTools/toolproc.c,2100,PhFormatString,technical-format-preserved,compatibility-output: MCP tool response diagnostic text stays in the machine interface; the separate user confirmation request is localized.,The %s scan,
 plugins/AgentTools/tools.c,1046,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-plugins/AgentTools/tools.c,1918,PhaFormatString,technical-format-preserved,"compatibility-output: MCP response status diagnostic, with the raw failure identifier.",failed (%S),
+plugins/AgentTools/tools.c,1081,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+plugins/AgentTools/tools.c,1748,PhAppendStringBuilder2,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.", or ,
+plugins/AgentTools/tools.c,1755,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s must be %s. ,
+plugins/AgentTools/tools.c,1787,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s must be one of ,
+plugins/AgentTools/tools.c,1821,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s must be %lld characters or fewer. ,
+plugins/AgentTools/tools.c,1832,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s must be at least %lld. ,
+plugins/AgentTools/tools.c,1834,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s must be at most %lld. ,
+plugins/AgentTools/tools.c,1843,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s must have %lld or more items. ,
+plugins/AgentTools/tools.c,1847,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s must have %lld or fewer items. ,
+plugins/AgentTools/tools.c,1851,PhFormatString,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",every item of %s,
+plugins/AgentTools/tools.c,1914,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%hs has no argument named %s. ,
+plugins/AgentTools/tools.c,1945,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s is required: %s. ,
+plugins/AgentTools/tools.c,1947,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",%s is required. ,
+plugins/AgentTools/tools.c,1962,PhAppendFormatStringBuilder,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",Its arguments are %s. ,
+plugins/AgentTools/tools.c,1964,PhAppendStringBuilder2,technical-format-preserved,"compatibility-output: Argument validation builds the MCP invalid_arguments response from schema keys, types and bounds. Preserve its diagnostic text and the names accepted by the protocol. The consent prompt is localized separately.",It takes no arguments. ,
+plugins/AgentTools/tools.c,2183,PhaFormatString,technical-format-preserved,"compatibility-output: MCP response status diagnostic, with the raw failure identifier.",failed (%S),
 plugins/AgentTools/toolsvc.c,92,PhAppendFormatStringBuilder,technical-format-preserved,compatibility-output: Machine-facing service change description returned by the MCP tool; actual confirmation messages use display resources.,start type %s,
 plugins/AgentTools/toolsvc.c,99,PhAppendStringBuilder2,technical-format-preserved,compatibility-output: MCP service-change summary uses stable English; human consent text is localized separately.,delayed start on,
 plugins/AgentTools/toolsvc.c,99,PhAppendStringBuilder2,technical-format-preserved,compatibility-output: MCP service-change summary uses stable English; human consent text is localized separately.,delayed start off,
@@ -356,8 +372,8 @@ plugins/AgentTools/toolsys.c,797,PhFormatString,technical-format-preserved,needs
 plugins/DotNetTools/asmpage.c,256,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
 plugins/DotNetTools/asmpage.c,1414,PhFormatString,technical-format-preserved,technical-notation: CLR runtime identity and version notation.,CLR v%hu.%hu.%hu.%hu,
 plugins/DotNetTools/asmpage.c,2013,PhFormatString,technical-format-preserved,needs-context-review,%s%s [%s],
-plugins/DotNetTools/asmpage.c,2550,PhConcatStrings2,connected-ui,needs-context-review,Unable to start the event tracing session: ,无法启动事件跟踪会话：
-plugins/DotNetTools/asmpage.c,2551,PhConcatStrings2/default,connected-ui,needs-context-review,Unknown error,未知错误
+plugins/DotNetTools/asmpage.c,2558,PhConcatStrings2,connected-ui,needs-context-review,Unable to start the event tracing session: ,无法启动事件跟踪会话：
+plugins/DotNetTools/asmpage.c,2559,PhConcatStrings2/default,connected-ui,needs-context-review,Unknown error,未知错误
 plugins/DotNetTools/stackext.c,222,PhInitFormatS,technical-format-preserved,needs-context-review, + 0x,
 "plugins/ExtendedNotifications/main.c","453","PhConcatStrings2","connected-ui","needs-context-review","[Include] ","[包含] "
 "plugins/ExtendedNotifications/main.c","453","PhConcatStrings2","connected-ui","needs-context-review","[Exclude] ","[排除] "
@@ -602,15 +618,15 @@ plugins/ExtendedTools/npusys.c,1291,PhInitFormatS,technical-format-preserved,rev
 ",
 plugins/ExtendedTools/npusys.c,1363,PhInitFormatS,technical-format-preserved,reviewed technical format," RPM
 ",
-plugins/ExtendedTools/objmgr.c,746,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-plugins/ExtendedTools/objmgr.c,938,PhFormatString,technical-format-preserved,needs-context-review,%s → %s,
-plugins/ExtendedTools/objmgr.c,1106,PhAppendStringBuilder2,connected-ui,needs-context-review,(No processes),（无进程）
-plugins/ExtendedTools/objmgr.c,1253,PhFormatString,connected-ui,needs-context-review,Current count: %d/%d,当前计数: %d/%d
-plugins/ExtendedTools/objmgr.c,1278,PhFormatString,connected-ui,needs-context-review,"Index: %d, Objects: %d, Handles: %d","索引: %d, 对象: %d, 句柄: %d"
-plugins/ExtendedTools/objmgr.c,1312,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-plugins/ExtendedTools/objmgr.c,1318,PhFormatString,technical-format-preserved,needs-context-review,%s%c%s (%s),
-plugins/ExtendedTools/objmgr.c,1525,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
-plugins/ExtendedTools/objmgr.c,2780,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
+plugins/ExtendedTools/objmgr.c,747,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+plugins/ExtendedTools/objmgr.c,939,PhFormatString,technical-format-preserved,needs-context-review,%s → %s,
+plugins/ExtendedTools/objmgr.c,1107,PhAppendStringBuilder2,connected-ui,needs-context-review,(No processes),（无进程）
+plugins/ExtendedTools/objmgr.c,1254,PhFormatString,connected-ui,needs-context-review,Current count: %d/%d,当前计数: %d/%d
+plugins/ExtendedTools/objmgr.c,1279,PhFormatString,connected-ui,needs-context-review,"Index: %d, Objects: %d, Handles: %d","索引: %d, 对象: %d, 句柄: %d"
+plugins/ExtendedTools/objmgr.c,1313,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+plugins/ExtendedTools/objmgr.c,1319,PhFormatString,technical-format-preserved,needs-context-review,%s%c%s (%s),
+plugins/ExtendedTools/objmgr.c,1526,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
+plugins/ExtendedTools/objmgr.c,2785,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
 "plugins/ExtendedTools/objprp.c","278","PhAppendStringBuilder2","connected-ui","needs-context-review","Permanent, ","永久, "
 "plugins/ExtendedTools/objprp.c","280","PhAppendStringBuilder2","connected-ui","needs-context-review","Exclusive, ","独占, "
 "plugins/ExtendedTools/objprp.c","282","PhAppendStringBuilder2","connected-ui","needs-context-review","Kernel object, ","内核对象, "
@@ -827,7 +843,7 @@ plugins/ExtendedTools/wswatch.c,235,PhInitFormatS,technical-format-preserved,nee
 plugins/HardwareDevices/deviceprops.c,1281,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
 plugins/HardwareDevices/deviceprops.c,1334,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
 plugins/HardwareDevices/deviceprops.c,1346,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-plugins/HardwareDevices/devicetree.c,1019,PhFormatString,technical-format-preserved,protocol: Official Update Catalog URL; device query is URI-escaped data.,https://www.catalog.update.microsoft.com/search.aspx?q=%s,
+plugins/HardwareDevices/devicetree.c,1027,PhFormatString,technical-format-preserved,protocol: Official Update Catalog URL; device query is URI-escaped data.,https://www.catalog.update.microsoft.com/search.aspx?q=%s,
 plugins/HardwareDevices/diskdetails.c,187,PhaFormatString,technical-format-preserved,UI sink,%#014x,
 plugins/HardwareDevices/diskdetails.c,223,PhaFormatString,technical-format-preserved,unit: Numeric temperature and Celsius symbol.,%u°C,
 plugins/HardwareDevices/diskdetails.c,225,PhaFormatString,technical-format-preserved,needs-context-review,%u%%,
@@ -1326,8 +1342,8 @@ plugins/WindowExplorer/wndprp.c,3562,PhFormatString,technical-format-preserved,r
 plugins/WindowExplorer/wndprp.c,3579,PhFormatString,technical-format-preserved,reviewed technical format,"POINT { x: %.0f, y: %.0f }",
 plugins/WindowExplorer/wndprp.c,3632,PhFormatString,technical-format-preserved,reviewed UI format,%.2f,
 plugins/WindowExplorer/wndprp.c,3635,PhFormatString,connected-ui,reviewed UI format,Type: %d,类型: %d
-"plugins/WindowExplorer/wndtree.c","409","PhInitFormatS","connected-ui","needs-context-review","Terminated ","已终止 "
-"plugins/WindowExplorer/wndtree.c","422","PhInitFormatS","connected-ui","needs-context-review","Terminated ","已终止 "
+"plugins/WindowExplorer/wndtree.c","417","PhInitFormatS","connected-ui","needs-context-review","Terminated ","已终止 "
+"plugins/WindowExplorer/wndtree.c","430","PhInitFormatS","connected-ui","needs-context-review","Terminated ","已终止 "
 SystemInformer/about.c,192,PhAppendStringBuilder2/display-adapter,connected-ui,needs-context-review,"OBJECT INFORMATION
 ","对象信息
 "
@@ -1587,11 +1603,11 @@ SystemInformer/devprv.c,3650,PhInitFormatS,technical-format-preserved,needs-cont
 "SystemInformer/devprv.c","3655","PhInitFormatS/display-adapter","connected-ui","needs-context-review",", Deepest wake ",", 最深唤醒状态 "
 SystemInformer/devprv.c,3872,PhInitFormatS,technical-format-preserved,needs-context-review, (0x,
 SystemInformer/devprv.c,3890,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/envdlg.c,870,PhaFormatString,connected-ui,UI sink,Edit %s,编辑 %s
-SystemInformer/envdlg.c,1318,PhaFormatString,connected-ui,UI sink,"the environment variable ""%s""",环境变量“%s”
+SystemInformer/envdlg.c,871,PhaFormatString,connected-ui,UI sink,Edit %s,编辑 %s
+SystemInformer/envdlg.c,1319,PhaFormatString,connected-ui,UI sink,"the environment variable ""%s""",环境变量“%s”
 SystemInformer/findobj.c,868,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-SystemInformer/findobj.c,1667,PhaFormatString,connected-ui,UI sink,"Unable to close ""%s""",无法关闭“%s”
-SystemInformer/findobj.c,1823,PhaFormatString,connected-ui,UI sink,%s (%lu results),%s（%lu 个结果）
+SystemInformer/findobj.c,1694,PhaFormatString,connected-ui,UI sink,"Unable to close ""%s""",无法关闭“%s”
+SystemInformer/findobj.c,1850,PhaFormatString,connected-ui,UI sink,%s (%lu results),%s（%lu 个结果）
 SystemInformer/floatingball.c,455,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
 SystemInformer/floatingball.c,1205,PhInitFormatS,connected-ui,needs-context-review,Click for process details. Drag to move; right-click for more options.,单击展开进程信息，拖动调整位置，右键查看更多选项。
 SystemInformer/floatingball.c,1262,PhInitFormatS,unreviewed-format-or-data,needs-context-review, px,
@@ -1756,8 +1772,8 @@ SystemInformer/informerwnd.c,2492,PhInitFormatS,connected-ui,reviewed UI format,
 SystemInformer/informerwnd.c,2508,PhInitFormatS,connected-ui,reviewed UI format,Yes,是
 SystemInformer/informerwnd.c,2508,PhInitFormatS,connected-ui,reviewed UI format,No,否
 SystemInformer/informerwnd.c,2605,PhInitFormatS,connected-ui,reviewed UI format,Non-existent process (,不存在的进程 (
-SystemInformer/informerwnd.c,3518,PhInitFormatS,technical-format-preserved,reviewed UI format,0x,
-SystemInformer/informerwnd.c,3540,PhInitFormatS,technical-format-preserved,reviewed UI format,0x,
+SystemInformer/informerwnd.c,3528,PhInitFormatS,technical-format-preserved,reviewed UI format,0x,
+SystemInformer/informerwnd.c,3550,PhInitFormatS,technical-format-preserved,reviewed UI format,0x,
 SystemInformer/itemtips.c,141,PhAppendStringBuilder2,connected-ui,graph/tooltip,"File:
 ","文件：
 "
@@ -2162,7 +2178,7 @@ SystemInformer/options.c,2956,PhAppendStringBuilder2,connected-ui,needs-context-
 SystemInformer/options.c,2959,PhAppendStringBuilder2,connected-ui,needs-context-review,Integer (hex),整数（十六进制）
 SystemInformer/options.c,2962,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"x,y",
 SystemInformer/options.c,2965,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"@dpi|x,y",
-SystemInformer/options.c,4644,PhInitFormatS,unreviewed-format-or-data,needs-context-review, px,
+SystemInformer/options.c,4643,PhInitFormatS,unreviewed-format-or-data,needs-context-review, px,
 SystemInformer/plugin.c,363,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,"%s: %s (0x%lx)
 
 ",
@@ -2357,24 +2373,24 @@ SystemInformer/prpggen.c,865,PhAppendFormatStringBuilder,technical-format-preser
 SystemInformer/prpggen.c,868,PhAppendFormatStringBuilder,technical-format-preserved,technical-notation: FULL is the token elevation marker appended to raw command/process details.,"[FULL] %s
 ",
 SystemInformer/prpggen.c,1169,PhaFormatString,connected-ui,needs-context-review,%s ago (%s),%s前 (%s)
-SystemInformer/prpghndl.c,972,PhFormatString,connected-ui,needs-context-review,"Unable to query handle information:
+SystemInformer/prpghndl.c,984,PhFormatString,connected-ui,needs-context-review,"Unable to query handle information:
 %s","无法查询句柄信息：
 %s"
-SystemInformer/prpgmem.c,432,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,System Informer (,
-SystemInformer/prpgmem.c,433,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
-SystemInformer/prpgmem.c,433,PhInitFormatS,connected-ui,needs-context-review,Unknown process,未知进程
-SystemInformer/prpgmem.c,434,PhInitFormatS,connected-ui,needs-context-review,) Memory,) 内存
-SystemInformer/prpgmem.c,435,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.txt,
-SystemInformer/prpgmem.c,745,PhaConcatStrings2,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.bin,
-SystemInformer/prpgmem.c,1150,PhFormatString,connected-ui,needs-context-review,"Unable to query memory information:
+SystemInformer/prpgmem.c,444,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,System Informer (,
+SystemInformer/prpgmem.c,445,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
+SystemInformer/prpgmem.c,445,PhInitFormatS,connected-ui,needs-context-review,Unknown process,未知进程
+SystemInformer/prpgmem.c,446,PhInitFormatS,connected-ui,needs-context-review,) Memory,) 内存
+SystemInformer/prpgmem.c,447,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.txt,
+SystemInformer/prpgmem.c,757,PhaConcatStrings2,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.bin,
+SystemInformer/prpgmem.c,1162,PhFormatString,connected-ui,needs-context-review,"Unable to query memory information:
 %s","无法查询内存信息：
 %s"
-SystemInformer/prpgmod.c,593,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,System Informer (,
-SystemInformer/prpgmod.c,594,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
-SystemInformer/prpgmod.c,594,PhInitFormatS,connected-ui,needs-context-review,Unknown process,未知进程
-SystemInformer/prpgmod.c,595,PhInitFormatS,connected-ui,needs-context-review,) Modules,) 模块
-SystemInformer/prpgmod.c,596,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.txt,
-SystemInformer/prpgmod.c,1209,PhFormatString,connected-ui,needs-context-review,"Unable to query module information:
+SystemInformer/prpgmod.c,604,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,System Informer (,
+SystemInformer/prpgmod.c,605,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
+SystemInformer/prpgmod.c,605,PhInitFormatS,connected-ui,needs-context-review,Unknown process,未知进程
+SystemInformer/prpgmod.c,606,PhInitFormatS,connected-ui,needs-context-review,) Modules,) 模块
+SystemInformer/prpgmod.c,607,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.txt,
+SystemInformer/prpgmod.c,1220,PhFormatString,connected-ui,needs-context-review,"Unable to query module information:
 %s","无法查询模块信息：
 %s"
 "SystemInformer/prpgperf.c","256","PhInitFormatS/context=cpu","connected-ui","needs-context-review","% (K: ","% (内核: "
@@ -2407,12 +2423,12 @@ SystemInformer/prpgstat.c,2460,PhInitFormatS,connected-ui,needs-context-review,N
 SystemInformer/prpgstat.c,2830,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
 SystemInformer/prpgstat.c,3107,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
 SystemInformer/prpgstat.c,3384,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
-SystemInformer/prpgthrd.c,855,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,System Informer (,
-SystemInformer/prpgthrd.c,856,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
-SystemInformer/prpgthrd.c,857,PhInitFormatS,connected-ui,needs-context-review,) Threads,) 线程
-SystemInformer/prpgthrd.c,858,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.txt,
-SystemInformer/prpgthrd.c,1387,PhaFormatString,connected-ui,UI sink,Unable to %s thread %lu,无法%s线程 %lu
-SystemInformer/prpgthrd.c,1460,PhaFormatString,connected-ui,needs-context-review,Thread %u,线程 %u
+SystemInformer/prpgthrd.c,866,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,System Informer (,
+SystemInformer/prpgthrd.c,867,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
+SystemInformer/prpgthrd.c,868,PhInitFormatS,connected-ui,needs-context-review,) Threads,) 线程
+SystemInformer/prpgthrd.c,869,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,.txt,
+SystemInformer/prpgthrd.c,1398,PhaFormatString,connected-ui,UI sink,Unable to %s thread %lu,无法%s线程 %lu
+SystemInformer/prpgthrd.c,1471,PhaFormatString,connected-ui,needs-context-review,Thread %u,线程 %u
 SystemInformer/prpgwmi.c,433,PhFormatString,technical-format-preserved,needs-context-review,%s %s %s %s %s %s = %s,
 SystemInformer/prpgwmi.c,568,PhFormatString,technical-format-preserved,reviewed technical format,SELECT %s FROM Msft_Providers WHERE HostProcessIdentifier = %s AND Namespace = '%s' AND Provider = '%s' AND User = '%s',
 SystemInformer/prpgwmi.c,772,PhFormatString,technical-format-preserved,needs-context-review,%s %s %s %s %s %s = '%s',
@@ -2645,54 +2661,54 @@ SystemInformer/thrdstk.c,907,PhAppendFormatStringBuilder,connected-ui,needs-cont
 ","文件: %s: 行 %lu
 "
 "SystemInformer/thrdstk.c","920","PhAppendStringBuilder2","connected-ui","needs-context-review","Source: ","源代码: "
-SystemInformer/thrdstk.c,1453,PhaFormatString,connected-ui,UI sink,Stack - thread %lu,堆栈 - 线程 %lu
-SystemInformer/thrdstk.c,1972,PhFormatString,connected-ui,needs-context-review,"%lu frames, symbols loaded",%lu 帧，符号已加载
-SystemInformer/thrdstk.c,2599,PhInitFormatS,connected-ui,needs-context-review,Processing stack frame #,正在处理堆栈帧 #
-SystemInformer/thrdstk.c,3604,PhaFormatString,connected-ui,UI sink,"%lu frames, symbols loaded",%lu 帧，符号已加载
+SystemInformer/thrdstk.c,1462,PhaFormatString,connected-ui,UI sink,Stack - thread %lu,堆栈 - 线程 %lu
+SystemInformer/thrdstk.c,1981,PhFormatString,connected-ui,needs-context-review,"%lu frames, symbols loaded",%lu 帧，符号已加载
+SystemInformer/thrdstk.c,2608,PhInitFormatS,connected-ui,needs-context-review,Processing stack frame #,正在处理堆栈帧 #
+SystemInformer/thrdstk.c,3613,PhaFormatString,connected-ui,UI sink,"%lu frames, symbols loaded",%lu 帧，符号已加载
 SystemInformer/tokprp.c,1880,PhConcatStrings2,technical-format-preserved,reviewed UI format, (APP_CONTAINER),
 SystemInformer/tokprp.c,2185,PhaFormatString,connected-ui,reviewed UI format,Unable to %s %s.,无法%s %s。
 SystemInformer/tokprp.c,2321,PhaFormatString,connected-ui,reviewed UI format,Unable to %s %s.,无法%s %s。
-SystemInformer/tokprp.c,3842,PhFormatString,connected-ui,reviewed UI format,FullName: %s,完整名称：%s
-SystemInformer/tokprp.c,3848,PhFormatString,connected-ui,reviewed UI format,Capability: %s,能力：%s
-"SystemInformer/tokprp.c","4103","PhAppendStringBuilder2","connected-ui","reviewed UI format","Mandatory, ","强制, "
-"SystemInformer/tokprp.c","4105","PhAppendStringBuilder2","connected-ui","reviewed UI format","Disabled, ","已禁用, "
-"SystemInformer/tokprp.c","4107","PhAppendStringBuilder2","connected-ui","reviewed UI format","Default disabled, ","默认禁用, "
-"SystemInformer/tokprp.c","4109","PhAppendStringBuilder2","connected-ui","reviewed UI format","Use for deny only, ","仅用于拒绝, "
-"SystemInformer/tokprp.c","4111","PhAppendStringBuilder2","connected-ui","reviewed UI format","Case-sensitive, ","区分大小写, "
-"SystemInformer/tokprp.c","4113","PhAppendStringBuilder2","connected-ui","reviewed UI format","Non-inheritable, ","不可继承, "
-"SystemInformer/tokprp.c","4115","PhAppendStringBuilder2","connected-ui","reviewed UI format","Compare-ignore, ","比较时忽略, "
-SystemInformer/tokprp.c,4120,PhAppendStringBuilder2,connected-ui,reviewed UI format,(None),（无）
-"SystemInformer/tokprp.c","4151","PhInitFormatS","connected-ui","reviewed UI format","Version ","版本 "
-SystemInformer/tokprp.c,4244,PhInitFormatS,connected-ui,reviewed UI format,Unknown,未知
-SystemInformer/tokprp.c,4247,PhInitFormatS,connected-ui,reviewed UI format,Unsigned,未签名
-SystemInformer/tokprp.c,4250,PhInitFormatS,connected-ui,reviewed UI format,Inbox,系统内置
-SystemInformer/tokprp.c,4253,PhInitFormatS,connected-ui,reviewed UI format,Store,商店
-SystemInformer/tokprp.c,4256,PhInitFormatS,connected-ui,reviewed UI format,Developer unsigned,开发者未签名
-SystemInformer/tokprp.c,4259,PhInitFormatS,connected-ui,reviewed UI format,Developer signed,开发者签名
-SystemInformer/tokprp.c,4262,PhInitFormatS,connected-ui,reviewed UI format,Line of business,业务线
-SystemInformer/tokprp.c,4265,PhInitFormatS,connected-ui,reviewed UI format,Undefined,未定义
-SystemInformer/tokprp.c,4281,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
-SystemInformer/tokprp.c,4298,PhInitFormatS,connected-ui,reviewed UI format,Not background,非后台
-SystemInformer/tokprp.c,4301,PhInitFormatS,connected-ui,reviewed UI format,Mixed host,混合宿主
-SystemInformer/tokprp.c,4304,PhInitFormatS,connected-ui,reviewed UI format,Pure host,纯宿主
-SystemInformer/tokprp.c,4307,PhInitFormatS,connected-ui,reviewed UI format,System host,系统宿主
-SystemInformer/tokprp.c,4310,PhInitFormatS,connected-ui,reviewed UI format,Invalid,无效
-SystemInformer/tokprp.c,4313,PhInitFormatS,connected-ui,reviewed UI format,Unknown,未知
-SystemInformer/tokprp.c,4372,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
-SystemInformer/tokprp.c,4389,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
-SystemInformer/tokprp.c,4395,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
-"SystemInformer/tokprp.c","4403","PhInitFormatS","connected-ui","reviewed UI format","Version ","版本 "
-"SystemInformer/tokprp.c","4436","PhInitFormatS","connected-ui","reviewed UI format","(Octet string of ","（八位字节字符串，长度 "
-SystemInformer/tokprp.c,4438,PhInitFormatS,connected-ui,reviewed UI format, bytes), 字节）
-SystemInformer/tokprp.c,4485,PhFormatString,connected-ui,reviewed UI format,Type: %s,类型：%s
-SystemInformer/tokprp.c,4489,PhFormatString,connected-ui,reviewed UI format,Flags: %s (0x%lx),标志：%s（0x%lx）
-SystemInformer/tokprp.c,4497,PhFormatString,connected-ui,reviewed UI format,Value %u: %s,值 %u：%s
-SystemInformer/tokprp.c,4681,PhFormatString,connected-ui,reviewed UI format,Type: %s,类型：%s
-SystemInformer/tokprp.c,4685,PhFormatString,connected-ui,reviewed UI format,Flags: %s (0x%lx),标志：%s（0x%lx）
-SystemInformer/tokprp.c,4693,PhFormatString,connected-ui,reviewed UI format,Value %u: %s,值 %u：%s
-SystemInformer/tokprp.c,4944,PhConcatStrings2,technical-format-preserved,reviewed UI format,HKU\,
+SystemInformer/tokprp.c,3847,PhFormatString,connected-ui,reviewed UI format,FullName: %s,完整名称：%s
+SystemInformer/tokprp.c,3853,PhFormatString,connected-ui,reviewed UI format,Capability: %s,能力：%s
+"SystemInformer/tokprp.c","4108","PhAppendStringBuilder2","connected-ui","reviewed UI format","Mandatory, ","强制, "
+"SystemInformer/tokprp.c","4110","PhAppendStringBuilder2","connected-ui","reviewed UI format","Disabled, ","已禁用, "
+"SystemInformer/tokprp.c","4112","PhAppendStringBuilder2","connected-ui","reviewed UI format","Default disabled, ","默认禁用, "
+"SystemInformer/tokprp.c","4114","PhAppendStringBuilder2","connected-ui","reviewed UI format","Use for deny only, ","仅用于拒绝, "
+"SystemInformer/tokprp.c","4116","PhAppendStringBuilder2","connected-ui","reviewed UI format","Case-sensitive, ","区分大小写, "
+"SystemInformer/tokprp.c","4118","PhAppendStringBuilder2","connected-ui","reviewed UI format","Non-inheritable, ","不可继承, "
+"SystemInformer/tokprp.c","4120","PhAppendStringBuilder2","connected-ui","reviewed UI format","Compare-ignore, ","比较时忽略, "
+SystemInformer/tokprp.c,4125,PhAppendStringBuilder2,connected-ui,reviewed UI format,(None),（无）
+"SystemInformer/tokprp.c","4156","PhInitFormatS","connected-ui","reviewed UI format","Version ","版本 "
+SystemInformer/tokprp.c,4249,PhInitFormatS,connected-ui,reviewed UI format,Unknown,未知
+SystemInformer/tokprp.c,4252,PhInitFormatS,connected-ui,reviewed UI format,Unsigned,未签名
+SystemInformer/tokprp.c,4255,PhInitFormatS,connected-ui,reviewed UI format,Inbox,系统内置
+SystemInformer/tokprp.c,4258,PhInitFormatS,connected-ui,reviewed UI format,Store,商店
+SystemInformer/tokprp.c,4261,PhInitFormatS,connected-ui,reviewed UI format,Developer unsigned,开发者未签名
+SystemInformer/tokprp.c,4264,PhInitFormatS,connected-ui,reviewed UI format,Developer signed,开发者签名
+SystemInformer/tokprp.c,4267,PhInitFormatS,connected-ui,reviewed UI format,Line of business,业务线
+SystemInformer/tokprp.c,4270,PhInitFormatS,connected-ui,reviewed UI format,Undefined,未定义
+SystemInformer/tokprp.c,4286,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
+SystemInformer/tokprp.c,4303,PhInitFormatS,connected-ui,reviewed UI format,Not background,非后台
+SystemInformer/tokprp.c,4306,PhInitFormatS,connected-ui,reviewed UI format,Mixed host,混合宿主
+SystemInformer/tokprp.c,4309,PhInitFormatS,connected-ui,reviewed UI format,Pure host,纯宿主
+SystemInformer/tokprp.c,4312,PhInitFormatS,connected-ui,reviewed UI format,System host,系统宿主
+SystemInformer/tokprp.c,4315,PhInitFormatS,connected-ui,reviewed UI format,Invalid,无效
+SystemInformer/tokprp.c,4318,PhInitFormatS,connected-ui,reviewed UI format,Unknown,未知
+SystemInformer/tokprp.c,4377,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
+SystemInformer/tokprp.c,4394,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
+SystemInformer/tokprp.c,4400,PhInitFormatS,technical-format-preserved,reviewed UI format, (0x,
+"SystemInformer/tokprp.c","4408","PhInitFormatS","connected-ui","reviewed UI format","Version ","版本 "
+"SystemInformer/tokprp.c","4441","PhInitFormatS","connected-ui","reviewed UI format","(Octet string of ","（八位字节字符串，长度 "
+SystemInformer/tokprp.c,4443,PhInitFormatS,connected-ui,reviewed UI format, bytes), 字节）
+SystemInformer/tokprp.c,4490,PhFormatString,connected-ui,reviewed UI format,Type: %s,类型：%s
+SystemInformer/tokprp.c,4494,PhFormatString,connected-ui,reviewed UI format,Flags: %s (0x%lx),标志：%s（0x%lx）
+SystemInformer/tokprp.c,4502,PhFormatString,connected-ui,reviewed UI format,Value %u: %s,值 %u：%s
+SystemInformer/tokprp.c,4686,PhFormatString,connected-ui,reviewed UI format,Type: %s,类型：%s
+SystemInformer/tokprp.c,4690,PhFormatString,connected-ui,reviewed UI format,Flags: %s (0x%lx),标志：%s（0x%lx）
+SystemInformer/tokprp.c,4698,PhFormatString,connected-ui,reviewed UI format,Value %u: %s,值 %u：%s
+SystemInformer/tokprp.c,4949,PhConcatStrings2,technical-format-preserved,reviewed UI format,HKU\,
 SystemInformer/usrlist.c,92,PhInitFormatS,technical-format-preserved,needs-context-review, (0x,
-"SystemInformer/usrlist.c","408","PhInitFormatS","connected-ui","needs-context-review","Number of users: ","用户数: "
+"SystemInformer/usrlist.c","418","PhInitFormatS","connected-ui","needs-context-review","Number of users: ","用户数: "
 tools/CustomSetupTool/extract.c,201,PhConcatStrings,technical-format-preserved,path: Atomic update replacement/staging names and directory suffix.,.new,
 "tools/CustomSetupTool/extract.c","255","PhInitFormatS","connected-ui","needs-context-review","Finalizing: ","正在完成: "
 tools/CustomSetupTool/extract.c,535,PhFormatString,technical-format-preserved,path: Atomic update replacement/staging names and directory suffix.,%supdate.%s.staging\,
@@ -2810,9 +2826,9 @@ tools/peview/layout.c,687,PhConcatStrings2,connected-ui,needs-context-review,"Un
 ","无法查询文件布局信息：
 "
 tools/peview/layout.c,688,PhConcatStrings2/default,connected-ui,needs-context-review,Unknown error.,未知错误。
-tools/peview/layout.c,1101,PhFormatString,technical-format-preserved,needs-context-review,%llu (0x%llx),
-tools/peview/layout.c,1136,PhFormatString,technical-format-preserved,needs-context-review,%llu (0x%llx),
-tools/peview/layout.c,1162,PhFormatString,technical-format-preserved,needs-context-review,0x%x,
+tools/peview/layout.c,1102,PhFormatString,technical-format-preserved,needs-context-review,%llu (0x%llx),
+tools/peview/layout.c,1137,PhFormatString,technical-format-preserved,needs-context-review,%llu (0x%llx),
+tools/peview/layout.c,1163,PhFormatString,technical-format-preserved,needs-context-review,0x%x,
 "tools/peview/ldprp.c","43","PhAppendStringBuilder2","connected-ui","reviewed UI format","Instrumented, ","已插桩, "
 "tools/peview/ldprp.c","45","PhAppendStringBuilder2","connected-ui","reviewed UI format","Instrumented (Write), ","已插桩 (写入), "
 "tools/peview/ldprp.c","47","PhAppendStringBuilder2","connected-ui","reviewed UI format","Function table, ","函数表, "
@@ -3291,13 +3307,13 @@ tools/peview/runtimedebugprp.c,476,PhaFormatString,connected-ui,UI sink,RTR sect
 tools/peview/runtimedebugprp.c,476,PhaFormatString,technical-format-preserved,UI sink,0x%lx,
 tools/peview/runtimedebugprp.c,478,PhaFormatString,connected-ui,UI sink,RTR section %u start,RTR 节 %u 起始地址
 tools/peview/runtimedebugprp.c,480,PhaFormatString,connected-ui,UI sink,RTR section %u end,RTR 节 %u 结束地址
-tools/peview/secprp.c,869,PhFormatString,technical-format-preserved,needs-context-review,"%s, %s
+tools/peview/secprp.c,879,PhFormatString,technical-format-preserved,needs-context-review,"%s, %s
 ",
-tools/peview/secprp.c,892,PhFormatString,connected-ui,needs-context-review,%s (%s ago),%s (%s前)
-tools/peview/secprp.c,977,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-tools/peview/secprp.c,1217,PhFormatString,technical-format-preserved,needs-context-review,"%s
+tools/peview/secprp.c,902,PhFormatString,connected-ui,needs-context-review,%s (%s ago),%s (%s前)
+tools/peview/secprp.c,987,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+tools/peview/secprp.c,1227,PhFormatString,technical-format-preserved,needs-context-review,"%s
 %s",
-tools/peview/secprp.c,1517,PhaFormatString,connected-ui,UI sink,Size: %s (Certs: %s),大小：%s（证书：%s）
+tools/peview/secprp.c,1527,PhaFormatString,connected-ui,UI sink,Size: %s (Certs: %s),大小：%s（证书：%s）
 "tools/peview/streams.c","90","PhAppendStringBuilder2","connected-ui","reviewed UI format","Readonly, ","只读, "
 "tools/peview/streams.c","92","PhAppendStringBuilder2","connected-ui","reviewed UI format","Hidden, ","隐藏, "
 "tools/peview/streams.c","94","PhAppendStringBuilder2","connected-ui","reviewed UI format","System, ","系统, "
