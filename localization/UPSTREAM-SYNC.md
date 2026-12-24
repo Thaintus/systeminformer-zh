@@ -1,6 +1,10 @@
 # 上游同步记录
 
+每次合并前先读[中文版上游合并策略](UPSTREAM-POLICY.md)，核对下方最新同步点和仍待复核的事项。后续按 P0～P3 选择性合并，分别记录实际合并范围、已审查范围和暂缓项。
+
 ## 2026-12-24
+
+[本轮合并评估与下次复核事项](UPSTREAM-REVIEW-20261224.md) · 中文版合并提交 [`faa2a65e2`](https://github.com/Thaintus/systeminformer-zh/commit/faa2a65e2fd3125014c5f6edbbd512e0f5c88985)
 
 上游从 [`d6fcff543`](https://github.com/winsiderss/systeminformer/commit/d6fcff543b6401fa6f788717306018b0628fef18) 同步到官方 master 的 [`165802f83`](https://github.com/winsiderss/systeminformer/commit/165802f83583b1378a5c6e0bc370a8ef8415504d)。[本次增量](https://github.com/winsiderss/systeminformer/compare/d6fcff543b6401fa6f788717306018b0628fef18...165802f83583b1378a5c6e0bc370a8ef8415504d)包含 63 个提交，涉及 90 个文件。
 
