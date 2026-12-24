@@ -36,6 +36,8 @@ localization/README.md,needs-documentation-translation,,Historical changelog or 
 localization/REMAINING.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 localization/SHARED-NAMES.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 localization/STATUS.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+localization/UPSTREAM-POLICY.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
+localization/UPSTREAM-REVIEW-20261224.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 localization/UPSTREAM-SYNC.md,needs-documentation-translation,,Historical changelog or other project prose still requires human review and translation.
 model-switches.md,internal-history-preserved,,Historical implementation/session records; outside application help and public user documentation.
 phlib/CMakeLists.txt,technical-source-or-data-preserved,,"Build code, API declarations, GUID/tag/capability dataset or code-generation input; not prose UI."

@@ -719,10 +719,11 @@ class LocalizationTests(unittest.TestCase):
         from column_sources import collect
         rows=list(collect())
         self.assertFalse([r for r in rows if r[3] in {'variable-producer-pending','literal-preserved-or-review'}])
-        self.assertEqual(sum(r[3]=='layout-only' for r in rows),13)
-        for relative in ('SystemInformer/appgroup.c', 'SystemInformer/proctree.c',
-                         'plugins/ExtendedTools/treeext.c'):
-            self.assertTrue(any(r[0] == relative and r[3] == 'layout-only' for r in rows))
+        layout_sources = [r[0] for r in rows if r[3] == 'layout-only']
+        self.assertEqual(len(layout_sources), 14)
+        for relative in ('SystemInformer/appgroup.c', 'SystemInformer/miniinfo.c',
+                         'SystemInformer/proctree.c', 'plugins/ExtendedTools/treeext.c'):
+            self.assertIn(relative, layout_sources)
         self.assertTrue(any(r[3]=='table-lookup' for r in rows))
         self.assertTrue(any(r[3]=='forwarded-display-copy' for r in rows))
 
@@ -980,8 +981,10 @@ class LocalizationTests(unittest.TestCase):
         chinese = json.loads((ROOT / 'SystemInformer/resources/settings.schema.zh-CN.json').read_text(encoding='utf-8'))['properties']
         names = dict(re.findall(r'#define\s+(SETTING_FLOATING_BALL_\w+)\s+L"([^"]+)"', header))
         defaults = dict(re.findall(r'PhpAddIntegerSetting\((SETTING_FLOATING_BALL_\w+), L"([^"]+)"\)', code))
-        self.assertIn('PhpAddScalableIntegerPairSetting(SETTING_FLOATING_BALL_INFO_WINDOW_SIZE, L"@96|344,304")', code)
-        self.assertEqual(source[names['SETTING_FLOATING_BALL_INFO_WINDOW_SIZE']]['default'], '@96|344,304')
+        size_setting = 'SETTING_FLOATING_BALL_INFO_WINDOW_SIZE'
+        window_size = source[names[size_setting]]['default']
+        self.assertEqual(window_size, '@96|368,384')
+        self.assertIn(f'PhpAddScalableIntegerPairSetting({size_setting}, L"{window_size}")', code)
         choices = {'PRIMARY_METRIC': (0, 4), 'SECONDARY_METRIC': (1, 5), 'RING_METRIC': (0, 1),
                    'CLICK_SECTION': (0, 2), 'DOCK_EDGE': (0, 4)}
         for suffix, (default, maximum) in choices.items():
