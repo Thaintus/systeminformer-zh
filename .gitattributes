@@ -1,6 +1,11 @@
 # Auto detect text files
 * text=auto working-tree-encoding=UTF-8
 
+# Inventory rows use LF. Embedded newlines and spaces in quoted strings are literal data.
+localization/*.csv -text diff whitespace=cr-at-eol
+localization/catalog-inventory.csv whitespace=cr-at-eol,-blank-at-eol
+localization/composed-inventory.csv whitespace=cr-at-eol,-blank-at-eol
+
 # Custom for Visual Studio
 *.cs            diff=csharp
 *.sln           merge=union
@@ -35,6 +40,9 @@
 *.inc           text
 *.inf           text
 *.json          text
+# Localization generators verify these artifacts byte for byte.
+localization/reviewed-presentation-dependencies.json text eol=lf
+SystemInformer/resources/settings.schema.zh-CN.json text eol=lf
 *.map           text
 *.manifest      text
 *.mc            text
