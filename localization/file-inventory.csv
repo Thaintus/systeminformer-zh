@@ -372,7 +372,7 @@ plugins/include/onlinechecksintf.h,1,0,0,0,needs-human-review
 plugins/include/toolstatusintf.h,1,0,0,0,needs-human-review
 plugins/include/usernotesintf.h,1,0,0,0,needs-human-review
 plugins/NetworkTools/country.c,3,0,0,0,needs-human-review
-plugins/NetworkTools/main.c,50,13,2,0,needs-human-review
+plugins/NetworkTools/main.c,46,13,2,0,needs-human-review
 plugins/NetworkTools/nettools.h,20,0,0,0,needs-human-review
 plugins/NetworkTools/options.c,11,2,0,0,needs-human-review
 plugins/NetworkTools/pages.c,21,16,2,0,needs-human-review

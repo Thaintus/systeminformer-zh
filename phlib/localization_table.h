@@ -2719,6 +2719,7 @@
     { L"Extended Control Flow Guard (XFG) is enabled for the process.\r\n", L"此进程已启用扩展控制流保护（XFG）。\r\n" },
     { L"Extended Notifications", L"扩展通知" },
     { L"Extended Services", L"扩展服务" },
+    { L"Extended TCP statistics are disabled", L"扩展 TCP 统计已关闭" },
     { L"Extended Tools", L"扩展工具" },
     { L"Extended Unicode", L"扩展 Unicode" },
     { L"Extended address", L"扩展地址" },

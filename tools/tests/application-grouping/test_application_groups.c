@@ -96,12 +96,102 @@ static VOID FakeExpanded(HWND Window, PPH_TREENEW_NODE Node, BOOLEAN Expanded) {
 
 static ULONG TestNativeVersion;
 static NTSTATUS TestNativeStatus;
+static ULONG PolicyQueries, TestPolicyFlags;
+ULONG PhProcessProviderFlagsMask;
+
+static NTSTATUS FakeMitigationPolicy(HANDLE Handle, PROCESS_MITIGATION_POLICY Policy, PPROCESS_MITIGATION_POLICY_INFORMATION Result)
+{
+    CHECK(Handle && Policy == ProcessControlFlowGuardPolicy);
+    PolicyQueries++;
+    Result->ControlFlowGuardPolicy.Flags = TestPolicyFlags;
+    return TestNativeStatus;
+}
+
 static NTSTATUS FakeNetworkCounters(HANDLE Handle, PPROCESS_NETWORK_COUNTERS Counters)
 { memset(Counters, 0x5a, sizeof(*Counters)); return TestNativeStatus; }
 #define WindowsVersion TestNativeVersion
 #define PhGetProcessNetworkIoCounters FakeNetworkCounters
+#define PhGetProcessMitigationPolicy FakeMitigationPolicy
 #include "native.inc"
+#undef PhGetProcessMitigationPolicy
 #undef WindowsVersion
+static PPH_HASHTABLE EtpThreadProcessTable;
+static PH_QUEUED_LOCK EtpThreadProcessTableLock = PH_QUEUED_LOCK_INIT;
+static typeof(&PhGetProcessProviderSnapshot) EtpGetProcessProviderSnapshot;
+PH_PROVIDER_THREAD PhPrimaryProviderThread;
+PVOID PhProcessInformation;
+static SYSTEM_PROCESS_INFORMATION Snapshot[2];
+static ULONG DuplicateCount, EnumerationCount;
+
+static BOOLEAN FakeDuplicate(PPVOID Copy)
+{
+    DuplicateCount++;
+    if (!PhProcessInformation)
+        return FALSE;
+    *Copy = PhAllocateCopy(PhProcessInformation, sizeof(Snapshot));
+    return TRUE;
+}
+
+static NTSTATUS FakeEnumerate(PPVOID Copy)
+{
+    EnumerationCount++;
+    return STATUS_UNSUCCESSFUL;
+}
+
+#define PhDuplicateProcessInformation FakeDuplicate
+#define PhEnumProcesses FakeEnumerate
+#define PhPluginGetSystemStatistics(Statistics) ((Statistics)->NumberOfThreads = 2)
+#include "snapshot.inc"
+#undef PhPluginGetSystemStatistics
+#undef PhEnumProcesses
+#undef PhDuplicateProcessInformation
+
+static PH_QUEUED_LOCK PhpProcessInformationLock = PH_QUEUED_LOCK_INIT;
+BOOLEAN PhEnableProcessExtension;
+static ULONG EnergyQueries;
+static HANDLE EnergyHandle;
+
+static NTSTATUS FakeEnergy(HANDLE Handle, PPROCESS_EXTENDED_ENERGY_VALUES Values)
+{
+    EnergyQueries++;
+    if (Handle != EnergyHandle)
+        return STATUS_ACCESS_DENIED;
+    memset(Values, 0, sizeof(*Values));
+    Values->Extension.MouseInput = 51;
+    Values->Extension.KeyboardInput = 32;
+    Values->Base.NetworkTxRxBytes = 123456;
+    return STATUS_SUCCESS;
+}
+
+#define PhGetProcessEnergyValues FakeEnergy
+#include "energy.inc"
+#undef PhGetProcessEnergyValues
+
+static BOOLEAN NetworkExtensionEnabled;
+static LIST_ENTRY NetworkExtensionListHead;
+static PH_TOKEN_ATTRIBUTES TestToken;
+#define PhGetOwnTokenAttributes() TestToken
+#define NetworkItemAddedCallback TcpItemAdded
+#define NetworkItemRemovedCallback TcpItemRemoved
+#include "tcp.inc"
+#undef NetworkItemRemovedCallback
+#undef NetworkItemAddedCallback
+#undef PhGetOwnTokenAttributes
+
+static ULONG CountryQueries;
+static BOOLEAN LookupCountryCodeFromMmdb(PPH_IP_ADDRESS Address, PULONG Code, PPH_STRING *Name)
+{
+    CountryQueries++;
+    if (PhIsNullIpAddress(Address))
+        return FALSE;
+    *Code = 123;
+    *Name = PhCreateString(L"Fixture");
+    return TRUE;
+}
+#define LookupCountryIcon(Code) INT_ERROR
+#include "geocache.inc"
+#undef LookupCountryIcon
+
 static BOOLEAN EtpEtwExiting, EtpStartedSession;
 static PPH_STRING EtpActualKernelLoggerName;
 static ULONG TestTraceMode, TestTraceError, TraceStarts, TraceOpens, TraceReads, TraceCloses, TraceDelays;
@@ -589,11 +679,144 @@ static VOID GpuCounterTests(VOID)
     EtGpuDeletePerfCounterHashTables();
 }
 
+static VOID NetworkEndpointTests(VOID)
+{
+    for (ULONG i = 0; i < 4; i++)
+    {
+        ULONG family = (i & 1) ? PH_NETWORK_TYPE_IPV6 : PH_NETWORK_TYPE_IPV4;
+        BOOLEAN udp = !!(i & 2);
+        ET_ETW_NETWORK_EVENT event = { 0 };
+        PH_NETWORK_ITEM wildcard = { 0 }, exact = { 0 };
+
+        event.ProtocolType = family | (udp ? PH_PROTOCOL_TYPE_UDP : PH_PROTOCOL_TYPE_TCP);
+        event.ClientId.UniqueProcess = UlongToHandle(12);
+        event.LocalEndpoint.Address.Type = family;
+        event.LocalEndpoint.Address.Ipv6[family == PH_NETWORK_TYPE_IPV4 ? 3 : 15] = 7;
+        event.LocalEndpoint.Port = 100;
+        event.RemoteEndpoint.Address.Type = family;
+        event.RemoteEndpoint.Address.Ipv6[0] = 42;
+        event.RemoteEndpoint.Port = 200;
+        wildcard.ProtocolType = event.ProtocolType;
+        wildcard.ProcessId = event.ClientId.UniqueProcess;
+        wildcard.LocalEndpoint.Address.Type = family;
+        wildcard.LocalEndpoint.Port = event.LocalEndpoint.Port;
+        if (!udp)
+            wildcard.RemoteEndpoint = event.RemoteEndpoint;
+
+        exact = wildcard;
+        exact.LocalEndpoint = event.LocalEndpoint;
+        CHECK(!EtpReferenceNetworkItem(&event));
+        PhAddEntryHashSet(PhNetworkHashSet, PH_HASH_SET_SIZE(PhNetworkHashSet), &wildcard.HashEntry,
+            PhpHashNetworkKey(wildcard.ProtocolType, &wildcard.LocalEndpoint, &wildcard.RemoteEndpoint, wildcard.ProcessId));
+        CHECK(EtpReferenceNetworkItem(&event) == &wildcard);
+        event.ClientId.UniqueProcess = UlongToHandle(16);
+        CHECK(!EtpReferenceNetworkItem(&event));
+        event.ClientId.UniqueProcess = wildcard.ProcessId;
+        event.LocalEndpoint.Port++;
+        CHECK(!EtpReferenceNetworkItem(&event));
+        event.LocalEndpoint.Port--;
+        event.RemoteEndpoint.Port++;
+        CHECK(EtpReferenceNetworkItem(&event) == (udp ? &wildcard : NULL));
+        event.RemoteEndpoint.Port--;
+        PhAddEntryHashSet(PhNetworkHashSet, PH_HASH_SET_SIZE(PhNetworkHashSet), &exact.HashEntry,
+            PhpHashNetworkKey(exact.ProtocolType, &exact.LocalEndpoint, &exact.RemoteEndpoint, exact.ProcessId));
+        CHECK(EtpReferenceNetworkItem(&event) == &exact);
+        event.LocalEndpoint = wildcard.LocalEndpoint;
+        CHECK(EtpReferenceNetworkItem(&event) == &wildcard);
+        PhRemoveEntryHashSet(PhNetworkHashSet, PH_HASH_SET_SIZE(PhNetworkHashSet), &wildcard.HashEntry);
+        CHECK(!EtpReferenceNetworkItem(&event));
+        PhRemoveEntryHashSet(PhNetworkHashSet, PH_HASH_SET_SIZE(PhNetworkHashSet), &exact.HashEntry);
+    }
+}
+
+static VOID ConnectionSnapshotTests(VOID)
+{
+    PH_NETWORK_ITEM item = { 0 };
+    PH_NETWORK_CONNECTION rows[3] = { 0 };
+    PPH_NETWORK_ITEM matches[3];
+    PPH_LIST removed;
+
+    item.ProcessId = UlongToHandle(80);
+    item.ProtocolType = PH_NETWORK_PROTOCOL_UDP4;
+    item.LocalEndpoint.Address.Type = PH_NETWORK_TYPE_IPV4;
+    item.LocalEndpoint.Port = 53;
+    item.CreateTime.QuadPart = 100;
+    PhAddEntryHashSet(PhNetworkHashSet, PH_HASH_SET_SIZE(PhNetworkHashSet), &item.HashEntry,
+        PhpHashNetworkKey(item.ProtocolType, &item.LocalEndpoint, &item.RemoteEndpoint, item.ProcessId));
+    rows[0].ProtocolType = item.ProtocolType;
+    rows[0].ProcessId = item.ProcessId;
+    rows[0].LocalEndpoint = item.LocalEndpoint;
+    rows[0].CreateTime = item.CreateTime;
+    rows[1] = rows[2] = rows[0];
+    rows[1].CreateTime.QuadPart++;
+    CHECK(!PhpMatchNetworkConnections(rows, 3, matches));
+    CHECK(matches[0] == &item && !matches[1] && matches[2] == &item);
+    removed = PhpMatchNetworkConnections(&rows[1], 1, matches);
+    CHECK(!matches[0] && removed && removed->Count == 1 && removed->Items[0] == &item);
+    PhDereferenceObject(removed);
+    CHECK(!PhpMatchNetworkConnections(rows, 1, matches) && matches[0] == &item);
+    removed = PhpMatchNetworkConnections(NULL, 0, NULL);
+    CHECK(removed && removed->Count == 1 && removed->Items[0] == &item);
+    PhDereferenceObject(removed);
+    PhRemoveEntryHashSet(PhNetworkHashSet, PH_HASH_SET_SIZE(PhNetworkHashSet), &item.HashEntry);
+}
+
+static VOID SampleCacheTests(VOID)
+{
+    ET_NETWORK_BLOCK network = { 0 };
+    InitializeListHead(&EtNetworkBlockListHead);
+    InsertTailList(&EtNetworkBlockListHead, &network.ListEntry);
+    network.ReceiveRaw = 400;
+    network.SendCount = 5;
+    network.TextCacheValid = MAXULONG;
+    EtEtwNetworkItemsUpdatedCallback(NULL, NULL);
+    CHECK(network.HaveFirstSample && !network.TextCacheValid);
+    CHECK(!network.ReceiveRawDelta.Delta && !network.SendDelta.Delta);
+    network.ReceiveRaw += 150;
+    network.SendCount++;
+    EtEtwNetworkItemsUpdatedCallback(NULL, NULL);
+    CHECK(network.ReceiveRawDelta.Delta == 150 && network.SendDelta.Delta == 1);
+    network.TextCacheValid = MAXULONG;
+    EtEtwNetworkItemsUpdatedCallback(NULL, NULL);
+    CHECK(!network.TextCacheValid && !network.ReceiveRawDelta.Delta && !network.SendDelta.Delta);
+    RemoveEntryList(&network.ListEntry);
+
+    ET_PROCESS_BLOCK process = { 0 };
+    ET_GPU_COLUMN_TEXT cells[2] = { 0 };
+    PH_FORMAT format;
+    process.GpuNodesTextCache = cells;
+    process.GpuTextColumnCount = RTL_NUMBER_OF(cells);
+    process.TextCacheValid = 1ULL << ETPRTNC_MAXIMUM;
+    cells[0].Valid = cells[1].Valid = TRUE;
+    PhInitFormatI64U(&format, 12345);
+    cells[1].Length = EtFormatCellText(&format, 1, &cells[1].Buffer);
+    CHECK(cells[1].Length == 5 * sizeof(WCHAR) && !wcscmp(cells[1].Buffer, L"12345"));
+    PWSTR buffer = cells[1].Buffer;
+    EtInvalidateProcessTextCache(&process);
+    CHECK(!process.TextCacheValid && !cells[0].Valid && !cells[1].Valid);
+    PhInitFormatI64U(&format, 1);
+    CHECK(EtFormatCellText(&format, 1, &cells[1].Buffer) == sizeof(WCHAR));
+    CHECK(!cells[0].Buffer && cells[1].Buffer == buffer && !wcscmp(buffer, L"1"));
+    PhFree(buffer);
+}
+
 static VOID TelemetryTests(VOID)
 {
     PPH_PROCESS_NODE a = AddProcess(80, L"D:\\Apps\\Foo\\main.exe", NULL, NULL);
     PPH_PROCESS_NODE b = AddProcess(81, L"D:\\Apps\\Foo\\service.exe", NULL, NULL);
     SampleProcesses[0] = a->ProcessItem; SampleProcesses[1] = b->ProcessItem;
+    EXTENDEDTOOLS_PROCESS_IO io;
+    PET_STATISTICS_RANGE range = &ProcessSamples[0].DiskTotalRawDeltaRange;
+    EtUpdateStatisticsRange(range, 0);
+    CHECK(!range->Minimum && !range->Maximum);
+    EtUpdateStatisticsRange(range, 700);
+    EtUpdateStatisticsRange(range, 0x100000001ULL);
+    EtUpdateStatisticsRange(range, 400);
+    EtUpdateStatisticsRange(range, 0);
+    EtUpdateStatisticsRange(&ProcessSamples[0].NetworkTotalRawDeltaRange, 123);
+    CHECK(range->Minimum == 400 && range->Maximum - range->Minimum == 0x100000001ULL - 400);
+    CHECK(EtLookupProcessIoStatistics(a->ProcessItem->ProcessId, &io));
+    CHECK(io.DiskTotalBytesDeltaPeak == 0x100000001ULL && io.NetworkTotalBytesDeltaPeak == 123);
     PPH_LIST nodes = PhCreateList(2); PhAddItemList(nodes, a); PhAddItemList(nodes, b);
     ProcessSamples[0].DiskReadRawDelta.Value = 0x100000000ULL; ProcessSamples[1].DiskWriteRawDelta.Value = 0x200000000ULL;
     ProcessSamples[0].DiskReadRawDelta.Delta = 1200; ProcessSamples[1].DiskWriteRawDelta.Delta = 1800;
@@ -660,6 +883,209 @@ static VOID TelemetryTests(VOID)
     PhDereferenceObject(a->Children); a->Children = NULL;
     PhDereferenceObject(nodes); ResetNodes();
 }
+static VOID ProviderLifetimeTests(VOID)
+{
+    PH_PROCESS_ITEM item = { 0 };
+    PH_PROCESS_NODE node = { 0 };
+    PH_NETWORK_ITEM network = { 0 };
+    PET_PROCESS_BLOCK block = EtGetProcessBlock(&item);
+
+    InitializeListHead(&EtProcessBlockListHead);
+    InitializeListHead(&EtProcessNodeListHead);
+    InitializeListHead(&EtNetworkBlockListHead);
+    node.ProcessItem = &item;
+    ProcessItemAddedCallback(&item, NULL);
+    ProcessNodeCreateCallback(&node, EmProcessNodeType, NULL);
+    CHECK(EtProcessBlockListHead.Flink == &block->ListEntry && EtProcessNodeListHead.Flink == &block->NodeListEntry);
+    ProcessItemRemovedCallback(&item, NULL);
+    CHECK(IsListEmpty(&EtProcessBlockListHead) && !IsListEmpty(&EtProcessNodeListHead));
+    ProcessNodeDeleteCallback(&node, EmProcessNodeType, NULL);
+    CHECK(IsListEmpty(&EtProcessNodeListHead) && !block->ProcessNode);
+    NetworkItemAddedCallback(&network, NULL);
+    CHECK(!IsListEmpty(&EtNetworkBlockListHead));
+    NetworkItemRemovedCallback(&network, NULL);
+    CHECK(IsListEmpty(&EtNetworkBlockListHead));
+}
+
+static VOID TcpColumnTests(VOID)
+{
+    PH_NETWORK_ITEM item = { 0 };
+    PH_STRINGREF text;
+    InitializeListHead(&NetworkExtensionListHead);
+    item.ProtocolType = PH_NETWORK_PROTOCOL_UDP4;
+    TcpItemAdded(&item, NULL);
+    TcpItemRemoved(&item, NULL);
+    CHECK(IsListEmpty(&NetworkExtensionListHead));
+    item.ProtocolType = PH_NETWORK_PROTOCOL_TCP6;
+    for (ULONG i = 0; i < 2; i++)
+    {
+        NetworkExtensionEnabled = !!i;
+        TcpItemAdded(&item, NULL);
+        CHECK(NetworkExtensionListHead.Flink == &TestExtension.ListEntry);
+        NetworkExtensionEnabled = !NetworkExtensionEnabled;
+        TcpItemRemoved(&item, NULL);
+        CHECK(IsListEmpty(&NetworkExtensionListHead));
+    }
+    TestToken.Elevated = TRUE;
+    for (ULONG column = NETWORK_COLUMN_ID_BYTES_IN; column <= NETWORK_COLUMN_ID_LATENCY; column++)
+    {
+        NetworkGetStatsText(column, &TestExtension, &text);
+        CHECK(PhEqualStringRef2(&text, PhLocalizeString(L"Extended TCP statistics are disabled"), FALSE));
+        CHECK(!TestExtension.StatsText[column - NETWORK_COLUMN_ID_BYTES_IN]);
+    }
+    TestToken.Elevated = FALSE;
+    NetworkGetStatsText(NETWORK_COLUMN_ID_BYTES_IN, &TestExtension, &text);
+    CHECK(!text.Length);
+    NetworkExtensionEnabled = TRUE;
+    NetworkGetStatsText(NETWORK_COLUMN_ID_BYTES_IN, &TestExtension, &text);
+    CHECK(!text.Length && !TestExtension.StatsText[0]);
+    TestExtension.NumberOfBytesIn = 0x100000001ULL;
+    TestExtension.NumberOfBytesOut = 4096;
+    TestExtension.NumberOfLostPackets = 123456;
+    TestExtension.VarianceRtt = 8;
+    TestExtension.SampleRtt = 15;
+    PPH_STRING expected[] = { PhFormatSize(TestExtension.NumberOfBytesIn, ULONG_MAX), PhFormatSize(4096, ULONG_MAX),
+        PhFormatUInt64(123456, TRUE), PhFormatUInt64(8, TRUE), PhFormatUInt64(15, TRUE) };
+    for (ULONG i = 0; i < RTL_NUMBER_OF(expected); i++)
+    {
+        NetworkGetStatsText(NETWORK_COLUMN_ID_BYTES_IN + i, &TestExtension, &text);
+        CHECK(PhEqualStringRef(&text, &expected[i]->sr, FALSE));
+        PhDereferenceObject(expected[i]);
+    }
+    PWSTR bytes = TestExtension.StatsText[0];
+    TestExtension.NumberOfBytesIn = 0;
+    NetworkGetStatsText(NETWORK_COLUMN_ID_BYTES_IN, &TestExtension, &text);
+    CHECK(!text.Length && TestExtension.StatsText[0] == bytes);
+    TestExtension.NumberOfBytesIn = 4096;
+    NetworkGetStatsText(NETWORK_COLUMN_ID_BYTES_IN, &TestExtension, &text);
+    CHECK(text.Buffer == bytes && !wcscmp(text.Buffer, TestExtension.StatsText[1]));
+    NetworkItemDeleteCallback(&item, EmNetworkItemType, &TestExtension);
+}
+
+static VOID GeoCacheTests(VOID)
+{
+    PH_IP_ADDRESS address = { 0 };
+    PPH_STRING first, second;
+    address.Type = PH_NETWORK_TYPE_IPV4;
+    CHECK(LookupCountryCodeEx(&address, NULL, &first, NULL) && !first);
+    CHECK(LookupCountryCodeEx(&address, NULL, &second, NULL) && !second && CountryQueries == 1);
+    address.Ipv4[0] = 1;
+    CHECK(LookupCountryCodeEx(&address, NULL, &first, NULL));
+    CHECK(LookupCountryCodeEx(&address, NULL, &second, NULL));
+    CHECK(first && first == second && CountryQueries == 2);
+    PhDereferenceObject(second);
+    NetworkToolsGeoDbFlushCache();
+    CHECK(!NetworkToolsGeoDbCacheHashtable && PhEqualString2(first, L"Fixture", FALSE));
+    CHECK(LookupCountryCodeEx(&address, NULL, &second, NULL));
+    CHECK(CountryQueries == 3 && second != first && PhEqualString(first, second, FALSE));
+    PhDereferenceObject(first);
+    PhDereferenceObject(second);
+    NetworkToolsGeoDbFlushCache();
+    NetworkToolsGeoDbFlushCache();
+    CHECK(!NetworkToolsGeoDbCacheHashtable);
+}
+
+static VOID EnergySampleTests(VOID)
+{
+    PH_PROCESS_ITEM item = { 0 };
+    PH_STATISTICS_CONTEXT stats = { 0 };
+    PSYSTEM_PROCESS_INFORMATION process = PhAllocateZero(sizeof(SYSTEM_PROCESS_INFORMATION) +
+        sizeof(SYSTEM_PROCESS_INFORMATION_EXTENSION));
+    PhProcessInformation = process;
+    process->UniqueProcessId = item.ProcessId = UlongToHandle(80);
+    process->CreateTime.QuadPart = item.CreateTime.QuadPart = 100;
+    PH_PROCESS_EXTENSION(process)->EnergyValues.NetworkTxRxBytes = 314;
+    item.QueryHandle = UlongToHandle(1);
+    EnergyHandle = stats.ProcessHandle = UlongToHandle(2);
+    PhEnableProcessExtension = TRUE;
+    PhpUpdateProcessEnergyStatistics(&item, &stats);
+    CHECK(EnergyQueries == 1 && stats.GotExtendedEnergyValues && stats.NetworkTxRxBytes == 123456);
+    CHECK(stats.MouseDelta.Value == 51 && stats.KeyboardDelta.Value == 32);
+    EnergyHandle = item.QueryHandle;
+    PhpUpdateProcessEnergyStatistics(&item, &stats);
+    CHECK(EnergyQueries == 3 && stats.GotExtendedEnergyValues && stats.NetworkTxRxBytes == 123456);
+    EnergyHandle = NULL;
+    stats.ProcessHandle = item.QueryHandle;
+    PhpUpdateProcessEnergyStatistics(&item, &stats);
+    CHECK(EnergyQueries == 4 && !stats.GotExtendedEnergyValues && stats.NetworkTxRxBytes == 314);
+    process->CreateTime.QuadPart++;
+    PhpUpdateProcessEnergyStatistics(&item, &stats);
+    CHECK(!stats.GotExtendedEnergyValues && !stats.NetworkTxRxBytes);
+    PhProcessInformation = NULL;
+    PhFree(process);
+    PhEnableProcessExtension = FALSE;
+    EnergyHandle = stats.ProcessHandle;
+    stats.MouseDelta.Value = 0;
+    PhpUpdateProcessEnergyStatistics(&item, &stats);
+    CHECK(!stats.GotExtendedEnergyValues && stats.MouseDelta.Value == 51);
+}
+
+static VOID ThreadSnapshotTests(VOID)
+{
+    Snapshot[0].NextEntryOffset = sizeof(Snapshot[0]);
+    Snapshot[0].NumberOfThreads = Snapshot[1].NumberOfThreads = 1;
+    Snapshot[0].UniqueProcessId = SYSTEM_IDLE_PROCESS_ID;
+    Snapshot[1].UniqueProcessId = UlongToHandle(80);
+    // A synthetic idle display ID must not shadow a real thread ID.
+    Snapshot[0].Threads[0].ClientId.UniqueThread = Snapshot[1].Threads[0].ClientId.UniqueThread = UlongToHandle(88);
+    PhProcessInformation = Snapshot;
+    CHECK(!PhGetProcessProviderSnapshot());
+    PhPrimaryProviderThread.ThreadHandle = GetCurrentThread();
+    EtpGetProcessProviderSnapshot = PhGetProcessProviderSnapshot;
+    EtpUpdateProcessInformation();
+    CHECK(!DuplicateCount && !EnumerationCount);
+    CHECK(EtThreadIdToProcessId(NULL) == SYSTEM_IDLE_PROCESS_ID);
+    CHECK(EtThreadIdToProcessId(UlongToHandle(88)) == UlongToHandle(80));
+    CHECK(EtThreadIdToProcessId(UlongToHandle(96)) == SYSTEM_PROCESS_ID);
+    Snapshot[1].UniqueProcessId = UlongToHandle(84);
+    CHECK(EtThreadIdToProcessId(UlongToHandle(88)) == UlongToHandle(80));
+    EtpUpdateProcessInformation();
+    CHECK(!DuplicateCount && EtThreadIdToProcessId(UlongToHandle(88)) == UlongToHandle(84));
+    EtpGetProcessProviderSnapshot = NULL;
+    Snapshot[1].Threads[0].ClientId.UniqueThread = UlongToHandle(96);
+    EtpUpdateProcessInformation();
+    CHECK(DuplicateCount == 1 && !EnumerationCount);
+    CHECK(EtThreadIdToProcessId(UlongToHandle(88)) == SYSTEM_PROCESS_ID);
+    CHECK(EtThreadIdToProcessId(UlongToHandle(96)) == UlongToHandle(84));
+    PhProcessInformation = NULL;
+    PhPrimaryProviderThread.ThreadHandle = NULL;
+    EtpUpdateProcessInformation();
+    CHECK(DuplicateCount == 2 && EnumerationCount == 1 && !EtpThreadProcessTable);
+    CHECK(EtThreadIdToProcessId(UlongToHandle(96)) == SYSTEM_PROCESS_ID);
+}
+
+static VOID PolicySnapshotTests(VOID)
+{
+    PH_PROCESS_ITEM item = { 0 };
+    TestNativeStatus = STATUS_SUCCESS;
+    TestNativeVersion = WINDOWS_11;
+    PhProcessProviderFlagsMask = PH_PROCESS_PROVIDER_FLAG_CFGUARD;
+    CHECK(!PhpUpdateProcessControlFlowGuard(&item) && !PolicyQueries);
+    item.QueryHandle = UlongToHandle(1);
+    PhProcessProviderFlagsMask = 0;
+    CHECK(!PhpUpdateProcessControlFlowGuard(&item) && !PolicyQueries);
+    PhProcessProviderFlagsMask = PH_PROCESS_PROVIDER_FLAG_CFGUARD;
+    TestNativeVersion = WINDOWS_8;
+    CHECK(!PhpUpdateProcessControlFlowGuard(&item) && !PolicyQueries);
+
+    TestPolicyFlags = 1 | (1 << 3) | (1 << 4);
+    TestNativeVersion = WINDOWS_10;
+    CHECK(PhpUpdateProcessControlFlowGuard(&item) && PolicyQueries == 1);
+    CHECK(item.IsControlFlowGuardEnabled && !item.IsXfgEnabled && !item.IsXfgAuditEnabled);
+    TestNativeVersion = WINDOWS_11;
+    CHECK(PhpUpdateProcessControlFlowGuard(&item) && PolicyQueries == 2);
+    CHECK(item.IsControlFlowGuardEnabled && item.IsXfgEnabled && item.IsXfgAuditEnabled);
+    CHECK(!PhpUpdateProcessControlFlowGuard(&item) && PolicyQueries == 3);
+    TestNativeStatus = STATUS_ACCESS_DENIED;
+    TestPolicyFlags = 0;
+    CHECK(!PhpUpdateProcessControlFlowGuard(&item) && PolicyQueries == 4);
+    CHECK(item.IsControlFlowGuardEnabled && item.IsXfgEnabled && item.IsXfgAuditEnabled);
+    TestNativeStatus = STATUS_SUCCESS;
+    TestPolicyFlags = 1 << 4;
+    CHECK(PhpUpdateProcessControlFlowGuard(&item) && PolicyQueries == 5);
+    CHECK(!item.IsControlFlowGuardEnabled && !item.IsXfgEnabled && item.IsXfgAuditEnabled);
+}
+
 static VOID MonitoringFaultTests(VOID)
 {
     PH_PROCESS_ITEM item = { 0 };
@@ -784,7 +1210,10 @@ int __cdecl main(VOID)
     PhMoveReference(&path, PhCreateString(L"D:\\Apps\\Foobar2\\program.exe"));
     CHECK(!PhpFindApplicationInstall(path));
     PhDereferenceObject(path);
-    HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests(); TelemetryTests(); GpuCounterTests(); MonitoringFaultTests(); MiniTotalRankingTests();
+    HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests();
+    ProviderLifetimeTests(); NetworkEndpointTests(); ConnectionSnapshotTests(); SampleCacheTests();
+    TcpColumnTests(); GeoCacheTests(); EnergySampleTests(); TelemetryTests(); GpuCounterTests();
+    ThreadSnapshotTests(); PolicySnapshotTests(); MonitoringFaultTests(); MiniTotalRankingTests();
     PhInvalidateApplicationGroupCatalog(); PhDereferenceObject(TestNodes);
     PH_OBJECT_TYPE_INFORMATION info;
     PhGetObjectTypeInformation(TestProcessType, &info); CHECK(info.NumberOfObjects == 0);

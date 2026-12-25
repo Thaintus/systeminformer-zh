@@ -14,11 +14,11 @@ plugins/ExtendedServices/svcpnp.c,753,PhAddListViewGroup,localized-heading,"PhLo
 plugins/ExtendedTools/acpitable.c,273,PhAddListViewGroup,reviewed-acpi-heading,PhLocalizeString(Name),"acpi-inventory.csv traces fixed table descriptions and the display-only address-space/MADT getters. Dynamic group prefixes use lookup; actual table signatures, OEM strings, IDs, raw bytes and numeric values remain unchanged."
 plugins/ExtendedTools/firmware_cert.c,754,PhAddListViewGroup,localized-heading,PhGetString(groupText),groupText uses localized entry-count/not-present formats with the original firmware variable name.
 plugins/ExtendedTools/gpudetails.c,280,PhAddListViewGroup,raw-device-description,PhGetString(gpuAdapter->Description),Header is the driver-supplied adapter Description; do not translate device data.
-plugins/ExtendedTools/main.c,774,PhAddListViewGroup,technical-heading,"L""GPU""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
-plugins/ExtendedTools/main.c,793,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Disk I/O"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/main.c,832,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Network I/O"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/main.c,871,PhAddListViewGroup,technical-heading,"L""NPU""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
-plugins/ExtendedTools/main.c,892,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""GPU adapter"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/main.c,789,PhAddListViewGroup,technical-heading,"L""GPU""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
+plugins/ExtendedTools/main.c,800,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Disk I/O"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/main.c,821,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Network I/O"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/main.c,842,PhAddListViewGroup,technical-heading,"L""NPU""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
+plugins/ExtendedTools/main.c,855,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""GPU adapter"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 plugins/ExtendedTools/npudetails.c,282,PhAddListViewGroup,raw-device-description,PhGetString(gpuAdapter->Description),Header is the driver-supplied adapter Description; do not translate device data.
 plugins/ExtendedTools/objprp.c,305,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Driver information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 plugins/ExtendedTools/objprp.c,367,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Device information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.

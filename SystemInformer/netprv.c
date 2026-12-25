@@ -896,6 +896,59 @@ VOID PhFlushNetworkQueryData(
     }
 }
 
+// The provider is the sole writer. Matching items remain owned by the live
+// table until the next removal pass. A reused endpoint has a new create time.
+static PPH_LIST PhpMatchNetworkConnections(
+    _In_reads_(Count) PPH_NETWORK_CONNECTION Connections,
+    _In_ ULONG Count,
+    _Out_writes_(Count) PPH_NETWORK_ITEM *Matches
+    )
+{
+    PPH_LIST removed = NULL;
+
+    for (ULONG i = 0; i < Count; i++)
+    {
+        PPH_NETWORK_CONNECTION connection = &Connections[i];
+        PPH_NETWORK_ITEM item = PhpLookupNetworkItem(
+            connection->ProtocolType,
+            &connection->LocalEndpoint,
+            &connection->RemoteEndpoint,
+            connection->ProcessId
+            );
+
+        if (item && item->CreateTime.QuadPart == connection->CreateTime.QuadPart)
+        {
+            item->PresentInSnapshot = TRUE;
+            Matches[i] = item;
+        }
+        else
+        {
+            Matches[i] = NULL;
+        }
+    }
+
+    for (ULONG i = 0; i < PH_HASH_SET_SIZE(PhNetworkHashSet); i++)
+    {
+        for (PPH_HASH_ENTRY entry = PhNetworkHashSet[i]; entry; entry = entry->Next)
+        {
+            PPH_NETWORK_ITEM item = CONTAINING_RECORD(entry, PH_NETWORK_ITEM, HashEntry);
+
+            if (item->PresentInSnapshot)
+            {
+                item->PresentInSnapshot = FALSE;
+                continue;
+            }
+
+            if (!removed)
+                removed = PhCreateList(2);
+
+            PhAddItemList(removed, item);
+        }
+    }
+
+    return removed;
+}
+
 /**
  * Updates the network provider.
  *
@@ -909,6 +962,7 @@ VOID PhNetworkProviderUpdate(
     static ULONG runCount = 0;
     PH_PROVIDER_UPDATED_EVENT updatedEvent;
     ULONG elapsedMilliseconds;
+    PPH_NETWORK_ITEM *matches = NULL;
     PPH_NETWORK_CONNECTION connections;
     ULONG numberOfConnections;
     ULONG i;
@@ -921,83 +975,16 @@ VOID PhNetworkProviderUpdate(
         return;
     }
 
-    // This provider is the only writer. Index the snapshot before taking the shared lock.
     if (PhNetworkHashSetCount)
     {
-        PPH_LIST connectionsToRemove = NULL;
-        ULONG bucketCount = PhRoundUpToPowerOfTwo(max(numberOfConnections, 1));
-        PPH_HASH_ENTRY *buckets = PhCreateHashSet(bucketCount);
-        PPH_HASH_ENTRY entries = numberOfConnections ? PhAllocate(sizeof(PH_HASH_ENTRY) * numberOfConnections) : NULL;
-        PPH_HASH_ENTRY entry;
-#ifdef DEBUG
-        BOOLEAN checked = FALSE;
-#endif
+        PPH_LIST connectionsToRemove;
 
-        for (i = 0; i < numberOfConnections; i++)
-        {
-            PPH_NETWORK_CONNECTION connection = &connections[i];
-            ULONG hash = PhpHashNetworkKey(connection->ProtocolType, &connection->LocalEndpoint,
-                &connection->RemoteEndpoint, connection->ProcessId);
-
-            PhAddEntryHashSet(buckets, bucketCount, &entries[i], hash);
-        }
+        if (numberOfConnections)
+            matches = PhAllocate(sizeof(PPH_NETWORK_ITEM) * numberOfConnections);
 
         PhAcquireQueuedLockShared(&PhNetworkHashSetLock);
-
-        for (i = 0; i < PH_HASH_SET_SIZE(PhNetworkHashSet); i++)
-        {
-            for (entry = PhNetworkHashSet[i]; entry; entry = entry->Next)
-            {
-                PPH_NETWORK_ITEM networkItem = CONTAINING_RECORD(entry, PH_NETWORK_ITEM, HashEntry);
-                PPH_HASH_ENTRY candidate = PhFindEntryHashSet(buckets, bucketCount, entry->Hash);
-
-                for (; candidate; candidate = candidate->Next)
-                {
-                    PPH_NETWORK_CONNECTION connection = &connections[candidate - entries];
-
-                    // Endpoints can be reused between snapshots. Match creation time as well.
-                    if (candidate->Hash == entry->Hash &&
-                        networkItem->CreateTime.QuadPart == connection->CreateTime.QuadPart &&
-                        PhpMatchesNetworkItem(networkItem, connection->ProtocolType, &connection->LocalEndpoint,
-                            &connection->RemoteEndpoint, connection->ProcessId))
-                    {
-                        break;
-                    }
-                }
-
-#ifdef DEBUG
-                // Check one lookup per snapshot against the original linear scan.
-                if (!checked)
-                {
-                    ULONG j;
-
-                    for (j = 0; j < numberOfConnections; j++)
-                    {
-                        if (networkItem->CreateTime.QuadPart == connections[j].CreateTime.QuadPart &&
-                            PhpMatchesNetworkItem(networkItem, connections[j].ProtocolType, &connections[j].LocalEndpoint,
-                                &connections[j].RemoteEndpoint, connections[j].ProcessId))
-                            break;
-                    }
-
-                    assert((candidate != NULL) == (j != numberOfConnections));
-                    checked = TRUE;
-                }
-#endif
-                if (!candidate)
-                {
-                    if (!connectionsToRemove)
-                        connectionsToRemove = PhCreateList(2);
-
-                    PhAddItemList(connectionsToRemove, networkItem);
-                }
-            }
-        }
-
+        connectionsToRemove = PhpMatchNetworkConnections(connections, numberOfConnections, matches);
         PhReleaseQueuedLockShared(&PhNetworkHashSetLock);
-
-        if (entries)
-            PhFree(entries);
-        PhFree(buckets);
 
         if (connectionsToRemove)
         {
@@ -1025,15 +1012,18 @@ VOID PhNetworkProviderUpdate(
     for (i = 0; i < numberOfConnections; i++)
     {
         PPH_NETWORK_CONNECTION connection = &connections[i];
-        PPH_NETWORK_ITEM networkItem;
+        PPH_NETWORK_ITEM networkItem = matches ? matches[i] : NULL;
 
-        // Try to find the connection in our hash set.
-        networkItem = PhReferenceNetworkItem(
-            connection->ProtocolType,
-            &connection->LocalEndpoint,
-            &connection->RemoteEndpoint,
-            connection->ProcessId
-            );
+        // A previous row in this snapshot may already have added this key.
+        if (!networkItem)
+        {
+            networkItem = PhpLookupNetworkItem(
+                connection->ProtocolType,
+                &connection->LocalEndpoint,
+                &connection->RemoteEndpoint,
+                connection->ProcessId
+                );
+        }
 
         if (!networkItem)
         {
@@ -1295,11 +1285,11 @@ VOID PhNetworkProviderUpdate(
                 // Raise the network item modified event.
                 PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackNetworkProviderModifiedEvent), networkItem);
             }
-
-            PhDereferenceObject(networkItem);
         }
     }
 
+    if (matches)
+        PhFree(matches);
     PhFree(connections);
 
     elapsedMilliseconds = PhGetProviderElapsedMilliseconds(&PhMwpNetworkProviderRegistration);

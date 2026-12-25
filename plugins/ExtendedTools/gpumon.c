@@ -55,13 +55,6 @@ PH_CIRCULAR_BUFFER_FLOAT EtGpuPowerUsageHistory;
 PH_CIRCULAR_BUFFER_FLOAT EtGpuTemperatureHistory;
 PH_CIRCULAR_BUFFER_ULONG64 EtGpuFanRpmHistory;
 
-#define ET_UPDATE_PROCESS_STATISTICS_MINMAX(Minimum, Maximum, Difference, Value) \
-    if ((Value) != 0 && ((Minimum) == 0 || (Value) < (Minimum))) \
-        (Minimum) = (Value); \
-    if ((Value) != 0 && ((Maximum) == 0 || (Value) > (Maximum))) \
-        (Maximum) = (Value); \
-    (Difference) = (Maximum) - (Minimum);
-
 /**
  * Initializes GPU monitoring functionality, allocating history buffers
  * and registering necessary callbacks if monitoring is supported.
@@ -1279,10 +1272,10 @@ VOID NTAPI EtGpuProcessesUpdatedCallback(
 
         if (runCount != 0)
         {
-            ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->GpuDedicatedUsageMin, block->GpuDedicatedUsageMax, block->GpuDedicatedUsageDiff, block->GpuDedicatedUsage);
-            ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->GpuSharedUsageMin, block->GpuSharedUsageMax, block->GpuSharedUsageDiff, block->GpuSharedUsage);
-            ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->GpuCommitUsageMin, block->GpuCommitUsageMax, block->GpuCommitUsageDiff, block->GpuCommitUsage);
-            ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->GpuTotalUsageMin, block->GpuTotalUsageMax, block->GpuTotalUsageDiff, block->GpuDedicatedUsage + block->GpuSharedUsage + block->GpuCommitUsage);
+            EtUpdateStatisticsRange(&block->GpuDedicatedUsageRange, block->GpuDedicatedUsage);
+            EtUpdateStatisticsRange(&block->GpuSharedUsageRange, block->GpuSharedUsage);
+            EtUpdateStatisticsRange(&block->GpuCommitUsageRange, block->GpuCommitUsage);
+            EtUpdateStatisticsRange(&block->GpuTotalUsageRange, block->GpuDedicatedUsage + block->GpuSharedUsage + block->GpuCommitUsage);
         }
 
         if (maxNodeValue < block->GpuNodeUtilization)

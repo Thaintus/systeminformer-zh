@@ -54,7 +54,8 @@ typedef D3DKMT_HANDLE* PD3DKMT_HANDLE;
 #define PH_RECORD_MAX_USAGE 1
 
 EXTERN_C PPH_PLUGIN PluginInstance;
-EXTERN_C LIST_ENTRY EtProcessBlockListHead;
+EXTERN_C LIST_ENTRY EtProcessNodeListHead; // UI thread
+EXTERN_C LIST_ENTRY EtProcessBlockListHead; // process provider thread
 EXTERN_C LIST_ENTRY EtNetworkBlockListHead;
 EXTERN_C HWND ProcessTreeNewHandle;
 EXTERN_C HWND NetworkTreeNewHandle;
@@ -231,13 +232,6 @@ NTSTATUS CallGetProcessUnloadedDlls(
     _Out_ PPH_BYTES *UnloadedDlls
     );
 
-#define ET_UPDATE_PROCESS_STATISTICS_MINMAX(Minimum, Maximum, Difference, Value) \
-    if ((Value) != 0 && ((Minimum) == 0 || (Value) < (Minimum))) \
-        (Minimum) = (Value); \
-    if ((Value) != 0 && ((Maximum) == 0 || (Value) > (Maximum))) \
-        (Maximum) = (Value); \
-    (Difference) = (Maximum) - (Minimum);
-
 // Disk item
 
 #define HISTORY_SIZE 60
@@ -391,16 +385,6 @@ typedef struct _ET_DISK_NODE
 #define ETNETNC_TOTALRATE 14
 #define ETNETNC_MAXIMUM 14
 
-typedef enum _ET_PROCESS_STATISTICS_CATEGORY
-{
-    ET_PROCESS_STATISTICS_CATEGORY_GPU,
-    ET_PROCESS_STATISTICS_CATEGORY_DISK,
-    ET_PROCESS_STATISTICS_CATEGORY_NETWORK,
-    ET_PROCESS_STATISTICS_CATEGORY_NPU,
-    ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER,
-    ET_PROCESS_STATISTICS_CATEGORY_MAX
-} ET_PROCESS_STATISTICS_CATEGORY;
-
 typedef enum _ET_PROCESS_STATISTICS_INDEX
 {
     ET_PROCESS_STATISTICS_INDEX_GPUTOTALDEDICATED,
@@ -439,9 +423,7 @@ typedef enum _ET_PROCESS_STATISTICS_INDEX
     ET_PROCESS_STATISTICS_INDEX_GPUDMAALLOCLIST,
     ET_PROCESS_STATISTICS_INDEX_GPUDMAPATCHLIST,
     ET_PROCESS_STATISTICS_INDEX_GPUINTERFERENCE,
-    ET_PROCESS_STATISTICS_INDEX_GPUVIDPNSOURCES,
-
-    ET_PROCESS_STATISTICS_INDEX_MAX
+    ET_PROCESS_STATISTICS_INDEX_GPUVIDPNSOURCES
 } ET_PROCESS_STATISTICS_INDEX;
 
 #define ET_PROCESS_STATISTICS_PARAM(Index) ((ULONG)(0x40000000ul | (ULONG)(Index)))
@@ -460,14 +442,45 @@ typedef enum _ET_FIREWALL_STATUS
 
 // Object extensions
 
+typedef struct _ET_STATISTICS_RANGE
+{
+    ULONG64 Minimum;
+    ULONG64 Maximum;
+} ET_STATISTICS_RANGE, *PET_STATISTICS_RANGE;
+
+FORCEINLINE VOID EtUpdateStatisticsRange(
+    _Inout_ PET_STATISTICS_RANGE Range,
+    _In_ ULONG64 Value
+    )
+{
+    // Zero samples do not contribute to the displayed minimum.
+    if (!Value)
+        return;
+
+    if (Value > Range->Maximum)
+        Range->Maximum = Value;
+    if (!Range->Minimum || Value < Range->Minimum)
+        Range->Minimum = Value;
+}
+
+typedef struct _ET_GPU_COLUMN_TEXT
+{
+    PWSTR Buffer;
+    UCHAR Length;
+    BOOLEAN Valid;
+} ET_GPU_COLUMN_TEXT, *PET_GPU_COLUMN_TEXT;
+
+C_ASSERT(ETPRTNC_MAXIMUM < 64);
+C_ASSERT(ETNETNC_MAXIMUM < 32);
+
 typedef struct _ET_PROCESS_BLOCK
 {
     LIST_ENTRY ListEntry;
     PPH_PROCESS_ITEM ProcessItem;
+    LIST_ENTRY NodeListEntry;
     PPH_PROCESS_NODE ProcessNode;
 
     BOOLEAN HaveDiskSample;
-    BOOLEAN HaveNetworkSample;
 
     // Disk/Network
 
@@ -502,34 +515,33 @@ typedef struct _ET_PROCESS_BLOCK
     PH_UINT64_DELTA NetworkSendDelta;
     PH_UINT64_DELTA NetworkSendRawDelta;
 
-    ULONG64 DiskReadCountMin; ULONG64 DiskReadCountMax; ULONG64 DiskReadCountDiff;
-    ULONG64 DiskReadRawMin; ULONG64 DiskReadRawMax; ULONG64 DiskReadRawDiff;
-    ULONG64 DiskReadRawDeltaMin; ULONG64 DiskReadRawDeltaMax; ULONG64 DiskReadRawDeltaDiff;
-    ULONG64 DiskWriteCountMin; ULONG64 DiskWriteCountMax; ULONG64 DiskWriteCountDiff;
-    ULONG64 DiskWriteRawMin; ULONG64 DiskWriteRawMax; ULONG64 DiskWriteRawDiff;
-    ULONG64 DiskWriteRawDeltaMin; ULONG64 DiskWriteRawDeltaMax; ULONG64 DiskWriteRawDeltaDiff;
-    ULONG64 DiskTotalCountMin; ULONG64 DiskTotalCountMax; ULONG64 DiskTotalCountDiff;
-    ULONG64 DiskTotalRawMin; ULONG64 DiskTotalRawMax; ULONG64 DiskTotalRawDiff;
-    ULONG64 DiskTotalRawDeltaMin; ULONG64 DiskTotalRawDeltaMax; ULONG64 DiskTotalRawDeltaDiff;
+    ET_STATISTICS_RANGE DiskReadCountRange;
+    ET_STATISTICS_RANGE DiskReadRawRange;
+    ET_STATISTICS_RANGE DiskReadRawDeltaRange;
+    ET_STATISTICS_RANGE DiskWriteCountRange;
+    ET_STATISTICS_RANGE DiskWriteRawRange;
+    ET_STATISTICS_RANGE DiskWriteRawDeltaRange;
+    ET_STATISTICS_RANGE DiskTotalCountRange;
+    ET_STATISTICS_RANGE DiskTotalRawRange;
+    ET_STATISTICS_RANGE DiskTotalRawDeltaRange;
 
-    ULONG64 NetworkReceiveCountMin; ULONG64 NetworkReceiveCountMax; ULONG64 NetworkReceiveCountDiff;
-    ULONG64 NetworkReceiveRawMin; ULONG64 NetworkReceiveRawMax; ULONG64 NetworkReceiveRawDiff;
-    ULONG64 NetworkReceiveRawDeltaMin; ULONG64 NetworkReceiveRawDeltaMax; ULONG64 NetworkReceiveRawDeltaDiff;
-    ULONG64 NetworkSendCountMin; ULONG64 NetworkSendCountMax; ULONG64 NetworkSendCountDiff;
-    ULONG64 NetworkSendRawMin; ULONG64 NetworkSendRawMax; ULONG64 NetworkSendRawDiff;
-    ULONG64 NetworkSendRawDeltaMin; ULONG64 NetworkSendRawDeltaMax; ULONG64 NetworkSendRawDeltaDiff;
-    ULONG64 NetworkTotalCountMin; ULONG64 NetworkTotalCountMax; ULONG64 NetworkTotalCountDiff;
-    ULONG64 NetworkTotalRawMin; ULONG64 NetworkTotalRawMax; ULONG64 NetworkTotalRawDiff;
-    ULONG64 NetworkTotalRawDeltaMin; ULONG64 NetworkTotalRawDeltaMax; ULONG64 NetworkTotalRawDeltaDiff;
+    ET_STATISTICS_RANGE NetworkReceiveCountRange;
+    ET_STATISTICS_RANGE NetworkReceiveRawRange;
+    ET_STATISTICS_RANGE NetworkReceiveRawDeltaRange;
+    ET_STATISTICS_RANGE NetworkSendCountRange;
+    ET_STATISTICS_RANGE NetworkSendRawRange;
+    ET_STATISTICS_RANGE NetworkSendRawDeltaRange;
+    ET_STATISTICS_RANGE NetworkTotalCountRange;
+    ET_STATISTICS_RANGE NetworkTotalRawRange;
+    ET_STATISTICS_RANGE NetworkTotalRawDeltaRange;
 
     // GPU
 
     PH_UINT64_DELTA GpuRunningTimeDelta;
     PPH_UINT64_DELTA GpuNodesRunningTimeDelta;
     PFLOAT GpuNodesUtilization;
-    PBOOLEAN GpuNodesTextCacheValid;
-    PSIZE_T GpuNodesTextCacheLength;
-    PWCHAR GpuNodesTextCache;
+    PET_GPU_COLUMN_TEXT GpuNodesTextCache;
+    ULONG GpuTextColumnCount;
     //PPH_CIRCULAR_BUFFER_FLOAT GpuTotalNodesHistory;
 
     FLOAT GpuCurrentUsage;
@@ -547,10 +559,10 @@ typedef struct _ET_PROCESS_BLOCK
     ULONG64 GpuCommitUsage;
     ULONG64 GpuDedicatedCommitted;
     ULONG64 GpuSharedCommitted;
-    ULONG64 GpuDedicatedUsageMin; ULONG64 GpuDedicatedUsageMax; ULONG64 GpuDedicatedUsageDiff;
-    ULONG64 GpuSharedUsageMin; ULONG64 GpuSharedUsageMax; ULONG64 GpuSharedUsageDiff;
-    ULONG64 GpuCommitUsageMin; ULONG64 GpuCommitUsageMax; ULONG64 GpuCommitUsageDiff;
-    ULONG64 GpuTotalUsageMin; ULONG64 GpuTotalUsageMax; ULONG64 GpuTotalUsageDiff;
+    ET_STATISTICS_RANGE GpuDedicatedUsageRange;
+    ET_STATISTICS_RANGE GpuSharedUsageRange;
+    ET_STATISTICS_RANGE GpuCommitUsageRange;
+    ET_STATISTICS_RANGE GpuTotalUsageRange;
 
     // GPU PROCESS_ADAPTER diagnostics (populated only when EtGpuAdapterStatsEnabled)
     ULONG GpuVirtualMemoryUsage;
@@ -609,13 +621,10 @@ typedef struct _ET_PROCESS_BLOCK
     PH_UINT64_DELTA FirewallAllowDelta;
     PH_UINT64_DELTA FirewallBlockDelta;
 
-    ULONG ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_MAX + 1];
-    ULONG ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_MAX + 1];
-
     PH_QUEUED_LOCK TextCacheLock;
+    ULONG64 TextCacheValid;
     BOOLEAN GroupingTextCacheMode;
-    BOOLEAN TextCacheValid[ETPRTNC_MAXIMUM + 1];
-    SIZE_T TextCacheLength[ETPRTNC_MAXIMUM + 1];
+    UCHAR TextCacheLength[ETPRTNC_MAXIMUM + 1];
     PWSTR TextCache[ETPRTNC_MAXIMUM + 1];
 } ET_PROCESS_BLOCK, *PET_PROCESS_BLOCK;
 
@@ -630,17 +639,10 @@ typedef struct _ET_NETWORK_BLOCK
     ULONG64 ReceiveRaw;
     ULONG64 SendRaw;
 
-    union
-    {
-        struct
-        {
-            PH_UINT64_DELTA ReceiveDelta;
-            PH_UINT64_DELTA ReceiveRawDelta;
-            PH_UINT64_DELTA SendDelta;
-            PH_UINT64_DELTA SendRawDelta;
-        };
-        PH_UINT64_DELTA Deltas[4];
-    };
+    PH_UINT64_DELTA ReceiveDelta;
+    PH_UINT64_DELTA ReceiveRawDelta;
+    PH_UINT64_DELTA SendDelta;
+    PH_UINT64_DELTA SendRawDelta;
 
     ET_FIREWALL_STATUS FirewallStatus;
 
@@ -656,8 +658,8 @@ typedef struct _ET_NETWORK_BLOCK
     };
 
     PH_QUEUED_LOCK TextCacheLock;
-    SIZE_T TextCacheLength[ETNETNC_MAXIMUM + 1];
-    BOOLEAN TextCacheValid[ETNETNC_MAXIMUM + 1];
+    ULONG TextCacheValid;
+    UCHAR TextCacheLength[ETNETNC_MAXIMUM + 1];
     PWSTR TextCache[ETNETNC_MAXIMUM + 1];
 } ET_NETWORK_BLOCK, *PET_NETWORK_BLOCK;
 
@@ -674,6 +676,12 @@ PET_NETWORK_BLOCK EtGetNetworkBlock(
 // etwstat
 
 // utils
+
+UCHAR EtFormatCellText(
+    _In_reads_(Count) PPH_FORMAT Format,
+    _In_ ULONG Count,
+    _Inout_ PWSTR *Buffer
+    );
 
 VOID EtFormatToBuffer(
     _In_reads_(Count) PPH_FORMAT Format,
@@ -1017,9 +1025,10 @@ FORCEINLINE VOID EtInvalidateProcessTextCache(
     _Inout_ PET_PROCESS_BLOCK Block
     )
 {
-    memset(Block->TextCacheValid, 0, sizeof(Block->TextCacheValid));
-    if (Block->GpuNodesTextCacheValid)
-        memset(Block->GpuNodesTextCacheValid, 0, sizeof(BOOLEAN) * (EtGetGpuAdapterCount() + EtGpuTotalNodeCount));
+    Block->TextCacheValid = 0;
+
+    for (ULONG i = 0; i < Block->GpuTextColumnCount; i++)
+        Block->GpuNodesTextCache[i].Valid = FALSE;
 }
 
 ULONG EtGetGpuAdapterIndexFromNodeIndex(

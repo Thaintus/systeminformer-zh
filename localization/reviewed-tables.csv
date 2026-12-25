@@ -444,12 +444,12 @@ plugins/ExtendedNotifications/main.c,95,plugin.DisplayName,connected-at-display,
 plugins/ExtendedNotifications/main.c,96,plugin.Description,connected-at-display,Filters notifications.,筛选通知。
 plugins/ExtendedServices/main.c,592,plugin.DisplayName,connected-at-display,Extended Services,扩展服务
 plugins/ExtendedServices/main.c,593,plugin.Description,connected-at-display,Extends service management capabilities.,扩展服务管理功能。
-plugins/ExtendedTools/main.c,1733,plugin.DisplayName,connected-at-display,Extended Tools,扩展工具
-plugins/ExtendedTools/main.c,1734,plugin.Description,connected-at-display,"Extended functionality for Windows 7 and above, including ETW, GPU, Disk and Firewall monitoring tabs.",提供 Windows 7 及以上版本的扩展功能，包括 ETW、GPU、磁盘和防火墙监控页面。
+plugins/ExtendedTools/main.c,1394,plugin.DisplayName,connected-at-display,Extended Tools,扩展工具
+plugins/ExtendedTools/main.c,1395,plugin.Description,connected-at-display,"Extended functionality for Windows 7 and above, including ETW, GPU, Disk and Firewall monitoring tabs.",提供 Windows 7 及以上版本的扩展功能，包括 ETW、GPU、磁盘和防火墙监控页面。
 plugins/HardwareDevices/main.c,880,plugin.DisplayName,connected-at-display,Hardware Devices,硬件设备
 plugins/HardwareDevices/main.c,881,plugin.Description,connected-at-display,Plugin for monitoring hardware devices like Disk drives and Network adapters via the System Information window.,通过系统信息窗口监控磁盘驱动器、网络适配器等硬件设备。
-plugins/NetworkTools/main.c,1089,plugin.DisplayName,connected-at-display,Network Tools,网络工具
-plugins/NetworkTools/main.c,1090,plugin.Description,connected-at-display,"Provides ping, traceroute and whois for network connections.",为网络连接提供 Ping、路由跟踪和 Whois 功能。
+plugins/NetworkTools/main.c,1088,plugin.DisplayName,connected-at-display,Network Tools,网络工具
+plugins/NetworkTools/main.c,1089,plugin.Description,connected-at-display,"Provides ping, traceroute and whois for network connections.",为网络连接提供 Ping、路由跟踪和 Whois 功能。
 plugins/OnlineChecks/main.c,1265,plugin.DisplayName,connected-at-display,Online Checks,在线检查
 plugins/OnlineChecks/main.c,1266,plugin.Description,connected-at-display,Allows files to be checked with online services.,使用在线服务检查文件。
 plugins/ToolStatus/main.c,1995,plugin.DisplayName,connected-at-display,Toolbar and Status Bar,工具栏和状态栏

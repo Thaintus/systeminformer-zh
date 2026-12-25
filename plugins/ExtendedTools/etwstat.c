@@ -47,6 +47,7 @@ VOID EtpUpdateProcessInformation(
 BOOLEAN EtDiskCountersEnabled = FALSE;
 static PH_CALLBACK_REGISTRATION EtpProcessesUpdatedCallbackRegistration;
 static PH_CALLBACK_REGISTRATION EtpNetworkItemsUpdatedCallbackRegistration;
+static typeof(&PhGetProcessProviderSnapshot) EtpGetProcessProviderSnapshot = NULL;
 static PPH_HASHTABLE EtpThreadProcessTable = NULL;
 static PH_QUEUED_LOCK EtpThreadProcessTableLock = PH_QUEUED_LOCK_INIT;
 
@@ -107,6 +108,10 @@ VOID EtEtwStatisticsInitialization(
     }
 
     EtEtwMonitorInitialization();
+
+    // Older hosts only offer an owned copy.
+    if (EtEtwEnabled)
+        EtpGetProcessProviderSnapshot = PhGetProcedureAddressT(GetModuleHandleW(NULL), PhGetProcessProviderSnapshot);
 
     PhRegisterCallback(
         PhGetGeneralCallback(GeneralCallbackProcessProviderUpdatedEvent),
@@ -188,8 +193,8 @@ BOOLEAN EtLookupProcessIoStatistics(
     Statistics->NetworkReceiveCountDelta = block->NetworkReceiveDelta.Delta;
     Statistics->NetworkSendCountDelta = block->NetworkSendDelta.Delta;
 
-    Statistics->DiskTotalBytesDeltaPeak = block->DiskTotalRawDeltaMax;
-    Statistics->NetworkTotalBytesDeltaPeak = block->NetworkTotalRawDeltaMax;
+    Statistics->DiskTotalBytesDeltaPeak = block->DiskTotalRawDeltaRange.Maximum;
+    Statistics->NetworkTotalBytesDeltaPeak = block->NetworkTotalRawDeltaRange.Maximum;
 
     PhDereferenceObject(processItem);
 
@@ -239,124 +244,38 @@ VOID EtProcessDiskEvent(
     }
 }
 
-PPH_NETWORK_ITEM EtpReferenceNetworkItem(
+static PPH_NETWORK_ITEM EtpReferenceNetworkItem(
     _In_ PET_ETW_NETWORK_EVENT Event
     )
 {
+    static PH_IP_ENDPOINT emptyEndpoint = { 0 };
+    PPH_IP_ENDPOINT remoteEndpoint;
     PPH_NETWORK_ITEM networkItem;
-    PPH_NETWORK_ITEM *networkItems;
-    ULONG numberOfNetworkItems;
-    ULONG bestScore;
-    ULONG bestCount;
-    ULONG i;
+    PH_IP_ENDPOINT wildcard = { 0 };
 
-    // Keep the normal exact lookup fast. The fallback below is only needed when
-    // ETW and the network provider disagree about the local address representation.
+    // UDP inventory records have no peer, even when an event supplies one.
+    remoteEndpoint = FlagOn(Event->ProtocolType, PH_PROTOCOL_TYPE_UDP) ?
+        &emptyEndpoint : &Event->RemoteEndpoint;
     networkItem = PhReferenceNetworkItem(
         Event->ProtocolType,
         &Event->LocalEndpoint,
-        &Event->RemoteEndpoint,
+        remoteEndpoint,
         Event->ClientId.UniqueProcess
         );
 
-    if (networkItem)
+    if (networkItem || PhIsNullIpAddress(&Event->LocalEndpoint.Address))
         return networkItem;
 
-    networkItems = NULL;
-    numberOfNetworkItems = 0;
-    PhEnumNetworkItemsByProcessId(
-        Event->ClientId.UniqueProcess,
-        &networkItems,
-        &numberOfNetworkItems
+    // The only other matching key is a wildcard bind in the same address family.
+    wildcard.Address.Type = Event->LocalEndpoint.Address.Type;
+    wildcard.Port = Event->LocalEndpoint.Port;
+
+    return PhReferenceNetworkItem(
+        Event->ProtocolType,
+        &wildcard,
+        remoteEndpoint,
+        Event->ClientId.UniqueProcess
         );
-
-    if (!networkItems)
-        return NULL;
-
-    bestScore = 0;
-    bestCount = 0;
-    networkItem = NULL;
-
-    for (i = 0; i < numberOfNetworkItems; i++)
-    {
-        PPH_NETWORK_ITEM candidate = networkItems[i];
-        ULONG score = 0;
-
-        if (candidate->ProtocolType != Event->ProtocolType)
-            goto Continue;
-
-        if (candidate->LocalEndpoint.Port != Event->LocalEndpoint.Port)
-            goto Continue;
-
-        if (FlagOn(Event->ProtocolType, PH_PROTOCOL_TYPE_UDP))
-        {
-            // UDP tables do not expose a remote endpoint. Do not use the ETW
-            // peer endpoint to distinguish sockets, but require the inventory
-            // record to have the expected unconnected-UDP shape.
-            if (candidate->RemoteEndpoint.Address.Type != PH_NETWORK_TYPE_NONE ||
-                candidate->RemoteEndpoint.Port != 0)
-            {
-                goto Continue;
-            }
-        }
-        else
-        {
-            if (!PhEqualIpEndpoint(&candidate->RemoteEndpoint, &Event->RemoteEndpoint))
-                goto Continue;
-        }
-
-        if (candidate->LocalEndpoint.Address.Type != Event->LocalEndpoint.Address.Type)
-            goto Continue;
-
-        if (PhEqualIpAddress(
-            &candidate->LocalEndpoint.Address,
-            &Event->LocalEndpoint.Address
-            ))
-        {
-            score = 2;
-        }
-        else if (PhIsNullIpAddress(&candidate->LocalEndpoint.Address))
-        {
-            score = 1;
-        }
-        else
-        {
-            goto Continue;
-        }
-
-        if (score > bestScore)
-        {
-            if (networkItem)
-                PhDereferenceObject(networkItem);
-
-            networkItem = candidate;
-            bestScore = score;
-            bestCount = 1;
-            continue;
-        }
-
-        if (score == bestScore)
-        {
-            bestCount++;
-            PhDereferenceObject(candidate);
-            continue;
-        }
-
-Continue:
-        PhDereferenceObject(candidate);
-    }
-
-    PhFree(networkItems);
-
-    if (bestCount != 1)
-    {
-        if (networkItem)
-            PhDereferenceObject(networkItem);
-
-        return NULL;
-    }
-
-    return networkItem;
 }
 
 /**
@@ -542,25 +461,25 @@ VOID NTAPI EtEtwProcessesUpdatedCallback(
             block->HaveDiskSample = TRUE;
         }
 
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskReadCountMin, block->DiskReadCountMax, block->DiskReadCountDiff, block->DiskReadCount);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskReadRawMin, block->DiskReadRawMax, block->DiskReadRawDiff, block->DiskReadRawDelta.Value);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskReadRawDeltaMin, block->DiskReadRawDeltaMax, block->DiskReadRawDeltaDiff, block->DiskReadRawDelta.Delta);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskWriteCountMin, block->DiskWriteCountMax, block->DiskWriteCountDiff, block->DiskWriteCount);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskWriteRawMin, block->DiskWriteRawMax, block->DiskWriteRawDiff, block->DiskWriteRawDelta.Value);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskWriteRawDeltaMin, block->DiskWriteRawDeltaMax, block->DiskWriteRawDeltaDiff, block->DiskWriteRawDelta.Delta);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskTotalCountMin, block->DiskTotalCountMax, block->DiskTotalCountDiff, block->DiskReadCount + block->DiskWriteCount);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskTotalRawMin, block->DiskTotalRawMax, block->DiskTotalRawDiff, block->DiskReadRawDelta.Value + block->DiskWriteRawDelta.Value);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->DiskTotalRawDeltaMin, block->DiskTotalRawDeltaMax, block->DiskTotalRawDeltaDiff, block->DiskReadRawDelta.Delta + block->DiskWriteRawDelta.Delta);
+        EtUpdateStatisticsRange(&block->DiskReadCountRange, block->DiskReadCount);
+        EtUpdateStatisticsRange(&block->DiskReadRawRange, block->DiskReadRawDelta.Value);
+        EtUpdateStatisticsRange(&block->DiskReadRawDeltaRange, block->DiskReadRawDelta.Delta);
+        EtUpdateStatisticsRange(&block->DiskWriteCountRange, block->DiskWriteCount);
+        EtUpdateStatisticsRange(&block->DiskWriteRawRange, block->DiskWriteRawDelta.Value);
+        EtUpdateStatisticsRange(&block->DiskWriteRawDeltaRange, block->DiskWriteRawDelta.Delta);
+        EtUpdateStatisticsRange(&block->DiskTotalCountRange, block->DiskReadCount + block->DiskWriteCount);
+        EtUpdateStatisticsRange(&block->DiskTotalRawRange, block->DiskReadRawDelta.Value + block->DiskWriteRawDelta.Value);
+        EtUpdateStatisticsRange(&block->DiskTotalRawDeltaRange, block->DiskReadRawDelta.Delta + block->DiskWriteRawDelta.Delta);
 
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkReceiveCountMin, block->NetworkReceiveCountMax, block->NetworkReceiveCountDiff, block->NetworkReceiveCount);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkReceiveRawMin, block->NetworkReceiveRawMax, block->NetworkReceiveRawDiff, block->NetworkReceiveRawDelta.Value);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkReceiveRawDeltaMin, block->NetworkReceiveRawDeltaMax, block->NetworkReceiveRawDeltaDiff, block->NetworkReceiveRawDelta.Delta);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkSendCountMin, block->NetworkSendCountMax, block->NetworkSendCountDiff, block->NetworkSendCount);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkSendRawMin, block->NetworkSendRawMax, block->NetworkSendRawDiff, block->NetworkSendRawDelta.Value);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkSendRawDeltaMin, block->NetworkSendRawDeltaMax, block->NetworkSendRawDeltaDiff, block->NetworkSendRawDelta.Delta);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkTotalCountMin, block->NetworkTotalCountMax, block->NetworkTotalCountDiff, block->NetworkReceiveCount + block->NetworkSendCount);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkTotalRawMin, block->NetworkTotalRawMax, block->NetworkTotalRawDiff, block->NetworkReceiveRawDelta.Value + block->NetworkSendRawDelta.Value);
-        ET_UPDATE_PROCESS_STATISTICS_MINMAX(block->NetworkTotalRawDeltaMin, block->NetworkTotalRawDeltaMax, block->NetworkTotalRawDeltaDiff, block->NetworkReceiveRawDelta.Delta + block->NetworkSendRawDelta.Delta);
+        EtUpdateStatisticsRange(&block->NetworkReceiveCountRange, block->NetworkReceiveCount);
+        EtUpdateStatisticsRange(&block->NetworkReceiveRawRange, block->NetworkReceiveRawDelta.Value);
+        EtUpdateStatisticsRange(&block->NetworkReceiveRawDeltaRange, block->NetworkReceiveRawDelta.Delta);
+        EtUpdateStatisticsRange(&block->NetworkSendCountRange, block->NetworkSendCount);
+        EtUpdateStatisticsRange(&block->NetworkSendRawRange, block->NetworkSendRawDelta.Value);
+        EtUpdateStatisticsRange(&block->NetworkSendRawDeltaRange, block->NetworkSendRawDelta.Delta);
+        EtUpdateStatisticsRange(&block->NetworkTotalCountRange, block->NetworkReceiveCount + block->NetworkSendCount);
+        EtUpdateStatisticsRange(&block->NetworkTotalRawRange, block->NetworkReceiveRawDelta.Value + block->NetworkSendRawDelta.Value);
+        EtUpdateStatisticsRange(&block->NetworkTotalRawDeltaRange, block->NetworkReceiveRawDelta.Delta + block->NetworkSendRawDelta.Delta);
 
         if (maxDiskValue < block->DiskReadRawDelta.Delta + block->DiskWriteRawDelta.Delta)
         {
@@ -645,7 +564,6 @@ VOID NTAPI EtEtwNetworkItemsUpdatedCallback(
     _In_opt_ PVOID Context
     )
 {
-    PPH_PROVIDER_UPDATED_EVENT updateEvent = Parameter;
     PLIST_ENTRY listEntry;
 
     // ETW is flushed in the processes-updated callback above. This may cause us the network
@@ -659,11 +577,8 @@ VOID NTAPI EtEtwNetworkItemsUpdatedCallback(
     while (listEntry != &EtNetworkBlockListHead)
     {
         PET_NETWORK_BLOCK block;
-        PH_UINT64_DELTA oldDeltas[4];
 
         block = CONTAINING_RECORD(listEntry, ET_NETWORK_BLOCK, ListEntry);
-
-        memcpy(oldDeltas, block->Deltas, sizeof(block->Deltas));
 
         PhUpdateDelta(&block->ReceiveDelta, block->ReceiveCount);
         PhUpdateDelta(&block->ReceiveRawDelta, block->ReceiveRaw);
@@ -679,13 +594,10 @@ VOID NTAPI EtEtwNetworkItemsUpdatedCallback(
             block->HaveFirstSample = TRUE;
         }
 
-        if (memcmp(oldDeltas, block->Deltas, sizeof(block->Deltas)))
-        {
-            // Values have changed. Invalidate the network node.
-            PhAcquireQueuedLockExclusive(&block->TextCacheLock);
-            memset(block->TextCacheValid, 0, sizeof(block->TextCacheValid));
-            PhReleaseQueuedLockExclusive(&block->TextCacheLock);
-        }
+        // Rates also depend on the update interval. Invalidate once per sample.
+        PhAcquireQueuedLockExclusive(&block->TextCacheLock);
+        block->TextCacheValid = 0;
+        PhReleaseQueuedLockExclusive(&block->TextCacheLock);
 
         listEntry = listEntry->Flink;
     }
@@ -698,16 +610,20 @@ VOID EtpUpdateProcessInformation(
     VOID
     )
 {
-    PVOID processes;
+    const SYSTEM_PROCESS_INFORMATION* process = NULL;
+    PVOID copy = NULL;
     PPH_HASHTABLE table = NULL;
     PPH_HASHTABLE oldTable;
 
-    // This callback runs after the process provider publishes its snapshot. Only the IDs
-    // are needed by the ETW thread, so release the full snapshot before publishing.
-    if (PhDuplicateProcessInformation(&processes) || NT_SUCCESS(PhEnumProcesses(&processes)))
+    if (EtpGetProcessProviderSnapshot)
+        process = EtpGetProcessProviderSnapshot();
+
+    if (!process && (PhDuplicateProcessInformation(&copy) || NT_SUCCESS(PhEnumProcesses(&copy))))
+        process = PH_FIRST_PROCESS(copy);
+
+    if (process)
     {
         PH_PLUGIN_SYSTEM_STATISTICS statistics;
-        PSYSTEM_PROCESS_INFORMATION process = PH_FIRST_PROCESS(processes);
 
         PhPluginGetSystemStatistics(&statistics);
         table = PhCreateSimpleHashtable(statistics.NumberOfThreads);
@@ -726,7 +642,8 @@ VOID EtpUpdateProcessInformation(
                 PhAddItemSimpleHashtable(table, process->Threads[i].ClientId.UniqueThread, process->UniqueProcessId);
         } while (process = PH_NEXT_PROCESS(process));
 
-        PhFree(processes);
+        if (copy)
+            PhFree(copy);
     }
 
     PhAcquireQueuedLockExclusive(&EtpThreadProcessTableLock);

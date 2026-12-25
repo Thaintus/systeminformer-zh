@@ -5754,5 +5754,6 @@
   "Allowed, not restricted": "允许，未限制",
   "Allowed, restricted": "允许，受限",
   "Not allowed, not restricted": "不允许，未限制",
-  "Not allowed, restricted": "不允许，受限"
+  "Not allowed, restricted": "不允许，受限",
+  "Extended TCP statistics are disabled": "扩展 TCP 统计已关闭"
 }

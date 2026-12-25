@@ -22,10 +22,12 @@ PH_CALLBACK_REGISTRATION MainMenuInitializingCallbackRegistration;
 PH_CALLBACK_REGISTRATION NetworkMenuInitializingCallbackRegistration;
 PH_CALLBACK_REGISTRATION NetworkTreeNewInitializingCallbackRegistration;
 PH_CALLBACK_REGISTRATION TreeNewMessageCallbackRegistration;
+static PH_CALLBACK_REGISTRATION NetworkItemAddedCallbackRegistration;
+static PH_CALLBACK_REGISTRATION NetworkItemRemovedCallbackRegistration;
 PH_CALLBACK_REGISTRATION NetworkProviderUpdatedCallbackRegistration;
 
 HWND NetworkTreeNewHandle = NULL;
-BOOLEAN NetworkExtensionEnabled = FALSE;
+volatile BOOLEAN NetworkExtensionEnabled = FALSE;
 RTL_STATIC_LIST_HEAD(NetworkExtensionListHead);
 
 NETWORKTOOLS_INTERFACE PluginInterface =
@@ -482,11 +484,6 @@ VOID NTAPI NetworkItemCreateCallback(
     memset(extension, 0, sizeof(NETWORK_EXTENSION));
     extension->NetworkItem = networkItem;
     extension->CountryIconIndex = INT_ERROR;
-
-    if (NetworkExtensionEnabled)
-    {
-        InsertTailList(&NetworkExtensionListHead, &extension->ListEntry);
-    }
 }
 
 VOID NTAPI NetworkItemDeleteCallback(
@@ -495,26 +492,47 @@ VOID NTAPI NetworkItemDeleteCallback(
     _In_ PVOID Extension
     )
 {
-    //PPH_NETWORK_ITEM networkItem = Object;
     PNETWORK_EXTENSION extension = Extension;
-
-    if (NetworkExtensionEnabled)
-    {
-        RemoveEntryList(&extension->ListEntry);
-    }
 
     if (extension->RemoteCountryName)
         PhDereferenceObject(extension->RemoteCountryName);
-    if (extension->BytesIn)
-        PhDereferenceObject(extension->BytesIn);
-    if (extension->BytesOut)
-        PhDereferenceObject(extension->BytesOut);
-    if (extension->LossText)
-        PhDereferenceObject(extension->LossText);
-    if (extension->JitterText)
-        PhDereferenceObject(extension->JitterText);
-    if (extension->LatencyText)
-        PhDereferenceObject(extension->LatencyText);
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(extension->StatsText); i++)
+        PhFree(extension->StatsText[i]);
+}
+
+// Membership follows the provider, independent of the live setting and of
+// when the UI or a resolver releases its last reference to a removed item.
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI NetworkItemAddedCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    PPH_NETWORK_ITEM item = Parameter;
+
+    if (FlagOn(item->ProtocolType, PH_PROTOCOL_TYPE_TCP))
+    {
+        PNETWORK_EXTENSION extension = GetNetworkItemExtension(item);
+
+        InsertTailList(&NetworkExtensionListHead, &extension->ListEntry);
+    }
+}
+
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI NetworkItemRemovedCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    PPH_NETWORK_ITEM item = Parameter;
+
+    if (FlagOn(item->ProtocolType, PH_PROTOCOL_TYPE_TCP))
+    {
+        PNETWORK_EXTENSION extension = GetNetworkItemExtension(item);
+
+        RemoveEntryList(&extension->ListEntry);
+    }
 }
 
 VOID PhpNetworkItemToRow(
@@ -653,61 +671,66 @@ VOID UpdateNetworkNode(
             }
         }
         break;
-    case NETWORK_COLUMN_ID_BYTES_IN:
-        {
-            if (Extension->NumberOfBytesIn)
-                PhMoveReference(&Extension->BytesIn, PhFormatSize(Extension->NumberOfBytesIn, ULONG_MAX));
-            else
-                PhClearReference(&Extension->BytesIn);
+    }
+}
 
-            if (!NetworkExtensionEnabled && !Extension->BytesIn && PhGetOwnTokenAttributes().Elevated)
-                PhMoveReference(&Extension->BytesIn, PhCreateString(L"Extended TCP statistics are disabled"));
-        }
+static VOID NetworkGetStatsText(
+    _In_ NETWORK_COLUMN_ID ColumnId,
+    _Inout_ PNETWORK_EXTENSION Extension,
+    _Out_ PPH_STRINGREF Text
+    )
+{
+    PH_FORMAT format;
+    ULONG64 value;
+    PWSTR* buffer;
+    SIZE_T length;
+
+    PhInitializeEmptyStringRef(Text);
+
+    if (!NetworkExtensionEnabled)
+    {
+        if (PhGetOwnTokenAttributes().Elevated)
+            PhInitializeStringRef(Text, PhLocalizeString(L"Extended TCP statistics are disabled"));
+        return;
+    }
+
+    switch (ColumnId)
+    {
+    case NETWORK_COLUMN_ID_BYTES_IN:
+        value = Extension->NumberOfBytesIn;
         break;
     case NETWORK_COLUMN_ID_BYTES_OUT:
-        {
-            if (Extension->NumberOfBytesOut)
-                PhMoveReference(&Extension->BytesOut, PhFormatSize(Extension->NumberOfBytesOut, ULONG_MAX));
-            else
-                PhClearReference(&Extension->BytesOut);
-
-            if (!NetworkExtensionEnabled && !Extension->BytesOut && PhGetOwnTokenAttributes().Elevated)
-                PhMoveReference(&Extension->BytesOut, PhCreateString(L"Extended TCP statistics are disabled"));
-        }
+        value = Extension->NumberOfBytesOut;
         break;
     case NETWORK_COLUMN_ID_PACKETLOSS:
-        {
-            if (Extension->NumberOfLostPackets)
-                PhMoveReference(&Extension->LossText, PhFormatUInt64(Extension->NumberOfLostPackets, TRUE));
-            else
-                PhClearReference(&Extension->LossText);
-
-            if (!NetworkExtensionEnabled && !Extension->LossText && PhGetOwnTokenAttributes().Elevated)
-                PhMoveReference(&Extension->LossText, PhCreateString(L"Extended TCP statistics are disabled"));
-        }
+        value = Extension->NumberOfLostPackets;
         break;
     case NETWORK_COLUMN_ID_JITTER:
-        {
-            if (Extension->VarianceRtt)
-                PhMoveReference(&Extension->JitterText, PhFormatUInt64(Extension->VarianceRtt, TRUE));
-            else
-                PhClearReference(&Extension->JitterText);
-
-            if (!NetworkExtensionEnabled && !Extension->JitterText && PhGetOwnTokenAttributes().Elevated)
-                PhMoveReference(&Extension->JitterText, PhCreateString(L"Extended TCP statistics are disabled"));
-        }
+        value = Extension->VarianceRtt;
         break;
     case NETWORK_COLUMN_ID_LATENCY:
-        {
-            if (Extension->SampleRtt)
-                PhMoveReference(&Extension->LatencyText, PhFormatUInt64(Extension->SampleRtt, TRUE));
-            else
-                PhClearReference(&Extension->LatencyText);
-
-            if (!NetworkExtensionEnabled && !Extension->LatencyText && PhGetOwnTokenAttributes().Elevated)
-                PhMoveReference(&Extension->LatencyText, PhCreateString(L"Extended TCP statistics are disabled"));
-        }
+        value = Extension->SampleRtt;
         break;
+    default:
+        return;
+    }
+
+    if (!value)
+        return;
+
+    if (ColumnId == NETWORK_COLUMN_ID_BYTES_IN || ColumnId == NETWORK_COLUMN_ID_BYTES_OUT)
+        PhInitFormatSize(&format, value);
+    else
+        PhInitFormatI64UGroupDigits(&format, value);
+
+    buffer = &Extension->StatsText[ColumnId - NETWORK_COLUMN_ID_BYTES_IN];
+    if (!*buffer)
+        *buffer = PhAllocate(PH_INT64_STR_LEN_1 * sizeof(WCHAR));
+
+    if (PhFormatToBuffer(&format, 1, *buffer, PH_INT64_STR_LEN_1 * sizeof(WCHAR), &length))
+    {
+        Text->Buffer = *buffer;
+        Text->Length = length - sizeof(UNICODE_NULL);
     }
 }
 
@@ -762,19 +785,11 @@ VOID NTAPI TreeNewMessageCallback(
                     }
                     break;
                 case NETWORK_COLUMN_ID_BYTES_IN:
-                    getCellText->Text = PhGetStringRef(extension->BytesIn);
-                    break;
                 case NETWORK_COLUMN_ID_BYTES_OUT:
-                    getCellText->Text = PhGetStringRef(extension->BytesOut);
-                    break;
                 case NETWORK_COLUMN_ID_PACKETLOSS:
-                    getCellText->Text = PhGetStringRef(extension->LossText);
-                    break;
                 case NETWORK_COLUMN_ID_JITTER:
-                    getCellText->Text = PhGetStringRef(extension->JitterText);
-                    break;
                 case NETWORK_COLUMN_ID_LATENCY:
-                    getCellText->Text = PhGetStringRef(extension->LatencyText);
+                    NetworkGetStatsText(message->SubId, extension, &getCellText->Text);
                     break;
                 }
 
@@ -859,13 +874,13 @@ VOID NetworkProviderUpdatedCallback(
     PPH_PROVIDER_UPDATED_EVENT updateEvent = Parameter;
     PLIST_ENTRY listEntry;
 
-    if (!NetworkExtensionEnabled)
-        return;
-
     if (!updateEvent || updateEvent->RunCount < 3)
         return;
 
     NetworkToolsGeoIpFlushCache();
+
+    if (!NetworkExtensionEnabled)
+        return;
 
     for (
         listEntry = NetworkExtensionListHead.Flink;
@@ -874,34 +889,10 @@ VOID NetworkProviderUpdatedCallback(
         )
     {
         PNETWORK_EXTENSION extension = CONTAINING_RECORD(listEntry, NETWORK_EXTENSION, ListEntry);
-        PPH_NETWORK_ITEM networkItem;
-        ULONG64 previousBytesIn;
-        ULONG64 previousBytesOut;
-        ULONG64 previousLostPackets;
-        ULONG previousSampleRtt;
-        ULONG previousVarianceRtt;
+        PPH_NETWORK_ITEM networkItem = extension->NetworkItem;
 
-        if (!extension || !extension->NodePresent)
+        if (!extension->NodePresent)
             continue;
-
-        networkItem = extension->NetworkItem;
-
-        if (!networkItem)
-            continue;
-
-        previousBytesIn = extension->NumberOfBytesIn;
-        previousBytesOut = extension->NumberOfBytesOut;
-        previousLostPackets = extension->NumberOfLostPackets;
-        previousSampleRtt = extension->SampleRtt;
-        previousVarianceRtt = extension->VarianceRtt;
-
-        if (!extension->StatsEnabled)
-        {
-            // Enable here instead of the UI thread. (dmex)
-            NetworkItemEnableStats(networkItem);
-            extension->StatsEnabled = TRUE;
-            continue;
-        }
 
         // eStats is only valid for established TCP connections.
         if (networkItem->State != MIB_TCP_STATE_ESTAB)
@@ -911,6 +902,14 @@ VOID NetworkProviderUpdatedCallback(
             extension->NumberOfLostPackets = 0;
             extension->SampleRtt = 0;
             extension->VarianceRtt = 0;
+            extension->StatsEnabled = FALSE;
+            continue;
+        }
+
+        if (!extension->StatsEnabled)
+        {
+            NetworkItemEnableStats(networkItem);
+            extension->StatsEnabled = TRUE;
             continue;
         }
 
@@ -1135,6 +1134,18 @@ LOGICAL DllMain(
                 );
 
             PhRegisterCallback(
+                PhGetGeneralCallback(GeneralCallbackNetworkProviderAddedEvent),
+                NetworkItemAddedCallback,
+                NULL,
+                &NetworkItemAddedCallbackRegistration
+                );
+            PhRegisterCallback(
+                PhGetGeneralCallback(GeneralCallbackNetworkProviderRemovedEvent),
+                NetworkItemRemovedCallback,
+                NULL,
+                &NetworkItemRemovedCallbackRegistration
+                );
+            PhRegisterCallback(
                 PhGetGeneralCallback(GeneralCallbackNetworkProviderUpdatedEvent),
                 NetworkProviderUpdatedCallback,
                 NULL,
@@ -1151,7 +1162,7 @@ LOGICAL DllMain(
             PhPluginSetObjectExtension(
                 PluginInstance,
                 EmNetworkNodeType,
-                sizeof(NETWORK_EXTENSION),
+                0,
                 NetworkNodeCreateCallback,
                 NULL
                 );

@@ -752,49 +752,43 @@ VOID EtProcessTreeNewMessage(
                 message->SubId - ETPRTNC_GPUNODE_FIRST :
                 message->SubId - ETPRTNC_GPUADAPTER_FIRST;
             ULONG cacheIndex = nodeColumn ? EtGetGpuAdapterCount() + valueIndex : valueIndex;
-            PWCHAR textBuffer;
+            PET_GPU_COLUMN_TEXT cell;
 
             PhAcquireQueuedLockExclusive(&block->TextCacheLock);
             EtpSynchronizeGroupingTextCache(block);
 
-            // 仅在首次显示 GPU 适配器或引擎列时分配文本缓存
+            // Allocate text only for columns that actually display a value.
             if (!block->GpuNodesTextCache)
             {
-                ULONG gpuColumnCount = EtGetGpuAdapterCount() + EtGpuTotalNodeCount;
-
-                block->GpuNodesTextCacheValid = PhAllocateZero(sizeof(BOOLEAN) * gpuColumnCount);
-                block->GpuNodesTextCacheLength = PhAllocateZero(sizeof(SIZE_T) * gpuColumnCount);
-                block->GpuNodesTextCache = PhAllocateZero(sizeof(WCHAR) * 64 * gpuColumnCount);
+                block->GpuTextColumnCount = EtGetGpuAdapterCount() + EtGpuTotalNodeCount;
+                block->GpuNodesTextCache = PhAllocateZero(sizeof(ET_GPU_COLUMN_TEXT) * block->GpuTextColumnCount);
             }
 
-            textBuffer = block->GpuNodesTextCache + cacheIndex * 64;
+            cell = &block->GpuNodesTextCache[cacheIndex];
 
-            if (!block->GpuNodesTextCacheValid[cacheIndex])
+            if (!cell->Valid)
             {
                 FLOAT gpuUsage = (nodeColumn ?
                     EtpGetGpuNodeValue(processNode, block, valueIndex) :
                     EtpGetGpuAdapterValue(processNode, block, valueIndex)) * 100;
 
-                block->GpuNodesTextCacheLength[cacheIndex] = 0;
+                cell->Length = 0;
 
                 if (gpuUsage >= 0.01f)
                 {
                     PH_FORMAT format;
-                    SIZE_T returnLength;
 
                     PhInitFormatF(&format, gpuUsage, 2);
-
-                    if (PhFormatToBuffer(&format, 1, textBuffer, sizeof(WCHAR) * 64, &returnLength))
-                        block->GpuNodesTextCacheLength[cacheIndex] = returnLength - sizeof(UNICODE_NULL);
+                    cell->Length = EtFormatCellText(&format, 1, &cell->Buffer);
                 }
 
-                block->GpuNodesTextCacheValid[cacheIndex] = TRUE;
+                cell->Valid = TRUE;
             }
 
-            if (block->GpuNodesTextCacheLength[cacheIndex])
+            if (cell->Length)
             {
-                getCellText->Text.Buffer = textBuffer;
-                getCellText->Text.Length = block->GpuNodesTextCacheLength[cacheIndex];
+                getCellText->Text.Buffer = cell->Buffer;
+                getCellText->Text.Length = cell->Length;
             }
 
             PhReleaseQueuedLockExclusive(&block->TextCacheLock);
@@ -807,7 +801,7 @@ VOID EtProcessTreeNewMessage(
         PhAcquireQueuedLockExclusive(&block->TextCacheLock);
         EtpSynchronizeGroupingTextCache(block);
 
-        if (block->TextCacheValid[message->SubId])
+        if (FlagOn(block->TextCacheValid, 1ULL << message->SubId))
         {
             if (block->TextCacheLength[message->SubId])
             {
@@ -1327,7 +1321,7 @@ VOID EtProcessTreeNewMessage(
                 getCellText->Text.Buffer = block->TextCache[message->SubId];
             }
 
-            block->TextCacheValid[message->SubId] = TRUE;
+            block->TextCacheValid |= 1ULL << message->SubId;
         }
 
         PhReleaseQueuedLockExclusive(&block->TextCacheLock);
@@ -1388,14 +1382,14 @@ VOID EtProcessTreeNewMessage(
                 message->SubId - ETPRTNC_GPUNODE_FIRST :
                 message->SubId - ETPRTNC_GPUADAPTER_FIRST;
 
-            listEntry = EtProcessBlockListHead.Flink;
+            listEntry = EtProcessNodeListHead.Flink;
 
-            while (listEntry != &EtProcessBlockListHead)
+            while (listEntry != &EtProcessNodeListHead)
             {
-                block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, ListEntry);
+                block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, NodeListEntry);
 
                 if (!(block->ProcessItem->State & PH_PROCESS_ITEM_REMOVED) &&
-                    block->ProcessNode && block->ProcessNode->Node.Visible &&
+                    block->ProcessNode->Node.Visible &&
                     block->GpuNodesUtilization)
                 {
                     if (nodeColumn)
@@ -1478,37 +1472,17 @@ VOID EtProcessTreeNewMessage(
             return;
         }
 
-        listEntry = EtProcessBlockListHead.Flink;
-
-        while (listEntry != &EtProcessBlockListHead)
+        for (listEntry = EtProcessNodeListHead.Flink; listEntry != &EtProcessNodeListHead; listEntry = listEntry->Flink)
         {
-            block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, ListEntry);
+            block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, NodeListEntry);
+
+            if (!block->ProcessNode->Node.Visible || (block->ProcessItem->State & PH_PROCESS_ITEM_REMOVED))
+                continue;
 
             if (processNetworkRateColumn && (PH_IS_FAKE_PROCESS_ID(block->ProcessItem->ProcessId) ||
                 block->ProcessItem->ProcessId == SYSTEM_IDLE_PROCESS_ID))
             {
-                listEntry = listEntry->Flink;
                 continue;
-            }
-
-            if (block->ProcessItem->State & PH_PROCESS_ITEM_REMOVED)
-            {
-                listEntry = listEntry->Flink;
-                continue; // Skip terminated.
-            }
-
-            if (block->ProcessNode)
-            {
-                if (!block->ProcessNode->Node.Visible)
-                {
-                    listEntry = listEntry->Flink;
-                    continue; // Skip filtered nodes.
-                }
-            }
-            else
-            {
-                listEntry = listEntry->Flink;
-                continue; // Skip filtered nodes.
             }
 
             if (processNetworkRateColumn)
@@ -1658,8 +1632,6 @@ VOID EtProcessTreeNewMessage(
                 number += block->FirewallBlockDelta.Delta;
                 break;
             }
-
-            listEntry = listEntry->Flink;
         }
 
         switch (message->SubId)
@@ -2172,7 +2144,7 @@ VOID EtNetworkTreeNewMessage(
             if (block->FirewallStatus >= FirewallUnknownStatus && block->FirewallStatus < FirewallMaximumStatus)
                 getCellText->Text = PhLocalizeStringRef(&strings[block->FirewallStatus]);
         }
-        else if (block->TextCacheValid[message->SubId])
+        else if (FlagOn(block->TextCacheValid, 1UL << message->SubId))
         {
             if (block->TextCacheLength[message->SubId])
             {
@@ -2231,7 +2203,7 @@ VOID EtNetworkTreeNewMessage(
                 getCellText->Text.Buffer = block->TextCache[message->SubId];
             }
 
-            block->TextCacheValid[message->SubId] = TRUE;
+            block->TextCacheValid |= 1UL << message->SubId;
         }
 
         PhReleaseQueuedLockExclusive(&block->TextCacheLock);

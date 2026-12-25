@@ -1,12 +1,12 @@
 file,line,producer,status,english,zh-CN
-plugins/NetworkTools/main.c,424,PH_TREENEW_COLUMN.Text,connected-display-entry,Country,国家/地区
-plugins/NetworkTools/main.c,431,PH_TREENEW_COLUMN.Text,connected-display-entry,Local service,本地服务
-plugins/NetworkTools/main.c,437,PH_TREENEW_COLUMN.Text,connected-display-entry,Remote service,远程服务
-plugins/NetworkTools/main.c,443,PH_TREENEW_COLUMN.Text,connected-display-entry,Total bytes in,接收总字节数
-plugins/NetworkTools/main.c,449,PH_TREENEW_COLUMN.Text,connected-display-entry,Total bytes out,发送总字节数
-plugins/NetworkTools/main.c,455,PH_TREENEW_COLUMN.Text,connected-display-entry,Packet loss,丢包率
-plugins/NetworkTools/main.c,461,PH_TREENEW_COLUMN.Text,connected-display-entry,Jitter (ms),抖动 (ms)
-plugins/NetworkTools/main.c,467,PH_TREENEW_COLUMN.Text,connected-display-entry,Latency (ms),延迟 (ms)
+plugins/NetworkTools/main.c,426,PH_TREENEW_COLUMN.Text,connected-display-entry,Country,国家/地区
+plugins/NetworkTools/main.c,433,PH_TREENEW_COLUMN.Text,connected-display-entry,Local service,本地服务
+plugins/NetworkTools/main.c,439,PH_TREENEW_COLUMN.Text,connected-display-entry,Remote service,远程服务
+plugins/NetworkTools/main.c,445,PH_TREENEW_COLUMN.Text,connected-display-entry,Total bytes in,接收总字节数
+plugins/NetworkTools/main.c,451,PH_TREENEW_COLUMN.Text,connected-display-entry,Total bytes out,发送总字节数
+plugins/NetworkTools/main.c,457,PH_TREENEW_COLUMN.Text,connected-display-entry,Packet loss,丢包率
+plugins/NetworkTools/main.c,463,PH_TREENEW_COLUMN.Text,connected-display-entry,Jitter (ms),抖动 (ms)
+plugins/NetworkTools/main.c,469,PH_TREENEW_COLUMN.Text,connected-display-entry,Latency (ms),延迟 (ms)
 plugins/OnlineChecks/main.c,902,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
 plugins/OnlineChecks/main.c,911,PH_TREENEW_COLUMN.Text,technical-preserved,Hybrid-Analysis,
 plugins/OnlineChecks/main.c,930,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
@@ -60,17 +60,17 @@ plugins/ExtendedTools/treeext.c,177,COLUMN_INFO.Text,connected-display-entry,Fir
 plugins/ExtendedTools/treeext.c,178,COLUMN_INFO.Text,connected-display-entry,Firewall blocks,防火墙阻止次数
 plugins/ExtendedTools/treeext.c,179,COLUMN_INFO.Text,connected-display-entry,Firewall allows delta,防火墙允许次数增量
 plugins/ExtendedTools/treeext.c,180,COLUMN_INFO.Text,connected-display-entry,Firewall blocks delta,防火墙阻止次数增量
-plugins/ExtendedTools/treeext.c,2083,COLUMN_INFO.Text,connected-display-entry,Receives,接收次数
-plugins/ExtendedTools/treeext.c,2084,COLUMN_INFO.Text,connected-display-entry,Sends,发送次数
-plugins/ExtendedTools/treeext.c,2085,COLUMN_INFO.Text,connected-display-entry,Receive bytes,接收字节数
-plugins/ExtendedTools/treeext.c,2086,COLUMN_INFO.Text,connected-display-entry,Send bytes,发送字节数
-plugins/ExtendedTools/treeext.c,2087,COLUMN_INFO.Text,connected-display-entry,Total bytes,总字节数
-plugins/ExtendedTools/treeext.c,2088,COLUMN_INFO.Text,connected-display-entry,Receives delta,接收次数增量
-plugins/ExtendedTools/treeext.c,2089,COLUMN_INFO.Text,connected-display-entry,Sends delta,发送次数增量
-plugins/ExtendedTools/treeext.c,2090,COLUMN_INFO.Text,connected-display-entry,Receive bytes delta,接收字节数增量
-plugins/ExtendedTools/treeext.c,2091,COLUMN_INFO.Text,connected-display-entry,Send bytes delta,发送字节数增量
-plugins/ExtendedTools/treeext.c,2092,COLUMN_INFO.Text,connected-display-entry,Total bytes delta,总字节数增量
-plugins/ExtendedTools/treeext.c,2093,COLUMN_INFO.Text,connected-display-entry,Firewall status,防火墙状态
-plugins/ExtendedTools/treeext.c,2094,COLUMN_INFO.Text,connected-display-entry,Receive rate,接收速率
-plugins/ExtendedTools/treeext.c,2095,COLUMN_INFO.Text,connected-display-entry,Send rate,发送速率
-plugins/ExtendedTools/treeext.c,2096,COLUMN_INFO.Text,connected-display-entry,Total rate,总速率
+plugins/ExtendedTools/treeext.c,2055,COLUMN_INFO.Text,connected-display-entry,Receives,接收次数
+plugins/ExtendedTools/treeext.c,2056,COLUMN_INFO.Text,connected-display-entry,Sends,发送次数
+plugins/ExtendedTools/treeext.c,2057,COLUMN_INFO.Text,connected-display-entry,Receive bytes,接收字节数
+plugins/ExtendedTools/treeext.c,2058,COLUMN_INFO.Text,connected-display-entry,Send bytes,发送字节数
+plugins/ExtendedTools/treeext.c,2059,COLUMN_INFO.Text,connected-display-entry,Total bytes,总字节数
+plugins/ExtendedTools/treeext.c,2060,COLUMN_INFO.Text,connected-display-entry,Receives delta,接收次数增量
+plugins/ExtendedTools/treeext.c,2061,COLUMN_INFO.Text,connected-display-entry,Sends delta,发送次数增量
+plugins/ExtendedTools/treeext.c,2062,COLUMN_INFO.Text,connected-display-entry,Receive bytes delta,接收字节数增量
+plugins/ExtendedTools/treeext.c,2063,COLUMN_INFO.Text,connected-display-entry,Send bytes delta,发送字节数增量
+plugins/ExtendedTools/treeext.c,2064,COLUMN_INFO.Text,connected-display-entry,Total bytes delta,总字节数增量
+plugins/ExtendedTools/treeext.c,2065,COLUMN_INFO.Text,connected-display-entry,Firewall status,防火墙状态
+plugins/ExtendedTools/treeext.c,2066,COLUMN_INFO.Text,connected-display-entry,Receive rate,接收速率
+plugins/ExtendedTools/treeext.c,2067,COLUMN_INFO.Text,connected-display-entry,Send rate,发送速率
+plugins/ExtendedTools/treeext.c,2068,COLUMN_INFO.Text,connected-display-entry,Total rate,总速率

@@ -207,7 +207,7 @@ ULONG PhProcessProviderElapsedMilliseconds = 1000;
 LONG PhProcessImageListWindowDpi = 96;
 
 PVOID PhProcessInformation = NULL; // only can be used if running on same thread as process provider
-PH_QUEUED_LOCK PhpProcessInformationLock = PH_QUEUED_LOCK_INIT; // guards replacement vs. PhDuplicateProcessInformation
+PH_QUEUED_LOCK PhpProcessInformationLock = PH_QUEUED_LOCK_INIT; // guards replacement vs. snapshot readers
 SYSTEM_PERFORMANCE_INFORMATION PhPerfInformation;
 PSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION PhCpuInformation = NULL;
 SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION PhCpuTotals;
@@ -1437,6 +1437,54 @@ VOID PhpFillProcessItemExtension(
     ProcessItem->IsSecureSystem = processExtension->Classification == SystemProcessClassificationSecureSystem;
 }
 
+static BOOLEAN PhpUpdateProcessControlFlowGuard(
+    _Inout_ PPH_PROCESS_ITEM ProcessItem
+    )
+{
+    PROCESS_MITIGATION_POLICY_INFORMATION policy;
+    BOOLEAN cfGuard;
+    BOOLEAN xfGuard;
+    BOOLEAN xfGuardAudit;
+    BOOLEAN modified = FALSE;
+
+    if (WindowsVersion < WINDOWS_8_1 || !ProcessItem->QueryHandle ||
+        !FlagOn(PhProcessProviderFlagsMask, PH_PROCESS_PROVIDER_FLAG_CFGUARD))
+    {
+        return FALSE;
+    }
+
+    // CFG and XFG are returned in the same policy snapshot.
+    if (!NT_SUCCESS(PhGetProcessMitigationPolicy(ProcessItem->QueryHandle, ProcessControlFlowGuardPolicy, &policy)))
+        return FALSE;
+
+    cfGuard = !!policy.ControlFlowGuardPolicy.EnableControlFlowGuard;
+
+    if (ProcessItem->IsControlFlowGuardEnabled != cfGuard)
+    {
+        ProcessItem->IsControlFlowGuardEnabled = cfGuard;
+        modified = TRUE;
+    }
+
+    if (WindowsVersion >= WINDOWS_11)
+    {
+#if !defined(NTDDI_WIN10_CO) || (NTDDI_VERSION < NTDDI_WIN10_CO)
+        xfGuard = _bittest((const PLONG)&policy.ControlFlowGuardPolicy.Flags, 3);
+        xfGuardAudit = _bittest((const PLONG)&policy.ControlFlowGuardPolicy.Flags, 4);
+#else
+        xfGuard = !!policy.ControlFlowGuardPolicy.EnableXfg;
+        xfGuardAudit = !!policy.ControlFlowGuardPolicy.EnableXfgAuditMode;
+#endif
+        if (ProcessItem->IsXfgEnabled != xfGuard || ProcessItem->IsXfgAuditEnabled != xfGuardAudit)
+        {
+            ProcessItem->IsXfgEnabled = xfGuard;
+            ProcessItem->IsXfgAuditEnabled = xfGuardAudit;
+            modified = TRUE;
+        }
+    }
+
+    return modified;
+}
+
 VOID PhpFillProcessItem(
     _Inout_ PPH_PROCESS_ITEM ProcessItem,
     _In_ PSYSTEM_PROCESS_INFORMATION Process
@@ -1751,28 +1799,7 @@ VOID PhpFillProcessItem(
         }
     }
 
-    // Control Flow Guard
-    if (WindowsVersion >= WINDOWS_8_1 && ProcessItem->QueryHandle && FlagOn(PhProcessProviderFlagsMask, PH_PROCESS_PROVIDER_FLAG_CFGUARD))
-    {
-        BOOLEAN cfguardEnabled;
-
-        if (NT_SUCCESS(PhGetProcessIsCFGuardEnabled(ProcessItem->QueryHandle, &cfguardEnabled)))
-        {
-            ProcessItem->IsControlFlowGuardEnabled = cfguardEnabled;
-        }
-
-        if (WindowsVersion >= WINDOWS_11)
-        {
-            BOOLEAN xfguardEnabled;
-            BOOLEAN xfguardAuditEnabled;
-
-            if (NT_SUCCESS(PhGetProcessIsXFGuardEnabled(ProcessItem->QueryHandle, &xfguardEnabled, &xfguardAuditEnabled)))
-            {
-                ProcessItem->IsXfgEnabled = xfguardEnabled;
-                ProcessItem->IsXfgAuditEnabled = xfguardAuditEnabled;
-            }
-        }
-    }
+    PhpUpdateProcessControlFlowGuard(ProcessItem);
 
     // CET
     if (WindowsVersion >= WINDOWS_10_20H1 && FlagOn(PhProcessProviderFlagsMask, PH_PROCESS_PROVIDER_FLAG_CET))
@@ -3430,41 +3457,8 @@ VOID PhProcessProviderUpdate(
                 }
             }
 
-            // Control Flow Guard
-            if (WindowsVersion >= WINDOWS_8_1 && processItem->QueryHandle && FlagOn(PhProcessProviderFlagsMask, PH_PROCESS_PROVIDER_FLAG_CFGUARD))
-            {
-                BOOLEAN cfguardEnabled;
-
-                if (NT_SUCCESS(PhGetProcessIsCFGuardEnabled(processItem->QueryHandle, &cfguardEnabled)))
-                {
-                    if (processItem->IsControlFlowGuardEnabled != cfguardEnabled)
-                    {
-                        processItem->IsControlFlowGuardEnabled = cfguardEnabled;
-                        modified = TRUE;
-                    }
-                }
-
-                if (WindowsVersion >= WINDOWS_11)
-                {
-                    BOOLEAN xfguardEnabled;
-                    BOOLEAN xfguardAuditEnabled;
-
-                    if (NT_SUCCESS(PhGetProcessIsXFGuardEnabled(processItem->QueryHandle, &xfguardEnabled, &xfguardAuditEnabled)))
-                    {
-                        if (processItem->IsXfgEnabled != xfguardEnabled)
-                        {
-                            processItem->IsXfgEnabled = xfguardEnabled;
-                            modified = TRUE;
-                        }
-
-                        if (processItem->IsXfgAuditEnabled != xfguardAuditEnabled)
-                        {
-                            processItem->IsXfgAuditEnabled = xfguardAuditEnabled;
-                            modified = TRUE;
-                        }
-                    }
-                }
-            }
+            if (PhpUpdateProcessControlFlowGuard(processItem))
+                modified = TRUE;
 
             // CET
             if (WindowsVersion >= WINDOWS_10_20H1 && FlagOn(PhProcessProviderFlagsMask, PH_PROCESS_PROVIDER_FLAG_CET))
@@ -4699,6 +4693,48 @@ HIMAGELIST PhGetProcessSmallImageList(
     VOID)
 {
     return PhProcessSmallImageList;
+}
+
+BOOLEAN PhGetProcessSnapshotNetworkBytes(
+    _In_ PPH_PROCESS_ITEM ProcessItem,
+    _Out_ PULONG64 NetworkBytes
+    )
+{
+    BOOLEAN found = FALSE;
+
+    if (!PhEnableProcessExtension)
+        return FALSE;
+
+    PhAcquireQueuedLockShared(&PhpProcessInformationLock);
+
+    if (PhProcessInformation)
+    {
+        PSYSTEM_PROCESS_INFORMATION process = PhFindProcessInformation(PhProcessInformation, ProcessItem->ProcessId);
+
+        if (process && process->CreateTime.QuadPart == ProcessItem->CreateTime.QuadPart)
+        {
+            *NetworkBytes = PH_PROCESS_EXTENSION(process)->EnergyValues.NetworkTxRxBytes;
+            found = TRUE;
+        }
+    }
+
+    PhReleaseQueuedLockShared(&PhpProcessInformationLock);
+
+    return found;
+}
+
+const SYSTEM_PROCESS_INFORMATION* PhGetProcessProviderSnapshot(
+    VOID
+    )
+{
+    // Only the publishing thread can finish a callback before the next replacement.
+    if (!PhPrimaryProviderThread.ThreadHandle ||
+        GetThreadId(PhPrimaryProviderThread.ThreadHandle) != HandleToUlong(NtCurrentThreadId()))
+    {
+        return NULL;
+    }
+
+    return PhProcessInformation;
 }
 
 _Success_(return)

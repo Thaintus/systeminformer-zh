@@ -20,6 +20,7 @@ static UCHAR EtSystemMenuContextTag;
 PPH_PLUGIN PluginInstance = NULL;
 HWND ProcessTreeNewHandle = NULL;
 HWND NetworkTreeNewHandle = NULL;
+RTL_STATIC_LIST_HEAD(EtProcessNodeListHead);
 RTL_STATIC_LIST_HEAD(EtProcessBlockListHead);
 RTL_STATIC_LIST_HEAD(EtNetworkBlockListHead);
 PH_CALLBACK_REGISTRATION PluginLoadCallbackRegistration;
@@ -45,8 +46,11 @@ PH_CALLBACK_REGISTRATION NetworkTreeNewInitializingCallbackRegistration;
 PH_CALLBACK_REGISTRATION SystemInformationInitializingCallbackRegistration;
 PH_CALLBACK_REGISTRATION MiniInformationInitializingCallbackRegistration;
 PH_CALLBACK_REGISTRATION TrayIconsInitializingCallbackRegistration;
+static PH_CALLBACK_REGISTRATION ProcessItemAddedCallbackRegistration;
+static PH_CALLBACK_REGISTRATION ProcessItemRemovedCallbackRegistration;
+static PH_CALLBACK_REGISTRATION NetworkItemAddedCallbackRegistration;
+static PH_CALLBACK_REGISTRATION NetworkItemRemovedCallbackRegistration;
 PH_CALLBACK_REGISTRATION ProcessItemsUpdatedCallbackRegistration;
-PH_CALLBACK_REGISTRATION NetworkItemsUpdatedCallbackRegistration;
 PH_CALLBACK_REGISTRATION ProcessStatsEventCallbackRegistration;
 PH_CALLBACK_REGISTRATION SettingsUpdatedCallbackRegistration;
 
@@ -651,6 +655,52 @@ VOID NTAPI TrayIconsInitializingCallback(
     EtRegisterNotifyIcons(Parameter);
 }
 
+// Provider lists contain live items only. Their final reference may be released
+// on an unrelated thread, long after the provider has announced removal.
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI ProcessItemAddedCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    PET_PROCESS_BLOCK block = EtGetProcessBlock(Parameter);
+
+    InsertTailList(&EtProcessBlockListHead, &block->ListEntry);
+}
+
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI ProcessItemRemovedCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    PET_PROCESS_BLOCK block = EtGetProcessBlock(Parameter);
+
+    RemoveEntryList(&block->ListEntry);
+}
+
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI NetworkItemAddedCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    PET_NETWORK_BLOCK block = EtGetNetworkBlock(Parameter);
+
+    InsertTailList(&EtNetworkBlockListHead, &block->ListEntry);
+}
+
+_Function_class_(PH_CALLBACK_FUNCTION)
+static VOID NTAPI NetworkItemRemovedCallback(
+    _In_ PVOID Parameter,
+    _In_opt_ PVOID Context
+    )
+{
+    PET_NETWORK_BLOCK block = EtGetNetworkBlock(Parameter);
+
+    RemoveEntryList(&block->ListEntry);
+}
+
 _Function_class_(PH_CALLBACK_FUNCTION)
 VOID NTAPI ProcessItemsUpdatedCallback(
     _In_opt_ PVOID Parameter,
@@ -682,48 +732,13 @@ VOID NTAPI ProcessItemsUpdatedCallback(
 
         block = CONTAINING_RECORD(listEntry, ET_PROCESS_BLOCK, ListEntry);
 
-        // Update the frame stats for the process (dmex)
         if (EtFramesEnabled)
-        {
-            if (!(block->ProcessItem->State & PH_PROCESS_ITEM_REMOVED))
-            {
-                EtProcessFramesUpdateProcessBlock(block);
-            }
-        }
+            EtProcessFramesUpdateProcessBlock(block);
 
         // Invalidate all text.
 
         PhAcquireQueuedLockExclusive(&block->TextCacheLock);
         EtInvalidateProcessTextCache(block);
-        PhReleaseQueuedLockExclusive(&block->TextCacheLock);
-
-        listEntry = listEntry->Flink;
-    }
-}
-
-_Function_class_(PH_CALLBACK_FUNCTION)
-VOID NTAPI NetworkItemsUpdatedCallback(
-    _In_opt_ PVOID Parameter,
-    _In_opt_ PVOID Context
-    )
-{
-    PPH_PROVIDER_UPDATED_EVENT updateEvent = Parameter;
-    PLIST_ENTRY listEntry;
-
-    // Note: no lock is needed because we only ever modify the list on this same thread.
-
-    listEntry = EtNetworkBlockListHead.Flink;
-
-    while (listEntry != &EtNetworkBlockListHead)
-    {
-        PET_NETWORK_BLOCK block;
-
-        block = CONTAINING_RECORD(listEntry, ET_NETWORK_BLOCK, ListEntry);
-
-        // Invalidate all text.
-
-        PhAcquireQueuedLockExclusive(&block->TextCacheLock);
-        memset(block->TextCacheValid, 0, sizeof(block->TextCacheValid));
         PhReleaseQueuedLockExclusive(&block->TextCacheLock);
 
         listEntry = listEntry->Flink;
@@ -766,623 +781,273 @@ VOID NTAPI ProcessStatsEventCallback(
     case 1:
         {
             HWND listViewHandle = event->Parameter;
-            PET_PROCESS_BLOCK block;
+            LONG groupId;
 
-            if (!(block = EtGetProcessBlock(event->ProcessItem)))
+            if (!EtGetProcessBlock(event->ProcessItem))
                 break;
 
-            block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPU] = PhAddListViewGroup(
+            groupId = PhAddListViewGroup(
                 listViewHandle, (LONG)ListView_GetGroupCount(listViewHandle), L"GPU");
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTALDEDICATED] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPU], MAXINT, PhLocalizeString(L"Dedicated memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTALDEDICATED],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Dedicated memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALDEDICATED)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTALSHARED] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPU], MAXINT, PhLocalizeString(L"Shared memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTALSHARED],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Shared memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALSHARED)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTALCOMMIT] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPU], MAXINT, PhLocalizeString(L"Commit memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTALCOMMIT],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Commit memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALCOMMIT)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTAL] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPU], MAXINT, PhLocalizeString(L"Total memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUTOTAL],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTAL)));
 
-            block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK] = PhAddListViewGroup(
+            groupId = PhAddListViewGroup(
                 listViewHandle, (LONG)ListView_GetGroupCount(listViewHandle), PhLocalizeString(L"Disk I/O"));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKREADS] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Reads"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKREADS],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Reads"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADS)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKREADBYTES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Read bytes"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKREADBYTES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Read bytes"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKREADBYTESDELTA] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Read bytes delta"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKREADBYTESDELTA],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Read bytes delta"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTESDELTA)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKWRITES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Writes"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKWRITES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Writes"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Write bytes"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Write bytes"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTESDELTA] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Write bytes delta"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTESDELTA],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Write bytes delta"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTESDELTA)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKTOTAL] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Total"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKTOTAL],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTAL)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Total bytes"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total bytes"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTESDELTA] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_DISK], MAXINT, PhLocalizeString(L"Total bytes delta"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTESDELTA],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total bytes delta"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTESDELTA)));
 
-            block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK] = PhAddListViewGroup(
+            groupId = PhAddListViewGroup(
                 listViewHandle, (LONG)ListView_GetGroupCount(listViewHandle), PhLocalizeString(L"Network I/O"));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKREADS] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Receives"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKREADS],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Receives"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADS)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Receive bytes"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Receive bytes"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTESDELTA] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Receive bytes delta"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTESDELTA],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Receive bytes delta"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTESDELTA)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKWRITES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Sends"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKWRITES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Sends"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Send bytes"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Send bytes"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTESDELTA] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Send bytes delta"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTESDELTA],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Send bytes delta"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTESDELTA)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKTOTAL] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Total"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKTOTAL],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTAL)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTES] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Total bytes"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTES],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total bytes"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTES)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTESDELTA] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NETWORK], MAXINT, PhLocalizeString(L"Total bytes delta"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTESDELTA],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total bytes delta"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTESDELTA)));
 
-            block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NPU] = PhAddListViewGroup(
+            groupId = PhAddListViewGroup(
                 listViewHandle, (LONG)ListView_GetGroupCount(listViewHandle), L"NPU");
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTALDEDICATED] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NPU], MAXINT, PhLocalizeString(L"Dedicated memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTALDEDICATED],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Dedicated memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALDEDICATED)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTALSHARED] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NPU], MAXINT, PhLocalizeString(L"Shared memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTALSHARED],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Shared memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALSHARED)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTALCOMMIT] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NPU], MAXINT, PhLocalizeString(L"Commit memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTALCOMMIT],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Commit memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALCOMMIT)));
-            block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTAL] = PhAddListViewGroupItem(
-                listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_NPU], MAXINT, PhLocalizeString(L"Total memory"), NULL);
-            PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_NPUTOTAL],
+            PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Total memory"),
                 UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTAL)));
 
             if (EtGpuAdapterStatsEnabled)
             {
-                block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER] = PhAddListViewGroup(
+                groupId = PhAddListViewGroup(
                     listViewHandle, (LONG)ListView_GetGroupCount(listViewHandle), PhLocalizeString(L"GPU adapter"));
-                block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUVIRTUALMEMORY] = PhAddListViewGroupItem(
-                    listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER], MAXINT, PhLocalizeString(L"Virtual memory"), NULL);
-                PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUVIRTUALMEMORY],
+                PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Virtual memory"),
                     UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUVIRTUALMEMORY)));
-                block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUEVICTED] = PhAddListViewGroupItem(
-                    listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER], MAXINT, PhLocalizeString(L"Evicted bytes"), NULL);
-                PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUEVICTED],
+                PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Evicted bytes"),
                     UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUEVICTED)));
-                block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUDMASIZE] = PhAddListViewGroupItem(
-                    listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER], MAXINT, PhLocalizeString(L"DMA buffer size"), NULL);
-                PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUDMASIZE],
+                PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"DMA buffer size"),
                     UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMASIZE)));
-                block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUDMAALLOCLIST] = PhAddListViewGroupItem(
-                    listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER], MAXINT, PhLocalizeString(L"DMA allocation list"), NULL);
-                PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUDMAALLOCLIST],
+                PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"DMA allocation list"),
                     UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMAALLOCLIST)));
-                block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUDMAPATCHLIST] = PhAddListViewGroupItem(
-                    listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER], MAXINT, PhLocalizeString(L"DMA patch list"), NULL);
-                PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUDMAPATCHLIST],
+                PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"DMA patch list"),
                     UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMAPATCHLIST)));
-                block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUINTERFERENCE] = PhAddListViewGroupItem(
-                    listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER], MAXINT, PhLocalizeString(L"Contention events"), NULL);
-                PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUINTERFERENCE],
+                PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Contention events"),
                     UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUINTERFERENCE)));
-                block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUVIDPNSOURCES] = PhAddListViewGroupItem(
-                    listViewHandle, block->ListViewGroupCache[ET_PROCESS_STATISTICS_CATEGORY_GPUADAPTER], MAXINT, PhLocalizeString(L"Display outputs"), NULL);
-                PhSetListViewItemParam(listViewHandle, block->ListViewRowCache[ET_PROCESS_STATISTICS_INDEX_GPUVIDPNSOURCES],
+                PhAddListViewGroupItem(listViewHandle, groupId, MAXINT, PhLocalizeString(L"Display outputs"),
                     UlongToPtr(ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUVIDPNSOURCES)));
             }
         }
         break;
     case 2:
         {
-            NMLVDISPINFO* dispInfo = (NMLVDISPINFO*)event->Parameter;
+            NMLVDISPINFO* dispInfo = event->Parameter;
             PET_PROCESS_BLOCK block;
+            PET_STATISTICS_RANGE range = NULL;
+            BOOLEAN size = TRUE;
+            ULONG64 value;
+
+            if (!(dispInfo->item.mask & LVIF_TEXT) ||
+                dispInfo->item.iSubItem < 1 || dispInfo->item.iSubItem > 4)
+            {
+                break;
+            }
 
             if (!(block = EtGetProcessBlock(event->ProcessItem)))
                 break;
 
-            if (dispInfo->item.iSubItem == 1)
+            switch (PtrToUlong((PVOID)dispInfo->item.lParam))
             {
-                if (dispInfo->item.mask & LVIF_TEXT)
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALDEDICATED):
+                value = block->GpuDedicatedUsage;
+                range = &block->GpuDedicatedUsageRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALSHARED):
+                value = block->GpuSharedUsage;
+                range = &block->GpuSharedUsageRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALCOMMIT):
+                value = block->GpuCommitUsage;
+                range = &block->GpuCommitUsageRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTAL):
+                value = block->GpuDedicatedUsage + block->GpuSharedUsage + block->GpuCommitUsage;
+                range = &block->GpuTotalUsageRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADS):
+                value = block->DiskReadCount;
+                range = &block->DiskReadCountRange;
+                size = FALSE;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTES):
+                value = block->DiskReadRawDelta.Value;
+                range = &block->DiskReadRawRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTESDELTA):
+                value = block->DiskReadRawDelta.Delta;
+                range = &block->DiskReadRawDeltaRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITES):
+                value = block->DiskWriteCount;
+                range = &block->DiskWriteCountRange;
+                size = FALSE;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTES):
+                value = block->DiskWriteRawDelta.Value;
+                range = &block->DiskWriteRawRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTESDELTA):
+                value = block->DiskWriteRawDelta.Delta;
+                range = &block->DiskWriteRawDeltaRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTAL):
+                value = block->DiskReadCount + block->DiskWriteCount;
+                range = &block->DiskTotalCountRange;
+                size = FALSE;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTES):
+                value = block->DiskReadRawDelta.Value + block->DiskWriteRawDelta.Value;
+                range = &block->DiskTotalRawRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTESDELTA):
+                value = block->DiskReadRawDelta.Delta + block->DiskWriteRawDelta.Delta;
+                range = &block->DiskTotalRawDeltaRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADS):
+                value = block->NetworkReceiveCount;
+                range = &block->NetworkReceiveCountRange;
+                size = FALSE;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTES):
+                value = block->NetworkReceiveRawDelta.Value;
+                range = &block->NetworkReceiveRawRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTESDELTA):
+                value = block->NetworkReceiveRawDelta.Delta;
+                range = &block->NetworkReceiveRawDeltaRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITES):
+                value = block->NetworkSendCount;
+                range = &block->NetworkSendCountRange;
+                size = FALSE;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTES):
+                value = block->NetworkSendRawDelta.Value;
+                range = &block->NetworkSendRawRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTESDELTA):
+                value = block->NetworkSendRawDelta.Delta;
+                range = &block->NetworkSendRawDeltaRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTAL):
+                value = block->NetworkReceiveCount + block->NetworkSendCount;
+                range = &block->NetworkTotalCountRange;
+                size = FALSE;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTES):
+                value = block->NetworkReceiveRawDelta.Value + block->NetworkSendRawDelta.Value;
+                range = &block->NetworkTotalRawRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTESDELTA):
+                value = block->NetworkReceiveRawDelta.Delta + block->NetworkSendRawDelta.Delta;
+                range = &block->NetworkTotalRawDeltaRange;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALDEDICATED):
+                value = block->NpuDedicatedUsage;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALSHARED):
+                value = block->NpuSharedUsage;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALCOMMIT):
+                value = block->NpuCommitUsage;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTAL):
+                value = block->NpuDedicatedUsage + block->NpuSharedUsage + block->NpuCommitUsage;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUVIRTUALMEMORY):
+                value = block->GpuVirtualMemoryUsage;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUEVICTED):
+                value = block->GpuTotalBytesEvicted;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMASIZE):
+                value = block->GpuDmaBufferSize;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMAALLOCLIST):
+                value = block->GpuDmaAllocationListBytes;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMAPATCHLIST):
+                value = block->GpuDmaPatchLocationListBytes;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUINTERFERENCE):
+                value = block->GpuInterferenceTotal;
+                size = FALSE;
+                break;
+            case ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUVIDPNSOURCES):
+                value = block->GpuVidPnSourceCount;
+                size = FALSE;
+                break;
+            default:
+                return;
+            }
+
+            if (dispInfo->item.iSubItem != 1)
+            {
+                if (!range)
+                    return;
+
+                switch (dispInfo->item.iSubItem)
                 {
-                    ULONG index = PtrToUlong((PVOID)dispInfo->item.lParam);
-
-                    if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALDEDICATED))
+                case 2:
+                    value = range->Minimum;
+                    break;
+                case 3:
+                    value = range->Maximum;
+                    break;
+                case 4:
                     {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
+                        ULONG64 minimum = range->Minimum;
+                        ULONG64 maximum = range->Maximum;
 
-                        PhInitFormatSize(&format[0], block->GpuDedicatedUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
+                        value = maximum >= minimum ? maximum - minimum : 0;
                     }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALSHARED))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuSharedUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTALCOMMIT))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuCommitUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUTOTAL))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuDedicatedUsage + block->GpuSharedUsage + block->GpuCommitUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADS))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatI64U(&format[0], block->DiskReadCount);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->DiskReadRawDelta.Value);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTESDELTA))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->DiskReadRawDelta.Delta);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatI64U(&format[0], block->DiskWriteCount);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->DiskWriteRawDelta.Value);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTESDELTA))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->DiskWriteRawDelta.Delta);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTAL))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatI64U(&format[0], block->DiskReadCount + block->DiskWriteCount);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->DiskReadRawDelta.Value + block->DiskWriteRawDelta.Value);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTESDELTA))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->DiskReadRawDelta.Delta + block->DiskWriteRawDelta.Delta);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADS))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatI64U(&format[0], block->NetworkReceiveCount);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NetworkReceiveRawDelta.Value);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTESDELTA))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NetworkReceiveRawDelta.Delta);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatI64U(&format[0], block->NetworkSendCount);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NetworkSendRawDelta.Value);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTESDELTA))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NetworkSendRawDelta.Delta);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTAL))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatI64U(&format[0], block->NetworkReceiveCount + block->NetworkSendCount);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NetworkReceiveRawDelta.Value + block->NetworkSendRawDelta.Value);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTESDELTA))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NetworkReceiveRawDelta.Delta + block->NetworkSendRawDelta.Delta);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALDEDICATED))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NpuDedicatedUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALSHARED))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NpuSharedUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTALCOMMIT))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NpuCommitUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_NPUTOTAL))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->NpuDedicatedUsage + block->NpuSharedUsage + block->NpuCommitUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUVIRTUALMEMORY))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuVirtualMemoryUsage);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUEVICTED))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuTotalBytesEvicted);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMASIZE))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuDmaBufferSize);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMAALLOCLIST))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuDmaAllocationListBytes);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUDMAPATCHLIST))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatSize(&format[0], block->GpuDmaPatchLocationListBytes);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUINTERFERENCE))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatI64U(&format[0], block->GpuInterferenceTotal);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
-                    else if (index == ET_PROCESS_STATISTICS_PARAM(ET_PROCESS_STATISTICS_INDEX_GPUVIDPNSOURCES))
-                    {
-                        PH_FORMAT format[1];
-                        WCHAR buffer[PH_INT64_STR_LEN_1];
-
-                        PhInitFormatU(&format[0], block->GpuVidPnSourceCount);
-
-                        if (PhFormatToBuffer(format, RTL_NUMBER_OF(format), buffer, sizeof(buffer), NULL))
-                        {
-                            wcsncpy_s(dispInfo->item.pszText, dispInfo->item.cchTextMax, buffer, _TRUNCATE);
-                        }
-                    }
+                    break;
                 }
             }
-            else if (
-                dispInfo->item.iSubItem >= 2 &&
-                dispInfo->item.iSubItem <= 4 &&
-                (dispInfo->item.mask & LVIF_TEXT)
-                )
-            {
-                ULONG index = PtrToUlong((PVOID)dispInfo->item.lParam);
-                ULONG64 value = 0;
-                BOOLEAN size = FALSE;
-                BOOLEAN handled = FALSE;
 
-#define ET_PROCESS_STATISTICS_SELECT_ROW(RowIndex, MinValue, MaxValue, DiffValue, SizeValue) \
-                if (!handled && index == ET_PROCESS_STATISTICS_PARAM(RowIndex)) \
-                { \
-                    value = dispInfo->item.iSubItem == 2 ? (MinValue) : dispInfo->item.iSubItem == 3 ? (MaxValue) : (DiffValue); \
-                    size = (SizeValue); \
-                    handled = TRUE; \
-                }
-
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_GPUTOTALDEDICATED, block->GpuDedicatedUsageMin, block->GpuDedicatedUsageMax, block->GpuDedicatedUsageDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_GPUTOTALSHARED, block->GpuSharedUsageMin, block->GpuSharedUsageMax, block->GpuSharedUsageDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_GPUTOTALCOMMIT, block->GpuCommitUsageMin, block->GpuCommitUsageMax, block->GpuCommitUsageDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_GPUTOTAL, block->GpuTotalUsageMin, block->GpuTotalUsageMax, block->GpuTotalUsageDiff, TRUE);
-
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKREADS, block->DiskReadCountMin, block->DiskReadCountMax, block->DiskReadCountDiff, FALSE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTES, block->DiskReadRawMin, block->DiskReadRawMax, block->DiskReadRawDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKREADBYTESDELTA, block->DiskReadRawDeltaMin, block->DiskReadRawDeltaMax, block->DiskReadRawDeltaDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKWRITES, block->DiskWriteCountMin, block->DiskWriteCountMax, block->DiskWriteCountDiff, FALSE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTES, block->DiskWriteRawMin, block->DiskWriteRawMax, block->DiskWriteRawDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKWRITEBYTESDELTA, block->DiskWriteRawDeltaMin, block->DiskWriteRawDeltaMax, block->DiskWriteRawDeltaDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKTOTAL, block->DiskTotalCountMin, block->DiskTotalCountMax, block->DiskTotalCountDiff, FALSE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTES, block->DiskTotalRawMin, block->DiskTotalRawMax, block->DiskTotalRawDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_DISKTOTALBYTESDELTA, block->DiskTotalRawDeltaMin, block->DiskTotalRawDeltaMax, block->DiskTotalRawDeltaDiff, TRUE);
-
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKREADS, block->NetworkReceiveCountMin, block->NetworkReceiveCountMax, block->NetworkReceiveCountDiff, FALSE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTES, block->NetworkReceiveRawMin, block->NetworkReceiveRawMax, block->NetworkReceiveRawDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKREADBYTESDELTA, block->NetworkReceiveRawDeltaMin, block->NetworkReceiveRawDeltaMax, block->NetworkReceiveRawDeltaDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITES, block->NetworkSendCountMin, block->NetworkSendCountMax, block->NetworkSendCountDiff, FALSE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTES, block->NetworkSendRawMin, block->NetworkSendRawMax, block->NetworkSendRawDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKWRITEBYTESDELTA, block->NetworkSendRawDeltaMin, block->NetworkSendRawDeltaMax, block->NetworkSendRawDeltaDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTAL, block->NetworkTotalCountMin, block->NetworkTotalCountMax, block->NetworkTotalCountDiff, FALSE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTES, block->NetworkTotalRawMin, block->NetworkTotalRawMax, block->NetworkTotalRawDiff, TRUE);
-                ET_PROCESS_STATISTICS_SELECT_ROW(ET_PROCESS_STATISTICS_INDEX_NETWORKTOTALBYTESDELTA, block->NetworkTotalRawDeltaMin, block->NetworkTotalRawDeltaMax, block->NetworkTotalRawDeltaDiff, TRUE);
-
-#undef ET_PROCESS_STATISTICS_SELECT_ROW
-
-                if (handled)
-                    EtpFormatProcessStatisticsValue(dispInfo, value, size);
-            }
+            EtpFormatProcessStatisticsValue(dispInfo, value, size);
         }
         break;
     }
@@ -1447,8 +1112,6 @@ VOID EtInitializeProcessBlock(
     memset(Block, 0, sizeof(ET_PROCESS_BLOCK));
     Block->ProcessItem = ProcessItem;
     PhInitializeQueuedLock(&Block->TextCacheLock);
-
-    InsertTailList(&EtProcessBlockListHead, &Block->ListEntry);
 }
 
 static VOID EtFreeProcessHistory(
@@ -1474,8 +1137,9 @@ VOID EtDeleteProcessBlock(
     EtFreeProcessHistory(Block->GpuHistory.Data);
     PhFree(Block->GpuNodesRunningTimeDelta);
     PhFree(Block->GpuNodesUtilization);
-    PhFree(Block->GpuNodesTextCacheValid);
-    PhFree(Block->GpuNodesTextCacheLength);
+
+    for (ULONG i = 0; i < Block->GpuTextColumnCount; i++)
+        PhFree(Block->GpuNodesTextCache[i].Buffer);
     PhFree(Block->GpuNodesTextCache);
 
     EtFreeProcessHistory(Block->NpuCommittedHistory.Data);
@@ -1496,8 +1160,6 @@ VOID EtDeleteProcessBlock(
         if (Block->TextCache[i])
             PhFree(Block->TextCache[i]);
     }
-
-    RemoveEntryList(&Block->ListEntry);
 }
 
 VOID EtInitializeNetworkBlock(
@@ -1508,7 +1170,6 @@ VOID EtInitializeNetworkBlock(
     memset(Block, 0, sizeof(ET_NETWORK_BLOCK));
     Block->NetworkItem = NetworkItem;
     PhInitializeQueuedLock(&Block->TextCacheLock);
-    InsertTailList(&EtNetworkBlockListHead, &Block->ListEntry);
 }
 
 VOID EtDeleteNetworkBlock(
@@ -1520,8 +1181,6 @@ VOID EtDeleteNetworkBlock(
         if (Block->TextCache[i])
             PhFree(Block->TextCache[i]);
     }
-
-    RemoveEntryList(&Block->ListEntry);
 }
 
 VOID NTAPI ProcessItemCreateCallback(
@@ -1554,6 +1213,7 @@ VOID NTAPI ProcessNodeCreateCallback(
     if (block = EtGetProcessBlock(processNode->ProcessItem))
     {
         block->ProcessNode = processNode;
+        InsertTailList(&EtProcessNodeListHead, &block->NodeListEntry);
     }
 }
 
@@ -1568,6 +1228,7 @@ VOID NTAPI ProcessNodeDeleteCallback(
 
     if (block = EtGetProcessBlock(processNode->ProcessItem))
     {
+        RemoveEntryList(&block->NodeListEntry);
         block->ProcessNode = NULL;
     }
 }
@@ -1877,16 +1538,34 @@ LOGICAL DllMain(
                 );
 
             PhRegisterCallback(
+                PhGetGeneralCallback(GeneralCallbackProcessProviderAddedEvent),
+                ProcessItemAddedCallback,
+                NULL,
+                &ProcessItemAddedCallbackRegistration
+                );
+            PhRegisterCallback(
+                PhGetGeneralCallback(GeneralCallbackProcessProviderRemovedEvent),
+                ProcessItemRemovedCallback,
+                NULL,
+                &ProcessItemRemovedCallbackRegistration
+                );
+            PhRegisterCallback(
+                PhGetGeneralCallback(GeneralCallbackNetworkProviderAddedEvent),
+                NetworkItemAddedCallback,
+                NULL,
+                &NetworkItemAddedCallbackRegistration
+                );
+            PhRegisterCallback(
+                PhGetGeneralCallback(GeneralCallbackNetworkProviderRemovedEvent),
+                NetworkItemRemovedCallback,
+                NULL,
+                &NetworkItemRemovedCallbackRegistration
+                );
+            PhRegisterCallback(
                 PhGetGeneralCallback(GeneralCallbackProcessProviderUpdatedEvent),
                 ProcessItemsUpdatedCallback,
                 NULL,
                 &ProcessItemsUpdatedCallbackRegistration
-                );
-            PhRegisterCallback(
-                PhGetGeneralCallback(GeneralCallbackNetworkProviderUpdatedEvent),
-                NetworkItemsUpdatedCallback,
-                NULL,
-                &NetworkItemsUpdatedCallbackRegistration
                 );
 
             PhRegisterCallback(

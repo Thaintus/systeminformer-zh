@@ -520,63 +520,63 @@ plugins/ExtendedTools/iconext.c,1377,RegisterToolbarGraph,2,marked,GPU history,G
 plugins/ExtendedTools/iconext.c,1386,RegisterToolbarGraph,2,marked,NPU history,NPU 历史
 plugins/ExtendedTools/iconext.c,1395,RegisterToolbarGraph,2,marked,Disk history,磁盘历史
 plugins/ExtendedTools/iconext.c,1404,RegisterToolbarGraph,2,marked,Network history,网络历史
-plugins/ExtendedTools/main.c,345,PhCreateEMenuItem,2,marked,&System,系统(&S)
-plugins/ExtendedTools/main.c,349,PhPluginCreateEMenuItem,3,marked,Poo&l Table,内存池表(&L)
-plugins/ExtendedTools/main.c,351,PhPluginCreateEMenuItem,3,preserved,SM&BIOS,
-plugins/ExtendedTools/main.c,352,PhPluginCreateEMenuItem,3,marked,&ACPI Tables,ACPI 表(&A)
-plugins/ExtendedTools/main.c,353,PhPluginCreateEMenuItem,3,marked,Firm&ware Table,固件表(&W)
-plugins/ExtendedTools/main.c,354,PhPluginCreateEMenuItem,3,marked,&Trusted Platform Module,可信平台模块(&T)
-plugins/ExtendedTools/main.c,355,PhPluginCreateEMenuItem,3,marked,Boot Configuration &Log,启动配置日志(&L)
-plugins/ExtendedTools/main.c,356,PhPluginCreateEMenuItem,3,marked,Power &Forecast,电源预测(&F)
-plugins/ExtendedTools/main.c,357,PhPluginCreateEMenuItem,3,marked,Cache &Latency,缓存延迟(&L)
-plugins/ExtendedTools/main.c,358,PhPluginCreateEMenuItem,3,marked,&Named Pipes,命名管道(&N)
-plugins/ExtendedTools/main.c,359,PhPluginCreateEMenuItem,3,marked,NTFS Reparse Points,NTFS 重解析点
-plugins/ExtendedTools/main.c,360,PhPluginCreateEMenuItem,3,marked,NTFS Object Identifiers,NTFS 对象标识符
-plugins/ExtendedTools/main.c,361,PhPluginCreateEMenuItem,3,marked,NTFS Security Descriptors,NTFS 安全描述符
-plugins/ExtendedTools/main.c,491,PhPluginCreateEMenuItem,3,marked,&Unloaded modules,已卸载模块(&U)
-plugins/ExtendedTools/main.c,492,PhPluginCreateEMenuItem,3,marked,&WS watch,工作集监视(&W)
-plugins/ExtendedTools/main.c,493,PhPluginCreateEMenuItem,3,marked,Wait Chain Tra&versal,等待链遍历(&V)
-plugins/ExtendedTools/main.c,525,PhPluginCreateEMenuItem,3,marked,Ca&ncel I/O,取消 I/O(&N)
-plugins/ExtendedTools/main.c,538,PhPluginCreateEMenuItem,3,marked,Wait Chain Tra&versal,等待链遍历(&V)
-plugins/ExtendedTools/main.c,585,PhPluginCreateEMenuItem,3,marked,Ser&vices,服务(&V)
-plugins/ExtendedTools/main.c,775,PhAddListViewGroup,2,preserved,GPU,
-plugins/ExtendedTools/main.c,777,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
-plugins/ExtendedTools/main.c,781,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
-plugins/ExtendedTools/main.c,785,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
-plugins/ExtendedTools/main.c,789,PhAddListViewGroupItem,3,marked,Total memory,总内存
-plugins/ExtendedTools/main.c,794,PhAddListViewGroup,2,marked,Disk I/O,磁盘 I/O
-plugins/ExtendedTools/main.c,796,PhAddListViewGroupItem,3,marked,Reads,读取次数
-plugins/ExtendedTools/main.c,800,PhAddListViewGroupItem,3,marked,Read bytes,读取字节数
-plugins/ExtendedTools/main.c,804,PhAddListViewGroupItem,3,marked,Read bytes delta,读取字节数增量
+plugins/ExtendedTools/main.c,349,PhCreateEMenuItem,2,marked,&System,系统(&S)
+plugins/ExtendedTools/main.c,353,PhPluginCreateEMenuItem,3,marked,Poo&l Table,内存池表(&L)
+plugins/ExtendedTools/main.c,355,PhPluginCreateEMenuItem,3,preserved,SM&BIOS,
+plugins/ExtendedTools/main.c,356,PhPluginCreateEMenuItem,3,marked,&ACPI Tables,ACPI 表(&A)
+plugins/ExtendedTools/main.c,357,PhPluginCreateEMenuItem,3,marked,Firm&ware Table,固件表(&W)
+plugins/ExtendedTools/main.c,358,PhPluginCreateEMenuItem,3,marked,&Trusted Platform Module,可信平台模块(&T)
+plugins/ExtendedTools/main.c,359,PhPluginCreateEMenuItem,3,marked,Boot Configuration &Log,启动配置日志(&L)
+plugins/ExtendedTools/main.c,360,PhPluginCreateEMenuItem,3,marked,Power &Forecast,电源预测(&F)
+plugins/ExtendedTools/main.c,361,PhPluginCreateEMenuItem,3,marked,Cache &Latency,缓存延迟(&L)
+plugins/ExtendedTools/main.c,362,PhPluginCreateEMenuItem,3,marked,&Named Pipes,命名管道(&N)
+plugins/ExtendedTools/main.c,363,PhPluginCreateEMenuItem,3,marked,NTFS Reparse Points,NTFS 重解析点
+plugins/ExtendedTools/main.c,364,PhPluginCreateEMenuItem,3,marked,NTFS Object Identifiers,NTFS 对象标识符
+plugins/ExtendedTools/main.c,365,PhPluginCreateEMenuItem,3,marked,NTFS Security Descriptors,NTFS 安全描述符
+plugins/ExtendedTools/main.c,495,PhPluginCreateEMenuItem,3,marked,&Unloaded modules,已卸载模块(&U)
+plugins/ExtendedTools/main.c,496,PhPluginCreateEMenuItem,3,marked,&WS watch,工作集监视(&W)
+plugins/ExtendedTools/main.c,497,PhPluginCreateEMenuItem,3,marked,Wait Chain Tra&versal,等待链遍历(&V)
+plugins/ExtendedTools/main.c,529,PhPluginCreateEMenuItem,3,marked,Ca&ncel I/O,取消 I/O(&N)
+plugins/ExtendedTools/main.c,542,PhPluginCreateEMenuItem,3,marked,Wait Chain Tra&versal,等待链遍历(&V)
+plugins/ExtendedTools/main.c,589,PhPluginCreateEMenuItem,3,marked,Ser&vices,服务(&V)
+plugins/ExtendedTools/main.c,790,PhAddListViewGroup,2,preserved,GPU,
+plugins/ExtendedTools/main.c,791,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
+plugins/ExtendedTools/main.c,793,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
+plugins/ExtendedTools/main.c,795,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
+plugins/ExtendedTools/main.c,797,PhAddListViewGroupItem,3,marked,Total memory,总内存
+plugins/ExtendedTools/main.c,801,PhAddListViewGroup,2,marked,Disk I/O,磁盘 I/O
+plugins/ExtendedTools/main.c,802,PhAddListViewGroupItem,3,marked,Reads,读取次数
+plugins/ExtendedTools/main.c,804,PhAddListViewGroupItem,3,marked,Read bytes,读取字节数
+plugins/ExtendedTools/main.c,806,PhAddListViewGroupItem,3,marked,Read bytes delta,读取字节数增量
 plugins/ExtendedTools/main.c,808,PhAddListViewGroupItem,3,marked,Writes,写入次数
-plugins/ExtendedTools/main.c,812,PhAddListViewGroupItem,3,marked,Write bytes,写入字节数
-plugins/ExtendedTools/main.c,816,PhAddListViewGroupItem,3,marked,Write bytes delta,写入字节数增量
-plugins/ExtendedTools/main.c,820,PhAddListViewGroupItem,3,marked,Total,总计
-plugins/ExtendedTools/main.c,824,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
-plugins/ExtendedTools/main.c,828,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
-plugins/ExtendedTools/main.c,833,PhAddListViewGroup,2,marked,Network I/O,网络 I/O
-plugins/ExtendedTools/main.c,835,PhAddListViewGroupItem,3,marked,Receives,接收次数
-plugins/ExtendedTools/main.c,839,PhAddListViewGroupItem,3,marked,Receive bytes,接收字节数
-plugins/ExtendedTools/main.c,843,PhAddListViewGroupItem,3,marked,Receive bytes delta,接收字节数增量
-plugins/ExtendedTools/main.c,847,PhAddListViewGroupItem,3,marked,Sends,发送次数
-plugins/ExtendedTools/main.c,851,PhAddListViewGroupItem,3,marked,Send bytes,发送字节数
-plugins/ExtendedTools/main.c,855,PhAddListViewGroupItem,3,marked,Send bytes delta,发送字节数增量
-plugins/ExtendedTools/main.c,859,PhAddListViewGroupItem,3,marked,Total,总计
-plugins/ExtendedTools/main.c,863,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
-plugins/ExtendedTools/main.c,867,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
-plugins/ExtendedTools/main.c,872,PhAddListViewGroup,2,preserved,NPU,
-plugins/ExtendedTools/main.c,874,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
-plugins/ExtendedTools/main.c,878,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
-plugins/ExtendedTools/main.c,882,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
-plugins/ExtendedTools/main.c,886,PhAddListViewGroupItem,3,marked,Total memory,总内存
-plugins/ExtendedTools/main.c,893,PhAddListViewGroup,2,marked,GPU adapter,GPU 适配器
-plugins/ExtendedTools/main.c,895,PhAddListViewGroupItem,3,marked,Virtual memory,虚拟内存
-plugins/ExtendedTools/main.c,899,PhAddListViewGroupItem,3,marked,Evicted bytes,已逐出字节数
-plugins/ExtendedTools/main.c,903,PhAddListViewGroupItem,3,marked,DMA buffer size,DMA 缓冲区大小
-plugins/ExtendedTools/main.c,907,PhAddListViewGroupItem,3,marked,DMA allocation list,DMA 分配列表
-plugins/ExtendedTools/main.c,911,PhAddListViewGroupItem,3,marked,DMA patch list,DMA 修补列表
-plugins/ExtendedTools/main.c,915,PhAddListViewGroupItem,3,marked,Contention events,争用事件
-plugins/ExtendedTools/main.c,919,PhAddListViewGroupItem,3,marked,Display outputs,显示输出
+plugins/ExtendedTools/main.c,810,PhAddListViewGroupItem,3,marked,Write bytes,写入字节数
+plugins/ExtendedTools/main.c,812,PhAddListViewGroupItem,3,marked,Write bytes delta,写入字节数增量
+plugins/ExtendedTools/main.c,814,PhAddListViewGroupItem,3,marked,Total,总计
+plugins/ExtendedTools/main.c,816,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
+plugins/ExtendedTools/main.c,818,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
+plugins/ExtendedTools/main.c,822,PhAddListViewGroup,2,marked,Network I/O,网络 I/O
+plugins/ExtendedTools/main.c,823,PhAddListViewGroupItem,3,marked,Receives,接收次数
+plugins/ExtendedTools/main.c,825,PhAddListViewGroupItem,3,marked,Receive bytes,接收字节数
+plugins/ExtendedTools/main.c,827,PhAddListViewGroupItem,3,marked,Receive bytes delta,接收字节数增量
+plugins/ExtendedTools/main.c,829,PhAddListViewGroupItem,3,marked,Sends,发送次数
+plugins/ExtendedTools/main.c,831,PhAddListViewGroupItem,3,marked,Send bytes,发送字节数
+plugins/ExtendedTools/main.c,833,PhAddListViewGroupItem,3,marked,Send bytes delta,发送字节数增量
+plugins/ExtendedTools/main.c,835,PhAddListViewGroupItem,3,marked,Total,总计
+plugins/ExtendedTools/main.c,837,PhAddListViewGroupItem,3,marked,Total bytes,总字节数
+plugins/ExtendedTools/main.c,839,PhAddListViewGroupItem,3,marked,Total bytes delta,总字节数增量
+plugins/ExtendedTools/main.c,843,PhAddListViewGroup,2,preserved,NPU,
+plugins/ExtendedTools/main.c,844,PhAddListViewGroupItem,3,marked,Dedicated memory,专用内存
+plugins/ExtendedTools/main.c,846,PhAddListViewGroupItem,3,marked,Shared memory,共享内存
+plugins/ExtendedTools/main.c,848,PhAddListViewGroupItem,3,marked,Commit memory,已提交内存
+plugins/ExtendedTools/main.c,850,PhAddListViewGroupItem,3,marked,Total memory,总内存
+plugins/ExtendedTools/main.c,856,PhAddListViewGroup,2,marked,GPU adapter,GPU 适配器
+plugins/ExtendedTools/main.c,857,PhAddListViewGroupItem,3,marked,Virtual memory,虚拟内存
+plugins/ExtendedTools/main.c,859,PhAddListViewGroupItem,3,marked,Evicted bytes,已逐出字节数
+plugins/ExtendedTools/main.c,861,PhAddListViewGroupItem,3,marked,DMA buffer size,DMA 缓冲区大小
+plugins/ExtendedTools/main.c,863,PhAddListViewGroupItem,3,marked,DMA allocation list,DMA 分配列表
+plugins/ExtendedTools/main.c,865,PhAddListViewGroupItem,3,marked,DMA patch list,DMA 修补列表
+plugins/ExtendedTools/main.c,867,PhAddListViewGroupItem,3,marked,Contention events,争用事件
+plugins/ExtendedTools/main.c,869,PhAddListViewGroupItem,3,marked,Display outputs,显示输出
 plugins/ExtendedTools/modsrv.c,56,PhShowStatus,1,marked,Unable to query module references.,无法查询模块引用。
 plugins/ExtendedTools/modsrv.c,62,PhShowInformation2,1,marked,Unable to query module references.,无法查询模块引用。
 plugins/ExtendedTools/modsrv.c,62,PhShowInformation2,2,preserved,%s,
@@ -1353,7 +1353,7 @@ plugins/ExtendedTools/tpm_editor.c,244,PhShowWarning2,3,marked,TPM write not yet
 plugins/ExtendedTools/tpm_editor.c,254,PhShowStatus,1,marked,Unable to read TPM,无法读取 TPM
 plugins/ExtendedTools/treeext.c,716,PhInitializeStringRef,1,marked,N/A,不可用
 plugins/ExtendedTools/treeext.c,740,PhInitializeStringRef,1,marked,N/A,不可用
-plugins/ExtendedTools/treeext.c,2153,PhInitializeStringRef,1,marked,N/A,不可用
+plugins/ExtendedTools/treeext.c,2125,PhInitializeStringRef,1,marked,N/A,不可用
 plugins/ExtendedTools/unldll.c,44,PhShowStatus,1,marked,Unable to open the process.,无法打开进程。
 plugins/ExtendedTools/unldll.c,477,PhAddListViewColumn,6,marked,No.,编号
 plugins/ExtendedTools/unldll.c,478,PhAddListViewColumn,6,marked,Name,名称
@@ -1729,21 +1729,21 @@ plugins/HardwareDevices/poweroptions.c,1049,PhAddListViewGroup,2,marked,Connecte
 plugins/HardwareDevices/poweroptions.c,1050,PhAddListViewGroup,2,marked,Disconnected,已断开连接
 plugins/HardwareDevices/prpsh.c,324,PhCreateWindowEx,1,marked,Options,选项
 plugins/HardwareDevices/prpsh.c,374,PhSetDialogItemText,2,marked,Close,关闭
-plugins/NetworkTools/main.c,202,PhChoiceDialog,1,marked,Ping the Hostname or IP Address,Ping 主机名或 IP 地址
-plugins/NetworkTools/main.c,203,PhChoiceDialog,2,marked,You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.,目标可以是 IPv4 或 IPv6 地址、完全限定域名 (FQDN) 或网站 URL。
-plugins/NetworkTools/main.c,228,PhChoiceDialog,1,marked,Tracert the Hostname or IP Address,跟踪主机名或 IP 地址的路由
-plugins/NetworkTools/main.c,229,PhChoiceDialog,2,marked,You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.,目标可以是 IPv4 或 IPv6 地址、完全限定域名 (FQDN) 或网站 URL。
-plugins/NetworkTools/main.c,254,PhChoiceDialog,1,marked,Whois the Hostname or IP Address,查询主机名或 IP 地址的 WHOIS 信息
-plugins/NetworkTools/main.c,255,PhChoiceDialog,2,marked,You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.,目标可以是 IPv4 或 IPv6 地址、完全限定域名 (FQDN) 或网站 URL。
-plugins/NetworkTools/main.c,291,PhPluginCreateEMenuItem,3,marked,&Network Tools,网络工具(&N)
-plugins/NetworkTools/main.c,292,PhPluginCreateEMenuItem,3,marked,&GeoLite database update...,更新 GeoLite 数据库...(&G)
-plugins/NetworkTools/main.c,294,PhPluginCreateEMenuItem,3,marked,&Ping address...,Ping 地址...(&P)
-plugins/NetworkTools/main.c,295,PhPluginCreateEMenuItem,3,marked,&Traceroute address...,跟踪地址路由...(&T)
-plugins/NetworkTools/main.c,296,PhPluginCreateEMenuItem,3,marked,&Whois address...,查询地址 WHOIS...(&W)
-plugins/NetworkTools/main.c,317,PhPluginCreateEMenuItem,3,preserved,&Ping,
-plugins/NetworkTools/main.c,318,PhPluginCreateEMenuItem,3,marked,&Traceroute,路由跟踪(&T)
-plugins/NetworkTools/main.c,319,PhPluginCreateEMenuItem,3,preserved,&Whois,
-plugins/NetworkTools/main.c,826,DrawText,1,marked,Geoip database not found.,找不到 GeoIP 数据库。
+plugins/NetworkTools/main.c,204,PhChoiceDialog,1,marked,Ping the Hostname or IP Address,Ping 主机名或 IP 地址
+plugins/NetworkTools/main.c,205,PhChoiceDialog,2,marked,You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.,目标可以是 IPv4 或 IPv6 地址、完全限定域名 (FQDN) 或网站 URL。
+plugins/NetworkTools/main.c,230,PhChoiceDialog,1,marked,Tracert the Hostname or IP Address,跟踪主机名或 IP 地址的路由
+plugins/NetworkTools/main.c,231,PhChoiceDialog,2,marked,You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.,目标可以是 IPv4 或 IPv6 地址、完全限定域名 (FQDN) 或网站 URL。
+plugins/NetworkTools/main.c,256,PhChoiceDialog,1,marked,Whois the Hostname or IP Address,查询主机名或 IP 地址的 WHOIS 信息
+plugins/NetworkTools/main.c,257,PhChoiceDialog,2,marked,You can use an IPv4 or IPv6 address as the target or a fully qualified domain name (FQDN) or a website URL as the target.,目标可以是 IPv4 或 IPv6 地址、完全限定域名 (FQDN) 或网站 URL。
+plugins/NetworkTools/main.c,293,PhPluginCreateEMenuItem,3,marked,&Network Tools,网络工具(&N)
+plugins/NetworkTools/main.c,294,PhPluginCreateEMenuItem,3,marked,&GeoLite database update...,更新 GeoLite 数据库...(&G)
+plugins/NetworkTools/main.c,296,PhPluginCreateEMenuItem,3,marked,&Ping address...,Ping 地址...(&P)
+plugins/NetworkTools/main.c,297,PhPluginCreateEMenuItem,3,marked,&Traceroute address...,跟踪地址路由...(&T)
+plugins/NetworkTools/main.c,298,PhPluginCreateEMenuItem,3,marked,&Whois address...,查询地址 WHOIS...(&W)
+plugins/NetworkTools/main.c,319,PhPluginCreateEMenuItem,3,preserved,&Ping,
+plugins/NetworkTools/main.c,320,PhPluginCreateEMenuItem,3,marked,&Traceroute,路由跟踪(&T)
+plugins/NetworkTools/main.c,321,PhPluginCreateEMenuItem,3,preserved,&Whois,
+plugins/NetworkTools/main.c,841,DrawText,1,marked,Geoip database not found.,找不到 GeoIP 数据库。
 plugins/NetworkTools/options.c,192,PhSetDialogItemText,2,marked,Paste the license key here:,在此粘贴许可密钥：
 plugins/NetworkTools/options.c,197,PhSetDialogItemText,2,marked,Paste the account id here:,在此粘贴账户 ID：
 plugins/NetworkTools/pages.c,203,UI.pszWindowTitle,0,marked,Network Tools - GeoLite Updater,网络工具 - GeoLite 更新器
@@ -4234,14 +4234,14 @@ SystemInformer/prpgstat.c,275,PhListView_AddGroupItem,3,marked,Suspended time,�
 SystemInformer/prpgstat.c,276,PhListView_AddGroupItem,3,marked,Hang count,无响应次数
 SystemInformer/prpgstat.c,277,PhListView_AddGroupItem,3,marked,Ghost count,幽灵窗口次数
 SystemInformer/prpgstat.c,280,PhListView_AddGroupItem,3,marked,NetworkTxRxBytes,网络收发字节数
-SystemInformer/prpgstat.c,2299,PhListView_AddColumn,6,marked,Property,属性
-SystemInformer/prpgstat.c,2300,PhListView_AddColumn,6,marked,Value,值
-SystemInformer/prpgstat.c,2301,PhListView_AddColumn,6,marked,Min,最小值
-SystemInformer/prpgstat.c,2302,PhListView_AddColumn,6,marked,Max,最大值
-SystemInformer/prpgstat.c,2303,PhListView_AddColumn,6,marked,Difference,差值
-SystemInformer/prpgstat.c,2304,PhListView_AddColumn,6,marked,Average,平均值
-SystemInformer/prpgstat.c,2305,PhListView_AddColumn,6,marked,Median,中位数
-SystemInformer/prpgstat.c,3680,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
+SystemInformer/prpgstat.c,2286,PhListView_AddColumn,6,marked,Property,属性
+SystemInformer/prpgstat.c,2287,PhListView_AddColumn,6,marked,Value,值
+SystemInformer/prpgstat.c,2288,PhListView_AddColumn,6,marked,Min,最小值
+SystemInformer/prpgstat.c,2289,PhListView_AddColumn,6,marked,Max,最大值
+SystemInformer/prpgstat.c,2290,PhListView_AddColumn,6,marked,Difference,差值
+SystemInformer/prpgstat.c,2291,PhListView_AddColumn,6,marked,Average,平均值
+SystemInformer/prpgstat.c,2292,PhListView_AddColumn,6,marked,Median,中位数
+SystemInformer/prpgstat.c,3667,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
 SystemInformer/prpgthrd.c,539,PhCreateEMenuItem,2,marked,&InspectEnter,检查(&I)Enter
 SystemInformer/prpgthrd.c,540,PhCreateEMenuItem,2,marked,T&erminateDel,终止(&E)Del
 SystemInformer/prpgthrd.c,541,PhCreateEMenuItem,2,marked,&Suspend,挂起(&S)

@@ -1528,3 +1528,6 @@ EXPORTS
     PhStdGetClientIdNameExForDisplay
     PhStdGetClientIdNameExWithDisplay
     PhGetHandleInformationExWithDisplay
+
+; Process monitoring (append to retain existing -reflow ordinals)
+    PhGetProcessProviderSnapshot

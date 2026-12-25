@@ -15,7 +15,7 @@ typedef struct { ULONG64 Value, Delta; } TEST_DELTA;
 typedef struct {
     PPH_STRING ProcessName, UserName, FileName;
     struct { PPH_STRING FileDescription, CompanyName, FileVersion; } VersionInfo;
-    FLOAT CpuUsage, CpuKernelUsage, CpuUserUsage;
+    FLOAT CpuUsage, CpuKernelUsage, CpuUserUsage, CpuAverageUsage;
     struct {
         ULONG64 PagefileUsage, WorkingSetSize, VirtualSize, QuotaPagedPoolUsage, QuotaNonPagedPoolUsage;
         ULONG PageFaultCount;
@@ -125,6 +125,7 @@ static void Initialize(void)
         item->KernelTime.QuadPart = 200 + pids[i];
         item->UserTime.QuadPart = 2000 + pids[i];
         item->CpuUsage = (FLOAT)values[i] / 64;
+        item->CpuAverageUsage = item->CpuUsage / 2;
         item->CpuKernelUsage = item->CpuUsage / 4;
         item->CpuUserUsage = item->CpuUsage - item->CpuKernelUsage;
         item->VmCounters.PagefileUsage = item->VmCounters.WorkingSetSize = values[i];
@@ -229,7 +230,7 @@ static void TestNumericDelegation(void)
 static void TestSharedColumns(void)
 {
     const ULONG columns[] = { PHPRTLC_NAME, PHPRTLC_USERNAME, PHPRTLC_DESCRIPTION, PHPRTLC_COMPANYNAME,
-        PHPRTLC_VERSION, PHPRTLC_FILENAME, PHPRTLC_CPU, PHPRTLC_CPUKERNEL, PHPRTLC_CPUUSER,
+        PHPRTLC_VERSION, PHPRTLC_FILENAME, PHPRTLC_CPU, PHPRTLC_CPUAVERAGE, PHPRTLC_CPUKERNEL, PHPRTLC_CPUUSER,
         PHPRTLC_PRIVATEBYTES, PHPRTLC_WORKINGSET, PHPRTLC_PRIVATEWS, PHPRTLC_VIRTUALSIZE,
         PHPRTLC_COMMITSIZE, PHPRTLC_PAGEDPOOL, PHPRTLC_NONPAGEDPOOL, PHPRTLC_THREADS,
         PHPRTLC_HANDLES, PHPRTLC_PAGEFAULTS, PHPRTLC_CYCLES, PHPRTLC_CYCLESDELTA,

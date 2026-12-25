@@ -640,13 +640,13 @@ SystemInformer/proctree.c,1006,PhAddTreeNewColumn,literal-lookup,"PhLocalizeStri
 SystemInformer/proctree.c,1007,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Current directory"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/prpgenv.c,1617,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/prpgenv.c,1618,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/prpgstat.c,2299,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Property"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/prpgstat.c,2300,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/prpgstat.c,2301,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Min"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/prpgstat.c,2302,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Max"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/prpgstat.c,2303,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Difference"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/prpgstat.c,2304,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Average"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/prpgstat.c,2305,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Median"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/prpgstat.c,2286,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Property"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/prpgstat.c,2287,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/prpgstat.c,2288,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Min"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/prpgstat.c,2289,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Max"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/prpgstat.c,2290,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Difference"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/prpgstat.c,2291,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Average"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/prpgstat.c,2292,PhListView_AddColumn,literal-lookup,"PhLocalizeString(L""Median"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/prpgvdm.c,280,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Module name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/prpgvdm.c,281,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""File name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/prpgvdm.c,282,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Thread Id"")",Literal lookup; the inline wrapper forwards Text without altering column identity.

@@ -81,7 +81,7 @@ plugins/ExtendedTools/tpm.c,881,PhSetListViewSubItem,connected-display-literal,W
 plugins/ExtendedTools/tpm.c,883,PhSetListViewSubItem,connected-display-literal,None,无,Explicit display-cell lookup; model/row identity remains in its original data object.,not-run
 plugins/ExtendedTools/treeext.c,716,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
 plugins/ExtendedTools/treeext.c,740,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
-plugins/ExtendedTools/treeext.c,2153,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
+plugins/ExtendedTools/treeext.c,2125,PhInitializeStringRef,connected-display-literal,N/A,不可用,TreeNew display callback output computes reference length from the translated text.,not-run
 plugins/ExtendedTools/waitchain.c,782,PhInitializeStringRef,technical-value-preserved,true,,Typed pointer/boolean value; preserve literal representation.,not-run
 plugins/ExtendedTools/wbcl.c,2305,PhSetListViewSubItem/format,technical-value-preserved,%s (0x%08lx),,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run
 plugins/HardwareDevices/diskdetails.c,187,PhSetListViewSubItem/format,technical-value-preserved,%#014x,,"Existing technical literal allowlist, numeric value or punctuation; original representation retained.",not-run

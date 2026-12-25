@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #define PHLIBAPI
+typedef double DOUBLE;
 #include <circbuf.h>
 
 #define PHBF_DIB 0

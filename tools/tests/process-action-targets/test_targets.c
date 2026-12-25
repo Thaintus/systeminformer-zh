@@ -166,6 +166,15 @@ static void PhUiDisconnectFromPhSvc(void) { }
 
 /* CAPTURED_PRODUCTION */
 
+// The production caller clears the index before rebuilding the group headers.
+static void RebuildGroupIndex(void)
+{
+    if (ProcessDisplayGroupIndex)
+        PhClearHashtable(ProcessDisplayGroupIndex);
+    PhpRebuildProcessDisplayGroupIndex();
+}
+
+
 static void SelectionCases(void)
 {
     PH_PROCESS_ITEM items[7] = { 0 };
@@ -190,7 +199,7 @@ static void SelectionCases(void)
         ProcessGroupingEnabled = !!(bits & 16);
         groups[0].Header.Node.Selected = !!(bits & 32); groups[0].Header.Node.Visible = !!(bits & 64);
         childrenA.Count = bits & 128 ? 2 : 1;
-        PhpRebuildProcessDisplayGroupIndex();
+        RebuildGroupIndex();
         expected = !!(bits & 1) && !(bits & 4) && !(bits & 8) &&
             (!!(bits & 2) || ((bits & 16) && (bits & 32) && (bits & 64) && (bits & 128)));
         assert(!!PhpIsProcessDisplayMemberSelected(&nodes[0]) == expected);
@@ -198,7 +207,7 @@ static void SelectionCases(void)
     }
     items[0].State = 0; nodes[0].ShState.State = 0; nodes[0].Node.Visible = nodes[0].Node.Selected = TRUE;
     ProcessGroupingEnabled = TRUE; childrenA.Count = 2;
-    PhpRebuildProcessDisplayGroupIndex();
+    RebuildGroupIndex();
     assert(PhpFindProcessDisplayGroup(&groups[0].Header) == &groups[0]);
     assert(!PhpFindProcessDisplayGroup(&nodes[0]) && !PhpFindProcessMemberGroup(&groups[0].Header));
     assert(!PhpFindProcessDisplayGroup(NULL) && !PhpFindProcessMemberGroup(NULL));
@@ -224,16 +233,16 @@ static void SelectionCases(void)
     assert(!PhGetSelectedProcessNodes(&selectedNodes, &count) && count == 0 && selectedNodes == NULL);
     ProcessGroupingEnabled = TRUE;
     childrenA.Count = 1;
-    PhpRebuildProcessDisplayGroupIndex();
+    RebuildGroupIndex();
     assert(!PhpFindProcessDisplayGroup(&groups[0].Header) && !PhpFindProcessMemberGroup(&nodes[0]));
     assert(PhpFindProcessMemberGroup(&nodes[2]) == &groups[1]);
     groupList.Count = 0;
-    PhpRebuildProcessDisplayGroupIndex();
+    RebuildGroupIndex();
     assert(ProcessDisplayGroupIndex->Count == 0 && !PhpFindProcessMemberGroup(&nodes[2]));
     free(ProcessDisplayGroupIndex); ProcessDisplayGroupIndex = NULL;
     assert(!PhpFindProcessMemberGroup(&nodes[0]));
     groupList.Count = 2; childrenA.Count = 2;
-    PhpRebuildProcessDisplayGroupIndex();
+    RebuildGroupIndex();
     assert(PhpFindProcessMemberGroup(&nodes[0]) == &groups[0]);
     free(ProcessDisplayGroupIndex); ProcessDisplayGroupIndex = NULL;
     ProcessDisplayGroups = ProcessNodeList = NULL;

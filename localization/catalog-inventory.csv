@@ -6483,6 +6483,7 @@ Unknown Adapter,未知适配器,chinese-text,printf-and-numbered-expansion-match
 "Allowed, restricted",允许，受限,chinese-text,printf-and-numbered-expansion-match
 "Not allowed, not restricted",不允许，未限制,chinese-text,printf-and-numbered-expansion-match
 "Not allowed, restricted",不允许，受限,chinese-text,printf-and-numbered-expansion-match
+Extended TCP statistics are disabled,扩展 TCP 统计已关闭,chinese-text,printf-and-numbered-expansion-match
 remove,移除,chinese-text,printf-and-numbered-expansion-match
 &Inspect,检查(&I),chinese-text,printf-and-numbered-expansion-match
 Open &file location,打开文件所在位置(&F),chinese-text,printf-and-numbered-expansion-match

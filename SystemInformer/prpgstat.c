@@ -1698,7 +1698,6 @@ VOID PhUpdateProcessStatisticsValue(
     {
         PH_PROCESS_WS_COUNTERS wsCounters;
         PROCESS_JOB_MEMORY_INFO appMemoryInfo;
-        PROCESS_EXTENDED_ENERGY_VALUES processExtendedValues;
 
         if (Context->ProcessHandle && NT_SUCCESS(PhGetProcessWsCounters(Context->ProcessHandle, &wsCounters)))
         {
@@ -1731,17 +1730,6 @@ VOID PhUpdateProcessStatisticsValue(
         {
             Context->PrivateCommitUsage = 0;
             Context->PeakPrivateCommitUsage = 0;
-        }
-
-        if (Context->ProcessHandle && NT_SUCCESS(PhGetProcessEnergyValues(Context->ProcessHandle, &processExtendedValues)))
-        {
-            PhUpdateDelta(&Context->MouseDelta, processExtendedValues.Extension.MouseInput);
-            PhUpdateDelta(&Context->KeyboardDelta, processExtendedValues.Extension.KeyboardInput);
-        }
-        else
-        {
-            //PhUpdateDelta(&Context->MouseDelta, 0);
-            //PhUpdateDelta(&Context->KeyboardDelta, 0);
         }
     }
 
@@ -2058,6 +2046,33 @@ VOID PrintProcessExtendedEnergyValues(
     Context->EnergyMouseInput = extension->MouseInput;
 }
 
+static VOID PhpUpdateProcessEnergyStatistics(
+    _In_ PPH_PROCESS_ITEM ProcessItem,
+    _Inout_ PPH_STATISTICS_CONTEXT Context
+    )
+{
+    PROCESS_EXTENDED_ENERGY_VALUES values;
+
+    // Use one sample for both the input deltas and the energy rows.
+    if ((Context->ProcessHandle && NT_SUCCESS(PhGetProcessEnergyValues(Context->ProcessHandle, &values))) ||
+        (PhEnableProcessExtension && ProcessItem->QueryHandle && ProcessItem->QueryHandle != Context->ProcessHandle &&
+        NT_SUCCESS(PhGetProcessEnergyValues(ProcessItem->QueryHandle, &values))))
+    {
+        PhUpdateDelta(&Context->MouseDelta, values.Extension.MouseInput);
+        PhUpdateDelta(&Context->KeyboardDelta, values.Extension.KeyboardInput);
+
+        if (PhEnableProcessExtension)
+            PrintProcessExtendedEnergyValues(Context, &values);
+    }
+    else if (PhEnableProcessExtension)
+    {
+        Context->GotExtendedEnergyValues = FALSE;
+
+        if (!PhGetProcessSnapshotNetworkBytes(ProcessItem, &Context->NetworkTxRxBytes))
+            Context->NetworkTxRxBytes = 0;
+    }
+}
+
 VOID PhpUpdateProcessStatistics(
     _In_ PPH_PROCESS_ITEM ProcessItem,
     _In_ PPH_STATISTICS_CONTEXT Context
@@ -2194,35 +2209,7 @@ VOID PhpUpdateProcessStatistics(
         }
     }
 
-    if (WindowsVersion >= WINDOWS_10_RS3 && !PhIsExecutingInWow64())
-    {
-        PVOID processes;
-        PSYSTEM_PROCESS_INFORMATION processInfo;
-        PSYSTEM_PROCESS_INFORMATION_EXTENSION processExtension;
-
-        if (NT_SUCCESS(PhEnumProcesses(&processes)))
-        {
-            processInfo = PhFindProcessInformation(processes, ProcessItem->ProcessId);
-
-            if (processInfo && (processExtension = PH_PROCESS_EXTENSION(processInfo)))
-            {
-                PROCESS_EXTENDED_ENERGY_VALUES processExtendedValues;
-
-                if (ProcessItem->QueryHandle && NT_SUCCESS(PhGetProcessEnergyValues(ProcessItem->QueryHandle, &processExtendedValues)))
-                {
-                    PrintProcessExtendedEnergyValues(Context, &processExtendedValues);
-                }
-                else
-                {
-                    Context->GotExtendedEnergyValues = FALSE;
-                    Context->NetworkTxRxBytes = processExtension->EnergyValues.NetworkTxRxBytes;
-                }
-            }
-
-            PhFree(processes);
-        }
-    }
-
+    PhpUpdateProcessEnergyStatistics(ProcessItem, Context);
     Context->MouseInput = Context->MouseDelta.Value;
     Context->KeyboardInput = Context->KeyboardDelta.Value;
     PhpUpdateProcessStatisticsSamples(Context);

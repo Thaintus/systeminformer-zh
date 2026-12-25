@@ -1606,7 +1606,7 @@
       "SystemInformer/prpgmem.c": "44d2a330f967ba0d3f5fbde1de952ae3589b40e581ce6b14bf2827467cb56e2b",
       "SystemInformer/tokprp.c": "5eff5ed6c86536152a21b8fb2996a2b8ad4234aef5265ba4b38eaefc683cf12c",
       "plugins/ExtendedServices/other.c": "efbaba009c32c5d9fef9bdfe6fe7ba7d0f757fe9e7be81f5b196c3c32117660d",
-      "plugins/NetworkTools/main.c": "ca726aa7b77151dc1288e3061cc588731ef90df33002931d0e82bc2daeb32033",
+      "plugins/NetworkTools/main.c": "765874a426fa40659a962f344c82e3fc9ab4c7dd95f9c835131c67f0bfc150ac",
       "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
       "plugins/WindowExplorer/wnddlg.c": "8e1a093a0d42ed4b3ae8854e2ed1dbc52ae8e34004e1baed34fb7ff51f7431bd"
     },

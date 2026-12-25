@@ -51,7 +51,7 @@ extern SIZE GeoCountryImageSize;
 extern CONST PH_STRINGREF GeoDbCityFileName;
 extern CONST PH_STRINGREF GeoDbCountryFileName;
 extern HWND NetworkTreeNewHandle;
-extern BOOLEAN NetworkExtensionEnabled;
+extern volatile BOOLEAN NetworkExtensionEnabled;
 extern PPH_STRING SearchboxText;
 
 // ICMP Packet Length: (msdn: IcmpSendEcho2/Icmp6SendEcho2)
@@ -286,6 +286,19 @@ INT_PTR CALLBACK OptionsDlgProc(
     );
 
 // country.c
+typedef enum _NETWORK_COLUMN_ID
+{
+    NETWORK_COLUMN_ID_NONE,
+    NETWORK_COLUMN_ID_REMOTE_COUNTRY,
+    NETWORK_COLUMN_ID_LOCAL_SERVICE,
+    NETWORK_COLUMN_ID_REMOTE_SERVICE,
+    NETWORK_COLUMN_ID_BYTES_IN,
+    NETWORK_COLUMN_ID_BYTES_OUT,
+    NETWORK_COLUMN_ID_PACKETLOSS,
+    NETWORK_COLUMN_ID_JITTER,
+    NETWORK_COLUMN_ID_LATENCY
+} NETWORK_COLUMN_ID;
+
 typedef struct _NETWORK_EXTENSION
 {
     LIST_ENTRY ListEntry;
@@ -299,11 +312,12 @@ typedef struct _NETWORK_EXTENSION
             BOOLEAN CountryValid : 1;
             BOOLEAN LocalValid : 1;
             BOOLEAN RemoteValid : 1;
-            BOOLEAN StatsEnabled : 1;
-            BOOLEAN NodePresent : 1;
-            BOOLEAN Spare : 3;
+            BOOLEAN Spare : 5;
         };
     };
+
+    BOOLEAN StatsEnabled; // provider thread
+    volatile BOOLEAN NodePresent; // published by the UI thread
 
     PPH_STRINGREF LocalServiceName;
     PPH_STRINGREF RemoteServiceName;
@@ -317,25 +331,8 @@ typedef struct _NETWORK_EXTENSION
     ULONG SampleRtt;
     ULONG VarianceRtt;
 
-    PPH_STRING BytesIn;
-    PPH_STRING BytesOut;
-    PPH_STRING LossText;
-    PPH_STRING JitterText;
-    PPH_STRING LatencyText;
+    PWSTR StatsText[NETWORK_COLUMN_ID_LATENCY - NETWORK_COLUMN_ID_BYTES_IN + 1];
 } NETWORK_EXTENSION, *PNETWORK_EXTENSION;
-
-typedef enum _NETWORK_COLUMN_ID
-{
-    NETWORK_COLUMN_ID_NONE,
-    NETWORK_COLUMN_ID_REMOTE_COUNTRY,
-    NETWORK_COLUMN_ID_LOCAL_SERVICE,
-    NETWORK_COLUMN_ID_REMOTE_SERVICE,
-    NETWORK_COLUMN_ID_BYTES_IN,
-    NETWORK_COLUMN_ID_BYTES_OUT,
-    NETWORK_COLUMN_ID_PACKETLOSS,
-    NETWORK_COLUMN_ID_JITTER,
-    NETWORK_COLUMN_ID_LATENCY
-} NETWORK_COLUMN_ID;
 
 // country.c
 

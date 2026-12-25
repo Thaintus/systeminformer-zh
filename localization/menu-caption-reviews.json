@@ -2234,7 +2234,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgstat.c": {
-    "sha256": "c60dd0bc619c0b5d59b916bb4c89eaf6dfac0c379df12dcdc3cf028d44567d4b",
+    "sha256": "efa7caf74c5dd6cb94b6db8bd5d6c76ce77825db2e4d4e6cbffd28e67bfa5c30",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3293,7 +3293,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/main.c": {
-    "sha256": "cc4cce6e6fc4212bf2454496e29ee10891cb5d0c2183156c8a54a09d5633abf8",
+    "sha256": "619d9b80c5eb03dafd6dbc0209c9e7ef7461c4436d6b72c79838830f5686e933",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3373,7 +3373,7 @@
       ]
     ],
     "dependencies": {},
-    "reason": "Menu labels and row-count messages retain their lookup paths. Shared zero samples and process history cleanup affect numeric data only. Menu IDs, command dispatch and per-column text ownership are unchanged. Static source review only."
+    "reason": "Menu labels, identifiers and command dispatch are unchanged. Statistics rows retain the same group and localized caption, with the row ID supplied at insertion. Both optional GPU adapter layouts were compared with the previous callback using synthetic samples."
   },
   "plugins/ExtendedTools/npudetails.c": {
     "sha256": "5734c5cc85a2b070f018dcc30a4f9cba1079d44d02209d03b30cbb88fcfe95ff",
@@ -3892,7 +3892,7 @@
     "dependencies": {}
   },
   "plugins/NetworkTools/main.c": {
-    "sha256": "ca726aa7b77151dc1288e3061cc588731ef90df33002931d0e82bc2daeb32033",
+    "sha256": "765874a426fa40659a962f344c82e3fc9ab4c7dd95f9c835131c67f0bfc150ac",
     "producers": [
       [
         "PhPluginCreateEMenuItem",

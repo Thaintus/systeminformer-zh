@@ -12,7 +12,7 @@ TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|L?"(?:[^"\\]|\\.)*"|L?\'(?:[^\'\\]|\\.)*
 
 
 def function(source, name):
-    match = re.search(r'^(?:static )?(?:VOID|BOOLEAN|FLOAT|ULONG64|ULONG|NTSTATUS|int __cdecl)\s+(?:NTAPI )?' + name + r'\([^;{}]*\)\s*\{', source, re.M)
+    match = re.search(r'^(?:(?:static|FORCEINLINE) )?(?:VOID|BOOLEAN|FLOAT|ULONG64|ULONG|UCHAR|HANDLE|NTSTATUS|const SYSTEM_PROCESS_INFORMATION\*|PPH_LIST|PPH_NETWORK_ITEM|int __cdecl)\s+(?:NTAPI )?' + name + r'\([^;{}]*\)\s*\{', source, re.M)
     if not match:
         raise ValueError('Missing production definition ' + name)
     depth = 0
@@ -26,6 +26,11 @@ def function(source, name):
     raise ValueError('Unclosed production definition ' + name)
 
 
+def section(source, first, last):
+    start = source.index(first)
+    return source[start:source.index(last, start) + len(last)]
+
+
 def telemetry():
     directory = ROOT / 'plugins/ExtendedTools'
     header = (directory / 'exttools.h').read_text('utf-8-sig')
@@ -33,20 +38,27 @@ def telemetry():
     disk = (directory / 'disktab.c').read_text('utf-8-sig')
     parts = ['\n'.join(re.findall(r'^#define (?:ETPRTNC_|ETNETNC_|ETDSTNC_|HISTORY_SIZE)\w*[^\n]*', header, re.M))]
     counters = (directory / 'counters.c').read_text('utf-8-sig')
+    network = (ROOT / 'SystemInformer/netprv.c').read_text('utf-8-sig')
+    etw = (directory / 'etwstat.c').read_text('utf-8-sig')
     for source, names in ((header, ('ET_DISK_ITEM', 'ET_DISK_NODE')),
+                          ((directory / 'etwmon.h').read_text('utf-8-sig'), ('ET_ETW_NETWORK_EVENT',)),
+                          ((directory.parent / 'include/extendedtoolsintf.h').read_text('utf-8-sig'), ('EXTENDEDTOOLS_PROCESS_IO',)),
                           (counters, ('ET_GPU_TOTAL_COUNTER', 'ET_GPU_ENGINE_COUNTER', 'ET_GPU_PROCESS_COUNTER',
                                       'ET_GPU_ADAPTER_COUNTER', 'ET_GPU_ENGINE_PERFCOUNTER', 'ET_GPU_PROCESS_PERFCOUNTER'))):
         for name in names:
             parts.append(re.search(r'typedef struct [^\n{]*_' + name + r'\s*\{.*?\} ' + name + r', \*P' + name + ';', source, re.S)[0])
-    # Telemetry sources are mocks; the classifier, node types and aggregation bodies are production code
-    for name, body in [('ET_PROCESS_BLOCK', function(tree, 'EtApplicationGroupValueCallback')),
-                       ('ET_NETWORK_BLOCK', function(tree, 'EtpQueryNetworkApplicationValue'))]:
-        fields = sorted(set(re.findall(r'block->(\w+)', body)))
-        declarations = []
-        for field in fields:
-            kind = 'PH_UINT64_DELTA' if re.search(r'block->' + field + r'\.', body) else ('FLOAT' if field.endswith('NodeUtilization') else 'ULONG64')
-            declarations.append(kind + ' ' + field + ';')
-        parts.append('typedef struct { ' + ' '.join(declarations) + ' } ' + name + ', *P' + name + ';')
+    # Use the same layouts as the plugin for sampling, cache invalidation and peak queries.
+    parts.append(section(header, 'typedef enum _ET_FIREWALL_STATUS', '} ET_NETWORK_BLOCK, *PET_NETWORK_BLOCK;'))
+    parts.append('static LIST_ENTRY EtNetworkBlockListHead, EtProcessBlockListHead, EtProcessNodeListHead;')
+    parts.append('static PPH_HASH_ENTRY PhNetworkHashSet[256] = PH_HASH_SET_INIT;')
+    parts.extend(function(network, name) for name in ('PhpMatchesNetworkItem', 'PhpHashNetworkKey', 'PhpLookupNetworkItem',
+                                                          'PhpMatchNetworkConnections'))
+    parts.append('#define PhReferenceNetworkItem PhpLookupNetworkItem')
+    parts.append(function(etw, 'EtpReferenceNetworkItem'))
+    parts.append('#undef PhReferenceNetworkItem')
+    parts.append(function(etw, 'EtEtwNetworkItemsUpdatedCallback'))
+    parts.append(function(header, 'EtInvalidateProcessTextCache'))
+    parts.append(function((directory / 'utils.c').read_text('utf-8-sig'), 'EtFormatCellText'))
     parts.append('''static BOOLEAN EtEtwEnabled, EtDiskCountersEnabled, EtGpuEnabled, EtNpuEnabled, EtFwEnabled;
 static ULONG EtEtwStatus, EtRateIntervalMs, EtWindowsVersion;
 static volatile LONG EtEtwConsumerActive;
@@ -56,7 +68,12 @@ static PPH_PROCESS_ITEM SampleProcesses[2];
 static PET_PROCESS_BLOCK EtGetProcessBlock(PPH_PROCESS_ITEM Item) { return &ProcessSamples[Item == SampleProcesses[0] ? 0 : 1]; }
 static PET_NETWORK_BLOCK EtGetNetworkBlock(PPH_NETWORK_ITEM Item) { return &NetworkSamples[Item->ProcessId == UlongToHandle(1) ? 0 : 1]; }
 ''')
-    parts += [function((directory / 'utils.c').read_text('utf-8-sig'), 'EtCalculateRate'),
+    main = (directory / 'main.c').read_text('utf-8-sig')
+    parts.extend(function(main, name) for name in (
+        'ProcessItemAddedCallback', 'ProcessItemRemovedCallback', 'ProcessNodeCreateCallback',
+        'ProcessNodeDeleteCallback', 'NetworkItemAddedCallback', 'NetworkItemRemovedCallback'))
+    parts += [function(etw, 'EtLookupProcessIoStatistics'),
+              function((directory / 'utils.c').read_text('utf-8-sig'), 'EtCalculateRate'),
               function(tree, 'EtpQueryNetworkApplicationValue'), function(tree, 'EtApplicationGroupValueCallback'),
               function(disk, 'EtpDiskApplicationIdentity'), function(disk, 'EtpDiskApplicationValue')]
     # Inject sampled values directly, using the real counter tables and aggregation code.
@@ -87,10 +104,42 @@ def main():
     args = parser.parse_args()
     captures = {name: (ROOT / 'SystemInformer' / name).read_bytes() for name in ('procgrp.c', 'appgroup.c')}
     captures['telemetry'] = telemetry()
-    captures['native'] = function((ROOT / 'SystemInformer/procprv.c').read_text('utf-8-sig'), 'PhpUpdateProcessNetworkCounters').encode('utf-8')
+    provider = (ROOT / 'SystemInformer/procprv.c').read_text('utf-8-sig')
+    captures['native'] = '\n\n'.join(function(provider, name) for name in
+        ('PhpUpdateProcessNetworkCounters', 'PhpUpdateProcessControlFlowGuard')).encode('utf-8')
     process_tree = (ROOT / 'SystemInformer/proctree.c').read_text('utf-8-sig')
     captures['displayhash'] = '\n\n'.join(function(process_tree, name) for name in
         ('PhpApplicationDisplayGroupEqual', 'PhpApplicationDisplayGroupHash')).encode('utf-8')
+    etw = (ROOT / 'plugins/ExtendedTools/etwstat.c').read_text('utf-8-sig')
+    captures['snapshot'] = '\n\n'.join((function(provider, 'PhGetProcessProviderSnapshot'),
+                                        function(etw, 'EtpUpdateProcessInformation'),
+                                        function(etw, 'EtThreadIdToProcessId'))).encode('utf-8')
+    stats = (ROOT / 'SystemInformer/prpgstat.c').read_text('utf-8-sig')
+    context = (ROOT / 'SystemInformer/include/procprpp.h').read_text('utf-8-sig')
+    captures['energy'] = '\n\n'.join((
+        section(context, '#define PH_PROCESS_STATISTICS_SAMPLE_LIMIT', '} PH_STATISTICS_CONTEXT, *PPH_STATISTICS_CONTEXT;'),
+        function(provider, 'PhGetProcessSnapshotNetworkBytes'),
+        function(stats, 'PhpEnergyStateDurationToTicks'), function(stats, 'PhpEnergyTimelineActiveTimeToTicks'),
+        function(stats, 'PrintProcessExtendedEnergyValues'), function(stats, 'PhpUpdateProcessEnergyStatistics'),
+    )).encode('utf-8')
+    network = ROOT / 'plugins/NetworkTools'
+    tools = (network / 'main.c').read_text('utf-8-sig')
+    header = (network / 'nettools.h').read_text('utf-8-sig')
+    captures['tcp'] = '\n\n'.join((
+        section(header, 'typedef enum _NETWORK_COLUMN_ID', '} NETWORK_EXTENSION, *PNETWORK_EXTENSION;'),
+        'static NETWORK_EXTENSION TestExtension;',
+        '#define GetNetworkItemExtension(Item) (&TestExtension)',
+        function(tools, 'NetworkItemAddedCallback'), function(tools, 'NetworkItemRemovedCallback'),
+        function(tools, 'NetworkGetStatsText'), function(tools, 'NetworkItemDeleteCallback'),
+    )).encode('utf-8')
+    country = (network / 'country.c').read_text('utf-8-sig')
+    captures['geocache'] = '\n\n'.join((
+        section(country, 'static PPH_HASHTABLE NetworkToolsGeoDbCacheHashtable',
+                '} GEODB_IPADDR_CACHE_ENTRY, *PGEODB_IPADDR_CACHE_ENTRY;'),
+        function(country, 'NetworkToolsGeoDbCacheHashtableEqualFunction'),
+        function(country, 'NetworkToolsGeoDbCacheHashtableHashFunction'),
+        function(country, 'LookupCountryCodeEx'), function(country, 'NetworkToolsGeoDbFlushCache'),
+    )).encode('utf-8')
     captures['etw'] = function((ROOT / 'plugins/ExtendedTools/etwmon.c').read_text('utf-8-sig'), 'EtpEtwMonitorThreadStart').encode('utf-8')
     mini = (ROOT / 'SystemInformer/miniinfo.c').read_text('utf-8-sig')
     assign = mini[mini.index('case MiListSectionAssignSortData:', mini.index('BOOLEAN PhMipCpuListSectionCallback')):]

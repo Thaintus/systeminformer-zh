@@ -458,6 +458,11 @@ VOID PhProcessProviderUpdate(
     _In_ PVOID Object
     );
 
+BOOLEAN PhGetProcessSnapshotNetworkBytes(
+    _In_ PPH_PROCESS_ITEM ProcessItem,
+    _Out_ PULONG64 NetworkBytes
+    );
+
 // begin_phapppub
 PHAPPAPI
 VOID
@@ -564,7 +569,14 @@ PhGetProcessSmallImageList(
     VOID
     );
 
-// Note: Can only be called from same thread as process provider. (dmex)
+// Borrowed for the current process provider callback only. Do not free or retain.
+PHAPPAPI
+const SYSTEM_PROCESS_INFORMATION*
+NTAPI
+PhGetProcessProviderSnapshot(
+    VOID
+    );
+
 _Success_(return)
 PHAPPAPI
 BOOLEAN

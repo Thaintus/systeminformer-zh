@@ -20,8 +20,8 @@ SIZE GeoCountryImageSize = { 16, 11 };
 MMDB_s GeoDbInstance = { 0 };
 CONST PH_STRINGREF GeoDbCityFileName = PH_STRINGREF_INIT(L"GeoLite2-City.mmdb");
 CONST PH_STRINGREF GeoDbCountryFileName = PH_STRINGREF_INIT(L"GeoLite2-Country.mmdb");
-PPH_HASHTABLE NetworkToolsGeoDbCacheHashtable = NULL;
-PH_QUEUED_LOCK NetworkToolsGeoDbCacheHashtableLock = PH_QUEUED_LOCK_INIT;
+static PPH_HASHTABLE NetworkToolsGeoDbCacheHashtable = NULL;
+static PH_QUEUED_LOCK NetworkToolsGeoDbCacheHashtableLock = PH_QUEUED_LOCK_INIT;
 
 typedef struct _GEODB_IPADDR_CACHE_ENTRY
 {
@@ -702,12 +702,8 @@ BOOLEAN LookupCountryCodeEx(
 
     PhReleaseQueuedLockShared(&NetworkToolsGeoDbCacheHashtableLock);
 
-    if (!LookupCountryCodeFromMmdb(RemoteAddress, &countryCode, &countryName))
-    {
-        // Note: If the function fails the data is empty. For extra performance we return
-        // the empty result from the cache instead of looking up the same address again.
-        // We flush every few hours so the cache doesn't waste memory or become state. (dmex)
-    }
+    // Cache empty results too, until the next periodic flush.
+    LookupCountryCodeFromMmdb(RemoteAddress, &countryCode, &countryName);
 
     // Resolve the icon index once and cache it so lookups don't rescan the resource table. (dmex)
     if (CountryIconIndex && countryCode)
@@ -760,31 +756,27 @@ VOID NetworkToolsGeoDbFlushCache(
     VOID
     )
 {
+    PPH_HASHTABLE cache;
     PH_HASHTABLE_ENUM_CONTEXT enumContext;
     PGEODB_IPADDR_CACHE_ENTRY entry;
 
-    if (!NetworkToolsGeoDbCacheHashtable)
+    // Lookups hold their own reference to the name. Detach the table before
+    // releasing its entries so new lookups need not wait for the entire sweep.
+    PhAcquireQueuedLockExclusive(&NetworkToolsGeoDbCacheHashtableLock);
+    cache = NetworkToolsGeoDbCacheHashtable;
+    NetworkToolsGeoDbCacheHashtable = NULL;
+    PhReleaseQueuedLockExclusive(&NetworkToolsGeoDbCacheHashtableLock);
+
+    if (!cache)
         return;
 
-    PhAcquireQueuedLockExclusive(&NetworkToolsGeoDbCacheHashtableLock);
-
-    PhBeginEnumHashtable(NetworkToolsGeoDbCacheHashtable, &enumContext);
+    PhBeginEnumHashtable(cache, &enumContext);
 
     while (entry = PhNextEnumHashtable(&enumContext))
     {
         if (entry->CountryName)
-        {
             PhDereferenceObject(entry->CountryName);
-        }
     }
 
-    PhClearReference(&NetworkToolsGeoDbCacheHashtable);
-    NetworkToolsGeoDbCacheHashtable = PhCreateHashtable(
-        sizeof(GEODB_IPADDR_CACHE_ENTRY),
-        NetworkToolsGeoDbCacheHashtableEqualFunction,
-        NetworkToolsGeoDbCacheHashtableHashFunction,
-        32
-        );
-
-    PhReleaseQueuedLockExclusive(&NetworkToolsGeoDbCacheHashtableLock);
+    PhDereferenceObject(cache);
 }

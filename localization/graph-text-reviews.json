@@ -73,8 +73,8 @@
     ],
     "reason": "Static review of gpumon.c found that PID filtering and allocation on demand affect per-process arrays. The node overlay still reads EtGpuNodesHistory and the adapter's engine name. EtGetNodeEngineTypeString uses the gpu-engine context for known labels and preserves 3D and driver FriendlyName values. The fallback localizes the Node fragment and formats the index and percentage as numbers. The tooltip caches the current sample index until invalidation and localizes the unknown adapter fallback.",
     "dependencies": {
-      "plugins/ExtendedTools/utils.c": "c30dd639adbe652eb3bc8fc3f32f75c29c474d67c9bb6243bd4a3798198e8324",
-      "plugins/ExtendedTools/gpumon.c": "0b39f7f33cfa7115c53d7d5bd6513d9b544c0f514c626b92eeaad8eae1f6e357"
+      "plugins/ExtendedTools/utils.c": "bdb35014ab1ce0cfe5f73662818e342e1b30f7e737553ac24c6cb72e60209a90",
+      "plugins/ExtendedTools/gpumon.c": "e6878c8b6ed42a22b16b1bf17ef229bacd92bcaf06c922782fad5c7b28379548"
     }
   },
   "plugins/ExtendedTools/npunodes.c": {
@@ -84,7 +84,7 @@
     ],
     "reason": "Static review of npumon.c traced the shared per-process history update separately from EtNpuNodesHistory, which still supplies the node percentage. The overlay uses the gpu-engine context for known labels, preserves 3D and driver FriendlyName values, and localizes the Node fallback around a numeric index. The tooltip caches the current sample index until invalidation and localizes the unknown adapter fallback.",
     "dependencies": {
-      "plugins/ExtendedTools/utils.c": "c30dd639adbe652eb3bc8fc3f32f75c29c474d67c9bb6243bd4a3798198e8324",
+      "plugins/ExtendedTools/utils.c": "bdb35014ab1ce0cfe5f73662818e342e1b30f7e737553ac24c6cb72e60209a90",
       "plugins/ExtendedTools/npumon.c": "bb36afe3e22755e9596af4f74079badea0d26c9d2c1502efa0cdfa003912617c"
     }
   },

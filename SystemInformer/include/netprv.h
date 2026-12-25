@@ -83,6 +83,9 @@ typedef struct _PH_NETWORK_ITEM
     ULONG ReceiveWindowScale;
     BOOLEAN NagleEnabled;
     BOOLEAN SackEnabled;
+// end_phapppub
+    BOOLEAN PresentInSnapshot; // provider thread only
+// begin_phapppub
     ULONG LocalScopeId;
     ULONG RemoteScopeId;
 

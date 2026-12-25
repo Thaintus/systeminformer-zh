@@ -735,12 +735,12 @@ plugins/ExtendedTools/treeext.c,207,PhFormatString,technical-format-preserved,re
 plugins/ExtendedTools/treeext.c,238,PhFormatString,connected-ui,reviewed UI format,GPU %lu node %lu (%s),GPU %lu 节点 %lu (%s)
 plugins/ExtendedTools/treeext.c,240,PhFormatString,connected-ui,reviewed UI format,GPU %lu node %lu,GPU %lu 节点 %lu
 plugins/ExtendedTools/treeext.c,649,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-plugins/ExtendedTools/treeext.c,1042,PhInitFormatS,technical-format-preserved,reviewed technical format,GPU ,
-"plugins/ExtendedTools/treeext.c","1052","PhInitFormatS","connected-ui","reviewed UI format"," - Node "," - 节点 "
-plugins/ExtendedTools/treeext.c,1746,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-plugins/ExtendedTools/utils.c,207,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-plugins/ExtendedTools/utils.c,232,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-plugins/ExtendedTools/utils.c,887,PhFormatString/context=gpu-engine,connected-ui,needs-context-review,ERROR (%lu),未知引擎类型 (%lu)
+plugins/ExtendedTools/treeext.c,1036,PhInitFormatS,technical-format-preserved,reviewed technical format,GPU ,
+"plugins/ExtendedTools/treeext.c","1046","PhInitFormatS","connected-ui","reviewed UI format"," - Node "," - 节点 "
+plugins/ExtendedTools/treeext.c,1718,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+plugins/ExtendedTools/utils.c,210,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+plugins/ExtendedTools/utils.c,235,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+plugins/ExtendedTools/utils.c,890,PhFormatString/context=gpu-engine,connected-ui,needs-context-review,ERROR (%lu),未知引擎类型 (%lu)
 plugins/ExtendedTools/waitchain.c,1056,PhFormatString,technical-format-preserved,needs-context-review,%s %s,
 plugins/ExtendedTools/waitchain.c,1138,PhFormatString,technical-format-preserved,needs-context-review,%s %s,
 plugins/ExtendedTools/wbcl.c,678,PhAppendStringBuilder2,connected-ui,reviewed UI format,None,无
@@ -2374,14 +2374,14 @@ SystemInformer/prpgstat.c,1192,PhInitFormatS,technical-format-preserved,reviewed
 SystemInformer/prpgstat.c,1229,PhInitFormatS,technical-format-preserved,reviewed technical format, J,
 SystemInformer/prpgstat.c,1250,PhInitFormatS,technical-format-preserved,reviewed technical format, Wh,
 SystemInformer/prpgstat.c,1271,PhInitFormatS,technical-format-preserved,needs-context-review, W,
-SystemInformer/prpgstat.c,2148,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
-SystemInformer/prpgstat.c,2159,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
-SystemInformer/prpgstat.c,2170,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
-SystemInformer/prpgstat.c,2181,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
-SystemInformer/prpgstat.c,2460,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
-SystemInformer/prpgstat.c,2830,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
-SystemInformer/prpgstat.c,3107,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
-SystemInformer/prpgstat.c,3384,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
+SystemInformer/prpgstat.c,2163,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
+SystemInformer/prpgstat.c,2174,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
+SystemInformer/prpgstat.c,2185,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
+SystemInformer/prpgstat.c,2196,PhFormatString,technical-format-preserved,needs-context-review,%s (%.2f%%),
+SystemInformer/prpgstat.c,2447,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
+SystemInformer/prpgstat.c,2817,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
+SystemInformer/prpgstat.c,3094,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
+SystemInformer/prpgstat.c,3371,PhInitFormatS,connected-ui,needs-context-review,N/A,不可用
 SystemInformer/prpgthrd.c,866,PhInitFormatS,technical-format-preserved,path: The branded basename and actual export extension stay fixed; the descriptive Memory/Modules/Threads suffix and missing-process placeholder are localized separately.,System Informer (,
 SystemInformer/prpgthrd.c,867,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
 SystemInformer/prpgthrd.c,868,PhInitFormatS,connected-ui,needs-context-review,) Threads,) 线程
