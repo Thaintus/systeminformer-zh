@@ -1840,7 +1840,7 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
                         swprintf_s(threadCountLabel, RTL_NUMBER_OF(threadCountLabel), PhLocalizeString(L"Thread count... (%lu)"), context->ThreadCount);
                     threadCount = PhCreateEMenuItem(0, 10, threadCountLabel, NULL, NULL);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, ansi, ULONG_MAX);
                     PhInsertEMenuItem(menu, unicode, ULONG_MAX);
                     PhInsertEMenuItem(menu, extendedUnicode, ULONG_MAX);

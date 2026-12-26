@@ -1763,7 +1763,7 @@ INT_PTR CALLBACK EtpObjHandlesPageDlgProc(
                 if (point.x == -1 && point.y == -1)
                     PhGetListViewContextMenuPoint(context->ListViewHandle, &point);
 
-                menu = PhCreateEMenu();
+                menu = PhCreateCheckableEMenu();
                 PhInsertEMenuItem(menu, PhCreateEMenuItem(0, IDC_CLOSEHANDLE, PhLocalizeString(L"C&lose\bDel"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, protectedMenuItem = PhCreateEMenuItem(0, IDC_HANDLE_PROTECTED, PhLocalizeString(L"&Protected"), NULL, NULL), ULONG_MAX);
                 PhInsertEMenuItem(menu, inheritMenuItem = PhCreateEMenuItem(0, IDC_HANDLE_INHERIT, PhLocalizeString(L"&Inherit"), NULL, NULL), ULONG_MAX);

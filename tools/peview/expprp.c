@@ -534,7 +534,7 @@ INT_PTR CALLBACK PvPeExportsDlgProc(
                 if (context->HighlightOrdinal)
                     ordinalItem->Flags |= PH_EMENU_CHECKED;
 
-                menu = PhCreateEMenu();
+                menu = PhCreateCheckableEMenu();
                 PhInsertEMenuItem(menu, forwardedItem, ULONG_MAX);
                 PhInsertEMenuItem(menu, ordinalItem, ULONG_MAX);
 

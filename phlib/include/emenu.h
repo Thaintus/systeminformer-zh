@@ -25,6 +25,8 @@ EXTERN_C_START
 #define PH_EMENU_RADIOCHECK 0x80
 #define PH_EMENU_RIGHTORDER 0x100
 
+// Popup with toggle commands, including when none are currently checked.
+#define PH_EMENU_RESERVECHECKSPACE 0x80000
 #define PH_EMENU_SEPARATECHECKSPACE 0x100000
 #define PH_EMENU_SEPARATOR 0x200000
 #define PH_EMENU_MAINMENU 0x400000
@@ -253,8 +255,16 @@ PhCancelEMenu(
     VOID
     );
 
-// Internal: DirectComposition menu (emenudx.cpp). TRUE uses the dimensions of the
-// built-in Windows 11 menu instead of the default, more spacious emenudx layout.
+// Internal: popup owners without the standard theme window procedure.
+BOOLEAN
+NTAPI
+PhHandleEMenuOwnerDraw(
+    _In_ HWND WindowHandle,
+    _In_ UINT Message,
+    _In_ LPARAM LParam
+    );
+
+// Internal: select compact or spacious row and column spacing.
 extern BOOLEAN PhEnableEMenuDxCompact;
 
 // Internal: DirectComposition menu (emenudx.cpp). Returns the menu item height in DIPs for
@@ -379,6 +389,17 @@ VOID PhMenuCallbackDispatch(
     );
 
 // Convenience functions
+
+FORCEINLINE
+PPH_EMENU PhCreateCheckableEMenu(
+    VOID
+    )
+{
+    PPH_EMENU menu = PhCreateEMenu();
+
+    menu->Flags |= PH_EMENU_RESERVECHECKSPACE;
+    return menu;
+}
 
 FORCEINLINE
 PPH_EMENU_ITEM PhCreateEMenuSeparator(

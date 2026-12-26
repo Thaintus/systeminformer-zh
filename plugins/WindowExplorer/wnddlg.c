@@ -1332,7 +1332,7 @@ INT_PTR CALLBACK WepWindowsDlgProc(
 
                     PhGetWindowRect(GetDlgItem(WindowHandle, IDC_OPTIONS), &rect);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, enumMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_MESSAGEONLY, PhLocalizeString(L"Enumerate message-only windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, enumNonVisibleItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_NONVISIBLE, PhLocalizeString(L"Enumerate non-visible windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
@@ -1479,7 +1479,7 @@ INT_PTR CALLBACK WepWindowsDlgProc(
 
                     if (numberOfWindows != 0)
                     {
-                        menu = PhCreateEMenu();
+                        menu = PhCreateCheckableEMenu();
                         WepCreateWindowMenu(menu, TRUE, TRUE);
                         PhInsertCopyCellEMenuItem(menu, ID_WINDOW_COPY, context->TreeNewHandle, contextMenuEvent->Column);
                         PhSetFlagsEMenuItem(menu, ID_WINDOW_PROPERTIES, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);
@@ -2402,7 +2402,7 @@ INT_PTR CALLBACK WepWindowsPageProc(
 
                     PhGetWindowRect(GetDlgItem(WindowHandle, IDC_OPTIONS), &rect);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, enumMessageOnlyItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_MESSAGEONLY, PhLocalizeString(L"Enumerate message-only windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, enumNonVisibleItem = PhCreateEMenuItem(0, ID_WINDOW_OPTIONS_ENUM_NONVISIBLE, PhLocalizeString(L"Enumerate non-visible windows"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
@@ -2542,7 +2542,7 @@ INT_PTR CALLBACK WepWindowsPageProc(
 
                     if (numberOfWindows != 0)
                     {
-                        menu = PhCreateEMenu();
+                        menu = PhCreateCheckableEMenu();
                         WepCreateWindowMenu(menu, TRUE, TRUE);
                         PhInsertCopyCellEMenuItem(menu, ID_WINDOW_COPY, context->TreeNewHandle, contextMenuEvent->Column);
                         PhSetFlagsEMenuItem(menu, ID_WINDOW_PROPERTIES, PH_EMENU_DEFAULT, PH_EMENU_DEFAULT);

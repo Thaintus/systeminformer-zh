@@ -917,6 +917,17 @@ VOID StatusBarApplySettings(
         ShowWindow(StatusBarHandle, ToolStatusConfig.StatusBarEnabled ? SW_SHOWNA : SW_HIDE);
 }
 
+static PCWSTR RebarLayoutSettingName(
+    VOID
+    )
+{
+#if TOOLSTATUS_ENABLE_MENUBAR
+    if (ToolStatusConfig.EnableMenuBar)
+        return SETTING_NAME_REBAR_MENUBAR_CONFIG;
+#endif
+    return SETTING_NAME_REBAR_CONFIG;
+}
+
 /**
  * Loads toolbar settings.
  *
@@ -994,6 +1005,31 @@ VOID ToolbarLoadSettings(
 
     SearchBoxApplySettings();
     StatusBarApplySettings();
+
+    // A new band starts at one button wide. After laying out the search box,
+    // fit the current buttons without replacing a saved width for this menu mode.
+    if (RebarHandle && ToolBarHandle && SendMessage(ToolBarHandle, TB_BUTTONCOUNT, 0, 0) > 0)
+    {
+        PPH_STRING layout = PhGetStringSetting(RebarLayoutSettingName());
+
+        if (!layout->Length)
+        {
+            ULONG index = RebarBandToIndex(REBAR_BAND_ID_TOOLBAR);
+            REBARBANDINFO band = { sizeof(REBARBANDINFO), RBBIM_IDEALSIZE | RBBIM_HEADERSIZE };
+
+            if (index != ULONG_MAX &&
+                SendMessage(RebarHandle, RB_GETBANDINFO, index, (LPARAM)&band) &&
+                band.cxIdeal)
+            {
+                band.fMask = RBBIM_SIZE;
+                // The rebar adds the gripper and both edges to the child width.
+                band.cx = band.cxIdeal + band.cxHeader + 2 * GetSystemMetrics(SM_CXEDGE);
+                SendMessage(RebarHandle, RB_SETBANDINFO, index, (LPARAM)&band);
+            }
+        }
+
+        PhDereferenceObject(layout);
+    }
 
     // Invoke the LayoutPaddingCallback.
     InvalidateMainWindowLayout();
@@ -1727,12 +1763,7 @@ VOID ReBarLoadLayoutSettings(
     if (!RebarHandle || !RebarGetBandCount(&count) || !count)
         return;
 
-    settingsString = PhGetStringSetting(
-#if TOOLSTATUS_ENABLE_MENUBAR
-        ToolStatusConfig.EnableMenuBar ? SETTING_NAME_REBAR_MENUBAR_CONFIG :
-#endif
-        SETTING_NAME_REBAR_CONFIG
-        );
+    settingsString = PhGetStringSetting(RebarLayoutSettingName());
     remaining = settingsString->sr;
 
     if (remaining.Length == 0)
@@ -1836,13 +1867,7 @@ VOID ReBarSaveLayoutSettings(
         PhDereferenceObject(settingsString);
         return;
     }
-    PhSetStringSetting2(
-#if TOOLSTATUS_ENABLE_MENUBAR
-        ToolStatusConfig.EnableMenuBar ? SETTING_NAME_REBAR_MENUBAR_CONFIG :
-#endif
-        SETTING_NAME_REBAR_CONFIG,
-        &settingsString->sr
-        );
+    PhSetStringSetting2(RebarLayoutSettingName(), &settingsString->sr);
     PhDereferenceObject(settingsString);
 }
 

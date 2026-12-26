@@ -1643,7 +1643,7 @@ BOOLEAN DevicesTabPageCallback(
 
             assert(menuInfo);
 
-            menu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Devices"), NULL, NULL);
+            menu = PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"Devices"), NULL, NULL);
             PhInsertEMenuItem(menuInfo->Menu, menu, menuInfo->StartIndex);
 
             PhInsertEMenuItem(menu, PhPluginCreateEMenuItem(PluginInstance, 0, 98, PhLocalizeString(L"Collapse all"), NULL), ULONG_MAX);

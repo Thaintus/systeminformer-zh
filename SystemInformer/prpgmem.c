@@ -935,7 +935,7 @@ INT_PTR CALLBACK PhpProcessMemoryDlgProc(
                         PH_MEMORY_FILTER_MENU_ZERO_PAD_ADDRESSES
                     } PH_MEMORY_FILTER_MENU_ITEM;
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, freeItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_FREE, PhLocalizeString(L"Hide free pages"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, reservedItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_RESERVED, PhLocalizeString(L"Hide reserved pages"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, guardItem = PhCreateEMenuItem(0, PH_MEMORY_FILTER_MENU_HIDE_GUARD, PhLocalizeString(L"Hide guard pages"), NULL, NULL), ULONG_MAX);

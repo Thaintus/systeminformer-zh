@@ -1000,7 +1000,7 @@ VOID WepShowWindowPropertiesOptionsMenu(
     if (!IsWindow(Context->WindowHandle))
         return;
 
-    menu = PhCreateEMenu();
+    menu = PhCreateCheckableEMenu();
     WepCreateWindowMenu(menu, FALSE, FALSE);
     WepSetWindowMenuState(menu, Context->WindowHandle);
     PhGetWindowRect(Context->OptionsButtonHandle, &rect);

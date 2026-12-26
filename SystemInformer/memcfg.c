@@ -1136,7 +1136,7 @@ INT_PTR CALLBACK PhCfgBitmapDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(WindowHandle, IDC_OPTIONS), &rect))
                         break;
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, imageItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_IMAGE_TARGETS, PhLocalizeString(L"Show image CFG targets"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, modifiedItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_MODIFIED_TARGETS, PhLocalizeString(L"Show modified/allowed targets"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, allValidItem = PhCreateEMenuItem(0, PH_CFG_MENU_SHOW_ALL_VALID_RANGES, PhLocalizeString(L"Show all-valid (no CFG) ranges"), NULL, NULL), ULONG_MAX);

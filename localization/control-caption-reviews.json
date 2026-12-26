@@ -1600,15 +1600,15 @@
     "dependencies": {
       "SystemInformer/actions.c": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
       "SystemInformer/envdlg.c": "9abedb953a4b5ef487ea988b8a3918ae36e7d1b50b556b77f0cc534bbf7c7ab8",
-      "SystemInformer/mainwnd.c": "a9364d9fe827385d02928050e324a5a5c29e83db49fd18d1911f900c978f32cd",
+      "SystemInformer/mainwnd.c": "98a7cbb9d03138200a0a2cecc0b4e0be65f69dd30b0756fe3355e8ccf7401c3b",
       "SystemInformer/memedit.c": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
       "SystemInformer/memrslt.c": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
-      "SystemInformer/prpgmem.c": "44d2a330f967ba0d3f5fbde1de952ae3589b40e581ce6b14bf2827467cb56e2b",
+      "SystemInformer/prpgmem.c": "0bf44c556e95b7ad3242f3ee16e2ac1a585a4870952bff836b3f87b33bd958c0",
       "SystemInformer/tokprp.c": "5eff5ed6c86536152a21b8fb2996a2b8ad4234aef5265ba4b38eaefc683cf12c",
       "plugins/ExtendedServices/other.c": "efbaba009c32c5d9fef9bdfe6fe7ba7d0f757fe9e7be81f5b196c3c32117660d",
       "plugins/NetworkTools/main.c": "765874a426fa40659a962f344c82e3fc9ab4c7dd95f9c835131c67f0bfc150ac",
       "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
-      "plugins/WindowExplorer/wnddlg.c": "8e1a093a0d42ed4b3ae8854e2ed1dbc52ae8e34004e1baed34fb7ff51f7431bd"
+      "plugins/WindowExplorer/wnddlg.c": "5b108024fd4cefb289e6e01a0e1d6bde25f6e95e183abb5ac471764bbc0b9c13"
     },
     "reason": "Fixed option captions use lookup at the caller. User entries, passwords, privilege and desktop identifiers and the option state remain separate. Window Explorer moved DPI input to a numeric slider."
   },
@@ -1644,7 +1644,7 @@
     "reason": "Edit and duplicate share one control. Reset text is formatted from a localized template and a display name. Reset resolves the base by ID."
   },
   "SystemInformer/miniinfo.c": {
-    "sha256": "e70926b7205ec9043981e5b32682426fdb21653650fca30c9e39fcfdf684b961",
+    "sha256": "2541e6ffa10d4087470671a3a3368f61786376e03b6ebbd36b1bb36a2c3df7e9",
     "producers": [
       [
         "PhSetDialogItemText:setter:IDC_PAUSE",
@@ -1667,7 +1667,7 @@
     "reason": "The floating panel creates a localized System information command and five localized quick tabs. Numeric control IDs select the original section names. The initially empty pause button uses typed-value Paused when global updates are disabled and localized Pause or Resume for the local refresh state. The theme forwards only marked buttons to the popup. Native layout remains untested."
   },
   "SystemInformer/options.c": {
-    "sha256": "40a4318fd26f62112b32ba2e445d1a2d1f4d17747c35939fad64282f13762ce9",
+    "sha256": "f125546b8f92253b361dcde90b83588a5fdc5a96630f4bc0d1d22a6acccf5ba3",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_REPLACETASKMANAGER",
@@ -2733,7 +2733,7 @@
     "reason": "The customization list retains full ToolbarGetText labels and numeric commands. Inserted buttons apply the shared display policy."
   },
   "plugins/ToolStatus/menubar.c": {
-    "sha256": "27e5204e7a7ee50510fcadb2ad2f216d79eb0542b135d1861508b1731a2fdc7a",
+    "sha256": "9af85c284bb34f3539be4a5a5438b8e929c39d1e29636280abb286a99cc4fca6",
     "producers": [
       [
         "toolbar.iString",
@@ -2743,7 +2743,7 @@
     "dependencies": {}
   },
   "plugins/ToolStatus/toolbar.c": {
-    "sha256": "cb3de1f682f0af2cd0001004a3ed393e6ab7bddc90757b32ca0932248eadcf45",
+    "sha256": "0a9a1eb54966c447ea1fc3f96c7fb0a420fd3362c0d741d579f19fa95b0c08a5",
     "producers": [
       [
         "toolbar.iString",
@@ -2828,7 +2828,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/wnddlg.c": {
-    "sha256": "8e1a093a0d42ed4b3ae8854e2ed1dbc52ae8e34004e1baed34fb7ff51f7431bd",
+    "sha256": "5b108024fd4cefb289e6e01a0e1d6bde25f6e95e183abb5ac471764bbc0b9c13",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_PAUSERESUME",
@@ -2851,7 +2851,7 @@
     "reason": "The same two pause/resume buttons use PhSetWindowText with localized captions and unchanged control IDs."
   },
   "plugins/WindowExplorer/wndprp.c": {
-    "sha256": "2d6e19390415399283c51c11f74b02174eb2b1d65627a3f9ec2742fc3f0ba8f7",
+    "sha256": "c986d327aecd2af060a25ce95e00d5769da4d876264f760c42520a3260fdd335",
     "producers": [
       [
         "PhCreateWindow:factory:WC_BUTTON",
@@ -3031,7 +3031,7 @@
     "dependencies": {}
   },
   "_consumers": {
-    "phlib/theme.c": "5581df77d1df3b3ca47d54c00389381882f36f2ee0a7a90b6839bdf13ba4abc9",
+    "phlib/theme.c": "10d278d503007f7b333277a38700d06ffa034f2f13df78be930dc1c82e4f4561",
     "tools/peview/pvtheme.c": "6f9c531fd1f54f640a33510804eba07cdc27a710a07960e8bea5df464264259b",
     "phlib/include/guisup.h": "e8a930972bbe973c191f507d6d4137e5a5f02e260a4816e82736680c7addfeb2"
   },

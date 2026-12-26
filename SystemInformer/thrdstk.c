@@ -1752,6 +1752,7 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
                 break;
             case IDC_OPTIONS:
                 {
+                    HWND buttonHandle = GET_WM_COMMAND_HWND(wParam, lParam);
                     RECT rect;
                     PPH_EMENU menu;
                     PPH_EMENU_ITEM hideUserItem;
@@ -1763,10 +1764,10 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
                     PPH_STACK_TREE_ROOT_NODE selectedNode;
                     PPH_EMENU_ITEM selectedItem;
 
-                    if (!PhGetWindowRect(GET_WM_COMMAND_HWND(wParam, lParam), &rect))
+                    if (!PhGetWindowRect(buttonHandle, &rect))
                         break;
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, hideUserItem = PhCreateEMenuItem(0, 1, PhLocalizeString(L"Hide user frames"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, hideSystemItem = PhCreateEMenuItem(0, 2, PhLocalizeString(L"Hide system frames"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, hideInlineItem = PhCreateEMenuItem(0, 3, PhLocalizeString(L"Hide inline frames"), NULL, NULL), ULONG_MAX);
@@ -1805,9 +1806,10 @@ INT_PTR CALLBACK PhpThreadStackDlgProc(
                     if (context->HighlightInlineFrames)
                         inlineItem->Flags |= PH_EMENU_CHECKED;
 
+                    // The dialog handles owner-draw messages for the options button.
                     selectedItem = PhShowEMenu(
                         menu,
-                        GET_WM_COMMAND_HWND(wParam, lParam),
+                        PhEnableThemeSupport && WindowsVersion < WINDOWS_10_19H2 ? hwndDlg : buttonHandle,
                         PH_EMENU_SHOW_LEFTRIGHT,
                         PH_ALIGN_LEFT | PH_ALIGN_TOP,
                         rect.left,

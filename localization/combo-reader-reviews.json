@@ -110,7 +110,7 @@
     ]
   },
   "SystemInformer/options.c": {
-    "sha256": "40a4318fd26f62112b32ba2e445d1a2d1f4d17747c35939fad64282f13762ce9",
+    "sha256": "f125546b8f92253b361dcde90b83588a5fdc5a96630f4bc0d1d22a6acccf5ba3",
     "dependencies": {
       "phlib/include/guisup.h": "e8a930972bbe973c191f507d6d4137e5a5f02e260a4816e82736680c7addfeb2",
       "SystemInformer/include/floatingball.h": "24b231f083c84a478739605abf7619f699e9eb162ac0ba1a7a537efa2126b111"

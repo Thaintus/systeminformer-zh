@@ -1176,7 +1176,7 @@ INT_PTR CALLBACK PvStringsDlgProc(
                     minimumLength = PhCreateEMenuItem(0, 9, PhLocalizeString(L"Minimum length..."), NULL, NULL);
                     refresh = PhCreateEMenuItem(0, 10, PhLocalizeString(L"Refresh"), NULL, NULL);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, ansi, ULONG_MAX);
                     PhInsertEMenuItem(menu, utf8, ULONG_MAX);
                     PhInsertEMenuItem(menu, unicode, ULONG_MAX);

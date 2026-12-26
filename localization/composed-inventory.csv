@@ -1205,9 +1205,9 @@ plugins/ToolStatus/statusbar.c,920,PhInitFormatS,technical-format-preserved,grap
 plugins/ToolStatus/statusbar.c,924,PhInitFormatS,connected-ui,graph/tooltip,not connected,未连接
 "plugins/ToolStatus/statusbar.c","930","PhInitFormatS","connected-ui","graph/tooltip",", D ",", 默认 "
 "plugins/ToolStatus/statusbar.c","932","PhInitFormatS","connected-ui","graph/tooltip",", U ",", 用户 "
-plugins/ToolStatus/toolbar.c,1685,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%d|,
-plugins/ToolStatus/toolbar.c,1702,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%d|,
-plugins/ToolStatus/toolbar.c,1830,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%u|%u|%u,
+plugins/ToolStatus/toolbar.c,1721,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%d|,
+plugins/ToolStatus/toolbar.c,1738,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%d|,
+plugins/ToolStatus/toolbar.c,1861,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,%u|%u|%u,
 plugins/Updater/options.c,78,PhaFormatString,connected-ui,UI sink,Last update check: %s (%s ago),上次检查更新：%s（%s 前）
 plugins/Updater/options.c,95,PhaFormatString,connected-ui,UI sink,Next update check: %s (%s),下次检查更新：%s（%s）
 plugins/Updater/options.c,103,PhaFormatString,connected-ui,UI sink,Next update check: %s,下次检查更新：%s
@@ -2621,9 +2621,9 @@ SystemInformer/thrdstk.c,907,PhAppendFormatStringBuilder,connected-ui,needs-cont
 "
 "SystemInformer/thrdstk.c","920","PhAppendStringBuilder2","connected-ui","needs-context-review","Source: ","源代码: "
 SystemInformer/thrdstk.c,1462,PhaFormatString,connected-ui,UI sink,Stack - thread %lu,堆栈 - 线程 %lu
-SystemInformer/thrdstk.c,1981,PhFormatString,connected-ui,needs-context-review,"%lu frames, symbols loaded",%lu 帧，符号已加载
-SystemInformer/thrdstk.c,2608,PhInitFormatS,connected-ui,needs-context-review,Processing stack frame #,正在处理堆栈帧 #
-SystemInformer/thrdstk.c,3613,PhaFormatString,connected-ui,UI sink,"%lu frames, symbols loaded",%lu 帧，符号已加载
+SystemInformer/thrdstk.c,1983,PhFormatString,connected-ui,needs-context-review,"%lu frames, symbols loaded",%lu 帧，符号已加载
+SystemInformer/thrdstk.c,2610,PhInitFormatS,connected-ui,needs-context-review,Processing stack frame #,正在处理堆栈帧 #
+SystemInformer/thrdstk.c,3615,PhaFormatString,connected-ui,UI sink,"%lu frames, symbols loaded",%lu 帧，符号已加载
 SystemInformer/tokprp.c,1880,PhConcatStrings2,technical-format-preserved,reviewed UI format, (APP_CONTAINER),
 SystemInformer/tokprp.c,2185,PhaFormatString,connected-ui,reviewed UI format,Unable to %s %s.,无法%s %s。
 SystemInformer/tokprp.c,2321,PhaFormatString,connected-ui,reviewed UI format,Unable to %s %s.,无法%s %s。

@@ -107,7 +107,7 @@ BOOLEAN PhMwpServicesPageCallback(
             PPH_EMENU menu;
             PPH_EMENU_ITEM menuItem;
 
-            menu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Services"), NULL, NULL);
+            menu = PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"Services"), NULL, NULL);
             PhInsertEMenuItem(menuInfo->Menu, menu, menuInfo->StartIndex);
 
             PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_VIEW_HIDEMICROSOFTSERVICES, PhLocalizeString(L"Hide default services"), NULL, NULL), ULONG_MAX);

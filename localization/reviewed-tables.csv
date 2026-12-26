@@ -404,20 +404,20 @@ SystemInformer/options.c,4322,TrayIconNotifyItems,connected-at-display,Deleted s
 SystemInformer/options.c,4323,TrayIconNotifyItems,connected-at-display,Modified services,已修改服务
 SystemInformer/options.c,4324,TrayIconNotifyItems,connected-at-display,Arrived devices,已连接设备
 SystemInformer/options.c,4325,TrayIconNotifyItems,connected-at-display,Removed devices,已移除设备
-plugins/ToolStatus/toolbar.c,1177,ToolbarGetText,connected-at-display,Refresh,刷新
-plugins/ToolStatus/toolbar.c,1179,ToolbarGetText,connected-at-display,Pause refreshing,暂停刷新
-plugins/ToolStatus/toolbar.c,1179,ToolbarGetText,connected-at-display,Resume refreshing,恢复刷新
-plugins/ToolStatus/toolbar.c,1181,ToolbarGetText,connected-at-display,Options,选项
-plugins/ToolStatus/toolbar.c,1183,ToolbarGetText,connected-at-display,Find handles or DLLs,查找句柄或 DLL
-plugins/ToolStatus/toolbar.c,1185,ToolbarGetText,connected-at-display,System information,系统信息
-plugins/ToolStatus/toolbar.c,1187,ToolbarGetText,connected-at-display,Find window,查找窗口
-plugins/ToolStatus/toolbar.c,1189,ToolbarGetText,connected-at-display,Find window and thread,查找窗口及线程
-plugins/ToolStatus/toolbar.c,1191,ToolbarGetText,connected-at-display,Find window and kill,查找窗口并终止进程
-plugins/ToolStatus/toolbar.c,1193,ToolbarGetText,connected-at-display,Always on top,窗口置顶
-plugins/ToolStatus/toolbar.c,1195,ToolbarGetText,connected-at-display,Computer,计算机
-plugins/ToolStatus/toolbar.c,1197,ToolbarGetText,connected-at-display,Show details for all processes,显示所有进程的详细信息
-plugins/ToolStatus/toolbar.c,1199,ToolbarGetText,connected-at-display,Find,查找
-plugins/ToolStatus/toolbar.c,1202,ToolbarGetText,connected-at-display,ERROR,错误
+plugins/ToolStatus/toolbar.c,1213,ToolbarGetText,connected-at-display,Refresh,刷新
+plugins/ToolStatus/toolbar.c,1215,ToolbarGetText,connected-at-display,Pause refreshing,暂停刷新
+plugins/ToolStatus/toolbar.c,1215,ToolbarGetText,connected-at-display,Resume refreshing,恢复刷新
+plugins/ToolStatus/toolbar.c,1217,ToolbarGetText,connected-at-display,Options,选项
+plugins/ToolStatus/toolbar.c,1219,ToolbarGetText,connected-at-display,Find handles or DLLs,查找句柄或 DLL
+plugins/ToolStatus/toolbar.c,1221,ToolbarGetText,connected-at-display,System information,系统信息
+plugins/ToolStatus/toolbar.c,1223,ToolbarGetText,connected-at-display,Find window,查找窗口
+plugins/ToolStatus/toolbar.c,1225,ToolbarGetText,connected-at-display,Find window and thread,查找窗口及线程
+plugins/ToolStatus/toolbar.c,1227,ToolbarGetText,connected-at-display,Find window and kill,查找窗口并终止进程
+plugins/ToolStatus/toolbar.c,1229,ToolbarGetText,connected-at-display,Always on top,窗口置顶
+plugins/ToolStatus/toolbar.c,1231,ToolbarGetText,connected-at-display,Computer,计算机
+plugins/ToolStatus/toolbar.c,1233,ToolbarGetText,connected-at-display,Show details for all processes,显示所有进程的详细信息
+plugins/ToolStatus/toolbar.c,1235,ToolbarGetText,connected-at-display,Find,查找
+plugins/ToolStatus/toolbar.c,1238,ToolbarGetText,connected-at-display,ERROR,错误
 plugins/ToolStatus/statusbar.c,160,StatusBarGetText,connected-at-display,CPU usage,CPU 使用率
 plugins/ToolStatus/statusbar.c,162,StatusBarGetText,connected-at-display,Physical memory,物理内存
 plugins/ToolStatus/statusbar.c,164,StatusBarGetText,connected-at-display,Number of processes,进程数

@@ -1,19 +1,19 @@
 file,line,api,argument,status,english,zh-CN
 phlib/controls/propwnd.c,1112,PhCreateWindow,1,marked,Close,关闭
 phlib/controls/propwnd.c,1770,PhShowError,1,marked,Unable to register window class.,无法注册窗口类。
-phlib/controls/scrollbar.c,621,PhCreateEMenuItem,2,marked,Scroll Here,滚动到此处
-phlib/controls/scrollbar.c,623,PhCreateEMenuItem,2,marked,Left Edge,最左侧
-phlib/controls/scrollbar.c,623,PhCreateEMenuItem,2,marked,Top,顶部
-phlib/controls/scrollbar.c,624,PhCreateEMenuItem,2,marked,Right Edge,最右侧
-phlib/controls/scrollbar.c,624,PhCreateEMenuItem,2,marked,Bottom,底部
-phlib/controls/scrollbar.c,626,PhCreateEMenuItem,2,marked,Page Left,向左翻页
-phlib/controls/scrollbar.c,626,PhCreateEMenuItem,2,marked,Page Up,向上翻页
-phlib/controls/scrollbar.c,627,PhCreateEMenuItem,2,marked,Page Right,向右翻页
-phlib/controls/scrollbar.c,627,PhCreateEMenuItem,2,marked,Page Down,向下翻页
-phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Scroll Left,向左滚动
-phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Scroll Up,向上滚动
-phlib/controls/scrollbar.c,630,PhCreateEMenuItem,2,marked,Scroll Right,向右滚动
-phlib/controls/scrollbar.c,630,PhCreateEMenuItem,2,marked,Scroll Down,向下滚动
+phlib/controls/scrollbar.c,626,PhCreateEMenuItem,2,marked,Scroll Here,滚动到此处
+phlib/controls/scrollbar.c,628,PhCreateEMenuItem,2,marked,Left Edge,最左侧
+phlib/controls/scrollbar.c,628,PhCreateEMenuItem,2,marked,Top,顶部
+phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Right Edge,最右侧
+phlib/controls/scrollbar.c,629,PhCreateEMenuItem,2,marked,Bottom,底部
+phlib/controls/scrollbar.c,631,PhCreateEMenuItem,2,marked,Page Left,向左翻页
+phlib/controls/scrollbar.c,631,PhCreateEMenuItem,2,marked,Page Up,向上翻页
+phlib/controls/scrollbar.c,632,PhCreateEMenuItem,2,marked,Page Right,向右翻页
+phlib/controls/scrollbar.c,632,PhCreateEMenuItem,2,marked,Page Down,向下翻页
+phlib/controls/scrollbar.c,634,PhCreateEMenuItem,2,marked,Scroll Left,向左滚动
+phlib/controls/scrollbar.c,634,PhCreateEMenuItem,2,marked,Scroll Up,向上滚动
+phlib/controls/scrollbar.c,635,PhCreateEMenuItem,2,marked,Scroll Right,向右滚动
+phlib/controls/scrollbar.c,635,PhCreateEMenuItem,2,marked,Scroll Down,向下滚动
 phlib/controls/searchbox.c,1021,PhCreateEMenuItem,2,marked,Undo,撤销
 phlib/controls/searchbox.c,1023,PhCreateEMenuItem,2,marked,Cut,剪切
 phlib/controls/searchbox.c,1024,PhCreateEMenuItem,2,marked,Copy,复制
@@ -25,9 +25,9 @@ phlib/controls/searchbox.c,1041,PhCreateEMenuItem,2,marked,Exclude Matches,排�
 phlib/controls/searchbox.c,1043,PhCreateEMenuItem,2,marked,Match case,区分大小写
 phlib/controls/searchbox.c,1045,PhCreateEMenuItem,2,marked,Fuzzy match,模糊匹配
 phlib/controls/searchbox.c,1047,PhCreateEMenuItem,2,marked,Regular expression,正则表达式
-phlib/extlv.c,245,PhCreateEMenuItem,2,marked,Size column to fit,自动调整列宽
-phlib/extlv.c,246,PhCreateEMenuItem,2,marked,Size all columns to fit,自动调整所有列宽
-phlib/extlv.c,251,PhCreateEMenuItem,2,marked,Reset sort,重置排序
+phlib/extlv.c,250,PhCreateEMenuItem,2,marked,Size column to fit,自动调整列宽
+phlib/extlv.c,251,PhCreateEMenuItem,2,marked,Size all columns to fit,自动调整所有列宽
+phlib/extlv.c,256,PhCreateEMenuItem,2,marked,Reset sort,重置排序
 phlib/guisup.c,3084,PhSetDialogItemText,2,marked,Close,关闭
 phlib/guisup.c,4518,PhShowStatus,1,marked,Unable to create the window context.,无法创建窗口上下文。
 phlib/mapldr.c,2477,PhShowError2,1,marked,Unable to load plugin.,无法加载插件。
@@ -2662,8 +2662,8 @@ SystemInformer/findobj.c,1942,PhShowStatus,1,marked,Unable to create the window.
 SystemInformer/floatingball.c,1239,PhCreateEMenuItem,2,marked,Show main window,显示主窗口
 SystemInformer/floatingball.c,1240,PhCreateEMenuItem,2,marked,Floating monitor settings,悬浮球设置
 SystemInformer/floatingball.c,1241,PhCreateEMenuItem,2,marked,Hide floating monitor,关闭悬浮球
-SystemInformer/floatingball.c,1769,CreateWindowEx,2,marked,Floating monitor,桌面悬浮球
-SystemInformer/floatingball.c,1790,PhShowStatus,1,marked,Unable to create the floating monitor.,无法创建桌面悬浮球。
+SystemInformer/floatingball.c,1774,CreateWindowEx,2,marked,Floating monitor,桌面悬浮球
+SystemInformer/floatingball.c,1795,PhShowStatus,1,marked,Unable to create the floating monitor.,无法创建桌面悬浮球。
 SystemInformer/gdihndl.c,456,PhAddListViewColumn,6,marked,Type,类型
 SystemInformer/gdihndl.c,457,PhAddListViewColumn,6,marked,Handle,句柄
 SystemInformer/gdihndl.c,458,PhAddListViewColumn,6,marked,Object,对象
@@ -4569,19 +4569,19 @@ SystemInformer/thrdstk.c,1630,PhCreateEMenuItem,2,marked,Open &file location,打
 SystemInformer/thrdstk.c,1631,PhCreateEMenuItem,2,marked,Open &source link,打开源链接(&S)
 SystemInformer/thrdstk.c,1632,PhCreateEMenuItem,2,marked,Copy source &link,复制源链接(&L)
 SystemInformer/thrdstk.c,1634,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/thrdstk.c,1770,PhCreateEMenuItem,2,marked,Hide user frames,隐藏用户帧
-SystemInformer/thrdstk.c,1771,PhCreateEMenuItem,2,marked,Hide system frames,隐藏系统帧
-SystemInformer/thrdstk.c,1772,PhCreateEMenuItem,2,marked,Hide inline frames,隐藏内联帧
-SystemInformer/thrdstk.c,1774,PhCreateEMenuItem,2,marked,Highlight user frames,高亮用户帧
-SystemInformer/thrdstk.c,1775,PhCreateEMenuItem,2,marked,Highlight system frames,高亮系统帧
-SystemInformer/thrdstk.c,1776,PhCreateEMenuItem,2,marked,Highlight inline frames,高亮内联帧
-SystemInformer/thrdstk.c,1781,PhCreateEMenuItem,2,marked,Shadow stack...,影子栈…
-SystemInformer/thrdstk.c,1790,PhCreateEMenuItem,2,marked,&Registers...,寄存器...(&R)
-SystemInformer/thrdstk.c,1995,PhShowStatus,1,marked,Unable to load the stack.,无法加载堆栈。
-SystemInformer/thrdstk.c,2262,PhShowStatus,1,marked,Unable to query the thread shadow stack.,无法查询线程影子栈。
-SystemInformer/thrdstk.c,3613,PhSetWindowText/format,1,marked,"%lu frames, symbols loaded",%lu 帧，符号已加载
-SystemInformer/thrdstk.c,3118,UI.pszMainInstruction,0,marked,Processing stack frames...,正在处理堆栈帧...
-SystemInformer/thrdstk.c,3119,UI.pszContent/default,0,marked,Loading symbols for image...,正在加载映像的符号...
+SystemInformer/thrdstk.c,1771,PhCreateEMenuItem,2,marked,Hide user frames,隐藏用户帧
+SystemInformer/thrdstk.c,1772,PhCreateEMenuItem,2,marked,Hide system frames,隐藏系统帧
+SystemInformer/thrdstk.c,1773,PhCreateEMenuItem,2,marked,Hide inline frames,隐藏内联帧
+SystemInformer/thrdstk.c,1775,PhCreateEMenuItem,2,marked,Highlight user frames,高亮用户帧
+SystemInformer/thrdstk.c,1776,PhCreateEMenuItem,2,marked,Highlight system frames,高亮系统帧
+SystemInformer/thrdstk.c,1777,PhCreateEMenuItem,2,marked,Highlight inline frames,高亮内联帧
+SystemInformer/thrdstk.c,1782,PhCreateEMenuItem,2,marked,Shadow stack...,影子栈…
+SystemInformer/thrdstk.c,1791,PhCreateEMenuItem,2,marked,&Registers...,寄存器...(&R)
+SystemInformer/thrdstk.c,1997,PhShowStatus,1,marked,Unable to load the stack.,无法加载堆栈。
+SystemInformer/thrdstk.c,2264,PhShowStatus,1,marked,Unable to query the thread shadow stack.,无法查询线程影子栈。
+SystemInformer/thrdstk.c,3615,PhSetWindowText/format,1,marked,"%lu frames, symbols loaded",%lu 帧，符号已加载
+SystemInformer/thrdstk.c,3120,UI.pszMainInstruction,0,marked,Processing stack frames...,正在处理堆栈帧...
+SystemInformer/thrdstk.c,3121,UI.pszContent/default,0,marked,Loading symbols for image...,正在加载映像的符号...
 SystemInformer/thrdstks.c,1375,PhCreateEMenuItem,2,marked,Go to process...,转到进程...
 SystemInformer/thrdstks.c,1376,PhCreateEMenuItem,2,marked,Go to thread...,转到线程...
 SystemInformer/thrdstks.c,1378,PhCreateEMenuItem,2,marked,Expand all,全部展开

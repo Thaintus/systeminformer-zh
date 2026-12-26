@@ -432,9 +432,11 @@ BOOLEAN ToolStatusMenuBarTrackPopupMenu(
             SetForegroundWindow(MainWindowHandle);
         }
 
+        // The main window handles owner-draw messages for the toolbar.
         selectedItem = PhShowEMenu(
             menu,
-            TsMenuBarWindowHandle,
+            MainWindowHandle && EnableThemeSupport && PhWindowsVersion < WINDOWS_10_19H2 ?
+                MainWindowHandle : TsMenuBarWindowHandle,
             PH_EMENU_SHOW_LEFTRIGHT,
             PH_ALIGN_LEFT | PH_ALIGN_TOP,
             TsMenuBarRtlLayout ? buttonRect.right : buttonRect.left,

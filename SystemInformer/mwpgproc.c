@@ -111,7 +111,7 @@ BOOLEAN PhMwpProcessesPageCallback(
             PPH_EMENU_ITEM menuItem;
             PPH_EMENU_ITEM columnSetMenuItem;
 
-            menu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Processes"), NULL, NULL);
+            menu = PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"Processes"), NULL, NULL);
             PhInsertEMenuItem(menuInfo->Menu, menu, menuInfo->StartIndex);
 
             PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_VIEW_COLLAPSEALL, PhLocalizeString(L"&Collapse all"), NULL, NULL), ULONG_MAX);
@@ -1044,7 +1044,7 @@ PPH_EMENU PhpCreateProcessMenu(
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_PAGEPRIORITY_VERYLOW, PhLocalizeString(L"&Very low"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, menuItem, ULONG_MAX);
 
-    menuItem = PhCreateEMenuItem(0, ID_PROCESS_MISCELLANEOUS, PhLocalizeString(L"&Miscellaneous"), NULL, NULL);
+    menuItem = PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, ID_PROCESS_MISCELLANEOUS, PhLocalizeString(L"&Miscellaneous"), NULL, NULL);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_MISCELLANEOUS_ACTIVITY, PhLocalizeString(L"Activity moderation"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_MISCELLANEOUS_SETCRITICAL, PhLocalizeString(L"&Critical"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_MISCELLANEOUS_DETACHFROMDEBUGGER, PhLocalizeString(L"&Detach from debugger"), NULL, NULL), ULONG_MAX);

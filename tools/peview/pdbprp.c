@@ -1056,7 +1056,7 @@ INT_PTR CALLBACK PvpSymbolsDlgProc(
                     highlightCodeMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_CODE, PhLocalizeString(L"Highlight code"), NULL, NULL);
                     highlightReadMenuItem = PhCreateEMenuItem(0, PV_SYMBOL_TREE_MENU_ITEM_HIGHLIGHT_READ, PhLocalizeString(L"Highlight readable"), NULL, NULL);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, writableMenuItem, ULONG_MAX);
                     PhInsertEMenuItem(menu, executableMenuItem, ULONG_MAX);
                     PhInsertEMenuItem(menu, codeMenuItem, ULONG_MAX);

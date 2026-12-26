@@ -244,7 +244,7 @@ static VOID AddToolbarMenuItems(
     PhInsertEMenuItem(Menu, PhCreateEMenuSeparator(), ULONG_MAX);
     PhInsertEMenuItem(Menu, PhPluginCreateEMenuItem(PluginInstance,
         disabled | (ToolStatusConfig.SearchBoxEnabled ? PH_EMENU_CHECKED : 0), COMMAND_ID_ENABLE_SEARCHBOX, PhLocalizeString(L"Search box"), NULL), ULONG_MAX);
-    graphs = PhCreateEMenuItem(disabled, 0, PhLocalizeString(L"Graphs"), NULL, NULL);
+    graphs = PhCreateEMenuItem(disabled | PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"Graphs"), NULL, NULL);
     ToolbarGraphCreatePluginMenu(graphs, COMMAND_ID_GRAPHS_CUSTOMIZE);
     PhInsertEMenuItem(Menu, graphs, ULONG_MAX);
 #if TOOLSTATUS_ENABLE_MENUBAR
@@ -346,7 +346,7 @@ VOID ShowCustomizeMenu(
     if (!PhGetMessagePos(&cursorPos))
         return;
 
-    menu = PhCreateEMenu();
+    menu = PhCreateCheckableEMenu();
     AddToolbarMenuItems(menu);
     selectedItem = PhShowEMenu(
         menu,
@@ -1841,7 +1841,7 @@ VOID NTAPI MainMenuInitializingCallback(
     else
         insertIndex = ULONG_MAX;
 
-    menu = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"Toolbar"), NULL);
+    menu = PhPluginCreateEMenuItem(PluginInstance, PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"Toolbar"), NULL);
     AddToolbarMenuItems(menu);
     PhInsertEMenuItem(menuInfo->Menu, menu, insertIndex);
 }

@@ -1505,6 +1505,11 @@ static LRESULT CALLBACK PhpFbpWndProc(HWND WindowHandle, UINT Message, WPARAM WP
     case WM_CAPTURECHANGED:
         if (PhFbpCaptured) PhpFbpEndDrag(TRUE);
         return 0;
+    case WM_MEASUREITEM:
+    case WM_DRAWITEM:
+        if (PhFbpMenuActive && PhHandleEMenuOwnerDraw(WindowHandle, Message, LParam))
+            return TRUE;
+        break;
     case WM_CONTEXTMENU:
         {
             POINT point;

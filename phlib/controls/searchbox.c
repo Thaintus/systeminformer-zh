@@ -995,7 +995,7 @@ static VOID PhpSearchShowMenu(
     _In_ BOOLEAN ModesOnly
     )
 {
-    PPH_EMENU menu = PhCreateEMenu();
+    PPH_EMENU menu = PhCreateCheckableEMenu();
     PPH_EMENU_ITEM item;
     ULONG command;
 
@@ -1458,6 +1458,11 @@ LRESULT CALLBACK PhSearchWndSubclassProc(
                 SendMessage(context->TooltipHandle, TTM_ACTIVATE, TRUE, 0);
             RedrawWindow(WindowHandle, NULL, NULL, RDW_FRAME | RDW_INVALIDATE);
         }
+        break;
+    case WM_MEASUREITEM:
+    case WM_DRAWITEM:
+        if (PhHandleEMenuOwnerDraw(WindowHandle, WindowMessage, lParam))
+            return TRUE;
         break;
     case WM_CONTEXTMENU:
         {

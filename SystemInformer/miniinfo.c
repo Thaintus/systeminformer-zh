@@ -2903,7 +2903,7 @@ PPH_EMENU PhpMipCreateMenu(
     PPH_EMENU menu;
     PPH_EMENU_ITEM menuItem;
 
-    menu = PhCreateEMenu();
+    menu = PhCreateCheckableEMenu();
     menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Opacity"), NULL, NULL);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_10, L"10%", NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_OPACITY_20, L"20%", NULL, NULL), ULONG_MAX);

@@ -3837,7 +3837,7 @@ PPH_EMENU PhpCreateViewMenu(
     PPH_EMENU_ITEM menuItem;
 
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_SYSTEMINFORMATION, PhLocalizeString(L"System &information\bCtrl+I"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(0, ID_VIEW_TRAYICONS, PhLocalizeString(L"&Tray icons"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, ID_VIEW_TRAYICONS, PhLocalizeString(L"&Tray icons"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(PhIsFloatingBallEnabled() ? PH_EMENU_CHECKED : 0,
         ID_VIEW_FLOATINGBALL, PhLocalizeString(L"&Floating monitor"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(ViewMenu, PhCreateEMenuItem(PhGetProcessGrouping() ? PH_EMENU_CHECKED : 0,
@@ -3986,7 +3986,7 @@ PPH_EMENU PhpCreateMainMenu(
     _In_ ULONG SubMenuIndex
     )
 {
-    PPH_EMENU menu = PhCreateEMenu();
+    PPH_EMENU menu = SubMenuIndex == PH_MENU_ITEM_LOCATION_VIEW ? PhCreateCheckableEMenu() : PhCreateEMenu();
 
     switch (SubMenuIndex)
     {
@@ -4235,7 +4235,7 @@ PPH_EMENU PhpCreateNotificationMenu(
     ULONG i;
     ULONG id = ULONG_MAX;
 
-    menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"N&otifications"), NULL, NULL);
+    menuItem = PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"N&otifications"), NULL, NULL);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_NOTIFICATIONS_ENABLEALL, PhLocalizeString(L"&Enable all"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_NOTIFICATIONS_DISABLEALL, PhLocalizeString(L"&Disable all"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
@@ -4374,7 +4374,7 @@ PPH_EMENU PhpCreateNotificationSettingsMenu(
 {
     PPH_EMENU_ITEM menuItem;
 
-    menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Settings"), NULL, NULL);
+    menuItem = PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"Settings"), NULL, NULL);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_NOTIFICATIONS_ENABLEDELAYSTART, PhLocalizeString(L"Enable initialization delay"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_NOTIFICATIONS_ENABLEPERSISTLAYOUT, PhLocalizeString(L"Enable persistent layout"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_NOTIFICATIONS_ENABLETRANSPARENTICONS, PhLocalizeString(L"Enable transparent icons"), NULL, NULL), ULONG_MAX);
@@ -4486,7 +4486,7 @@ PPH_EMENU PhpCreateIconMenu(
 {
     PPH_EMENU menu;
 
-    menu = PhCreateEMenu();
+    menu = PhCreateCheckableEMenu();
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ICON_SHOWMAINWINDOW, PhLocalizeString(L"&Show main window"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ICON_SYSTEMINFORMATION, PhLocalizeString(L"System &information"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(PhIsFloatingBallEnabled() ? PH_EMENU_CHECKED : 0,

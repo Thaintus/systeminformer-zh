@@ -535,7 +535,7 @@ PPH_EMENU PhpCreateThreadMenu(
     PPH_EMENU menu;
     PPH_EMENU_ITEM menuItem;
 
-    menu = PhCreateEMenu();
+    menu = PhCreateCheckableEMenu();
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_THREAD_INSPECT, PhLocalizeString(L"&Inspect\bEnter"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_THREAD_TERMINATE, PhLocalizeString(L"T&erminate\bDel"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_THREAD_SUSPEND, PhLocalizeString(L"&Suspend"), NULL, NULL), ULONG_MAX);
@@ -1709,7 +1709,7 @@ INT_PTR CALLBACK PhpProcessThreadsDlgProc(
                     highlightGuiMenuItem = PhCreateEMenuItem(0, PH_THREAD_TREELIST_MENUITEM_HIGHLIGHT_GUITHREADS, PhLocalizeString(L"Highlight gui"), NULL, NULL);
                     saveMenuItem = PhCreateEMenuItem(0, PH_THREAD_TREELIST_MENUITEM_SAVE, PhLocalizeString(L"Save..."), NULL, NULL);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, hideSuspendedMenuItem, ULONG_MAX);
                     PhInsertEMenuItem(menu, hideGuiMenuItem, ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);

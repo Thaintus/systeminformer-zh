@@ -1846,7 +1846,7 @@ INT_PTR CALLBACK PhpProcessEnvironmentDlgProc(
                     highlightCmdMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_HIGHLIGHT_CMD_TYPE, PhLocalizeString(L"Highlight cmd"), NULL, NULL);
                     newProcessMenuItem = PhCreateEMenuItem(0, ENVIRONMENT_TREE_MENU_ITEM_NEW_ENVIRONMENT_VARIABLE, PhLocalizeString(L"New variable..."), NULL, NULL);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, processMenuItem, ULONG_MAX);
                     PhInsertEMenuItem(menu, userMenuItem, ULONG_MAX);
                     PhInsertEMenuItem(menu, systemMenuItem, ULONG_MAX);

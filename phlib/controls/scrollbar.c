@@ -579,6 +579,11 @@ static LRESULT CALLBACK PhpScrollNewWndProc(
             }
         }
         return 0;
+    case WM_MEASUREITEM:
+    case WM_DRAWITEM:
+        if (PhHandleEMenuOwnerDraw(WindowHandle, WindowMessage, lParam))
+            return TRUE;
+        break;
     case WM_CONTEXTMENU:
         {
             if (context)

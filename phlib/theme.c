@@ -3145,6 +3145,50 @@ BOOLEAN CALLBACK PhpReInitializeThemeWindowEnumChildWindows(
     return TRUE;
 }
 
+// Legacy owner-drawn popups share the same font, margins and shortcut
+// separator for measurement and painting. Equal insets fit a 16 DIP icon
+// with 3 DIPs on either side without having to scan sibling rows on paint.
+#define PHP_MENU_TEXT_INSET 22
+#define PHP_MENU_ARROW_WIDTH 25
+#define PHP_MENU_SHORTCUT_GAP 20
+
+static HFONT PhpThemeSelectMenuFont(
+    _In_ HDC Hdc
+    )
+{
+    HFONT font = PhTreeWindowFont ? PhTreeWindowFont : PhApplicationFont;
+
+    return SelectFont(Hdc, font ? font : GetStockFont(DEFAULT_GUI_FONT));
+}
+
+static VOID PhpThemeMenuText(
+    _In_ PPH_EMENU_ITEM Item,
+    _Out_ PPH_STRINGREF Label,
+    _Out_ PPH_STRINGREF Shortcut
+    )
+{
+    PH_STRINGREF text;
+
+    if (Item->Text)
+    {
+        PhInitializeStringRefLongHint(&text, Item->Text);
+        PhSplitStringRefAtChar(&text, L'\b', Label, Shortcut);
+    }
+    else
+    {
+        PhInitializeEmptyStringRef(Label);
+        PhInitializeEmptyStringRef(Shortcut);
+    }
+}
+
+static LONG PhpThemeMenuRightMargin(
+    _In_ PPH_EMENU_ITEM Item,
+    _In_ LONG Dpi
+    )
+{
+    return PhScaleToDisplay(Item->Items && Item->Items->Count ? PHP_MENU_ARROW_WIDTH : PHP_MENU_TEXT_INSET, Dpi);
+}
+
 BOOLEAN PhThemeWindowDrawItem(
     _In_ HWND WindowHandle,
     _In_ PDRAWITEMSTRUCT DrawInfo
@@ -3171,31 +3215,15 @@ BOOLEAN PhThemeWindowDrawItem(
             PPH_EMENU_ITEM menuItemInfo = (PPH_EMENU_ITEM)DrawInfo->itemData;
             RECT rect = DrawInfo->rcItem;
             LONG dpiValue = PhGetWindowDpi(WindowHandle);
-            ULONG drawTextFlags = DT_SINGLELINE | DT_NOCLIP;
+            ULONG drawTextFlags = DT_SINGLELINE;
 
             // Owner-drawn items without an EMENU item (e.g. menu bar buttons)
             // are drawn by the owner window procedure.
             if (!menuItemInfo)
                 return FALSE;
-            //HFONT fontHandle;
-            //HFONT oldFont = NULL;
 
             if (DrawInfo->itemState & ODS_NOACCEL)
-            {
                 drawTextFlags |= DT_HIDEPREFIX;
-            }
-
-            //if (fontHandle = PhCreateMessageFont(dpiValue))
-            //{
-            //    oldFont = SelectFont(DrawInfo->hDC, fontHandle);
-            //}
-            //
-            //FillRect(
-            //    DrawInfo->hDC,
-            //    &DrawInfo->rcItem,
-            //    CreateSolidBrush(RGB(0, 0, 0))
-            //    );
-            //SetTextColor(DrawInfo->hDC, RGB(0xff, 0xff, 0xff));
 
             FillRect(DrawInfo->hDC, &DrawInfo->rcItem, PhThemeWindowBackgroundBrush);
             SetTextColor(DrawInfo->hDC, isDisabled ?
@@ -3214,56 +3242,23 @@ BOOLEAN PhThemeWindowDrawItem(
             if (isChecked)
             {
                 static CONST PH_STRINGREF menuCheckText = PH_STRINGREF_INIT(L"\u2713");
-                COLORREF oldTextColor;
+                RECT checkRect = rect;
 
-                //HFONT marlettFontHandle = CreateFont(
-                //    0, 0, 0, 0,
-                //    FW_DONTCARE,
-                //    FALSE,
-                //    FALSE,
-                //    FALSE,
-                //    DEFAULT_CHARSET,
-                //    OUT_OUTLINE_PRECIS,
-                //    CLIP_DEFAULT_PRECIS,
-                //    CLEARTYPE_QUALITY,
-                //    VARIABLE_PITCH,
-                //    L"Arial Unicode MS"
-                //    );
-
-                oldTextColor = GetTextColor(DrawInfo->hDC);
-
-                DrawInfo->rcItem.left += PhScaleToDisplay(8, dpiValue);
+                checkRect.right = checkRect.left + PhScaleToDisplay(PHP_MENU_TEXT_INSET, dpiValue);
                 DrawText(
                     DrawInfo->hDC,
                     menuCheckText.Buffer,
                     (UINT)menuCheckText.Length / sizeof(WCHAR),
-                    &DrawInfo->rcItem,
-                    DT_SINGLELINE | DT_VCENTER | DT_NOCLIP
+                    &checkRect,
+                    DT_SINGLELINE | DT_CENTER | DT_VCENTER
                     );
-                DrawInfo->rcItem.left -= PhScaleToDisplay(8, dpiValue);
-
-                SetTextColor(DrawInfo->hDC, oldTextColor);
             }
 
             if (menuItemInfo->Flags & PH_EMENU_SEPARATOR)
             {
                 FillRect(DrawInfo->hDC, &DrawInfo->rcItem, PhThemeWindowBackgroundBrush);
 
-                //DrawInfo->rcItem.top += PhScaleToDisplay(1, dpiValue);
-                //DrawInfo->rcItem.bottom -= PhScaleToDisplay(2, dpiValue);
-                //DrawFocusRect(drawInfo->hDC, &drawInfo->rcItem);
-
-                // +5 font margin, +1 extra padding
-                //INT cxMenuCheck = GetSystemMetrics(SM_CXMENUCHECK) + (GetSystemMetrics(SM_CXEDGE) * 2) + 5 + 1;
                 INT cyEdge = PhGetSystemMetrics(SM_CYEDGE, dpiValue);
-                //
-                //SetRect(
-                //    &DrawInfo->rcItem,
-                //    DrawInfo->rcItem.left + cxMenuCheck, // 25
-                //    DrawInfo->rcItem.top + cyEdge,
-                //    DrawInfo->rcItem.right,
-                //    DrawInfo->rcItem.bottom - cyEdge
-                //    );
 
                 SetDCBrushColor(DrawInfo->hDC, PHP_THEME_WINDOW_BORDER_COLOR);
                 SelectBrush(DrawInfo->hDC, PhStockDcBrush);
@@ -3273,15 +3268,12 @@ BOOLEAN PhThemeWindowDrawItem(
             }
             else
             {
-                PH_STRINGREF part = { 0 };
-                PH_STRINGREF firstPart = { 0 };
-                PH_STRINGREF secondPart = { 0 };
+                PH_STRINGREF firstPart;
+                PH_STRINGREF secondPart;
+                RECT textRect = rect;
+                HFONT oldFont;
 
-                PhInitializeStringRefLongHint(&part, menuItemInfo->Text);
-                PhSplitStringRefAtLastChar(&part, L'\b', &firstPart, &secondPart);
-
-                //SetDCBrushColor(DrawInfo->hDC, PhThemeWindowForegroundColor);
-                //FillRect(DrawInfo->hDC, &DrawInfo->rcItem, PhStockDcBrush);
+                PhpThemeMenuText(menuItemInfo, &firstPart, &secondPart);
 
                 if (menuItemInfo->Bitmap)
                 {
@@ -3312,8 +3304,8 @@ BOOLEAN PhThemeWindowDrawItem(
 
                     GdiAlphaBlend(
                         DrawInfo->hDC,
-                        DrawInfo->rcItem.left + PhScaleToDisplay(4, dpiValue),
-                        DrawInfo->rcItem.top + ((DrawInfo->rcItem.bottom - DrawInfo->rcItem.top) - bitmapHeight) / 2,
+                        rect.left + max(0, (PhScaleToDisplay(PHP_MENU_TEXT_INSET, dpiValue) - bitmapWidth) / 2),
+                        rect.top + (rect.bottom - rect.top - bitmapHeight) / 2,
                         bitmapWidth,
                         bitmapHeight,
                         bufferDc,
@@ -3327,83 +3319,77 @@ BOOLEAN PhThemeWindowDrawItem(
                     DeleteDC(bufferDc);
                 }
 
-                DrawInfo->rcItem.left += PhScaleToDisplay(25, dpiValue);
-                DrawInfo->rcItem.right -= PhScaleToDisplay(25, dpiValue);
-
-                if ((menuItemInfo->Flags & PH_EMENU_MAINMENU) == PH_EMENU_MAINMENU)
+                if (FlagOn(menuItemInfo->Flags, PH_EMENU_MAINMENU))
                 {
-                    if (firstPart.Length)
-                    {
-                        DrawText(
-                            DrawInfo->hDC,
-                            firstPart.Buffer,
-                            (UINT)firstPart.Length / sizeof(WCHAR),
-                            &DrawInfo->rcItem,
-                            DT_LEFT | DT_SINGLELINE | DT_CENTER | DT_VCENTER | drawTextFlags
-                            );
-                    }
+                    drawTextFlags |= DT_CENTER;
                 }
                 else
                 {
-                    if (firstPart.Length)
-                    {
-                        DrawText(
-                            DrawInfo->hDC,
-                            firstPart.Buffer,
-                            (UINT)firstPart.Length / sizeof(WCHAR),
-                            &DrawInfo->rcItem,
-                            DT_LEFT | DT_VCENTER | drawTextFlags
-                            );
-                    }
+                    textRect.left += PhScaleToDisplay(PHP_MENU_TEXT_INSET, dpiValue);
+                    textRect.right -= PhpThemeMenuRightMargin(menuItemInfo, dpiValue);
+                    drawTextFlags |= DT_END_ELLIPSIS;
                 }
+
+                oldFont = PhpThemeSelectMenuFont(DrawInfo->hDC);
 
                 if (secondPart.Length)
                 {
+                    RECT shortcutRect = textRect;
+                    SIZE size = { 0 };
+                    LONG gap = PhScaleToDisplay(PHP_MENU_SHORTCUT_GAP, dpiValue);
+
+                    GetTextExtentPoint32(DrawInfo->hDC, secondPart.Buffer, (INT)(secondPart.Length / sizeof(WCHAR)), &size);
+                    shortcutRect.left = max(textRect.left, textRect.right - size.cx);
+                    textRect.right = shortcutRect.left - gap;
                     DrawText(
                         DrawInfo->hDC,
                         secondPart.Buffer,
-                        (UINT)secondPart.Length / sizeof(WCHAR),
-                        &DrawInfo->rcItem,
-                        DT_RIGHT | DT_VCENTER | drawTextFlags
+                        (INT)(secondPart.Length / sizeof(WCHAR)),
+                        &shortcutRect,
+                        DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS
                         );
                 }
+
+                if (firstPart.Length && textRect.right > textRect.left)
+                {
+                    DrawText(
+                        DrawInfo->hDC,
+                        firstPart.Buffer,
+                        (INT)(firstPart.Length / sizeof(WCHAR)),
+                        &textRect,
+                        DT_VCENTER | drawTextFlags
+                        );
+                }
+
+                if (oldFont)
+                    SelectFont(DrawInfo->hDC, oldFont);
             }
 
-            //if (oldFont)
-            //{
-            //    SelectFont(DrawInfo->hDC, oldFont);
-            //}
-
-            if (menuItemInfo->Items && menuItemInfo->Items->Count && (menuItemInfo->Flags & PH_EMENU_MAINMENU) != PH_EMENU_MAINMENU)
+            if (menuItemInfo->Items && menuItemInfo->Items->Count && !FlagOn(menuItemInfo->Flags, PH_EMENU_MAINMENU))
             {
-                HTHEME themeHandle;
-
-                if (themeHandle = PhOpenThemeData(DrawInfo->hwndItem, VSCLASS_MENU, dpiValue))
+                // ODT_MENU supplies an HMENU. Match the text color in every theme and selection state.
+                LONG size = PhScaleToDisplay(4, dpiValue);
+                LONG stroke = PhScaleToDisplay(1, dpiValue);
+                LONG x = rect.right - (PhScaleToDisplay(PHP_MENU_ARROW_WIDTH, dpiValue) + size + stroke) / 2;
+                LONG y = (rect.top + rect.bottom) / 2;
+                POINT arrow[] =
                 {
-                    //if (IsThemeBackgroundPartiallyTransparent(themeHandle, MENU_POPUPSUBMENU, isDisabled ? MSM_DISABLED : MSM_NORMAL))
-                    //    DrawThemeParentBackground(DrawInfo->hwndItem, DrawInfo->hDC, NULL);
+                    { x, y - size }, { x + stroke, y - size },
+                    { x + size + stroke, y },
+                    { x + stroke, y + size }, { x, y + size },
+                    { x + size, y }
+                };
+                HPEN oldPen = SelectPen(DrawInfo->hDC, PhGetStockPen(NULL_PEN));
+                HBRUSH oldBrush = SelectBrush(DrawInfo->hDC, PhStockDcBrush);
+                COLORREF oldColor = SetDCBrushColor(DrawInfo->hDC, GetTextColor(DrawInfo->hDC));
 
-                    rect.left = rect.right - PhScaleToDisplay(25, dpiValue);
-
-                    PhDrawThemeBackground(
-                        themeHandle,
-                        DrawInfo->hDC,
-                        MENU_POPUPSUBMENU,
-                        isDisabled ? MSM_DISABLED : MSM_NORMAL,
-                        &rect,
-                        NULL
-                        );
-
-                    PhCloseThemeData(themeHandle);
-                }
+                Polygon(DrawInfo->hDC, arrow, RTL_NUMBER_OF(arrow));
+                SetDCBrushColor(DrawInfo->hDC, oldColor);
+                SelectBrush(DrawInfo->hDC, oldBrush);
+                SelectPen(DrawInfo->hDC, oldPen);
             }
 
             ExcludeClipRect(DrawInfo->hDC, rect.left, rect.top, rect.right, rect.bottom); // exclude last
-
-            //if (fontHandle)
-            //{
-            //    DeleteFont(fontHandle);
-            //}
 
             return TRUE;
         }
@@ -3442,82 +3428,66 @@ BOOLEAN PhThemeWindowMeasureItem(
     _In_ PMEASUREITEMSTRUCT DrawInfo
     )
 {
-    if (DrawInfo->CtlType == ODT_MENU)
+    PPH_EMENU_ITEM item;
+    LONG dpiValue;
+    LONG menuHeight;
+    PH_STRINGREF firstPart;
+    PH_STRINGREF secondPart;
+    RECT label = { 0 };
+    SIZE shortcut = { 0 };
+    HDC hdc;
+    HFONT oldFont;
+
+    // Menu bar buttons without an EMENU item are measured by their owner.
+    if (DrawInfo->CtlType != ODT_MENU || !DrawInfo->itemData)
+        return FALSE;
+
+    item = (PPH_EMENU_ITEM)DrawInfo->itemData;
+    dpiValue = PhGetWindowDpi(WindowHandle);
+    menuHeight = PhGetSystemMetrics(SM_CYMENU, dpiValue);
+
+    if (FlagOn(item->Flags, PH_EMENU_SEPARATOR))
     {
-        PPH_EMENU_ITEM menuItemInfo = (PPH_EMENU_ITEM)DrawInfo->itemData;
-        LONG dpiValue = PhGetWindowDpi(WindowHandle);
-
-        // Owner-drawn items without an EMENU item (e.g. menu bar buttons)
-        // are measured by the owner window procedure.
-        if (!menuItemInfo)
-            return FALSE;
-
-        DrawInfo->itemWidth = PhScaleToDisplay(100, dpiValue);
-        DrawInfo->itemHeight = PhScaleToDisplay(100, dpiValue);
-
-        if ((menuItemInfo->Flags & PH_EMENU_SEPARATOR) == PH_EMENU_SEPARATOR)
-        {
-            DrawInfo->itemHeight = PhGetSystemMetrics(SM_CYMENU, dpiValue) >> 2;
-        }
-        else if (menuItemInfo->Text)
-        {
-            //HFONT fontHandle;
-            HDC hdc;
-
-            //fontHandle = PhCreateMessageFont(dpiValue);
-
-            if (hdc = GetDC(WindowHandle))
-            {
-                PCWSTR text;
-                SIZE_T textCount;
-                SIZE textSize;
-                //HFONT oldFont = NULL;
-                INT cyborder = PhGetSystemMetrics(SM_CYBORDER, dpiValue);
-                INT cymenu = PhGetSystemMetrics(SM_CYMENU, dpiValue);
-
-                text = menuItemInfo->Text;
-                textCount = PhCountStringZ(text);
-
-                //if (fontHandle)
-                //{
-                //    oldFont = SelectFont(hdc, fontHandle);
-                //}
-
-                if ((menuItemInfo->Flags & PH_EMENU_MAINMENU) == PH_EMENU_MAINMENU)
-                {
-                    if (GetTextExtentPoint32(hdc, text, (ULONG)textCount, &textSize))
-                    {
-                        DrawInfo->itemWidth = textSize.cx + (cyborder * 2);
-                        DrawInfo->itemHeight = cymenu + (cyborder * 2) + 1;
-                    }
-                }
-                else
-                {
-                    if (GetTextExtentPoint32(hdc, text, (ULONG)textCount, &textSize))
-                    {
-                        DrawInfo->itemWidth = textSize.cx + (cyborder * 2) + PhScaleToDisplay(90, dpiValue); // HACK
-                        DrawInfo->itemHeight = max(cymenu + (cyborder * 2), textSize.cy) + PhScaleToDisplay(6, dpiValue);
-                    }
-                }
-
-                //if (oldFont)
-                //{
-                //    SelectFont(hdc, oldFont);
-                //}
-
-                ReleaseDC(WindowHandle, hdc);
-            }
-
-            //if (fontHandle)
-            //{
-            //    DeleteFont(fontHandle);
-            //}
-        }
-
+        DrawInfo->itemWidth = 0;
+        DrawInfo->itemHeight = menuHeight >> 2;
         return TRUE;
     }
 
-    return FALSE;
+    hdc = GetDC(WindowHandle);
+    if (!hdc)
+        return FALSE;
+
+    oldFont = PhpThemeSelectMenuFont(hdc);
+    PhpThemeMenuText(item, &firstPart, &secondPart);
+
+    if (firstPart.Length)
+        DrawText(hdc, firstPart.Buffer, (INT)(firstPart.Length / sizeof(WCHAR)), &label, DT_SINGLELINE | DT_CALCRECT);
+    if (secondPart.Length)
+        GetTextExtentPoint32(hdc, secondPart.Buffer, (INT)(secondPart.Length / sizeof(WCHAR)), &shortcut);
+
+    if (oldFont)
+        SelectFont(hdc, oldFont);
+    ReleaseDC(WindowHandle, hdc);
+
+    menuHeight += PhGetSystemMetrics(SM_CYBORDER, dpiValue) * 2;
+
+    if (FlagOn(item->Flags, PH_EMENU_MAINMENU))
+    {
+        DrawInfo->itemWidth = label.right + PhGetSystemMetrics(SM_CYBORDER, dpiValue) * 2;
+        DrawInfo->itemHeight = menuHeight + 1;
+    }
+    else
+    {
+        LONG width = PhScaleToDisplay(PHP_MENU_TEXT_INSET, dpiValue) + label.right + PhpThemeMenuRightMargin(item, dpiValue);
+
+        if (secondPart.Length)
+            width += PhScaleToDisplay(PHP_MENU_SHORTCUT_GAP, dpiValue) + shortcut.cx;
+
+        DrawInfo->itemWidth = max(width, PhScaleToDisplay(88, dpiValue));
+        DrawInfo->itemHeight = max(menuHeight, max(label.bottom, shortcut.cy)) + PhScaleToDisplay(6, dpiValue);
+    }
+
+    return TRUE;
 }
 
 // TODO: Use imagelist instead of loading images from uxtheme.

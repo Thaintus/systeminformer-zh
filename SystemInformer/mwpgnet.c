@@ -120,7 +120,7 @@ BOOLEAN PhMwpNetworkPageCallback(
             PPH_EMENU menu;
             PPH_EMENU_ITEM menuItem;
 
-            menu = PhCreateEMenuItem(0, 0, PhLocalizeString(L"Network"), NULL, NULL);
+            menu = PhCreateEMenuItem(PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"Network"), NULL, NULL);
             PhInsertEMenuItem(menuInfo->Menu, menu, menuInfo->StartIndex);
 
             PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_VIEW_HIDEWAITINGCONNECTIONS, PhLocalizeString(L"&Hide waiting connections"), NULL, NULL), ULONG_MAX);

@@ -925,7 +925,7 @@ INT_PTR CALLBACK PhpProcessGeneralDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(hwndDlg, IDC_INTEGRITY), &rect))
                         break;
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 1, PhLocalizeString(L"No-Write-Up"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 2, PhLocalizeString(L"No-Read-Up"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, 3, PhLocalizeString(L"No-Execute-Up"), NULL, NULL), ULONG_MAX);

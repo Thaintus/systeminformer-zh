@@ -443,6 +443,35 @@ VOID PhDeleteEMenuData(
     PhDereferenceObject(Data->IdToItem);
 }
 
+#define PHP_EMENU_TRANSIENT 0x2 // Private conversion flag for TrackPopupMenu.
+
+static BOOLEAN PhpEMenuUsesOwnerDrawnPopups(
+    VOID
+    )
+{
+    return WindowsVersion < WINDOWS_10_19H2 && PhEnableThemeSupport;
+}
+
+// Only collapse the check column on transient popups. Callers can change
+// a persistent HMENU's check state after conversion (e.g. the event filter).
+static BOOLEAN PhpEMenuNeedsCheckSpace(
+    _In_ PPH_EMENU Menu
+    )
+{
+    if (FlagOn(Menu->Flags, PH_EMENU_RESERVECHECKSPACE | PH_EMENU_MAINMENU) || Menu->DelayFunction)
+        return TRUE;
+
+    for (ULONG i = 0; i < Menu->Items->Count; i++)
+    {
+        PPH_EMENU_ITEM item = PhItemList(Menu->Items, i);
+
+        if (item->Bitmap || FlagOn(item->Flags, PH_EMENU_CHECKED | PH_EMENU_RADIOCHECK))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
 /**
  * Converts an EMENU to a Windows menu object.
  *
@@ -486,9 +515,14 @@ HMENU PhEMenuToHMenu(
         menuInfo.fMask = MIM_STYLE;
         menuInfo.dwStyle = MNS_CHECKORBMP;
 
+        if (FlagOn(Flags, PHP_EMENU_TRANSIENT) && !PhpEMenuNeedsCheckSpace(Menu))
+            menuInfo.dwStyle = MNS_NOCHECK;
+
         if ((WindowsVersion < WINDOWS_10_19H2 || PhEnableThemeAcrylicSupport) && PhEnableThemeSupport)
         {
-            menuInfo.fMask |= MIM_BACKGROUND | MIM_APPLYTOSUBMENUS;
+            // Each submenu already has its own style. Propagating MIM_STYLE
+            // from a plain parent would hide a child's check marks.
+            menuInfo.fMask |= MIM_BACKGROUND;
             menuInfo.hbrBack = PhThemeWindowBackgroundBrush;
         }
 
@@ -519,6 +553,7 @@ VOID PhEMenuToHMenu2(
     ULONG i;
     PPH_EMENU_ITEM item;
     MENUITEMINFO menuItemInfo;
+    BOOLEAN ownerDrawPopups = PhpEMenuUsesOwnerDrawnPopups();
 
     for (i = 0; i < Menu->Items->Count; i++)
     {
@@ -551,21 +586,10 @@ VOID PhEMenuToHMenu2(
 
         // Bitmap
 
-        if (item->Bitmap)
+        if (item->Bitmap && !ownerDrawPopups)
         {
             menuItemInfo.hbmpItem = item->Bitmap;
-
-            if (WindowsVersion < WINDOWS_10_19H2)
-            {
-                if (!PhEnableThemeSupport)
-                {
-                    SetFlag(menuItemInfo.fMask, MIIM_BITMAP);
-                }
-            }
-            else
-            {
-                SetFlag(menuItemInfo.fMask, MIIM_BITMAP);
-            }
+            SetFlag(menuItemInfo.fMask, MIIM_BITMAP);
         }
 
         // Id
@@ -618,23 +642,8 @@ VOID PhEMenuToHMenu2(
         }
 
         // Themes
-        if (WindowsVersion < WINDOWS_10_19H2)
-        {
-            if (PhEnableThemeSupport)
-            {
-                SetFlag(menuItemInfo.fType, MFT_OWNERDRAW);
-            }
-        }
-        else
-        {
-            if (FlagOn(item->Flags, PH_EMENU_MAINMENU))
-            {
-                if (PhEnableThemeSupport)
-                {
-                    SetFlag(menuItemInfo.fType, MFT_OWNERDRAW);
-                }
-            }
-        }
+        if (ownerDrawPopups || (PhEnableThemeSupport && FlagOn(item->Flags, PH_EMENU_MAINMENU)))
+            SetFlag(menuItemInfo.fType, MFT_OWNERDRAW);
 
         if (FlagOn(Flags, PH_EMENU_RIGHTORDER))
         {
@@ -739,6 +748,31 @@ VOID PhLoadResourceEMenuItem(
     DestroyMenu(menu);
 }
 
+// Legacy themed popups send both messages to the TrackPopupMenu owner.
+// Leave control drawing and items without EMENU data to the original procedure.
+BOOLEAN PhHandleEMenuOwnerDraw(
+    _In_ HWND WindowHandle,
+    _In_ UINT Message,
+    _In_ LPARAM LParam
+    )
+{
+    if (!LParam || !PhpEMenuUsesOwnerDrawnPopups())
+        return FALSE;
+
+    if (Message == WM_MEASUREITEM)
+        return PhThemeWindowMeasureItem(WindowHandle, (PMEASUREITEMSTRUCT)LParam);
+
+    if (Message == WM_DRAWITEM)
+    {
+        PDRAWITEMSTRUCT drawInfo = (PDRAWITEMSTRUCT)LParam;
+
+        if (drawInfo->CtlType == ODT_MENU && drawInfo->itemData)
+            return PhThemeWindowDrawItem(WindowHandle, drawInfo);
+    }
+
+    return FALSE;
+}
+
 /**
  * Displays a menu using TrackPopupMenu.
  *
@@ -795,7 +829,7 @@ PPH_EMENU_ITEM PhpShowEMenuTrackPopupMenu(
 
     PhInitializeEMenuData(&data);
 
-    if (popupMenu = PhEMenuToHMenu(Menu, PH_EMENU_CONVERT_ID, &data))
+    if (popupMenu = PhEMenuToHMenu(Menu, PH_EMENU_CONVERT_ID | PHP_EMENU_TRANSIENT, &data))
     {
         result = TrackPopupMenu(
             popupMenu,

@@ -2240,7 +2240,7 @@ VOID AddSavePriorityMenuItemsAndHook(
     // Efficiency
     if (boostMenuItem)
     {
-        efficiencyMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, 0, PhLocalizeString(L"&Efficiency"), NULL);
+        efficiencyMenuItem = PhPluginCreateEMenuItem(PluginInstance, PH_EMENU_RESERVECHECKSPACE, 0, PhLocalizeString(L"&Efficiency"), NULL);
         PhInsertEMenuItem(efficiencyMenuItem, efficiencyPluginMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_ID, PhLocalizeString(L"Set &efficiency mode"), NULL), ULONG_MAX);
         PhInsertEMenuItem(efficiencyMenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
         PhInsertEMenuItem(efficiencyMenuItem, saveMenuItem = PhPluginCreateEMenuItem(PluginInstance, 0, PROCESS_EFFICIENCY_SAVE_ID, PhaFormatString(PhLocalizeString(L"&Save for %s"), ProcessItem->ProcessName->Buffer)->Buffer, NULL), ULONG_MAX);

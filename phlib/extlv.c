@@ -177,6 +177,11 @@ LRESULT CALLBACK PhpExtendedListViewWndProc(
             PhFree(context);
         }
         break;
+    case WM_MEASUREITEM:
+    case WM_DRAWITEM:
+        if (PhHandleEMenuOwnerDraw(WindowHandle, WindowMessage, lParam))
+            return TRUE;
+        break;
     case WM_NOTIFY:
         {
             LPNMHDR header = (LPNMHDR)lParam;

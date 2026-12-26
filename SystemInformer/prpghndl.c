@@ -158,7 +158,7 @@ VOID PhShowHandleContextMenu(
         PPH_EMENU_ITEM item;
         PH_PLUGIN_MENU_INFORMATION menuInfo;
 
-        menu = PhCreateEMenu();
+        menu = PhCreateCheckableEMenu();
         PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_HANDLE_CLOSE, PhLocalizeString(L"C&lose\bDel"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_HANDLE_PROTECTED, PhLocalizeString(L"&Protected"), NULL, NULL), ULONG_MAX);
         PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_HANDLE_INHERIT, PhLocalizeString(L"&Inherit"), NULL, NULL), ULONG_MAX);
@@ -822,7 +822,7 @@ INT_PTR CALLBACK PhpProcessHandlesDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(hwndDlg, IDC_OPTIONS), &rect))
                         break;
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, protectedMenuItem = PhCreateEMenuItem(0, PH_HANDLE_TREE_MENUITEM_HIDE_PROTECTED_HANDLES, PhLocalizeString(L"Hide protected handles"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, inheritMenuItem = PhCreateEMenuItem(0, PH_HANDLE_TREE_MENUITEM_HIDE_INHERIT_HANDLES, PhLocalizeString(L"Hide inherit handles"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, unnamedMenuItem = PhCreateEMenuItem(0, PH_HANDLE_TREE_MENUITEM_HIDE_UNNAMED_HANDLES, PhLocalizeString(L"Hide unnamed handles"), NULL, NULL), ULONG_MAX);

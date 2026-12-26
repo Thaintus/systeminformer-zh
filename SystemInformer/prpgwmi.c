@@ -2798,7 +2798,7 @@ INT_PTR CALLBACK PhpProcessWmiProvidersDlgProc(
                     namespaceMenuItem = PhCreateEMenuItem(0, PROCESS_WMI_TREE_MENU_ITEM_HIDE_DEFAULT_NAMESPACE, PhLocalizeString(L"Hide default namespace"), NULL, NULL);
                     highlightNamespaceMenuItem = PhCreateEMenuItem(0, PROCESS_WMI_TREE_MENU_ITEM_HIGHLIGHT_DEFAULT_NAMESPACE, PhLocalizeString(L"Highlight default namespace"), NULL, NULL);
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, namespaceMenuItem, ULONG_MAX);
                     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
                     PhInsertEMenuItem(menu, highlightNamespaceMenuItem, ULONG_MAX);

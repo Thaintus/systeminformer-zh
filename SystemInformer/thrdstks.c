@@ -1371,7 +1371,7 @@ BOOLEAN NTAPI PhpThreadStacksTreeNewCallback(
 
             node = (PPH_THREAD_STACKS_NODE)contextMenuEvent->Node;
 
-            menu = PhCreateEMenu();
+            menu = PhCreateCheckableEMenu();
             PhInsertEMenuItem(menu, gotoProcess = PhCreateEMenuItem(0, 1, PhLocalizeString(L"Go to process..."), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, gotoThread = PhCreateEMenuItem(0, 2, PhLocalizeString(L"Go to thread..."), NULL, NULL), ULONG_MAX);
             PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);

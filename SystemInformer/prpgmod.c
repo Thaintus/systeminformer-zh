@@ -996,7 +996,7 @@ INT_PTR CALLBACK PhpProcessModulesDlgProc(
                     if (!PhGetWindowRect(GetDlgItem(hwndDlg, IDC_FILTEROPTIONS), &rect))
                         break;
 
-                    menu = PhCreateEMenu();
+                    menu = PhCreateCheckableEMenu();
                     PhInsertEMenuItem(menu, dynamicItem = PhCreateEMenuItem(0, PH_MODULE_FLAGS_DYNAMIC_OPTION, PhLocalizeString(L"Hide dynamic"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, mappedItem = PhCreateEMenuItem(0, PH_MODULE_FLAGS_MAPPED_OPTION, PhLocalizeString(L"Hide mapped"), NULL, NULL), ULONG_MAX);
                     PhInsertEMenuItem(menu, staticItem = PhCreateEMenuItem(0, PH_MODULE_FLAGS_STATIC_OPTION, PhLocalizeString(L"Hide static"), NULL, NULL), ULONG_MAX);

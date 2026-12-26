@@ -114,7 +114,7 @@
     "reason": "Static review of StatusBarUpdate found that selected working set and private bytes share one traversal per refresh. Each still uses its own localized prefix or zero-value N/A caption. Other fixed descriptions use lookup. Process names, IDs, numbers, sizes, %, KSI and punctuation remain raw. SB_SETTEXT receives either an empty part or the formatted buffer. Width uses the returned length. Long names and the 128-character buffer limit still require runtime checks."
   },
   "SystemInformer/floatingball.c": {
-    "sha256": "4e0886407de4d60b887095c9975f3c90a6486f7b78b6a5415ebfd56c45571d26",
+    "sha256": "4661a1d00479843d0ee86c037068e0a56b29f9261be7cc3b57a85ee5633af7ce",
     "expressions": [
       "Text"
     ],

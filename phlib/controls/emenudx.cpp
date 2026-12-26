@@ -237,8 +237,7 @@ public:
 
 BOOLEAN PhEnableEMenuDxCompact = TRUE;
 
-// Layout metrics in DIPs. The default set matches the modern Windows 11 context menu;
-// the compact set (PhEnableEMenuDxCompact) matches the classic Windows 11 menu.
+// Layout metrics in DIPs. Both densities use content-sized columns.
 typedef struct _PH_EMENU_DX_METRICS
 {
     FLOAT ItemHeight;
@@ -249,9 +248,9 @@ typedef struct _PH_EMENU_DX_METRICS
     FLOAT MinWidth;
     FLOAT IconLeft; // left edge to the icon/check box
     FLOAT IconSize;
-    FLOAT TextLeft; // left edge to the label
+    FLOAT TextLeft; // start of labels beside an icon or check mark
     FLOAT TextShortcutGap;
-    FLOAT ShortcutRightMargin; // right edge to the end of the shortcut text
+    FLOAT TextInset; // outside padding when there is no adjacent glyph
     FLOAT ArrowRightMargin; // right edge to the base of the submenu arrow
     FLOAT ArrowTipMargin; // right edge to the tip of the submenu arrow
     FLOAT RoundedCorner;
@@ -429,7 +428,7 @@ private:
 
     VOID Render() const;
 
-    VOID CalculateLayout();
+    VOID CalculateLayout(_In_ FLOAT WidthLimit);
 
     VOID CalculatePosition(
         _In_ LONG X,
@@ -726,8 +725,8 @@ private:
     FLOAT SeparatorHeight{};
     FLOAT VerticalPadding{};
     FLOAT HairlineWidth{}; // one device pixel or more, in DIPs (CalculateLayout)
-    FLOAT MaxTextWidth{};
-    FLOAT MaxShortcutWidth{};
+    FLOAT TextLeft{};
+    FLOAT ShortcutInset{}; // right edge to the start of the shortcut column
 
     FLOAT Dpi{};
     FLOAT Scale{};
@@ -931,8 +930,7 @@ private:
 #define PH_EMENU_DX_FULL_OPACITY 1.0f
 #define PH_EMENU_DX_NO_OPACITY 0.0f
 
-// Both sets are measured from the Windows 11 menus at 100% and 150%; the classic
-// menu rounds in pixels, so the compact offsets match 150% exactly and 100% within 1 px.
+// Keep Windows 11 row heights and icon positions for each density.
 constexpr PH_EMENU_DX_METRICS PhpEMenuDxDefaultMetrics =
 {
     .ItemHeight = 32.0f,  // ItemHeight
@@ -940,12 +938,12 @@ constexpr PH_EMENU_DX_METRICS PhpEMenuDxDefaultMetrics =
     .SeparatorWidth = 1.0f,   // SeparatorWidth
     .SeparatorInset = 4.0f,   // SeparatorInset
     .VerticalPadding = 4.0f,   // VerticalPadding
-    .MinWidth = 268.0f, // MinWidth
+    .MinWidth = 104.0f,
     .IconLeft = 15.0f,  // IconLeft
     .IconSize = 16.0f,  // IconSize
     .TextLeft = 43.0f,  // TextLeft
-    .TextShortcutGap = 32.0f,  // TextShortcutGap
-    .ShortcutRightMargin = 16.0f,  // ShortcutRightMargin
+    .TextShortcutGap = 24.0f,
+    .TextInset = 20.0f,
     .ArrowRightMargin = 21.5f,  // ArrowRightMargin
     .ArrowTipMargin = 18.0f,  // ArrowTipMargin
     .RoundedCorner = 8.0f,   // RoundedCorner
@@ -956,8 +954,7 @@ constexpr PH_EMENU_DX_METRICS PhpEMenuDxDefaultMetrics =
     .ShortcutColorIsText = FALSE,  // ShortcutColorIsText
 };
 
-// The classic menu sizes itself to its content, so there is no minimum width, and
-// shortcuts end in a column left of the submenu arrows in the label font and color.
+// Compact menus use the label font and color for shortcuts.
 constexpr PH_EMENU_DX_METRICS PhpEMenuDxCompactMetrics =
 {
     .ItemHeight = 22.0f,  // ItemHeight
@@ -965,12 +962,12 @@ constexpr PH_EMENU_DX_METRICS PhpEMenuDxCompactMetrics =
     .SeparatorWidth = 1.0f,   // SeparatorWidth
     .SeparatorInset = 4.0f,   // SeparatorInset
     .VerticalPadding = 4.5f,   // VerticalPadding (equals HoverMargin so the highlight inset is even on all sides)
-    .MinWidth = 0.0f,   // MinWidth
+    .MinWidth = 88.0f,
     .IconLeft = 10.0f,  // IconLeft
     .IconSize = 16.0f,  // IconSize
     .TextLeft = 36.0f,  // TextLeft
-    .TextShortcutGap = 27.0f,  // TextShortcutGap
-    .ShortcutRightMargin = 24.0f,  // ShortcutRightMargin
+    .TextShortcutGap = 20.0f,
+    .TextInset = 16.0f,
     .ArrowRightMargin = 18.5f,  // ArrowRightMargin
     .ArrowTipMargin = 15.0f,  // ArrowTipMargin
     .RoundedCorner = 8.0f,   // RoundedCorner
@@ -1231,7 +1228,9 @@ HRESULT PH_EMENU_DX::BeforeEnteringMessageLoop(
         this->Scale = this->Dpi / PH_EMENU_DX_DPI_BASE;
     }
 
-    // Calculate maximum visible height (in DIPs) from the work area of the target monitor
+    // Visible work area on the target monitor, in DIPs.
+    FLOAT widthLimit = 0.0f;
+
     {
         const POINT point = { .x = X, .y = Y };
         MONITORINFO monitorInfo = { .cbSize = sizeof(MONITORINFO) };
@@ -1240,6 +1239,7 @@ HRESULT PH_EMENU_DX::BeforeEnteringMessageLoop(
         {
             const FLOAT screenHeight = static_cast<FLOAT>(monitorInfo.rcWork.bottom - monitorInfo.rcWork.top) / this->Scale;
 
+            widthLimit = static_cast<FLOAT>(monitorInfo.rcWork.right - monitorInfo.rcWork.left) / this->Scale;
             this->ScrollViewVisibleHeight = screenHeight * (this->IsSubMenu ? PH_EMENU_DX_SUBMENU_MAX_HEIGHT_PERCENT : PH_EMENU_DX_ROOT_MAX_HEIGHT_PERCENT);
             this->ScrollViewVisibleHeight = std::max(this->ScrollViewVisibleHeight, PH_EMENU_DX_MIN_HEIGHT);
         }
@@ -1272,7 +1272,7 @@ HRESULT PH_EMENU_DX::BeforeEnteringMessageLoop(
     if (!NT_SUCCESS(status))
         return status;
 
-    this->CalculateLayout();
+    this->CalculateLayout(widthLimit);
     this->CalculatePosition(X, Y, &X, &Y);
 
     this->OwnerWindow = WindowOwner;
@@ -4096,7 +4096,7 @@ VOID PH_EMENU_DX::Render() const
                 {
                     if (std::cmp_less(i, this->LayoutCount) && this->TextLayouts && this->TextLayouts[i])
                     {
-                        D2D1_POINT_2F origin = D2D1::Point2F(this->Metrics->TextLeft, y + (currentHeight - this->TextMetrics[i].height) / PH_EMENU_DX_HALF_FACTOR);
+                        D2D1_POINT_2F origin = D2D1::Point2F(this->TextLeft, y + (currentHeight - this->TextMetrics[i].height) / PH_EMENU_DX_HALF_FACTOR);
 
                         this->D2DDeviceContext->DrawTextLayout(
                             origin,
@@ -4107,7 +4107,7 @@ VOID PH_EMENU_DX::Render() const
 
                     if (std::cmp_less(i, this->LayoutCount) && this->ShortcutLayouts && this->ShortcutLayouts[i])
                     {
-                        D2D1_POINT_2F origin = D2D1::Point2F(this->Width - this->Metrics->ShortcutRightMargin - this->MaxShortcutWidth,y + (currentHeight - this->ShortcutMetrics[i].height) / PH_EMENU_DX_HALF_FACTOR);
+                        D2D1_POINT_2F origin = D2D1::Point2F(this->Width - this->ShortcutInset, y + (currentHeight - this->ShortcutMetrics[i].height) / PH_EMENU_DX_HALF_FACTOR);
 
                         // ShortcutBrush is also the disabled text color.
                         this->D2DDeviceContext->DrawTextLayout(
@@ -4239,7 +4239,9 @@ VOID PH_EMENU_DX::Render() const
     }
 }
 
-VOID PH_EMENU_DX::CalculateLayout()
+VOID PH_EMENU_DX::CalculateLayout(
+    _In_ FLOAT WidthLimit
+    )
 {
     // Whole device pixels keep row, hover and separator edges crisp at every scale;
     // layout, drawing and hit-testing all use these rounded values.
@@ -4248,8 +4250,6 @@ VOID PH_EMENU_DX::CalculateLayout()
     this->VerticalPadding = roundf(this->Metrics->VerticalPadding * this->Scale) / this->Scale;
     // Lines are one device pixel up to 199%, two up to 299%, and so on, like Windows.
     this->HairlineWidth = (this->Scale >= 2.0f ? floorf(this->Scale) : 1.0f) / this->Scale;
-    this->MaxTextWidth = 0;
-    this->MaxShortcutWidth = 0;
 
     // Clear existing layouts before recalculating
     this->ReleaseCachedLayouts();
@@ -4277,14 +4277,24 @@ VOID PH_EMENU_DX::CalculateLayout()
     std::span shortcutMetrics(this->ShortcutMetrics, count);
 
     FLOAT maxTextHeight = 0.0f;
+    FLOAT maxTextWidth = 0.0f;
+    FLOAT maxShortcutLabelWidth = 0.0f;
+    FLOAT maxShortcutWidth = 0.0f;
+    bool hasIconColumn = !!FlagOn(this->Menu->Flags, PH_EMENU_RESERVECHECKSPACE | PH_EMENU_SEPARATECHECKSPACE);
+    bool hasArrowColumn = false;
 
-    // Iterate through items to create text layouts and calculate maximum widths
+    // Each popup, including a submenu, shares columns only among its own rows.
     for (ULONG i = 0; std::cmp_less(i, count); i++)
     {
         const PPH_EMENU_ITEM item = static_cast<PPH_EMENU_ITEM>(this->Menu->Items->Items[i]);
 
         if (FlagOn(item->Flags, PH_EMENU_SEPARATOR))
             continue;
+
+        if (item->Bitmap || FlagOn(item->Flags, PH_EMENU_CHECKED | PH_EMENU_RADIOCHECK))
+            hasIconColumn = true;
+        if (item->Items && item->Items->Count && !FlagOn(item->Flags, PH_EMENU_DISABLED))
+            hasArrowColumn = true;
 
         if (item->Text)
         {
@@ -4306,7 +4316,7 @@ VOID PH_EMENU_DX::CalculateLayout()
                 {
                     textLayouts[i] = layout;
 
-                    this->MaxTextWidth = std::max(this->MaxTextWidth, textMetrics[i].width);
+                    maxTextWidth = std::max(maxTextWidth, textMetrics[i].width);
                     maxTextHeight = std::max(maxTextHeight, textMetrics[i].height);
                 }
                 else
@@ -4318,7 +4328,7 @@ VOID PH_EMENU_DX::CalculateLayout()
             }
 
             // Create layout for the shortcut text if present (separated by \b)
-            if (shortcut)
+            if (shortcut && shortcut[1] != UNICODE_NULL)
             {
                 shortcut++;
 
@@ -4335,7 +4345,8 @@ VOID PH_EMENU_DX::CalculateLayout()
                     {
                         shortcutLayouts[i] = layout;
 
-                        this->MaxShortcutWidth = std::max(this->MaxShortcutWidth, shortcutMetrics[i].width);
+                        maxShortcutLabelWidth = std::max(maxShortcutLabelWidth, textMetrics[i].width);
+                        maxShortcutWidth = std::max(maxShortcutWidth, shortcutMetrics[i].width);
                         maxTextHeight = std::max(maxTextHeight, shortcutMetrics[i].height);
                     }
                     else
@@ -4355,16 +4366,52 @@ VOID PH_EMENU_DX::CalculateLayout()
             this->ItemHeight = roundf(requiredHeight * this->Scale) / this->Scale;
     }
 
-    // Determine final menu width based on column contents and padding
-    this->Width = ceilf(
-        this->Metrics->TextLeft +
-        this->MaxTextWidth +
-        this->Metrics->TextShortcutGap +
-        this->MaxShortcutWidth +
-        this->Metrics->ShortcutRightMargin
-        );
+    // A label without a shortcut can use the whole row. Only rows with
+    // shortcuts need a gap, and every shortcut starts in the same column.
+    const FLOAT inset = this->Metrics->TextInset;
+    const FLOAT right = hasArrowColumn ? this->Metrics->ArrowRightMargin + 10.0f : inset;
 
-    this->Width = std::max(this->Width, this->Metrics->MinWidth);
+    if (maxShortcutWidth > 0.0f)
+        maxTextWidth = std::max(maxTextWidth, maxShortcutLabelWidth + this->Metrics->TextShortcutGap + maxShortcutWidth);
+
+    this->TextLeft = hasIconColumn ? this->Metrics->TextLeft : inset;
+    this->Width = ceilf(std::max(this->Metrics->MinWidth, this->TextLeft + maxTextWidth + right));
+
+    if (WidthLimit > 0.0f && this->Width > WidthLimit)
+    {
+        // Trim only overflowing rows. A long path must not paint under a shortcut or arrow.
+        const FLOAT available = WidthLimit - this->TextLeft - right;
+        const FLOAT gap = this->Metrics->TextShortcutGap;
+        constexpr DWRITE_TRIMMING trimming = { .granularity = DWRITE_TRIMMING_GRANULARITY_CHARACTER };
+        ComPtr<IDWriteInlineObject> ellipsis;
+
+        this->Width = WidthLimit;
+        maxShortcutWidth = std::min(maxShortcutWidth, std::max(0.0f, (available - gap) / PH_EMENU_DX_HALF_FACTOR));
+        this->DWriteFactory->CreateEllipsisTrimmingSign(this->TextFormat, &ellipsis);
+
+        for (ULONG i = 0; i < count; i++)
+        {
+            const FLOAT labelWidth = shortcutLayouts[i] ? available - gap - maxShortcutWidth : available;
+
+            if (textLayouts[i] && textMetrics[i].width > labelWidth)
+            {
+                textLayouts[i]->SetMaxWidth(std::max(1.0f, labelWidth));
+                textLayouts[i]->SetTrimming(&trimming, ellipsis.Get());
+            }
+            if (shortcutLayouts[i] && shortcutMetrics[i].width > maxShortcutWidth)
+            {
+                shortcutLayouts[i]->SetMaxWidth(std::max(1.0f, maxShortcutWidth));
+                shortcutLayouts[i]->SetTrimming(&trimming, ellipsis.Get());
+            }
+        }
+    }
+    else if (!hasIconColumn && !hasArrowColumn && maxShortcutWidth == 0.0f)
+    {
+        // Center the label column as a group, preserving left alignment between rows.
+        this->TextLeft = roundf((this->Width - maxTextWidth) * this->Scale / PH_EMENU_DX_HALF_FACTOR) / this->Scale;
+    }
+
+    this->ShortcutInset = right + maxShortcutWidth;
 
     // Calculate total height by summing up all items and separators
     this->Height = this->VerticalPadding * PH_EMENU_DX_HALF_FACTOR;
@@ -4720,7 +4767,7 @@ VOID PH_EMENU_DX::RebuildTextLayouts()
     const PPH_EMENU_ITEM hoverItem = this->HoverItem;
     const LONG hoverIndex = this->HoverIndex;
 
-    this->CalculateLayout();
+    this->CalculateLayout(width);
 
     this->Width = width;
     this->Height = height;
