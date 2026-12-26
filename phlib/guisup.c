@@ -3146,6 +3146,7 @@ BOOLEAN PhModalPropertySheet(
         if (topLevelOwner)
             EnableWindow(topLevelOwner, TRUE);
 
+        PhDeleteAutoPool(&autoPool);
         return FALSE;
     }
 

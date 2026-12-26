@@ -1305,6 +1305,7 @@ VOID EtShowObjectProperties(
     _In_ PPH_HANDLE_ITEM HandleItem,
     _In_ BOOLEAN ObjectManagerContext,
     _In_ BOOLEAN SelectHandlesPage,
+    _In_opt_ HICON Icon,
     _In_opt_ PPH_OPEN_OBJECT SecurityOpenObject,
     _In_opt_ PPH_CLOSE_OBJECT SecurityCloseObject,
     _In_opt_ PVOID SecurityContext
@@ -1985,9 +1986,6 @@ VOID EtShowFirmwareDialog(
 #define PH_OBJ_KERNEL_ACCESS_ONLY                0x00010000L
 
 extern HWND EtObjectManagerDialogHandle;
-extern PPH_LIST EtObjectManagerOwnHandles;
-extern PH_QUEUED_LOCK EtObjectManagerOwnHandlesLock;
-extern HICON EtObjectManagerPropIcon;
 
 extern ULONG EtAlpcPortTypeIndex;
 extern ULONG EtDeviceTypeIndex;

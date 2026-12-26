@@ -29,7 +29,7 @@ phlib/extlv.c,250,PhCreateEMenuItem,2,marked,Size column to fit,自动调整列�
 phlib/extlv.c,251,PhCreateEMenuItem,2,marked,Size all columns to fit,自动调整所有列宽
 phlib/extlv.c,256,PhCreateEMenuItem,2,marked,Reset sort,重置排序
 phlib/guisup.c,3084,PhSetDialogItemText,2,marked,Close,关闭
-phlib/guisup.c,4518,PhShowStatus,1,marked,Unable to create the window context.,无法创建窗口上下文。
+phlib/guisup.c,4519,PhShowStatus,1,marked,Unable to create the window context.,无法创建窗口上下文。
 phlib/mapldr.c,2477,PhShowError2,1,marked,Unable to load plugin.,无法加载插件。
 phlib/mapldr.c,2478,PhShowError2,2,marked,"Name: %s
 Ordinal: %u
@@ -641,138 +641,138 @@ plugins/ExtendedTools/npuprprp.c,530,PhCreateWindow,1,preserved,NPU,
 plugins/ExtendedTools/npuprprp.c,545,PhCreateWindow,1,marked,Dedicated memory,专用内存
 plugins/ExtendedTools/npuprprp.c,560,PhCreateWindow,1,marked,Shared memory,共享内存
 plugins/ExtendedTools/npuprprp.c,575,PhCreateWindow,1,marked,Commit memory,已提交内存
-plugins/ExtendedTools/objmgr.c,1519,PhShowStatus,1,marked,Unable to query directory object.,无法查询目录对象。
-plugins/ExtendedTools/objmgr.c,1526,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
-plugins/ExtendedTools/objmgr.c,2130,PhShowStatus,1,marked,Unidentified third party object.,无法识别的第三方对象。
-plugins/ExtendedTools/objmgr.c,2597,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
-plugins/ExtendedTools/objmgr.c,2785,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
-plugins/ExtendedTools/objmgr.c,3104,PhAddListViewColumn,6,marked,Name,名称
-plugins/ExtendedTools/objmgr.c,3105,PhAddListViewColumn,6,marked,Type,类型
-plugins/ExtendedTools/objmgr.c,3106,PhAddListViewColumn,6,marked,Target,目标
-plugins/ExtendedTools/objmgr.c,3109,PhAddListViewColumn,6,marked,Object address,对象地址
-plugins/ExtendedTools/objmgr.c,3134,PhCreateSearchControl,2,marked,Search Objects (Ctrl+K),搜索对象 (Ctrl+K)
-plugins/ExtendedTools/objmgr.c,3515,PhCreateEMenuItem,2,marked,&Reset sort,重置排序(&R)
-plugins/ExtendedTools/objmgr.c,3555,PhCreateEMenuItem,2,marked,Prope&rtiesEnter,属性(&R)Enter
-plugins/ExtendedTools/objmgr.c,3555,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
-plugins/ExtendedTools/objmgr.c,3557,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
-plugins/ExtendedTools/objmgr.c,3563,PhCreateEMenuItem,2,marked,&Open linkEnter,打开链接(&O)Enter
-plugins/ExtendedTools/objmgr.c,3569,PhCreateEMenuItem,2,marked,Go to &upper device driver,转到上层设备驱动程序(&U)
-plugins/ExtendedTools/objmgr.c,3570,PhCreateEMenuItem,2,marked,&Go to lower device driver,转到下层设备驱动程序(&G)
-plugins/ExtendedTools/objmgr.c,3574,PhCreateEMenuItem,2,marked,&Go to device driver,转到设备驱动程序(&G)
-plugins/ExtendedTools/objmgr.c,3580,PhCreateEMenuItem,2,marked,&Go to process...,转到进程...(&G)
-plugins/ExtendedTools/objmgr.c,3585,PhCreateEMenuItem,2,marked,&Go to thread...,转到线程...(&G)
-plugins/ExtendedTools/objmgr.c,3593,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
-plugins/ExtendedTools/objmgr.c,3601,PhCreateEMenuItem,2,marked,Sh&ow drive volume,显示驱动器卷(&O)
-plugins/ExtendedTools/objmgr.c,3601,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
-plugins/ExtendedTools/objmgr.c,3605,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
-plugins/ExtendedTools/objmgr.c,3607,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
-plugins/ExtendedTools/objmgr.c,3608,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
-plugins/ExtendedTools/objmgr.c,3610,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/objmgr.c,3711,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
-plugins/ExtendedTools/objmgr.c,3768,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
-plugins/ExtendedTools/objmgr.c,3770,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
-plugins/ExtendedTools/objmgr.c,3772,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
-plugins/ExtendedTools/objmgr.c,3774,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
-plugins/ExtendedTools/objmgr.c,3775,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
-plugins/ExtendedTools/objmgr.c,3777,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/objmgr.c,4019,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
-plugins/ExtendedTools/objmgr.c,4019,PhShowError2,2,preserved,%s,
-plugins/ExtendedTools/objprp.c,267,PhAddListViewGroupItem,3,marked,Object attributes,对象属性
-plugins/ExtendedTools/objprp.c,305,PhAddListViewGroup,2,marked,Driver information,驱动信息
-plugins/ExtendedTools/objprp.c,306,PhAddListViewGroupItem,3,marked,Driver Image,驱动映像
-plugins/ExtendedTools/objprp.c,307,PhAddListViewGroupItem,3,marked,Driver Service Name,驱动服务名称
-plugins/ExtendedTools/objprp.c,308,PhAddListViewGroupItem,3,marked,Driver Size,驱动大小
-plugins/ExtendedTools/objprp.c,309,PhAddListViewGroupItem,3,marked,Driver Start Address,驱动起始地址
-plugins/ExtendedTools/objprp.c,310,PhAddListViewGroupItem,3,marked,Driver Flags,驱动标志
-plugins/ExtendedTools/objprp.c,367,PhAddListViewGroup,2,marked,Device information,设备信息
-plugins/ExtendedTools/objprp.c,368,PhAddListViewGroupItem,3,marked,Lower-edge driver,下边缘驱动程序
-plugins/ExtendedTools/objprp.c,369,PhAddListViewGroupItem,3,marked,Lower-edge driver image,下边缘驱动映像
-plugins/ExtendedTools/objprp.c,370,PhAddListViewGroupItem,3,marked,Upper-edge driver,上边缘驱动程序
-plugins/ExtendedTools/objprp.c,371,PhAddListViewGroupItem,3,marked,Upper-edge driver Image,上边缘驱动映像
-plugins/ExtendedTools/objprp.c,372,PhAddListViewGroupItem,3,marked,PnP Device Name,PnP 设备名称
-plugins/ExtendedTools/objprp.c,451,PhAddListViewGroup,2,marked,Window Station information,窗口站信息
-plugins/ExtendedTools/objprp.c,452,PhAddListViewGroupItem,3,marked,Type,类型
-plugins/ExtendedTools/objprp.c,453,PhAddListViewGroupItem,3,marked,Visible,可见
-plugins/ExtendedTools/objprp.c,479,PhSetListViewSubItem,3,preserved,True,
-plugins/ExtendedTools/objprp.c,479,PhSetListViewSubItem,3,preserved,False,
-plugins/ExtendedTools/objprp.c,489,PhAddListViewGroup,2,marked,Desktop information,桌面信息
-plugins/ExtendedTools/objprp.c,490,PhAddListViewGroupItem,3,marked,Input desktop,输入桌面
-plugins/ExtendedTools/objprp.c,491,PhAddListViewGroupItem,3,marked,User SID,用户 SID
-plugins/ExtendedTools/objprp.c,492,PhAddListViewGroupItem,3,marked,Heap size,堆大小
-plugins/ExtendedTools/objprp.c,509,PhSetListViewSubItem,3,preserved,True,
-plugins/ExtendedTools/objprp.c,509,PhSetListViewSubItem,3,preserved,False,
-plugins/ExtendedTools/objprp.c,537,PhAddListViewGroup,2,marked,Type information,类型信息
-plugins/ExtendedTools/objprp.c,538,PhAddListViewGroupItem,3,marked,Index,索引
-plugins/ExtendedTools/objprp.c,539,PhAddListViewGroupItem,3,marked,Objects,对象
-plugins/ExtendedTools/objprp.c,540,PhAddListViewGroupItem,3,marked,Handles,句柄
-plugins/ExtendedTools/objprp.c,541,PhAddListViewGroupItem,3,marked,Peak Objects,对象数峰值
-plugins/ExtendedTools/objprp.c,542,PhAddListViewGroupItem,3,marked,Peak Handles,句柄数峰值
-plugins/ExtendedTools/objprp.c,543,PhAddListViewGroupItem,3,marked,Pool Type,内存池类型
-plugins/ExtendedTools/objprp.c,544,PhAddListViewGroupItem,3,marked,Default Paged Charge,默认分页池用量
-plugins/ExtendedTools/objprp.c,545,PhAddListViewGroupItem,3,marked,Default NP Charge,默认非分页池用量
-plugins/ExtendedTools/objprp.c,586,PhAddListViewGroup,2,marked,Type access information,类型访问信息
-plugins/ExtendedTools/objprp.c,587,PhAddListViewGroupItem,3,marked,Valid Access Mask,有效访问掩码
-plugins/ExtendedTools/objprp.c,588,PhAddListViewGroupItem,3,marked,Generic Read,通用读取权限
-plugins/ExtendedTools/objprp.c,589,PhAddListViewGroupItem,3,marked,Generic Write,通用写入权限
-plugins/ExtendedTools/objprp.c,590,PhAddListViewGroupItem,3,marked,Generic Execute,通用执行权限
-plugins/ExtendedTools/objprp.c,591,PhAddListViewGroupItem,3,marked,Generic All,通用全部权限
-plugins/ExtendedTools/objprp.c,592,PhAddListViewGroupItem,3,marked,Invalid Attributes,无效属性
-plugins/ExtendedTools/objprp.c,651,PhAddListViewGroup,2,marked,Session information,会话信息
-plugins/ExtendedTools/objprp.c,652,PhAddListViewGroupItem,3,marked,Session Name,会话名称
-plugins/ExtendedTools/objprp.c,653,PhAddListViewGroupItem,3,marked,Session ID,会话 ID
-plugins/ExtendedTools/objprp.c,654,PhAddListViewGroupItem,3,marked,User name,用户名
-plugins/ExtendedTools/objprp.c,655,PhAddListViewGroupItem,3,marked,State,状态
-plugins/ExtendedTools/objprp.c,656,PhAddListViewGroupItem,3,marked,Logon time,登录时间
-plugins/ExtendedTools/objprp.c,657,PhAddListViewGroupItem,3,marked,Connect time,连接时间
-plugins/ExtendedTools/objprp.c,658,PhAddListViewGroupItem,3,marked,Disconnect time,断开时间
-plugins/ExtendedTools/objprp.c,659,PhAddListViewGroupItem,3,marked,Last input time,上次输入时间
-plugins/ExtendedTools/objprp.c,679,PhSetListViewSubItem/format,3,preserved,%s%c%s,
-plugins/ExtendedTools/objprp.c,889,PhSetDialogItemText/format,2,marked,Worker Thread Start: %s,工作线程起始地址：%s
-plugins/ExtendedTools/objprp.c,899,PhSetDialogItemText/format,2,marked,Worker Thread Start: %s,工作线程起始地址：%s
-plugins/ExtendedTools/objprp.c,907,PhSetDialogItemText/format,2,marked,Worker Thread Context: %s,工作线程上下文：%s
-plugins/ExtendedTools/objprp.c,1258,PhSetListViewSubItem,3,marked,Protected,受保护
-plugins/ExtendedTools/objprp.c,1262,PhSetListViewSubItem,3,marked,Inherit,可继承
-plugins/ExtendedTools/objprp.c,1266,PhSetListViewSubItem,3,marked,"Protected, Inherit",受保护、可继承
-plugins/ExtendedTools/objprp.c,1282,PhAddListViewColumn,6,marked,Name,名称
-plugins/ExtendedTools/objprp.c,1283,PhAddListViewColumn,6,marked,Original name,原始名称
-plugins/ExtendedTools/objprp.c,1315,PhSetDialogItemText,2,marked,By type:,按类型：
-plugins/ExtendedTools/objprp.c,1579,PhAddListViewColumn,6,marked,Process,进程
-plugins/ExtendedTools/objprp.c,1580,PhAddListViewColumn,6,marked,Handle,句柄
-plugins/ExtendedTools/objprp.c,1581,PhAddListViewColumn,6,marked,Access,访问
-plugins/ExtendedTools/objprp.c,1582,PhAddListViewColumn,6,marked,Attributes,属性
-plugins/ExtendedTools/objprp.c,1767,PhCreateEMenuItem,2,marked,C&loseDel,关闭(&L)Del
-plugins/ExtendedTools/objprp.c,1768,PhCreateEMenuItem,2,marked,&Protected,受保护(&P)
-plugins/ExtendedTools/objprp.c,1769,PhCreateEMenuItem,2,marked,&Inherit,可继承(&I)
-plugins/ExtendedTools/objprp.c,1771,PhCreateEMenuItem,2,marked,&Go to processCtrl+Enter,转到进程(&G)Ctrl+Enter
-plugins/ExtendedTools/objprp.c,1773,PhCreateEMenuItem,2,marked,&Security,安全(&S)
-plugins/ExtendedTools/objprp.c,1775,PhCreateEMenuItem,2,marked,Prope&rtiesEnter,属性(&R)Enter
-plugins/ExtendedTools/objprp.c,1777,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/objprp.c,1854,PhSetListViewSubItem,3,marked,Protected,受保护
-plugins/ExtendedTools/objprp.c,1858,PhSetListViewSubItem,3,marked,Inherit,可继承
-plugins/ExtendedTools/objprp.c,1862,PhSetListViewSubItem,3,marked,"Protected, Inherit",受保护、可继承
-plugins/ExtendedTools/objprp.c,2000,PhSetListViewSubItem,3,preserved,True,
-plugins/ExtendedTools/objprp.c,2000,PhSetListViewSubItem,3,preserved,False,
-plugins/ExtendedTools/objprp.c,2147,PhAddListViewColumn,6,marked,Name,名称
-plugins/ExtendedTools/objprp.c,2148,PhAddListViewColumn,6,preserved,SID,
-plugins/ExtendedTools/objprp.c,2149,PhAddListViewColumn,6,marked,Heap Size,堆大小
-plugins/ExtendedTools/objprp.c,2150,PhAddListViewColumn,6,marked,Input,输入
-plugins/ExtendedTools/objprp.c,2266,PhCreateEMenuItem,2,marked,&SecurityEnter,安全(&S)Enter
-plugins/ExtendedTools/objprp.c,2268,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-plugins/ExtendedTools/objprp.c,2367,PhAddListViewColumn,6,marked,Name,名称
-plugins/ExtendedTools/objprp.c,2368,PhAddListViewColumn,6,marked,Value,值
-plugins/ExtendedTools/objprp.c,2374,PhAddListViewGroup,2,marked,Basic information,基本信息
-plugins/ExtendedTools/objprp.c,2375,PhAddListViewGroup,2,marked,References,引用
-plugins/ExtendedTools/objprp.c,2376,PhAddListViewGroup,2,marked,Quota charges,配额用量
-plugins/ExtendedTools/objprp.c,2381,PhAddListViewGroupItem,3,marked,Name,名称
-plugins/ExtendedTools/objprp.c,2382,PhAddListViewGroupItem,3,marked,Type,类型
-plugins/ExtendedTools/objprp.c,2383,PhAddListViewGroupItem,3,marked,Object address,对象地址
-plugins/ExtendedTools/objprp.c,2384,PhAddListViewGroupItem,3,marked,Granted access,已授予访问权限
-plugins/ExtendedTools/objprp.c,2385,PhAddListViewGroupItem,3,marked,References,引用
-plugins/ExtendedTools/objprp.c,2386,PhAddListViewGroupItem,3,marked,Handles,句柄
-plugins/ExtendedTools/objprp.c,2387,PhAddListViewGroupItem,3,marked,Paged,分页
-plugins/ExtendedTools/objprp.c,2388,PhAddListViewGroupItem,3,marked,Non-paged,非分页
-plugins/ExtendedTools/objprp.c,2411,PhSetListViewSubItem,3,marked,N/A,不可用
-plugins/ExtendedTools/objprp.c,2510,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/objmgr.c,1527,PhShowStatus,1,marked,Unable to query directory object.,无法查询目录对象。
+plugins/ExtendedTools/objmgr.c,1534,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
+plugins/ExtendedTools/objmgr.c,2138,PhShowStatus,1,marked,Unidentified third party object.,无法识别的第三方对象。
+plugins/ExtendedTools/objmgr.c,2590,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
+plugins/ExtendedTools/objmgr.c,2778,PhSetWindowText/format,1,marked,Objects in current directory: %s,当前目录中的对象：%s
+plugins/ExtendedTools/objmgr.c,3093,PhAddListViewColumn,6,marked,Name,名称
+plugins/ExtendedTools/objmgr.c,3094,PhAddListViewColumn,6,marked,Type,类型
+plugins/ExtendedTools/objmgr.c,3095,PhAddListViewColumn,6,marked,Target,目标
+plugins/ExtendedTools/objmgr.c,3098,PhAddListViewColumn,6,marked,Object address,对象地址
+plugins/ExtendedTools/objmgr.c,3123,PhCreateSearchControl,2,marked,Search Objects (Ctrl+K),搜索对象 (Ctrl+K)
+plugins/ExtendedTools/objmgr.c,3500,PhCreateEMenuItem,2,marked,&Reset sort,重置排序(&R)
+plugins/ExtendedTools/objmgr.c,3540,PhCreateEMenuItem,2,marked,Prope&rtiesEnter,属性(&R)Enter
+plugins/ExtendedTools/objmgr.c,3540,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
+plugins/ExtendedTools/objmgr.c,3542,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
+plugins/ExtendedTools/objmgr.c,3548,PhCreateEMenuItem,2,marked,&Open linkEnter,打开链接(&O)Enter
+plugins/ExtendedTools/objmgr.c,3554,PhCreateEMenuItem,2,marked,Go to &upper device driver,转到上层设备驱动程序(&U)
+plugins/ExtendedTools/objmgr.c,3555,PhCreateEMenuItem,2,marked,&Go to lower device driver,转到下层设备驱动程序(&G)
+plugins/ExtendedTools/objmgr.c,3559,PhCreateEMenuItem,2,marked,&Go to device driver,转到设备驱动程序(&G)
+plugins/ExtendedTools/objmgr.c,3565,PhCreateEMenuItem,2,marked,&Go to process...,转到进程...(&G)
+plugins/ExtendedTools/objmgr.c,3570,PhCreateEMenuItem,2,marked,&Go to thread...,转到线程...(&G)
+plugins/ExtendedTools/objmgr.c,3578,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
+plugins/ExtendedTools/objmgr.c,3586,PhCreateEMenuItem,2,marked,Sh&ow drive volume,显示驱动器卷(&O)
+plugins/ExtendedTools/objmgr.c,3586,PhCreateEMenuItem,2,marked,&Open file location,打开文件所在位置(&O)
+plugins/ExtendedTools/objmgr.c,3590,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
+plugins/ExtendedTools/objmgr.c,3592,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
+plugins/ExtendedTools/objmgr.c,3593,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
+plugins/ExtendedTools/objmgr.c,3595,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/objmgr.c,3696,PhShowStatus,1,marked,Unable to locate the target.,找不到目标。
+plugins/ExtendedTools/objmgr.c,3753,PhCreateEMenuItem,2,marked,Prope&rtiesShift+Enter,属性(&R)Shift+Enter
+plugins/ExtendedTools/objmgr.c,3755,PhCreateEMenuItem,2,marked,&HandlesCtrl+H,句柄(&H)Ctrl+H
+plugins/ExtendedTools/objmgr.c,3757,PhCreateEMenuItem,2,marked,&SecurityCtrl+Enter,安全(&S)Ctrl+Enter
+plugins/ExtendedTools/objmgr.c,3759,PhCreateEMenuItem,2,marked,Copy Object &AddressCtrl+Shift+C,复制对象地址(&A)Ctrl+Shift+C
+plugins/ExtendedTools/objmgr.c,3760,PhCreateEMenuItem,2,marked,Copy &Full NameCtrl+Alt+C,复制完整名称(&F)Ctrl+Alt+C
+plugins/ExtendedTools/objmgr.c,3762,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/objmgr.c,4004,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
+plugins/ExtendedTools/objmgr.c,4004,PhShowError2,2,preserved,%s,
+plugins/ExtendedTools/objprp.c,273,PhAddListViewGroupItem,3,marked,Object attributes,对象属性
+plugins/ExtendedTools/objprp.c,311,PhAddListViewGroup,2,marked,Driver information,驱动信息
+plugins/ExtendedTools/objprp.c,312,PhAddListViewGroupItem,3,marked,Driver Image,驱动映像
+plugins/ExtendedTools/objprp.c,313,PhAddListViewGroupItem,3,marked,Driver Service Name,驱动服务名称
+plugins/ExtendedTools/objprp.c,314,PhAddListViewGroupItem,3,marked,Driver Size,驱动大小
+plugins/ExtendedTools/objprp.c,315,PhAddListViewGroupItem,3,marked,Driver Start Address,驱动起始地址
+plugins/ExtendedTools/objprp.c,316,PhAddListViewGroupItem,3,marked,Driver Flags,驱动标志
+plugins/ExtendedTools/objprp.c,373,PhAddListViewGroup,2,marked,Device information,设备信息
+plugins/ExtendedTools/objprp.c,374,PhAddListViewGroupItem,3,marked,Lower-edge driver,下边缘驱动程序
+plugins/ExtendedTools/objprp.c,375,PhAddListViewGroupItem,3,marked,Lower-edge driver image,下边缘驱动映像
+plugins/ExtendedTools/objprp.c,376,PhAddListViewGroupItem,3,marked,Upper-edge driver,上边缘驱动程序
+plugins/ExtendedTools/objprp.c,377,PhAddListViewGroupItem,3,marked,Upper-edge driver Image,上边缘驱动映像
+plugins/ExtendedTools/objprp.c,378,PhAddListViewGroupItem,3,marked,PnP Device Name,PnP 设备名称
+plugins/ExtendedTools/objprp.c,457,PhAddListViewGroup,2,marked,Window Station information,窗口站信息
+plugins/ExtendedTools/objprp.c,458,PhAddListViewGroupItem,3,marked,Type,类型
+plugins/ExtendedTools/objprp.c,459,PhAddListViewGroupItem,3,marked,Visible,可见
+plugins/ExtendedTools/objprp.c,485,PhSetListViewSubItem,3,preserved,True,
+plugins/ExtendedTools/objprp.c,485,PhSetListViewSubItem,3,preserved,False,
+plugins/ExtendedTools/objprp.c,495,PhAddListViewGroup,2,marked,Desktop information,桌面信息
+plugins/ExtendedTools/objprp.c,496,PhAddListViewGroupItem,3,marked,Input desktop,输入桌面
+plugins/ExtendedTools/objprp.c,497,PhAddListViewGroupItem,3,marked,User SID,用户 SID
+plugins/ExtendedTools/objprp.c,498,PhAddListViewGroupItem,3,marked,Heap size,堆大小
+plugins/ExtendedTools/objprp.c,515,PhSetListViewSubItem,3,preserved,True,
+plugins/ExtendedTools/objprp.c,515,PhSetListViewSubItem,3,preserved,False,
+plugins/ExtendedTools/objprp.c,543,PhAddListViewGroup,2,marked,Type information,类型信息
+plugins/ExtendedTools/objprp.c,544,PhAddListViewGroupItem,3,marked,Index,索引
+plugins/ExtendedTools/objprp.c,545,PhAddListViewGroupItem,3,marked,Objects,对象
+plugins/ExtendedTools/objprp.c,546,PhAddListViewGroupItem,3,marked,Handles,句柄
+plugins/ExtendedTools/objprp.c,547,PhAddListViewGroupItem,3,marked,Peak Objects,对象数峰值
+plugins/ExtendedTools/objprp.c,548,PhAddListViewGroupItem,3,marked,Peak Handles,句柄数峰值
+plugins/ExtendedTools/objprp.c,549,PhAddListViewGroupItem,3,marked,Pool Type,内存池类型
+plugins/ExtendedTools/objprp.c,550,PhAddListViewGroupItem,3,marked,Default Paged Charge,默认分页池用量
+plugins/ExtendedTools/objprp.c,551,PhAddListViewGroupItem,3,marked,Default NP Charge,默认非分页池用量
+plugins/ExtendedTools/objprp.c,592,PhAddListViewGroup,2,marked,Type access information,类型访问信息
+plugins/ExtendedTools/objprp.c,593,PhAddListViewGroupItem,3,marked,Valid Access Mask,有效访问掩码
+plugins/ExtendedTools/objprp.c,594,PhAddListViewGroupItem,3,marked,Generic Read,通用读取权限
+plugins/ExtendedTools/objprp.c,595,PhAddListViewGroupItem,3,marked,Generic Write,通用写入权限
+plugins/ExtendedTools/objprp.c,596,PhAddListViewGroupItem,3,marked,Generic Execute,通用执行权限
+plugins/ExtendedTools/objprp.c,597,PhAddListViewGroupItem,3,marked,Generic All,通用全部权限
+plugins/ExtendedTools/objprp.c,598,PhAddListViewGroupItem,3,marked,Invalid Attributes,无效属性
+plugins/ExtendedTools/objprp.c,657,PhAddListViewGroup,2,marked,Session information,会话信息
+plugins/ExtendedTools/objprp.c,658,PhAddListViewGroupItem,3,marked,Session Name,会话名称
+plugins/ExtendedTools/objprp.c,659,PhAddListViewGroupItem,3,marked,Session ID,会话 ID
+plugins/ExtendedTools/objprp.c,660,PhAddListViewGroupItem,3,marked,User name,用户名
+plugins/ExtendedTools/objprp.c,661,PhAddListViewGroupItem,3,marked,State,状态
+plugins/ExtendedTools/objprp.c,662,PhAddListViewGroupItem,3,marked,Logon time,登录时间
+plugins/ExtendedTools/objprp.c,663,PhAddListViewGroupItem,3,marked,Connect time,连接时间
+plugins/ExtendedTools/objprp.c,664,PhAddListViewGroupItem,3,marked,Disconnect time,断开时间
+plugins/ExtendedTools/objprp.c,665,PhAddListViewGroupItem,3,marked,Last input time,上次输入时间
+plugins/ExtendedTools/objprp.c,685,PhSetListViewSubItem/format,3,preserved,%s%c%s,
+plugins/ExtendedTools/objprp.c,895,PhSetDialogItemText/format,2,marked,Worker Thread Start: %s,工作线程起始地址：%s
+plugins/ExtendedTools/objprp.c,905,PhSetDialogItemText/format,2,marked,Worker Thread Start: %s,工作线程起始地址：%s
+plugins/ExtendedTools/objprp.c,913,PhSetDialogItemText/format,2,marked,Worker Thread Context: %s,工作线程上下文：%s
+plugins/ExtendedTools/objprp.c,1264,PhSetListViewSubItem,3,marked,Protected,受保护
+plugins/ExtendedTools/objprp.c,1268,PhSetListViewSubItem,3,marked,Inherit,可继承
+plugins/ExtendedTools/objprp.c,1272,PhSetListViewSubItem,3,marked,"Protected, Inherit",受保护、可继承
+plugins/ExtendedTools/objprp.c,1288,PhAddListViewColumn,6,marked,Name,名称
+plugins/ExtendedTools/objprp.c,1289,PhAddListViewColumn,6,marked,Original name,原始名称
+plugins/ExtendedTools/objprp.c,1321,PhSetDialogItemText,2,marked,By type:,按类型：
+plugins/ExtendedTools/objprp.c,1585,PhAddListViewColumn,6,marked,Process,进程
+plugins/ExtendedTools/objprp.c,1586,PhAddListViewColumn,6,marked,Handle,句柄
+plugins/ExtendedTools/objprp.c,1587,PhAddListViewColumn,6,marked,Access,访问
+plugins/ExtendedTools/objprp.c,1588,PhAddListViewColumn,6,marked,Attributes,属性
+plugins/ExtendedTools/objprp.c,1773,PhCreateEMenuItem,2,marked,C&loseDel,关闭(&L)Del
+plugins/ExtendedTools/objprp.c,1774,PhCreateEMenuItem,2,marked,&Protected,受保护(&P)
+plugins/ExtendedTools/objprp.c,1775,PhCreateEMenuItem,2,marked,&Inherit,可继承(&I)
+plugins/ExtendedTools/objprp.c,1777,PhCreateEMenuItem,2,marked,&Go to processCtrl+Enter,转到进程(&G)Ctrl+Enter
+plugins/ExtendedTools/objprp.c,1779,PhCreateEMenuItem,2,marked,&Security,安全(&S)
+plugins/ExtendedTools/objprp.c,1781,PhCreateEMenuItem,2,marked,Prope&rtiesEnter,属性(&R)Enter
+plugins/ExtendedTools/objprp.c,1783,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/objprp.c,1860,PhSetListViewSubItem,3,marked,Protected,受保护
+plugins/ExtendedTools/objprp.c,1864,PhSetListViewSubItem,3,marked,Inherit,可继承
+plugins/ExtendedTools/objprp.c,1868,PhSetListViewSubItem,3,marked,"Protected, Inherit",受保护、可继承
+plugins/ExtendedTools/objprp.c,2006,PhSetListViewSubItem,3,preserved,True,
+plugins/ExtendedTools/objprp.c,2006,PhSetListViewSubItem,3,preserved,False,
+plugins/ExtendedTools/objprp.c,2153,PhAddListViewColumn,6,marked,Name,名称
+plugins/ExtendedTools/objprp.c,2154,PhAddListViewColumn,6,preserved,SID,
+plugins/ExtendedTools/objprp.c,2155,PhAddListViewColumn,6,marked,Heap Size,堆大小
+plugins/ExtendedTools/objprp.c,2156,PhAddListViewColumn,6,marked,Input,输入
+plugins/ExtendedTools/objprp.c,2272,PhCreateEMenuItem,2,marked,&SecurityEnter,安全(&S)Enter
+plugins/ExtendedTools/objprp.c,2274,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+plugins/ExtendedTools/objprp.c,2373,PhAddListViewColumn,6,marked,Name,名称
+plugins/ExtendedTools/objprp.c,2374,PhAddListViewColumn,6,marked,Value,值
+plugins/ExtendedTools/objprp.c,2380,PhAddListViewGroup,2,marked,Basic information,基本信息
+plugins/ExtendedTools/objprp.c,2381,PhAddListViewGroup,2,marked,References,引用
+plugins/ExtendedTools/objprp.c,2382,PhAddListViewGroup,2,marked,Quota charges,配额用量
+plugins/ExtendedTools/objprp.c,2387,PhAddListViewGroupItem,3,marked,Name,名称
+plugins/ExtendedTools/objprp.c,2388,PhAddListViewGroupItem,3,marked,Type,类型
+plugins/ExtendedTools/objprp.c,2389,PhAddListViewGroupItem,3,marked,Object address,对象地址
+plugins/ExtendedTools/objprp.c,2390,PhAddListViewGroupItem,3,marked,Granted access,已授予访问权限
+plugins/ExtendedTools/objprp.c,2391,PhAddListViewGroupItem,3,marked,References,引用
+plugins/ExtendedTools/objprp.c,2392,PhAddListViewGroupItem,3,marked,Handles,句柄
+plugins/ExtendedTools/objprp.c,2393,PhAddListViewGroupItem,3,marked,Paged,分页
+plugins/ExtendedTools/objprp.c,2394,PhAddListViewGroupItem,3,marked,Non-paged,非分页
+plugins/ExtendedTools/objprp.c,2417,PhSetListViewSubItem,3,marked,N/A,不可用
+plugins/ExtendedTools/objprp.c,2516,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
 plugins/ExtendedTools/pooldialog.c,225,PhCreateSearchControl,2,marked,Search Pool Tags (Ctrl+K),搜索池标记 (Ctrl+K)
 plugins/ExtendedTools/pooldialog.c,359,PhCreateEMenuItem,2,marked,Show allocations,显示分配
 plugins/ExtendedTools/pooldialog.c,361,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
@@ -2582,9 +2582,9 @@ SystemInformer/appsup.c,1891,PhCreateEMenuItem,2,marked,Size all columns to fit,
 SystemInformer/appsup.c,1895,PhCreateEMenuItem,2,marked,Hide column,隐藏列
 SystemInformer/appsup.c,1896,PhCreateEMenuItem,2,marked,Choose columns...,选择列...
 SystemInformer/appsup.c,1907,PhCreateEMenuItem,2,marked,Reset sort,重置排序
-SystemInformer/appsup.c,2559,PhShowStatus,1,marked,Unable to execute the program.,无法执行程序。
-SystemInformer/appsup.c,2589,PhShowStatus,1,marked,Unable to execute the program.,无法执行程序。
-SystemInformer/appsup.c,2607,PhShowStatus,1,marked,Unable to execute the program.,无法执行程序。
+SystemInformer/appsup.c,2561,PhShowStatus,1,marked,Unable to execute the program.,无法执行程序。
+SystemInformer/appsup.c,2591,PhShowStatus,1,marked,Unable to execute the program.,无法执行程序。
+SystemInformer/appsup.c,2609,PhShowStatus,1,marked,Unable to execute the program.,无法执行程序。
 SystemInformer/chcol.c,1053,PhCreateSearchControl,2,marked,Inactive columns...,未启用的列...
 SystemInformer/chcol.c,1061,PhCreateSearchControl,2,marked,Active columns...,已启用的列...
 SystemInformer/chproc.c,78,PhShowStatus,1,marked,Unable to enumerate processes,无法枚举进程
@@ -2634,31 +2634,31 @@ SystemInformer/findobj.c,584,PhAddTreeNewColumn,3,marked,Object address,对象�
 SystemInformer/findobj.c,585,PhAddTreeNewColumn,3,marked,Original name,原始名称
 SystemInformer/findobj.c,586,PhAddTreeNewColumn,3,marked,Granted access,已授予访问权限
 SystemInformer/findobj.c,1221,PhShowStatus,1,marked,Unidentified third party object.,无法识别的第三方对象。
-SystemInformer/findobj.c,1369,PhCreateSearchControl2,2,marked,Find Handles or DLLs,查找句柄或 DLL
-SystemInformer/findobj.c,1508,PhSetDialogItemText,2,marked,Cancel,取消
-SystemInformer/findobj.c,1538,PhCreateEMenuItem,2,marked,C&loseDel,关闭(&L)Del
-SystemInformer/findobj.c,1540,PhCreateEMenuItem,2,marked,Go to &process...,转到进程...(&P)
-SystemInformer/findobj.c,1542,PhCreateEMenuItem,2,marked,Prope&rties,属性(&R)
-SystemInformer/findobj.c,1544,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
-SystemInformer/findobj.c,1593,PhShowConfirmMessage,1,marked,close,关闭
-SystemInformer/findobj.c,1594,PhShowConfirmMessage,2,marked,the selected handle,所选句柄
-SystemInformer/findobj.c,1594,PhShowConfirmMessage,2,marked,the selected handles,所选句柄
-SystemInformer/findobj.c,1595,PhShowConfirmMessage,3,marked,Closing handles may cause system instability and data corruption.,关闭句柄可能导致系统不稳定和数据损坏。
-SystemInformer/findobj.c,1654,PhShowConfirmMessage,1,marked,close,关闭
-SystemInformer/findobj.c,1655,PhShowConfirmMessage,2,marked,critical handle(s),关键句柄
-SystemInformer/findobj.c,1656,PhShowConfirmMessage,3,marked,"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.
+SystemInformer/findobj.c,1368,PhCreateSearchControl2,2,marked,Find Handles or DLLs,查找句柄或 DLL
+SystemInformer/findobj.c,1507,PhSetDialogItemText,2,marked,Cancel,取消
+SystemInformer/findobj.c,1537,PhCreateEMenuItem,2,marked,C&loseDel,关闭(&L)Del
+SystemInformer/findobj.c,1539,PhCreateEMenuItem,2,marked,Go to &process...,转到进程...(&P)
+SystemInformer/findobj.c,1541,PhCreateEMenuItem,2,marked,Prope&rties,属性(&R)
+SystemInformer/findobj.c,1543,PhCreateEMenuItem,2,marked,&CopyCtrl+C,复制(&C)Ctrl+C
+SystemInformer/findobj.c,1592,PhShowConfirmMessage,1,marked,close,关闭
+SystemInformer/findobj.c,1593,PhShowConfirmMessage,2,marked,the selected handle,所选句柄
+SystemInformer/findobj.c,1593,PhShowConfirmMessage,2,marked,the selected handles,所选句柄
+SystemInformer/findobj.c,1594,PhShowConfirmMessage,3,marked,Closing handles may cause system instability and data corruption.,关闭句柄可能导致系统不稳定和数据损坏。
+SystemInformer/findobj.c,1653,PhShowConfirmMessage,1,marked,close,关闭
+SystemInformer/findobj.c,1654,PhShowConfirmMessage,2,marked,critical handle(s),关键句柄
+SystemInformer/findobj.c,1655,PhShowConfirmMessage,3,marked,"You are about to close one or more handles for a critical process with strict handle checks enabled. This will shut down the operating system immediately.
 
 ","您即将关闭启用了严格句柄检查的关键进程的一个或多个句柄。这将立即关闭操作系统。
 
 "
-SystemInformer/findobj.c,1694,PhShowContinueStatus/format,1,marked,"Unable to close ""%s""",无法关闭“%s”
-SystemInformer/findobj.c,1743,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/findobj.c,1850,PhSetWindowText/format,1,marked,%s (%lu results),%s（%lu 个结果）
-SystemInformer/findobj.c,1860,PhSetDialogItemText,2,marked,Find,查找
-SystemInformer/findobj.c,1869,PhShowWarning2,1,marked,Unable to search for handles because the total number of handles on the system is too large.,系统句柄总数过多，无法搜索句柄。
-SystemInformer/findobj.c,1870,PhShowWarning2,2,preserved,%s,
-SystemInformer/findobj.c,1871,PhShowWarning2,3,marked,Please check if there are any processes with an extremely large number of handles open.,请检查是否存在打开了大量句柄的进程。
-SystemInformer/findobj.c,1942,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/findobj.c,1693,PhShowContinueStatus/format,1,marked,"Unable to close ""%s""",无法关闭“%s”
+SystemInformer/findobj.c,1742,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/findobj.c,1849,PhSetWindowText/format,1,marked,%s (%lu results),%s（%lu 个结果）
+SystemInformer/findobj.c,1859,PhSetDialogItemText,2,marked,Find,查找
+SystemInformer/findobj.c,1868,PhShowWarning2,1,marked,Unable to search for handles because the total number of handles on the system is too large.,系统句柄总数过多，无法搜索句柄。
+SystemInformer/findobj.c,1869,PhShowWarning2,2,preserved,%s,
+SystemInformer/findobj.c,1870,PhShowWarning2,3,marked,Please check if there are any processes with an extremely large number of handles open.,请检查是否存在打开了大量句柄的进程。
+SystemInformer/findobj.c,1941,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
 SystemInformer/floatingball.c,1239,PhCreateEMenuItem,2,marked,Show main window,显示主窗口
 SystemInformer/floatingball.c,1240,PhCreateEMenuItem,2,marked,Floating monitor settings,悬浮球设置
 SystemInformer/floatingball.c,1241,PhCreateEMenuItem,2,marked,Hide floating monitor,关闭悬浮球
@@ -2750,11 +2750,11 @@ SystemInformer/hndllist.c,100,PhAddTreeNewColumn,3,marked,Handle count,句柄数
 SystemInformer/hndllist.c,101,PhAddTreeNewColumn,3,marked,Reference count,引用计数
 SystemInformer/hndllist.c,102,PhAddTreeNewColumn,3,marked,Paged size,分页大小
 SystemInformer/hndllist.c,103,PhAddTreeNewColumn,3,marked,Nonpaged size,非分页大小
-SystemInformer/hndllist.c,608,PhInitializeStringRef,1,marked,Resolving...,正在解析...
-SystemInformer/hndllist.c,630,PhInitializeStringRef,1,marked,Protected,受保护
-SystemInformer/hndllist.c,633,PhInitializeStringRef,1,marked,Inherit,可继承
-SystemInformer/hndllist.c,636,PhInitializeStringRef,1,marked,"Protected, Inherit",受保护、可继承
-SystemInformer/hndllist.c,677,PhInitializeStringRef,1,marked,Resolving...,正在解析...
+SystemInformer/hndllist.c,606,PhInitializeStringRef,1,marked,Resolving...,正在解析...
+SystemInformer/hndllist.c,628,PhInitializeStringRef,1,marked,Protected,受保护
+SystemInformer/hndllist.c,631,PhInitializeStringRef,1,marked,Inherit,可继承
+SystemInformer/hndllist.c,634,PhInitializeStringRef,1,marked,"Protected, Inherit",受保护、可继承
+SystemInformer/hndllist.c,675,PhInitializeStringRef,1,marked,Resolving...,正在解析...
 SystemInformer/hndlmenu.c,44,PhCreateEMenuItem,2,marked,File propert&ies,文件属性(&I)
 SystemInformer/hndlmenu.c,45,PhaAppendCtrlEnter,0,marked,Open &file location,打开文件所在位置(&F)
 SystemInformer/hndlmenu.c,50,PhaAppendCtrlEnter,0,marked,Open &file location,打开文件所在位置(&F)
@@ -2952,28 +2952,28 @@ SystemInformer/logwnd.c,339,PhListView_AddColumn,6,marked,Command line,命令行
 SystemInformer/logwnd.c,471,PhShowStatus,1,marked,Unable to create the file,无法创建文件
 SystemInformer/logwnd.c,595,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
 SystemInformer/logwnd.c,653,PhCreateEMenuItem,2,marked,&Copy,复制(&C)
-SystemInformer/main.c,181,PhShowWarning2,1,marked,Warning.,警告。
-SystemInformer/main.c,182,PhShowWarning2,2,preserved,%s,
-SystemInformer/main.c,183,PhShowWarning2,3,marked,"You are attempting to run the 32-bit version of System Informer on 64-bit Windows. Most features will not work correctly.
+SystemInformer/main.c,182,PhShowWarning2,1,marked,Warning.,警告。
+SystemInformer/main.c,183,PhShowWarning2,2,preserved,%s,
+SystemInformer/main.c,184,PhShowWarning2,3,marked,"You are attempting to run the 32-bit version of System Informer on 64-bit Windows. Most features will not work correctly.
 
 Please run the 64-bit version of System Informer instead.","您正在尝试在 64 位 Windows 上运行 32 位版本的 System Informer。大多数功能将无法正常工作。
 
 请改为运行 64 位版本的 System Informer。"
-SystemInformer/main.c,220,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
-SystemInformer/main.c,1028,PhShowMessage,2,marked,"System Informer has crashed :(
+SystemInformer/main.c,221,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/main.c,1030,PhShowMessage,2,marked,"System Informer has crashed :(
 
 %s","System Informer 已崩溃 :(
 
 %s"
-SystemInformer/main.c,1029,PhShowMessage,3,marked,Do you want to create a minidump in ProgramData\SystemInformer\CrashDumps?,是否在 ProgramData\SystemInformer\CrashDumps 中创建小型转储？
-SystemInformer/main.c,1420,PhShowStatus,1,marked,Unable to initialize desktop policy.,无法初始化桌面策略。
-SystemInformer/main.c,1457,PhShowStatus,1,marked,Unable to configure termination policy.,无法配置终止策略。
-SystemInformer/main.c,1576,PhShowMessage2,3,marked,System Informer's settings file is corrupt. Do you want to reset it?,System Informer 的设置文件已损坏。是否重置？
-SystemInformer/main.c,1577,PhShowMessage2,4,marked,"If you select No, the settings system will not function properly.",如果选择“否”，设置系统将无法正常工作。
-SystemInformer/main.c,1590,PhShowStatus,1,marked,Unable to load the settings file.,无法加载设置文件。
-SystemInformer/main.c,1960,PhShowInformation2,1,marked,Command line options:,命令行选项：
-SystemInformer/main.c,1961,PhShowInformation2,2,preserved,%s,
-SystemInformer/main.c,1962,PhShowInformation2,3,marked,"-debug
+SystemInformer/main.c,1031,PhShowMessage,3,marked,Do you want to create a minidump in ProgramData\SystemInformer\CrashDumps?,是否在 ProgramData\SystemInformer\CrashDumps 中创建小型转储？
+SystemInformer/main.c,1422,PhShowStatus,1,marked,Unable to initialize desktop policy.,无法初始化桌面策略。
+SystemInformer/main.c,1459,PhShowStatus,1,marked,Unable to configure termination policy.,无法配置终止策略。
+SystemInformer/main.c,1578,PhShowMessage2,3,marked,System Informer's settings file is corrupt. Do you want to reset it?,System Informer 的设置文件已损坏。是否重置？
+SystemInformer/main.c,1579,PhShowMessage2,4,marked,"If you select No, the settings system will not function properly.",如果选择“否”，设置系统将无法正常工作。
+SystemInformer/main.c,1592,PhShowStatus,1,marked,Unable to load the settings file.,无法加载设置文件。
+SystemInformer/main.c,1962,PhShowInformation2,1,marked,Command line options:,命令行选项：
+SystemInformer/main.c,1963,PhShowInformation2,2,preserved,%s,
+SystemInformer/main.c,1964,PhShowInformation2,3,marked,"-debug
 -elevate
 -help
 -hide
@@ -3006,7 +3006,7 @@ SystemInformer/main.c,1962,PhShowInformation2,3,marked,"-debug
 -sysinfo [分区名称]
 -channel [通道名称]
 -v"
-SystemInformer/main.c,980,UI.pszMainInstruction,0,marked,System Informer has crashed :(,System Informer 已崩溃 :(
+SystemInformer/main.c,982,UI.pszMainInstruction,0,marked,System Informer has crashed :(,System Informer 已崩溃 :(
 SystemInformer/mainwnd.c,1426,PhShowStatus,1,marked,Unable to create the file,无法创建文件
 SystemInformer/mainwnd.c,1846,PhShowStatus,1,marked,Unable to shutdown WSL instances.,无法关闭 WSL 实例。
 SystemInformer/mainwnd.c,2036,PhShowConfirmMessage,1,marked,terminate,终止
@@ -3218,8 +3218,8 @@ SystemInformer/memlist.c,86,PhAddTreeNewColumn,3,marked,Original pages,原始页
 SystemInformer/memlist.c,87,PhAddTreeNewColumn,3,marked,Modified pages,已修改页面
 SystemInformer/memlist.c,88,PhAddTreeNewColumn,3,marked,Region type,区域类型
 SystemInformer/memlist.c,89,PhAddTreeNewColumn,3,marked,Priority,优先级
-SystemInformer/memlist.c,990,PhInitializeStringRef,1,marked,Free (Unusable),空闲（不可用）
-SystemInformer/memlist.c,992,PhInitializeStringRef,1,marked,Free,空闲
+SystemInformer/memlist.c,986,PhInitializeStringRef,1,marked,Free (Unusable),空闲（不可用）
+SystemInformer/memlist.c,988,PhInitializeStringRef,1,marked,Free,空闲
 SystemInformer/memlists.c,139,PhSetDialogItemText,2,marked,N/A,不可用
 SystemInformer/memlists.c,143,PhSetDialogItemText,2,marked,Unknown,未知
 SystemInformer/memlists.c,144,PhSetDialogItemText,2,marked,Unknown,未知
@@ -3339,38 +3339,39 @@ SystemInformer/memsrch.c,769,PhShowError2,2,preserved,%s,
 SystemInformer/memsrch.c,769,PhShowError2,3,marked,"At least one memory type (Private, Image, or Mapped) must be selected.",必须至少选择一种内存类型（私有、映像或映射）。
 SystemInformer/memsrch.c,962,PhShowStatus,1,marked,Unable to create the search thread,无法创建搜索线程
 SystemInformer/memsrch.c,1039,UI.pszMainInstruction,0,marked,Searching memory strings...,正在搜索内存字符串...
-SystemInformer/memsrcht.c,959,PhShowStatus,1,marked,Unable to clone the process,无法克隆进程
-SystemInformer/memsrcht.c,1167,PhInitializeStringRef,1,preserved,Unicode,
-SystemInformer/memsrcht.c,1167,PhInitializeStringRef,1,preserved,ANSI,
-SystemInformer/memsrcht.c,1289,PhAddTreeNewColumnEx2,3,marked,Base address,基址
-SystemInformer/memsrcht.c,1290,PhAddTreeNewColumnEx2,3,marked,Address,地址
-SystemInformer/memsrcht.c,1291,PhAddTreeNewColumnEx2,3,marked,Type,类型
-SystemInformer/memsrcht.c,1292,PhAddTreeNewColumnEx2,3,marked,Length,长度
-SystemInformer/memsrcht.c,1293,PhAddTreeNewColumnEx2,3,marked,String,字符串
-SystemInformer/memsrcht.c,1294,PhAddTreeNewColumnEx2,3,marked,Protection,保护
-SystemInformer/memsrcht.c,1295,PhAddTreeNewColumnEx2,3,marked,Memory type,内存类型
-SystemInformer/memsrcht.c,1365,PhShowError2,1,marked,Unable to update the length.,无法更新长度。
-SystemInformer/memsrcht.c,1365,PhShowError2,2,preserved,%s,
-SystemInformer/memsrcht.c,1365,PhShowError2,3,marked,The minimum length is invalid.,最小长度无效。
-SystemInformer/memsrcht.c,1415,SetWindowText,1,marked,Value (0 = auto / unlimited),值（0 = 自动 / 无限制）
-SystemInformer/memsrcht.c,1436,PhShowError2,1,marked,Invalid value.,无效的值。
-SystemInformer/memsrcht.c,1436,PhShowError2,2,preserved,%s,
-SystemInformer/memsrcht.c,1436,PhShowError2,3,marked,Enter a value between 0 and 64.,请输入 0 到 64 之间的值。
-SystemInformer/memsrcht.c,1549,PhShowStatus,1,marked,Unable to edit memory,无法编辑内存
-SystemInformer/memsrcht.c,1591,PhCreateSearchControl2,2,marked,Search Strings (Ctrl+K),搜索字符串 (Ctrl+K)
-SystemInformer/memsrcht.c,1754,PhCreateEMenuItem,2,marked,Read/Write memory,读写内存
-SystemInformer/memsrcht.c,1758,PhCreateEMenuItem,2,marked,Copy,复制
-SystemInformer/memsrcht.c,1828,PhCreateEMenuItem,2,preserved,ANSI,
-SystemInformer/memsrcht.c,1829,PhCreateEMenuItem,2,preserved,Unicode,
-SystemInformer/memsrcht.c,1830,PhCreateEMenuItem,2,marked,Extended character set,扩展字符集
-SystemInformer/memsrcht.c,1831,PhCreateEMenuItem,2,marked,Private,私有
-SystemInformer/memsrcht.c,1832,PhCreateEMenuItem,2,marked,Image,映像
-SystemInformer/memsrcht.c,1833,PhCreateEMenuItem,2,marked,Mapped,已映射
-SystemInformer/memsrcht.c,1834,PhCreateEMenuItem,2,marked,Minimum length...,最小长度...
-SystemInformer/memsrcht.c,1835,PhCreateEMenuItem,2,marked,Zero pad addresses,地址前补零
-SystemInformer/memsrcht.c,1836,PhCreateEMenuItem,2,marked,RefreshF5,刷新F5
-SystemInformer/memsrcht.c,2056,PhShowStatus,1,marked,Unable to open the process,无法打开进程
-SystemInformer/memsrcht.c,2072,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/memsrcht.c,832,PhShowStatus,1,marked,Unable to clone the process,无法克隆进程
+SystemInformer/memsrcht.c,846,PhShowStatus,1,marked,Unable to create the search thread,无法创建搜索线程
+SystemInformer/memsrcht.c,1044,PhInitializeStringRef,1,preserved,Unicode,
+SystemInformer/memsrcht.c,1044,PhInitializeStringRef,1,preserved,ANSI,
+SystemInformer/memsrcht.c,1170,PhAddTreeNewColumnEx2,3,marked,Base address,基址
+SystemInformer/memsrcht.c,1171,PhAddTreeNewColumnEx2,3,marked,Address,地址
+SystemInformer/memsrcht.c,1172,PhAddTreeNewColumnEx2,3,marked,Type,类型
+SystemInformer/memsrcht.c,1173,PhAddTreeNewColumnEx2,3,marked,Length,长度
+SystemInformer/memsrcht.c,1174,PhAddTreeNewColumnEx2,3,marked,String,字符串
+SystemInformer/memsrcht.c,1175,PhAddTreeNewColumnEx2,3,marked,Protection,保护
+SystemInformer/memsrcht.c,1176,PhAddTreeNewColumnEx2,3,marked,Memory type,内存类型
+SystemInformer/memsrcht.c,1244,PhShowError2,1,marked,Unable to update the length.,无法更新长度。
+SystemInformer/memsrcht.c,1244,PhShowError2,2,preserved,%s,
+SystemInformer/memsrcht.c,1244,PhShowError2,3,marked,The minimum length is invalid.,最小长度无效。
+SystemInformer/memsrcht.c,1294,SetWindowText,1,marked,Value (0 = auto / unlimited),值（0 = 自动 / 无限制）
+SystemInformer/memsrcht.c,1315,PhShowError2,1,marked,Invalid value.,无效的值。
+SystemInformer/memsrcht.c,1315,PhShowError2,2,preserved,%s,
+SystemInformer/memsrcht.c,1315,PhShowError2,3,marked,Enter a value between 0 and 64.,请输入 0 到 64 之间的值。
+SystemInformer/memsrcht.c,1427,PhShowStatus,1,marked,Unable to edit memory,无法编辑内存
+SystemInformer/memsrcht.c,1468,PhCreateSearchControl2,2,marked,Search Strings (Ctrl+K),搜索字符串 (Ctrl+K)
+SystemInformer/memsrcht.c,1590,PhCreateEMenuItem,2,marked,Read/Write memory,读写内存
+SystemInformer/memsrcht.c,1594,PhCreateEMenuItem,2,marked,Copy,复制
+SystemInformer/memsrcht.c,1664,PhCreateEMenuItem,2,preserved,ANSI,
+SystemInformer/memsrcht.c,1665,PhCreateEMenuItem,2,preserved,Unicode,
+SystemInformer/memsrcht.c,1666,PhCreateEMenuItem,2,marked,Extended character set,扩展字符集
+SystemInformer/memsrcht.c,1667,PhCreateEMenuItem,2,marked,Private,私有
+SystemInformer/memsrcht.c,1668,PhCreateEMenuItem,2,marked,Image,映像
+SystemInformer/memsrcht.c,1669,PhCreateEMenuItem,2,marked,Mapped,已映射
+SystemInformer/memsrcht.c,1670,PhCreateEMenuItem,2,marked,Minimum length...,最小长度...
+SystemInformer/memsrcht.c,1671,PhCreateEMenuItem,2,marked,Zero pad addresses,地址前补零
+SystemInformer/memsrcht.c,1672,PhCreateEMenuItem,2,marked,RefreshF5,刷新F5
+SystemInformer/memsrcht.c,1900,PhShowStatus,1,marked,Unable to open the process,无法打开进程
+SystemInformer/memsrcht.c,1916,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
 SystemInformer/miniinfo.c,264,DrawText,1,marked,Processes,进程
 SystemInformer/miniinfo.c,313,PhSetDialogItemText/context=typed-value,2,marked,Paused,已暂停
 SystemInformer/miniinfo.c,314,PhSetDialogItemText,2,marked,Pause,暂停
@@ -3415,23 +3416,23 @@ SystemInformer/modlist.c,118,PhAddTreeNewColumnEx,3,marked,Enclave base address,
 SystemInformer/modlist.c,119,PhAddTreeNewColumnEx,3,marked,Enclave size,安全区大小
 SystemInformer/modlist.c,120,PhAddTreeNewColumnEx,3,marked,Architecture,体系结构
 SystemInformer/modlist.c,121,PhAddTreeNewColumn,3,marked,LDR flags,LDR 标志
-SystemInformer/modlist.c,1073,PhInitializeStringRef/context=module-load-count,1,marked,Static,静态
-SystemInformer/modlist.c,1089,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/modlist.c,1098,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/modlist.c,1105,PhInitializeStringRef,1,preserved,ASLR,
-SystemInformer/modlist.c,1128,PhInitializeStringRef,1,preserved,XF Guard,
-SystemInformer/modlist.c,1130,PhInitializeStringRef,1,preserved,CF Guard,
-SystemInformer/modlist.c,1150,PhInitializeStringRef,1,marked,Dynamic,动态
-SystemInformer/modlist.c,1206,PhInitializeStringRef,1,preserved,CET,
-SystemInformer/modlist.c,1218,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
-SystemInformer/modlist.c,1234,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
-SystemInformer/modlist.c,1341,PhInitializeStringRef,1,preserved,x86 (CHPE),
-SystemInformer/modlist.c,1341,PhInitializeStringRef,1,preserved,x86,
-SystemInformer/modlist.c,1344,PhInitializeStringRef,1,preserved,x64 (ARM64X),
-SystemInformer/modlist.c,1344,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/modlist.c,1347,PhInitializeStringRef,1,preserved,ARM,
-SystemInformer/modlist.c,1350,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
-SystemInformer/modlist.c,1350,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/modlist.c,1071,PhInitializeStringRef/context=module-load-count,1,marked,Static,静态
+SystemInformer/modlist.c,1087,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/modlist.c,1096,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/modlist.c,1103,PhInitializeStringRef,1,preserved,ASLR,
+SystemInformer/modlist.c,1126,PhInitializeStringRef,1,preserved,XF Guard,
+SystemInformer/modlist.c,1128,PhInitializeStringRef,1,preserved,CF Guard,
+SystemInformer/modlist.c,1148,PhInitializeStringRef,1,marked,Dynamic,动态
+SystemInformer/modlist.c,1204,PhInitializeStringRef,1,preserved,CET,
+SystemInformer/modlist.c,1216,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
+SystemInformer/modlist.c,1232,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
+SystemInformer/modlist.c,1339,PhInitializeStringRef,1,preserved,x86 (CHPE),
+SystemInformer/modlist.c,1339,PhInitializeStringRef,1,preserved,x86,
+SystemInformer/modlist.c,1342,PhInitializeStringRef,1,preserved,x64 (ARM64X),
+SystemInformer/modlist.c,1342,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/modlist.c,1345,PhInitializeStringRef,1,preserved,ARM,
+SystemInformer/modlist.c,1348,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
+SystemInformer/modlist.c,1348,PhInitializeStringRef,1,preserved,ARM64,
 SystemInformer/mtgndlg.c,140,PhShowStatus,1,marked,Unable to open the process.,无法打开进程。
 SystemInformer/mtgndlg.c,182,PhAddListViewColumn,6,marked,Policy,策略
 SystemInformer/mwpgnet.c,123,PhCreateEMenuItem,2,marked,Network,网络
@@ -3579,13 +3580,13 @@ SystemInformer/netlist.c,177,PhAddTreeNewColumn,3,marked,Local hostname,本地�
 SystemInformer/netlist.c,178,PhAddTreeNewColumn,3,marked,Remote hostname,远程主机名
 SystemInformer/netlist.c,179,PhAddTreeNewColumnEx2,3,marked,Timeline,时间线
 SystemInformer/netlist.c,180,PhAddTreeNewColumn,3,marked,Hyper-V service,Hyper-V 服务
-SystemInformer/netlist.c,756,PhInitializeStringRef,1,marked,Resolving...,正在解析...
-SystemInformer/netlist.c,774,PhInitializeStringRef,1,marked,Resolving...,正在解析...
-SystemInformer/netlist.c,809,PhInitializeStringRef,1,marked,Connected,已连接
-SystemInformer/netlist.c,813,PhInitializeStringRef,1,marked,Listen,监听
-SystemInformer/netlist.c,1158,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
-SystemInformer/netlist.c,1159,PhShowInformation2,2,preserved,%s,
-SystemInformer/netlist.c,1160,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
+SystemInformer/netlist.c,754,PhInitializeStringRef,1,marked,Resolving...,正在解析...
+SystemInformer/netlist.c,772,PhInitializeStringRef,1,marked,Resolving...,正在解析...
+SystemInformer/netlist.c,807,PhInitializeStringRef,1,marked,Connected,已连接
+SystemInformer/netlist.c,811,PhInitializeStringRef,1,marked,Listen,监听
+SystemInformer/netlist.c,1156,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
+SystemInformer/netlist.c,1157,PhShowInformation2,2,preserved,%s,
+SystemInformer/netlist.c,1158,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
 SystemInformer/netstk.c,97,PhShowError,1,preserved,%s,
 SystemInformer/netstk.c,97,PhShowError,2,marked,Unable to open the process.,无法打开进程。
 SystemInformer/netstk.c,150,PhAddListViewColumn,6,marked,Name,名称
@@ -3950,57 +3951,57 @@ SystemInformer/proctree.c,1004,PhAddTreeNewColumn,3,marked,Mitigation policies,�
 SystemInformer/proctree.c,1005,PhAddTreeNewColumn,3,marked,Services,服务
 SystemInformer/proctree.c,1006,PhAddTreeNewColumn,3,marked,Short user name,短用户名
 SystemInformer/proctree.c,1007,PhAddTreeNewColumn,3,marked,Current directory,当前目录
-SystemInformer/proctree.c,4825,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/proctree.c,4833,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/proctree.c,4841,PhInitializeStringRef,1,preserved,ASLR,
-SystemInformer/proctree.c,4921,PhInitializeStringRef,1,marked,Not responding,无响应
-SystemInformer/proctree.c,4921,PhInitializeStringRef,1,marked,Running,正在运行
-SystemInformer/proctree.c,4988,PhInitializeStringRef,1,marked,Virtualized,已虚拟化
-SystemInformer/proctree.c,5171,PhInitializeStringRef,1,preserved,Windows 10,
-SystemInformer/proctree.c,5174,PhInitializeStringRef,1,preserved,Windows 8.1,
-SystemInformer/proctree.c,5177,PhInitializeStringRef,1,preserved,Windows 8,
-SystemInformer/proctree.c,5180,PhInitializeStringRef,1,preserved,Windows 7,
-SystemInformer/proctree.c,5183,PhInitializeStringRef,1,preserved,Windows Vista,
-SystemInformer/proctree.c,5186,PhInitializeStringRef,1,preserved,Windows XP,
-SystemInformer/proctree.c,5296,PhInitializeStringRef,1,marked,Native,原生
-SystemInformer/proctree.c,5299,PhInitializeStringRef,1,preserved,Windows,窗口
-SystemInformer/proctree.c,5302,PhInitializeStringRef,1,marked,Console,控制台
-SystemInformer/proctree.c,5305,PhInitializeStringRef,1,preserved,OS/2,
-SystemInformer/proctree.c,5308,PhInitializeStringRef,1,preserved,POSIX,
-SystemInformer/proctree.c,5311,PhInitializeStringRef,1,marked,Unknown,未知
-SystemInformer/proctree.c,5334,PhInitializeStringRef,1,marked,Unaware,不感知
-SystemInformer/proctree.c,5337,PhInitializeStringRef,1,marked,System aware,系统感知
-SystemInformer/proctree.c,5340,PhInitializeStringRef,1,marked,Per-monitor aware,每显示器感知
-SystemInformer/proctree.c,5343,PhInitializeStringRef,1,marked,Per-monitor V2,每显示器 V2
-SystemInformer/proctree.c,5346,PhInitializeStringRef,1,marked,Unaware (GDI scaled),不感知（GDI 缩放）
-SystemInformer/proctree.c,5354,PhInitializeStringRef,1,marked,XF Guard (audit),XF Guard（审核）
-SystemInformer/proctree.c,5356,PhInitializeStringRef,1,preserved,XF Guard,
-SystemInformer/proctree.c,5358,PhInitializeStringRef,1,preserved,CF Guard,
-SystemInformer/proctree.c,5451,PhInitializeStringRef,1,marked,Critical,关键
-SystemInformer/proctree.c,5497,PhInitializeStringRef,1,preserved,CET,
-SystemInformer/proctree.c,5507,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
-SystemInformer/proctree.c,5513,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
-SystemInformer/proctree.c,5571,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/proctree.c,5587,PhInitializeStringRef,1,preserved,x86,
-SystemInformer/proctree.c,5591,PhInitializeStringRef,1,preserved,x64 (ARM64X),
-SystemInformer/proctree.c,5591,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5593,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5597,PhInitializeStringRef,1,preserved,ARM,
-SystemInformer/proctree.c,5601,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
-SystemInformer/proctree.c,5601,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5603,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5613,PhInitializeStringRef,1,preserved,x86,
-SystemInformer/proctree.c,5617,PhInitializeStringRef,1,preserved,x64 (ARM64X),
-SystemInformer/proctree.c,5617,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5619,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/proctree.c,5623,PhInitializeStringRef,1,preserved,ARM,
-SystemInformer/proctree.c,5627,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
-SystemInformer/proctree.c,5627,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5629,PhInitializeStringRef,1,preserved,ARM64,
-SystemInformer/proctree.c,5675,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/proctree.c,7283,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
-SystemInformer/proctree.c,7284,PhShowInformation2,2,preserved,%s,
-SystemInformer/proctree.c,7285,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
+SystemInformer/proctree.c,4824,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/proctree.c,4832,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/proctree.c,4840,PhInitializeStringRef,1,preserved,ASLR,
+SystemInformer/proctree.c,4920,PhInitializeStringRef,1,marked,Not responding,无响应
+SystemInformer/proctree.c,4920,PhInitializeStringRef,1,marked,Running,正在运行
+SystemInformer/proctree.c,4987,PhInitializeStringRef,1,marked,Virtualized,已虚拟化
+SystemInformer/proctree.c,5170,PhInitializeStringRef,1,preserved,Windows 10,
+SystemInformer/proctree.c,5173,PhInitializeStringRef,1,preserved,Windows 8.1,
+SystemInformer/proctree.c,5176,PhInitializeStringRef,1,preserved,Windows 8,
+SystemInformer/proctree.c,5179,PhInitializeStringRef,1,preserved,Windows 7,
+SystemInformer/proctree.c,5182,PhInitializeStringRef,1,preserved,Windows Vista,
+SystemInformer/proctree.c,5185,PhInitializeStringRef,1,preserved,Windows XP,
+SystemInformer/proctree.c,5295,PhInitializeStringRef,1,marked,Native,原生
+SystemInformer/proctree.c,5298,PhInitializeStringRef,1,preserved,Windows,窗口
+SystemInformer/proctree.c,5301,PhInitializeStringRef,1,marked,Console,控制台
+SystemInformer/proctree.c,5304,PhInitializeStringRef,1,preserved,OS/2,
+SystemInformer/proctree.c,5307,PhInitializeStringRef,1,preserved,POSIX,
+SystemInformer/proctree.c,5310,PhInitializeStringRef,1,marked,Unknown,未知
+SystemInformer/proctree.c,5333,PhInitializeStringRef,1,marked,Unaware,不感知
+SystemInformer/proctree.c,5336,PhInitializeStringRef,1,marked,System aware,系统感知
+SystemInformer/proctree.c,5339,PhInitializeStringRef,1,marked,Per-monitor aware,每显示器感知
+SystemInformer/proctree.c,5342,PhInitializeStringRef,1,marked,Per-monitor V2,每显示器 V2
+SystemInformer/proctree.c,5345,PhInitializeStringRef,1,marked,Unaware (GDI scaled),不感知（GDI 缩放）
+SystemInformer/proctree.c,5353,PhInitializeStringRef,1,marked,XF Guard (audit),XF Guard（审核）
+SystemInformer/proctree.c,5355,PhInitializeStringRef,1,preserved,XF Guard,
+SystemInformer/proctree.c,5357,PhInitializeStringRef,1,preserved,CF Guard,
+SystemInformer/proctree.c,5450,PhInitializeStringRef,1,marked,Critical,关键
+SystemInformer/proctree.c,5496,PhInitializeStringRef,1,preserved,CET,
+SystemInformer/proctree.c,5506,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
+SystemInformer/proctree.c,5512,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
+SystemInformer/proctree.c,5570,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/proctree.c,5586,PhInitializeStringRef,1,preserved,x86,
+SystemInformer/proctree.c,5590,PhInitializeStringRef,1,preserved,x64 (ARM64X),
+SystemInformer/proctree.c,5590,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5592,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5596,PhInitializeStringRef,1,preserved,ARM,
+SystemInformer/proctree.c,5600,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
+SystemInformer/proctree.c,5600,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5602,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5612,PhInitializeStringRef,1,preserved,x86,
+SystemInformer/proctree.c,5616,PhInitializeStringRef,1,preserved,x64 (ARM64X),
+SystemInformer/proctree.c,5616,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5618,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/proctree.c,5622,PhInitializeStringRef,1,preserved,ARM,
+SystemInformer/proctree.c,5626,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
+SystemInformer/proctree.c,5626,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5628,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/proctree.c,5674,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/proctree.c,7282,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
+SystemInformer/proctree.c,7283,PhShowInformation2,2,preserved,%s,
+SystemInformer/proctree.c,7284,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
 SystemInformer/prpgenv.c,775,PhShowConfirmMessage,1,marked,edit,编辑
 SystemInformer/prpgenv.c,776,PhShowConfirmMessage,2,marked,the selected environment variable,选定的环境变量
 SystemInformer/prpgenv.c,777,PhShowConfirmMessage,3,marked,Some programs may restrict access or ban your account when editing the environment variable(s) of the process.,编辑进程环境变量可能导致某些程序限制访问或封禁您的账户。
@@ -4398,14 +4399,14 @@ SystemInformer/srvlist.c,196,PhAddTreeNewColumn,3,marked,File name,文件名
 SystemInformer/srvlist.c,197,PhAddTreeNewColumnEx2,3,marked,Timeline,时间线
 SystemInformer/srvlist.c,198,PhAddTreeNewColumn,3,marked,Exit code,退出代码
 SystemInformer/srvlist.c,199,PhAddTreeNewColumn,3,marked,Username,用户名
-SystemInformer/srvlist.c,1291,PhInitializeStringRef,1,marked,Service digital signature support disabled.,服务数字签名支持已禁用。
-SystemInformer/srvlist.c,1299,PhInitializeStringRef,1,marked,Service digital signature support disabled.,服务数字签名支持已禁用。
-SystemInformer/srvlist.c,1619,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
-SystemInformer/srvlist.c,1620,PhShowInformation2,2,preserved,%s,
-SystemInformer/srvlist.c,1621,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
-SystemInformer/srvprp.c,620,PhSetWindowText,1,marked,password,密码
-SystemInformer/srvprp.c,630,PhSetDialogItemText,2,marked,N/A,不可用
-SystemInformer/srvprp.c,940,PhShowStatus,1,marked,Unable to change service configuration.,无法更改服务配置。
+SystemInformer/srvlist.c,1284,PhInitializeStringRef,1,marked,Service digital signature support disabled.,服务数字签名支持已禁用。
+SystemInformer/srvlist.c,1292,PhInitializeStringRef,1,marked,Service digital signature support disabled.,服务数字签名支持已禁用。
+SystemInformer/srvlist.c,1612,PhShowInformation2,1,marked,Unable to perform the operation.,无法执行操作。
+SystemInformer/srvlist.c,1613,PhShowInformation2,2,preserved,%s,
+SystemInformer/srvlist.c,1614,PhShowInformation2,3,marked,This node cannot be displayed because it is currently hidden by your active filter settings or preferences.,当前筛选设置或首选项隐藏了此节点，因此无法显示。
+SystemInformer/srvprp.c,605,PhSetWindowText,1,marked,password,密码
+SystemInformer/srvprp.c,615,PhSetDialogItemText,2,marked,N/A,不可用
+SystemInformer/srvprp.c,924,PhShowStatus,1,marked,Unable to change service configuration.,无法更改服务配置。
 SystemInformer/sysinfo.c,223,PhCreateEMenuItem,2,marked,Move Up,上移
 SystemInformer/sysinfo.c,224,PhCreateEMenuItem,2,marked,Move Down,下移
 SystemInformer/sysinfo.c,305,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
@@ -4517,14 +4518,14 @@ SystemInformer/thrdlist.c,144,PhAddTreeNewColumn,3,marked,Start address (Native)
 SystemInformer/thrdlist.c,145,PhAddTreeNewColumn,3,marked,Kernel stack usage,内核堆栈使用量
 SystemInformer/thrdlist.c,146,PhAddTreeNewColumn,3,marked,RPC usage,RPC 使用量
 SystemInformer/thrdlist.c,147,PhAddTreeNewColumn,3,marked,Base priority (actual),基本优先级（实际）
-SystemInformer/thrdlist.c,1913,PhInitializeStringRef,1,marked,Critical,关键
-SystemInformer/thrdlist.c,1969,PhInitializeStringRef,1,marked,Anonymous,匿名
-SystemInformer/thrdlist.c,1973,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/thrdlist.c,1986,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/thrdlist.c,2205,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/thrdlist.c,2218,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/thrdlist.c,2425,PhInitializeStringRef,1,marked,Yes,是
-SystemInformer/thrdlist.c,2445,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/thrdlist.c,1912,PhInitializeStringRef,1,marked,Critical,关键
+SystemInformer/thrdlist.c,1968,PhInitializeStringRef,1,marked,Anonymous,匿名
+SystemInformer/thrdlist.c,1972,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/thrdlist.c,1985,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/thrdlist.c,2204,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/thrdlist.c,2217,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/thrdlist.c,2424,PhInitializeStringRef,1,marked,Yes,是
+SystemInformer/thrdlist.c,2444,PhInitializeStringRef,1,marked,Yes,是
 SystemInformer/thrdshstk.c,59,PhSetWindowText/format,1,marked,Shadow stack - thread %lu - SSP 0x%016I64x (%s%s),影子栈 - 线程 %lu - SSP 0x%016I64x（%s%s）
 SystemInformer/thrdshstk.c,72,PhAddListViewColumn,6,marked,Address,地址
 SystemInformer/thrdshstk.c,73,PhAddListViewColumn,6,marked,Value,值
@@ -4613,8 +4614,8 @@ SystemInformer/thrdstks.c,1605,PhAddTreeNewColumn,3,marked,Start address,起始�
 SystemInformer/thrdstks.c,1606,PhAddTreeNewColumn,3,marked,Start address (symbolic),起始地址（符号）
 SystemInformer/thrdstks.c,1607,PhAddTreeNewColumn,3,marked,Process name,进程名称
 SystemInformer/thrdstks.c,1608,PhAddTreeNewColumn,3,marked,Thread name,线程名称
-SystemInformer/thrdstks.c,1686,PhCreateSearchControl2,2,marked,Search Thread Stacks,搜索线程堆栈
-SystemInformer/thrdstks.c,1905,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/thrdstks.c,1685,PhCreateSearchControl2,2,marked,Search Thread Stacks,搜索线程堆栈
+SystemInformer/thrdstks.c,1904,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
 SystemInformer/tokprp.c,347,PhShowStatus,1,marked,Unable to duplicate the token.,无法复制令牌。
 SystemInformer/tokprp.c,1069,PhSetListViewSubItem,3,marked,N/A,不可用
 SystemInformer/tokprp.c,1070,PhSetListViewSubItem,3,marked,N/A,不可用
@@ -4803,9 +4804,9 @@ SystemInformer/usrlist.c,1130,PhAddTreeNewColumn,3,marked,Logoff time,注销时�
 SystemInformer/usrlist.c,1131,PhAddTreeNewColumn,3,marked,Kickoff time,强制注销时间
 SystemInformer/usrlist.c,1132,PhAddTreeNewColumn,3,marked,Password can set,允许更改密码时间
 SystemInformer/usrlist.c,1133,PhAddTreeNewColumn,3,marked,Password must set,必须更改密码时间
-SystemInformer/usrlist.c,1192,PhCreateSearchControl2,2,marked,Search Users,搜索用户
-SystemInformer/usrlist.c,1349,PhShowStatus,1,marked,Unable to locate routines.,找不到例程。
-SystemInformer/usrlist.c,1358,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
+SystemInformer/usrlist.c,1191,PhCreateSearchControl2,2,marked,Search Users,搜索用户
+SystemInformer/usrlist.c,1348,PhShowStatus,1,marked,Unable to locate routines.,找不到例程。
+SystemInformer/usrlist.c,1357,PhShowStatus,1,marked,Unable to create the window.,无法创建窗口。
 tools/CustomSetupTool/install.c,83,SetupSetProgressText,1,marked,Creating the installation directory...,正在创建安装目录...
 tools/CustomSetupTool/install.c,97,SetupSetProgressText,1,marked,Stopping System Informer...,正在停止 System Informer...
 tools/CustomSetupTool/install.c,109,SetupSetProgressText,1,marked,Stopping the kernel driver...,正在停止内核驱动程序...
@@ -5075,18 +5076,18 @@ tools/peview/libprp.c,86,PhAddListViewColumn,6,marked,Ordinal/Hint,序号/提示
 tools/peview/libprp.c,87,PhAddListViewColumn,6,marked,Type,类型
 tools/peview/libprp.c,88,PhAddListViewColumn,6,marked,Name type,名称类型
 tools/peview/links.c,192,PhAddListViewColumn,6,marked,Name,名称
-tools/peview/main.c,176,PhShowWarning2,1,marked,Warning.,警告。
-tools/peview/main.c,177,PhShowWarning2,2,preserved,%s,
-tools/peview/main.c,178,PhShowWarning2,3,marked,"You are attempting to run the 32-bit version of PE Viewer on 64-bit Windows. Most features will not work correctly.
+tools/peview/main.c,177,PhShowWarning2,1,marked,Warning.,警告。
+tools/peview/main.c,178,PhShowWarning2,2,preserved,%s,
+tools/peview/main.c,179,PhShowWarning2,3,marked,"You are attempting to run the 32-bit version of PE Viewer on 64-bit Windows. Most features will not work correctly.
 
 Please run the 64-bit version of PE Viewer instead.","您正在尝试在 64 位 Windows 上运行 32 位版本的 PE Viewer。大多数功能将无法正常工作。
 
 请改为运行 64 位版本的 PE Viewer。"
-tools/peview/main.c,343,PhShowError2,1,marked,Unable to load the file.,无法加载文件。
-tools/peview/main.c,343,PhShowError2,2,preserved,%s,
-tools/peview/main.c,343,PhShowError2,3,marked,PE Viewer does not support this image type.,PE Viewer 不支持此映像类型。
-tools/peview/main.c,345,PhShowStatus,1,marked,Unable to load the file.,无法加载文件。
-tools/peview/main.c,377,PhShowMessage,2,marked,"PE Viewer has crashed :(
+tools/peview/main.c,342,PhShowError2,1,marked,Unable to load the file.,无法加载文件。
+tools/peview/main.c,342,PhShowError2,2,preserved,%s,
+tools/peview/main.c,342,PhShowError2,3,marked,PE Viewer does not support this image type.,PE Viewer 不支持此映像类型。
+tools/peview/main.c,344,PhShowStatus,1,marked,Unable to load the file.,无法加载文件。
+tools/peview/main.c,380,PhShowMessage,2,marked,"PE Viewer has crashed :(
 
 %s","PE 查看器已崩溃 :(
 
@@ -5386,10 +5387,10 @@ tools/peview/pesectionprp.c,1318,PhAddTreeNewColumnEx2,3,preserved,SSDEEP,
 tools/peview/pesectionprp.c,1319,PhAddTreeNewColumnEx2,3,preserved,TLSH,
 tools/peview/processes.c,126,PhAddListViewColumn,6,preserved,PID,
 tools/peview/processes.c,127,PhAddListViewColumn,6,marked,Name,名称
-tools/peview/propstore.c,108,PhSetListViewSubItem,3,marked,Unknown,未知
-tools/peview/propstore.c,185,PhAddListViewColumn,6,marked,Name,名称
-tools/peview/propstore.c,186,PhAddListViewColumn,6,marked,Value,值
-tools/peview/propstore.c,187,PhAddListViewColumn,6,marked,Description,描述
+tools/peview/propstore.c,95,PhSetListViewSubItem,3,marked,Unknown,未知
+tools/peview/propstore.c,172,PhAddListViewColumn,6,marked,Name,名称
+tools/peview/propstore.c,173,PhAddListViewColumn,6,marked,Value,值
+tools/peview/propstore.c,174,PhAddListViewColumn,6,marked,Description,描述
 tools/peview/prpsh.c,177,CreateWindowEx,2,marked,Options,选项
 tools/peview/prpsh.c,219,CreateWindowEx,2,marked,Permissions,权限
 tools/peview/prpsh.c,442,PhSetDialogItemText,2,marked,Close,关闭

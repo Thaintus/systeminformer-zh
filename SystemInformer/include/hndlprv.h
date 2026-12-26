@@ -56,6 +56,9 @@ typedef struct _PH_HANDLE_ITEM
     WCHAR HandleString[PH_PTR_STR_LEN_1];
     WCHAR GrantedAccessString[PH_PTR_STR_LEN_1];
     WCHAR ObjectString[PH_PTR_STR_LEN_1];
+// end_phapppub
+    BOOLEAN PresentInSnapshot; // provider thread only
+// begin_phapppub
 } PH_HANDLE_ITEM, *PPH_HANDLE_ITEM;
 
 typedef struct _PH_HANDLE_PROVIDER
@@ -74,7 +77,7 @@ typedef struct _PH_HANDLE_PROVIDER
     HANDLE ProcessHandle;
 
     SLIST_HEADER QueryListHead;
-    PPH_HASHTABLE TempListHashtable;
+    PPH_HASHTABLE TempListHashtable; // Reserved for plugin ABI compatibility, always NULL.
     NTSTATUS RunStatus;
 } PH_HANDLE_PROVIDER, *PPH_HANDLE_PROVIDER;
 

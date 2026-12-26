@@ -7,9 +7,12 @@ python tools/tests/process-runtime-logic/run.py
 ```
 
 Or pass `--vcvars C:/path/to/VC/Auxiliary/Build/vcvarsall.bat` and optionally
-`--arch x86`. `--case graph`, `--case sid` and `--case history`
+`--arch x86`. `--case graph`, `--case sid`, `--case history` and `--case cache`
 select one family. `--source-root` selects a source tree with the same interfaces. All
 generated C, objects and executables are kept in a dedicated temporary directory.
+
+The cache case exercises the production TreeNew cell lookup, on-demand allocation,
+bounded growth, allocation failure, invalidation and release.
 
 The runner extracts current production graph allocation and draw guards, SID
 cache globals, equality/hash, read, slow resolution, bulk insertion and flush

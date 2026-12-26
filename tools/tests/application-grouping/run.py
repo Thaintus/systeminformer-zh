@@ -12,7 +12,7 @@ TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|L?"(?:[^"\\]|\\.)*"|L?\'(?:[^\'\\]|\\.)*
 
 
 def function(source, name):
-    match = re.search(r'^(?:(?:static|FORCEINLINE) )?(?:VOID|BOOLEAN|FLOAT|ULONG64|ULONG|UCHAR|HANDLE|NTSTATUS|const SYSTEM_PROCESS_INFORMATION\*|PPH_LIST|PPH_NETWORK_ITEM|int __cdecl)\s+(?:NTAPI )?' + name + r'\([^;{}]*\)\s*\{', source, re.M)
+    match = re.search(r'^(?:(?:static|FORCEINLINE) )?(?:VOID|BOOLEAN|FLOAT|ULONG64|ULONG|UCHAR|HANDLE|NTSTATUS|const SYSTEM_PROCESS_INFORMATION\*|PPH_\w+|int __cdecl)\s+(?:NTAPI )?' + name + r'\([^;{}]*\)\s*\{', source, re.M)
     if not match:
         raise ValueError('Missing production definition ' + name)
     depth = 0
@@ -96,6 +96,33 @@ static PPH_LIST EtpGpuAdapterList, EtpNpuAdapterList;''')
     return '\n\n'.join(parts).encode('utf-8')
 
 
+def refresh():
+    parts = ['static PPH_HASHTABLE PhServiceHashtable;']
+    for file, names in (
+        ('thrdprv', ('PhpThreadHashtableEqualFunction', 'PhpThreadHashtableHashFunction', 'PhpLookupThreadItem',
+                     'PhpMarkSnapshotThreads')),
+        ('modprv', ('PhpModuleHashtableEqualFunction', 'PhpModuleHashtableHashFunction', 'PhpLookupModuleItem',
+                    'PhpEnumModulesCallback')),
+        ('srvprv', ('PhpServiceHashtableEqualFunction', 'PhpServiceHashtableHashFunction', 'PhpLookupServiceItem',
+                    'PhpLookupServiceEntry')),
+        ('hndlprv', ('PhCompareHandleItem', 'PhHashHandleItem', 'PhpLookupHandleItem', 'PhpAddHandleItem',
+                     'PhpMatchesHandleSnapshot')),
+    ):
+        source = (ROOT / 'SystemInformer' / (file + '.c')).read_text('utf-8-sig')
+        parts.extend(function(source, name) for name in names)
+
+    parts.append(function((ROOT / 'SystemInformer/memlist.c').read_text('utf-8-sig'), 'PhpDestroyMemoryNode'))
+    tree = (ROOT / 'SystemInformer/memsrcht.c').read_text('utf-8-sig')
+    parts.append(next(line for line in tree.splitlines() if line.startswith('#define PH_MEMSTRINGS_FILTER_TIMER ')))
+    parts.append(section(tree, 'typedef struct _PH_MEMSTRINGS_SETTINGS', '} PH_MEMSTRINGS_SEARCH_CONTEXT, *PPH_MEMSTRINGS_SEARCH_CONTEXT;'))
+    parts.extend(function(tree, name) for name in (
+        'PhpAllocateStringNode', 'PhpFlushLocalStringsBatch', 'PhpFreeMemoryStringsStorage',
+        'PhpMemoryStringsUpdateInterval', 'PhpAddPendingMemoryStringsNodes', 'PhpCopyFilteredMemoryStringsNodes',
+        'PhpClearMemoryStringsNodeList'))
+    parts.append(section(tree, '#define SORT_FUNCTION(Column)', function(tree, 'PhpSortMemoryStrings')))
+    return '\n\n'.join(parts).encode('utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--arch', choices=('x64', 'x86'), default='x64')
@@ -104,6 +131,19 @@ def main():
     args = parser.parse_args()
     captures = {name: (ROOT / 'SystemInformer' / name).read_bytes() for name in ('procgrp.c', 'appgroup.c')}
     captures['telemetry'] = telemetry()
+    captures['refresh'] = refresh()
+    strings = (ROOT / 'SystemInformer/memsrcht.c').read_text('utf-8-sig')
+    captures['workers'] = '\n\n'.join((
+        section(strings, 'typedef struct _PH_MEMSTRINGS_WORKER_CONTEXT', '} PH_MEMSTRINGS_WORKER_CONTEXT, *PPH_MEMSTRINGS_WORKER_CONTEXT;'),
+        function(strings, 'PhpMemoryStringSearchTreeCallback'),
+        function(strings, 'PhpMemoryStringSearchTreeNextBufferParallel'),
+        function(strings, 'PhpMemoryStringsWorkerThread'),
+        function(strings, 'PhpMemorySearchStringsThread'),
+    )).encode('utf-8')
+    support = (ROOT / 'SystemInformer/appsup.c').read_text('utf-8-sig')
+    captures['filters'] = '\n\n'.join(function(support, name) for name in (
+        'PhInitializeTreeNewFilterSupport', 'PhDeleteTreeNewFilterSupport', 'PhAddTreeNewFilter',
+        'PhRemoveTreeNewFilter', 'PhApplyTreeNewFiltersToNode', 'PhApplyTreeNewFilters')).encode('utf-8')
     provider = (ROOT / 'SystemInformer/procprv.c').read_text('utf-8-sig')
     captures['native'] = '\n\n'.join(function(provider, name) for name in
         ('PhpUpdateProcessNetworkCounters', 'PhpUpdateProcessControlFlowGuard')).encode('utf-8')

@@ -24,9 +24,7 @@
 #define WM_PH_MEMSEARCH_SHOWMENU    (WM_USER + 3000)
 #define WM_PH_MEMSEARCH_FINISHED    (WM_USER + 3001)
 
-#define PH_MEMSEARCH_STATE_STOPPED   0
-#define PH_MEMSEARCH_STATE_SEARCHING 1
-#define PH_MEMSEARCH_STATE_FINISHED  2
+#define PH_MEMSTRINGS_FILTER_TIMER (PH_WINDOW_TIMER_DEFAULT + 1)
 
 static CONST PH_STRINGREF EmptyStringsText = PH_STRINGREF_INIT(L"There are no strings to display.");
 static CONST PH_STRINGREF LoadingStringsText = PH_STRINGREF_INIT(L"Loading strings...");
@@ -61,6 +59,7 @@ typedef struct _PH_MEMSTRINGS_CONTEXT
     HANDLE CloneHandle;
 
     HWND WindowHandle;
+    HICON WindowIcon;
     HWND TreeNewHandle;
     HWND MessageHandle;
     HWND SearchHandle;
@@ -72,19 +71,13 @@ typedef struct _PH_MEMSTRINGS_CONTEXT
     PH_CM_MANAGER Cm;
     ULONG TreeNewSortColumn;
     PH_SORT_ORDER TreeNewSortOrder;
-    ULONG StringsCount;
+    BOOLEAN NeedsSort;
     PPH_LIST NodeList;
-    BOOLEAN BackOffActive;
-    ULONG BackOffSearchMatchRequests;
-    ULONG BackOffSearchMatchChecked;
 
-    ULONG State;
     BOOLEAN StopSearch;
     HANDLE SearchThreadHandle;
-    ULONG SearchResultsAddIndex;
     PPH_LIST SearchResults;
     PH_QUEUED_LOCK SearchResultsLock;
-    PPH_LIST PrevNodeList;
 
     PH_MEMSTRINGS_SETTINGS Settings;
 
@@ -142,7 +135,6 @@ typedef struct _PH_MEMSTRINGS_NODE_SLAB
 typedef struct _PH_MEMSTRINGS_SEARCH_CONTEXT
 {
     PPH_MEMSTRINGS_CONTEXT TreeContext;
-    ULONG TypeMask;
     MEMORY_BASIC_INFORMATION BasicInfo;
     PVOID CurrentReadAddress;
     PVOID NextReadAddress;
@@ -150,7 +142,6 @@ typedef struct _PH_MEMSTRINGS_SEARCH_CONTEXT
     PBYTE Buffer;
     SIZE_T BufferSize;
     PMEMORY_BASIC_INFORMATION RegionArray;
-    ULONG RegionStart;
     ULONG RegionEnd;
     ULONG CurrentRegionIndex;
     PPH_MEMSTRINGS_NODE LocalBatch[1024];
@@ -164,7 +155,6 @@ typedef struct _PH_MEMSTRINGS_SEARCH_CONTEXT
 typedef struct _PH_MEMSTRINGS_WORKER_CONTEXT
 {
     PPH_MEMSTRINGS_CONTEXT TreeContext;
-    ULONG TypeMask;
     PMEMORY_BASIC_INFORMATION RegionArray;
     ULONG RegionStart;
     ULONG RegionEnd;
@@ -173,7 +163,7 @@ typedef struct _PH_MEMSTRINGS_WORKER_CONTEXT
 BOOLEAN PhpShowMemoryStringTreeDialog(
     _In_ HWND ParentWindowHandle,
     _In_ PPH_PROCESS_ITEM ProcessItem,
-    _In_opt_ PPH_LIST PrevNodeList,
+    _In_opt_ PPH_MEMSTRINGS_CONTEXT SourceContext,
     _In_ BOOLEAN UseClone
     );
 
@@ -182,100 +172,64 @@ VOID PhpShowMemoryEditor(
     PPH_MEMSTRINGS_NODE node
     );
 
-_Function_class_(PH_STRING_SEARCH_NEXT_BUFFER)
-_Must_inspect_result_
-NTSTATUS NTAPI PhpMemoryStringSearchTreeNextBuffer(
-    _Inout_bytecount_(*Length) PVOID* Buffer,
-    _Out_ PSIZE_T Length,
-    _In_opt_ PVOID Context
+static PPH_MEMSTRINGS_NODE PhpAllocateStringNode(
+    _Inout_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context,
+    _In_ PCPH_STRINGREF String
     )
 {
-    NTSTATUS status;
-    HANDLE handle;
-    PPH_MEMSTRINGS_SEARCH_CONTEXT context;
+    PPH_MEMSTRINGS_CONTEXT treeContext = Context->TreeContext;
+    PPH_MEMSTRINGS_NODE_SLAB slab = Context->CurrentSlab;
+    PPH_MEMSTRINGS_NODE node;
+    SIZE_T chars = String->Length / sizeof(WCHAR);
 
-    assert(Context);
-
-    context = Context;
-
-    if (context->TreeContext->UseClone)
-        handle = context->TreeContext->CloneHandle;
-    else
-        handle = context->TreeContext->ProcessHandle;
-
-    *Buffer = NULL;
-    *Length = 0;
-
-    if (context->ReadRemaning)
-        goto ReadMemory;
-
-    while (NT_SUCCESS(status = NtQueryVirtualMemory(
-        handle,
-        PTR_ADD_OFFSET(context->BasicInfo.BaseAddress, context->BasicInfo.RegionSize),
-        MemoryBasicInformation,
-        &context->BasicInfo,
-        sizeof(MEMORY_BASIC_INFORMATION),
-        NULL
-        )))
+    if (!slab || slab->Used == MEMSTRINGS_SLAB_CAPACITY)
     {
-        SIZE_T length;
+        slab = PhAllocateZero(sizeof(PH_MEMSTRINGS_NODE_SLAB));
 
-        if (ReadBooleanAcquire(&context->TreeContext->StopSearch))
-            break;
-        if (context->BasicInfo.State != MEM_COMMIT)
-            continue;
-        if (FlagOn(context->BasicInfo.Protect, PAGE_NOACCESS | PAGE_GUARD))
-            continue;
-        if (!FlagOn(context->BasicInfo.Type, context->TypeMask))
-            continue;
+        PhAcquireQueuedLockExclusive(&treeContext->SlabLock);
+        slab->Next = treeContext->SlabHead;
+        treeContext->SlabHead = slab;
+        PhReleaseQueuedLockExclusive(&treeContext->SlabLock);
 
-        context->NextReadAddress = context->BasicInfo.BaseAddress;
-        context->ReadRemaning = context->BasicInfo.RegionSize;
-
-        // Don't allocate a huge buffer (16 MiB max)
-        length = min(context->BasicInfo.RegionSize, 16 * 1024 * 1024);
-
-        if (length > context->BufferSize)
-        {
-            context->Buffer = PhReAllocate(context->Buffer, length);
-            context->BufferSize = length;
-        }
-
-        if (context->ReadRemaning)
-        {
-ReadMemory:
-            context->CurrentReadAddress = context->NextReadAddress;
-            length = min(context->ReadRemaning, context->BufferSize);
-
-            assert(context->Buffer);
-
-            if (NT_SUCCESS(status = PhReadVirtualMemory(
-                handle,
-                context->CurrentReadAddress,
-                context->Buffer,
-                length,
-                &length
-                )))
-            {
-                *Buffer = context->Buffer;
-                *Length = length;
-                context->ReadRemaning -= length;
-                context->NextReadAddress = PTR_ADD_OFFSET(context->NextReadAddress, length);
-                break;
-            }
-        }
-
-        context->NextReadAddress = NULL;
-        context->ReadRemaning = 0;
+        Context->CurrentSlab = slab;
     }
 
-    return status;
+    // Grow per worker, keeping earlier buffers stable for the lifetime of the view.
+    if (chars + 1 > Context->StringBufferCapacity - Context->StringBufferUsed)
+    {
+        SIZE_T capacity = Context->StringBufferCapacity ? min(Context->StringBufferCapacity * 2, 1024 * 1024) : 64 * 1024;
+
+        Context->StringBufferCapacity = max(capacity, chars + 1);
+        Context->StringBuffer = PhAllocate(Context->StringBufferCapacity * sizeof(WCHAR));
+        Context->StringBufferUsed = 0;
+
+        PhAcquireQueuedLockExclusive(&treeContext->StringArenaLock);
+        PhAddItemList(treeContext->StringArenaList, Context->StringBuffer);
+        PhReleaseQueuedLockExclusive(&treeContext->StringArenaLock);
+    }
+
+    node = &slab->Nodes[slab->Used++];
+    node->StringRef.Buffer = Context->StringBuffer + Context->StringBufferUsed;
+    node->StringRef.Length = String->Length;
+    memcpy(node->StringRef.Buffer, String->Buffer, String->Length);
+    node->StringRef.Buffer[chars] = UNICODE_NULL;
+    Context->StringBufferUsed += chars + 1;
+
+    return node;
 }
 
-// Forward declarations for helpers defined below
-static PWCHAR PhpAllocateStringData(_In_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context, _In_ PWCHAR Source, _In_ SIZE_T CharCount);
-static PPH_MEMSTRINGS_NODE PhpAllocateStringNode(_In_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context);
-static VOID PhpFlushLocalStringsBatch(_In_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context);
+static VOID PhpFlushLocalStringsBatch(
+    _In_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context
+    )
+{
+    PPH_MEMSTRINGS_CONTEXT treeContext = Context->TreeContext;
+
+    PhAcquireQueuedLockExclusive(&treeContext->SearchResultsLock);
+    PhAddItemsList(treeContext->SearchResults, (PVOID*)Context->LocalBatch, Context->LocalBatchCount);
+    PhReleaseQueuedLockExclusive(&treeContext->SearchResultsLock);
+
+    Context->LocalBatchCount = 0;
+}
 
 _Function_class_(PH_STRING_SEARCH_CALLBACK)
 BOOLEAN NTAPI PhpMemoryStringSearchTreeCallback(
@@ -292,21 +246,12 @@ BOOLEAN NTAPI PhpMemoryStringSearchTreeCallback(
     context = Context;
     treeContext = context->TreeContext;
 
-    node = PhpAllocateStringNode(context);
-
-    // Note: Use the value returned by interlocked; other workers update the counter concurrently. (dmex)
-    node->Index = (ULONG)InterlockedIncrement((volatile LONG*)&treeContext->StringsCount);
+    node = PhpAllocateStringNode(context, &Result->String);
     node->Unicode = Result->Encoding == PH_STRING_SEARCH_ENCODING_UTF16;
     node->BaseAddress = context->BasicInfo.BaseAddress;
     node->Address = PTR_ADD_OFFSET(context->CurrentReadAddress, PTR_SUB_OFFSET(Result->Address, context->Buffer));
     node->Protection = context->BasicInfo.Protect;
     node->MemoryType = context->BasicInfo.Type;
-
-    {
-        SIZE_T charCount = Result->String.Length / sizeof(WCHAR);
-        PWCHAR dest = PhpAllocateStringData(context, Result->String.Buffer, charCount);
-        PhInitializeStringRefLongHint(&node->StringRef, dest);
-    }
 
     context->LocalBatch[context->LocalBatchCount++] = node;
     if (context->LocalBatchCount >= RTL_NUMBER_OF(context->LocalBatch))
@@ -315,78 +260,7 @@ BOOLEAN NTAPI PhpMemoryStringSearchTreeCallback(
     return !!ReadBooleanAcquire(&treeContext->StopSearch);
 }
 
-#define MEMSTRINGS_STRING_BUFFER_CHARS (8 * 1024 * 1024)
-
-static PWCHAR PhpAllocateStringData(
-    _In_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context,
-    _In_ PWCHAR Source,
-    _In_ SIZE_T CharCount
-    )
-{
-    PPH_MEMSTRINGS_CONTEXT treeContext = Context->TreeContext;
-    PWCHAR dest;
-
-    // N.B. PhSearchStrings caps each result at the size of its search buffer
-    // (far below the arena size), so a single string always fits in a new arena. (dmex)
-    assert(CharCount < MEMSTRINGS_STRING_BUFFER_CHARS);
-
-    if (!Context->StringBuffer || Context->StringBufferUsed + CharCount + 1 > Context->StringBufferCapacity)
-    {
-        PWCHAR newBuffer = PhAllocate(MEMSTRINGS_STRING_BUFFER_CHARS * sizeof(WCHAR));
-
-        PhAcquireQueuedLockExclusive(&treeContext->StringArenaLock);
-        PhAddItemList(treeContext->StringArenaList, newBuffer);
-        PhReleaseQueuedLockExclusive(&treeContext->StringArenaLock);
-
-        Context->StringBuffer = newBuffer;
-        Context->StringBufferUsed = 0;
-        Context->StringBufferCapacity = MEMSTRINGS_STRING_BUFFER_CHARS;
-    }
-
-    dest = Context->StringBuffer + Context->StringBufferUsed;
-    memcpy(dest, Source, CharCount * sizeof(WCHAR));
-    dest[CharCount] = 0;
-    Context->StringBufferUsed += CharCount + 1;
-
-    return dest;
-}
-
-static PPH_MEMSTRINGS_NODE PhpAllocateStringNode(
-    _In_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context
-    )
-{
-    PPH_MEMSTRINGS_NODE_SLAB slab = Context->CurrentSlab;
-
-    if (!slab || slab->Used >= MEMSTRINGS_SLAB_CAPACITY)
-    {
-        slab = PhAllocateZero(sizeof(PH_MEMSTRINGS_NODE_SLAB));
-
-        PhAcquireQueuedLockExclusive(&Context->TreeContext->SlabLock);
-        slab->Next = Context->TreeContext->SlabHead;
-        Context->TreeContext->SlabHead = slab;
-        PhReleaseQueuedLockExclusive(&Context->TreeContext->SlabLock);
-
-        Context->CurrentSlab = slab;
-    }
-
-    return &slab->Nodes[slab->Used++];
-}
-
-static VOID PhpFlushLocalStringsBatch(
-    _In_ PPH_MEMSTRINGS_SEARCH_CONTEXT Context
-    )
-{
-    PPH_MEMSTRINGS_CONTEXT treeContext = Context->TreeContext;
-
-    PhAcquireQueuedLockExclusive(&treeContext->SearchResultsLock);
-    for (ULONG i = 0; i < Context->LocalBatchCount; i++)
-        PhAddItemList(treeContext->SearchResults, Context->LocalBatch[i]);
-    PhReleaseQueuedLockExclusive(&treeContext->SearchResultsLock);
-
-    Context->LocalBatchCount = 0;
-}
-
-static VOID PhpFreeMemoryStringsSlabs(
+static VOID PhpFreeMemoryStringsStorage(
     _In_ PPH_MEMSTRINGS_CONTEXT Context
     )
 {
@@ -398,19 +272,14 @@ static VOID PhpFreeMemoryStringsSlabs(
         slab = next;
     }
     Context->SlabHead = NULL;
-}
 
-static VOID PhpFreeMemoryStringsArenas(
-    _In_ PPH_MEMSTRINGS_CONTEXT Context
-    )
-{
     if (!Context->StringArenaList)
         return;
 
     for (ULONG i = 0; i < Context->StringArenaList->Count; i++)
         PhFree(Context->StringArenaList->Items[i]);
 
-    PhClearList(Context->StringArenaList);
+    PhClearReference(&Context->StringArenaList);
 }
 
 _Function_class_(PH_STRING_SEARCH_NEXT_BUFFER)
@@ -439,13 +308,13 @@ NTSTATUS NTAPI PhpMemoryStringSearchTreeNextBufferParallel(
 
     for (;;)
     {
+        if (ReadBooleanAcquire(&context->TreeContext->StopSearch))
+            return STATUS_CANCELLED;
+
         if (context->ReadRemaning == 0)
         {
             if (context->CurrentRegionIndex >= context->RegionEnd)
                 return STATUS_NO_MORE_ENTRIES;
-
-            if (ReadBooleanAcquire(&context->TreeContext->StopSearch))
-                return STATUS_CANCELLED;
 
             context->BasicInfo = context->RegionArray[context->CurrentRegionIndex++];
             context->NextReadAddress = context->BasicInfo.BaseAddress;
@@ -498,9 +367,7 @@ static NTSTATUS PhpMemoryStringsWorkerThread(
 
     memset(&context, 0, sizeof(context));
     context.TreeContext = worker->TreeContext;
-    context.TypeMask = worker->TypeMask;
     context.RegionArray = worker->RegionArray;
-    context.RegionStart = worker->RegionStart;
     context.RegionEnd = worker->RegionEnd;
     context.CurrentRegionIndex = worker->RegionStart;
 
@@ -518,7 +385,6 @@ static NTSTATUS PhpMemoryStringsWorkerThread(
     if (context.Buffer)
         PhFree(context.Buffer);
 
-    PhFree(worker);
     return STATUS_SUCCESS;
 }
 
@@ -532,7 +398,6 @@ NTSTATUS PhpMemorySearchStringsThread(
     PMEMORY_BASIC_INFORMATION regionArray;
     ULONG regionCount;
     ULONG regionCapacity;
-
 
     handle = Context->UseClone ? Context->CloneHandle : Context->ProcessHandle;
 
@@ -585,52 +450,43 @@ NTSTATUS PhpMemorySearchStringsThread(
 
     if (regionCount > 0 && !ReadBooleanAcquire(&Context->StopSearch))
     {
-        ULONG threadCount;
+        PH_MEMSTRINGS_WORKER_CONTEXT workers[MAXIMUM_WAIT_OBJECTS];
+        HANDLE threadHandles[MAXIMUM_WAIT_OBJECTS];
         ULONG threadsCreated = 0;
-        PHANDLE threadHandles;
+        ULONG threadCount = Context->ThreadCount ? Context->ThreadCount : PhSystemBasicInformation.NumberOfProcessors;
 
-        if (Context->ThreadCount > 0)
-            threadCount = Context->ThreadCount;
-        else
-            threadCount = PhSystemBasicInformation.NumberOfProcessors;
-        if (threadCount < 1) threadCount = 1;
-        if (threadCount > 64) threadCount = 64;
-        if (threadCount > regionCount) threadCount = regionCount;
+        threadCount = min(max(threadCount, 1), min(regionCount, RTL_NUMBER_OF(workers)));
 
-        threadHandles = PhAllocate(threadCount * sizeof(HANDLE));
-
-        for (ULONG t = 0; t < threadCount; t++)
+        for (ULONG t = 0; t < threadCount && !ReadBooleanAcquire(&Context->StopSearch); t++)
         {
-            PPH_MEMSTRINGS_WORKER_CONTEXT worker;
+            PPH_MEMSTRINGS_WORKER_CONTEXT worker = &workers[t];
 
-            worker = PhAllocateZero(sizeof(PH_MEMSTRINGS_WORKER_CONTEXT));
             worker->TreeContext = Context;
-            worker->TypeMask = typeMask;
             worker->RegionArray = regionArray;
-            worker->RegionStart = t * regionCount / threadCount;
-            worker->RegionEnd = (t + 1) * regionCount / threadCount;
+            worker->RegionStart = (ULONG)((ULONG64)t * regionCount / threadCount);
+            worker->RegionEnd = (ULONG)((ULONG64)(t + 1) * regionCount / threadCount);
 
-            // N.B. Only wait on threads that were actually created, otherwise the wait fails
-            // immediately and regionArray is freed while workers still use it.
-            if (NT_SUCCESS(PhCreateThreadEx(&threadHandles[threadsCreated], PhpMemoryStringsWorkerThread, worker)))
+            // The search thread handles the last partition and any worker that could not start.
+            if (t + 1 < threadCount && NT_SUCCESS(PhCreateThreadEx(
+                &threadHandles[threadsCreated],
+                PhpMemoryStringsWorkerThread,
+                worker
+                )))
             {
                 threadsCreated++;
             }
             else
             {
-                PhFree(worker);
+                PhpMemoryStringsWorkerThread(worker);
             }
         }
 
-        if (threadsCreated)
+        // Both the partition descriptors and the regions must outlive every worker.
+        for (ULONG t = 0; t < threadsCreated; t++)
         {
-            NtWaitForMultipleObjects(threadsCreated, threadHandles, WaitAll, FALSE, NULL);
-
-            for (ULONG t = 0; t < threadsCreated; t++)
-                NtClose(threadHandles[t]);
+            NtWaitForSingleObject(threadHandles[t], FALSE, NULL);
+            NtClose(threadHandles[t]);
         }
-
-        PhFree(threadHandles);
     }
 
     PhFree(regionArray);
@@ -642,80 +498,55 @@ Finished:
     return STATUS_SUCCESS;
 }
 
-VOID PhpMemoryStringsCheckBackOff(
-    _In_ PPH_MEMSTRINGS_CONTEXT Context
+static ULONG PhpMemoryStringsUpdateInterval(
+    _In_ ULONG Count
     )
 {
-    // Once we reach a very large number of strings back off the updates to the
-    // list and searching else the user input and interface can lag.
-    //
-    // N.B. The updated timer effectively induces a (timer value * 2) on search
-    // filtering updates. Logic elsewhere will check on the delay for the user
-    // to stop typing. Then the next timer trigger the search will be updated
-    // based on the current user input.
-    // N.B. Test the larger threshold first, otherwise it is unreachable.
-    if (Context->NodeList->Count >= 500000)
-    {
-        Context->BackOffActive = TRUE;
-        PhSetTimer(Context->WindowHandle, PH_WINDOW_TIMER_DEFAULT, 400, NULL);
-    }
-    else if (Context->NodeList->Count >= 150000)
-    {
-        Context->BackOffActive = TRUE;
-        PhSetTimer(Context->WindowHandle, PH_WINDOW_TIMER_DEFAULT, 250, NULL);
-    }
+    if (Count >= 500000)
+        return 400;
+    if (Count >= 150000)
+        return 250;
+    return 200;
 }
 
 VOID PhpAddPendingMemoryStringsNodes(
     _In_ PPH_MEMSTRINGS_CONTEXT Context
     )
 {
-    ULONG pendingStart;
-    ULONG pendingEnd;
-    ULONG pendingCount;
-    BOOLEAN hasFilter;
+    ULONG start = Context->NodeList->Count;
 
-    TreeNew_SetRedraw(Context->TreeNewHandle, FALSE);
-
+    // Only transfer pointers under the lock. Filtering can be slow and must not block producers.
     PhAcquireQueuedLockExclusive(&Context->SearchResultsLock);
-
-    pendingStart = Context->SearchResultsAddIndex;
-    pendingEnd = Context->SearchResults->Count;
-    pendingCount = pendingEnd - pendingStart;
-
-    if (pendingCount > 0)
-    {
-        PhResizeList(Context->NodeList, Context->NodeList->Count + pendingCount);
-
-        hasFilter = !!Context->FilterSupport.NodeList;
-
-        for (ULONG i = pendingStart; i < pendingEnd; i++)
-        {
-            PPH_MEMSTRINGS_NODE entry = (PPH_MEMSTRINGS_NODE)Context->SearchResults->Items[i];
-
-            entry->Node.Visible = TRUE;
-            entry->Node.Expanded = TRUE;
-
-            if (hasFilter)
-                entry->Node.Visible = PhApplyTreeNewFiltersToNode(&Context->FilterSupport, &entry->Node);
-        }
-
-        PhAddItemsList(
-            Context->NodeList,
-            &Context->SearchResults->Items[pendingStart],
-            pendingCount
-            );
-
-        Context->SearchResultsAddIndex = pendingEnd;
-    }
-
+    PhAddItemsList(Context->NodeList, Context->SearchResults->Items, Context->SearchResults->Count);
+    PhClearList(Context->SearchResults);
     PhReleaseQueuedLockExclusive(&Context->SearchResultsLock);
 
-    PhpMemoryStringsCheckBackOff(Context);
+    if (start == Context->NodeList->Count)
+        return;
 
-    if (pendingCount > 0)
-        TreeNew_NodesStructured(Context->TreeNewHandle);
-    TreeNew_SetRedraw(Context->TreeNewHandle, TRUE);
+    for (ULONG i = start; i < Context->NodeList->Count; i++)
+    {
+        PPH_MEMSTRINGS_NODE entry = Context->NodeList->Items[i];
+
+        // Workers finish batches out of order. Number rows once, in publication order.
+        entry->Index = i + 1;
+        entry->Node.Expanded = TRUE;
+        entry->Node.Visible = PhApplyTreeNewFiltersToNode(&Context->FilterSupport, &entry->Node);
+    }
+
+    if (Context->TreeNewSortColumn != PH_MEMSTRINGS_TREE_COLUMN_ITEM_INDEX ||
+        Context->TreeNewSortOrder == DescendingSortOrder)
+    {
+        Context->NeedsSort = TRUE;
+    }
+
+    if (PhpMemoryStringsUpdateInterval(start) != PhpMemoryStringsUpdateInterval(Context->NodeList->Count))
+    {
+        PhSetTimer(Context->WindowHandle, PH_WINDOW_TIMER_DEFAULT,
+            PhpMemoryStringsUpdateInterval(Context->NodeList->Count), NULL);
+    }
+
+    TreeNew_NodesStructured(Context->TreeNewHandle);
 }
 
 VOID PhpLoadSettingsMemoryStrings(
@@ -801,28 +632,42 @@ BOOLEAN PhpGetSelectedMemoryStringsNodes(
     return FALSE;
 }
 
-VOID PhpCopyFilteredMemoryStringsNodes(
-    _In_ PPH_MEMSTRINGS_CONTEXT Context,
-    _Out_ PPH_LIST* NodeList
+static VOID PhpCopyFilteredMemoryStringsNodes(
+    _In_ PPH_MEMSTRINGS_CONTEXT Source,
+    _Inout_ PPH_MEMSTRINGS_CONTEXT Destination
     )
 {
-    PPH_LIST list = PhCreateList(10);
+    PH_MEMSTRINGS_SEARCH_CONTEXT allocator = { 0 };
 
-    for (ULONG i = 0; i < Context->NodeList->Count; i++)
+    // A filter click can arrive before the typing debounce timer fires.
+    if (PhKillTimer(Source->WindowHandle, PH_MEMSTRINGS_FILTER_TIMER))
+        PhApplyTreeNewFilters(&Source->FilterSupport);
+
+    allocator.TreeContext = Destination;
+    Destination->NodeList = PhCreateList(16);
+    Destination->StringArenaList = PhCreateList(1);
+    Destination->NeedsSort = TRUE;
+
+    // A filtered view can outlive a refresh or close of the original window.
+    // Copy the values, never the tree state or lazily formatted display strings.
+    for (ULONG i = 0; i < Source->NodeList->Count; i++)
     {
-        PPH_MEMSTRINGS_NODE node = (PPH_MEMSTRINGS_NODE)Context->NodeList->Items[i];
+        PPH_MEMSTRINGS_NODE node = Source->NodeList->Items[i];
 
         if (node->Node.Visible)
         {
-            PPH_MEMSTRINGS_NODE cloned;
+            PPH_MEMSTRINGS_NODE copy = PhpAllocateStringNode(&allocator, &node->StringRef);
 
-            cloned = PhAllocateCopy(node, sizeof(PH_MEMSTRINGS_NODE));
-            // StringRef points into arena - no reference counting needed
-            PhAddItemList(list, cloned);
+            copy->Index = node->Index;
+            copy->Unicode = node->Unicode;
+            copy->BaseAddress = node->BaseAddress;
+            copy->Address = node->Address;
+            copy->Protection = node->Protection;
+            copy->MemoryType = node->MemoryType;
+            copy->Node.Expanded = TRUE;
+            PhAddItemList(Destination->NodeList, copy);
         }
     }
-
-    *NodeList = list;
 }
 
 _Function_class_(PH_TN_FILTER_FUNCTION)
@@ -859,18 +704,24 @@ VOID NTAPI PvpStringsSearchControlCallback(
 
     context->SearchMatchHandle = MatchHandle;
 
-    if (context->BackOffActive)
-        context->BackOffSearchMatchRequests++;
-    else
-        PhApplyTreeNewFilters(&context->FilterSupport);
+    if (!context->NodeList)
+        return;
+
+    // Debounce large lists only while typing. Idle result windows need no periodic timer.
+    if (context->NodeList->Count >= 150000 && PhSetTimer(context->WindowHandle,
+        PH_MEMSTRINGS_FILTER_TIMER, PhpMemoryStringsUpdateInterval(context->NodeList->Count) * 2, NULL))
+    {
+        return;
+    }
+
+    PhApplyTreeNewFilters(&context->FilterSupport);
 }
 
-VOID PhpDeleteMemoryStringsNodeList(
-    _In_ PPH_LIST NodeList
+static VOID PhpClearMemoryStringsNodeList(
+    _Inout_ PPH_LIST NodeList
     )
 {
-    // Free lazily-allocated display strings (non-NULL only for visible nodes).
-    // Node memory itself is freed by PhpFreeMemoryStringsSlabs.
+    // Only published nodes can have formatted display strings.
     for (ULONG i = 0; i < NodeList->Count; i++)
     {
         PPH_MEMSTRINGS_NODE node = (PPH_MEMSTRINGS_NODE)NodeList->Items[i];
@@ -880,31 +731,22 @@ VOID PhpDeleteMemoryStringsNodeList(
         if (node->LengthText)      PhDereferenceObject(node->LengthText);
         if (node->ProtectionText)  PhDereferenceObject(node->ProtectionText);
     }
+    PhClearList(NodeList);
 }
 
-VOID PhpDeleteMemoryStringsTree(
+static VOID PhpStopMemoryStringsSearch(
     _In_ PPH_MEMSTRINGS_CONTEXT Context
     )
 {
-    WriteBooleanRelease(&Context->StopSearch, TRUE);
     if (Context->SearchThreadHandle)
     {
+        PhKillTimer(Context->WindowHandle, PH_WINDOW_TIMER_DEFAULT);
+        WriteBooleanRelease(&Context->StopSearch, TRUE);
         NtWaitForSingleObject(Context->SearchThreadHandle, FALSE, NULL);
         NtClose(Context->SearchThreadHandle);
         Context->SearchThreadHandle = NULL;
+        WriteBooleanRelease(&Context->StopSearch, FALSE);
     }
-
-    // The worker may have posted its completion before it observed the stop flag; drop it so
-    // it can't be mistaken for the completion of a search started after this call.
-    if (Context->WindowHandle)
-    {
-        MSG msg;
-
-        while (PeekMessage(&msg, Context->WindowHandle, WM_PH_MEMSEARCH_FINISHED, WM_PH_MEMSEARCH_FINISHED, PM_REMOVE))
-            NOTHING;
-    }
-
-    WriteBooleanRelease(&Context->StopSearch, FALSE);
 
     if (Context->CloneHandle)
     {
@@ -913,35 +755,66 @@ VOID PhpDeleteMemoryStringsTree(
         Context->CloneHandle = NULL;
     }
 
-    PhpAddPendingMemoryStringsNodes(Context);
-
-    PhpDeleteMemoryStringsNodeList(Context->NodeList);
-    PhpFreeMemoryStringsSlabs(Context);
-    PhpFreeMemoryStringsArenas(Context);
-    PhClearReference(&Context->StringArenaList);
-
-    PhDeleteTreeNewFilterSupport(&Context->FilterSupport);
-
-    PhClearReference(&Context->NodeList);
     PhClearReference(&Context->SearchResults);
-    Context->SearchResultsAddIndex = 0;
-    Context->StringsCount = 0;
+}
+
+static VOID PhpClearMemoryStringsTree(
+    _In_ PPH_MEMSTRINGS_CONTEXT Context
+    )
+{
+    MSG message;
+
+    PhpStopMemoryStringsSearch(Context);
+    PhKillTimer(Context->WindowHandle, PH_MEMSTRINGS_FILTER_TIMER);
+
+    // Drop an already posted completion before a new search can start.
+    while (PeekMessage(&message, Context->WindowHandle, WM_PH_MEMSEARCH_FINISHED, WM_PH_MEMSEARCH_FINISHED, PM_REMOVE))
+        NOTHING;
+
+    // Pending nodes have no display state. Discard them with their slabs without publishing them.
+    PhpClearMemoryStringsNodeList(Context->NodeList);
+    PhpFreeMemoryStringsStorage(Context);
+    Context->NeedsSort = FALSE;
+}
+
+static VOID PhpUpdateMemoryStringsStatus(
+    _In_ PPH_MEMSTRINGS_CONTEXT Context
+    )
+{
+    PPH_STRING message;
+    PH_FORMAT format[3];
+    ULONG count = 0;
+
+    if (Context->SearchThreadHandle)
+        PhInitFormatS(&format[count++], PhLocalizeString(L"Searching... "));
+
+    PhInitFormatU(&format[count++], Context->NodeList->Count);
+    PhInitFormatS(&format[count++], PhLocalizeString(L" strings"));
+
+    message = PhFormat(format, count, 80);
+    SetWindowText(Context->MessageHandle, message->Buffer);
+    PhDereferenceObject(message);
+
+    if (!Context->SearchThreadHandle)
+    {
+        EnableWindow(Context->FilterHandle, TRUE);
+        TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &EmptyStringsText, 0);
+    }
 }
 
 VOID PhpSearchMemoryStrings(
     _In_ PPH_MEMSTRINGS_CONTEXT Context
     )
 {
+    NTSTATUS status;
+
     TreeNew_SetRedraw(Context->TreeNewHandle, FALSE);
 
-    PhpDeleteMemoryStringsTree(Context);
+    if (Context->StringArenaList)
+        PhpClearMemoryStringsTree(Context);
 
-    Context->NodeList = PhCreateList(100);
-    Context->SearchResults = PhCreateList(100);
+    Context->SearchResults = PhCreateList(1024);
     Context->StringArenaList = PhCreateList(16);
-
-    PhInitializeTreeNewFilterSupport(&Context->FilterSupport, Context->TreeNewHandle, Context->NodeList);
-    PhAddTreeNewFilter(&Context->FilterSupport, PhpMemoryStringsTreeFilterCallback, Context);
 
     TreeNew_SetLocalizedEmptyText(Context->TreeNewHandle, &LoadingStringsText, 0);
     TreeNew_NodesStructured(Context->TreeNewHandle);
@@ -949,22 +822,31 @@ VOID PhpSearchMemoryStrings(
 
     if (Context->UseClone)
     {
-        NTSTATUS status;
-
         if (!NT_SUCCESS(status = PhCreateProcessClone(
             &Context->CloneHandle,
             Context->ProcessItem->ProcessId
             )))
         {
+            PhpStopMemoryStringsSearch(Context);
+            PhpUpdateMemoryStringsStatus(Context);
             PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to clone the process"), status, 0);
             return;
         }
     }
 
-    Context->State = PH_MEMSEARCH_STATE_SEARCHING;
-    EnableWindow(Context->FilterHandle, FALSE);
+    status = PhCreateThreadEx(&Context->SearchThreadHandle, PhpMemorySearchStringsThread, Context);
+    if (NT_SUCCESS(status))
+    {
+        EnableWindow(Context->FilterHandle, FALSE);
+        PhSetTimer(Context->WindowHandle, PH_WINDOW_TIMER_DEFAULT, PhpMemoryStringsUpdateInterval(0), NULL);
+    }
+    else
+    {
+        PhpStopMemoryStringsSearch(Context);
+        PhShowStatus(Context->WindowHandle, PhLocalizeString(L"Unable to create the search thread"), status, 0);
+    }
 
-    PhCreateThreadEx(&Context->SearchThreadHandle, PhpMemorySearchStringsThread, Context);
+    PhpUpdateMemoryStringsStatus(Context);
 }
 
 #define SORT_FUNCTION(Column) PvpStringsTreeNewCompare##Column
@@ -1047,6 +929,31 @@ BEGIN_SORT_FUNCTION(MemoryType)
 }
 END_SORT_FUNCTION
 
+static VOID PhpSortMemoryStrings(
+    _Inout_ PPH_MEMSTRINGS_CONTEXT Context
+    )
+{
+    static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+    {
+        SORT_FUNCTION(Index),
+        SORT_FUNCTION(BaseAddress),
+        SORT_FUNCTION(Address),
+        SORT_FUNCTION(Type),
+        SORT_FUNCTION(Length),
+        SORT_FUNCTION(String),
+        SORT_FUNCTION(Protection),
+        SORT_FUNCTION(MemoryType),
+    };
+
+    static_assert(RTL_NUMBER_OF(sortFunctions) == PH_MEMSTRINGS_TREE_COLUMN_ITEM_MAXIMUM, "SortFunctions must equal maximum.");
+
+    if (Context->NeedsSort && Context->TreeNewSortColumn < RTL_NUMBER_OF(sortFunctions))
+    {
+        qsort_s(Context->NodeList->Items, Context->NodeList->Count, sizeof(PVOID), sortFunctions[Context->TreeNewSortColumn], Context);
+        Context->NeedsSort = FALSE;
+    }
+}
+
 BOOLEAN NTAPI PhpMemoryStringsTreeNewCallback(
     _In_ HWND WindowHandle,
     _In_ PH_TREENEW_MESSAGE Message,
@@ -1067,37 +974,7 @@ BOOLEAN NTAPI PhpMemoryStringsTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
-                {
-                    SORT_FUNCTION(Index),
-                    SORT_FUNCTION(BaseAddress),
-                    SORT_FUNCTION(Address),
-                    SORT_FUNCTION(Type),
-                    SORT_FUNCTION(Length),
-                    SORT_FUNCTION(String),
-                    SORT_FUNCTION(Protection),
-                    SORT_FUNCTION(MemoryType),
-                };
-                _CoreCrtSecureSearchSortCompareFunction sortFunction;
-
-                static_assert(RTL_NUMBER_OF(sortFunctions) == PH_MEMSTRINGS_TREE_COLUMN_ITEM_MAXIMUM, "SortFunctions must equal maximum.");
-
-                if (context->TreeNewSortColumn < PH_MEMSTRINGS_TREE_COLUMN_ITEM_MAXIMUM)
-                    sortFunction = sortFunctions[context->TreeNewSortColumn];
-                else
-                    sortFunction = NULL;
-
-                // Nodes are added in index order; skip the sort when column is Index ascending.
-                BOOLEAN skipSort =
-                    sortFunction &&
-                    context->TreeNewSortColumn == PH_MEMSTRINGS_TREE_COLUMN_ITEM_INDEX &&
-                    context->TreeNewSortOrder != DescendingSortOrder;
-
-                if (sortFunction && !skipSort)
-                {
-                    qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
-                }
-
+                PhpSortMemoryStrings(context);
                 getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;
                 getChildren->NumberOfChildren = context->NodeList->Count;
             }
@@ -1199,6 +1076,7 @@ BOOLEAN NTAPI PhpMemoryStringsTreeNewCallback(
 
             context->TreeNewSortColumn = sorting->SortColumn;
             context->TreeNewSortOrder = sorting->SortOrder;
+            context->NeedsSort = TRUE;
 
             TreeNew_NodesStructured(WindowHandle);
         }
@@ -1277,8 +1155,11 @@ VOID PhpInitializeMemoryStringsTree(
     Context->WindowHandle = WindowHandle;
     Context->TreeNewHandle = TreeNewHandle;
 
-    Context->NodeList = PhCreateList(1);
-    Context->SearchResults = PhCreateList(1);
+    if (!Context->NodeList)
+        Context->NodeList = PhCreateList(100);
+
+    PhInitializeTreeNewFilterSupport(&Context->FilterSupport, TreeNewHandle, Context->NodeList);
+    PhAddTreeNewFilter(&Context->FilterSupport, PhpMemoryStringsTreeFilterCallback, Context);
 
     PhSetControlTheme(TreeNewHandle, L"explorer");
 
@@ -1298,8 +1179,6 @@ VOID PhpInitializeMemoryStringsTree(
     TreeNew_SetSort(TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_INDEX, AscendingSortOrder);
 
     PhCmInitializeManager(&Context->Cm, TreeNewHandle, PH_MEMSTRINGS_TREE_COLUMN_ITEM_MAXIMUM, PhpMemoryStringsTreeNewPostSortFunction);
-
-    Context->StringArenaList = PhCreateList(16);
 
     PhpLoadSettingsMemoryStrings(Context);
 }
@@ -1492,15 +1371,14 @@ VOID PhpMemoryStringsSetWindowTitle(
     _In_ PPH_MEMSTRINGS_CONTEXT Context
     )
 {
-    HICON icon;
     PPH_STRING title;
     CLIENT_ID clientId;
 
     if (Context->ProcessItem->IconEntry && Context->ProcessItem->IconEntry->SmallIconIndex)
     {
-        icon = PhGetImageListIcon(Context->ProcessItem->IconEntry->SmallIconIndex, FALSE);
-        if (icon)
-            PhSetWindowIcon(Context->WindowHandle, icon, NULL, TRUE);
+        Context->WindowIcon = PhGetImageListIcon(Context->ProcessItem->IconEntry->SmallIconIndex, FALSE);
+        if (Context->WindowIcon)
+            PhSetWindowIcon(Context->WindowHandle, Context->WindowIcon, NULL, FALSE);
     }
 
     clientId.UniqueProcess = Context->ProcessItem->ProcessId;
@@ -1583,7 +1461,6 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
             context->FilterHandle = GetDlgItem(hwndDlg, IDC_FILTER);
 
             PhpMemoryStringsSetWindowTitle(context);
-            PhRegisterDialog(hwndDlg);
 
             PhCreateSearchControl2(
                 hwndDlg,
@@ -1613,19 +1490,10 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
             else
                 PhCenterWindow(hwndDlg, PhMainWndHandle);
 
-            PhSetTimer(hwndDlg, PH_WINDOW_TIMER_DEFAULT, 200, NULL);
-
-            if (context->PrevNodeList)
+            if (context->StringArenaList)
             {
-                PhInitializeTreeNewFilterSupport(&context->FilterSupport, context->TreeNewHandle, context->NodeList);
-                PhAddTreeNewFilter(&context->FilterSupport, PhpMemoryStringsTreeFilterCallback, context);
-
-                PhMoveReference(&context->SearchResults, context->PrevNodeList);
-                context->StringsCount = context->PrevNodeList->Count;
-                context->State = PH_MEMSEARCH_STATE_FINISHED;
-                EnableWindow(context->FilterHandle, FALSE);
-
-                PhpMemoryStringsCheckBackOff(context);
+                PhApplyTreeNewFilters(&context->FilterSupport);
+                PhpUpdateMemoryStringsStatus(context);
             }
             else
             {
@@ -1638,7 +1506,9 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
     case WM_DESTROY:
         {
             PhpSaveSettingsMemoryStrings(context);
-            PhpDeleteMemoryStringsTree(context);
+            PhpClearMemoryStringsTree(context);
+            PhDeleteTreeNewFilterSupport(&context->FilterSupport);
+            PhCmDeleteManager(&context->Cm);
 
             PhSaveWindowPlacementToSetting(SETTING_MEM_STRINGS_WINDOW_POSITION, SETTING_MEM_STRINGS_WINDOW_SIZE, hwndDlg);
 
@@ -1646,10 +1516,7 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
 
             PhRemoveWindowContext(hwndDlg, PH_WINDOW_CONTEXT_DEFAULT);
 
-            PhDereferenceObject(context->ProcessItem);
-            NtClose(context->ProcessHandle);
-            PhFree(context);
-
+            context->WindowHandle = NULL;
             PostQuitMessage(0);
         }
         break;
@@ -1682,56 +1549,25 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
         }
         break;
     case WM_PH_MEMSEARCH_FINISHED:
+        if (context->SearchThreadHandle)
         {
             PhpAddPendingMemoryStringsNodes(context);
-
-            context->State = PH_MEMSEARCH_STATE_FINISHED;
-
-            TreeNew_SetLocalizedEmptyText(context->TreeNewHandle, &EmptyStringsText, 0);
-            TreeNew_NodesStructured(context->TreeNewHandle);
+            PhpStopMemoryStringsSearch(context);
+            PhpUpdateMemoryStringsStatus(context);
         }
         break;
     case WM_TIMER:
+        if (wParam == PH_WINDOW_TIMER_DEFAULT && context->SearchThreadHandle)
         {
-            if (context->State != PH_MEMSEARCH_STATE_STOPPED)
-            {
-                PPH_STRING message;
-                PH_FORMAT format[3];
-                ULONG count = 0;
+            ULONG count = context->NodeList->Count;
 
-                PhpAddPendingMemoryStringsNodes(context);
-
-                if (context->State == PH_MEMSEARCH_STATE_SEARCHING)
-                    PhInitFormatS(&format[count++], PhLocalizeString(L"Searching... "));
-
-                PhInitFormatU(&format[count++], context->StringsCount);
-                PhInitFormatS(&format[count++], PhLocalizeString(L" strings"));
-
-                if (context->State == PH_MEMSEARCH_STATE_FINISHED)
-                {
-                    context->State = PH_MEMSEARCH_STATE_STOPPED;
-                    EnableWindow(context->FilterHandle, TRUE);
-                }
-
-                message = PhFormat(format, count, 80);
-                SetWindowText(context->MessageHandle, message->Buffer);
-                PhDereferenceObject(message);
-            }
-
-            if (context->BackOffActive && context->BackOffSearchMatchRequests)
-            {
-                if (context->BackOffSearchMatchChecked == context->BackOffSearchMatchRequests)
-                {
-                    context->BackOffSearchMatchRequests = 0;
-                    context->BackOffSearchMatchChecked = 0;
-                    PhApplyTreeNewFilters(&context->FilterSupport);
-                }
-                else
-                {
-                    // User still typing...
-                    context->BackOffSearchMatchChecked = context->BackOffSearchMatchRequests;
-                }
-            }
+            PhpAddPendingMemoryStringsNodes(context);
+            if (count != context->NodeList->Count)
+                PhpUpdateMemoryStringsStatus(context);
+        }
+        else if (wParam == PH_MEMSTRINGS_FILTER_TIMER && PhKillTimer(hwndDlg, PH_MEMSTRINGS_FILTER_TIMER))
+        {
+            PhApplyTreeNewFilters(&context->FilterSupport);
         }
         break;
     case WM_PH_MEMSEARCH_SHOWMENU:
@@ -1947,22 +1783,7 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
                 }
                 break;
             case IDC_FILTER:
-                {
-                    PPH_LIST nodeList;
-
-                    PhpCopyFilteredMemoryStringsNodes(context, &nodeList);
-
-                    if (!PhpShowMemoryStringTreeDialog(
-                        hwndDlg,
-                        context->ProcessItem,
-                        nodeList,
-                        context->UseClone
-                        ))
-                    {
-                        PhpDeleteMemoryStringsNodeList(nodeList);
-                        PhDereferenceObject(nodeList);
-                    }
-                }
+                PhpShowMemoryStringTreeDialog(hwndDlg, context->ProcessItem, context, context->UseClone);
                 break;
             }
         }
@@ -1993,11 +1814,26 @@ INT_PTR CALLBACK PhpMemoryStringsDlgProc(
     return FALSE;
 }
 
+static VOID PhpDeleteMemoryStringsContext(
+    _In_ PPH_MEMSTRINGS_CONTEXT Context
+    )
+{
+    // A filtered snapshot may already exist if the thread or dialog failed to start.
+    PhpFreeMemoryStringsStorage(Context);
+    PhClearReference(&Context->NodeList);
+    if (Context->WindowIcon)
+        DestroyIcon(Context->WindowIcon);
+    PhDereferenceObject(Context->ProcessItem);
+    NtClose(Context->ProcessHandle);
+    PhFree(Context);
+}
+
 _Function_class_(USER_THREAD_START_ROUTINE)
 NTSTATUS NTAPI PhpShowMemoryStringDialogThreadStart(
     _In_ PVOID Parameter
     )
 {
+    PPH_MEMSTRINGS_CONTEXT context = Parameter;
     HWND windowHandle;
     BOOL result;
     MSG message;
@@ -2010,8 +1846,11 @@ NTSTATUS NTAPI PhpShowMemoryStringDialogThreadStart(
         MAKEINTRESOURCE(IDD_MEMSTRINGS),
         NULL,
         PhpMemoryStringsDlgProc,
-        Parameter
+        context
         );
+
+    if (!windowHandle)
+        goto CleanupExit;
 
     ShowWindow(windowHandle, SW_SHOW);
     PhUpdateWindow(windowHandle);
@@ -2031,15 +1870,20 @@ NTSTATUS NTAPI PhpShowMemoryStringDialogThreadStart(
         PhDrainAutoPool(&autoPool);
     }
 
+    if (context->WindowHandle)
+        DestroyWindow(windowHandle);
+
+CleanupExit:
+    PhpDeleteMemoryStringsContext(context);
     PhDeleteAutoPool(&autoPool);
 
-    return STATUS_SUCCESS;
+    return windowHandle ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
 }
 
 BOOLEAN PhpShowMemoryStringTreeDialog(
     _In_ HWND ParentWindowHandle,
     _In_ PPH_PROCESS_ITEM ProcessItem,
-    _In_opt_ PPH_LIST PrevNodeList,
+    _In_opt_ PPH_MEMSTRINGS_CONTEXT SourceContext,
     _In_ BOOLEAN UseClone
     )
 {
@@ -2061,13 +1905,13 @@ BOOLEAN PhpShowMemoryStringTreeDialog(
     context->ProcessItem = PhReferenceObject(ProcessItem);
     context->ProcessHandle = processHandle;
     context->UseClone = UseClone;
-    context->PrevNodeList = PrevNodeList;
+
+    if (SourceContext)
+        PhpCopyFilteredMemoryStringsNodes(SourceContext, context);
 
     if (!NT_SUCCESS(status = PhCreateThread2(PhpShowMemoryStringDialogThreadStart, context)))
     {
-        PhDereferenceObject(context->ProcessItem);
-        NtClose(context->ProcessHandle);
-        PhFree(context);
+        PhpDeleteMemoryStringsContext(context);
 
         PhShowStatus(ParentWindowHandle, PhLocalizeString(L"Unable to create the window."), status, 0);
         return FALSE;

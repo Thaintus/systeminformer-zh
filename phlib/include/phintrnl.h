@@ -13,6 +13,9 @@
 #ifndef _PH_PHINTRNL_H
 #define _PH_PHINTRNL_H
 
+// Called before COM teardown only on a thread that created a dispatcher queue.
+EXTERN_C __declspec(thread) VOID (NTAPI *PhThreadDispatcherCleanup)(VOID);
+
 NTSTATUS PhInitializeRuntimeInformation(
     VOID
     );

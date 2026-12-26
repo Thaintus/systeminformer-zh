@@ -58,7 +58,7 @@
 #include <d3d11on12.h>
 #endif
 #ifdef PH_EMENU_DX_ENABLE_D3D11
-#include <d3d11.h>
+#include <d3d11_4.h>
 #endif
 #include <d3d10_1.h>
 #include <d3d10.h>
@@ -86,6 +86,8 @@ using Microsoft::WRL::ComPtr;
 #include <windows.ui.composition.desktop.h>
 #include <windows.ui.composition.interop.h>
 #include <DispatcherQueue.h>
+#include <windows.system.h>
+#include <phintrnl.h>
 #include <appresolver.h>
 
 using namespace Microsoft::WRL;
@@ -648,9 +650,6 @@ private:
     static HRESULT CreateSharedTextAndImagingFactories();
     static HRESULT InitializeSharedResources();
 
-    VOID RegisterMenuContext();
-    VOID UnregisterMenuContext();
-
     static BOOL IsWindowInMenuChain(
         _In_opt_ HWND hwnd
         );
@@ -674,6 +673,9 @@ private:
     inline static ID2D1Factory1* SharedD2DFactory = nullptr;
     inline static ID2D1Device* SharedD2DDevice = nullptr;
 #ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
+    static VOID NTAPI ShutdownDispatcher();
+    inline static thread_local ABI::Windows::System::IDispatcherQueueController* Dispatcher = nullptr;
+    inline static ABI::Windows::System::IDispatcherQueueController* CompositorDispatcher = nullptr; // borrowed under SharedLock
     inline static ICompositor* SharedCompositor = nullptr;
 #else
     inline static IDCompositionDevice2* SharedDCompDevice = nullptr;
@@ -686,12 +688,12 @@ private:
     inline static ICompositionGraphicsDevice* SharedCompositionGraphicsDevice = nullptr;
 #endif
 
-    inline static PH_QUEUED_LOCK MenuListLock = PH_QUEUED_LOCK_INIT;
-    inline static PPH_LIST MenuList = nullptr;
+    // ShowInternal runs synchronously. Include reentrant root menus as well as submenus.
+    inline static thread_local PPH_EMENU_DX ActiveMenu = nullptr;
+    PPH_EMENU_DX PreviousMenu{};
 
     HWND MenuWindow{};
     HWND OwnerWindow{}; // The window passed to PhShowEMenuDX (not GW_OWNER, which is the top-level ancestor).
-    ULONG ThreadId{};
     ULONG ResourceGeneration{};
 
     PPH_EMENU Menu{};
@@ -736,7 +738,6 @@ private:
     PPH_EMENU_ITEM HoverItem{};
     LONG HoverIndex{};
 
-    BOOLEAN Registered{};
     BOOLEAN HoverUpArrow{};
     BOOLEAN HoverDownArrow{};
 
@@ -763,6 +764,7 @@ private:
 #endif
 #ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
     ICompositor* Compositor{};
+    ComPtr<ICompositionGraphicsDevice> CompositionGraphicsDevice;
     IDesktopWindowTarget* CompositionTarget{};
 #ifdef PH_EMENU_DX_ENABLE_SWAPCHAIN
     ICompositionSurface* CompositionSurface{};
@@ -910,7 +912,6 @@ private:
 #define PH_EMENU_DX_SCROLL_TIMER_INTERVAL 50
 #define PH_EMENU_DX_MAX_TEXT_WIDTH 1000.0f
 
-#define PH_EMENU_DX_INITIAL_LIST_SIZE 2
 #define PH_EMENU_DX_SCROLL_ARROW_SIZE 6.0f
 #define PH_EMENU_DX_ARROW_SIZE_FACTOR 1.5f
 #define PH_EMENU_DX_HALF_FACTOR 2.0f
@@ -1204,7 +1205,6 @@ BOOLEAN PH_EMENU_DX::Run(
         }
     }
 
-    this->AfterLeavingMessageLoop();
     return result;
 }
 
@@ -1370,11 +1370,8 @@ VOID PH_EMENU_DX::AfterLeavingMessageLoop()
         this->ParentContext->SubMenuContext = nullptr;
     }
 
-    if (this->Registered)
-    {
-        this->UnregisterMenuContext();
-        this->Registered = FALSE;
-    }
+    if (ActiveMenu == this)
+        ActiveMenu = this->PreviousMenu;
 
     this->ReleaseCachedLayouts();
     this->ReleaseResources();
@@ -1421,8 +1418,8 @@ HRESULT PH_EMENU_DX::CreateMainWindow(
     if (!this->MenuWindow)
         return E_FAIL;
 
-    this->RegisterMenuContext();
-    this->Registered = TRUE;
+    this->PreviousMenu = ActiveMenu;
+    ActiveMenu = this;
     return S_OK;
 }
 
@@ -1685,12 +1682,11 @@ VOID PH_EMENU_DX::DestroyDWriteFactory()
 
 HRESULT PH_EMENU_DX::CreateDCompDevice()
 {
-    constexpr HRESULT status = S_OK;
-
 #ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
-    if (!SharedCompositor)
+    if (!SharedCompositor || !SharedCompositionGraphicsDevice)
         return E_FAIL;
 
+    this->CompositionGraphicsDevice = SharedCompositionGraphicsDevice;
     this->Compositor = SharedCompositor;
     this->Compositor->AddRef();
 #else
@@ -1706,12 +1702,13 @@ HRESULT PH_EMENU_DX::CreateDCompDevice()
         this->CompositionDevice3->AddRef();
 #endif
 
-    return status;
+    return S_OK;
 }
 
 VOID PH_EMENU_DX::DestroyDCompDevice()
 {
 #ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
+    this->CompositionGraphicsDevice.Reset();
     if (this->Compositor)
     {
         this->Compositor->Release();
@@ -2292,7 +2289,7 @@ HRESULT PH_EMENU_DX::CreateDCompMenuSurface()
             .Height = this->Height * this->Scale
         };
 
-        status = SharedCompositionGraphicsDevice->CreateDrawingSurface(
+        status = this->CompositionGraphicsDevice->CreateDrawingSurface(
             size,
             DirectXPixelFormat_B8G8R8A8UIntNormalized,
             DirectXAlphaMode_Premultiplied,
@@ -2853,7 +2850,7 @@ HRESULT PH_EMENU_DX::BindDCompMenuSurfaceToVisual()
 
                     // Render and cut out parent bodies before attaching the shadow.
                     // A live DropShadow cannot exclude pixels after its blur.
-                    status = SharedCompositionGraphicsDevice->CreateDrawingSurface(
+                    status = this->CompositionGraphicsDevice->CreateDrawingSurface(
                         { .Width = static_cast<FLOAT>(shadowWidth), .Height = static_cast<FLOAT>(shadowHeight) },
                         DirectXPixelFormat_B8G8R8A8UIntNormalized,
                         DirectXAlphaMode_Premultiplied,
@@ -3060,41 +3057,22 @@ BOOLEAN PH_EMENU_DX::IsPointInMenuBody(
     _In_ POINT Point
     )
 {
-    BOOLEAN result = FALSE;
-
-    PhAcquireQueuedLockShared(&MenuListLock);
-
-    if (MenuList)
+    for (auto menu = ActiveMenu; menu; menu = menu->PreviousMenu)
     {
-        for (ULONG i = 0; std::cmp_less(i, MenuList->Count); i++)
-        {
-            const PPH_EMENU_DX menuContext = static_cast<PPH_EMENU_DX>(MenuList->Items[i]);
-            RECT windowRect;
-            LONG paddingPixels;
+        RECT rect;
 
-            if (std::cmp_not_equal(menuContext->ThreadId, HandleToUlong(NtCurrentThreadId())) || !menuContext->MenuWindow)
-                continue;
-            if (!PhGetWindowRect(menuContext->MenuWindow, &windowRect))
-                continue;
+        if (!menu->MenuWindow || !PhGetWindowRect(menu->MenuWindow, &rect))
+            continue;
 
-            // The shadow padding belongs to the window but not to the menu.
-            paddingPixels = menuContext->GetSurfacePaddingPixels();
-            windowRect.left += paddingPixels;
-            windowRect.top += paddingPixels;
-            windowRect.right -= paddingPixels;
-            windowRect.bottom -= paddingPixels;
+        // The shadow padding belongs to the window but not to the menu.
+        const LONG padding = menu->GetSurfacePaddingPixels();
+        InflateRect(&rect, -padding, -padding);
 
-            if (PhPtInRect(&windowRect, &Point))
-            {
-                result = TRUE;
-                break;
-            }
-        }
+        if (PhPtInRect(&rect, &Point))
+            return TRUE;
     }
 
-    PhReleaseQueuedLockShared(&MenuListLock);
-
-    return result;
+    return FALSE;
 }
 
 #if PH_EMENU_DX_ENABLE_ANIMATIONS && !defined(PH_EMENU_DX_ENABLE_WINRT_COMPOSITION) && defined(PH_EMENU_DX_ENABLE_HOST_ANIMATION)
@@ -5629,30 +5607,10 @@ LRESULT CALLBACK PH_EMENU_DX::MouseHookCallback(
  */
 VOID PH_EMENU_DX::CancelThreadMenus()
 {
-    HWND* windows = nullptr;
-    ULONG count = 0;
-    const ULONG currentThreadId = HandleToUlong(NtCurrentThreadId());
-
-    PhAcquireQueuedLockShared(&MenuListLock);
-    if (MenuList && std::cmp_greater(MenuList->Count, 0))
+    for (auto menu = ActiveMenu; menu; menu = menu->PreviousMenu)
     {
-        windows = static_cast<HWND*>(PhAllocate(MenuList->Count * sizeof(HWND)));
-
-        for (ULONG i = 0; std::cmp_less(i, MenuList->Count); i++)
-        {
-            const PPH_EMENU_DX menuContext = static_cast<PPH_EMENU_DX>(MenuList->Items[i]);
-
-            if (std::cmp_equal(menuContext->ThreadId, currentThreadId) && menuContext->MenuWindow)
-                windows[count++] = menuContext->MenuWindow;
-        }
-    }
-    PhReleaseQueuedLockShared(&MenuListLock);
-
-    if (windows)
-    {
-        for (ULONG i = count; std::cmp_greater(i, 0); i--)
-            SendMessage(windows[i - 1], WM_CANCELMODE, 0, 0);
-        PhFree(windows);
+        if (menu->MenuWindow)
+            SendMessage(menu->MenuWindow, WM_CANCELMODE, 0, 0);
     }
 }
 
@@ -5684,17 +5642,14 @@ BOOLEAN PH_EMENU_DX::IsMenuSupported(
 
 VOID PH_EMENU_DX::UnregisterWindowClass()
 {
-    ResetGlobalResources();
-
-    PhAcquireQueuedLockExclusive(&MenuListLock);
-    if (MenuList)
+#ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
+    if (Dispatcher)
     {
-        PhDereferenceObject(MenuList);
-        MenuList = nullptr;
+        ShutdownDispatcher();
+        return;
     }
-    PhReleaseQueuedLockExclusive(&MenuListLock);
-
-    //UnregisterClass(PH_EMENU_DX_CLASSNAME, reinterpret_cast<HINSTANCE>(PhInstanceHandle));
+#endif
+    ResetGlobalResources();
 }
 
 HRESULT PH_EMENU_DX::CompositionCreateDevice(
@@ -5868,6 +5823,45 @@ HRESULT PH_EMENU_DX::DynamicDwmExtendFrameIntoClientArea(
     return extendFrame(WindowHandle, Margins);
 }
 
+#ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
+VOID NTAPI PH_EMENU_DX::ShutdownDispatcher()
+{
+    ComPtr<ABI::Windows::System::IDispatcherQueueController> controller;
+    ComPtr<IAsyncAction> action;
+    ComPtr<IAsyncInfo> info;
+    AsyncStatus status;
+
+    PhThreadDispatcherCleanup = nullptr;
+    controller.Attach(std::exchange(Dispatcher, nullptr));
+
+    // A device reset may already have moved the shared compositor to another thread.
+    PhAcquireQueuedLockExclusive(&SharedLock);
+    if (CompositorDispatcher == controller.Get())
+        ReleaseSharedResources();
+    PhReleaseQueuedLockExclusive(&SharedLock);
+
+    // Shutdown completes on this thread. Never dispatch messages under SharedLock.
+    if (HR_FAILED(controller->ShutdownQueueAsync(&action)) || HR_FAILED(action.As(&info)))
+        return;
+
+    while (HR_SUCCESS(info->get_Status(&status)) && status == AsyncStatus::Started)
+    {
+        MSG msg;
+
+        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+        {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+        else
+        {
+            if (MsgWaitForMultipleObjectsEx(0, nullptr, 20, QS_ALLINPUT, MWMO_INPUTAVAILABLE) == WAIT_FAILED)
+                break;
+        }
+    }
+}
+#endif
+
 VOID PH_EMENU_DX::ResetGlobalResources()
 {
     PhAcquireQueuedLockExclusive(&SharedLock);
@@ -5933,6 +5927,7 @@ VOID PH_EMENU_DX::ReleaseSharedResources()
     {
         SharedCompositor->Release();
         SharedCompositor = nullptr;
+        CompositorDispatcher = nullptr;
     }
 #else
     if (SharedCompositionDevice3)
@@ -6029,7 +6024,7 @@ HRESULT PH_EMENU_DX::CreateSharedD3DDevice()
         if (!SharedD3D11Device)
         {
             D3D_FEATURE_LEVEL featureLevel;
-            ID3D11DeviceContext* d3dContext = nullptr;
+            ComPtr<ID3D11DeviceContext> d3dContext;
 
             status = DynamicD3D11CreateDevice(
                 nullptr,
@@ -6040,8 +6035,21 @@ HRESULT PH_EMENU_DX::CreateSharedD3DDevice()
                 &d3dContext
                 );
 
-            if (d3dContext)
-                d3dContext->Release();
+            // Direct2D and Composition submit work from different menu threads
+            // through the same immediate context, outside SharedLock.
+            if (HR_SUCCESS(status))
+            {
+                ComPtr<ID3D11Multithread> multithread;
+
+                status = d3dContext->QueryInterface(IID_PPV_ARGS(&multithread));
+                if (HR_SUCCESS(status))
+                    multithread->SetMultithreadProtected(TRUE);
+                else
+                {
+                    SharedD3D11Device->Release();
+                    SharedD3D11Device = nullptr;
+                }
+            }
         }
         else
         {
@@ -6073,6 +6081,9 @@ HRESULT PH_EMENU_DX::CreateSharedD2DDevice()
 {
     HRESULT status = S_OK;
     IDXGIDevice* dxgiDevice = nullptr;
+
+    if (SharedD2DDevice)
+        return S_OK;
 
     if (!SharedD2DFactory)
     {
@@ -6106,10 +6117,7 @@ HRESULT PH_EMENU_DX::CreateSharedD2DDevice()
         goto CleanupExit;
     }
 
-    if (SharedD2DFactory && !SharedD2DDevice)
-    {
-        status = SharedD2DFactory->CreateDevice(dxgiDevice, &SharedD2DDevice);
-    }
+    status = SharedD2DFactory->CreateDevice(dxgiDevice, &SharedD2DDevice);
 
 CleanupExit:
     if (dxgiDevice)
@@ -6125,6 +6133,26 @@ HRESULT PH_EMENU_DX::CreateSharedDCompDevice()
 #ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
     if (!SharedCompositor)
     {
+        // A concurrent load can publish dcomp before its imports are ready.
+        // Hold one completed load across compositor resets and menu threads.
+        static const auto compositionLibrary = PhLoadLibrary(L"dcomp.dll");
+
+        if (!compositionLibrary)
+            return HRESULT_FROM_WIN32(ERROR_MOD_NOT_FOUND);
+
+        // Only the thread creating the compositor needs a dispatcher. A queue
+        // already supplied by the host remains owned by the host.
+        if (!Dispatcher)
+        {
+            PVOID controller = nullptr;
+
+            if (HR_SUCCESS(PhCreateDispatcherQueueForCurrentThread(&controller)))
+            {
+                Dispatcher = static_cast<ABI::Windows::System::IDispatcherQueueController*>(controller);
+                PhThreadDispatcherCleanup = ShutdownDispatcher;
+            }
+        }
+
         status = PhActivateInstance(
             L"dcomp.dll",
             RuntimeClass_Windows_UI_Composition_Compositor,
@@ -6133,6 +6161,8 @@ HRESULT PH_EMENU_DX::CreateSharedDCompDevice()
 
         if (!NT_SUCCESS(status))
             return status;
+
+        CompositorDispatcher = Dispatcher;
     }
 
     if (!SharedCompositionGraphicsDevice && SharedCompositor)
@@ -6222,14 +6252,6 @@ HRESULT PH_EMENU_DX::InitializeSharedResources()
 {
     HRESULT status;
 
-#ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
-    {
-        PVOID controller = nullptr;
-        PhCreateDispatcherQueueForCurrentThread(&controller);
-    }
-    PhInitializeWindowsRuntime(FALSE);
-#endif
-
     status = CreateSharedD3DDevice();
 
     if (!NT_SUCCESS(status))
@@ -6250,57 +6272,18 @@ HRESULT PH_EMENU_DX::InitializeSharedResources()
     return status;
 }
 
-VOID PH_EMENU_DX::RegisterMenuContext()
-{
-    this->ThreadId = HandleToUlong(NtCurrentThreadId());
-
-    PhAcquireQueuedLockExclusive(&MenuListLock);
-    PhAddItemList(MenuList, this);
-    PhReleaseQueuedLockExclusive(&MenuListLock);
-}
-
-VOID PH_EMENU_DX::UnregisterMenuContext()
-{
-    ULONG index;
-
-    PhAcquireQueuedLockExclusive(&MenuListLock);
-
-    index = PhFindItemList(MenuList, this);
-    if (std::cmp_not_equal(index, ULONG_MAX))
-        PhRemoveItemList(MenuList, index);
-
-    PhReleaseQueuedLockExclusive(&MenuListLock);
-}
-
 BOOL PH_EMENU_DX::IsWindowInMenuChain(
     _In_opt_ HWND hwnd
     )
 {
-    ULONG currentThreadId;
-
-    if (!hwnd || !MenuList)
+    if (!hwnd)
         return FALSE;
 
-    // Only menus on the calling thread belong to its menu chain.
-    currentThreadId = HandleToUlong(NtCurrentThreadId());
-
-    PhAcquireQueuedLockShared(&MenuListLock);
-
-    for (ULONG i = 0; std::cmp_less(i, MenuList->Count); i++)
+    for (auto menu = ActiveMenu; menu; menu = menu->PreviousMenu)
     {
-        const PPH_EMENU_DX cur = static_cast<PPH_EMENU_DX>(MenuList->Items[i]);
-
-        if (std::cmp_not_equal(cur->ThreadId, currentThreadId))
-            continue;
-
-        if (cur->MenuWindow == hwnd || IsChild(cur->MenuWindow, hwnd))
-        {
-            PhReleaseQueuedLockShared(&MenuListLock);
+        if (menu->MenuWindow && (menu->MenuWindow == hwnd || IsChild(menu->MenuWindow, hwnd)))
             return TRUE;
-        }
     }
-
-    PhReleaseQueuedLockShared(&MenuListLock);
 
     return FALSE;
 }
@@ -6323,8 +6306,6 @@ RTL_ATOM PH_EMENU_DX::PhRegisterMenuClass()
         wcex.hCursor = PhLoadCursor(nullptr, IDC_ARROW);
         wcex.lpszClassName = PH_EMENU_DX_CLASSNAME;
         windowAtom = RegisterClassEx(&wcex);
-
-        MenuList = PhCreateList(PH_EMENU_DX_INITIAL_LIST_SIZE);
 
         PhEndInitOnce(&initOnce);
     }

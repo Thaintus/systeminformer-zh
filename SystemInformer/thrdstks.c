@@ -1679,7 +1679,6 @@ INT_PTR CALLBACK PhpThreadStacksDlgProc(
             context->HighlightInlineFrames = !!PhGetIntegerSetting(SETTING_USE_COLOR_INLINE_THREAD_STACK);
 
             PhSetApplicationWindowIcon(hwndDlg);
-            PhRegisterDialog(hwndDlg);
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchWindowHandle,

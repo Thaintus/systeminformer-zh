@@ -1613,7 +1613,7 @@
     "reason": "Fixed option captions use lookup at the caller. User entries, passwords, privilege and desktop identifiers and the option state remain separate. Window Explorer moved DPI input to a numeric slider."
   },
   "SystemInformer/findobj.c": {
-    "sha256": "fdf0e2996253a2c6dafd2fe44e30c5e9f03fb8cef5f4d1fb29b82c7b44f2ad86",
+    "sha256": "c66012c8eb6eeb3cffcd93398b9215a91c26692fb565378809fd2b0d42d4eeca",
     "producers": [
       [
         "PhSetDialogItemText:setter:IDOK",
@@ -1700,7 +1700,7 @@
     "dependencies": {}
   },
   "SystemInformer/procprp.c": {
-    "sha256": "656ee64c9e443c2a0eb09b1005c0a4ab7896cd815095d058ec01d314d1708f72",
+    "sha256": "3b1e0cb4f5ca54772892383eb24e3cc3f2affd2dedbad97bc228e2c82614c4a4",
     "producers": [
       [
         "CreateWindowEx:factory:WC_BUTTON",

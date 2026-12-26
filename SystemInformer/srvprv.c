@@ -26,13 +26,6 @@
 
 #include <trace.h>
 
-typedef struct _PHP_SERVICE_NAME_ENTRY
-{
-    PH_HASH_ENTRY HashEntry;
-    PH_STRINGREF Name;
-    ENUM_SERVICE_STATUS_PROCESS *ServiceEntry;
-} PHP_SERVICE_NAME_ENTRY, *PPHP_SERVICE_NAME_ENTRY;
-
 typedef enum _PHP_SERVICE_NOTIFY_STATE
 {
     SnNone,
@@ -492,19 +485,14 @@ VOID PhRemoveProcessItemService(
     InterlockedExchange(&ProcessItem->JustProcessed, TRUE);
 }
 
-static BOOLEAN PhCompareServiceNameEntry(
-    _In_ PPHP_SERVICE_NAME_ENTRY Value1,
-    _In_ PPHP_SERVICE_NAME_ENTRY Value2
+static PPH_SERVICE_ITEM PhpLookupServiceEntry(
+    _In_ LPENUM_SERVICE_STATUS_PROCESS Entry
     )
 {
-    return PhEqualStringRef(&Value1->Name, &Value2->Name, TRUE);
-}
+    PH_STRINGREF name;
 
-static ULONG PhHashServiceNameEntry(
-    _In_ PPHP_SERVICE_NAME_ENTRY Value
-    )
-{
-    return PhHashStringRefEx(&Value->Name, TRUE, PH_STRING_HASH_XXH32);
+    PhInitializeStringRefLongHint(&name, Entry->lpServiceName);
+    return PhpLookupServiceItem(&name);
 }
 
 VOID PhServiceQueryStage1(
@@ -801,17 +789,12 @@ VOID PhServiceProviderUpdate(
     )
 {
     static ULONG runCount = 0;
-    static PPH_HASH_ENTRY nameHashSet[256];
-    static PPHP_SERVICE_NAME_ENTRY nameEntries = NULL;
-    static ULONG nameEntriesCount;
-    static ULONG nameEntriesAllocated = 0;
     PH_PROVIDER_UPDATED_EVENT updatedEvent;
     ULONG elapsedMilliseconds;
     NTSTATUS status;
     LPENUM_SERVICE_STATUS_PROCESS services;
     ULONG numberOfServices;
     ULONG i;
-    PPH_HASH_ENTRY hashEntry;
 
     PhTraceFuncEnter("Service provider run count: %lu", runCount);
 
@@ -845,43 +828,17 @@ UpdateStart:
         return;
     }
 
-    // Build a hash set containing the service names.
-
-    // This has caused a massive decrease in background CPU usage, and
-    // is certainly much better than the quadratic-time string comparisons
-    // we were doing before (in the "Look for dead services" section). (wj32)
-
-    nameEntriesCount = 0;
-
-    if (nameEntriesAllocated < numberOfServices)
+    // The provider owns all writes. Match through the live name index rather
+    // than retaining a second, peak-sized name table across refreshes.
+    if (PhServiceHashtable->Count)
     {
-        nameEntriesAllocated = numberOfServices + 32;
-
-        if (nameEntries) PhFree(nameEntries);
-        nameEntries = PhAllocate(sizeof(PHP_SERVICE_NAME_ENTRY) * nameEntriesAllocated);
-    }
-
-    PhInitializeHashSet(nameHashSet, PH_HASH_SET_SIZE(nameHashSet));
-
-    for (i = 0; i < numberOfServices; i++)
-    {
-        PPHP_SERVICE_NAME_ENTRY entry;
-
-        entry = &nameEntries[nameEntriesCount++];
-        PhInitializeStringRefLongHint(&entry->Name, services[i].lpServiceName);
-        entry->ServiceEntry = &services[i];
-
-        if (WindowsVersion >= WINDOWS_10_RS2)
+        for (i = 0; i < numberOfServices; i++)
         {
-            PhServiceWorkaroundWindowsServiceTypeBug(entry->ServiceEntry);
-        }
+            PPH_SERVICE_ITEM item = PhpLookupServiceEntry(&services[i]);
 
-        PhAddEntryHashSet(
-            nameHashSet,
-            PH_HASH_SET_SIZE(nameHashSet),
-            &entry->HashEntry,
-            PhHashServiceNameEntry(entry)
-            );
+            if (item)
+                item->PresentInSnapshot = TRUE;
+        }
     }
 
     // Go through the queued services query data.
@@ -897,55 +854,33 @@ UpdateStart:
 
         while (serviceItem = PhNextEnumHashtable(&enumContext))
         {
-            BOOLEAN found = FALSE;
-            PHP_SERVICE_NAME_ENTRY lookupNameEntry;
-
-            // Check if the service still exists.
-
-            lookupNameEntry.Name = (*serviceItem)->Name->sr;
-            hashEntry = PhFindEntryHashSet(
-                nameHashSet,
-                PH_HASH_SET_SIZE(nameHashSet),
-                PhHashServiceNameEntry(&lookupNameEntry)
-                );
-
-            for (; hashEntry; hashEntry = hashEntry->Next)
+            if ((*serviceItem)->PresentInSnapshot)
             {
-                PPHP_SERVICE_NAME_ENTRY nameEntry;
+                (*serviceItem)->PresentInSnapshot = FALSE;
+                continue;
+            }
 
-                nameEntry = CONTAINING_RECORD(hashEntry, PHP_SERVICE_NAME_ENTRY, HashEntry);
+            // Remove the service from its process.
+            if ((*serviceItem)->ProcessId)
+            {
+                PPH_PROCESS_ITEM processItem;
 
-                if (PhCompareServiceNameEntry(&lookupNameEntry, nameEntry))
+                processItem = PhReferenceProcessItem((*serviceItem)->ProcessId);
+
+                if (processItem)
                 {
-                    found = TRUE;
-                    break;
+                    PhRemoveProcessItemService(processItem, *serviceItem);
+                    PhDereferenceObject(processItem);
                 }
             }
 
-            if (!found)
-            {
-                // Remove the service from its process.
-                if ((*serviceItem)->ProcessId)
-                {
-                    PPH_PROCESS_ITEM processItem;
+            // Raise the service removed event.
+            PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackServiceProviderRemovedEvent), *serviceItem);
 
-                    processItem = PhReferenceProcessItem((*serviceItem)->ProcessId);
+            if (!servicesToRemove)
+                servicesToRemove = PhCreateList(2);
 
-                    if (processItem)
-                    {
-                        PhRemoveProcessItemService(processItem, *serviceItem);
-                        PhDereferenceObject(processItem);
-                    }
-                }
-
-                // Raise the service removed event.
-                PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackServiceProviderRemovedEvent), *serviceItem);
-
-                if (!servicesToRemove)
-                    servicesToRemove = PhCreateList(2);
-
-                PhAddItemList(servicesToRemove, *serviceItem);
-            }
+            PhAddItemList(servicesToRemove, *serviceItem);
         }
 
         if (servicesToRemove)
@@ -963,29 +898,164 @@ UpdateStart:
     }
 
     // Look for new services and update existing ones.
-    for (i = 0; i < PH_HASH_SET_SIZE(nameHashSet); i++)
+    for (i = 0; i < numberOfServices; i++)
     {
-        for (hashEntry = nameHashSet[i]; hashEntry; hashEntry = hashEntry->Next)
+        LPENUM_SERVICE_STATUS_PROCESS serviceEntry = &services[i];
+        PPH_SERVICE_ITEM serviceItem = PhpLookupServiceEntry(serviceEntry);
+
+        if (WindowsVersion >= WINDOWS_10_RS2)
+            PhServiceWorkaroundWindowsServiceTypeBug(serviceEntry);
+
+        if (!serviceItem)
         {
-            PPH_SERVICE_ITEM serviceItem;
-            PPHP_SERVICE_NAME_ENTRY nameEntry;
-            ENUM_SERVICE_STATUS_PROCESS *serviceEntry;
+            // Create the service item and fill in basic information.
 
-            nameEntry = CONTAINING_RECORD(hashEntry, PHP_SERVICE_NAME_ENTRY, HashEntry);
-            serviceEntry = nameEntry->ServiceEntry;
-            serviceItem = PhpLookupServiceItem(&nameEntry->Name);
+            serviceItem = PhCreateServiceItem(serviceEntry);
+            PhUpdateServiceItemConfig(serviceItem, TRUE);
 
-            if (!serviceItem)
+            // Add the service to its process, if appropriate.
+            if (serviceItem->ProcessId)
             {
-                // Create the service item and fill in basic information.
+                PPH_PROCESS_ITEM processItem;
 
-                serviceItem = PhCreateServiceItem(serviceEntry);
-                PhUpdateServiceItemConfig(serviceItem, TRUE);
+                if (processItem = PhReferenceProcessItem(serviceItem->ProcessId))
+                {
+                    PhAddProcessItemService(processItem, serviceItem);
+                    PhDereferenceObject(processItem);
+                }
+                else
+                {
+                    // The process doesn't exist yet (to us). Set the pending
+                    // flag and when the process is added this will be
+                    // fixed. (wj32)
+                    serviceItem->PendingProcess = TRUE;
+                }
+            }
 
-                // Add the service to its process, if appropriate.
-                if (serviceItem->ProcessId)
+            // If this is the first run of the provider, queue the
+            // process query tasks. Otherwise, perform stage 1
+            // processing now and queue stage 2 processing. (wj32)
+            if (runCount > 0)
+            {
+                PH_SERVICE_QUERY_S1_DATA data;
+
+                memset(&data, 0, sizeof(PH_SERVICE_QUERY_S1_DATA));
+                data.Header.Stage = 1;
+                data.Header.ServiceItem = serviceItem;
+                data.Header.FileName = serviceItem->FileName;
+
+                PhServiceQueryStage1(&data);
+                PhpFillServiceItemStage1(&data);
+            }
+            else
+            {
+                PPH_SERVICE_QUERY_S1_DATA data;
+
+                data = PhAllocateZero(sizeof(PH_SERVICE_QUERY_S1_DATA));
+                data->Header.Stage = 1;
+                PhSetReference(&data->Header.ServiceItem, serviceItem);
+                PhSetReference(&data->Header.FileName, serviceItem->FileName);
+
+                PhQueueServiceQueryStage1(data);
+            }
+
+            // Add the service item to the hashtable.
+            PhAcquireQueuedLockExclusive(&PhServiceHashtableLock);
+            PhAddEntryHashtable(PhServiceHashtable, &serviceItem);
+            PhReleaseQueuedLockExclusive(&PhServiceHashtableLock);
+
+            // Raise the service added event.
+            PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackServiceProviderAddedEvent), serviceItem);
+        }
+        else
+        {
+            BOOLEAN justProcessed = !!InterlockedExchangeAcquire(&serviceItem->JustProcessed, FALSE);
+
+            if (
+                serviceItem->Type != serviceEntry->ServiceStatusProcess.dwServiceType ||
+                serviceItem->State != serviceEntry->ServiceStatusProcess.dwCurrentState ||
+                serviceItem->ControlsAccepted != serviceEntry->ServiceStatusProcess.dwControlsAccepted ||
+                serviceItem->Win32ExitCode != serviceEntry->ServiceStatusProcess.dwWin32ExitCode ||
+                serviceItem->ServiceSpecificExitCode != serviceEntry->ServiceStatusProcess.dwServiceSpecificExitCode ||
+                serviceItem->ProcessId != UlongToHandle(serviceEntry->ServiceStatusProcess.dwProcessId) ||
+                serviceItem->NeedsConfigUpdate ||
+                justProcessed
+                )
+            {
+                PH_SERVICE_MODIFIED_DATA serviceModifiedData;
+                PH_SERVICE_CHANGE serviceChange;
+
+                // The service has been "modified".
+
+                serviceModifiedData.ServiceItem = serviceItem;
+                memset(&serviceModifiedData.OldService, 0, sizeof(PH_SERVICE_ITEM));
+                serviceModifiedData.OldService.Type = serviceItem->Type;
+                serviceModifiedData.OldService.State = serviceItem->State;
+                serviceModifiedData.OldService.ControlsAccepted = serviceItem->ControlsAccepted;
+                serviceModifiedData.OldService.ProcessId = serviceItem->ProcessId;
+
+                // Update the service item.
+                serviceItem->Type = serviceEntry->ServiceStatusProcess.dwServiceType;
+                serviceItem->State = serviceEntry->ServiceStatusProcess.dwCurrentState;
+                serviceItem->ControlsAccepted = serviceEntry->ServiceStatusProcess.dwControlsAccepted;
+                serviceItem->Win32ExitCode = serviceEntry->ServiceStatusProcess.dwWin32ExitCode;
+                serviceItem->ServiceSpecificExitCode = serviceEntry->ServiceStatusProcess.dwServiceSpecificExitCode;
+                serviceItem->ProcessId = UlongToHandle(serviceEntry->ServiceStatusProcess.dwProcessId);
+
+                if (PH_IS_REAL_PROCESS_ID(serviceItem->ProcessId))
+                    PhPrintUInt32(serviceItem->ProcessIdString, HandleToUlong(serviceItem->ProcessId));
+                else
+                    serviceItem->ProcessIdString[0] = UNICODE_NULL;
+
+                // Add/remove the service from its process.
+
+                serviceChange = PhGetServiceChange(&serviceModifiedData);
+
+                if (
+                    (serviceChange == ServiceStarted && serviceItem->ProcessId) ||
+                    (serviceChange == ServiceStopped && serviceModifiedData.OldService.ProcessId)
+                    )
                 {
                     PPH_PROCESS_ITEM processItem;
+
+                    if (serviceChange == ServiceStarted)
+                        processItem = PhReferenceProcessItem(serviceItem->ProcessId);
+                    else
+                        processItem = PhReferenceProcessItem(serviceModifiedData.OldService.ProcessId);
+
+                    if (processItem)
+                    {
+                        if (serviceChange == ServiceStarted)
+                            PhAddProcessItemService(processItem, serviceItem);
+                        else
+                            PhRemoveProcessItemService(processItem, serviceItem);
+
+                        PhDereferenceObject(processItem);
+                    }
+                    else
+                    {
+                        if (serviceChange == ServiceStarted)
+                            serviceItem->PendingProcess = TRUE;
+                        else
+                            serviceItem->PendingProcess = FALSE;
+                    }
+                }
+                else if (
+                    serviceItem->State == SERVICE_RUNNING &&
+                    serviceItem->ProcessId != serviceModifiedData.OldService.ProcessId &&
+                    serviceItem->ProcessId
+                    )
+                {
+                    PPH_PROCESS_ITEM processItem;
+
+                    // The service stopped and started, and the only change we have detected
+                    // is in the process ID. (wj32)
+
+                    if (processItem = PhReferenceProcessItem(serviceModifiedData.OldService.ProcessId))
+                    {
+                        PhRemoveProcessItemService(processItem, serviceItem);
+                        PhDereferenceObject(processItem);
+                    }
 
                     if (processItem = PhReferenceProcessItem(serviceItem->ProcessId))
                     {
@@ -994,160 +1064,19 @@ UpdateStart:
                     }
                     else
                     {
-                        // The process doesn't exist yet (to us). Set the pending
-                        // flag and when the process is added this will be
-                        // fixed. (wj32)
                         serviceItem->PendingProcess = TRUE;
                     }
                 }
 
-                // If this is the first run of the provider, queue the
-                // process query tasks. Otherwise, perform stage 1
-                // processing now and queue stage 2 processing. (wj32)
-                if (runCount > 0)
+                // Do a config update if necessary.
+                if (serviceItem->NeedsConfigUpdate)
                 {
-                    PH_SERVICE_QUERY_S1_DATA data;
-
-                    memset(&data, 0, sizeof(PH_SERVICE_QUERY_S1_DATA));
-                    data.Header.Stage = 1;
-                    data.Header.ServiceItem = serviceItem;
-                    data.Header.FileName = serviceItem->FileName;
-
-                    PhServiceQueryStage1(&data);
-                    PhpFillServiceItemStage1(&data);
-                }
-                else
-                {
-                    PPH_SERVICE_QUERY_S1_DATA data;
-
-                    data = PhAllocateZero(sizeof(PH_SERVICE_QUERY_S1_DATA));
-                    data->Header.Stage = 1;
-                    PhSetReference(&data->Header.ServiceItem, serviceItem);
-                    PhSetReference(&data->Header.FileName, serviceItem->FileName);
-
-                    PhQueueServiceQueryStage1(data);
+                    PhUpdateServiceItemConfig(serviceItem, FALSE);
+                    serviceItem->NeedsConfigUpdate = FALSE;
                 }
 
-                // Add the service item to the hashtable.
-                PhAcquireQueuedLockExclusive(&PhServiceHashtableLock);
-                PhAddEntryHashtable(PhServiceHashtable, &serviceItem);
-                PhReleaseQueuedLockExclusive(&PhServiceHashtableLock);
-
-                // Raise the service added event.
-                PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackServiceProviderAddedEvent), serviceItem);
-            }
-            else
-            {
-                BOOLEAN justProcessed = !!InterlockedExchangeAcquire(&serviceItem->JustProcessed, FALSE);
-
-                if (
-                    serviceItem->Type != serviceEntry->ServiceStatusProcess.dwServiceType ||
-                    serviceItem->State != serviceEntry->ServiceStatusProcess.dwCurrentState ||
-                    serviceItem->ControlsAccepted != serviceEntry->ServiceStatusProcess.dwControlsAccepted ||
-                    serviceItem->Win32ExitCode != serviceEntry->ServiceStatusProcess.dwWin32ExitCode ||
-                    serviceItem->ServiceSpecificExitCode != serviceEntry->ServiceStatusProcess.dwServiceSpecificExitCode ||
-                    serviceItem->ProcessId != UlongToHandle(serviceEntry->ServiceStatusProcess.dwProcessId) ||
-                    serviceItem->NeedsConfigUpdate ||
-                    justProcessed
-                    )
-                {
-                    PH_SERVICE_MODIFIED_DATA serviceModifiedData;
-                    PH_SERVICE_CHANGE serviceChange;
-
-                    // The service has been "modified".
-
-                    serviceModifiedData.ServiceItem = serviceItem;
-                    memset(&serviceModifiedData.OldService, 0, sizeof(PH_SERVICE_ITEM));
-                    serviceModifiedData.OldService.Type = serviceItem->Type;
-                    serviceModifiedData.OldService.State = serviceItem->State;
-                    serviceModifiedData.OldService.ControlsAccepted = serviceItem->ControlsAccepted;
-                    serviceModifiedData.OldService.ProcessId = serviceItem->ProcessId;
-
-                    // Update the service item.
-                    serviceItem->Type = serviceEntry->ServiceStatusProcess.dwServiceType;
-                    serviceItem->State = serviceEntry->ServiceStatusProcess.dwCurrentState;
-                    serviceItem->ControlsAccepted = serviceEntry->ServiceStatusProcess.dwControlsAccepted;
-                    serviceItem->Win32ExitCode = serviceEntry->ServiceStatusProcess.dwWin32ExitCode;
-                    serviceItem->ServiceSpecificExitCode = serviceEntry->ServiceStatusProcess.dwServiceSpecificExitCode;
-                    serviceItem->ProcessId = UlongToHandle(serviceEntry->ServiceStatusProcess.dwProcessId);
-
-                    if (PH_IS_REAL_PROCESS_ID(serviceItem->ProcessId))
-                        PhPrintUInt32(serviceItem->ProcessIdString, HandleToUlong(serviceItem->ProcessId));
-                    else
-                        serviceItem->ProcessIdString[0] = UNICODE_NULL;
-
-                    // Add/remove the service from its process.
-
-                    serviceChange = PhGetServiceChange(&serviceModifiedData);
-
-                    if (
-                        (serviceChange == ServiceStarted && serviceItem->ProcessId) ||
-                        (serviceChange == ServiceStopped && serviceModifiedData.OldService.ProcessId)
-                        )
-                    {
-                        PPH_PROCESS_ITEM processItem;
-
-                        if (serviceChange == ServiceStarted)
-                            processItem = PhReferenceProcessItem(serviceItem->ProcessId);
-                        else
-                            processItem = PhReferenceProcessItem(serviceModifiedData.OldService.ProcessId);
-
-                        if (processItem)
-                        {
-                            if (serviceChange == ServiceStarted)
-                                PhAddProcessItemService(processItem, serviceItem);
-                            else
-                                PhRemoveProcessItemService(processItem, serviceItem);
-
-                            PhDereferenceObject(processItem);
-                        }
-                        else
-                        {
-                            if (serviceChange == ServiceStarted)
-                                serviceItem->PendingProcess = TRUE;
-                            else
-                                serviceItem->PendingProcess = FALSE;
-                        }
-                    }
-                    else if (
-                        serviceItem->State == SERVICE_RUNNING &&
-                        serviceItem->ProcessId != serviceModifiedData.OldService.ProcessId &&
-                        serviceItem->ProcessId
-                        )
-                    {
-                        PPH_PROCESS_ITEM processItem;
-
-                        // The service stopped and started, and the only change we have detected
-                        // is in the process ID. (wj32)
-
-                        if (processItem = PhReferenceProcessItem(serviceModifiedData.OldService.ProcessId))
-                        {
-                            PhRemoveProcessItemService(processItem, serviceItem);
-                            PhDereferenceObject(processItem);
-                        }
-
-                        if (processItem = PhReferenceProcessItem(serviceItem->ProcessId))
-                        {
-                            PhAddProcessItemService(processItem, serviceItem);
-                            PhDereferenceObject(processItem);
-                        }
-                        else
-                        {
-                            serviceItem->PendingProcess = TRUE;
-                        }
-                    }
-
-                    // Do a config update if necessary.
-                    if (serviceItem->NeedsConfigUpdate)
-                    {
-                        PhUpdateServiceItemConfig(serviceItem, FALSE);
-                        serviceItem->NeedsConfigUpdate = FALSE;
-                    }
-
-
-                    // Raise the service modified event.
-                    PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackServiceProviderModifiedEvent), &serviceModifiedData);
-                }
+                // Raise the service modified event.
+                PhInvokeCallback(PhGetGeneralCallback(GeneralCallbackServiceProviderModifiedEvent), &serviceModifiedData);
             }
         }
     }

@@ -110,6 +110,7 @@ PPH_STRING PhSharedEmptyString = NULL;
 // Threads
 
 static PH_FREE_LIST PhpBaseThreadContextFreeList;
+__declspec(thread) VOID (NTAPI *PhThreadDispatcherCleanup)(VOID) = NULL;
 #ifdef DEBUG
 ULONG PhDbgThreadDbgTlsIndex;
 RTL_STATIC_LIST_HEAD(PhDbgThreadListHead);
@@ -215,6 +216,9 @@ NTSTATUS PhpBaseThreadStart(
     status = context.StartAddress(context.Parameter);
 
     // De-initialization code
+
+    if (PhThreadDispatcherCleanup)
+        PhThreadDispatcherCleanup();
 
     if (result == S_OK || result == S_FALSE)
         CoUninitialize();

@@ -445,7 +445,7 @@ static VOID PhpClearProcessDisplayValues(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
     if (!Group->Text)
         return;
 
-    memset(Group->Header.TextCache, 0, sizeof(Group->Header.TextCache));
+    PhpClearTreeNewTextCache(&Group->Header.Node, 0);
     for (ULONG column = 0; column < PHPRTLC_MAXIMUM; column++)
         PhClearReference(&Group->Text[column]);
     for (ULONG i = 0; i < Group->Values->Count; i++)
@@ -472,6 +472,8 @@ static VOID PhpDestroyProcessDisplayGroup(_In_ PPHP_PROCESS_DISPLAY_GROUP Group)
         PhDereferenceObject(Group->Values);
         PhFree(Group->Text);
     }
+    if (Group->Header.Node.TextCache)
+        PhFree(Group->Header.Node.TextCache);
     PhFree(Group);
 }
 
@@ -604,8 +606,6 @@ static VOID PhpRebuildProcessDisplayGroups(VOID)
             group = PhAllocateZero(sizeof(PHP_PROCESS_DISPLAY_GROUP));
             PhInitializeTreeNewNode(&group->Header.Node);
             group->Header.Node.Expanded = FALSE;
-            group->Header.Node.TextCache = group->Header.TextCache;
-            group->Header.Node.TextCacheSize = PHPRTLC_MAXIMUM;
             group->Header.Children = PhCreateList(4);
             group->ApplicationKey = PhReferenceObject(application->ApplicationKey);
             group->ApplicationName = PhReferenceObject(application->ApplicationName);
@@ -847,7 +847,7 @@ static BOOLEAN PhpGetProcessDisplayGroupText(
     }
 
     Cell->Text = PhGetStringRef(*text);
-    Cell->Flags = TN_CACHE;
+    PhpCacheTreeNewText(Cell, PHPRTLC_DESCRIPTION + 1, PHPRTLC_MAXIMUM);
     return TRUE;
 }
 
@@ -1264,9 +1264,6 @@ PPH_PROCESS_NODE PhAddProcessNode(
     processNode->ProcessItem = ProcessItem;
     PhReferenceObject(ProcessItem);
 
-    processNode->Node.TextCache = processNode->TextCache;
-    processNode->Node.TextCacheSize = PHPRTLC_MAXIMUM;
-
     processNode->Children = PhCreateList(1);
 
     // Find this process' parent and add the process to it if we found it.
@@ -1496,6 +1493,8 @@ VOID PhpRemoveProcessNode(
 
     PhDereferenceObject(ProcessNode->ProcessItem);
 
+    if (ProcessNode->Node.TextCache)
+        PhFree(ProcessNode->Node.TextCache);
     PhFree(ProcessNode);
 
     TreeNew_NodesStructured(ProcessTreeListHandle);
@@ -1505,7 +1504,7 @@ VOID PhUpdateProcessNode(
     _In_ PPH_PROCESS_NODE ProcessNode
     )
 {
-    memset(ProcessNode->TextCache, 0, sizeof(PH_STRINGREF) * PHPRTLC_MAXIMUM);
+    PhpClearTreeNewTextCache(&ProcessNode->Node, 0);
 
     PhClearReference(&ProcessNode->TooltipText);
 
@@ -1620,7 +1619,7 @@ VOID PhTickProcessNodes(
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
         // The name and PID never change, so we don't invalidate that.
-        memset(&node->TextCache[2], 0, sizeof(PH_STRINGREF) * (PHPRTLC_MAXIMUM - 2));
+        PhpClearTreeNewTextCache(&node->Node, 2);
         node->ValidMask &= PHPN_OSCONTEXT | PHPN_IMAGE | PHPN_DPIAWARENESS | PHPN_APPID | PHPN_DESKTOPINFO | PHPN_CODEPAGE | PHPN_GRANTEDACCESS; // Items that always remain valid
 
         // The DPI awareness defaults to unaware if not set or declared in the manifest in which case
@@ -5876,7 +5875,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
                 return FALSE;
             }
 
-            getCellText->Flags = TN_CACHE;
+            PhpCacheTreeNewText(getCellText, PHPRTLC_DESCRIPTION + 1, PHPRTLC_MAXIMUM);
         }
         return TRUE;
     case TreeNewGetNodeColor:
@@ -7218,7 +7217,7 @@ VOID PhInvalidateAllProcessNodes(
     {
         PPH_PROCESS_NODE node = ProcessNodeList->Items[i];
 
-        memset(node->TextCache, 0, sizeof(PH_STRINGREF) * PHPRTLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&node->Node, 0);
         PhInvalidateTreeNewNode(&node->Node, TN_CACHE_COLOR);
         node->ValidMask = 0;
 
@@ -7235,7 +7234,7 @@ VOID PhInvalidateAllProcessNodes(
 
             if (!group->Text)
                 continue;
-            memset(group->Header.TextCache, 0, sizeof(group->Header.TextCache));
+            PhpClearTreeNewTextCache(&group->Header.Node, 0);
             // The label and service list are rebuilt together when membership changes.
             for (ULONG column = 1; column < PHPRTLC_MAXIMUM; column++)
             {

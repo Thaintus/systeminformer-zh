@@ -80,6 +80,7 @@ typedef struct _PH_SERVICE_ITEM
             BOOLEAN NotifySpare : 6;
         };
     };
+    BOOLEAN PresentInSnapshot; // provider thread only
 // begin_phapppub
 } PH_SERVICE_ITEM, *PPH_SERVICE_ITEM;
 // end_phapppub

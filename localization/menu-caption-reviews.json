@@ -50,7 +50,7 @@
     "dependencies": {}
   },
   "SystemInformer/appsup.c": {
-    "sha256": "ce12d33f289cb1a6d26493677795d02c9fb7152c02491378f3c4f9e65a43d151",
+    "sha256": "80c4dcb864233474a2710ee4273512494964f00eb7ca0a18254406628f80261d",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -102,7 +102,7 @@
     "dependencies": {}
   },
   "SystemInformer/findobj.c": {
-    "sha256": "fdf0e2996253a2c6dafd2fe44e30c5e9f03fb8cef5f4d1fb29b82c7b44f2ad86",
+    "sha256": "c66012c8eb6eeb3cffcd93398b9215a91c26692fb565378809fd2b0d42d4eeca",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -919,7 +919,7 @@
     "dependencies": {}
   },
   "SystemInformer/memsrcht.c": {
-    "sha256": "547b4c7757977a935a514746ed1585a58a4f8713f39e8c16659e98c9f32dc263",
+    "sha256": "302933cf3ef2a41a390245b18fe4c2e11dd3a7151e49dc744c05987d38df943e",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1670,7 +1670,7 @@
     "dependencies": {}
   },
   "SystemInformer/procprp.c": {
-    "sha256": "656ee64c9e443c2a0eb09b1005c0a4ab7896cd815095d058ec01d314d1708f72",
+    "sha256": "3b1e0cb4f5ca54772892383eb24e3cc3f2affd2dedbad97bc228e2c82614c4a4",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2244,7 +2244,7 @@
     "dependencies": {}
   },
   "SystemInformer/prpgthrd.c": {
-    "sha256": "15c680cb59abee57e71e73768f2ed629d81d1a844e38389811a30eec498f1009",
+    "sha256": "bbdf7ebef4db41c3325138ee3f0b3b1f2740025694fc5949d4c2a011acaf71a9",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2607,7 +2607,7 @@
     "reason": "The localized shadow stack command is gated on query status. Both the context menu and option 7 dispatch PH_THREAD_STACK_MENUITEM_SHADOWSTACK. Option 8 retains the selected frame check and dispatches the registers action."
   },
   "SystemInformer/thrdstks.c": {
-    "sha256": "a1271d05d13cc7c0ce36643eade1e9e80173c2bfd1f6e7894b55551634c97b3a",
+    "sha256": "12f14b1955854100c214fe49bea2128d94a2d76f8b7ecb6b01049caa3c89910e",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2759,7 +2759,7 @@
     "dependencies": {}
   },
   "SystemInformer/usrlist.c": {
-    "sha256": "fffec97a1882a3df8da2e0184077c206aa48c6358fc5cd2d65e1262b00d335d6",
+    "sha256": "d02d3a378e236973dcbd9c537bc522a46eeb2417504f5c0c09bb2de68856f353",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3386,7 +3386,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/objmgr.c": {
-    "sha256": "c471523e82150001b0bd4f0f0d2c949ba6f868cb03b532b776abc38026d92549",
+    "sha256": "ed252f79d05f1479c5d0c20c98cb90eae21233b2f229d9434071feb9a91ce5b9",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -3476,7 +3476,7 @@
     "dependencies": {}
   },
   "plugins/ExtendedTools/objprp.c": {
-    "sha256": "ab24daa1dacf792281bfbaa6fe9d8f92e646d7228ce39ccacaa34ec959feefde",
+    "sha256": "3557105fb625621b2d90cb7c280c5a7aaf2c83ade3542a845926f4f901040d2f",
     "producers": [
       [
         "PhCreateEMenuItem",

@@ -5,6 +5,13 @@
 #include <procprv.h>
 #include <proctree.h>
 #include <srvprv.h>
+#include <thrdprv.h>
+#include <modprv.h>
+#include <hndlprv.h>
+#include <kphuser.h>
+#include <memprv.h>
+#include <memlist.h>
+#include <strsrch.h>
 #include <netprv.h>
 #include <netlist.h>
 #include <miniinfo.h>
@@ -729,6 +736,328 @@ static VOID NetworkEndpointTests(VOID)
     }
 }
 
+static ULONG FilterFrees;
+static LONG PendingFilter;
+static VOID FreeFilter(PVOID Entry) { FilterFrees++; PhFree(Entry); }
+
+#define PhInitializeTreeNewFilterSupport TestInitFilters
+#define PhDeleteTreeNewFilterSupport TestDeleteFilters
+#define PhAddTreeNewFilter TestAddFilter
+#define PhRemoveTreeNewFilter TestRemoveFilter
+#define PhApplyTreeNewFiltersToNode TestFilterNode
+#define PhApplyTreeNewFilters TestApplyFilters
+#define PhFree FreeFilter
+#include "filters.inc"
+#undef PhFree
+#define PhSetTimer(Window, Id, Interval, Procedure) ((VOID)0)
+#define PhKillTimer(Window, Id) ((Id) == PH_MEMSTRINGS_FILTER_TIMER && InterlockedExchange(&PendingFilter, FALSE))
+#define PhEmCallObjectOperation(Type, Object, Operation) ((VOID)0)
+#include "refresh.inc"
+#undef PhEmCallObjectOperation
+#undef PhSetTimer
+#undef PhKillTimer
+
+static VOID SnapshotLookupTests(VOID)
+{
+    PH_THREAD_PROVIDER threads = { 0 };
+    PH_THREAD_ITEM thread = { 0 }, *pt = &thread;
+    SYSTEM_THREAD_INFORMATION rows[2] = { 0 };
+    PH_MODULE_PROVIDER modules = { 0 };
+    PH_MODULE_ITEM module = { 0 }, *pm = &module;
+    PH_MODULE_INFO info = { 0 };
+    PH_ARRAY snapshot;
+    PH_SERVICE_ITEM service = { 0 }, *ps = &service;
+    ENUM_SERVICE_STATUS_PROCESS entry = { 0 };
+    PH_HANDLE_PROVIDER handles = { 0 };
+    PH_HANDLE_ITEM handle = { 0 };
+    SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX value = { 0 };
+
+    threads.ProcessId = UlongToHandle(40);
+    threads.ThreadHashtable = PhCreateHashtable(sizeof(pt), PhpThreadHashtableEqualFunction, PhpThreadHashtableHashFunction, 2);
+    thread.ThreadId = rows[0].ClientId.UniqueThread = UlongToHandle(88);
+    thread.CreateTime.QuadPart = 12;
+    rows[0].CreateTime.QuadPart = 13;
+    rows[1].ClientId.UniqueThread = UlongToHandle(92);
+    PhAddEntryHashtable(threads.ThreadHashtable, &pt);
+    PhpMarkSnapshotThreads(&threads, rows, 2);
+    CHECK(!thread.PresentInSnapshot && !PhpLookupThreadItem(&threads, rows[1].ClientId.UniqueThread));
+    rows[0].CreateTime.QuadPart = 12;
+    PhpMarkSnapshotThreads(&threads, rows, 2);
+    CHECK(thread.PresentInSnapshot);
+    thread.PresentInSnapshot = FALSE;
+    rows[0].CreateTime.QuadPart = 0;
+    PhpMarkSnapshotThreads(&threads, rows, 1);
+    CHECK(thread.PresentInSnapshot);
+    thread.PresentInSnapshot = FALSE;
+    threads.ProcessId = SYSTEM_IDLE_PROCESS_ID;
+    rows[0].CreateTime.QuadPart = 14;
+    PhpMarkSnapshotThreads(&threads, rows, 1);
+    CHECK(thread.PresentInSnapshot);
+    PhDereferenceObject(threads.ThreadHashtable);
+
+    modules.ModuleHashtable = PhCreateHashtable(sizeof(pm), PhpModuleHashtableEqualFunction, PhpModuleHashtableHashFunction, 2);
+    module.BaseAddress = info.BaseAddress = &module;
+    module.FileName = info.FileName = PhCreateString(L"bin\\Module.dll");
+    info.Name = PhCreateString(L"Module.dll");
+    PhAddEntryHashtable(modules.ModuleHashtable, &pm);
+    PhInitializeArray(&snapshot, sizeof(info), 1);
+    CHECK(PhpEnumModulesCallback(&info, &snapshot));
+    info.EnclaveBaseAddress = &info;
+    CHECK(PhpEnumModulesCallback(&info, &snapshot));
+    CHECK(snapshot.Count == 2 && PhGetObjectRefCount(info.FileName) == 3);
+    CHECK(PhpLookupModuleItem(&modules, PhItemArray(&snapshot, 0)) == &module);
+    CHECK(!PhpLookupModuleItem(&modules, PhItemArray(&snapshot, 1)));
+    info.EnclaveBaseAddress = NULL;
+    info.FileName = PhCreateString(L"bin\\module.dll");
+    CHECK(!PhpLookupModuleItem(&modules, &info));
+    PhDereferenceObject(info.FileName);
+    for (ULONG i = 0; i < snapshot.Count; i++)
+    {
+        PPH_MODULE_INFO row = PhItemArray(&snapshot, i);
+        PhDereferenceObject(row->Name);
+        PhDereferenceObject(row->FileName);
+    }
+    PhDeleteArray(&snapshot);
+    CHECK(PhGetObjectRefCount(info.Name) == 1 && PhGetObjectRefCount(module.FileName) == 1);
+    PhDereferenceObject(info.Name);
+    PhDereferenceObject(module.FileName);
+    PhDereferenceObject(modules.ModuleHashtable);
+
+    PhServiceHashtable = PhCreateHashtable(sizeof(ps), PhpServiceHashtableEqualFunction, PhpServiceHashtableHashFunction, 2);
+    PhInitializeStringRef(&service.Key, L"DemoSvc");
+    PhAddEntryHashtable(PhServiceHashtable, &ps);
+    entry.lpServiceName = L"dEMOsVC";
+    CHECK(PhpLookupServiceEntry(&entry) == &service);
+    entry.lpServiceName = L"DemoSvc2";
+    CHECK(!PhpLookupServiceEntry(&entry));
+    PhClearReference(&PhServiceHashtable);
+
+    handles.HandleHashSetSize = 2;
+    handles.HandleHashSet = PhCreateHashSet(handles.HandleHashSetSize);
+    handle.Handle = value.HandleValue = UlongToHandle(4);
+    handle.ProcessId = value.UniqueProcessId = UlongToHandle(40);
+    handle.TypeIndex = value.ObjectTypeIndex = 2;
+    handle.GrantedAccess = value.GrantedAccess = 7;
+    PhpAddHandleItem(&handles, &handle);
+    CHECK(PhpLookupHandleItem(&handles, value.HandleValue) == &handle);
+    CHECK(!PhpLookupHandleItem(&handles, UlongToHandle(12)));
+    CHECK(PhpMatchesHandleSnapshot(&handle, &value));
+    value.GrantedAccess++;
+    CHECK(!PhpMatchesHandleSnapshot(&handle, &value));
+    value.GrantedAccess--;
+    handle.Object = value.Object = &handle;
+    CHECK(PhpMatchesHandleSnapshot(&handle, &value));
+    value.Object = &value;
+    CHECK(!PhpMatchesHandleSnapshot(&handle, &value));
+    value.Object = NULL;
+    CHECK(!PhpMatchesHandleSnapshot(&handle, &value));
+    value.Object = handle.Object;
+    value.GrantedAccess++;
+    CHECK(!PhpMatchesHandleSnapshot(&handle, &value));
+    value.GrantedAccess--;
+    value.ObjectTypeIndex++;
+    CHECK(!PhpMatchesHandleSnapshot(&handle, &value));
+    value.ObjectTypeIndex--;
+    value.UniqueProcessId = UlongToHandle(44);
+    CHECK(!PhpMatchesHandleSnapshot(&handle, &value));
+    value.UniqueProcessId = handle.ProcessId;
+    value.HandleAttributes++;
+    CHECK(PhpMatchesHandleSnapshot(&handle, &value));
+    PhFree(handles.HandleHashSet);
+}
+
+static BOOLEAN NTAPI OddRow(PPH_TREENEW_NODE Node, PVOID Context)
+{
+    return ((PPH_MEMSTRINGS_NODE)Node)->Index & 1;
+}
+
+static VOID MemoryRowTests(VOID)
+{
+    PPH_MEMORY_NODE memory = PhAllocateZero(sizeof(PH_MEMORY_NODE));
+    PPH_STRING formatted = PhCreateString(L"15");
+    PH_TREENEW_GET_CELL_TEXT cell = { 0 };
+
+    memory->MemoryItem = PhCreateAlloc(sizeof(PH_MEMORY_ITEM));
+    memory->OriginalPagesText = PhReferenceObject(formatted);
+    cell.Node = &memory->Node;
+    cell.Text = formatted->sr;
+    PhpCacheTreeNewText(&cell, PHMMTLC_MODIFIED_PAGES + 1, PHMMTLC_MAXIMUM);
+    CHECK(cell.Node->TextCacheSize == PHMMTLC_MODIFIED_PAGES + 1);
+    cell.Node->TextCache[0] = cell.Text;
+    cell.Id = PHMMTLC_PRIORITY;
+    PhpCacheTreeNewText(&cell, PHMMTLC_MODIFIED_PAGES + 1, PHMMTLC_MAXIMUM);
+    CHECK(cell.Node->TextCacheSize == PHMMTLC_MAXIMUM);
+    CHECK(cell.Node->TextCache[0].Buffer == formatted->Buffer && !cell.Node->TextCache[cell.Id].Buffer);
+    PhpDestroyMemoryNode(memory);
+    CHECK(PhGetObjectRefCount(formatted) == 1);
+    PhDereferenceObject(formatted);
+}
+
+// Thirteen non-overlapping synthetic regions, no live process or UI.
+static LONG RegionReads[13];
+static ULONG WorkerAttempts, FailMask, SearchCompletions;
+
+static NTSTATUS TestQueryRegion(PVOID Address, PMEMORY_BASIC_INFORMATION Region)
+{
+    if ((ULONG_PTR)Address >= sizeof(RegionReads))
+        return STATUS_NO_MORE_ENTRIES;
+
+    memset(Region, 0, sizeof(*Region));
+    Region->BaseAddress = Address;
+    Region->RegionSize = sizeof(LONG);
+    Region->State = MEM_COMMIT;
+    Region->Type = MEM_PRIVATE;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS TestReadRegion(PVOID Address, PVOID Buffer, SIZE_T Length, PSIZE_T Read)
+{
+    if ((ULONG_PTR)Address >= sizeof(RegionReads) || Length != sizeof(LONG))
+        return STATUS_INVALID_PARAMETER;
+    InterlockedIncrement(&RegionReads[(ULONG_PTR)Address / sizeof(LONG)]);
+    memset(Buffer, 0, Length);
+    *Read = Length;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS TestStartWorker(PHANDLE Thread, PUSER_THREAD_START_ROUTINE Start, PVOID Context)
+{
+    if ((1u << WorkerAttempts++) & FailMask)
+        return STATUS_INSUFFICIENT_RESOURCES;
+    return PhCreateThreadEx(Thread, Start, Context);
+}
+
+#define NtQueryVirtualMemory(Handle, Address, Class, Info, Length, Return) TestQueryRegion(Address, Info)
+#define PhReadVirtualMemory(Handle, Address, Buffer, Length, Read) TestReadRegion(Address, Buffer, Length, Read)
+#define PhCreateThreadEx TestStartWorker
+#define PostMessageW(Window, Message, W, L) (SearchCompletions++)
+#include "workers.inc"
+#undef PostMessageW
+#undef PhCreateThreadEx
+#undef PhReadVirtualMemory
+#undef NtQueryVirtualMemory
+
+static VOID StringWorkerTests(VOID)
+{
+    PH_MEMSTRINGS_CONTEXT context = { 0 };
+    const ULONG failures[] = { 0, 5, ULONG_MAX, 0 };
+
+    context.Settings.Private = TRUE;
+    context.Settings.MinimumLength = 10;
+    for (ULONG i = 0; i < RTL_NUMBER_OF(failures); i++)
+    {
+        memset(RegionReads, 0, sizeof(RegionReads));
+        WorkerAttempts = SearchCompletions = 0;
+        FailMask = failures[i];
+        context.ThreadCount = i == 3 ? 1 : 4;
+        CHECK(NT_SUCCESS(PhpMemorySearchStringsThread(&context)));
+        CHECK(SearchCompletions == 1 && WorkerAttempts == context.ThreadCount - 1);
+        for (ULONG j = 0; j < RTL_NUMBER_OF(RegionReads); j++)
+            CHECK(RegionReads[j] == 1);
+    }
+}
+
+static VOID StringViewTests(VOID)
+{
+    PH_MEMSTRINGS_CONTEXT source = { 0 }, copy = { 0 }, other = { 0 };
+    PH_MEMSTRINGS_SEARCH_CONTEXT worker = { 0 };
+    PH_STRINGREF text = PH_STRINGREF_INIT(L"Sample \x8fde\x63a5");
+    PPH_MEMSTRINGS_NODE first, clone;
+    PPH_TN_FILTER_ENTRY filter;
+    PPH_STRING formatted = PhCreateString(L"1");
+    ULONG structures = StructureCalls;
+
+    worker.TreeContext = &source;
+    source.SearchResults = PhCreateList(1);
+    source.NodeList = PhCreateList(1);
+    source.StringArenaList = PhCreateList(1);
+    PhInitializeTreeNewFilterSupport(&source.FilterSupport, NULL, source.NodeList);
+    filter = PhAddTreeNewFilter(&source.FilterSupport, OddRow, NULL);
+    PhAddTreeNewFilter(&source.FilterSupport, OddRow, NULL);
+    PhRemoveTreeNewFilter(&source.FilterSupport, filter);
+    CHECK(FilterFrees == 1);
+    PhpAddPendingMemoryStringsNodes(&source);
+    CHECK(StructureCalls == structures);
+    for (ULONG i = 0; i < 2; i++)
+    {
+        for (ULONG j = 0; j < 300; j++)
+            worker.LocalBatch[worker.LocalBatchCount++] = PhpAllocateStringNode(&worker, &text);
+        PhpFlushLocalStringsBatch(&worker);
+        PhpAddPendingMemoryStringsNodes(&source);
+        CHECK(!source.SearchResults->Count && !source.NeedsSort);
+    }
+    CHECK(source.NodeList->Count == 600 && StructureCalls == structures + 2);
+    CHECK(worker.StringBufferCapacity == 64 * 1024 && source.SlabHead->Next);
+    first = source.NodeList->Items[0];
+    first->Node.Selected = TRUE;
+    first->Address = &source;
+    first->IndexText = PhReferenceObject(formatted);
+    source.NeedsSort = TRUE;
+    source.TreeNewSortOrder = DescendingSortOrder;
+    PhpSortMemoryStrings(&source);
+    // Copy immediately after typing, while the visible rows still reflect the old filter.
+    ((PPH_MEMSTRINGS_NODE)source.NodeList->Items[0])->Node.Visible = TRUE; // even index
+    PendingFilter = TRUE;
+    PhpCopyFilteredMemoryStringsNodes(&source, &copy);
+    CHECK(!PendingFilter && StructureCalls == structures + 3);
+    CHECK(copy.NodeList->Count == 300 && copy.NeedsSort);
+    CHECK(((PPH_MEMSTRINGS_NODE)copy.NodeList->Items[0])->Index == 599);
+    copy.TreeNewSortOrder = AscendingSortOrder;
+    PhpSortMemoryStrings(&copy);
+    clone = copy.NodeList->Items[0];
+    CHECK(!copy.NeedsSort && clone != first && clone->Index == 1 && clone->Address == &source);
+    CHECK(!clone->Node.Selected && !clone->IndexText && clone->StringRef.Buffer != first->StringRef.Buffer);
+
+    // Close a second filtered view first. Neither window can own the other's storage.
+    PhpCopyFilteredMemoryStringsNodes(&source, &other);
+    CHECK(StructureCalls == structures + 3 && other.NodeList->Count == 300);
+    PhpClearMemoryStringsNodeList(other.NodeList);
+    PhpFreeMemoryStringsStorage(&other);
+    PhDereferenceObject(other.NodeList);
+    CHECK(PhEqualStringRef(&first->StringRef, &text, FALSE) && PhGetObjectRefCount(formatted) == 2);
+
+    {
+        static WCHAR buffer[8192];
+        PH_STRINGREF large = { sizeof(buffer), buffer };
+
+        buffer[RTL_NUMBER_OF(buffer) - 1] = L'X';
+        for (ULONG i = 0; i < 8; i++)
+        {
+            PPH_MEMSTRINGS_NODE node = PhpAllocateStringNode(&worker, &large);
+
+            CHECK(PhEqualStringRef(&node->StringRef, &large, FALSE) && !node->StringRef.Buffer[RTL_NUMBER_OF(buffer)]);
+        }
+        CHECK(worker.StringBufferCapacity == 128 * 1024 && source.StringArenaList->Count == 2);
+        CHECK(PhEqualStringRef(&first->StringRef, &text, FALSE));
+    }
+
+    PhpClearMemoryStringsNodeList(source.NodeList);
+    PhpFreeMemoryStringsStorage(&source);
+    CHECK(!source.SlabHead && !source.StringArenaList && PhGetObjectRefCount(formatted) == 1);
+    for (ULONG i = 0; i < copy.NodeList->Count; i++)
+    {
+        clone = copy.NodeList->Items[i];
+        CHECK(clone->Index == 2 * i + 1 && PhEqualStringRef(&clone->StringRef, &text, FALSE));
+        CHECK(!clone->StringRef.Buffer[text.Length / sizeof(WCHAR)]);
+    }
+    PhDeleteTreeNewFilterSupport(&source.FilterSupport);
+    PhDeleteTreeNewFilterSupport(&source.FilterSupport);
+    CHECK(FilterFrees == 2);
+    PhpClearMemoryStringsNodeList(copy.NodeList);
+    PhpFreeMemoryStringsStorage(&copy);
+    PhDereferenceObject(formatted);
+    PhDereferenceObject(source.SearchResults);
+    PhDereferenceObject(source.NodeList);
+    PhDereferenceObject(copy.NodeList);
+}
+
+#undef PhInitializeTreeNewFilterSupport
+#undef PhDeleteTreeNewFilterSupport
+#undef PhAddTreeNewFilter
+#undef PhRemoveTreeNewFilter
+#undef PhApplyTreeNewFiltersToNode
+#undef PhApplyTreeNewFilters
+
 static VOID ConnectionSnapshotTests(VOID)
 {
     PH_NETWORK_ITEM item = { 0 };
@@ -1211,6 +1540,7 @@ int __cdecl main(VOID)
     CHECK(!PhpFindApplicationInstall(path));
     PhDereferenceObject(path);
     HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests();
+    SnapshotLookupTests(); MemoryRowTests(); StringWorkerTests(); StringViewTests();
     ProviderLifetimeTests(); NetworkEndpointTests(); ConnectionSnapshotTests(); SampleCacheTests();
     TcpColumnTests(); GeoCacheTests(); EnergySampleTests(); TelemetryTests(); GpuCounterTests();
     ThreadSnapshotTests(); PolicySnapshotTests(); MonitoringFaultTests(); MiniTotalRankingTests();

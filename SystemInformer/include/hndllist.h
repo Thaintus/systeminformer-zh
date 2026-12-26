@@ -66,8 +66,6 @@ typedef struct _PH_HANDLE_NODE
     PPH_HANDLE_ITEM HandleItem;
 // end_phapppub
 
-    PH_STRINGREF TextCache[PHHNTLC_MAXIMUM];
-
     PPH_STRING DisplayBestObjectName;
     PPH_STRING GrantedAccessSymbolicText;
     WCHAR FileShareAccessText[4];

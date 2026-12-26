@@ -1185,7 +1185,6 @@ INT_PTR CALLBACK PhpUserListDlgProc(
             context->SearchWindowHandle = GetDlgItem(hwndDlg, IDC_FILTER);
 
             PhSetApplicationWindowIcon(hwndDlg);
-            PhRegisterDialog(hwndDlg);
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchWindowHandle,

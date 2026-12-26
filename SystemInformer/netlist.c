@@ -318,10 +318,6 @@ PPH_NETWORK_NODE PhAddNetworkNode(
     networkNode->NetworkItem = NetworkItem;
     networkNode->UniqueId = ++NextUniqueId; // used to stabilize sorting
 
-    memset(networkNode->TextCache, 0, sizeof(PH_STRINGREF) * PHNETLC_MAXIMUM);
-    networkNode->Node.TextCache = networkNode->TextCache;
-    networkNode->Node.TextCacheSize = PHNETLC_MAXIMUM;
-
     PhpUpdateNetworkItemProcessName(NetworkItem, networkNode);
     PhpUpdateNetworkItemProcessId(NetworkItem, networkNode);
 
@@ -403,6 +399,8 @@ VOID PhpRemoveNetworkNode(
 
     PhDereferenceObject(NetworkNode->NetworkItem);
 
+    if (NetworkNode->Node.TextCache)
+        PhFree(NetworkNode->Node.TextCache);
     PhFree(NetworkNode);
 
     TreeNew_NodesStructured(NetworkTreeListHandle);
@@ -412,7 +410,7 @@ VOID PhUpdateNetworkNode(
     _In_ PPH_NETWORK_NODE NetworkNode
     )
 {
-    memset(NetworkNode->TextCache, 0, sizeof(PH_STRINGREF) * PHNETLC_MAXIMUM);
+    PhpClearTreeNewTextCache(&NetworkNode->Node, 0);
     PhClearReference(&NetworkNode->TooltipText);
 
     PhInvalidateTreeNewNode(&NetworkNode->Node, TN_CACHE_ICON);
@@ -845,7 +843,7 @@ BOOLEAN NTAPI PhpNetworkTreeNewCallback(
                 return FALSE;
             }
 
-            getCellText->Flags = TN_CACHE;
+            PhpCacheTreeNewText(getCellText, PHNETLC_OWNER + 1, PHNETLC_MAXIMUM);
         }
         return TRUE;
     case TreeNewGetNodeIcon:
@@ -1171,7 +1169,7 @@ VOID PhInvalidateAllNetworkNodes(
     {
         PPH_NETWORK_NODE node = NetworkNodeList->Items[i];
 
-        memset(node->TextCache, 0, sizeof(PH_STRINGREF) * PHNETLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&node->Node, 0);
         PhInvalidateTreeNewNode(&node->Node, TN_CACHE_COLOR);
     }
 
@@ -1190,7 +1188,7 @@ VOID PhInvalidateAllNetworkNodesHostnames(
 
         node->NetworkItem->InvalidateHostname = TRUE;
 
-        memset(node->TextCache, 0, sizeof(PH_STRINGREF) * PHNETLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&node->Node, 0);
         PhInvalidateTreeNewNode(&node->Node, TN_CACHE_COLOR);
     }
 

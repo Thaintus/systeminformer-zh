@@ -719,7 +719,7 @@ VOID PhInvalidateAllThreadNodes(
     {
         PPH_THREAD_NODE node = ThreadsContext->ListContext.NodeList->Items[i];
 
-        memset(node->TextCache, 0, sizeof(PH_STRINGREF) * PH_THREAD_TREELIST_COLUMN_MAXIMUM);
+        PhpClearTreeNewTextCache(&node->Node, 0);
         PhInvalidateTreeNewNode(&node->Node, TN_CACHE_COLOR);
         node->ValidMask = 0;
     }

@@ -106,8 +106,6 @@ typedef struct _PH_THREAD_NODE
     PPH_THREAD_ITEM ThreadItem;
 // end_phapppub
 
-    PH_STRINGREF TextCache[PH_THREAD_TREELIST_COLUMN_MAXIMUM];
-
     ULONG ValidMask;
 
     HANDLE ThreadContextHandle;

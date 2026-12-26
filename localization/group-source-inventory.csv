@@ -20,16 +20,16 @@ plugins/ExtendedTools/main.c,821,PhAddListViewGroup,localized-heading,"PhLocaliz
 plugins/ExtendedTools/main.c,842,PhAddListViewGroup,technical-heading,"L""NPU""","Reviewed register/architecture, PE resource/metadata field, signature or numeric/debug-type heading; keep its technical spelling."
 plugins/ExtendedTools/main.c,855,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""GPU adapter"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 plugins/ExtendedTools/npudetails.c,282,PhAddListViewGroup,raw-device-description,PhGetString(gpuAdapter->Description),Header is the driver-supplied adapter Description; do not translate device data.
-plugins/ExtendedTools/objprp.c,305,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Driver information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,367,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Device information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,451,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Window Station information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,489,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Desktop information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,537,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Type information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,586,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Type access information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,651,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Session information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,2374,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Basic information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,2375,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""References"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
-plugins/ExtendedTools/objprp.c,2376,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Quota charges"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,311,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Driver information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,373,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Device information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,457,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Window Station information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,495,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Desktop information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,543,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Type information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,592,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Type access information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,657,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Session information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,2380,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Basic information"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,2381,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""References"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
+plugins/ExtendedTools/objprp.c,2382,PhAddListViewGroup,localized-heading,"PhLocalizeString(L""Quota charges"")",Own UI heading/format uses the catalog; IDs and order stay numeric.
 plugins/ExtendedTools/smbios.c,82,PhAddListViewGroup,reviewed-smbios-heading,Name,ET_SMBIOS_GROUP/EtAddSMBIOSGroup fixed names and formats are reviewed in smbios-inventory.csv; source data/IDs remain raw.
 plugins/HardwareDevices/deviceprops.c,101,PhAddListViewGroup,raw-device-description,"PhLocalizeString(L""General"")","Header is PhDevicePropertyName from the actual device interface, not an application label."
 plugins/HardwareDevices/deviceprops.c,102,PhAddListViewGroup,raw-device-description,"PhLocalizeString(L""Class"")","Header is PhDevicePropertyName from the actual device interface, not an application label."

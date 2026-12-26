@@ -233,10 +233,6 @@ PPH_HANDLE_NODE PhAddHandleNode(
     handleNode->DisplayBestObjectName = PhReferenceHandleItemNameForDisplay(HandleItem);
     handleNode->Handle = HandleItem->Handle;
 
-    memset(handleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHHNTLC_MAXIMUM);
-    handleNode->Node.TextCache = handleNode->TextCache;
-    handleNode->Node.TextCacheSize = PHHNTLC_MAXIMUM;
-
     PhAddEntryHashtable(Context->NodeHashtable, &handleNode);
     PhAddItemList(Context->NodeList, handleNode);
 
@@ -313,6 +309,8 @@ VOID PhpDestroyHandleNode(
     PhClearReference(&HandleNode->DisplayBestObjectName);
     PhDereferenceObject(HandleNode->HandleItem);
 
+    if (HandleNode->Node.TextCache)
+        PhFree(HandleNode->Node.TextCache);
     PhFree(HandleNode);
 }
 
@@ -340,7 +338,7 @@ VOID PhUpdateHandleNode(
 {
     PhMoveReference(&HandleNode->DisplayBestObjectName,
         PhReferenceHandleItemNameForDisplay(HandleNode->HandleItem));
-    memset(HandleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHHNTLC_MAXIMUM);
+    PhpClearTreeNewTextCache(&HandleNode->Node, 0);
 
     PhClearReference(&HandleNode->GrantedAccessSymbolicText);
     PhClearReference(&HandleNode->HandleValue);
@@ -744,7 +742,7 @@ BOOLEAN NTAPI PhpHandleTreeNewCallback(
                 return FALSE;
             }
 
-            getCellText->Flags = TN_CACHE;
+            PhpCacheTreeNewText(getCellText, PHHNTLC_GRANTEDACCESSSYMBOLIC + 1, PHHNTLC_MAXIMUM);
         }
         return TRUE;
     case TreeNewGetNodeColor:

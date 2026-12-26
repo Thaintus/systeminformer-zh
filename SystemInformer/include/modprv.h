@@ -46,6 +46,9 @@ typedef struct _PH_MODULE_ITEM
         };
     };
 
+// end_phapppub
+    BOOLEAN PresentInSnapshot; // provider thread only
+// begin_phapppub
     LONG JustProcessed;
     LONG QueryPending;
 
@@ -114,18 +117,6 @@ PPH_MODULE_PROVIDER PhCreateModuleProvider(
 
 PPH_MODULE_ITEM PhCreateModuleItem(
     VOID
-    );
-
-PPH_MODULE_ITEM PhReferenceModuleItemEx(
-    _In_ PPH_MODULE_PROVIDER ModuleProvider,
-    _In_ PVOID BaseAddress,
-    _In_opt_ PVOID EnclaveBaseAddress,
-    _In_opt_ PPH_STRING FileName
-    );
-
-PPH_MODULE_ITEM PhReferenceModuleItem(
-    _In_ PPH_MODULE_PROVIDER ModuleProvider,
-    _In_ PVOID BaseAddress
     );
 
 VOID PhDereferenceAllModuleItems(

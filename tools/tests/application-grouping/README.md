@@ -10,4 +10,6 @@ Shared-host cases cover fallback display grouping by normalized absolute image p
 
 The telemetry checks cover exact and wildcard endpoint matching, endpoint reuse, provider and UI list lifetimes, first and idle samples, GPU text buffer reuse, TCP setting changes, GeoIP cache cleanup, peak and energy values, and thread ID reuse on both borrowed and copied snapshots.
 
+Snapshot tests exercise thread ID reuse, module identity, service name matching, and handle reuse with and without object addresses. Memory rows check cache growth and the release of original-page counts. The string search runs with synthetic regions, real worker threads and simulated creation failures to verify that each region is covered exactly once. Synthetic string rows check batch publication, arena growth, index ordering, copying before a pending filter runs, both close orders of filtered views, and filter ownership.
+
 The fixture never launches System Informer, enumerates real desktop windows, opens a real trace session, writes the clipboard, changes settings or controls any real process. Passing checks prove the exercised source behavior with supplied data. They do not establish real desktop interaction, driver acceptance, complete attribution of arbitrary third-party applications or end-to-end telemetry accuracy on a user machine.

@@ -54,8 +54,8 @@ SystemInformer/runaspkg.c,933,connected-description,Executable files (*.exe;*.pi
 SystemInformer/runaspkg.c,934,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/srvcr.c,172,connected-description,Executable files (*.exe;*.sys),可执行文件 (*.exe;*.sys),*.exe;*.sys,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/srvcr.c,173,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-SystemInformer/srvprp.c,694,connected-description,Executable files (*.exe;*.sys),可执行文件 (*.exe;*.sys),*.exe;*.sys,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-SystemInformer/srvprp.c,695,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/srvprp.c,678,connected-description,Executable files (*.exe;*.sys),可执行文件 (*.exe;*.sys),*.exe;*.sys,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+SystemInformer/srvprp.c,679,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 tools/peview/resprp.c,142,connected-description,Resource data (*.data),资源数据 (*.data),*.data,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 tools/peview/resprp.c,143,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 tools/peview/start.c,938,connected-description,Supported files (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),支持的文件 (*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb),*.exe;*.dll;*.com;*.ocx;*.sys;*.scr;*.cpl;*.ax;*.acm;*.lib;*.winmd;*.mui;*.mun;*.efi;*.pdb,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run

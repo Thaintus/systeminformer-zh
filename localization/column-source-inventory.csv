@@ -123,22 +123,22 @@ plugins/ExtendedTools/namedpipes.c,1160,PhAddListViewColumn,literal-lookup,"PhLo
 plugins/ExtendedTools/namedpipes.c,1161,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Completion mode"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/npudetails.c,355,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Property"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/npudetails.c,356,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3104,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3105,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3106,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Target"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objmgr.c,3109,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Object address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,1282,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,1283,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Original name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,1579,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,1580,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Handle"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,1581,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Access"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,1582,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Attributes"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,2147,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,2148,PhAddListViewColumn,technical-caption-preserved,"L""SID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-plugins/ExtendedTools/objprp.c,2149,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Heap Size"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,2150,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Input"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,2367,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-plugins/ExtendedTools/objprp.c,2368,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3093,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3094,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3095,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Target"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objmgr.c,3098,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Object address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,1288,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,1289,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Original name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,1585,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,1586,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Handle"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,1587,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Access"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,1588,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Attributes"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,2153,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,2154,PhAddListViewColumn,technical-caption-preserved,"L""SID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+plugins/ExtendedTools/objprp.c,2155,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Heap Size"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,2156,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Input"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,2373,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+plugins/ExtendedTools/objprp.c,2374,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/pooldialogbig.c,114,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/pooldialogbig.c,115,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Size"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 plugins/ExtendedTools/pooldialogbig.c,116,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""NonPaged"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -449,14 +449,14 @@ SystemInformer/memrslt.c,287,PhAddListViewColumn,literal-lookup,"PhLocalizeStrin
 SystemInformer/memrslt.c,288,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Base Address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/memrslt.c,289,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Length"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/memrslt.c,290,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Result"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/memsrcht.c,1288,PhAddTreeNewColumnEx2,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-SystemInformer/memsrcht.c,1289,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Base address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/memsrcht.c,1290,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/memsrcht.c,1291,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/memsrcht.c,1292,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Length"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/memsrcht.c,1293,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""String"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/memsrcht.c,1294,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Protection"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-SystemInformer/memsrcht.c,1295,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Memory type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/memsrcht.c,1169,PhAddTreeNewColumnEx2,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+SystemInformer/memsrcht.c,1170,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Base address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/memsrcht.c,1171,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Address"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/memsrcht.c,1172,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/memsrcht.c,1173,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Length"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/memsrcht.c,1174,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""String"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/memsrcht.c,1175,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Protection"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+SystemInformer/memsrcht.c,1176,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Memory type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/miniinfo.c,3425,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Process"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 SystemInformer/miniinfo.c,5051,TreeNew_SetColumn,layout-only,&column,Mask changes visibility/width only; it cannot replace caption Text.
 SystemInformer/modlist.c,91,PhAddTreeNewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
@@ -1025,10 +1025,10 @@ tools/peview/pesectionprp.c,1319,PhAddTreeNewColumnEx2,technical-caption-preserv
 tools/peview/processes.c,125,PhAddListViewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/processes.c,126,PhAddListViewColumn,technical-caption-preserved,"L""PID""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/processes.c,127,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/propstore.c,184,PhAddListViewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
-tools/peview/propstore.c,185,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/propstore.c,186,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
-tools/peview/propstore.c,187,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Description"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/propstore.c,171,PhAddListViewColumn,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
+tools/peview/propstore.c,172,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/propstore.c,173,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Value"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
+tools/peview/propstore.c,174,PhAddListViewColumn,literal-lookup,"PhLocalizeString(L""Description"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/resprp.c,1168,PhAddTreeNewColumnEx2,technical-caption-preserved,"L""#""","Reviewed identifier, security/CPU abbreviation, hash name or row-number glyph."
 tools/peview/resprp.c,1169,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Type"")",Literal lookup; the inline wrapper forwards Text without altering column identity.
 tools/peview/resprp.c,1170,PhAddTreeNewColumnEx2,literal-lookup,"PhLocalizeString(L""Name"")",Literal lookup; the inline wrapper forwards Text without altering column identity.

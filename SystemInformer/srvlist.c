@@ -345,10 +345,6 @@ PPH_SERVICE_NODE PhAddServiceNode(
     PhReferenceObject(ServiceItem);
     serviceNode->ServiceItem = ServiceItem;
 
-    memset(serviceNode->TextCache, 0, sizeof(PH_STRINGREF) * PHSVTLC_MAXIMUM);
-    serviceNode->Node.TextCache = serviceNode->TextCache;
-    serviceNode->Node.TextCacheSize = PHSVTLC_MAXIMUM;
-
     PhAddEntryHashtable(ServiceNodeHashtable, &serviceNode);
     PhAddItemList(ServiceNodeList, serviceNode);
 
@@ -448,6 +444,8 @@ VOID PhpRemoveServiceNode(
 
     PhDereferenceObject(ServiceNode->ServiceItem);
 
+    if (ServiceNode->Node.TextCache)
+        PhFree(ServiceNode->Node.TextCache);
     PhFree(ServiceNode);
 
     TreeNew_NodesStructured(ServiceTreeListHandle);
@@ -462,7 +460,7 @@ VOID PhUpdateServiceNode(
     _In_ PPH_SERVICE_NODE ServiceNode
     )
 {
-    memset(ServiceNode->TextCache, 0, sizeof(PH_STRINGREF) * PHSVTLC_MAXIMUM);
+    PhpClearTreeNewTextCache(&ServiceNode->Node, 0);
 
     PhClearReference(&ServiceNode->TooltipText);
 
@@ -949,10 +947,6 @@ static PPH_SERVICE_NODE PhpCreateServiceGroupNode(
     PhSetReference(&groupNode->GroupText, GroupText);
     groupNode->Children = PhCreateList(8);
 
-    memset(groupNode->TextCache, 0, sizeof(PH_STRINGREF) * PHSVTLC_MAXIMUM);
-    groupNode->Node.TextCache = groupNode->TextCache;
-    groupNode->Node.TextCacheSize = PHSVTLC_MAXIMUM;
-
     PhAddItemList(ServiceGroupNodeList, groupNode);
 
     return groupNode;
@@ -1171,7 +1165,6 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
                 if (getCellText->Id == PHSVTLC_NAME)
                     getCellText->Text = PhGetStringRef(node->GroupText);
 
-                getCellText->Flags = TN_CACHE;
                 return TRUE;
             }
 
@@ -1341,7 +1334,7 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
                 return FALSE;
             }
 
-            getCellText->Flags = TN_CACHE;
+            PhpCacheTreeNewText(getCellText, PHSVTLC_STARTTYPE + 1, PHSVTLC_MAXIMUM);
         }
         return TRUE;
     case TreeNewGetNodeIcon:

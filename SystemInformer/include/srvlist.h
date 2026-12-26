@@ -70,7 +70,6 @@ typedef struct _PH_SERVICE_NODE
     BOOLEAN IsGroupNode;
     PPH_LIST Children;
     PPH_STRING GroupText;
-    PH_STRINGREF TextCache[PHSVTLC_MAXIMUM];
 // begin_phapppub
 } PH_SERVICE_NODE, *PPH_SERVICE_NODE;
 // end_phapppub

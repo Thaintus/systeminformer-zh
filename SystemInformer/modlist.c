@@ -284,10 +284,6 @@ PPH_MODULE_NODE PhCreateModuleNode(
     moduleNode->ModuleItem = ModuleItem;
     moduleNode->Children = PhCreateList(1);
 
-    memset(moduleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMOTLC_MAXIMUM);
-    moduleNode->Node.TextCache = moduleNode->TextCache;
-    moduleNode->Node.TextCacheSize = PHMOTLC_MAXIMUM;
-
     PhAddEntryHashtable(Context->NodeHashtable, &moduleNode);
     PhAddItemList(Context->NodeList, moduleNode);
 
@@ -429,6 +425,8 @@ VOID PhpDestroyModuleNode(
 
     PhDereferenceObject(ModuleNode->ModuleItem);
 
+    if (ModuleNode->Node.TextCache)
+        PhFree(ModuleNode->Node.TextCache);
     PhFree(ModuleNode);
 }
 
@@ -454,7 +452,7 @@ VOID PhUpdateModuleNode(
     _In_ PPH_MODULE_NODE ModuleNode
     )
 {
-    memset(ModuleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMOTLC_MAXIMUM);
+    PhpClearTreeNewTextCache(&ModuleNode->Node, 0);
     PhClearReference(&ModuleNode->TooltipText);
 
     ModuleNode->ValidMask = 0;
@@ -470,7 +468,7 @@ VOID PhInvalidateAllModuleNodes(
     {
         PPH_MODULE_NODE moduleNode = Context->NodeList->Items[i];
 
-        memset(moduleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMOTLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&moduleNode->Node, 0);
         moduleNode->ValidMask = 0;
         PhInvalidateTreeNewNode(&moduleNode->Node, TN_CACHE_COLOR | TN_CACHE_FONT);
     }
@@ -502,7 +500,7 @@ VOID PhInvalidateAllModuleBaseAddressNodes(
             PhPrintPointer(moduleNode->ModuleItem->EnclaveBaseAddressString, moduleNode->ModuleItem->EnclaveBaseAddress);
         }
 
-        memset(moduleNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMOTLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&moduleNode->Node, 0);
         moduleNode->ValidMask = 0;
         PhInvalidateTreeNewNode(&moduleNode->Node, TN_CACHE_COLOR);
     }
@@ -1364,7 +1362,7 @@ BOOLEAN NTAPI PhpModuleTreeNewCallback(
                 return FALSE;
             }
 
-            getCellText->Flags = TN_CACHE;
+            PhpCacheTreeNewText(getCellText, PHMOTLC_DESCRIPTION + 1, PHMOTLC_MAXIMUM);
         }
         return TRUE;
     case TreeNewGetNodeColor:

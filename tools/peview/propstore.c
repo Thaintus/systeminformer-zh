@@ -39,19 +39,6 @@ VOID PvpPeEnumerateFilePropStore(
         &propstore
         );
 
-    if (status == CO_E_NOTINITIALIZED)
-    {
-        CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-
-        status = SHGetPropertyStoreFromParsingName(
-            PhGetString(PvFileName),
-            NULL,
-            GPS_DEFAULT | GPS_EXTRINSICPROPERTIES | GPS_VOLATILEPROPERTIES,
-            &IID_IPropertyStore,
-            &propstore
-            );
-    }
-
     if (status == HRESULT_FROM_WIN32(ERROR_RESOURCE_TYPE_NOT_FOUND))
     {
         status = SHGetPropertyStoreFromParsingName(

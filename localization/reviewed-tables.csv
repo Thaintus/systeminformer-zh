@@ -245,38 +245,38 @@ phlib/util.c,3095,relative time display branch,connected-at-display,seconds,秒
 phlib/util.c,3099,relative time display branch,connected-at-display,millisecond,毫秒
 phlib/util.c,3099,relative time display branch,connected-at-display,milliseconds,毫秒
 phlib/util.c,3103,relative time display branch,connected-at-display,a very short time,极短时间
-SystemInformer/thrdlist.c,2706,COM flag display copy,connected-at-display,Local TID,本地 TID
-SystemInformer/thrdlist.c,2707,COM flag display copy,connected-at-display,UUID initialized,UUID 已初始化
-SystemInformer/thrdlist.c,2708,COM flag display copy,connected-at-display,In thread detach,正在线程分离
-SystemInformer/thrdlist.c,2709,COM flag display copy,connected-at-display,Channel thread initialized,通道线程已初始化
-SystemInformer/thrdlist.c,2710,COM flag display copy,connected-at-display,WoW thread,WoW 线程
-SystemInformer/thrdlist.c,2711,COM flag display copy,connected-at-display,Thread uninitializing,线程正在取消初始化
-SystemInformer/thrdlist.c,2712,COM flag display copy,connected-at-display,OLE1DDE disabled,已禁用 OLE1DDE
-SystemInformer/thrdlist.c,2713,COM flag display copy,connected-at-display,Single threaded (STA),单线程 (STA)
-SystemInformer/thrdlist.c,2714,COM flag display copy,connected-at-display,Multi threaded (MTA),多线程 (MTA)
-SystemInformer/thrdlist.c,2715,COM flag display copy,connected-at-display,Impersonating,正在模拟
-SystemInformer/thrdlist.c,2716,COM flag display copy,connected-at-display,Eventlogger disabled,已禁用事件记录器
-SystemInformer/thrdlist.c,2717,COM flag display copy,connected-at-display,Neutral threaded (NTA),中立线程 (NTA)
-SystemInformer/thrdlist.c,2718,COM flag display copy,connected-at-display,Dispatch thread,调度线程
-SystemInformer/thrdlist.c,2719,COM flag display copy,connected-at-display,Host thread,宿主线程
-SystemInformer/thrdlist.c,2720,COM flag display copy,connected-at-display,Allow CoInit,允许 CoInit
-SystemInformer/thrdlist.c,2721,COM flag display copy,connected-at-display,Pending uninit,等待取消初始化
-SystemInformer/thrdlist.c,2722,COM flag display copy,connected-at-display,First MTA init,首次 MTA 初始化
-SystemInformer/thrdlist.c,2723,COM flag display copy,connected-at-display,First NTA init,首次 NTA 初始化
-SystemInformer/thrdlist.c,2724,COM flag display copy,connected-at-display,Apartment initializing,单元正在初始化
-SystemInformer/thrdlist.c,2725,COM flag display copy,connected-at-display,UI messages in modal loop,模态循环中的 UI 消息
-SystemInformer/thrdlist.c,2726,COM flag display copy,connected-at-display,Marshaling error object,正在封送错误对象
-SystemInformer/thrdlist.c,2727,COM flag display copy,connected-at-display,WinRT initialized,WinRT 已初始化
-SystemInformer/thrdlist.c,2728,COM flag display copy,connected-at-display,Application STA,应用程序 STA
-SystemInformer/thrdlist.c,2729,COM flag display copy,connected-at-display,In shutdown callbacks,正在执行关闭回调
-SystemInformer/thrdlist.c,2730,COM flag display copy,connected-at-display,Pointer input blocked,指针输入已阻止
-SystemInformer/thrdlist.c,2731,COM flag display copy,connected-at-display,In activation filter,正在激活筛选器中
-SystemInformer/thrdlist.c,2732,COM flag display copy,connected-at-display,ASTA-to-ASTA exempt quirk,ASTA 到 ASTA 豁免兼容行为
-SystemInformer/thrdlist.c,2733,COM flag display copy,connected-at-display,ASTA-to-ASTA exempt proxy,ASTA 到 ASTA 豁免代理
-SystemInformer/thrdlist.c,2734,COM flag display copy,connected-at-display,ASTA-to-ASTA exempt in doubt,ASTA 到 ASTA 豁免待定
-SystemInformer/thrdlist.c,2735,COM flag display copy,connected-at-display,Detected user initialized,检测到用户初始化
-SystemInformer/thrdlist.c,2736,COM flag display copy,connected-at-display,Bridge STA,桥接 STA
-SystemInformer/thrdlist.c,2737,COM flag display copy,connected-at-display,NTA initializing,NTA 正在初始化
+SystemInformer/thrdlist.c,2705,COM flag display copy,connected-at-display,Local TID,本地 TID
+SystemInformer/thrdlist.c,2706,COM flag display copy,connected-at-display,UUID initialized,UUID 已初始化
+SystemInformer/thrdlist.c,2707,COM flag display copy,connected-at-display,In thread detach,正在线程分离
+SystemInformer/thrdlist.c,2708,COM flag display copy,connected-at-display,Channel thread initialized,通道线程已初始化
+SystemInformer/thrdlist.c,2709,COM flag display copy,connected-at-display,WoW thread,WoW 线程
+SystemInformer/thrdlist.c,2710,COM flag display copy,connected-at-display,Thread uninitializing,线程正在取消初始化
+SystemInformer/thrdlist.c,2711,COM flag display copy,connected-at-display,OLE1DDE disabled,已禁用 OLE1DDE
+SystemInformer/thrdlist.c,2712,COM flag display copy,connected-at-display,Single threaded (STA),单线程 (STA)
+SystemInformer/thrdlist.c,2713,COM flag display copy,connected-at-display,Multi threaded (MTA),多线程 (MTA)
+SystemInformer/thrdlist.c,2714,COM flag display copy,connected-at-display,Impersonating,正在模拟
+SystemInformer/thrdlist.c,2715,COM flag display copy,connected-at-display,Eventlogger disabled,已禁用事件记录器
+SystemInformer/thrdlist.c,2716,COM flag display copy,connected-at-display,Neutral threaded (NTA),中立线程 (NTA)
+SystemInformer/thrdlist.c,2717,COM flag display copy,connected-at-display,Dispatch thread,调度线程
+SystemInformer/thrdlist.c,2718,COM flag display copy,connected-at-display,Host thread,宿主线程
+SystemInformer/thrdlist.c,2719,COM flag display copy,connected-at-display,Allow CoInit,允许 CoInit
+SystemInformer/thrdlist.c,2720,COM flag display copy,connected-at-display,Pending uninit,等待取消初始化
+SystemInformer/thrdlist.c,2721,COM flag display copy,connected-at-display,First MTA init,首次 MTA 初始化
+SystemInformer/thrdlist.c,2722,COM flag display copy,connected-at-display,First NTA init,首次 NTA 初始化
+SystemInformer/thrdlist.c,2723,COM flag display copy,connected-at-display,Apartment initializing,单元正在初始化
+SystemInformer/thrdlist.c,2724,COM flag display copy,connected-at-display,UI messages in modal loop,模态循环中的 UI 消息
+SystemInformer/thrdlist.c,2725,COM flag display copy,connected-at-display,Marshaling error object,正在封送错误对象
+SystemInformer/thrdlist.c,2726,COM flag display copy,connected-at-display,WinRT initialized,WinRT 已初始化
+SystemInformer/thrdlist.c,2727,COM flag display copy,connected-at-display,Application STA,应用程序 STA
+SystemInformer/thrdlist.c,2728,COM flag display copy,connected-at-display,In shutdown callbacks,正在执行关闭回调
+SystemInformer/thrdlist.c,2729,COM flag display copy,connected-at-display,Pointer input blocked,指针输入已阻止
+SystemInformer/thrdlist.c,2730,COM flag display copy,connected-at-display,In activation filter,正在激活筛选器中
+SystemInformer/thrdlist.c,2731,COM flag display copy,connected-at-display,ASTA-to-ASTA exempt quirk,ASTA 到 ASTA 豁免兼容行为
+SystemInformer/thrdlist.c,2732,COM flag display copy,connected-at-display,ASTA-to-ASTA exempt proxy,ASTA 到 ASTA 豁免代理
+SystemInformer/thrdlist.c,2733,COM flag display copy,connected-at-display,ASTA-to-ASTA exempt in doubt,ASTA 到 ASTA 豁免待定
+SystemInformer/thrdlist.c,2734,COM flag display copy,connected-at-display,Detected user initialized,检测到用户初始化
+SystemInformer/thrdlist.c,2735,COM flag display copy,connected-at-display,Bridge STA,桥接 STA
+SystemInformer/thrdlist.c,2736,COM flag display copy,connected-at-display,NTA initializing,NTA 正在初始化
 SystemInformer/options.c,3907,COLOR_ITEM.name,connected-at-display,Own processes,当前用户进程
 SystemInformer/options.c,3907,COLOR_ITEM.description,connected-at-display,Processes running under the same user account as System Informer.,与 System Informer 使用同一用户账户运行的进程。
 SystemInformer/options.c,3908,COLOR_ITEM.name,connected-at-display,System processes,系统进程
@@ -758,24 +758,24 @@ tools/peview/pdb.c,1079,DIA detail.PrintBool,connected-at-display,RValue Referen
 tools/peview/pdb.c,1094,DIA detail.PrintHex,connected-at-display,Inlinee ID,内联目标 ID
 tools/peview/pdb.c,1104,DIA detail.PrintBool,connected-at-display,Noexcept,noexcept
 tools/peview/pdb.c,1114,DIA detail.PrintBool,connected-at-display,Is Sign Ret,Is Sign Ret
-SystemInformer/memlist.c,612,memory UI adapter,connected-at-display,TEB%s (thread %lu),TEB%s (线程 %lu)
-SystemInformer/memlist.c,616,memory UI adapter,connected-at-display,Stack%s (thread %lu),堆栈%s (线程 %lu)
-SystemInformer/memlist.c,621,memory UI adapter,connected-at-display,Heap,堆
-SystemInformer/memlist.c,625,memory UI adapter,connected-at-display,%s Segment%s (ID %lu),%s 段%s (ID %lu)
-SystemInformer/memlist.c,626,memory UI adapter,connected-at-display,Heap,堆
-SystemInformer/memlist.c,630,memory UI adapter,connected-at-display,CFG Bitmap%s,CFG 位图%s
-SystemInformer/memlist.c,635,memory UI adapter,connected-at-display,CSR shared memory,CSR 共享内存
-SystemInformer/memlist.c,637,memory UI adapter,connected-at-display,CodePage data,代码页数据
-SystemInformer/memlist.c,639,memory UI adapter,connected-at-display,GDI shared handle table,GDI 共享句柄表
-SystemInformer/memlist.c,641,memory UI adapter,connected-at-display,Shim data,Shim 数据
-SystemInformer/memlist.c,646,memory UI adapter,connected-at-display,Process activation context data,进程激活上下文数据
-SystemInformer/memlist.c,648,memory UI adapter,connected-at-display,System activation context data,系统激活上下文数据
-SystemInformer/memlist.c,650,memory UI adapter,connected-at-display,Activation context data,激活上下文数据
-SystemInformer/memlist.c,653,memory UI adapter,connected-at-display,WER registration data,WER 注册数据
-SystemInformer/memlist.c,655,memory UI adapter,connected-at-display,Silo shared data,Silo 共享数据
-SystemInformer/memlist.c,657,memory UI adapter,connected-at-display,Telemetry coverage map,遥测覆盖映射
-SystemInformer/memlist.c,663,memory UI adapter,connected-at-display,Desktop heap,桌面堆
-SystemInformer/memlist.c,665,memory UI adapter,connected-at-display,Shadow stack (thread %lu),影子栈（线程 %lu）
+SystemInformer/memlist.c,608,memory UI adapter,connected-at-display,TEB%s (thread %lu),TEB%s (线程 %lu)
+SystemInformer/memlist.c,612,memory UI adapter,connected-at-display,Stack%s (thread %lu),堆栈%s (线程 %lu)
+SystemInformer/memlist.c,617,memory UI adapter,connected-at-display,Heap,堆
+SystemInformer/memlist.c,621,memory UI adapter,connected-at-display,%s Segment%s (ID %lu),%s 段%s (ID %lu)
+SystemInformer/memlist.c,622,memory UI adapter,connected-at-display,Heap,堆
+SystemInformer/memlist.c,626,memory UI adapter,connected-at-display,CFG Bitmap%s,CFG 位图%s
+SystemInformer/memlist.c,631,memory UI adapter,connected-at-display,CSR shared memory,CSR 共享内存
+SystemInformer/memlist.c,633,memory UI adapter,connected-at-display,CodePage data,代码页数据
+SystemInformer/memlist.c,635,memory UI adapter,connected-at-display,GDI shared handle table,GDI 共享句柄表
+SystemInformer/memlist.c,637,memory UI adapter,connected-at-display,Shim data,Shim 数据
+SystemInformer/memlist.c,642,memory UI adapter,connected-at-display,Process activation context data,进程激活上下文数据
+SystemInformer/memlist.c,644,memory UI adapter,connected-at-display,System activation context data,系统激活上下文数据
+SystemInformer/memlist.c,646,memory UI adapter,connected-at-display,Activation context data,激活上下文数据
+SystemInformer/memlist.c,649,memory UI adapter,connected-at-display,WER registration data,WER 注册数据
+SystemInformer/memlist.c,651,memory UI adapter,connected-at-display,Silo shared data,Silo 共享数据
+SystemInformer/memlist.c,653,memory UI adapter,connected-at-display,Telemetry coverage map,遥测覆盖映射
+SystemInformer/memlist.c,659,memory UI adapter,connected-at-display,Desktop heap,桌面堆
+SystemInformer/memlist.c,661,memory UI adapter,connected-at-display,Shadow stack (thread %lu),影子栈（线程 %lu）
 SystemInformer/heapinfo.c,372,heap class display,connected-at-display,Process Heap,进程堆
 SystemInformer/heapinfo.c,374,heap class display,connected-at-display,Private Heap,私有堆
 SystemInformer/heapinfo.c,376,heap class display,connected-at-display,Kernel Heap,内核堆

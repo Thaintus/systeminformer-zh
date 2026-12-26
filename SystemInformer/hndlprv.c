@@ -177,8 +177,6 @@ PPH_HANDLE_PROVIDER PhCreateHandleProvider(
             );
     }
 
-    handleProvider->TempListHashtable = PhCreateSimpleHashtable(512);
-
     PhEmCallObjectOperation(EmHandleProviderType, handleProvider, EmObjectCreate);
 
     return handleProvider;
@@ -209,10 +207,9 @@ VOID PhpHandleProviderDeleteProcedure(
     PhDeleteCallback(&handleProvider->HandleAddedEvent);
     PhDeleteCallback(&handleProvider->HandleModifiedEvent);
     PhDeleteCallback(&handleProvider->HandleRemovedEvent);
+    PhDeleteCallback(&handleProvider->HandleUpdatedEvent);
 
     if (handleProvider->ProcessHandle) NtClose(handleProvider->ProcessHandle);
-
-    PhDereferenceObject(handleProvider->TempListHashtable);
 }
 
 /**
@@ -764,6 +761,22 @@ VOID PhpClearHandleQueryData(
     }
 }
 
+// Match against the live table before removals. A numeric handle can have
+// been closed and reopened between samples.
+// Lookup already matched the numeric handle. Comparing it with itself in the
+// current process cannot tell whether the slot was reused between snapshots.
+static BOOLEAN PhpMatchesHandleSnapshot(
+    _In_ PPH_HANDLE_ITEM Item,
+    _In_ PSYSTEM_HANDLE_TABLE_ENTRY_INFO_EX Handle
+    )
+{
+    // Some snapshots omit all object addresses. In that case compare the immutable metadata.
+    return Item->Object == Handle->Object &&
+        Item->GrantedAccess == Handle->GrantedAccess &&
+        Item->TypeIndex == Handle->ObjectTypeIndex &&
+        Item->ProcessId == Handle->UniqueProcessId;
+}
+
 /**
  * Updates a handle provider.
  *
@@ -777,11 +790,8 @@ VOID PhHandleProviderUpdate(
     PPH_HANDLE_PROVIDER handleProvider = (PPH_HANDLE_PROVIDER)Object;
     PSYSTEM_HANDLE_INFORMATION_EX handleInfo = NULL;
     PSYSTEM_HANDLE_TABLE_ENTRY_INFO_EX handles = NULL;
-    ULONG_PTR numberOfHandles;
-    ULONG i;
-    PH_HASHTABLE_ENUM_CONTEXT enumContext;
-    PPH_KEY_VALUE_PAIR handlePair;
-    KPH_LEVEL level;
+    ULONG_PTR numberOfHandles = 0;
+    ULONG_PTR i;
 
     // Note about locking:
     //
@@ -795,88 +805,45 @@ VOID PhHandleProviderUpdate(
         &handleInfo
         );
 
-    level = KsiLevel();
-
     if (NT_SUCCESS(handleProvider->RunStatus))
     {
         handles = handleInfo->Handles;
         numberOfHandles = handleInfo->NumberOfHandles;
+    }
+
+    // Look for closed handles.
+    if (handleProvider->HandleHashSetCount)
+    {
+        PPH_LIST handlesToRemove = NULL;
+        PPH_HASH_ENTRY entry;
 
         for (i = 0; i < numberOfHandles; i++)
         {
             PSYSTEM_HANDLE_TABLE_ENTRY_INFO_EX handle = &handles[i];
+            PPH_HANDLE_ITEM item = PhpLookupHandleItem(handleProvider, handle->HandleValue);
 
-            PhAddItemSimpleHashtable(
-                handleProvider->TempListHashtable,
-                handle->HandleValue,
-                handle
-                );
+            if (item && PhpMatchesHandleSnapshot(item, handle))
+                item->PresentInSnapshot = TRUE;
         }
-    }
-
-    // Look for closed handles.
-    {
-        PPH_LIST handlesToRemove = NULL;
-        PPH_HASH_ENTRY entry;
-        PPH_HANDLE_ITEM handleItem;
-        PSYSTEM_HANDLE_TABLE_ENTRY_INFO_EX *tempHashtableValue;
 
         for (i = 0; i < handleProvider->HandleHashSetSize; i++)
         {
             for (entry = handleProvider->HandleHashSet[i]; entry; entry = entry->Next)
             {
-                BOOLEAN found = FALSE;
+                PPH_HANDLE_ITEM handleItem = CONTAINING_RECORD(entry, PH_HANDLE_ITEM, HashEntry);
 
-                handleItem = CONTAINING_RECORD(entry, PH_HANDLE_ITEM, HashEntry);
-
-                // Check if the handle still exists.
-
-                tempHashtableValue = (PSYSTEM_HANDLE_TABLE_ENTRY_INFO_EX *)PhFindItemSimpleHashtable(
-                    handleProvider->TempListHashtable,
-                    handleItem->Handle
-                    );
-
-                if (tempHashtableValue)
+                if (handleItem->PresentInSnapshot)
                 {
-                    // Also compare the object pointers to make sure a different object wasn't
-                    // re-opened with the same handle value.
-                    if (level >= KphLevelMed && handleProvider->ProcessHandle)
-                    {
-                        found = NT_SUCCESS(KphCompareObjects(
-                            handleProvider->ProcessHandle,
-                            handleItem->Handle,
-                            (*tempHashtableValue)->HandleValue
-                            ));
-                    }
-                    // This isn't 100% accurate as pool addresses may be re-used, but it works well.
-                    else if (handleItem->Object && handleItem->Object == (*tempHashtableValue)->Object)
-                    {
-                        found = TRUE;
-                    }
-                    else
-                    {
-                        if (
-                            handleItem->Handle == (*tempHashtableValue)->HandleValue &&
-                            handleItem->GrantedAccess == (*tempHashtableValue)->GrantedAccess &&
-                            handleItem->TypeIndex == (*tempHashtableValue)->ObjectTypeIndex &&
-                            handleItem->ProcessId == (*tempHashtableValue)->UniqueProcessId
-                            )
-                        {
-                            found = TRUE;
-                        }
-                    }
+                    handleItem->PresentInSnapshot = FALSE;
+                    continue;
                 }
 
-                if (!found)
-                {
-                    // Raise the handle removed event.
-                    PhInvokeCallback(&handleProvider->HandleRemovedEvent, handleItem);
+                PhInvokeCallback(&handleProvider->HandleRemovedEvent, handleItem);
 
-                    if (!handlesToRemove)
-                        handlesToRemove = PhCreateList(2);
+                if (!handlesToRemove)
+                    handlesToRemove = PhCreateList(2);
 
-                    PhAddItemList(handlesToRemove, handleItem);
-                }
+                PhAddItemList(handlesToRemove, handleItem);
             }
         }
 
@@ -898,14 +865,10 @@ VOID PhHandleProviderUpdate(
 
     // Look for new handles and update existing ones.
 
-    PhBeginEnumHashtable(handleProvider->TempListHashtable, &enumContext);
-
-    while (handlePair = PhNextEnumHashtable(&enumContext))
+    for (i = 0; i < numberOfHandles; i++)
     {
-        PSYSTEM_HANDLE_TABLE_ENTRY_INFO_EX handle = handlePair->Value;
-        PPH_HANDLE_ITEM handleItem;
-
-        handleItem = PhpLookupHandleItem(handleProvider, handle->HandleValue);
+        PSYSTEM_HANDLE_TABLE_ENTRY_INFO_EX handle = &handles[i];
+        PPH_HANDLE_ITEM handleItem = PhpLookupHandleItem(handleProvider, handle->HandleValue);
 
         if (!handleItem)
         {
@@ -988,17 +951,6 @@ VOID PhHandleProviderUpdate(
     if (NT_SUCCESS(handleProvider->RunStatus))
     {
         PhFree(handleInfo);
-    }
-
-    // Re-create the temporary hashtable if it got too big.
-    if (handleProvider->TempListHashtable->AllocatedEntries > 8192)
-    {
-        PhDereferenceObject(handleProvider->TempListHashtable);
-        handleProvider->TempListHashtable = PhCreateSimpleHashtable(512);
-    }
-    else
-    {
-        PhClearHashtable(handleProvider->TempListHashtable);
     }
 
     PhInvokeCallback(&handleProvider->HandleUpdatedEvent, NULL);

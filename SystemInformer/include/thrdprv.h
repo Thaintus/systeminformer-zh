@@ -83,6 +83,9 @@ typedef struct _PH_THREAD_ITEM
 
     ULONG LxssThreadId;
     BOOLEAN PowerThrottling;
+// end_phapppub
+    BOOLEAN PresentInSnapshot; // provider thread only
+// begin_phapppub
 } PH_THREAD_ITEM, *PPH_THREAD_ITEM;
 
 typedef enum _PH_KNOWN_PROCESS_TYPE PH_KNOWN_PROCESS_TYPE;
@@ -146,11 +149,6 @@ VOID PhLoadSymbolsThreadProvider(
 
 PPH_THREAD_ITEM PhCreateThreadItem(
     _In_ PCLIENT_ID ClientId
-    );
-
-PPH_THREAD_ITEM PhReferenceThreadItem(
-    _In_ PPH_THREAD_PROVIDER ThreadProvider,
-    _In_ HANDLE ThreadId
     );
 
 VOID PhDereferenceAllThreadItems(

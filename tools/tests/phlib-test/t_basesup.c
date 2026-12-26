@@ -11,6 +11,49 @@
 
 #include "tests.h"
 #include <circbuf.h>
+#include <phintrnl.h>
+
+static LONG DispatcherCleanupCount;
+
+static VOID NTAPI Test_dispatcher_cleanup(
+    VOID
+    )
+{
+    assert(PhThreadDispatcherCleanup == Test_dispatcher_cleanup);
+    PhThreadDispatcherCleanup = NULL;
+    InterlockedIncrement(&DispatcherCleanupCount);
+}
+
+static NTSTATUS NTAPI Test_dispatcher_thread(
+    _In_ PVOID Parameter
+    )
+{
+    assert(!PhThreadDispatcherCleanup);
+
+    if (Parameter)
+        PhThreadDispatcherCleanup = Test_dispatcher_cleanup;
+
+    return STATUS_SUCCESS;
+}
+
+static VOID Test_thread_dispatcher_lifetime(
+    VOID
+    )
+{
+    HANDLE threads[4];
+
+    // Only threads which created a queue register a cleanup callback.
+    for (ULONG i = 0; i < RTL_NUMBER_OF(threads); i++)
+        assert(NT_SUCCESS(PhCreateThreadEx(&threads[i], Test_dispatcher_thread, i % 2 ? &threads[i] : NULL)));
+
+    for (ULONG i = 0; i < RTL_NUMBER_OF(threads); i++)
+    {
+        assert(WaitForSingleObject(threads[i], 10000) == WAIT_OBJECT_0);
+        NtClose(threads[i]);
+    }
+
+    assert(!PhThreadDispatcherCleanup && DispatcherCleanupCount == 2);
+}
 
 static VOID Test_circular_buffer_resize(
     VOID
@@ -483,6 +526,7 @@ VOID Test_basesup(
     VOID
     )
 {
+    Test_thread_dispatcher_lifetime();
     Test_circular_buffer_resize();
     Test_time();
     Test_stringz();

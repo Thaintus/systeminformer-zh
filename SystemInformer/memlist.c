@@ -225,6 +225,8 @@ VOID PhpDestroyMemoryNode(
         PhDereferenceObject(MemoryNode->CommittedText);
     if (MemoryNode->PrivateText)
         PhDereferenceObject(MemoryNode->PrivateText);
+    if (MemoryNode->OriginalPagesText)
+        PhDereferenceObject(MemoryNode->OriginalPagesText);
     if (MemoryNode->ModifiedPagesText)
         PhDereferenceObject(MemoryNode->ModifiedPagesText);
     if (MemoryNode->RegionTypeText)
@@ -236,6 +238,8 @@ VOID PhpDestroyMemoryNode(
 
     PhDereferenceObject(MemoryNode->MemoryItem);
 
+    if (MemoryNode->Node.TextCache)
+        PhFree(MemoryNode->Node.TextCache);
     PhFree(MemoryNode);
 }
 
@@ -265,10 +269,6 @@ PPH_MEMORY_NODE PhpAddAllocationBaseNode(
 
     memoryNode->Children = PhCreateList(1);
 
-    memset(memoryNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMMTLC_MAXIMUM);
-    memoryNode->Node.TextCache = memoryNode->TextCache;
-    memoryNode->Node.TextCacheSize = PHMMTLC_MAXIMUM;
-
     PhAddItemList(Context->AllocationBaseNodeList, memoryNode);
 
     if (Context->AllocationTreeFilterSupport.FilterList)
@@ -293,10 +293,6 @@ PPH_MEMORY_NODE PhpAddRegionNode(
     memoryNode->IsAllocationBase = FALSE;
     memoryNode->MemoryItem = MemoryItem;
     PhReferenceObject(MemoryItem);
-
-    memset(memoryNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMMTLC_MAXIMUM);
-    memoryNode->Node.TextCache = memoryNode->TextCache;
-    memoryNode->Node.TextCacheSize = PHMMTLC_MAXIMUM;
 
     PhAddItemList(Context->RegionNodeList, memoryNode);
 
@@ -481,7 +477,7 @@ VOID PhUpdateMemoryNode(
 {
     PhGetMemoryProtectionString(MemoryNode->MemoryItem->Protect, MemoryNode->ProtectionText);
     PhGetMemoryProtectionString(MemoryNode->MemoryItem->AllocationProtect, MemoryNode->OriginalProtectionText);
-    memset(MemoryNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMMTLC_MAXIMUM);
+    PhpClearTreeNewTextCache(&MemoryNode->Node, 0);
     TreeNew_InvalidateNode(Context->TreeNewHandle, &MemoryNode->Node);
 }
 
@@ -495,7 +491,7 @@ VOID PhInvalidateAllMemoryNodes(
     {
         PPH_MEMORY_NODE memoryNode = Context->AllocationBaseNodeList->Items[i];
 
-        memset(memoryNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMMTLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&memoryNode->Node, 0);
         TreeNew_InvalidateNode(Context->TreeNewHandle, &memoryNode->Node);
     }
 
@@ -503,7 +499,7 @@ VOID PhInvalidateAllMemoryNodes(
     {
         PPH_MEMORY_NODE memoryNode = Context->RegionNodeList->Items[i];
 
-        memset(memoryNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMMTLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&memoryNode->Node, 0);
         TreeNew_InvalidateNode(Context->TreeNewHandle, &memoryNode->Node);
     }
 
@@ -525,7 +521,7 @@ VOID PhInvalidateAllMemoryBaseAddressNodes(
         else
             PhPrintPointer(memoryNode->MemoryItem->BaseAddressString, memoryNode->MemoryItem->BaseAddress);
 
-        memset(memoryNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMMTLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&memoryNode->Node, 0);
         TreeNew_InvalidateNode(Context->TreeNewHandle, &memoryNode->Node);
     }
 
@@ -538,7 +534,7 @@ VOID PhInvalidateAllMemoryBaseAddressNodes(
         else
             PhPrintPointer(memoryNode->MemoryItem->BaseAddressString, memoryNode->MemoryItem->BaseAddress);
 
-        memset(memoryNode->TextCache, 0, sizeof(PH_STRINGREF) * PHMMTLC_MAXIMUM);
+        PhpClearTreeNewTextCache(&memoryNode->Node, 0);
         TreeNew_InvalidateNode(Context->TreeNewHandle, &memoryNode->Node);
     }
 
@@ -1179,7 +1175,7 @@ BOOLEAN NTAPI PhpMemoryTreeNewCallback(
                 return FALSE;
             }
 
-            getCellText->Flags = TN_CACHE;
+            PhpCacheTreeNewText(getCellText, PHMMTLC_MODIFIED_PAGES + 1, PHMMTLC_MAXIMUM);
         }
         return TRUE;
     case TreeNewGetNodeColor:

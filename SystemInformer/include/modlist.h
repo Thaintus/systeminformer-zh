@@ -63,8 +63,6 @@ typedef struct _PH_MODULE_NODE
     PPH_MODULE_ITEM ModuleItem;
 // end_phapppub
 
-    PH_STRINGREF TextCache[PHMOTLC_MAXIMUM];
-
     ULONG ValidMask;
 
     PPH_STRING TooltipText;

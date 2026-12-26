@@ -29,7 +29,7 @@ def block(source, start):
 
 
 def function(source, name):
-    match = re.search(r'^(?:static )?(?:VOID|PPH_STRING|BOOLEAN|ULONG)\s+'
+    match = re.search(r'^(?:(?:static|FORCEINLINE) )?(?:VOID|PPH_STRING|BOOLEAN|ULONG)\s+'
                       + name + r'\([^;{}]*\)\s*\{', source, re.M)
     if not match:
         raise ValueError('Missing production function ' + name)
@@ -38,6 +38,8 @@ def function(source, name):
 
 def fixture(source_root):
     tree = (source_root / 'SystemInformer/proctree.c').read_text('utf-8-sig')
+    support_header = (source_root / 'SystemInformer/include/appsup.h').read_text('utf-8-sig')
+    treenew = (source_root / 'phlib/treenew.c').read_text('utf-8-sig')
     tree_header = (source_root / 'SystemInformer/include/proctree.h').read_text('utf-8-sig')
     provider = (source_root / 'SystemInformer/procprv.c').read_text('utf-8-sig')
     floating = (source_root / 'SystemInformer/floatingball.c').read_text('utf-8-sig')
@@ -63,6 +65,9 @@ def fixture(source_root):
         function(provider, 'PhpInitializeProcessHistories'),
         function(provider, 'PhpDeleteProcessHistories'),
         function(provider, 'PhpUpdateProcessCpuHistory'),
+        function(support_header, 'PhpCacheTreeNewText'),
+        function(support_header, 'PhpClearTreeNewTextCache'),
+        function(treenew, 'PhTnpGetCellText'),
         function(tree, 'PhpSetProcessTreeHeaderCache'),
         re.search(r'^#define PHPRTLC_CPUHISTORY \d+', tree_header, re.M)[0],
         function(tree, 'PhpPrepareProcessGraph'),
@@ -102,7 +107,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--vcvars', type=Path)
     parser.add_argument('--arch', choices=('x64', 'x86'), default='x64')
-    parser.add_argument('--case', choices=('all', 'graph', 'sid', 'history'), default='all')
+    parser.add_argument('--case', choices=('all', 'graph', 'sid', 'history', 'cache'), default='all')
     parser.add_argument('--source-root', type=Path, default=ROOT)
     args = parser.parse_args()
     source, digest = fixture(args.source_root)

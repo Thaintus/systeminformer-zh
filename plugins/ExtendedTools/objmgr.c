@@ -26,9 +26,6 @@ static HANDLE EtObjectManagerDialogThreadHandle = NULL;
 static PH_EVENT EtObjectManagerDialogInitializedEvent = PH_EVENT_INIT;
 
 HWND EtObjectManagerDialogHandle = NULL;
-PPH_LIST EtObjectManagerOwnHandles = NULL;
-PH_QUEUED_LOCK EtObjectManagerOwnHandlesLock = PH_QUEUED_LOCK_INIT;
-HICON EtObjectManagerPropIcon = NULL;
 
 // Cached type indexes
 ULONG EtAlpcPortTypeIndex = ULONG_MAX;
@@ -229,11 +226,22 @@ NTSTATUS EtpTargetResolverWorkThreadStart(
     ObjectContext.FullName = NULL; \
 
 
-#define ET_CREATE_DIRECTORY_OBJECT_ENTRY(DirectoryName, ObjectContext, Entry) \
-    ET_OBJECT_ENTRY Entry = { 0 }; \
-    Entry.Name = directory; \
-    Entry.EtObjectType = EtObjectDirectory; \
-    Entry.Context = ObjectContext; \
+// Directory rows in the tree do not have a list entry. The property sheet can
+// keep this object after the menu returns, just like an ordinary list entry.
+static PET_OBJECT_ENTRY EtpCreateDirectoryEntry(
+    _In_ PPH_STRING Directory,
+    _In_ PET_OBJECT_CONTEXT Context
+    )
+{
+    PET_OBJECT_ENTRY entry = PhCreateObjectZero(sizeof(ET_OBJECT_ENTRY), EtObjectEntryType);
+
+    entry->Name = PhReferenceObject(Directory);
+    entry->TypeName = PhCreateString2(&DirectoryObjectType);
+    entry->EtObjectType = EtObjectDirectory;
+    entry->Context = Context;
+
+    return entry;
+}
 
 _Success_(return)
 BOOLEAN PhGetTreeViewItemParam(
@@ -2351,9 +2359,6 @@ VOID NTAPI EtpObjectManagerShowObjectProperties(
     objectContext.Object = PhReferenceObject(Entry);
     objectContext.FullName = NULL;
 
-    if (Entry->EtObjectType == EtObjectDirectory)
-        objectContext.Object->TypeName = PhCreateString2(&DirectoryObjectType);
-
     PhSetCursor(PhLoadCursor(NULL, IDC_WAIT));
 
     // Try to open with WRITE_DAC to allow change security from "Security" page
@@ -2371,9 +2376,6 @@ VOID NTAPI EtpObjectManagerShowObjectProperties(
     handleItem->Handle = objectHandle;
     handleItem->TypeIndex = ULONG_MAX;
 
-    // For directories the type name was assigned to the entry above (objectContext.Object
-    // aliases Entry); reference it in both cases so the entry keeps its own reference when
-    // the handle item is destroyed by the properties window.
     handleItem->TypeName = PhReferenceObject(Entry->TypeName);
 
     handleItem->ObjectName = objectName;
@@ -2424,22 +2426,12 @@ VOID NTAPI EtpObjectManagerShowObjectProperties(
             if (processHandle != NtCurrentProcess())
                 NtClose(processHandle);
         }
-
-        if (processId == NtCurrentProcessId())
-        {
-            PhReferenceObject(EtObjectManagerOwnHandles);
-            PhAcquireQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
-            PhAddItemList(EtObjectManagerOwnHandles, objectHandle);
-            PhReleaseQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
-        }
     }
 
     if (handleItem->TypeIndex == ULONG_MAX)
     {
         handleItem->TypeIndex = PhGetObjectTypeNumber(&Entry->TypeName->sr);
     }
-
-    EtObjectManagerPropIcon = PhImageListGetIcon(context->ListImageList, Entry->EtObjectType, ILD_NORMAL | ILD_TRANSPARENT);
 
     // Object Manager plugin window
     {
@@ -2456,6 +2448,7 @@ VOID NTAPI EtpObjectManagerShowObjectProperties(
             handleItem,
             TRUE,
             SelectHandlesPage,
+            PhImageListGetIcon(context->ListImageList, Entry->EtObjectType, ILD_NORMAL | ILD_TRANSPARENT),
             EtObjectManagerHandleOpenCallback,
             EtObjectManagerHandleCloseCallback,
             securityContext
@@ -3081,10 +3074,6 @@ INT_PTR CALLBACK WinObjDlgProc(
             }
 
             context->CurrentDirectoryList = PhCreateList(100);
-            PhAcquireQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
-            if (!EtObjectManagerOwnHandles || !PhReferenceObjectUnsafe(EtObjectManagerOwnHandles))
-                EtObjectManagerOwnHandles = PhCreateList(10);
-            PhReleaseQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
 
             PhSetApplicationWindowIcon(hwndDlg);
 
@@ -3205,10 +3194,6 @@ INT_PTR CALLBACK WinObjDlgProc(
                 PhImageListDestroy(context->ListImageList);
             if (context->CurrentDirectoryList)
                 PhDereferenceObject(context->CurrentDirectoryList);
-            PhAcquireQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
-            if (EtObjectManagerOwnHandles)
-                PhDereferenceObject(EtObjectManagerOwnHandles);
-            PhReleaseQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
 
             PhSaveWindowPlacementToSetting(SETTING_NAME_OBJMGR_WINDOW_POSITION, SETTING_NAME_OBJMGR_WINDOW_SIZE, hwndDlg);
             PhSaveListViewColumnsToSetting(SETTING_NAME_OBJMGR_COLUMNS, context->ListViewHandle);
@@ -3464,12 +3449,12 @@ INT_PTR CALLBACK WinObjDlgProc(
                     {
                         if (PhGetTreeViewItemParam(context->TreeViewHandle, context->SelectedTreeItem, &directory, NULL))
                         {
-                            ET_CREATE_DIRECTORY_OBJECT_ENTRY(directory, context, entry);
+                            PET_OBJECT_ENTRY entry = PH_AUTO(EtpCreateDirectoryEntry(directory, context));
 
                             if (keyDown->wVKey == 'C')
                             {
                                 if (PhGetKeyState(VK_SHIFT))
-                                    EtpObjectManagerCopyObjectAddress(&entry);
+                                    EtpObjectManagerCopyObjectAddress(entry);
                                 else if (PhGetKeyState(VK_MENU))
                                     PhSetClipboardString(hwndDlg, &context->CurrentPath->sr);
                                 else
@@ -3477,7 +3462,7 @@ INT_PTR CALLBACK WinObjDlgProc(
                             }
                             else
                             {
-                                EtpObjectManagerObjectHandles(&entry);
+                                EtpObjectManagerObjectHandles(entry);
                             }
                         }
                     }
@@ -3792,18 +3777,18 @@ INT_PTR CALLBACK WinObjDlgProc(
 
                         if (PhGetTreeViewItemParam(context->TreeViewHandle, context->SelectedTreeItem, &directory, NULL))
                         {
-                            ET_CREATE_DIRECTORY_OBJECT_ENTRY(directory, context, entry);
+                            PET_OBJECT_ENTRY entry = PH_AUTO(EtpCreateDirectoryEntry(directory, context));
 
                             switch (item->Id)
                             {
                             case IDC_PROPERTIES:
                                 {
-                                    EtpObjectManagerShowObjectProperties(&entry, FALSE);
+                                    EtpObjectManagerShowObjectProperties(entry, FALSE);
                                 }
                                 break;
                             case IDC_SECURITY:
                                 {
-                                    EtpObjectManagerOpenSecurity(&entry);
+                                    EtpObjectManagerOpenSecurity(entry);
                                 }
                                 break;
                             case IDC_COPY:
@@ -3818,12 +3803,12 @@ INT_PTR CALLBACK WinObjDlgProc(
                                 break;
                             case IDC_COPYOBJECTADDRESS:
                                 {
-                                    EtpObjectManagerCopyObjectAddress(&entry);
+                                    EtpObjectManagerCopyObjectAddress(entry);
                                 }
                                 break;
                             case IDC_OPENHANDLES:
                                 {
-                                    EtpObjectManagerObjectHandles(&entry);
+                                    EtpObjectManagerObjectHandles(entry);
                                 }
                                 break;
                             }
@@ -3895,8 +3880,8 @@ INT_PTR CALLBACK WinObjDlgProc(
                     {
                         if (PhGetTreeViewItemParam(context->TreeViewHandle, context->SelectedTreeItem, &directory, NULL))
                         {
-                            ET_CREATE_DIRECTORY_OBJECT_ENTRY(directory, context, entry);
-                            EtpObjectManagerShowObjectProperties(&entry, FALSE);
+                            PET_OBJECT_ENTRY entry = PH_AUTO(EtpCreateDirectoryEntry(directory, context));
+                            EtpObjectManagerShowObjectProperties(entry, FALSE);
                             return TRUE;
                         }
                     }
@@ -3904,8 +3889,8 @@ INT_PTR CALLBACK WinObjDlgProc(
                     {
                         if (PhGetTreeViewItemParam(context->TreeViewHandle, context->SelectedTreeItem, &directory, NULL))
                         {
-                            ET_CREATE_DIRECTORY_OBJECT_ENTRY(directory, context, entry);
-                            EtpObjectManagerOpenSecurity(&entry);
+                            PET_OBJECT_ENTRY entry = PH_AUTO(EtpCreateDirectoryEntry(directory, context));
+                            EtpObjectManagerOpenSecurity(entry);
                             return TRUE;
                         }
                     }

@@ -36,7 +36,7 @@
     ]
   },
   "SystemInformer/findobj.c": {
-    "sha256": "fdf0e2996253a2c6dafd2fe44e30c5e9f03fb8cef5f4d1fb29b82c7b44f2ad86",
+    "sha256": "c66012c8eb6eeb3cffcd93398b9215a91c26692fb565378809fd2b0d42d4eeca",
     "dependencies": {
       "phlib/include/guisup.h": "e8a930972bbe973c191f507d6d4137e5a5f02e260a4816e82736680c7addfeb2"
     },
@@ -301,7 +301,7 @@
     ]
   },
   "SystemInformer/srvprp.c": {
-    "sha256": "84fdac1c7620546e4974f1541844dbf4cda0d97143c108ca371cb804e78f38b7",
+    "sha256": "1124b13675be9cb59ebfab9e103cbe7fa6a415ea176f64efc2389bd8363fc00d",
     "dependencies": {
       "phlib/include/guisup.h": "e8a930972bbe973c191f507d6d4137e5a5f02e260a4816e82736680c7addfeb2",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66"
@@ -436,7 +436,7 @@
     ]
   },
   "plugins/ExtendedTools/objmgr.c": {
-    "sha256": "c471523e82150001b0bd4f0f0d2c949ba6f868cb03b532b776abc38026d92549",
+    "sha256": "ed252f79d05f1479c5d0c20c98cb90eae21233b2f229d9434071feb9a91ce5b9",
     "dependencies": {
       "phlib/include/guisup.h": "e8a930972bbe973c191f507d6d4137e5a5f02e260a4816e82736680c7addfeb2"
     },

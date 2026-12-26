@@ -2103,8 +2103,10 @@ VOID PhDeleteTreeNewFilterSupport(
     if (!Support->FilterList)
         return;
 
-    PhDereferenceObject(Support->FilterList);
-    Support->FilterList = NULL;
+    for (ULONG i = 0; i < Support->FilterList->Count; i++)
+        PhFree(Support->FilterList->Items[i]);
+
+    PhClearReference(&Support->FilterList);
 }
 
 PPH_TN_FILTER_ENTRY PhAddTreeNewFilter(

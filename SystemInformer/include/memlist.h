@@ -52,8 +52,6 @@ typedef struct _PH_MEMORY_NODE
     PPH_LIST Children;
 // end_phapppub
 
-    PH_STRINGREF TextCache[PHMMTLC_MAXIMUM];
-
     WCHAR TypeText[30];
     PPH_STRING SizeText;
     WCHAR ProtectionText[17];

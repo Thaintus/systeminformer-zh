@@ -156,6 +156,7 @@ INT WINAPI wWinMain(
         { 0, L"h", NoArgumentType }
     };
     PH_STRINGREF commandLine;
+    INT result = 1;
 
     if (!NT_SUCCESS(PhInitializePhLib(L"PE Viewer")))
         return 1;
@@ -206,19 +207,17 @@ INT WINAPI wWinMain(
         NULL
         );
 
-    if (!PvFileName)
-    {
-        if (!SUCCEEDED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
-            return 1;
+    // Both direct file opens and the start page use COM for menus and shell properties.
+    if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
+        return 1;
 
-        if (!PvShowStartPage(nCmdShow))
-            return 1;
-    }
+    if (!PvFileName && !PvShowStartPage(nCmdShow))
+        goto CleanupExit;
 
     if (PhIsNullOrEmptyString(PvFileName))
     {
         PvStartPageFinishLoading();
-        return 1;
+        goto CleanupExit;
     }
 
     // Note: Resolve the filename when we're passed a native device prefix (dmex)
@@ -348,8 +347,12 @@ INT WINAPI wWinMain(
 
     PvStartPageFinishLoading();
     PvSaveSettings();
+    result = 0;
 
-    return 0;
+CleanupExit:
+    PhEMenuDxUnregisterClass();
+    CoUninitialize();
+    return result;
 }
 
 #ifndef DEBUG

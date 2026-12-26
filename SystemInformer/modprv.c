@@ -50,13 +50,6 @@ typedef struct _PH_MODULE_QUERY_DATA
 #define PH_MODULE_QUERY_FULL 0x1
 #define PH_MODULE_QUERY_FILE_ATTRIBUTES 0x2
 
-typedef struct _PH_MODULE_KEY
-{
-    PVOID BaseAddress;
-    PVOID EnclaveBaseAddress;
-    PPH_STRING FileName;
-} PH_MODULE_KEY, *PPH_MODULE_KEY;
-
 _Function_class_(PH_TYPE_DELETE_PROCEDURE)
 VOID NTAPI PhpModuleProviderDeleteProcedure(
     _In_ PVOID Object,
@@ -77,17 +70,6 @@ BOOLEAN NTAPI PhpModuleHashtableEqualFunction(
 
 _Function_class_(PH_HASHTABLE_HASH_FUNCTION)
 ULONG NTAPI PhpModuleHashtableHashFunction(
-    _In_ PVOID Entry
-    );
-
-_Function_class_(PH_HASHTABLE_EQUAL_FUNCTION)
-BOOLEAN NTAPI PhpModuleKeyHashtableEqualFunction(
-    _In_ PVOID Entry1,
-    _In_ PVOID Entry2
-    );
-
-_Function_class_(PH_HASHTABLE_HASH_FUNCTION)
-ULONG NTAPI PhpModuleKeyHashtableHashFunction(
     _In_ PVOID Entry
     );
 
@@ -370,17 +352,13 @@ BOOLEAN NTAPI PhpModuleHashtableEqualFunction(
     PPH_MODULE_ITEM entry1 = *(PPH_MODULE_ITEM *)Entry1;
     PPH_MODULE_ITEM entry2 = *(PPH_MODULE_ITEM *)Entry2;
 
+    if (entry1->BaseAddress != entry2->BaseAddress || entry1->EnclaveBaseAddress != entry2->EnclaveBaseAddress)
+        return FALSE;
+
     if (entry1->FileName && entry2->FileName)
-    {
-        return ((entry1->BaseAddress == entry2->BaseAddress) &&
-                (entry1->EnclaveBaseAddress == entry2->EnclaveBaseAddress) &&
-                PhEqualString(entry1->FileName, entry2->FileName, FALSE));
-    }
-    else
-    {
-        return ((entry1->BaseAddress == entry2->BaseAddress) &&
-                (entry1->EnclaveBaseAddress == entry2->EnclaveBaseAddress));
-    }
+        return PhEqualString(entry1->FileName, entry2->FileName, FALSE);
+
+    return entry1->FileName == entry2->FileName;
 }
 
 /**
@@ -401,118 +379,22 @@ ULONG NTAPI PhpModuleHashtableHashFunction(
     return baseAddressHash ^ (enclaveBaseAddressHash << 1);
 }
 
-/**
- * Module key hashtable equal function.
- *
- * \param Entry1 The first entry.
- * \param Entry2 The second entry.
- * \return TRUE if the entries are equal, FALSE otherwise.
- */
-_Function_class_(PH_HASHTABLE_EQUAL_FUNCTION)
-BOOLEAN NTAPI PhpModuleKeyHashtableEqualFunction(
-    _In_ PVOID Entry1,
-    _In_ PVOID Entry2
-    )
-{
-    PPH_MODULE_KEY entry1 = (PPH_MODULE_KEY)Entry1;
-    PPH_MODULE_KEY entry2 = (PPH_MODULE_KEY)Entry2;
-
-    if (entry1->BaseAddress != entry2->BaseAddress ||
-        entry1->EnclaveBaseAddress != entry2->EnclaveBaseAddress)
-    {
-        return FALSE;
-    }
-
-    if (entry1->FileName && entry2->FileName)
-        return PhEqualString(entry1->FileName, entry2->FileName, FALSE);
-
-    return entry1->FileName == entry2->FileName;
-}
-
-/**
- * Module key hashtable hash function.
- *
- * \param Entry The entry.
- * \return The hash value.
- */
-_Function_class_(PH_HASHTABLE_HASH_FUNCTION)
-ULONG NTAPI PhpModuleKeyHashtableHashFunction(
-    _In_ PVOID Entry
-    )
-{
-    PPH_MODULE_KEY entry = (PPH_MODULE_KEY)Entry;
-    ULONG baseAddressHash = PhHashIntPtr((ULONG_PTR)entry->BaseAddress);
-    ULONG enclaveBaseAddressHash = PhHashIntPtr((ULONG_PTR)entry->EnclaveBaseAddress);
-    ULONG fileNameHash = entry->FileName ? PhHashStringRef(&entry->FileName->sr, FALSE) : 0;
-
-    return baseAddressHash ^ (enclaveBaseAddressHash << 1) ^ fileNameHash;
-}
-
-/**
- * References a module item.
- *
- * \param ModuleProvider The module provider.
- * \param BaseAddress The base address of the module.
- * \param EnclaveBaseAddress The enclave base address of the module.
- * \param FileName The file name of the module.
- * \return The referenced module item, or NULL if it was not found.
- */
-PPH_MODULE_ITEM PhReferenceModuleItemEx(
+// The provider is the sole writer. A borrowed match stays live until the next
+// removal pass, even if adding other modules resizes the hash table.
+static PPH_MODULE_ITEM PhpLookupModuleItem(
     _In_ PPH_MODULE_PROVIDER ModuleProvider,
-    _In_ PVOID BaseAddress,
-    _In_opt_ PVOID EnclaveBaseAddress,
-    _In_opt_ PPH_STRING FileName
+    _In_ PPH_MODULE_INFO Module
     )
 {
     PH_MODULE_ITEM lookupModuleItem;
     PPH_MODULE_ITEM lookupModuleItemPtr = &lookupModuleItem;
-    PPH_MODULE_ITEM *moduleItemPtr;
-    PPH_MODULE_ITEM moduleItem;
+    PPH_MODULE_ITEM *entry;
 
-    lookupModuleItem.BaseAddress = BaseAddress;
-    lookupModuleItem.EnclaveBaseAddress = EnclaveBaseAddress;
-    lookupModuleItem.FileName = FileName;
-
-    PhAcquireFastLockShared(&ModuleProvider->ModuleHashtableLock);
-
-    moduleItemPtr = (PPH_MODULE_ITEM *)PhFindEntryHashtable(
-        ModuleProvider->ModuleHashtable,
-        &lookupModuleItemPtr
-        );
-
-    if (moduleItemPtr)
-    {
-        moduleItem = *moduleItemPtr;
-        PhReferenceObject(moduleItem);
-    }
-    else
-    {
-        moduleItem = NULL;
-    }
-
-    PhReleaseFastLockShared(&ModuleProvider->ModuleHashtableLock);
-
-    return moduleItem;
-}
-
-/**
- * References a module item.
- *
- * \param ModuleProvider The module provider.
- * \param BaseAddress The base address of the module.
- * \return The referenced module item, or NULL if it was not found.
- */
-PPH_MODULE_ITEM PhReferenceModuleItem(
-    _In_ PPH_MODULE_PROVIDER ModuleProvider,
-    _In_ PVOID BaseAddress
-    )
-{
-    return PhReferenceModuleItemEx(
-        ModuleProvider,
-        BaseAddress,
-        NULL,
-        NULL
-        );
+    lookupModuleItem.BaseAddress = Module->BaseAddress;
+    lookupModuleItem.EnclaveBaseAddress = Module->EnclaveBaseAddress;
+    lookupModuleItem.FileName = Module->FileName;
+    entry = PhFindEntryHashtable(ModuleProvider->ModuleHashtable, &lookupModuleItemPtr);
+    return entry ? *entry : NULL;
 }
 
 /**
@@ -935,14 +817,9 @@ static BOOLEAN NTAPI PhpEnumModulesCallback(
     _In_ PVOID Context
     )
 {
-    PPH_MODULE_INFO copy;
-
-    copy = PhAllocateCopy(Module, sizeof(PH_MODULE_INFO));
-
-    PhReferenceObject(copy->Name);
-    PhReferenceObject(copy->FileName);
-
-    PhAddItemList((PPH_LIST)Context, copy);
+    PhReferenceObject(Module->Name);
+    PhReferenceObject(Module->FileName);
+    PhAddItemArray(Context, Module);
 
     return TRUE;
 }
@@ -958,8 +835,8 @@ VOID PhModuleProviderUpdate(
     )
 {
     PPH_MODULE_PROVIDER moduleProvider = (PPH_MODULE_PROVIDER)Object;
-    PPH_LIST modules;
-    ULONG i;
+    PH_ARRAY modules;
+    SIZE_T i;
 
     // If we didn't get a handle when we created the provider,
     // abort (unless this is the System process - in that case
@@ -967,65 +844,50 @@ VOID PhModuleProviderUpdate(
     if (!moduleProvider->ProcessHandle && moduleProvider->ProcessId != SYSTEM_PROCESS_ID)
         goto UpdateExit;
 
-    modules = PhCreateList(50);
+    PhInitializeArray(&modules, sizeof(PH_MODULE_INFO), max(50UL, moduleProvider->ModuleHashtable->Count + 8));
 
     moduleProvider->RunStatus = PhEnumGenericModules(
         moduleProvider->ProcessId,
         moduleProvider->ProcessHandle,
         PH_ENUM_GENERIC_MAPPED_FILES | PH_ENUM_GENERIC_MAPPED_IMAGES,
         PhpEnumModulesCallback,
-        modules
+        &modules
         );
 
     PhEnumGenericEnclaveModules(
         moduleProvider->ProcessHandle,
-        modules
+        &modules
         );
 
     // Look for removed modules.
+    if (moduleProvider->ModuleHashtable->Count)
     {
-        PPH_HASHTABLE moduleKeyHashtable;
         PPH_LIST modulesToRemove = NULL;
         ULONG enumerationKey = 0;
         PPH_MODULE_ITEM *moduleItem;
 
-        moduleKeyHashtable = PhCreateHashtable(
-            sizeof(PH_MODULE_KEY),
-            PhpModuleKeyHashtableEqualFunction,
-            PhpModuleKeyHashtableHashFunction,
-            modules->Count
-            );
-
-        for (i = 0; i < modules->Count; i++)
+        for (i = 0; i < modules.Count; i++)
         {
-            PPH_MODULE_INFO module = modules->Items[i];
-            PH_MODULE_KEY key;
+            PPH_MODULE_ITEM item = PhpLookupModuleItem(moduleProvider, PhItemArray(&modules, i));
 
-            key.BaseAddress = module->BaseAddress;
-            key.EnclaveBaseAddress = module->EnclaveBaseAddress;
-            key.FileName = module->FileName;
-
-            PhAddEntryHashtable(moduleKeyHashtable, &key);
+            if (item)
+                item->PresentInSnapshot = TRUE;
         }
 
         while (PhEnumHashtable(moduleProvider->ModuleHashtable, (PVOID *)&moduleItem, &enumerationKey))
         {
-            PH_MODULE_KEY key;
-
-            key.BaseAddress = (*moduleItem)->BaseAddress;
-            key.EnclaveBaseAddress = (*moduleItem)->EnclaveBaseAddress;
-            key.FileName = (*moduleItem)->FileName;
-
-            if (!PhFindEntryHashtable(moduleKeyHashtable, &key))
+            if ((*moduleItem)->PresentInSnapshot)
             {
-                // Raise the module removed event.
-                PhInvokeCallback(&moduleProvider->ModuleRemovedEvent, *moduleItem);
-
-                if (!modulesToRemove)
-                    modulesToRemove = PhCreateList(2);
-
-                PhAddItemList(modulesToRemove, *moduleItem);
+                (*moduleItem)->PresentInSnapshot = FALSE;
+                continue;
             }
+
+            PhInvokeCallback(&moduleProvider->ModuleRemovedEvent, *moduleItem);
+
+            if (!modulesToRemove)
+                modulesToRemove = PhCreateList(2);
+
+            PhAddItemList(modulesToRemove, *moduleItem);
         }
 
         if (modulesToRemove)
@@ -1043,11 +905,9 @@ VOID PhModuleProviderUpdate(
             PhReleaseFastLockExclusive(&moduleProvider->ModuleHashtableLock);
             PhDereferenceObject(modulesToRemove);
         }
-
-        PhDereferenceObject(moduleKeyHashtable);
     }
 
-    // Go through the queued thread query data.
+    // Go through the queued module query data.
     {
         PSLIST_ENTRY entry;
         PPH_MODULE_QUERY_DATA data;
@@ -1124,23 +984,14 @@ VOID PhModuleProviderUpdate(
     }
 
     // Look for new modules.
-    for (i = 0; i < modules->Count; i++)
+    for (i = 0; i < modules.Count; i++)
     {
-        PPH_MODULE_INFO module = modules->Items[i];
-        PPH_MODULE_ITEM moduleItem;
-
-        moduleItem = PhReferenceModuleItemEx(
-            moduleProvider,
-            module->BaseAddress,
-            module->EnclaveBaseAddress,
-            module->FileName
-            );
+        PPH_MODULE_INFO module = PhItemArray(&modules, i);
+        PPH_MODULE_ITEM moduleItem = PhpLookupModuleItem(moduleProvider, module);
 
         if (!moduleItem)
         {
-            PhReferenceObject(module->Name);
-            PhReferenceObject(module->FileName);
-
+            // Transfer the snapshot's name references to the new item.
             moduleItem = PhCreateModuleItem();
             moduleItem->BaseAddress = module->BaseAddress;
             moduleItem->EntryPoint = module->EntryPoint;
@@ -1234,7 +1085,6 @@ VOID PhModuleProviderUpdate(
             if (InterlockedExchangeAcquire(&moduleItem->JustProcessed, FALSE))
                 modified = TRUE;
 
-
             if (moduleItem->LoadCount != module->LoadCount)
             {
                 moduleItem->LoadCount = module->LoadCount;
@@ -1246,25 +1096,15 @@ VOID PhModuleProviderUpdate(
             if (modified)
                 PhInvokeCallback(&moduleProvider->ModuleModifiedEvent, moduleItem);
 
-            PhDereferenceObject(moduleItem);
+            PhDereferenceObject(module->Name);
+            PhDereferenceObject(module->FileName);
         }
     }
 
     if (!moduleProvider->HaveFirst) // Some processes don't have a primary image (e.g. System/Registry/Secure System) (dmex)
         moduleProvider->HaveFirst = TRUE;
 
-    // Free the modules list.
-
-    for (i = 0; i < modules->Count; i++)
-    {
-        PPH_MODULE_INFO module = modules->Items[i];
-
-        PhDereferenceObject(module->Name);
-        PhDereferenceObject(module->FileName);
-        PhFree(module);
-    }
-
-    PhDereferenceObject(modules);
+    PhDeleteArray(&modules);
 
 UpdateExit:
     PhInvokeCallback(&moduleProvider->UpdatedEvent, NULL);
@@ -1393,45 +1233,43 @@ static VOID PhModuleAddEnclaveModule(
     _In_ PLDR_SOFTWARE_ENCLAVE Enclave,
     _In_ PLDR_DATA_TABLE_ENTRY Entry,
     _In_ USHORT LoadOrderIndex,
-    _Inout_ PPH_LIST Modules
+    _Inout_ PPH_ARRAY Modules
     )
 {
-    PPH_MODULE_INFO info;
-
-    info = PhAllocateZero(sizeof(PH_MODULE_INFO));
+    PH_MODULE_INFO info = { 0 };
 
     if (!NT_SUCCESS(PhGetProcessLdrTableEntryNames(
         ProcessHandle,
         Entry,
-        &info->Name,
-        &info->FileName
+        &info.Name,
+        &info.FileName
         )))
     {
-        info->Name = PhReferenceEmptyString();
-        info->FileName = PhReferenceEmptyString();
+        info.Name = PhReferenceEmptyString();
+        info.FileName = PhReferenceEmptyString();
     }
 
-    info->Type = PH_MODULE_TYPE_ENCLAVE_MODULE;
-    info->BaseAddress = Entry->DllBase;
-    info->ParentBaseAddress = Entry->ParentDllBase;
-    info->OriginalBaseAddress = (PVOID)Entry->OriginalBase;
-    info->Size = Entry->SizeOfImage;
-    info->EntryPoint = Entry->EntryPoint;
-    info->Flags = Entry->Flags;
-    info->LoadOrderIndex = LoadOrderIndex;
-    info->LoadCount = USHRT_MAX;
-    info->LoadReason = (USHORT)Entry->LoadReason;
-    info->LoadTime = Entry->LoadTime;
-    info->EnclaveType = Enclave->EnclaveType;
-    info->EnclaveBaseAddress = Enclave->BaseAddress;
-    info->EnclaveSize = Enclave->Size;
+    info.Type = PH_MODULE_TYPE_ENCLAVE_MODULE;
+    info.BaseAddress = Entry->DllBase;
+    info.ParentBaseAddress = Entry->ParentDllBase;
+    info.OriginalBaseAddress = (PVOID)Entry->OriginalBase;
+    info.Size = Entry->SizeOfImage;
+    info.EntryPoint = Entry->EntryPoint;
+    info.Flags = Entry->Flags;
+    info.LoadOrderIndex = LoadOrderIndex;
+    info.LoadCount = USHRT_MAX;
+    info.LoadReason = (USHORT)Entry->LoadReason;
+    info.LoadTime = Entry->LoadTime;
+    info.EnclaveType = Enclave->EnclaveType;
+    info.EnclaveBaseAddress = Enclave->BaseAddress;
+    info.EnclaveSize = Enclave->Size;
 
-    PhAddItemList(Modules, info);
+    PhAddItemArray(Modules, &info);
 }
 
 typedef struct _PHP_ENUM_ENCLAVE_MODULES_CONTEXT
 {
-    PPH_LIST Modules;
+    PPH_ARRAY Modules;
     USHORT LoadOrderIndex;
 } PHP_ENUM_ENCLAVE_MODULES_CONTEXT, *PPHP_ENUM_ENCLAVE_MODULES_CONTEXT;
 
@@ -1486,7 +1324,7 @@ static BOOLEAN NTAPI PhModuleEnumEnclavesCallback(
 {
     PHP_ENUM_ENCLAVE_MODULES_CONTEXT context;
 
-    context.Modules = (PPH_LIST)Context;
+    context.Modules = Context;
     context.LoadOrderIndex = 0;
 
     PhEnumProcessEnclaveModules(

@@ -304,10 +304,6 @@ PPH_THREAD_NODE PhAddThreadNode(
     threadNode->PagePriority = MEMORY_PRIORITY_NORMAL + 1;
     threadNode->IoPriority = MaxIoPriorityTypes;
 
-    memset(threadNode->TextCache, 0, sizeof(PH_STRINGREF) * PH_THREAD_TREELIST_COLUMN_MAXIMUM);
-    threadNode->Node.TextCache = threadNode->TextCache;
-    threadNode->Node.TextCacheSize = PH_THREAD_TREELIST_COLUMN_MAXIMUM;
-
     PhAddEntryHashtable(Context->NodeHashtable, &threadNode);
     PhAddItemList(Context->NodeList, threadNode);
 
@@ -400,6 +396,8 @@ VOID PhpDestroyThreadNode(
 
     PhDereferenceObject(ThreadNode->ThreadItem);
 
+    if (ThreadNode->Node.TextCache)
+        PhFree(ThreadNode->Node.TextCache);
     PhFree(ThreadNode);
 }
 
@@ -425,7 +423,7 @@ VOID PhUpdateThreadNode(
     _In_ PPH_THREAD_NODE ThreadNode
     )
 {
-    memset(ThreadNode->TextCache, 0, sizeof(PH_STRINGREF) * PH_THREAD_TREELIST_COLUMN_MAXIMUM);
+    PhpClearTreeNewTextCache(&ThreadNode->Node, 0);
 
     ThreadNode->ValidMask = 0;
     PhInvalidateTreeNewNode(&ThreadNode->Node, TN_CACHE_COLOR);
@@ -445,7 +443,7 @@ VOID PhTickThreadNodes(
         PPH_THREAD_NODE node = Context->NodeList->Items[i];
 
         // The TID never changes, so we don't invalidate that.
-        memset(&node->TextCache[1], 0, sizeof(PH_STRINGREF) * (PH_THREAD_TREELIST_COLUMN_MAXIMUM - 1));
+        PhpClearTreeNewTextCache(&node->Node, 1);
         node->ValidMask = 0; // Items that always remain valid
     }
 
@@ -469,7 +467,8 @@ VOID PhpUpdateThreadNodeNameText(
 
     // The tree list caches a non-owning reference to the string, so the cached
     // entry must be invalidated before the buffer is released.
-    memset(&ThreadNode->TextCache[PH_THREAD_TREELIST_COLUMN_NAME], 0, sizeof(PH_STRINGREF));
+    if (ThreadNode->Node.TextCacheSize > PH_THREAD_TREELIST_COLUMN_NAME)
+        memset(&ThreadNode->Node.TextCache[PH_THREAD_TREELIST_COLUMN_NAME], 0, sizeof(PH_STRINGREF));
 
     PhClearReference(&ThreadNode->NameText);
 
@@ -2468,7 +2467,7 @@ BOOLEAN NTAPI PhpThreadTreeNewCallback(
                 return FALSE;
             }
 
-            getCellText->Flags = TN_CACHE;
+            PhpCacheTreeNewText(getCellText, PH_THREAD_TREELIST_COLUMN_NAME + 1, PH_THREAD_TREELIST_COLUMN_MAXIMUM);
         }
         return TRUE;
     case TreeNewGetNodeColor:

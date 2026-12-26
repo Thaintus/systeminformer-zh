@@ -414,7 +414,18 @@ NTSTATUS PhpShowServicePropertiesThread(
         propSheetHeader.nPages = objectProperties.NumberOfPages;
     }
 
+    if (serviceItem->IconEntry && serviceItem->IconEntry->SmallIconIndex)
+        propSheetHeader.hIcon = PhGetImageListIcon(serviceItem->IconEntry->SmallIconIndex, FALSE);
+    else
+        propSheetHeader.hIcon = PhGetImageListIcon(
+            serviceItem->Type == SERVICE_KERNEL_DRIVER || serviceItem->Type == SERVICE_FILE_SYSTEM_DRIVER ? 1 : 0,
+            FALSE
+            );
+
     PhModalPropertySheet(&propSheetHeader);
+
+    if (propSheetHeader.hIcon)
+        DestroyIcon(propSheetHeader.hIcon);
 
     PhClearReference(&context.OriginalGroup);
     PhClearReference(&context.OriginalBinaryPath);
@@ -437,34 +448,8 @@ VOID PhShowServiceProperties(
     )
 {
     PhReferenceObject(ServiceItem);
-    PhCreateThread2(PhpShowServicePropertiesThread, ServiceItem);
-}
-
-/**
- * Refreshes the icon of the service properties dialog.
- *
- * \param Context The service properties context.
- */
-static VOID PhServicePropertiesRefreshIcon(
-    _In_ PSERVICE_PROPERTIES_CONTEXT Context
-    )
-{
-    HICON serviceIcon;
-
-    if (Context->ServiceItem->IconEntry && Context->ServiceItem->IconEntry->SmallIconIndex)
-        serviceIcon = PhGetImageListIcon(Context->ServiceItem->IconEntry->SmallIconIndex, FALSE);
-    else
-    {
-        if (Context->ServiceItem->Type == SERVICE_KERNEL_DRIVER || Context->ServiceItem->Type == SERVICE_FILE_SYSTEM_DRIVER)
-            serviceIcon = PhGetImageListIcon(1, FALSE); // ServiceCogIcon;
-        else
-            serviceIcon = PhGetImageListIcon(0, FALSE); // ServiceApplicationIcon;
-    }
-
-    if (serviceIcon)
-    {
-        PhSetWindowIcon(GetParent(Context->WindowHandle), serviceIcon, NULL, TRUE);
-    }
+    if (!NT_SUCCESS(PhCreateThread2(PhpShowServicePropertiesThread, ServiceItem)))
+        PhDereferenceObject(ServiceItem);
 }
 
 /**
@@ -630,7 +615,6 @@ INT_PTR CALLBACK PhpServiceGeneralDlgProc(
                 PhSetDialogItemText(hwndDlg, IDC_SERVICEDLL, PhLocalizeString(L"N/A"));
             }
 
-            PhServicePropertiesRefreshIcon(context);
             PhServicePropertiesRefreshControls(context);
 
             context->Ready = TRUE;

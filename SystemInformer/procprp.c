@@ -2087,12 +2087,11 @@ NTSTATUS PhpProcessPropertiesThreadStart(
 #ifdef PH_PROPSHEET_NEW
     {
         PH_PROPSHEETNEW sheet;
-        HICON icon = PhGetImageListIcon(PropContext->ProcessItem->SmallIconIndex, FALSE);
 
         memset(&sheet, 0, sizeof(sheet));
         sheet.Caption = PhGetString(PropContext->Title);
         sheet.ParentWindow = PropContext->ParentWindowHandle;
-        sheet.Icon = icon;
+        sheet.Icon = PhGetImageListIcon(PropContext->ProcessItem->SmallIconIndex, FALSE);
         sheet.Layout = PhPropSheetNewLayoutTop;
         sheet.Skin = PhTabNewSkinUxTheme;
         sheet.Flags = PH_PROPSHEETNEW_RESIZABLE |
@@ -2110,12 +2109,16 @@ NTSTATUS PhpProcessPropertiesThreadStart(
         sheet.PreTranslateMessage = PhpProcessPropertiesNewPreTranslate;
 
         PhPropSheetNewShowModal(&sheet);
+
+        if (sheet.Icon)
+            DestroyIcon(sheet.Icon);
     }
 #else
     PhModalPropertySheet(&PropContext->PropSheetHeader);
-#endif
 
-#ifndef PH_PROPSHEET_NEW
+    if (PropContext->PropSheetHeader.hIcon)
+        DestroyIcon(PropContext->PropSheetHeader.hIcon);
+
     PhDereferenceObject(startPage);
 #endif
     PhDereferenceObject(PropContext);
@@ -2130,5 +2133,6 @@ VOID PhShowProcessProperties(
     )
 {
     PhReferenceObject(Context);
-    PhCreateThread2(PhpProcessPropertiesThreadStart, Context);
+    if (!NT_SUCCESS(PhCreateThread2(PhpProcessPropertiesThreadStart, Context)))
+        PhDereferenceObject(Context);
 }

@@ -350,6 +350,47 @@ BOOLEAN PhCreateProcessIgnoreIfeoDebugger(
     _In_opt_ PCWSTR CommandLine
     );
 
+// Allocate only for rows that TreeNew actually reads. On allocation failure
+// TreeNew still returns the text and skips storing the out-of-range column.
+FORCEINLINE VOID PhpCacheTreeNewText(
+    _Inout_ PPH_TREENEW_GET_CELL_TEXT Cell,
+    _In_ ULONG Initial,
+    _In_ ULONG Maximum
+    )
+{
+    PPH_TREENEW_NODE node = Cell->Node;
+
+    if (Cell->Id >= node->TextCacheSize && Cell->Id < Maximum && Cell->Text.Buffer)
+    {
+        ULONG size = node->TextCacheSize ? node->TextCacheSize * 2 : Initial;
+        PPH_STRINGREF cache;
+
+        if (size > Maximum)
+            size = Maximum;
+        if (size <= Cell->Id)
+            size = Cell->Id + 1;
+
+        cache = (PPH_STRINGREF)PhReAllocateZeroSafe(node->TextCache, sizeof(PH_STRINGREF) * size);
+
+        if (cache)
+        {
+            node->TextCache = cache;
+            node->TextCacheSize = size;
+        }
+    }
+
+    Cell->Flags = TN_CACHE;
+}
+
+FORCEINLINE VOID PhpClearTreeNewTextCache(
+    _Inout_ PPH_TREENEW_NODE Node,
+    _In_ ULONG First
+    )
+{
+    if (Node->TextCacheSize > First)
+        memset(Node->TextCache + First, 0, sizeof(PH_STRINGREF) * (Node->TextCacheSize - First));
+}
+
 // begin_phapppub
 typedef struct _PH_EMENU_ITEM* PPH_EMENU_ITEM;
 

@@ -16,7 +16,10 @@
 #include <hndlinfo.h>
 #include <kphuser.h>
 
- // Columns
+static PPH_LIST EtObjectManagerOwnHandles = NULL;
+static PH_QUEUED_LOCK EtObjectManagerOwnHandlesLock = PH_QUEUED_LOCK_INIT;
+
+// Columns
 
 #define ETHNLVC_PROCESS 0
 #define ETHNLVC_HANDLE 1
@@ -54,6 +57,7 @@ typedef struct _ET_OBJECT_PROPERTIES_CONTEXT
     PPH_HANDLE_ITEM HandleItem;
     BOOLEAN ObjectManagerContext;
     BOOLEAN SelectHandlesPage;
+    HICON Icon;
     PPH_OPEN_OBJECT SecurityOpenObject;
     PPH_CLOSE_OBJECT SecurityCloseObject;
     PVOID SecurityContext;
@@ -206,8 +210,6 @@ VOID EtpObjectGeneralPageUpdate(
 
     if (context->ObjectManagerContext)
     {
-        PhSetWindowIcon(GetParent(context->WindowHandle), EtObjectManagerPropIcon, NULL, 0);
-
         // Show real handles count
         if (context->ProcessId == NtCurrentProcessId())
         {
@@ -224,6 +226,7 @@ VOID EtpObjectGeneralPageUpdate(
 
             // HACK for \REGISTRY permissions
             if (
+                context->HandleItem->Handle &&
                 PhEqualString2(context->HandleItem->TypeName, L"Key", TRUE) &&
                 PhEqualString2(context->HandleItem->ObjectName, L"\\REGISTRY", TRUE)
                 )
@@ -247,9 +250,12 @@ VOID EtpObjectGeneralPageUpdate(
                     &objectAttributes
                     )))
                 {
+                    ULONG index;
+
                     PhAcquireQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
-                    PhRemoveItemList(EtObjectManagerOwnHandles, PhFindItemList(EtObjectManagerOwnHandles, context->HandleItem->Handle));
-                    PhAddItemList(EtObjectManagerOwnHandles, registryHandle);
+                    index = PhFindItemList(EtObjectManagerOwnHandles, context->HandleItem->Handle);
+                    if (index != ULONG_MAX)
+                        EtObjectManagerOwnHandles->Items[index] = registryHandle;
                     PhReleaseQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
                     NtClose(context->HandleItem->Handle);
                     context->HandleItem->Handle = registryHandle;
@@ -1225,7 +1231,7 @@ VOID EtpEnumObjectHandles(
                 BOOLEAN ownHandle;
 
                 PhAcquireQueuedLockShared(&EtObjectManagerOwnHandlesLock);
-                ownHandle = PhFindItemList(EtObjectManagerOwnHandles, handleInfo->HandleValue) != ULONG_MAX;
+                ownHandle = EtObjectManagerOwnHandles && PhFindItemList(EtObjectManagerOwnHandles, handleInfo->HandleValue) != ULONG_MAX;
                 PhReleaseQueuedLockShared(&EtObjectManagerOwnHandlesLock);
 
                 if (ownHandle)
@@ -1374,7 +1380,7 @@ VOID EtpShowHandleProperties(
 {
     EtpUpdateHandleItem(Entry->ProcessId, Entry->HandleItem);
 
-    EtShowObjectProperties(WindowHandle, Entry->ProcessId, Entry->HandleItem, FALSE, FALSE, NULL, NULL, NULL);
+    EtShowObjectProperties(WindowHandle, Entry->ProcessId, Entry->HandleItem, FALSE, FALSE, NULL, NULL, NULL, NULL);
 }
 
 VOID EtpUpdateGeneralTab(
@@ -2539,6 +2545,33 @@ INT_PTR CALLBACK EtpObjGeneralPageDlgProc(
     return FALSE;
 }
 
+static VOID EtpDeleteObjectPropertiesContext(
+    _In_ PET_OBJECT_PROPERTIES_CONTEXT Context
+    )
+{
+    if (Context->ObjectManagerContext &&
+        Context->HandleItem->Handle &&
+        Context->ProcessId == NtCurrentProcessId())
+    {
+        ULONG index;
+
+        PhAcquireQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
+        index = PhFindItemList(EtObjectManagerOwnHandles, Context->HandleItem->Handle);
+        if (index != ULONG_MAX)
+            PhRemoveItemList(EtObjectManagerOwnHandles, index);
+        if (!EtObjectManagerOwnHandles->Count)
+            PhClearReference(&EtObjectManagerOwnHandles);
+        PhReleaseQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
+
+        NtClose(Context->HandleItem->Handle);
+    }
+
+    if (Context->Icon)
+        DestroyIcon(Context->Icon);
+    PhDereferenceObject(Context->HandleItem);
+    PhFree(Context);
+}
+
 _Function_class_(USER_THREAD_START_ROUTINE)
 static NTSTATUS EtpShowObjectPropertiesThread(
     _In_ PVOID Parameter
@@ -2564,6 +2597,12 @@ static NTSTATUS EtpShowObjectPropertiesThread(
     propSheetHeader.nPages = 0;
     propSheetHeader.nStartPage = 0;
     propSheetHeader.phpage = pages;
+
+    if (context->Icon)
+    {
+        propSheetHeader.dwFlags |= PSH_USEHICON;
+        propSheetHeader.hIcon = context->Icon;
+    }
 
     // General page
     pages[propSheetHeader.nPages++] = EtpCommonCreatePage(
@@ -2637,26 +2676,7 @@ static NTSTATUS EtpShowObjectPropertiesThread(
 
     PhModalPropertySheet(&propSheetHeader);
 
-    if (context->ObjectManagerContext &&
-        context->HandleItem->Handle &&
-        context->ProcessId == NtCurrentProcessId())
-    {
-        ULONG index;
-
-        PhAcquireQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
-        if ((index = PhFindItemList(EtObjectManagerOwnHandles, context->HandleItem->Handle)) != ULONG_MAX)
-        {
-            PhRemoveItemList(EtObjectManagerOwnHandles, index);
-            PhDereferenceObject(EtObjectManagerOwnHandles);
-        }
-        PhReleaseQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
-
-        NtClose(context->HandleItem->Handle);
-    }
-
-    PhDereferenceObject(context->HandleItem);
-    PhFree(context);
-
+    EtpDeleteObjectPropertiesContext(context);
     PhDeleteAutoPool(&autoPool);
 
     return STATUS_SUCCESS;
@@ -2668,6 +2688,7 @@ VOID EtShowObjectProperties(
     _In_ PPH_HANDLE_ITEM HandleItem,
     _In_ BOOLEAN ObjectManagerContext,
     _In_ BOOLEAN SelectHandlesPage,
+    _In_opt_ HICON Icon,
     _In_opt_ PPH_OPEN_OBJECT SecurityOpenObject,
     _In_opt_ PPH_CLOSE_OBJECT SecurityCloseObject,
     _In_opt_ PVOID SecurityContext
@@ -2681,9 +2702,25 @@ VOID EtShowObjectProperties(
     context->HandleItem = PhReferenceObject(HandleItem);
     context->ObjectManagerContext = ObjectManagerContext;
     context->SelectHandlesPage = SelectHandlesPage;
+    context->Icon = Icon;
     context->SecurityOpenObject = SecurityOpenObject;
     context->SecurityCloseObject = SecurityCloseObject;
     context->SecurityContext = SecurityContext;
 
-    PhCreateThread2(EtpShowObjectPropertiesThread, context);
+    if (ObjectManagerContext && HandleItem->Handle && ProcessId == NtCurrentProcessId())
+    {
+        PhAcquireQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
+        if (!EtObjectManagerOwnHandles)
+            EtObjectManagerOwnHandles = PhCreateList(10);
+        PhAddItemList(EtObjectManagerOwnHandles, HandleItem->Handle);
+        PhReleaseQueuedLockExclusive(&EtObjectManagerOwnHandlesLock);
+    }
+
+    if (!NT_SUCCESS(PhCreateThread2(EtpShowObjectPropertiesThread, context)))
+    {
+        if (SecurityCloseObject)
+            SecurityCloseObject(NULL, TRUE, SecurityContext);
+
+        EtpDeleteObjectPropertiesContext(context);
+    }
 }

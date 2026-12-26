@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <malloc.h>
 #include <string.h>
 #define PHLIBAPI
 typedef double DOUBLE;
@@ -333,7 +334,34 @@ DEFINE_HISTORY_INIT(FLOAT)
 DEFINE_HISTORY_INIT(SIZE_T)
 #undef DEFINE_HISTORY_INIT
 
-typedef struct { SIZE_T Length; PWSTR Buffer; } PH_STRINGREF;
+typedef struct { SIZE_T Length; PWSTR Buffer; } PH_STRINGREF, *PPH_STRINGREF;
+struct _PH_TREENEW_NODE { PPH_STRINGREF TextCache; ULONG TextCacheSize; };
+typedef struct {
+    ULONG Flags;
+    PPH_TREENEW_NODE Node;
+    ULONG Id;
+    PH_STRINGREF Text;
+} PH_TREENEW_GET_CELL_TEXT, *PPH_TREENEW_GET_CELL_TEXT;
+typedef struct {
+    HWND Handle;
+    BOOLEAN (*Callback)(HWND, ULONG, PVOID, PVOID, PVOID);
+    PVOID CallbackContext;
+} PH_TREENEW_CONTEXT, *PPH_TREENEW_CONTEXT;
+#define TN_CACHE 1
+#define TreeNewGetCellText 2
+static void PhInitializeEmptyStringRef(PPH_STRINGREF text)
+{ text->Buffer = L""; text->Length = 0; }
+static BOOLEAN FailTextAllocation;
+static PVOID PhReAllocateZeroSafe(PVOID buffer, SIZE_T bytes)
+{
+    if (FailTextAllocation) return NULL;
+    if (!buffer) return PhAllocateZero(bytes);
+    PVOID copy = PhAllocateZero(bytes);
+    memcpy(copy, buffer, _msize((ULONG64*)buffer - 1) - sizeof(ULONG64));
+    PhFree(buffer);
+    return copy;
+}
+
 typedef struct { WCHAR Text[64]; } PH_TREENEW_HEADER_TEXT_CACHE;
 typedef struct {
     ULONG HeaderTreeColumnMax;
@@ -344,6 +372,54 @@ static void TreeNew_SetColumnTextCache(HWND hwnd, PH_TREENEW_SET_HEADER_CACHE *c
 { (void)hwnd; treeCache = *cache; }
 
 /* CAPTURED_PRODUCTION */
+
+static ULONG TextCalls;
+static BOOLEAN CellCallback(HWND hwnd, ULONG message, PVOID data, PVOID unused, PVOID context)
+{
+    PPH_TREENEW_GET_CELL_TEXT cell = data;
+    (void)hwnd; (void)unused; (void)context;
+    assert(message == TreeNewGetCellText);
+    TextCalls++;
+    cell->Text.Buffer = L"ok";
+    cell->Text.Length = 2 * sizeof(WCHAR);
+    PhpCacheTreeNewText(cell, 7, 110);
+    return TRUE;
+}
+
+static void TextCacheCases(void)
+{
+    PH_STRINGREF text;
+    struct _PH_TREENEW_NODE node = { 0 };
+    PH_TREENEW_CONTEXT context = { NULL, CellCallback, NULL };
+
+    PhpClearTreeNewTextCache(&node, 2);
+    assert(PhTnpGetCellText(&context, &node, 110, &text) && !ArraysAlive); // Plugin column.
+    FailTextAllocation = TRUE;
+    assert(PhTnpGetCellText(&context, &node, 0, &text) && !wcscmp(text.Buffer, L"ok"));
+    assert(!node.TextCacheSize && !node.TextCache);
+    FailTextAllocation = FALSE;
+    for (ULONG i = 0; i < 7; i++)
+        assert(PhTnpGetCellText(&context, &node, i, &text) && text.Length == 4);
+    assert(TextCalls == 9 && node.TextCacheSize == 7 && ArraysAlive == 1);
+    FailTextAllocation = TRUE;
+    assert(PhTnpGetCellText(&context, &node, 109, &text) && !wcscmp(text.Buffer, L"ok"));
+    assert(node.TextCacheSize == 7 && ArraysAlive == 1);
+    FailTextAllocation = FALSE;
+    assert(PhTnpGetCellText(&context, &node, 7, &text) && node.TextCacheSize == 14);
+    assert(PhTnpGetCellText(&context, &node, 109, &text) && node.TextCacheSize == 110);
+    assert(TextCalls == 12 && ArraysAlive == 1 && !node.TextCache[108].Buffer);
+    assert(PhTnpGetCellText(&context, &node, 6, &text));
+    assert(PhTnpGetCellText(&context, &node, 109, &text) && TextCalls == 12);
+    PhpClearTreeNewTextCache(&node, 2);
+    assert(PhTnpGetCellText(&context, &node, 1, &text) && TextCalls == 12);
+    assert(PhTnpGetCellText(&context, &node, 2, &text) && TextCalls == 13);
+    assert(PhTnpGetCellText(&context, &node, 109, &text) && TextCalls == 14);
+    PhpClearTreeNewTextCache(&node, 0);
+    assert(PhTnpGetCellText(&context, &node, 0, &text) && TextCalls == 15);
+    PhFree(node.TextCache);
+    assert(!ArraysAlive);
+    puts("tree text cache: lazy allocation, growth, failure, plugin, refresh and release passed");
+}
 
 static void HeaderCases(void)
 {
@@ -703,6 +779,7 @@ int main(int argc, char **argv)
 {
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     assert(argc == 2);
+    if (!strcmp(argv[1], "all") || !strcmp(argv[1], "cache")) TextCacheCases();
     if (!strcmp(argv[1], "all") || !strcmp(argv[1], "graph")) { HeaderCases(); GraphCases(); MiniGraphCases(); FloatingCacheCases(); IconCacheCases(); }
     if (!strcmp(argv[1], "all") || !strcmp(argv[1], "history")) HistoryCases();
     if (!strcmp(argv[1], "all") || !strcmp(argv[1], "sid")) SidCases();

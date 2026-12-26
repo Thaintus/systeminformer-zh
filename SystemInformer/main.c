@@ -12,6 +12,7 @@
 
 #include <phapp.h>
 #include <colorbox.h>
+#include <emenu.h>
 #include <tabnew.h>
 #include <graphscroll.h>
 #include <hexedit.h>
@@ -226,6 +227,7 @@ INT WINAPI wWinMain(
     PhDrainAutoPool(&BaseAutoPool);
 
     result = PhMainMessageLoop();
+    PhEMenuDxUnregisterClass();
 
     PhEnableTerminationPolicy(FALSE);
 

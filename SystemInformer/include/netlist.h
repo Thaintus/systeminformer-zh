@@ -51,7 +51,6 @@ typedef struct _PH_NETWORK_NODE
 
     ULONG64 UniqueId;
 
-    PH_STRINGREF TextCache[PHNETLC_MAXIMUM];
 // begin_phapppub
 } PH_NETWORK_NODE, *PPH_NETWORK_NODE;
 // end_phapppub

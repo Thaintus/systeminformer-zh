@@ -1362,7 +1362,6 @@ INT_PTR CALLBACK PhFindObjectsDlgProc(
             PhAddLayoutItem(&context->LayoutManager, GetDlgItem(hwndDlg, IDOK), NULL, PH_ANCHOR_TOP | PH_ANCHOR_RIGHT);
             PhAddLayoutItem(&context->LayoutManager, context->TreeNewHandle, NULL, PH_ANCHOR_ALL);
 
-            PhRegisterDialog(hwndDlg);
             PhCreateSearchControl2(
                 hwndDlg,
                 context->SearchWindowHandle,

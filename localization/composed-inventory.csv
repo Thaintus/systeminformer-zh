@@ -1,15 +1,15 @@
 file,line,formatter,status,context,english,zh-CN
 phlib/appruntime.c,445,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-phlib/basesup.c,3813,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., S (,
-phlib/basesup.c,3817,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., M) (,
-phlib/basesup.c,3821,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., X),
-phlib/basesup.c,3833,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., S (,
-phlib/basesup.c,3837,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., X),
+phlib/basesup.c,3817,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., S (,
+phlib/basesup.c,3821,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., M) (,
+phlib/basesup.c,3825,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., X),
+phlib/basesup.c,3837,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., S (,
+phlib/basesup.c,3841,PhInitFormatS,technical-format-preserved,technical-notation: PhFormatEntropy preserves S/M/X statistical notation in its SDK output., X),
 phlib/graphstyle.c,287,PhFormatString,unreviewed-format-or-data,needs-context-review,%s (custom %lu),
 phlib/graphstyle.c,291,PhFormatString,unreviewed-format-or-data,needs-context-review,custom-%I64u,
 phlib/graphstyle.c,804,PhFormatString,technical-format-preserved,needs-context-review,%.*s (%lu),
-phlib/guisup.c,4931,PhInitFormatS,technical-format-preserved,path: NT object paths used to enumerate sessions and window stations.,\Sessions\,
-phlib/guisup.c,4933,PhInitFormatS,technical-format-preserved,path: NT object paths used to enumerate sessions and window stations.,\Windows\WindowStations,
+phlib/guisup.c,4932,PhInitFormatS,technical-format-preserved,path: NT object paths used to enumerate sessions and window stations.,\Sessions\,
+phlib/guisup.c,4934,PhInitFormatS,technical-format-preserved,path: NT object paths used to enumerate sessions and window stations.,\Windows\WindowStations,
 phlib/hndlinfo.c,1063,PhInitFormatS,technical-format-preserved,identifier: PDO is the physical-device-object annotation prefix; the device name following it is raw data., (PDO: ,
 phlib/hndlinfo.c,1074,PhInitFormatS,technical-format-preserved,identifier: PDO is the physical-device-object annotation prefix; the device name following it is raw data., (PDO: ,
 phlib/hndlinfo.c,1475,PhpInitDisplayNameLabel,connected-paired-display,Same captured query feeds raw and display channels; private provider cache/UI node own references. Native captured ALPC/live Job/Process/Token tests and actual Handles/search GUI retained separately.,Client: ,客户端：
@@ -601,43 +601,43 @@ plugins/ExtendedTools/npusys.c,1291,PhInitFormatS,technical-format-preserved,rev
 ",
 plugins/ExtendedTools/npusys.c,1363,PhInitFormatS,technical-format-preserved,reviewed technical format," RPM
 ",
-plugins/ExtendedTools/objmgr.c,747,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-plugins/ExtendedTools/objmgr.c,939,PhFormatString,technical-format-preserved,needs-context-review,%s → %s,
-plugins/ExtendedTools/objmgr.c,1107,PhAppendStringBuilder2,connected-ui,needs-context-review,(No processes),（无进程）
-plugins/ExtendedTools/objmgr.c,1254,PhFormatString,connected-ui,needs-context-review,Current count: %d/%d,当前计数: %d/%d
-plugins/ExtendedTools/objmgr.c,1279,PhFormatString,connected-ui,needs-context-review,"Index: %d, Objects: %d, Handles: %d","索引: %d, 对象: %d, 句柄: %d"
-plugins/ExtendedTools/objmgr.c,1313,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-plugins/ExtendedTools/objmgr.c,1319,PhFormatString,technical-format-preserved,needs-context-review,%s%c%s (%s),
-plugins/ExtendedTools/objmgr.c,1526,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
-plugins/ExtendedTools/objmgr.c,2785,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
-"plugins/ExtendedTools/objprp.c","278","PhAppendStringBuilder2","connected-ui","needs-context-review","Permanent, ","永久, "
-"plugins/ExtendedTools/objprp.c","280","PhAppendStringBuilder2","connected-ui","needs-context-review","Exclusive, ","独占, "
-"plugins/ExtendedTools/objprp.c","282","PhAppendStringBuilder2","connected-ui","needs-context-review","Kernel object, ","内核对象, "
-"plugins/ExtendedTools/objprp.c","284","PhAppendStringBuilder2","connected-ui","needs-context-review","Kernel only access, ","仅内核访问, "
-plugins/ExtendedTools/objprp.c,435,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-plugins/ExtendedTools/objprp.c,607,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"KERNEL_HANDLE, ",
-plugins/ExtendedTools/objprp.c,609,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OPEN_LINK, ",
-plugins/ExtendedTools/objprp.c,611,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_OPENIF, ",
-plugins/ExtendedTools/objprp.c,613,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_PERMANENT, ",
-plugins/ExtendedTools/objprp.c,615,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_EXCLUSIVE, ",
-plugins/ExtendedTools/objprp.c,617,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_INHERIT, ",
-plugins/ExtendedTools/objprp.c,619,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_CASE_INSENSITIVE, ",
-plugins/ExtendedTools/objprp.c,621,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_FORCE_ACCESS_CHECK, ",
-plugins/ExtendedTools/objprp.c,623,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_IGNORE_IMPERSONATED_DEVICEMAP, ",
-plugins/ExtendedTools/objprp.c,625,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_DONT_REPARSE, ",
-plugins/ExtendedTools/objprp.c,679,PhaFormatString,technical-format-preserved,UI sink,%s%c%s,
-plugins/ExtendedTools/objprp.c,718,PhInitFormatS,connected-ui,needs-context-review,logon session,登录会话
-plugins/ExtendedTools/objprp.c,721,PhInitFormatS,connected-ui,needs-context-review,System,系统
-plugins/ExtendedTools/objprp.c,723,PhInitFormatS,connected-ui,needs-context-review,Anonymous,匿名
-plugins/ExtendedTools/objprp.c,725,PhInitFormatS,connected-ui,needs-context-review,Local Service,本地服务
-plugins/ExtendedTools/objprp.c,727,PhInitFormatS,connected-ui,needs-context-review,Network Service,网络服务
-plugins/ExtendedTools/objprp.c,889,PhaFormatString,connected-ui,UI sink,Worker Thread Start: %s,工作线程起始地址：%s
-plugins/ExtendedTools/objprp.c,899,PhaFormatString,connected-ui,UI sink,Worker Thread Start: %s,工作线程起始地址：%s
-plugins/ExtendedTools/objprp.c,907,PhaFormatString,connected-ui,UI sink,Worker Thread Context: %s,工作线程上下文：%s
-plugins/ExtendedTools/objprp.c,962,PhFormatString,technical-format-preserved,needs-context-review,0x%x (%s),
-plugins/ExtendedTools/objprp.c,969,PhFormatString,technical-format-preserved,needs-context-review,0x%x,
-plugins/ExtendedTools/objprp.c,976,PhFormatString,technical-format-preserved,needs-context-review,0x%x,
-plugins/ExtendedTools/objprp.c,1994,PhFormatString,technical-format-preserved,reviewed technical format,%d MB,
+plugins/ExtendedTools/objmgr.c,755,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+plugins/ExtendedTools/objmgr.c,947,PhFormatString,technical-format-preserved,needs-context-review,%s → %s,
+plugins/ExtendedTools/objmgr.c,1115,PhAppendStringBuilder2,connected-ui,needs-context-review,(No processes),（无进程）
+plugins/ExtendedTools/objmgr.c,1262,PhFormatString,connected-ui,needs-context-review,Current count: %d/%d,当前计数: %d/%d
+plugins/ExtendedTools/objmgr.c,1287,PhFormatString,connected-ui,needs-context-review,"Index: %d, Objects: %d, Handles: %d","索引: %d, 对象: %d, 句柄: %d"
+plugins/ExtendedTools/objmgr.c,1321,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+plugins/ExtendedTools/objmgr.c,1327,PhFormatString,technical-format-preserved,needs-context-review,%s%c%s (%s),
+plugins/ExtendedTools/objmgr.c,1534,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
+plugins/ExtendedTools/objmgr.c,2778,PhFormatString,connected-ui,UI sink,Objects in current directory: %s,当前目录中的对象：%s
+"plugins/ExtendedTools/objprp.c","284","PhAppendStringBuilder2","connected-ui","needs-context-review","Permanent, ","永久, "
+"plugins/ExtendedTools/objprp.c","286","PhAppendStringBuilder2","connected-ui","needs-context-review","Exclusive, ","独占, "
+"plugins/ExtendedTools/objprp.c","288","PhAppendStringBuilder2","connected-ui","needs-context-review","Kernel object, ","内核对象, "
+"plugins/ExtendedTools/objprp.c","290","PhAppendStringBuilder2","connected-ui","needs-context-review","Kernel only access, ","仅内核访问, "
+plugins/ExtendedTools/objprp.c,441,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+plugins/ExtendedTools/objprp.c,613,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"KERNEL_HANDLE, ",
+plugins/ExtendedTools/objprp.c,615,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OPEN_LINK, ",
+plugins/ExtendedTools/objprp.c,617,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_OPENIF, ",
+plugins/ExtendedTools/objprp.c,619,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_PERMANENT, ",
+plugins/ExtendedTools/objprp.c,621,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_EXCLUSIVE, ",
+plugins/ExtendedTools/objprp.c,623,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_INHERIT, ",
+plugins/ExtendedTools/objprp.c,625,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_CASE_INSENSITIVE, ",
+plugins/ExtendedTools/objprp.c,627,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_FORCE_ACCESS_CHECK, ",
+plugins/ExtendedTools/objprp.c,629,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_IGNORE_IMPERSONATED_DEVICEMAP, ",
+plugins/ExtendedTools/objprp.c,631,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"OBJ_DONT_REPARSE, ",
+plugins/ExtendedTools/objprp.c,685,PhaFormatString,technical-format-preserved,UI sink,%s%c%s,
+plugins/ExtendedTools/objprp.c,724,PhInitFormatS,connected-ui,needs-context-review,logon session,登录会话
+plugins/ExtendedTools/objprp.c,727,PhInitFormatS,connected-ui,needs-context-review,System,系统
+plugins/ExtendedTools/objprp.c,729,PhInitFormatS,connected-ui,needs-context-review,Anonymous,匿名
+plugins/ExtendedTools/objprp.c,731,PhInitFormatS,connected-ui,needs-context-review,Local Service,本地服务
+plugins/ExtendedTools/objprp.c,733,PhInitFormatS,connected-ui,needs-context-review,Network Service,网络服务
+plugins/ExtendedTools/objprp.c,895,PhaFormatString,connected-ui,UI sink,Worker Thread Start: %s,工作线程起始地址：%s
+plugins/ExtendedTools/objprp.c,905,PhaFormatString,connected-ui,UI sink,Worker Thread Start: %s,工作线程起始地址：%s
+plugins/ExtendedTools/objprp.c,913,PhaFormatString,connected-ui,UI sink,Worker Thread Context: %s,工作线程上下文：%s
+plugins/ExtendedTools/objprp.c,968,PhFormatString,technical-format-preserved,needs-context-review,0x%x (%s),
+plugins/ExtendedTools/objprp.c,975,PhFormatString,technical-format-preserved,needs-context-review,0x%x,
+plugins/ExtendedTools/objprp.c,982,PhFormatString,technical-format-preserved,needs-context-review,0x%x,
+plugins/ExtendedTools/objprp.c,2000,PhFormatString,technical-format-preserved,reviewed technical format,%d MB,
 plugins/ExtendedTools/pooldialogbig.c,110,PhaFormatString,connected-ui,UI sink,Large Allocations (%s),大内存分配（%s）
 plugins/ExtendedTools/pwrgrid.c,233,PhAppendFormatStringBuilder,connected-ui,needs-context-review,"Forecast period: %s to %s
 ","预测时段：%s 至 %s
@@ -1523,8 +1523,8 @@ SystemInformer/appsup.c,1713,PhAppendFormatStringBuilder,technical-format-preser
 SystemInformer/appsup.c,1737,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format, -priority ,
 SystemInformer/appsup.c,1759,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format, -v,
 SystemInformer/appsup.c,1761,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format, -hide,
-SystemInformer/appsup.c,2241,PhInitFormatS,connected-ui,reviewed UI format,"Copy ""","复制 """
-SystemInformer/appsup.c,2375,PhInitFormatS,connected-ui,reviewed UI format,"Copy ""","复制 """
+SystemInformer/appsup.c,2243,PhInitFormatS,connected-ui,reviewed UI format,"Copy ""","复制 """
+SystemInformer/appsup.c,2377,PhInitFormatS,connected-ui,reviewed UI format,"Copy ""","复制 """
 SystemInformer/chdlg.c,482,PhAppendStringBuilder2,technical-format-preserved,"protocol: Choice history escapes list separators with a literal \s marker; loading reverses it. This is stored data, not the combo caption.",\s,
 SystemInformer/chdlg.c,502,PhAppendStringBuilder2,technical-format-preserved,"protocol: Choice history escapes list separators with a literal \s marker; loading reverses it. This is stored data, not the combo caption.",\s,
 SystemInformer/chdlg.c,705,PhAppendStringBuilder2,technical-format-preserved,"protocol: Choice history escapes list separators with a literal \s marker; loading reverses it. This is stored data, not the combo caption.",\s,
@@ -1588,8 +1588,8 @@ SystemInformer/devprv.c,3890,PhInitFormatS,technical-format-preserved,needs-cont
 SystemInformer/envdlg.c,871,PhaFormatString,connected-ui,UI sink,Edit %s,编辑 %s
 SystemInformer/envdlg.c,1319,PhaFormatString,connected-ui,UI sink,"the environment variable ""%s""",环境变量“%s”
 SystemInformer/findobj.c,868,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-SystemInformer/findobj.c,1694,PhaFormatString,connected-ui,UI sink,"Unable to close ""%s""",无法关闭“%s”
-SystemInformer/findobj.c,1850,PhaFormatString,connected-ui,UI sink,%s (%lu results),%s（%lu 个结果）
+SystemInformer/findobj.c,1693,PhaFormatString,connected-ui,UI sink,"Unable to close ""%s""",无法关闭“%s”
+SystemInformer/findobj.c,1849,PhaFormatString,connected-ui,UI sink,%s (%lu results),%s（%lu 个结果）
 SystemInformer/floatingball.c,451,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
 SystemInformer/floatingball.c,1201,PhInitFormatS,connected-ui,needs-context-review,Click for process details. Drag to move; right-click for more options.,单击展开进程信息，拖动调整位置，右键查看更多选项。
 SystemInformer/gdihndl.c,131,PhFormatString,connected-ui,needs-context-review,"Width: %u, Height: %u, Depth: %u, Size: %s","宽度: %u, 高度: %u, 位深: %u, 大小: %s"
@@ -1646,7 +1646,7 @@ SystemInformer/hndlprp.c,2977,PhFormatString,technical-format-preserved,needs-co
 SystemInformer/hndlprp.c,2985,PhFormatString,technical-format-preserved,needs-context-review,0x%x: %s,
 SystemInformer/hndlprp.c,3068,PhFormatString,technical-format-preserved,needs-context-review,0x%x: %s,
 SystemInformer/hndlprp.c,3076,PhFormatString,technical-format-preserved,needs-context-review,0x%x: %s,
-SystemInformer/hndlprv.c,1099,PhFormatString,unreviewed-format-or-data,needs-context-review,"{""passed"":%s,""checks"":%lu,""failed_line"":%lu,""driver_calls"":false,""real_worker_invalid_handle"":%s,""timeout_status_injected"":true}
+SystemInformer/hndlprv.c,1051,PhFormatString,unreviewed-format-or-data,needs-context-review,"{""passed"":%s,""checks"":%lu,""failed_line"":%lu,""driver_calls"":false,""real_worker_invalid_handle"":%s,""timeout_status_injected"":true}
 ",
 SystemInformer/hndlstat.c,234,PhFormatString,connected-ui,needs-context-review,(unknown: %lu),（未知: %lu）
 SystemInformer/informerwnd.c,295,PhInitFormatS,connected-ui,reviewed UI format, PM, 下午
@@ -1950,17 +1950,17 @@ SystemInformer/log.c,452,PhInitFormatS/display-adapter,connected-ui,needs-contex
 SystemInformer/log.c,475,PhInitFormatS/display-adapter,connected-ui,needs-context-review,); exit status ,)；退出状态：
 SystemInformer/log.c,646,PhaFormatString/display-adapter,connected-ui,needs-context-review,%s [Extra: %s],%s [附加信息：%s]
 SystemInformer/log.c,656,PhaFormatString/display-adapter,connected-ui,needs-context-review,[Extra: %s],[附加信息：%s]
-SystemInformer/main.c,852,PhConcatStrings,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,SystemInformer,
-SystemInformer/main.c,852,PhConcatStrings,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,_DumpFile_,
-SystemInformer/main.c,852,PhConcatStrings,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,.dmp,
-SystemInformer/main.c,972,PhFormatString,technical-format-preserved,needs-context-review,0x%08X (%s),
-SystemInformer/main.c,1049,PhFormatString,technical-format-preserved,needs-context-review,"%s
+SystemInformer/main.c,854,PhConcatStrings,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,SystemInformer,
+SystemInformer/main.c,854,PhConcatStrings,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,_DumpFile_,
+SystemInformer/main.c,854,PhConcatStrings,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,.dmp,
+SystemInformer/main.c,974,PhFormatString,technical-format-preserved,needs-context-review,0x%08X (%s),
+SystemInformer/main.c,1051,PhFormatString,technical-format-preserved,needs-context-review,"%s
 0x%08X (%s)
 %s",
-SystemInformer/main.c,1057,PhFormatString,technical-format-preserved,needs-context-review,"%s
+SystemInformer/main.c,1059,PhFormatString,technical-format-preserved,needs-context-review,"%s
 0x%08X (%s)
 %s",
-SystemInformer/main.c,1135,PhInitFormatS,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,SiMutant_,
+SystemInformer/main.c,1137,PhInitFormatS,technical-format-preserved,identifier: Crash dump naming and named synchronization object prefixes remain stable.,SiMutant_,
 SystemInformer/mainwnd.c,412,PhAppendStringBuilder2,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension., (RF),
 SystemInformer/mainwnd.c,415,PhAppendStringBuilder2,connected-ui,needs-context-review, (Administrator),（管理员）
 SystemInformer/mainwnd.c,418,PhAppendStringBuilder2,connected-ui,needs-context-review, (Refreshing paused),（已暂停刷新）
@@ -1990,27 +1990,27 @@ SystemInformer/memedit.c,249,PhaFormatString,technical-format-preserved,UI sink,
 SystemInformer/memedit.c,319,PhaFormatString,connected-ui,needs-context-review,%u bytes per row,每行 %u 字节
 SystemInformer/memedit.c,330,PhaFormatString,connected-ui,needs-context-review,%u bytes per row,每行 %u 字节
 SystemInformer/memedit.c,391,PhaFormatString,technical-format-preserved,path: Memory dump basename is an actual process/address-range binary filename.,%s_0x%Ix-0x%Ix.bin,
-SystemInformer/memlist.c,609,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,PEB%s,
-SystemInformer/memlist.c,612,PhFormatString/display-adapter,connected-ui,needs-context-review,TEB%s (thread %lu),TEB%s (线程 %lu)
-SystemInformer/memlist.c,616,PhFormatString/display-adapter,connected-ui,needs-context-review,Stack%s (thread %lu),堆栈%s (线程 %lu)
-SystemInformer/memlist.c,620,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,%s%s (ID %lu),
-SystemInformer/memlist.c,625,PhFormatString/display-adapter,connected-ui,needs-context-review,%s Segment%s (ID %lu),%s 段%s (ID %lu)
-SystemInformer/memlist.c,630,PhFormatString/display-adapter,connected-ui,needs-context-review,CFG Bitmap%s,CFG 位图%s
-SystemInformer/memlist.c,633,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,ApiSetMap,
-SystemInformer/memlist.c,635,PhFormatString/display-adapter,connected-ui,needs-context-review,CSR shared memory,CSR 共享内存
-SystemInformer/memlist.c,637,PhFormatString/display-adapter,connected-ui,needs-context-review,CodePage data,代码页数据
-SystemInformer/memlist.c,639,PhFormatString/display-adapter,connected-ui,needs-context-review,GDI shared handle table,GDI 共享句柄表
-SystemInformer/memlist.c,641,PhFormatString/display-adapter,connected-ui,needs-context-review,Shim data,Shim 数据
-SystemInformer/memlist.c,646,PhFormatString/display-adapter,connected-ui,needs-context-review,Process activation context data,进程激活上下文数据
-SystemInformer/memlist.c,648,PhFormatString/display-adapter,connected-ui,needs-context-review,System activation context data,系统激活上下文数据
-SystemInformer/memlist.c,650,PhFormatString/display-adapter,connected-ui,needs-context-review,Activation context data,激活上下文数据
-SystemInformer/memlist.c,653,PhFormatString/display-adapter,connected-ui,needs-context-review,WER registration data,WER 注册数据
-SystemInformer/memlist.c,655,PhFormatString/display-adapter,connected-ui,needs-context-review,Silo shared data,Silo 共享数据
-SystemInformer/memlist.c,657,PhFormatString/display-adapter,connected-ui,needs-context-review,Telemetry coverage map,遥测覆盖映射
-SystemInformer/memlist.c,659,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,USER_PROCESS_PARAMETERS,
-SystemInformer/memlist.c,661,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,LEAP_SECOND_DATA,
-SystemInformer/memlist.c,663,PhFormatString/display-adapter,connected-ui,needs-context-review,Desktop heap,桌面堆
-SystemInformer/memlist.c,665,PhFormatString/display-adapter,connected-ui,needs-context-review,Shadow stack (thread %lu),影子栈（线程 %lu）
+SystemInformer/memlist.c,605,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,PEB%s,
+SystemInformer/memlist.c,608,PhFormatString/display-adapter,connected-ui,needs-context-review,TEB%s (thread %lu),TEB%s (线程 %lu)
+SystemInformer/memlist.c,612,PhFormatString/display-adapter,connected-ui,needs-context-review,Stack%s (thread %lu),堆栈%s (线程 %lu)
+SystemInformer/memlist.c,616,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,%s%s (ID %lu),
+SystemInformer/memlist.c,621,PhFormatString/display-adapter,connected-ui,needs-context-review,%s Segment%s (ID %lu),%s 段%s (ID %lu)
+SystemInformer/memlist.c,626,PhFormatString/display-adapter,connected-ui,needs-context-review,CFG Bitmap%s,CFG 位图%s
+SystemInformer/memlist.c,629,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,ApiSetMap,
+SystemInformer/memlist.c,631,PhFormatString/display-adapter,connected-ui,needs-context-review,CSR shared memory,CSR 共享内存
+SystemInformer/memlist.c,633,PhFormatString/display-adapter,connected-ui,needs-context-review,CodePage data,代码页数据
+SystemInformer/memlist.c,635,PhFormatString/display-adapter,connected-ui,needs-context-review,GDI shared handle table,GDI 共享句柄表
+SystemInformer/memlist.c,637,PhFormatString/display-adapter,connected-ui,needs-context-review,Shim data,Shim 数据
+SystemInformer/memlist.c,642,PhFormatString/display-adapter,connected-ui,needs-context-review,Process activation context data,进程激活上下文数据
+SystemInformer/memlist.c,644,PhFormatString/display-adapter,connected-ui,needs-context-review,System activation context data,系统激活上下文数据
+SystemInformer/memlist.c,646,PhFormatString/display-adapter,connected-ui,needs-context-review,Activation context data,激活上下文数据
+SystemInformer/memlist.c,649,PhFormatString/display-adapter,connected-ui,needs-context-review,WER registration data,WER 注册数据
+SystemInformer/memlist.c,651,PhFormatString/display-adapter,connected-ui,needs-context-review,Silo shared data,Silo 共享数据
+SystemInformer/memlist.c,653,PhFormatString/display-adapter,connected-ui,needs-context-review,Telemetry coverage map,遥测覆盖映射
+SystemInformer/memlist.c,655,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,USER_PROCESS_PARAMETERS,
+SystemInformer/memlist.c,657,PhFormatString/display-adapter,technical-format-preserved,reviewed technical format,LEAP_SECOND_DATA,
+SystemInformer/memlist.c,659,PhFormatString/display-adapter,connected-ui,needs-context-review,Desktop heap,桌面堆
+SystemInformer/memlist.c,661,PhFormatString/display-adapter,connected-ui,needs-context-review,Shadow stack (thread %lu),影子栈（线程 %lu）
 "SystemInformer/memlists.c","298","PhInitFormatS","connected-ui","needs-context-review","Memory pages combined: ","已合并内存页: "
 SystemInformer/memlists.c,302,PhInitFormatS,connected-ui,needs-context-review, pages), 页)
 "SystemInformer/memlists.c","389","PhInitFormatS","connected-ui","needs-context-review","System file cache emptied: ","已清空系统文件缓存: "
@@ -2035,9 +2035,9 @@ SystemInformer/memrslt.c,67,PhAppendFormatStringBuilder,technical-format-preserv
 SystemInformer/memrslt.c,276,PhaFormatString,connected-ui,UI sink,Results - %s (%u),结果 - %s（%u）
 SystemInformer/memrslt.c,322,PhaFormatString,connected-ui,UI sink,%s results.,%s 个结果。
 SystemInformer/memsrch.c,1005,PhFormatString,connected-ui,needs-context-review,%s strings found...,已找到 %s 个字符串...
-SystemInformer/memsrcht.c,1508,PhaConcatStrings2,connected-ui,needs-context-review, Strings, 个字符串
-"SystemInformer/memsrcht.c","1705","PhInitFormatS","connected-ui","needs-context-review","Searching... ","正在搜索... "
-SystemInformer/memsrcht.c,1708,PhInitFormatS,connected-ui,needs-context-review, strings, 个字符串
+"SystemInformer/memsrcht.c","789","PhInitFormatS","connected-ui","needs-context-review","Searching... ","正在搜索... "
+SystemInformer/memsrcht.c,792,PhInitFormatS,connected-ui,needs-context-review, strings, 个字符串
+SystemInformer/memsrcht.c,1386,PhaConcatStrings2,connected-ui,needs-context-review, Strings, 个字符串
 SystemInformer/miniinfo.c,4001,PhFormatString,connected-ui,graph/tooltip,%s (%u processes),%s（%u 个进程）
 SystemInformer/miniinfo.c,4283,PhAppendFormatStringBuilder,connected-ui,graph/tooltip,%s (%u processes),%s（%u 个进程）
 SystemInformer/miniinfo.c,4297,PhAppendStringBuilder2,connected-ui,graph/tooltip,Working set,工作集
@@ -2062,36 +2062,36 @@ Total: ","
 总计: "
 SystemInformer/miniinfo.c,5804,PhInitFormatS,connected-ui,graph/tooltip,Processes,进程
 SystemInformer/miniinfo.c,5808,PhInitFormatS,connected-ui,graph/tooltip,Threads,线程
-"SystemInformer/modlist.c","816","PhAppendStringBuilder2","connected-ui","reviewed UI format","Packaged binary, ","打包的二进制文件, "
-"SystemInformer/modlist.c","818","PhAppendStringBuilder2","connected-ui","reviewed UI format","Marked for removal, ","已标记为移除, "
-"SystemInformer/modlist.c","820","PhAppendStringBuilder2","connected-ui","reviewed UI format","Image dll, ","DLL 映像, "
-"SystemInformer/modlist.c","822","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load notifications sent, ","已发送加载通知, "
-"SystemInformer/modlist.c","824","PhAppendStringBuilder2","connected-ui","reviewed UI format","Telemetry entry processed, ","已处理遥测条目, "
-"SystemInformer/modlist.c","826","PhAppendStringBuilder2","connected-ui","reviewed UI format","Static import, ","静态导入, "
-"SystemInformer/modlist.c","828","PhAppendStringBuilder2","connected-ui","reviewed UI format","In legacy lists, ","位于旧式列表中, "
-"SystemInformer/modlist.c","830","PhAppendStringBuilder2","connected-ui","reviewed UI format","In indexes, ","位于索引中, "
-"SystemInformer/modlist.c","832","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim dll, ","兼容性填充 DLL, "
-"SystemInformer/modlist.c","834","PhAppendStringBuilder2","connected-ui","reviewed UI format","In exception table, ","位于异常表中, "
-"SystemInformer/modlist.c","836","PhAppendStringBuilder2","connected-ui","reviewed UI format","Verifier provider, ","验证程序提供者, "
-"SystemInformer/modlist.c","838","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim engine callout sent, ","已发送 Shim 引擎回调, "
-"SystemInformer/modlist.c","840","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load in progress, ","正在加载, "
-"SystemInformer/modlist.c","842","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load config processed, ","已处理加载配置, "
-"SystemInformer/modlist.c","844","PhAppendStringBuilder2","connected-ui","reviewed UI format","Entry processed, ","已处理入口, "
-"SystemInformer/modlist.c","846","PhAppendStringBuilder2","connected-ui","reviewed UI format","Protect delay load, ","保护延迟加载, "
-"SystemInformer/modlist.c","848","PhAppendStringBuilder2","connected-ui","reviewed UI format","Aux IAT copy private, ","辅助 IAT 副本为私有, "
-"SystemInformer/modlist.c","850","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't call for threads, ","不发送线程调用, "
-"SystemInformer/modlist.c","852","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach called, ","已调用进程附加入口, "
-"SystemInformer/modlist.c","854","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach failed, ","进程附加失败, "
-"SystemInformer/modlist.c","856","PhAppendStringBuilder2","connected-ui","reviewed UI format","SCP in exception table, ","SCP 位于异常表中, "
-"SystemInformer/modlist.c","858","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR image, ","COR 映像, "
-"SystemInformer/modlist.c","860","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't relocate, ","不重定位, "
-"SystemInformer/modlist.c","862","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR IL only, ","仅含 COR IL, "
-"SystemInformer/modlist.c","864","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE image, ","CHPE 映像, "
-"SystemInformer/modlist.c","866","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE emulator image, ","CHPE 模拟器映像, "
-"SystemInformer/modlist.c","868","PhAppendStringBuilder2","connected-ui","reviewed UI format","Redirected, ","已重定向, "
-"SystemInformer/modlist.c","870","PhAppendStringBuilder2","connected-ui","reviewed UI format","Compat database processed, ","已处理兼容性数据库, "
-SystemInformer/modlist.c,878,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format,%s,
-SystemInformer/modlist.c,880,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format, (%s),
+"SystemInformer/modlist.c","814","PhAppendStringBuilder2","connected-ui","reviewed UI format","Packaged binary, ","打包的二进制文件, "
+"SystemInformer/modlist.c","816","PhAppendStringBuilder2","connected-ui","reviewed UI format","Marked for removal, ","已标记为移除, "
+"SystemInformer/modlist.c","818","PhAppendStringBuilder2","connected-ui","reviewed UI format","Image dll, ","DLL 映像, "
+"SystemInformer/modlist.c","820","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load notifications sent, ","已发送加载通知, "
+"SystemInformer/modlist.c","822","PhAppendStringBuilder2","connected-ui","reviewed UI format","Telemetry entry processed, ","已处理遥测条目, "
+"SystemInformer/modlist.c","824","PhAppendStringBuilder2","connected-ui","reviewed UI format","Static import, ","静态导入, "
+"SystemInformer/modlist.c","826","PhAppendStringBuilder2","connected-ui","reviewed UI format","In legacy lists, ","位于旧式列表中, "
+"SystemInformer/modlist.c","828","PhAppendStringBuilder2","connected-ui","reviewed UI format","In indexes, ","位于索引中, "
+"SystemInformer/modlist.c","830","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim dll, ","兼容性填充 DLL, "
+"SystemInformer/modlist.c","832","PhAppendStringBuilder2","connected-ui","reviewed UI format","In exception table, ","位于异常表中, "
+"SystemInformer/modlist.c","834","PhAppendStringBuilder2","connected-ui","reviewed UI format","Verifier provider, ","验证程序提供者, "
+"SystemInformer/modlist.c","836","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim engine callout sent, ","已发送 Shim 引擎回调, "
+"SystemInformer/modlist.c","838","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load in progress, ","正在加载, "
+"SystemInformer/modlist.c","840","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load config processed, ","已处理加载配置, "
+"SystemInformer/modlist.c","842","PhAppendStringBuilder2","connected-ui","reviewed UI format","Entry processed, ","已处理入口, "
+"SystemInformer/modlist.c","844","PhAppendStringBuilder2","connected-ui","reviewed UI format","Protect delay load, ","保护延迟加载, "
+"SystemInformer/modlist.c","846","PhAppendStringBuilder2","connected-ui","reviewed UI format","Aux IAT copy private, ","辅助 IAT 副本为私有, "
+"SystemInformer/modlist.c","848","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't call for threads, ","不发送线程调用, "
+"SystemInformer/modlist.c","850","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach called, ","已调用进程附加入口, "
+"SystemInformer/modlist.c","852","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach failed, ","进程附加失败, "
+"SystemInformer/modlist.c","854","PhAppendStringBuilder2","connected-ui","reviewed UI format","SCP in exception table, ","SCP 位于异常表中, "
+"SystemInformer/modlist.c","856","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR image, ","COR 映像, "
+"SystemInformer/modlist.c","858","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't relocate, ","不重定位, "
+"SystemInformer/modlist.c","860","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR IL only, ","仅含 COR IL, "
+"SystemInformer/modlist.c","862","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE image, ","CHPE 映像, "
+"SystemInformer/modlist.c","864","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE emulator image, ","CHPE 模拟器映像, "
+"SystemInformer/modlist.c","866","PhAppendStringBuilder2","connected-ui","reviewed UI format","Redirected, ","已重定向, "
+"SystemInformer/modlist.c","868","PhAppendStringBuilder2","connected-ui","reviewed UI format","Compat database processed, ","已处理兼容性数据库, "
+SystemInformer/modlist.c,876,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format,%s,
+SystemInformer/modlist.c,878,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format, (%s),
 "SystemInformer/mwpgproc.c","1280","PhInitFormatS","connected-ui","needs-context-review","The process ","进程 "
 "SystemInformer/mwpgproc.c","1284","PhInitFormatS","connected-ui","needs-context-review",") was created by ",") 由以下进程创建: "
 SystemInformer/mwpgproc.c,1285,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程
@@ -2303,23 +2303,23 @@ SystemInformer/procrec.c,216,PhaFormatString,connected-ui,UI sink,Unknown proces
 SystemInformer/proctree.c,656,PhFormatString,connected-ui,needs-context-review,"%s (%lu processes, %lu services)",%s（%lu 个进程，%lu 个服务）
 SystemInformer/proctree.c,659,PhFormatString,connected-ui,needs-context-review,%s (%lu processes),%s（%lu 个进程）
 SystemInformer/proctree.c,806,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-"SystemInformer/proctree.c","2402","PhAppendStringBuilder2","connected-ui","needs-context-review","Fail critical, ","抑制严重错误提示, "
-"SystemInformer/proctree.c","2407","PhAppendStringBuilder2","connected-ui","needs-context-review","GP faults, ","抑制一般保护错误提示, "
-"SystemInformer/proctree.c","2412","PhAppendStringBuilder2","connected-ui","needs-context-review","Alignment faults, ","自动修复对齐错误, "
-"SystemInformer/proctree.c","2417","PhAppendStringBuilder2","connected-ui","needs-context-review","Openfile faults, ","抑制打开文件错误提示, "
-SystemInformer/proctree.c,2424,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review, (%s),
-SystemInformer/proctree.c,2564,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
-SystemInformer/proctree.c,2657,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/proctree.c,4419,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-SystemInformer/proctree.c,4664,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-SystemInformer/proctree.c,4686,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
-"SystemInformer/proctree.c","4962","PhAppendStringBuilder2","connected-ui","needs-context-review","DEP (permanent), ","DEP（永久）, "
-SystemInformer/proctree.c,4964,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"DEP, ",
-"SystemInformer/proctree.c","4968","PhAppendStringBuilder2","connected-ui","needs-context-review","ATL emulation, ","禁用 ATL 模拟, "
-"SystemInformer/proctree.c","4970","PhAppendStringBuilder2","connected-ui","needs-context-review","Execute enabled, ","允许执行, "
-"SystemInformer/proctree.c","4972","PhAppendStringBuilder2","connected-ui","needs-context-review","Image enabled, ","映像执行已启用, "
-"SystemInformer/proctree.c","4974","PhAppendStringBuilder2","connected-ui","needs-context-review","Chain disabled, ","禁用异常链, "
-SystemInformer/proctree.c,6661,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+"SystemInformer/proctree.c","2401","PhAppendStringBuilder2","connected-ui","needs-context-review","Fail critical, ","抑制严重错误提示, "
+"SystemInformer/proctree.c","2406","PhAppendStringBuilder2","connected-ui","needs-context-review","GP faults, ","抑制一般保护错误提示, "
+"SystemInformer/proctree.c","2411","PhAppendStringBuilder2","connected-ui","needs-context-review","Alignment faults, ","自动修复对齐错误, "
+"SystemInformer/proctree.c","2416","PhAppendStringBuilder2","connected-ui","needs-context-review","Openfile faults, ","抑制打开文件错误提示, "
+SystemInformer/proctree.c,2423,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review, (%s),
+SystemInformer/proctree.c,2563,PhFormatString,technical-format-preserved,needs-context-review,%s (%s),
+SystemInformer/proctree.c,2656,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+SystemInformer/proctree.c,4418,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+SystemInformer/proctree.c,4663,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+SystemInformer/proctree.c,4685,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
+"SystemInformer/proctree.c","4961","PhAppendStringBuilder2","connected-ui","needs-context-review","DEP (permanent), ","DEP（永久）, "
+SystemInformer/proctree.c,4963,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"DEP, ",
+"SystemInformer/proctree.c","4967","PhAppendStringBuilder2","connected-ui","needs-context-review","ATL emulation, ","禁用 ATL 模拟, "
+"SystemInformer/proctree.c","4969","PhAppendStringBuilder2","connected-ui","needs-context-review","Execute enabled, ","允许执行, "
+"SystemInformer/proctree.c","4971","PhAppendStringBuilder2","connected-ui","needs-context-review","Image enabled, ","映像执行已启用, "
+"SystemInformer/proctree.c","4973","PhAppendStringBuilder2","connected-ui","needs-context-review","Chain disabled, ","禁用异常链, "
+SystemInformer/proctree.c,6660,PhInitFormatS,technical-format-preserved,reviewed technical format,/s,
 SystemInformer/prpgenv.c,176,PhConcatStrings2,connected-ui,needs-context-review,"Unable to query environment information:
 ","无法查询环境信息：
 "
@@ -2465,7 +2465,7 @@ SystemInformer/sessprp.c,314,PhFormatString,technical-format-preserved,reviewed 
 SystemInformer/sessprp.c,376,PhFormatString,technical-format-preserved,needs-context-review,%.*s (0x%.*s%.*s),
 SystemInformer/sessprp.c,613,PhaFormatString,technical-format-preserved,reviewed technical format,%ux%u@%u,
 SystemInformer/srvlist.c,107,PhFormatString,connected-ui,needs-context-review,"%lu running, %lu stopped, %lu other",%lu 个运行，%lu 个停止，%lu 个其他状态
-SystemInformer/srvlist.c,1321,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,(0x%lx) ,
+SystemInformer/srvlist.c,1314,PhAppendFormatStringBuilder,technical-format-preserved,needs-context-review,(0x%lx) ,
 "SystemInformer/syssccpu.c","210","PhInitFormatS","connected-ui","graph/tooltip","% (K: ","% (内核: "
 "SystemInformer/syssccpu.c","212","PhInitFormatS","connected-ui","graph/tooltip","%, U: ","%，用户: "
 "SystemInformer/syssccpu.c","908","PhInitFormatS","connected-ui","graph/tooltip","% (K: ","% (内核: "
@@ -2592,24 +2592,24 @@ SystemInformer/thrdctx.c,542,PhaFormatString,technical-format-preserved,needs-co
 "SystemInformer/thrdctx.c","748","PhaConcatStrings","connected-ui","needs-context-review","Frame Registers - ","帧寄存器 - "
 "SystemInformer/thrdctx.c","756","PhaConcatStrings2","connected-ui","needs-context-review","Thread Context - ","线程上下文 - "
 SystemInformer/thrdctx.c,771,PhaFormatString,connected-ui,UI sink,Frame #%lu,帧 #%lu
-SystemInformer/thrdlist.c,1637,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/thrdlist.c,1675,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/thrdlist.c,2017,PhInitFormatS,technical-format-preserved,needs-context-review, (0x,
-SystemInformer/thrdlist.c,2019,PhInitFormatS,technical-format-preserved,reviewed technical format,) (Arg0: 0x,
-SystemInformer/thrdlist.c,2043,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/thrdlist.c,2045,PhInitFormatS,technical-format-preserved,"technical-notation: Arg0 and its hexadecimal pointer prefix identify a debugger argument, not prose.", (Arg0: 0x,
-SystemInformer/thrdlist.c,2070,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/thrdlist.c,2100,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-SystemInformer/thrdlist.c,2122,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
-"SystemInformer/thrdlist.c","2666","PhInitFormatS","connected-ui","needs-context-review","NTA on ","NTA 位于 "
-SystemInformer/thrdlist.c,2671,PhInitFormatS,technical-format-preserved,reviewed technical format,STA,
-SystemInformer/thrdlist.c,2674,PhInitFormatS,connected-ui,needs-context-review,Main STA,主 STA
-SystemInformer/thrdlist.c,2677,PhInitFormatS,technical-format-preserved,reviewed technical format,ASTA,
-SystemInformer/thrdlist.c,2680,PhInitFormatS,technical-format-preserved,reviewed technical format,MTA,
-SystemInformer/thrdlist.c,2683,PhInitFormatS,connected-ui,needs-context-review,Implicit MTA,隐式 MTA
-SystemInformer/thrdlist.c,2691,PhInitFormatS,technical-format-preserved,reviewed technical format, (x,
-SystemInformer/thrdlist.c,2764,PhInitFormatS,technical-format-preserved,needs-context-review, (0x,
-SystemInformer/thrdprv.c,547,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
+SystemInformer/thrdlist.c,1636,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+SystemInformer/thrdlist.c,1674,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+SystemInformer/thrdlist.c,2016,PhInitFormatS,technical-format-preserved,needs-context-review, (0x,
+SystemInformer/thrdlist.c,2018,PhInitFormatS,technical-format-preserved,reviewed technical format,) (Arg0: 0x,
+SystemInformer/thrdlist.c,2042,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+SystemInformer/thrdlist.c,2044,PhInitFormatS,technical-format-preserved,"technical-notation: Arg0 and its hexadecimal pointer prefix identify a debugger argument, not prose.", (Arg0: 0x,
+SystemInformer/thrdlist.c,2069,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+SystemInformer/thrdlist.c,2099,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+SystemInformer/thrdlist.c,2121,PhInitFormatS,technical-format-preserved,needs-context-review,0x,
+"SystemInformer/thrdlist.c","2665","PhInitFormatS","connected-ui","needs-context-review","NTA on ","NTA 位于 "
+SystemInformer/thrdlist.c,2670,PhInitFormatS,technical-format-preserved,reviewed technical format,STA,
+SystemInformer/thrdlist.c,2673,PhInitFormatS,connected-ui,needs-context-review,Main STA,主 STA
+SystemInformer/thrdlist.c,2676,PhInitFormatS,technical-format-preserved,reviewed technical format,ASTA,
+SystemInformer/thrdlist.c,2679,PhInitFormatS,technical-format-preserved,reviewed technical format,MTA,
+SystemInformer/thrdlist.c,2682,PhInitFormatS,connected-ui,needs-context-review,Implicit MTA,隐式 MTA
+SystemInformer/thrdlist.c,2690,PhInitFormatS,technical-format-preserved,reviewed technical format, (x,
+SystemInformer/thrdlist.c,2763,PhInitFormatS,technical-format-preserved,needs-context-review, (0x,
+SystemInformer/thrdprv.c,528,PhInitFormatS,technical-format-preserved,needs-context-review,+0x,
 SystemInformer/thrdshstk.c,59,PhaFormatString,connected-ui,UI sink,Shadow stack - thread %lu - SSP 0x%016I64x (%s%s),影子栈 - 线程 %lu - SSP 0x%016I64x（%s%s）
 SystemInformer/thrdshstk.c,94,PhaFormatString,technical-format-preserved,UI sink,%lu,
 SystemInformer/thrdshstk.c,96,PhaFormatString,technical-format-preserved,UI sink,0x%016I64x,
@@ -2860,7 +2860,7 @@ tools/peview/ldprp.c,363,PhaFormatString,technical-format-preserved,reviewed UI 
 tools/peview/ldprp.c,367,PhaFormatString,technical-format-preserved,reviewed UI format,0x%Ix,
 tools/peview/ldprp.c,375,PhaFormatString,technical-format-preserved,reviewed UI format,0x%Ix,
 tools/peview/main.c,119,PhInitFormatS,technical-format-preserved,identifier: PE viewer named mutex prefix.,SiViewerMutant_,
-tools/peview/main.c,369,PhFormatString,technical-format-preserved,needs-context-review,0x%08X (%s),
+tools/peview/main.c,372,PhFormatString,technical-format-preserved,needs-context-review,0x%08X (%s),
 tools/peview/misc.c,239,PhFormatString,connected-ui,needs-context-review,"Copy ""%s""",复制“%s”
 tools/peview/misc.c,812,PhFormatString,connected-ui,needs-context-review,"Copy ""%s""",复制“%s”
 tools/peview/pdb.c,226,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format, 0x%X,

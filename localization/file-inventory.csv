@@ -559,7 +559,7 @@ SystemInformer/memprot.c,16,3,0,0,needs-human-review
 SystemInformer/memprv.c,60,0,0,0,needs-human-review
 SystemInformer/memrslt.c,28,19,0,0,needs-human-review
 SystemInformer/memsrch.c,12,7,2,0,needs-human-review
-SystemInformer/memsrcht.c,42,26,6,0,needs-human-review
+SystemInformer/memsrcht.c,43,27,6,0,needs-human-review
 SystemInformer/miniinfo.c,112,14,0,0,needs-human-review
 SystemInformer/modlist.c,87,33,14,0,needs-human-review
 SystemInformer/modprv.c,26,0,0,0,needs-human-review
