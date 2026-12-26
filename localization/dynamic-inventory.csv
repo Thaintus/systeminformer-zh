@@ -2125,76 +2125,76 @@ plugins/WindowExplorer/main.c,105,PhaChoiceDialog,1,marked,Desktop Windows,桌�
 plugins/WindowExplorer/main.c,106,PhaChoiceDialog,2,marked,Display windows for the following desktop:,显示以下桌面的窗口：
 plugins/WindowExplorer/main.c,172,PhPluginCreateEMenuItem,3,marked,&Windows,窗口(&W)
 plugins/WindowExplorer/main.c,178,PhPluginCreateEMenuItem,3,marked,Deskto&p Windows...,桌面窗口...(&P)
-plugins/WindowExplorer/main.c,236,PhPluginCreateEMenuItem,3,marked,&Windows,窗口(&W)
+plugins/WindowExplorer/main.c,232,PhPluginCreateEMenuItem,3,marked,&Windows,窗口(&W)
 plugins/WindowExplorer/utils.c,398,PhSetDialogItemText/format,2,marked,DPI: %ld (%lu%%),DPI：%ld (%lu%%)
 plugins/WindowExplorer/wnddlg.c,105,PhShowError2,1,marked,Unable to create the window.,无法创建窗口。
 plugins/WindowExplorer/wnddlg.c,105,PhShowError2,2,preserved,%s,
-plugins/WindowExplorer/wnddlg.c,517,PhCreateEMenuItem,2,marked,Bring to front,切换到前台
-plugins/WindowExplorer/wnddlg.c,518,PhCreateEMenuItem,2,marked,Restore,还原
-plugins/WindowExplorer/wnddlg.c,519,PhCreateEMenuItem,2,marked,Minimize,最小化
-plugins/WindowExplorer/wnddlg.c,520,PhCreateEMenuItem,2,marked,Maximize,最大化
-plugins/WindowExplorer/wnddlg.c,521,PhCreateEMenuItem,2,marked,Close,关闭
-plugins/WindowExplorer/wnddlg.c,522,PhCreateEMenuItem,2,marked,Destroy,销毁
-plugins/WindowExplorer/wnddlg.c,525,PhCreateEMenuItem,2,marked,Visible,可见
-plugins/WindowExplorer/wnddlg.c,526,PhCreateEMenuItem,2,marked,Enabled,已启用
-plugins/WindowExplorer/wnddlg.c,527,PhCreateEMenuItem,2,marked,Always on top,窗口置顶
-plugins/WindowExplorer/wnddlg.c,529,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
-plugins/WindowExplorer/wnddlg.c,539,PhCreateEMenuItem,2,marked,&Opaque,不透明(&O)
-plugins/WindowExplorer/wnddlg.c,543,PhCreateEMenuItem,2,marked,&Inspect,检查(&I)
-plugins/WindowExplorer/wnddlg.c,544,PhCreateEMenuItem,2,preserved,DPI,
-plugins/WindowExplorer/wnddlg.c,545,PhCreateEMenuItem,2,marked,Open &file location,打开文件所在位置(&F)
-plugins/WindowExplorer/wnddlg.c,548,PhCreateEMenuItem,2,marked,Highlight,高亮显示
-plugins/WindowExplorer/wnddlg.c,549,PhCreateEMenuItem,2,marked,Go to process...,转到进程...
-plugins/WindowExplorer/wnddlg.c,550,PhCreateEMenuItem,2,marked,Go to thread...,转到线程...
-plugins/WindowExplorer/wnddlg.c,552,PhCreateEMenuItem,2,marked,Properties,属性
-plugins/WindowExplorer/wnddlg.c,557,PhCreateEMenuItem,2,marked,CopyCtrl+C,复制Ctrl+C
-plugins/WindowExplorer/wnddlg.c,673,PhShowStatus,1,marked,Unable to destroy the window.,无法销毁窗口。
-plugins/WindowExplorer/wnddlg.c,693,MessageBoxW,1,marked,"The parent window(s) of this window are currently invisible.
+plugins/WindowExplorer/wnddlg.c,514,PhCreateEMenuItem,2,marked,Bring to front,切换到前台
+plugins/WindowExplorer/wnddlg.c,515,PhCreateEMenuItem,2,marked,Restore,还原
+plugins/WindowExplorer/wnddlg.c,516,PhCreateEMenuItem,2,marked,Minimize,最小化
+plugins/WindowExplorer/wnddlg.c,517,PhCreateEMenuItem,2,marked,Maximize,最大化
+plugins/WindowExplorer/wnddlg.c,518,PhCreateEMenuItem,2,marked,Close,关闭
+plugins/WindowExplorer/wnddlg.c,519,PhCreateEMenuItem,2,marked,Destroy,销毁
+plugins/WindowExplorer/wnddlg.c,522,PhCreateEMenuItem,2,marked,Visible,可见
+plugins/WindowExplorer/wnddlg.c,523,PhCreateEMenuItem,2,marked,Enabled,已启用
+plugins/WindowExplorer/wnddlg.c,524,PhCreateEMenuItem,2,marked,Always on top,窗口置顶
+plugins/WindowExplorer/wnddlg.c,526,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
+plugins/WindowExplorer/wnddlg.c,536,PhCreateEMenuItem,2,marked,&Opaque,不透明(&O)
+plugins/WindowExplorer/wnddlg.c,540,PhCreateEMenuItem,2,marked,&Inspect,检查(&I)
+plugins/WindowExplorer/wnddlg.c,541,PhCreateEMenuItem,2,preserved,DPI,
+plugins/WindowExplorer/wnddlg.c,542,PhCreateEMenuItem,2,marked,Open &file location,打开文件所在位置(&F)
+plugins/WindowExplorer/wnddlg.c,545,PhCreateEMenuItem,2,marked,Highlight,高亮显示
+plugins/WindowExplorer/wnddlg.c,546,PhCreateEMenuItem,2,marked,Go to process...,转到进程...
+plugins/WindowExplorer/wnddlg.c,547,PhCreateEMenuItem,2,marked,Go to thread...,转到线程...
+plugins/WindowExplorer/wnddlg.c,549,PhCreateEMenuItem,2,marked,Properties,属性
+plugins/WindowExplorer/wnddlg.c,554,PhCreateEMenuItem,2,marked,CopyCtrl+C,复制Ctrl+C
+plugins/WindowExplorer/wnddlg.c,670,PhShowStatus,1,marked,Unable to destroy the window.,无法销毁窗口。
+plugins/WindowExplorer/wnddlg.c,690,MessageBoxW,1,marked,"The parent window(s) of this window are currently invisible.
 
 Do you want to make the parent window(s) visible along with this window?","此窗口的父窗口当前不可见。
 
 是否在显示此窗口时同时显示其父窗口？"
-plugins/WindowExplorer/wnddlg.c,695,MessageBoxW,2,marked,Confirm Parent Visibility Change,确认更改父窗口可见性
-plugins/WindowExplorer/wnddlg.c,781,PhShowError2,1,marked,The process does not exist.,该进程不存在。
-plugins/WindowExplorer/wnddlg.c,781,PhShowError2,2,preserved,%s,
-plugins/WindowExplorer/wnddlg.c,806,PhShowError2,1,marked,The process does not exist.,该进程不存在。
-plugins/WindowExplorer/wnddlg.c,806,PhShowError2,2,preserved,%s,
-plugins/WindowExplorer/wnddlg.c,1082,PhCreateSearchControl,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
-plugins/WindowExplorer/wnddlg.c,1336,PhCreateEMenuItem,2,marked,Enumerate message-only windows,枚举仅消息窗口
-plugins/WindowExplorer/wnddlg.c,1337,PhCreateEMenuItem,2,marked,Enumerate non-visible windows,枚举不可见窗口
-plugins/WindowExplorer/wnddlg.c,1339,PhCreateEMenuItem,2,marked,Highlight message-only windows,高亮仅消息窗口
-plugins/WindowExplorer/wnddlg.c,1340,PhCreateEMenuItem,2,marked,Highlight default IME windows,高亮默认输入法窗口
-plugins/WindowExplorer/wnddlg.c,1341,PhCreateEMenuItem,2,marked,Default IME highlight color...,默认输入法高亮颜色...
-plugins/WindowExplorer/wnddlg.c,1343,PhCreateEMenuItem,2,marked,Enable icons,启用图标
-plugins/WindowExplorer/wnddlg.c,1345,PhCreateEMenuItem,2,marked,Show desktop windows,显示桌面窗口
-plugins/WindowExplorer/wnddlg.c,1347,PhCreateEMenuItem,2,marked,Use snapshot window finder,使用快照窗口查找器
-plugins/WindowExplorer/wnddlg.c,1349,PhCreateEMenuItem,2,marked,Enumerate windows,枚举窗口
-plugins/WindowExplorer/wnddlg.c,1350,PhCreateEMenuItem,2,marked,Enumerate windows by z-order,按 Z 顺序枚举窗口
-plugins/WindowExplorer/wnddlg.c,1351,PhCreateEMenuItem,2,marked,Enumerate windows by owner,按所有者枚举窗口
-plugins/WindowExplorer/wnddlg.c,1662,PhShowError2,1,marked,The process does not exist.,该进程不存在。
-plugins/WindowExplorer/wnddlg.c,1662,PhShowError2,2,preserved,%s,
-plugins/WindowExplorer/wnddlg.c,1687,PhShowError2,1,marked,The process does not exist.,该进程不存在。
-plugins/WindowExplorer/wnddlg.c,1687,PhShowError2,2,preserved,%s,
-plugins/WindowExplorer/wnddlg.c,1768,PhSetWindowText,1,marked,Resume,继续
-plugins/WindowExplorer/wnddlg.c,1772,PhSetWindowText,1,marked,Pause,暂停
-plugins/WindowExplorer/wnddlg.c,2084,PhCreateSearchControl,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
-plugins/WindowExplorer/wnddlg.c,2406,PhCreateEMenuItem,2,marked,Enumerate message-only windows,枚举仅消息窗口
-plugins/WindowExplorer/wnddlg.c,2407,PhCreateEMenuItem,2,marked,Enumerate non-visible windows,枚举不可见窗口
-plugins/WindowExplorer/wnddlg.c,2409,PhCreateEMenuItem,2,marked,Highlight message-only windows,高亮仅消息窗口
-plugins/WindowExplorer/wnddlg.c,2410,PhCreateEMenuItem,2,marked,Highlight default IME windows,高亮默认输入法窗口
-plugins/WindowExplorer/wnddlg.c,2411,PhCreateEMenuItem,2,marked,Default IME highlight color...,默认输入法高亮颜色...
-plugins/WindowExplorer/wnddlg.c,2413,PhCreateEMenuItem,2,marked,Enable icons,启用图标
-plugins/WindowExplorer/wnddlg.c,2415,PhCreateEMenuItem,2,marked,Show desktop windows,显示桌面窗口
-plugins/WindowExplorer/wnddlg.c,2417,PhCreateEMenuItem,2,marked,Enumerate windows,枚举窗口
-plugins/WindowExplorer/wnddlg.c,2418,PhCreateEMenuItem,2,marked,Enumerate windows by z-order,按 Z 顺序枚举窗口
-plugins/WindowExplorer/wnddlg.c,2419,PhCreateEMenuItem,2,marked,Enumerate windows by owner,按所有者枚举窗口
-plugins/WindowExplorer/wnddlg.c,2650,PhShowStatus,1,marked,Unable to destroy the window.,无法销毁窗口。
-plugins/WindowExplorer/wnddlg.c,2752,PhShowError2,1,marked,The window does not exist.,窗口不存在。
-plugins/WindowExplorer/wnddlg.c,2752,PhShowError2,2,preserved,%s,
-plugins/WindowExplorer/wnddlg.c,2809,PhShowError2,1,marked,The window does not exist.,窗口不存在。
-plugins/WindowExplorer/wnddlg.c,2809,PhShowError2,2,preserved,%s,
-plugins/WindowExplorer/wnddlg.c,2841,PhSetWindowText,1,marked,Resume,继续
-plugins/WindowExplorer/wnddlg.c,2845,PhSetWindowText,1,marked,Pause,暂停
+plugins/WindowExplorer/wnddlg.c,692,MessageBoxW,2,marked,Confirm Parent Visibility Change,确认更改父窗口可见性
+plugins/WindowExplorer/wnddlg.c,778,PhShowError2,1,marked,The process does not exist.,该进程不存在。
+plugins/WindowExplorer/wnddlg.c,778,PhShowError2,2,preserved,%s,
+plugins/WindowExplorer/wnddlg.c,803,PhShowError2,1,marked,The process does not exist.,该进程不存在。
+plugins/WindowExplorer/wnddlg.c,803,PhShowError2,2,preserved,%s,
+plugins/WindowExplorer/wnddlg.c,1079,PhCreateSearchControl,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
+plugins/WindowExplorer/wnddlg.c,1333,PhCreateEMenuItem,2,marked,Enumerate message-only windows,枚举仅消息窗口
+plugins/WindowExplorer/wnddlg.c,1334,PhCreateEMenuItem,2,marked,Enumerate non-visible windows,枚举不可见窗口
+plugins/WindowExplorer/wnddlg.c,1336,PhCreateEMenuItem,2,marked,Highlight message-only windows,高亮仅消息窗口
+plugins/WindowExplorer/wnddlg.c,1337,PhCreateEMenuItem,2,marked,Highlight default IME windows,高亮默认输入法窗口
+plugins/WindowExplorer/wnddlg.c,1338,PhCreateEMenuItem,2,marked,Default IME highlight color...,默认输入法高亮颜色...
+plugins/WindowExplorer/wnddlg.c,1340,PhCreateEMenuItem,2,marked,Enable icons,启用图标
+plugins/WindowExplorer/wnddlg.c,1342,PhCreateEMenuItem,2,marked,Show desktop windows,显示桌面窗口
+plugins/WindowExplorer/wnddlg.c,1344,PhCreateEMenuItem,2,marked,Use snapshot window finder,使用快照窗口查找器
+plugins/WindowExplorer/wnddlg.c,1346,PhCreateEMenuItem,2,marked,Enumerate windows,枚举窗口
+plugins/WindowExplorer/wnddlg.c,1347,PhCreateEMenuItem,2,marked,Enumerate windows by z-order,按 Z 顺序枚举窗口
+plugins/WindowExplorer/wnddlg.c,1348,PhCreateEMenuItem,2,marked,Enumerate windows by owner,按所有者枚举窗口
+plugins/WindowExplorer/wnddlg.c,1659,PhShowError2,1,marked,The process does not exist.,该进程不存在。
+plugins/WindowExplorer/wnddlg.c,1659,PhShowError2,2,preserved,%s,
+plugins/WindowExplorer/wnddlg.c,1684,PhShowError2,1,marked,The process does not exist.,该进程不存在。
+plugins/WindowExplorer/wnddlg.c,1684,PhShowError2,2,preserved,%s,
+plugins/WindowExplorer/wnddlg.c,1765,PhSetWindowText,1,marked,Resume,继续
+plugins/WindowExplorer/wnddlg.c,1769,PhSetWindowText,1,marked,Pause,暂停
+plugins/WindowExplorer/wnddlg.c,2086,PhCreateSearchControl,2,marked,Search (Ctrl+K),搜索 (Ctrl+K)
+plugins/WindowExplorer/wnddlg.c,2414,PhCreateEMenuItem,2,marked,Enumerate message-only windows,枚举仅消息窗口
+plugins/WindowExplorer/wnddlg.c,2415,PhCreateEMenuItem,2,marked,Enumerate non-visible windows,枚举不可见窗口
+plugins/WindowExplorer/wnddlg.c,2417,PhCreateEMenuItem,2,marked,Highlight message-only windows,高亮仅消息窗口
+plugins/WindowExplorer/wnddlg.c,2418,PhCreateEMenuItem,2,marked,Highlight default IME windows,高亮默认输入法窗口
+plugins/WindowExplorer/wnddlg.c,2419,PhCreateEMenuItem,2,marked,Default IME highlight color...,默认输入法高亮颜色...
+plugins/WindowExplorer/wnddlg.c,2421,PhCreateEMenuItem,2,marked,Enable icons,启用图标
+plugins/WindowExplorer/wnddlg.c,2423,PhCreateEMenuItem,2,marked,Show desktop windows,显示桌面窗口
+plugins/WindowExplorer/wnddlg.c,2425,PhCreateEMenuItem,2,marked,Enumerate windows,枚举窗口
+plugins/WindowExplorer/wnddlg.c,2426,PhCreateEMenuItem,2,marked,Enumerate windows by z-order,按 Z 顺序枚举窗口
+plugins/WindowExplorer/wnddlg.c,2427,PhCreateEMenuItem,2,marked,Enumerate windows by owner,按所有者枚举窗口
+plugins/WindowExplorer/wnddlg.c,2658,PhShowStatus,1,marked,Unable to destroy the window.,无法销毁窗口。
+plugins/WindowExplorer/wnddlg.c,2760,PhShowError2,1,marked,The window does not exist.,窗口不存在。
+plugins/WindowExplorer/wnddlg.c,2760,PhShowError2,2,preserved,%s,
+plugins/WindowExplorer/wnddlg.c,2817,PhShowError2,1,marked,The window does not exist.,窗口不存在。
+plugins/WindowExplorer/wnddlg.c,2817,PhShowError2,2,preserved,%s,
+plugins/WindowExplorer/wnddlg.c,2849,PhSetWindowText,1,marked,Resume,继续
+plugins/WindowExplorer/wnddlg.c,2853,PhSetWindowText,1,marked,Pause,暂停
 plugins/WindowExplorer/wndprp.c,817,PhShowStatus,1,marked,Unable to display window properties.,无法显示窗口属性。
 plugins/WindowExplorer/wndprp.c,825,PhShowStatus,1,marked,Unable to display window properties.,无法显示窗口属性。
 plugins/WindowExplorer/wndprp.c,1056,PhCreateWindow,1,marked,Options,选项
@@ -3022,133 +3022,133 @@ SystemInformer/mainwnd.c,2754,PhShowStatus,1,marked,Unable to locate the file.,�
 SystemInformer/mainwnd.c,2793,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
 SystemInformer/mainwnd.c,2815,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
 SystemInformer/mainwnd.c,3497,PhShowStatus,1,marked,Unable to save application settings.,无法保存应用程序设置。
-SystemInformer/mainwnd.c,3749,PhCreateEMenuItem,2,marked,&Computer,计算机(&C)
-SystemInformer/mainwnd.c,3750,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
-SystemInformer/mainwnd.c,3751,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
-SystemInformer/mainwnd.c,3753,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
-SystemInformer/mainwnd.c,3754,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
-SystemInformer/mainwnd.c,3756,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
-SystemInformer/mainwnd.c,3757,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
-SystemInformer/mainwnd.c,3759,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
-SystemInformer/mainwnd.c,3760,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
-SystemInformer/mainwnd.c,3761,PhCreateEMenuItem,2,marked,Restart to boot options,重启到启动选项
-SystemInformer/mainwnd.c,3762,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
-SystemInformer/mainwnd.c,3767,PhCreateEMenuItem,2,marked,Windows Defender Offline Scan,Windows Defender 脱机扫描
-SystemInformer/mainwnd.c,3772,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
-SystemInformer/mainwnd.c,3773,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
-SystemInformer/mainwnd.c,3777,PhCreateEMenuItem,2,marked,R&estart (Native),重启（原生）(&E)
-SystemInformer/mainwnd.c,3778,PhCreateEMenuItem,2,marked,Shu&t down (Native),关机（原生）(&T)
-SystemInformer/mainwnd.c,3780,PhCreateEMenuItem,2,marked,R&estart (Critical),重启（关键）(&E)
-SystemInformer/mainwnd.c,3781,PhCreateEMenuItem,2,marked,Shu&t down (Critical),关机（关键）(&T)
-SystemInformer/mainwnd.c,3799,PhCreateEMenuItem,2,marked,&Run...Ctrl+R,运行...(&R)Ctrl+R
-SystemInformer/mainwnd.c,3800,PhCreateEMenuItem,2,marked,Run &as...Ctrl+Shift+R,以其他身份运行...(&A)Ctrl+Shift+R
-SystemInformer/mainwnd.c,3801,PhCreateEMenuItem,2,marked,Run as &package...Ctrl+Shift+P,以程序包身份运行...(&P)Ctrl+Shift+P
-SystemInformer/mainwnd.c,3802,PhCreateEMenuItem,2,marked,Show &details for all processes,显示所有进程的详细信息(&D)
-SystemInformer/mainwnd.c,3804,PhCreateEMenuItem,2,marked,&Save...Ctrl+S,保存...(&S)Ctrl+S
-SystemInformer/mainwnd.c,3805,PhCreateEMenuItem,2,marked,&Find handles or DLLs...Ctrl+F,查找句柄或 DLL...(&F)Ctrl+F
-SystemInformer/mainwnd.c,3806,PhCreateEMenuItem,2,marked,"&Options...Ctrl+,","选项...(&O)Ctrl+,"
-SystemInformer/mainwnd.c,3809,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
-SystemInformer/mainwnd.c,3822,PhCreateEMenuItem,2,marked,Move tab &leftCtrl+Shift+PgUp,向左移动标签页(&L)Ctrl+Shift+PgUp
-SystemInformer/mainwnd.c,3824,PhCreateEMenuItem,2,marked,Move tab &rightCtrl+Shift+PgDn,向右移动标签页(&R)Ctrl+Shift+PgDn
-SystemInformer/mainwnd.c,3839,PhCreateEMenuItem,2,marked,System &informationCtrl+I,系统信息(&I)Ctrl+I
-SystemInformer/mainwnd.c,3840,PhCreateEMenuItem,2,marked,&Tray icons,托盘图标(&T)
-SystemInformer/mainwnd.c,3842,PhCreateEMenuItem,2,marked,&Floating monitor,桌面悬浮球(&F)
-SystemInformer/mainwnd.c,3844,PhCreateEMenuItem,2,marked,&Group by application,按应用汇总(&G)
-SystemInformer/mainwnd.c,3846,PhCreateEMenuItem,2,preserved,<section placeholder>,
-SystemInformer/mainwnd.c,3848,PhCreateEMenuItem,2,marked,Ta&bs,标签页(&B)
-SystemInformer/mainwnd.c,3849,PhCreateEMenuItem,2,marked,&Previous tabCtrl+Shift+Tab,上一个标签页(&P)Ctrl+Shift+Tab
-SystemInformer/mainwnd.c,3850,PhCreateEMenuItem,2,marked,&Next tabCtrl+Tab,下一个标签页(&N)Ctrl+Tab
-SystemInformer/mainwnd.c,3855,PhCreateEMenuItem,2,marked,&Always on top,窗口置顶(&A)
-SystemInformer/mainwnd.c,3857,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
-SystemInformer/mainwnd.c,3867,PhCreateEMenuItem,2,marked,&Opaque,不透明(&O)
-SystemInformer/mainwnd.c,3871,PhCreateEMenuItem,2,marked,&RefreshF5,刷新(&R)F5
-SystemInformer/mainwnd.c,3873,PhCreateEMenuItem,2,marked,Refresh i&nterval,刷新间隔(&N)
-SystemInformer/mainwnd.c,3874,PhCreateEMenuItem,2,marked,&Fast (0.5s),快（0.5 秒）(&F)
-SystemInformer/mainwnd.c,3875,PhCreateEMenuItem,2,marked,&Normal (1s),正常（1 秒）(&N)
-SystemInformer/mainwnd.c,3876,PhCreateEMenuItem,2,marked,&Below normal (2s),低于正常（2 秒）(&B)
-SystemInformer/mainwnd.c,3877,PhCreateEMenuItem,2,marked,&Slow (5s),慢（5 秒）(&S)
-SystemInformer/mainwnd.c,3878,PhCreateEMenuItem,2,marked,&Very slow (10s),很慢（10 秒）(&V)
-SystemInformer/mainwnd.c,3882,PhCreateEMenuItem,2,marked,&Pause refreshingF6,暂停刷新(&P)F6
-SystemInformer/mainwnd.c,3882,PhCreateEMenuItem,2,marked,&Resume refreshingF6,恢复刷新(&R)F6
-SystemInformer/mainwnd.c,3900,PhCreateEMenuItem,2,marked,&Create service...,创建服务...(&C)
-SystemInformer/mainwnd.c,3901,PhCreateEMenuItem,2,marked,&Create live dump...,创建实时转储...(&C)
-SystemInformer/mainwnd.c,3902,PhCreateEMenuItem,2,marked,Inspect e&xecutable file...,检查可执行文件...(&X)
-SystemInformer/mainwnd.c,3903,PhCreateEMenuItem,2,marked,&Search thread stacks,搜索线程堆栈(&S)
-SystemInformer/mainwnd.c,3904,PhCreateEMenuItem,2,marked,&Zombie processes,僵尸进程(&Z)
-SystemInformer/mainwnd.c,3905,PhCreateEMenuItem,2,marked,&Pagefiles,分页文件(&P)
-SystemInformer/mainwnd.c,3906,PhCreateEMenuItem,2,marked,&Environment variables,环境变量(&E)
-SystemInformer/mainwnd.c,3909,PhCreateEMenuItem,2,marked,&Process monitor,进程监控器(&P)
-SystemInformer/mainwnd.c,3911,PhCreateEMenuItem,2,marked,Start &Task Manager,启动任务管理器(&T)
-SystemInformer/mainwnd.c,3912,PhCreateEMenuItem,2,marked,Start &Resource Monitor,启动资源监视器(&R)
-SystemInformer/mainwnd.c,3913,PhCreateEMenuItem,2,marked,Start &Performance Monitor,启动性能监视器(&P)
-SystemInformer/mainwnd.c,3915,PhCreateEMenuItem,2,marked,T&erminate WSL processes,终止 WSL 进程(&E)
-SystemInformer/mainwnd.c,3918,PhCreateEMenuItem,2,marked,&Permissions,权限(&P)
-SystemInformer/mainwnd.c,3919,PhCreateEMenuItem,2,marked,Current Power Scheme,当前电源计划
-SystemInformer/mainwnd.c,3920,PhCreateEMenuItem,2,marked,Service Control Manager,服务控制管理器
-SystemInformer/mainwnd.c,3921,PhCreateEMenuItem,2,marked,Terminal Server Listener,终端服务器侦听器
-SystemInformer/mainwnd.c,3922,PhCreateEMenuItem,2,marked,WMI Root Namespace,WMI 根命名空间
-SystemInformer/mainwnd.c,3923,PhCreateEMenuItem,2,marked,COM Access Permissions,COM 访问权限
-SystemInformer/mainwnd.c,3924,PhCreateEMenuItem,2,marked,COM Access Restrictions,COM 访问限制
-SystemInformer/mainwnd.c,3925,PhCreateEMenuItem,2,marked,COM Launch Permissions,COM 启动权限
-SystemInformer/mainwnd.c,3926,PhCreateEMenuItem,2,marked,COM Launch Restrictions,COM 启动限制
-SystemInformer/mainwnd.c,3927,PhCreateEMenuItem,2,marked,Current Window Desktop,当前窗口桌面
-SystemInformer/mainwnd.c,3928,PhCreateEMenuItem,2,marked,Current Window Station,当前窗口站
-SystemInformer/mainwnd.c,3956,PhCreateEMenuItem,2,marked,User list...,用户列表...
-SystemInformer/mainwnd.c,3971,PhCreateEMenuItem,2,marked,&LogCtrl+L,日志(&L)Ctrl+L
-SystemInformer/mainwnd.c,3973,PhCreateEMenuItem,2,marked,Debu&g console,调试控制台(&G)
-SystemInformer/mainwnd.c,3974,PhCreateEMenuItem,2,marked,&About,关于(&A)
-SystemInformer/mainwnd.c,4008,PhCreateEMenuItem,2,marked,&System,系统(&S)
-SystemInformer/mainwnd.c,4014,PhCreateEMenuItem,2,marked,&View,查看(&V)
-SystemInformer/mainwnd.c,4020,PhCreateEMenuItem,2,marked,&Tools,工具(&T)
-SystemInformer/mainwnd.c,4026,PhCreateEMenuItem,2,marked,&Users,用户(&U)
-SystemInformer/mainwnd.c,4032,PhCreateEMenuItem,2,marked,&Help,帮助(&H)
-SystemInformer/mainwnd.c,4154,PhaChoiceDialog,1,marked,Column Set Name,列集名称
-SystemInformer/mainwnd.c,4155,PhaChoiceDialog,2,marked,Enter a name for this column set:,输入此列集的名称：
-SystemInformer/mainwnd.c,4238,PhCreateEMenuItem,2,marked,N&otifications,通知(&O)
-SystemInformer/mainwnd.c,4239,PhCreateEMenuItem,2,marked,&Enable all,全部启用(&E)
-SystemInformer/mainwnd.c,4240,PhCreateEMenuItem,2,marked,&Disable all,全部禁用(&D)
-SystemInformer/mainwnd.c,4242,PhCreateEMenuItem,2,marked,New &processes,新建进程(&P)
-SystemInformer/mainwnd.c,4243,PhCreateEMenuItem,2,marked,T&erminated processes,已终止进程(&E)
-SystemInformer/mainwnd.c,4244,PhCreateEMenuItem,2,marked,New &services,新建服务(&S)
-SystemInformer/mainwnd.c,4245,PhCreateEMenuItem,2,marked,St&arted services,已启动服务(&A)
-SystemInformer/mainwnd.c,4246,PhCreateEMenuItem,2,marked,St&opped services,已停止服务(&O)
-SystemInformer/mainwnd.c,4247,PhCreateEMenuItem,2,marked,&Deleted services,已删除服务(&D)
-SystemInformer/mainwnd.c,4248,PhCreateEMenuItem,2,marked,&Modified services,已修改服务(&M)
-SystemInformer/mainwnd.c,4251,PhCreateEMenuItem,2,marked,&Arrived devices,已连接设备(&A)
-SystemInformer/mainwnd.c,4252,PhCreateEMenuItem,2,marked,&Removed devices,已移除设备(&R)
-SystemInformer/mainwnd.c,4377,PhCreateEMenuItem,2,marked,Settings,设置
-SystemInformer/mainwnd.c,4378,PhCreateEMenuItem,2,marked,Enable initialization delay,启用初始化延迟
-SystemInformer/mainwnd.c,4379,PhCreateEMenuItem,2,marked,Enable persistent layout,保存布局
-SystemInformer/mainwnd.c,4380,PhCreateEMenuItem,2,marked,Enable transparent icons,启用透明图标
-SystemInformer/mainwnd.c,4381,PhCreateEMenuItem,2,marked,Enable single click icons,启用单击图标
-SystemInformer/mainwnd.c,4383,PhCreateEMenuItem,2,marked,Reset persistent layout,重置保存的布局
-SystemInformer/mainwnd.c,4490,PhCreateEMenuItem,2,marked,&Show main window,显示主窗口(&S)
-SystemInformer/mainwnd.c,4491,PhCreateEMenuItem,2,marked,System &information,系统信息(&I)
-SystemInformer/mainwnd.c,4493,PhCreateEMenuItem,2,marked,&Floating ball,悬浮球(&F)
-SystemInformer/mainwnd.c,4496,PhCreateEMenuItem,2,marked,&Processes,进程(&P)
-SystemInformer/mainwnd.c,4499,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
-SystemInformer/mainwnd.c,5212,PhCreateEMenuItem,2,marked,&Priority class,优先级类别(&P)
-SystemInformer/mainwnd.c,5214,PhCreateEMenuItem,2,marked,&Real time,实时(&R)
-SystemInformer/mainwnd.c,5215,PhCreateEMenuItem,2,marked,&High,高(&H)
-SystemInformer/mainwnd.c,5216,PhCreateEMenuItem,2,marked,&Above normal,高于正常(&A)
-SystemInformer/mainwnd.c,5217,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
-SystemInformer/mainwnd.c,5218,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
-SystemInformer/mainwnd.c,5219,PhCreateEMenuItem,2,marked,&Idle,空闲(&I)
-SystemInformer/mainwnd.c,5223,PhCreateEMenuItem,2,marked,&I/O priority,I/O 优先级(&I)
-SystemInformer/mainwnd.c,5225,PhCreateEMenuItem,2,marked,&High,高(&H)
-SystemInformer/mainwnd.c,5226,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
-SystemInformer/mainwnd.c,5227,PhCreateEMenuItem,2,marked,&Low,低(&L)
-SystemInformer/mainwnd.c,5228,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
-SystemInformer/mainwnd.c,5232,PhCreateEMenuItem,2,marked,T&erminate,终止(&E)
-SystemInformer/mainwnd.c,5242,PhCreateEMenuItem,2,marked,&Suspend,挂起(&S)
-SystemInformer/mainwnd.c,5244,PhCreateEMenuItem,2,marked,Res&ume,恢复(&U)
-SystemInformer/mainwnd.c,5246,PhCreateEMenuItem,2,marked,Res&tart,重启(&T)
-SystemInformer/mainwnd.c,5255,PhCreateEMenuItem,2,marked,P&roperties,属性(&R)
-SystemInformer/mainwnd.c,5304,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5325,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5344,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5619,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
-SystemInformer/mainwnd.c,5640,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
+SystemInformer/mainwnd.c,3744,PhCreateEMenuItem,2,marked,&Lock,锁定(&L)
+SystemInformer/mainwnd.c,3745,PhCreateEMenuItem,2,marked,Log o&ff,注销(&F)
+SystemInformer/mainwnd.c,3747,PhCreateEMenuItem,2,marked,&Sleep,睡眠(&S)
+SystemInformer/mainwnd.c,3748,PhCreateEMenuItem,2,marked,&Hibernate,休眠(&H)
+SystemInformer/mainwnd.c,3750,PhCreateEMenuItem,2,marked,Update and restart,更新并重启
+SystemInformer/mainwnd.c,3751,PhCreateEMenuItem,2,marked,Update and shut down,更新并关机
+SystemInformer/mainwnd.c,3753,PhCreateEMenuItem,2,marked,R&estart,重启(&E)
+SystemInformer/mainwnd.c,3754,PhCreateEMenuItem,2,marked,Restart to advanced options,重启到高级选项
+SystemInformer/mainwnd.c,3755,PhCreateEMenuItem,2,marked,Restart to boot options,重启到启动选项
+SystemInformer/mainwnd.c,3756,PhCreateEMenuItem,2,marked,Restart to firmware options,重启到固件选项
+SystemInformer/mainwnd.c,3761,PhCreateEMenuItem,2,marked,Windows Defender Offline Scan,Windows Defender 脱机扫描
+SystemInformer/mainwnd.c,3766,PhCreateEMenuItem,2,marked,Shu&t down,关机(&T)
+SystemInformer/mainwnd.c,3767,PhCreateEMenuItem,2,marked,H&ybrid shut down,混合关机(&Y)
+SystemInformer/mainwnd.c,3771,PhCreateEMenuItem,2,marked,R&estart (Native),重启（原生）(&E)
+SystemInformer/mainwnd.c,3772,PhCreateEMenuItem,2,marked,Shu&t down (Native),关机（原生）(&T)
+SystemInformer/mainwnd.c,3774,PhCreateEMenuItem,2,marked,R&estart (Critical),重启（关键）(&E)
+SystemInformer/mainwnd.c,3775,PhCreateEMenuItem,2,marked,Shu&t down (Critical),关机（关键）(&T)
+SystemInformer/mainwnd.c,3785,PhCreateEMenuItem,2,marked,&Computer,计算机(&C)
+SystemInformer/mainwnd.c,3814,PhCreateEMenuItem,2,marked,&Run...Ctrl+R,运行...(&R)Ctrl+R
+SystemInformer/mainwnd.c,3815,PhCreateEMenuItem,2,marked,Run &as...Ctrl+Shift+R,以其他身份运行...(&A)Ctrl+Shift+R
+SystemInformer/mainwnd.c,3816,PhCreateEMenuItem,2,marked,Run as &package...Ctrl+Shift+P,以程序包身份运行...(&P)Ctrl+Shift+P
+SystemInformer/mainwnd.c,3817,PhCreateEMenuItem,2,marked,Show &details for all processes,显示所有进程的详细信息(&D)
+SystemInformer/mainwnd.c,3819,PhCreateEMenuItem,2,marked,&Save...Ctrl+S,保存...(&S)Ctrl+S
+SystemInformer/mainwnd.c,3820,PhCreateEMenuItem,2,marked,&Find handles or DLLs...Ctrl+F,查找句柄或 DLL...(&F)Ctrl+F
+SystemInformer/mainwnd.c,3821,PhCreateEMenuItem,2,marked,"&Options...Ctrl+,","选项...(&O)Ctrl+,"
+SystemInformer/mainwnd.c,3824,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
+SystemInformer/mainwnd.c,3837,PhCreateEMenuItem,2,marked,Move tab &leftCtrl+Shift+PgUp,向左移动标签页(&L)Ctrl+Shift+PgUp
+SystemInformer/mainwnd.c,3839,PhCreateEMenuItem,2,marked,Move tab &rightCtrl+Shift+PgDn,向右移动标签页(&R)Ctrl+Shift+PgDn
+SystemInformer/mainwnd.c,3854,PhCreateEMenuItem,2,marked,System &informationCtrl+I,系统信息(&I)Ctrl+I
+SystemInformer/mainwnd.c,3855,PhCreateEMenuItem,2,marked,&Tray icons,托盘图标(&T)
+SystemInformer/mainwnd.c,3857,PhCreateEMenuItem,2,marked,&Floating monitor,桌面悬浮球(&F)
+SystemInformer/mainwnd.c,3859,PhCreateEMenuItem,2,marked,&Group by application,按应用汇总(&G)
+SystemInformer/mainwnd.c,3861,PhCreateEMenuItem,2,preserved,<section placeholder>,
+SystemInformer/mainwnd.c,3863,PhCreateEMenuItem,2,marked,Ta&bs,标签页(&B)
+SystemInformer/mainwnd.c,3864,PhCreateEMenuItem,2,marked,&Previous tabCtrl+Shift+Tab,上一个标签页(&P)Ctrl+Shift+Tab
+SystemInformer/mainwnd.c,3865,PhCreateEMenuItem,2,marked,&Next tabCtrl+Tab,下一个标签页(&N)Ctrl+Tab
+SystemInformer/mainwnd.c,3870,PhCreateEMenuItem,2,marked,&Always on top,窗口置顶(&A)
+SystemInformer/mainwnd.c,3872,PhCreateEMenuItem,2,marked,&Opacity,不透明度(&O)
+SystemInformer/mainwnd.c,3882,PhCreateEMenuItem,2,marked,&Opaque,不透明(&O)
+SystemInformer/mainwnd.c,3886,PhCreateEMenuItem,2,marked,&RefreshF5,刷新(&R)F5
+SystemInformer/mainwnd.c,3888,PhCreateEMenuItem,2,marked,Refresh i&nterval,刷新间隔(&N)
+SystemInformer/mainwnd.c,3889,PhCreateEMenuItem,2,marked,&Fast (0.5s),快（0.5 秒）(&F)
+SystemInformer/mainwnd.c,3890,PhCreateEMenuItem,2,marked,&Normal (1s),正常（1 秒）(&N)
+SystemInformer/mainwnd.c,3891,PhCreateEMenuItem,2,marked,&Below normal (2s),低于正常（2 秒）(&B)
+SystemInformer/mainwnd.c,3892,PhCreateEMenuItem,2,marked,&Slow (5s),慢（5 秒）(&S)
+SystemInformer/mainwnd.c,3893,PhCreateEMenuItem,2,marked,&Very slow (10s),很慢（10 秒）(&V)
+SystemInformer/mainwnd.c,3897,PhCreateEMenuItem,2,marked,&Pause refreshingF6,暂停刷新(&P)F6
+SystemInformer/mainwnd.c,3897,PhCreateEMenuItem,2,marked,&Resume refreshingF6,恢复刷新(&R)F6
+SystemInformer/mainwnd.c,3915,PhCreateEMenuItem,2,marked,&Create service...,创建服务...(&C)
+SystemInformer/mainwnd.c,3916,PhCreateEMenuItem,2,marked,&Create live dump...,创建实时转储...(&C)
+SystemInformer/mainwnd.c,3917,PhCreateEMenuItem,2,marked,Inspect e&xecutable file...,检查可执行文件...(&X)
+SystemInformer/mainwnd.c,3918,PhCreateEMenuItem,2,marked,&Search thread stacks,搜索线程堆栈(&S)
+SystemInformer/mainwnd.c,3919,PhCreateEMenuItem,2,marked,&Zombie processes,僵尸进程(&Z)
+SystemInformer/mainwnd.c,3920,PhCreateEMenuItem,2,marked,&Pagefiles,分页文件(&P)
+SystemInformer/mainwnd.c,3921,PhCreateEMenuItem,2,marked,&Environment variables,环境变量(&E)
+SystemInformer/mainwnd.c,3924,PhCreateEMenuItem,2,marked,&Process monitor,进程监控器(&P)
+SystemInformer/mainwnd.c,3926,PhCreateEMenuItem,2,marked,Start &Task Manager,启动任务管理器(&T)
+SystemInformer/mainwnd.c,3927,PhCreateEMenuItem,2,marked,Start &Resource Monitor,启动资源监视器(&R)
+SystemInformer/mainwnd.c,3928,PhCreateEMenuItem,2,marked,Start &Performance Monitor,启动性能监视器(&P)
+SystemInformer/mainwnd.c,3930,PhCreateEMenuItem,2,marked,T&erminate WSL processes,终止 WSL 进程(&E)
+SystemInformer/mainwnd.c,3933,PhCreateEMenuItem,2,marked,&Permissions,权限(&P)
+SystemInformer/mainwnd.c,3934,PhCreateEMenuItem,2,marked,Current Power Scheme,当前电源计划
+SystemInformer/mainwnd.c,3935,PhCreateEMenuItem,2,marked,Service Control Manager,服务控制管理器
+SystemInformer/mainwnd.c,3936,PhCreateEMenuItem,2,marked,Terminal Server Listener,终端服务器侦听器
+SystemInformer/mainwnd.c,3937,PhCreateEMenuItem,2,marked,WMI Root Namespace,WMI 根命名空间
+SystemInformer/mainwnd.c,3938,PhCreateEMenuItem,2,marked,COM Access Permissions,COM 访问权限
+SystemInformer/mainwnd.c,3939,PhCreateEMenuItem,2,marked,COM Access Restrictions,COM 访问限制
+SystemInformer/mainwnd.c,3940,PhCreateEMenuItem,2,marked,COM Launch Permissions,COM 启动权限
+SystemInformer/mainwnd.c,3941,PhCreateEMenuItem,2,marked,COM Launch Restrictions,COM 启动限制
+SystemInformer/mainwnd.c,3942,PhCreateEMenuItem,2,marked,Current Window Desktop,当前窗口桌面
+SystemInformer/mainwnd.c,3943,PhCreateEMenuItem,2,marked,Current Window Station,当前窗口站
+SystemInformer/mainwnd.c,3971,PhCreateEMenuItem,2,marked,User list...,用户列表...
+SystemInformer/mainwnd.c,3986,PhCreateEMenuItem,2,marked,&LogCtrl+L,日志(&L)Ctrl+L
+SystemInformer/mainwnd.c,3988,PhCreateEMenuItem,2,marked,Debu&g console,调试控制台(&G)
+SystemInformer/mainwnd.c,3989,PhCreateEMenuItem,2,marked,&About,关于(&A)
+SystemInformer/mainwnd.c,4023,PhCreateEMenuItem,2,marked,&System,系统(&S)
+SystemInformer/mainwnd.c,4029,PhCreateEMenuItem,2,marked,&View,查看(&V)
+SystemInformer/mainwnd.c,4035,PhCreateEMenuItem,2,marked,&Tools,工具(&T)
+SystemInformer/mainwnd.c,4041,PhCreateEMenuItem,2,marked,&Users,用户(&U)
+SystemInformer/mainwnd.c,4047,PhCreateEMenuItem,2,marked,&Help,帮助(&H)
+SystemInformer/mainwnd.c,4169,PhaChoiceDialog,1,marked,Column Set Name,列集名称
+SystemInformer/mainwnd.c,4170,PhaChoiceDialog,2,marked,Enter a name for this column set:,输入此列集的名称：
+SystemInformer/mainwnd.c,4253,PhCreateEMenuItem,2,marked,N&otifications,通知(&O)
+SystemInformer/mainwnd.c,4254,PhCreateEMenuItem,2,marked,&Enable all,全部启用(&E)
+SystemInformer/mainwnd.c,4255,PhCreateEMenuItem,2,marked,&Disable all,全部禁用(&D)
+SystemInformer/mainwnd.c,4257,PhCreateEMenuItem,2,marked,New &processes,新建进程(&P)
+SystemInformer/mainwnd.c,4258,PhCreateEMenuItem,2,marked,T&erminated processes,已终止进程(&E)
+SystemInformer/mainwnd.c,4259,PhCreateEMenuItem,2,marked,New &services,新建服务(&S)
+SystemInformer/mainwnd.c,4260,PhCreateEMenuItem,2,marked,St&arted services,已启动服务(&A)
+SystemInformer/mainwnd.c,4261,PhCreateEMenuItem,2,marked,St&opped services,已停止服务(&O)
+SystemInformer/mainwnd.c,4262,PhCreateEMenuItem,2,marked,&Deleted services,已删除服务(&D)
+SystemInformer/mainwnd.c,4263,PhCreateEMenuItem,2,marked,&Modified services,已修改服务(&M)
+SystemInformer/mainwnd.c,4266,PhCreateEMenuItem,2,marked,&Arrived devices,已连接设备(&A)
+SystemInformer/mainwnd.c,4267,PhCreateEMenuItem,2,marked,&Removed devices,已移除设备(&R)
+SystemInformer/mainwnd.c,4392,PhCreateEMenuItem,2,marked,Settings,设置
+SystemInformer/mainwnd.c,4393,PhCreateEMenuItem,2,marked,Enable initialization delay,启用初始化延迟
+SystemInformer/mainwnd.c,4394,PhCreateEMenuItem,2,marked,Enable persistent layout,保存布局
+SystemInformer/mainwnd.c,4395,PhCreateEMenuItem,2,marked,Enable transparent icons,启用透明图标
+SystemInformer/mainwnd.c,4396,PhCreateEMenuItem,2,marked,Enable single click icons,启用单击图标
+SystemInformer/mainwnd.c,4398,PhCreateEMenuItem,2,marked,Reset persistent layout,重置保存的布局
+SystemInformer/mainwnd.c,4516,PhCreateEMenuItem,2,marked,&Show main window,显示主窗口(&S)
+SystemInformer/mainwnd.c,4517,PhCreateEMenuItem,2,marked,System &information,系统信息(&I)
+SystemInformer/mainwnd.c,4519,PhCreateEMenuItem,2,marked,&Floating ball,悬浮球(&F)
+SystemInformer/mainwnd.c,4522,PhCreateEMenuItem,2,marked,&Processes,进程(&P)
+SystemInformer/mainwnd.c,4525,PhCreateEMenuItem,2,marked,E&xit,退出(&X)
+SystemInformer/mainwnd.c,5238,PhCreateEMenuItem,2,marked,&Priority class,优先级类别(&P)
+SystemInformer/mainwnd.c,5240,PhCreateEMenuItem,2,marked,&Real time,实时(&R)
+SystemInformer/mainwnd.c,5241,PhCreateEMenuItem,2,marked,&High,高(&H)
+SystemInformer/mainwnd.c,5242,PhCreateEMenuItem,2,marked,&Above normal,高于正常(&A)
+SystemInformer/mainwnd.c,5243,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
+SystemInformer/mainwnd.c,5244,PhCreateEMenuItem,2,marked,&Below normal,低于正常(&B)
+SystemInformer/mainwnd.c,5245,PhCreateEMenuItem,2,marked,&Idle,空闲(&I)
+SystemInformer/mainwnd.c,5249,PhCreateEMenuItem,2,marked,&I/O priority,I/O 优先级(&I)
+SystemInformer/mainwnd.c,5251,PhCreateEMenuItem,2,marked,&High,高(&H)
+SystemInformer/mainwnd.c,5252,PhCreateEMenuItem,2,marked,&Normal,正常(&N)
+SystemInformer/mainwnd.c,5253,PhCreateEMenuItem,2,marked,&Low,低(&L)
+SystemInformer/mainwnd.c,5254,PhCreateEMenuItem,2,marked,&Very low,极低(&V)
+SystemInformer/mainwnd.c,5258,PhCreateEMenuItem,2,marked,T&erminate,终止(&E)
+SystemInformer/mainwnd.c,5268,PhCreateEMenuItem,2,marked,&Suspend,挂起(&S)
+SystemInformer/mainwnd.c,5270,PhCreateEMenuItem,2,marked,Res&ume,恢复(&U)
+SystemInformer/mainwnd.c,5272,PhCreateEMenuItem,2,marked,Res&tart,重启(&T)
+SystemInformer/mainwnd.c,5281,PhCreateEMenuItem,2,marked,P&roperties,属性(&R)
+SystemInformer/mainwnd.c,5330,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5351,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5370,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5645,PhShowStatus,1,marked,The process does not exist.,该进程不存在。
+SystemInformer/mainwnd.c,5666,PhShowStatus,1,marked,The service does not exist.,该服务不存在。
 SystemInformer/mdump.c,231,PhShowStatus,1,marked,Unable to open the process,无法打开进程
 SystemInformer/mdump.c,253,PhShowStatus,1,marked,Unable to access the dump file,无法访问转储文件
 SystemInformer/mdump.c,521,PhShowMessage2,3,marked,The 32-bit version of System Informer could not be located.,找不到 32 位版本的 System Informer。
@@ -3416,23 +3416,23 @@ SystemInformer/modlist.c,118,PhAddTreeNewColumnEx,3,marked,Enclave base address,
 SystemInformer/modlist.c,119,PhAddTreeNewColumnEx,3,marked,Enclave size,安全区大小
 SystemInformer/modlist.c,120,PhAddTreeNewColumnEx,3,marked,Architecture,体系结构
 SystemInformer/modlist.c,121,PhAddTreeNewColumn,3,marked,LDR flags,LDR 标志
-SystemInformer/modlist.c,1071,PhInitializeStringRef/context=module-load-count,1,marked,Static,静态
-SystemInformer/modlist.c,1087,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/modlist.c,1096,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
-SystemInformer/modlist.c,1103,PhInitializeStringRef,1,preserved,ASLR,
-SystemInformer/modlist.c,1126,PhInitializeStringRef,1,preserved,XF Guard,
-SystemInformer/modlist.c,1128,PhInitializeStringRef,1,preserved,CF Guard,
-SystemInformer/modlist.c,1148,PhInitializeStringRef,1,marked,Dynamic,动态
-SystemInformer/modlist.c,1204,PhInitializeStringRef,1,preserved,CET,
-SystemInformer/modlist.c,1216,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
-SystemInformer/modlist.c,1232,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
-SystemInformer/modlist.c,1339,PhInitializeStringRef,1,preserved,x86 (CHPE),
-SystemInformer/modlist.c,1339,PhInitializeStringRef,1,preserved,x86,
-SystemInformer/modlist.c,1342,PhInitializeStringRef,1,preserved,x64 (ARM64X),
-SystemInformer/modlist.c,1342,PhInitializeStringRef,1,preserved,x64,
-SystemInformer/modlist.c,1345,PhInitializeStringRef,1,preserved,ARM,
-SystemInformer/modlist.c,1348,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
-SystemInformer/modlist.c,1348,PhInitializeStringRef,1,preserved,ARM64,
+SystemInformer/modlist.c,1072,PhInitializeStringRef/context=module-load-count,1,marked,Static,静态
+SystemInformer/modlist.c,1088,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/modlist.c,1097,PhInitializeStringRef,1,marked,Image digital signature support disabled.,映像数字签名支持已禁用。
+SystemInformer/modlist.c,1104,PhInitializeStringRef,1,preserved,ASLR,
+SystemInformer/modlist.c,1127,PhInitializeStringRef,1,preserved,XF Guard,
+SystemInformer/modlist.c,1129,PhInitializeStringRef,1,preserved,CF Guard,
+SystemInformer/modlist.c,1149,PhInitializeStringRef,1,marked,Dynamic,动态
+SystemInformer/modlist.c,1205,PhInitializeStringRef,1,preserved,CET,
+SystemInformer/modlist.c,1217,PhInitializeStringRef,1,marked,Image coherency support is disabled.,映像一致性支持已禁用。
+SystemInformer/modlist.c,1233,PhInitializeStringRef,1,marked,Scanning....,正在扫描...
+SystemInformer/modlist.c,1340,PhInitializeStringRef,1,preserved,x86 (CHPE),
+SystemInformer/modlist.c,1340,PhInitializeStringRef,1,preserved,x86,
+SystemInformer/modlist.c,1343,PhInitializeStringRef,1,preserved,x64 (ARM64X),
+SystemInformer/modlist.c,1343,PhInitializeStringRef,1,preserved,x64,
+SystemInformer/modlist.c,1346,PhInitializeStringRef,1,preserved,ARM,
+SystemInformer/modlist.c,1349,PhInitializeStringRef,1,preserved,ARM64 (ARM64X),
+SystemInformer/modlist.c,1349,PhInitializeStringRef,1,preserved,ARM64,
 SystemInformer/mtgndlg.c,140,PhShowStatus,1,marked,Unable to open the process.,无法打开进程。
 SystemInformer/mtgndlg.c,182,PhAddListViewColumn,6,marked,Policy,策略
 SystemInformer/mwpgnet.c,123,PhCreateEMenuItem,2,marked,Network,网络

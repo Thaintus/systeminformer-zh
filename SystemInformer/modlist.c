@@ -423,6 +423,7 @@ VOID PhpDestroyModuleNode(
     if (ModuleNode->EnclaveSizeText) PhDereferenceObject(ModuleNode->EnclaveSizeText);
     if (ModuleNode->LdrFlagsText) PhDereferenceObject(ModuleNode->LdrFlagsText);
 
+    PhDereferenceObject(ModuleNode->Children);
     PhDereferenceObject(ModuleNode->ModuleItem);
 
     if (ModuleNode->Node.TextCache)

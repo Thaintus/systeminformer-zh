@@ -198,11 +198,7 @@ VOID NTAPI ProcessPropertiesInitializingCallback(
         propContext->ProcessItem->ProcessId != SYSTEM_PROCESS_ID
         )
     {
-        WE_WINDOW_SELECTOR selector;
-
-        selector.Type = WeWindowSelectorProcess;
-        selector.Process.ProcessId = propContext->ProcessItem->ProcessId;
-        WeShowWindowsPropPage(propContext, &selector);
+        WeShowWindowsPropPage(propContext);
     }
 }
 

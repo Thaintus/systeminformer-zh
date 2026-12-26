@@ -112,6 +112,12 @@ def refresh():
         parts.extend(function(source, name) for name in names)
 
     parts.append(function((ROOT / 'SystemInformer/memlist.c').read_text('utf-8-sig'), 'PhpDestroyMemoryNode'))
+    parts.append(function((ROOT / 'SystemInformer/modlist.c').read_text('utf-8-sig'), 'PhpDestroyModuleNode'))
+    props = (ROOT / 'SystemInformer/procprp.c').read_text('utf-8-sig')
+    parts.extend(function(props, name) for name in (
+        'PhAddProcessPropPage', 'PhpProcessPropContextDeleteProcedure', 'PhpProcessPropPageContextDeleteProcedure'))
+    modal = section(props, '#ifndef PH_PROPSHEET_NEW\n    startPage =', '    PhDereferenceObject(PropContext);')
+    parts.append('static VOID TestModalHost(PPH_PROCESS_PROPCONTEXT PropContext)\n{\n' + modal + '\n}')
     tree = (ROOT / 'SystemInformer/memsrcht.c').read_text('utf-8-sig')
     parts.append(next(line for line in tree.splitlines() if line.startswith('#define PH_MEMSTRINGS_FILTER_TIMER ')))
     parts.append(section(tree, 'typedef struct _PH_MEMSTRINGS_SETTINGS', '} PH_MEMSTRINGS_SEARCH_CONTEXT, *PPH_MEMSTRINGS_SEARCH_CONTEXT;'))

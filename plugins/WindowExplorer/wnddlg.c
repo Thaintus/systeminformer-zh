@@ -113,23 +113,20 @@ VOID WeShowWindowsDialog(
 }
 
 VOID WeShowWindowsPropPage(
-    _In_ PPH_PLUGIN_PROCESS_PROPCONTEXT Context,
-    _In_ PWE_WINDOW_SELECTOR Selector
+    _In_ PPH_PLUGIN_PROCESS_PROPCONTEXT Context
     )
 {
-    PWINDOWS_CONTEXT context;
+    PPH_PROCESS_PROPPAGECONTEXT page;
 
-    context = PhCreateAlloc(sizeof(WINDOWS_CONTEXT));
-    memset(context, 0, sizeof(WINDOWS_CONTEXT));
-    RtlCopyMemory(&context->Selector, Selector, sizeof(WE_WINDOW_SELECTOR));
-    context->ColorNew = PhGetIntegerSetting(L"ColorNew");
-    context->ColorRemoved = PhGetIntegerSetting(L"ColorRemoved");
-    context->HighlightingDuration = PhGetIntegerSetting(L"HighlightingDuration");
-
-    PhAddProcessPropPage(
-        Context->PropContext,
-        PhCreateProcessPropPageContextEx(PluginInstance->DllBase, MAKEINTRESOURCE(IDD_WNDLIST), WepWindowsPageProc, context)
+    page = PhCreateProcessPropPageContextEx(
+        PluginInstance->DllBase,
+        MAKEINTRESOURCE(IDD_WNDLIST),
+        WepWindowsPageProc,
+        NULL
         );
+
+    if (!PhAddProcessPropPage(Context->PropContext, page))
+        PhDereferenceObject(page);
 }
 
 VOID WepDeleteWindowSelector(
@@ -2048,19 +2045,24 @@ INT_PTR CALLBACK WepWindowsPageProc(
     PPH_PROCESS_PROPPAGECONTEXT propPageContext;
     PPH_PROCESS_ITEM processItem;
 
-    if (PhPropPageDlgProcHeader(WindowHandle, WindowMessage, lParam, NULL, &propPageContext, &processItem))
-    {
-        context = propPageContext->Context;
-    }
-    else
-    {
+    if (!PhPropPageDlgProcHeader(WindowHandle, WindowMessage, lParam, NULL, &propPageContext, &processItem))
         return FALSE;
-    }
+
+    context = propPageContext->Context;
 
     switch (WindowMessage)
     {
     case WM_INITDIALOG:
         {
+            // The property sheet only creates dialogs for pages the user opens.
+            context = PhCreateAlloc(sizeof(WINDOWS_CONTEXT));
+            memset(context, 0, sizeof(WINDOWS_CONTEXT));
+            propPageContext->Context = context;
+            context->Selector.Type = WeWindowSelectorProcess;
+            context->Selector.Process.ProcessId = processItem->ProcessId;
+            context->ColorNew = PhGetIntegerSetting(L"ColorNew");
+            context->ColorRemoved = PhGetIntegerSetting(L"ColorRemoved");
+            context->HighlightingDuration = PhGetIntegerSetting(L"HighlightingDuration");
             context->WindowHandle = WindowHandle;
             context->TreeNewHandle = GetDlgItem(WindowHandle, IDC_LIST);
             context->SearchBoxHandle = GetDlgItem(WindowHandle, IDC_SEARCHEDIT);
@@ -2273,8 +2275,14 @@ INT_PTR CALLBACK WepWindowsPageProc(
             PhDeleteLayoutManager(&context->LayoutManager);
 
             WeDeleteWindowTree(&context->TreeContext);
-            WepDeleteWindowSelector(&context->Selector);
-            PhDereferenceObject(context);
+        }
+        break;
+    case WM_NCDESTROY:
+        {
+            if (context->TreeWindowFont)
+                DeleteFont(context->TreeWindowFont);
+
+            PhClearReference(&propPageContext->Context);
         }
         break;
     case WM_SHOWWINDOW:

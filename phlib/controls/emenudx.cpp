@@ -29,11 +29,11 @@
 //
 //   Root Visual
 //    `- Shadow Host Visual   (opacity + scale animation, shared by both children)
-//        |- Shadow Visual    (rounded-rect mask blurred once with the D2D shadow effect)
+//        |- Shadow Visual    (rasterized soft shadow with transparent owner cutouts)
 //        `- Menu Visual      (D2D menu surface, offset by the shadow padding)
 //
-// The shadow visual is a sibling of the menu visual because an effect applies to
-// the visual and its whole subtree. Both visuals live under one host so a single
+// The shadow and menu visuals are siblings so the menu itself stays sharp.
+// Both visuals live under one host so a single
 // opacity/scale animation drives the shadow and the content in lock step. That
 // animation is opt-in (PH_EMENU_DX_ENABLE_HOST_ANIMATION). When enabled, DWM
 // window transitions animate the whole window, shadow included.
@@ -839,16 +839,11 @@ private:
 #define PH_EMENU_DX_CLASSNAME L"PhEMenuDX"
 #define PH_EMENU_DX_MIN_HEIGHT 20.0f
 
-// DirectComposition shadow (DIPs). The effect's standard deviation is BLUR_RADIUS / 3,
-// so the Gaussian is effectively zero at BLUR_RADIUS from the menu edge. PADDING must
-// cover BLUR_RADIUS + OFFSET_Y so the shadow is never clipped by the window bounds.
-#define PH_EMENU_DX_DC_SHADOW_BLUR_RADIUS 16.0f
+// Shadow dimensions in DIPs. Padding covers the falloff and vertical offset.
+#define PH_EMENU_DX_DC_SHADOW_SIGMA (16.0f / 3.0f)
 #define PH_EMENU_DX_DC_SHADOW_OPACITY 0.16f
 #define PH_EMENU_DX_DC_SHADOW_OPACITY_DARK 0.22f
 #define PH_EMENU_DX_DC_SHADOW_OFFSET_Y 2.0f
-// Keep the mask aligned with the menu edge: spreading it creates a dark rim
-// outside the thin border. Leave room for BLUR_RADIUS + OFFSET_Y + SPREAD.
-#define PH_EMENU_DX_DC_SHADOW_SPREAD 0.0f
 #define PH_EMENU_DX_DC_SHADOW_PADDING 20.0f
 
 #if PH_EMENU_DX_ENABLE_ANIMATIONS && !defined(PH_EMENU_DX_ENABLE_WINRT_COMPOSITION) && defined(PH_EMENU_DX_ENABLE_HOST_ANIMATION)
@@ -3354,95 +3349,73 @@ VOID PH_EMENU_DX::DestroyDCompShadowTree()
 HRESULT PH_EMENU_DX::DrawShadowSurface()
 {
     HRESULT status;
-    ComPtr<ID2D1Bitmap1> maskBitmap;
+    ComPtr<ID2D1Bitmap1> shadowBitmap;
+    ComPtr<ID2D1SolidColorBrush> shadowBrush;
     ComPtr<ID2D1Image> previousTarget;
-    ComPtr<ID2D1SolidColorBrush> maskBrush;
-    ComPtr<ID2D1Effect> shadowEffect;
     FLOAT previousDpiX;
     FLOAT previousDpiY;
     POINT offset;
-    const LONG paddingPixels = this->GetSurfacePaddingPixels();
+    const LONG padding = this->GetSurfacePaddingPixels();
     const LONG bodyWidth = static_cast<LONG>(this->Width * this->Scale);
     const LONG bodyHeight = static_cast<LONG>(this->Height * this->Scale);
-    const FLOAT spreadPixels = static_cast<FLOAT>(static_cast<LONG>(PH_EMENU_DX_DC_SHADOW_SPREAD * this->Scale));
-    const D2D1_RECT_F maskRect = D2D1::RectF(
-        static_cast<FLOAT>(paddingPixels) - spreadPixels,
-        static_cast<FLOAT>(paddingPixels) - spreadPixels,
-        static_cast<FLOAT>(paddingPixels + bodyWidth) + spreadPixels,
-        static_cast<FLOAT>(paddingPixels + bodyHeight) + spreadPixels
-        );
-    // A dark desktop and dark menu swallow a light-theme shadow, so it needs more weight.
-    const D2D1_VECTOR_4F shadowColor = { .x = 0.0f, .y = 0.0f, .z = 0.0f, .w = this->IsDarkMode ? PH_EMENU_DX_DC_SHADOW_OPACITY_DARK : PH_EMENU_DX_DC_SHADOW_OPACITY };
+    const LONG width = bodyWidth + 2 * padding;
+    const LONG height = bodyHeight + 2 * padding;
+    const FLOAT sigma = PH_EMENU_DX_DC_SHADOW_SIGMA * this->Scale;
+    const FLOAT corner = FlagOn(this->Flags, PH_EMENU_SHOW_NO_ROUND_CORNERS) ?
+        0.0f : this->Metrics->RoundedCorner * this->Scale;
+    const FLOAT radius = std::min(corner + sigma, std::min(bodyWidth, bodyHeight) * 0.5f);
+    const FLOAT opacity = this->IsDarkMode ? PH_EMENU_DX_DC_SHADOW_OPACITY_DARK : PH_EMENU_DX_DC_SHADOW_OPACITY;
 
-    // The blur is rendered into the surface once instead of being a live composition
-    // effect. DWM re-evaluates a visual effect for every dirty rect beneath it (hover
-    // redraws of this menu or of the parent under the shadow), which makes the shadow
-    // flicker and tear, and the effect can be missing from the first frames on screen.
+    // Upload the static alpha mask once per menu to avoid a full-size color
+    // bitmap and an expensive blur pass on the software device.
+    if (width <= 0 || height <= 0 || width > MAXLONG / height)
+        return E_INVALIDARG;
 
-    // Rasterize the menu-shaped mask with the resource context; it has no
-    // DirectComposition drawing session of its own. Everything is in device pixels:
-    // the visual offsets and the blur's standard deviation are pixel based too.
+    PUCHAR pixels = static_cast<PUCHAR>(PhAllocateSafe(static_cast<SIZE_T>(width) * height));
+    if (!pixels)
+        return E_OUTOFMEMORY;
+
+    // Blurring rounds even square corners. Mirror one quadrant and use a
+    // quintic falloff over +/- 2.5 sigma to approximate the blurred edge.
+    const FLOAT falloff = 1.0f / (5.0f * sigma);
+    for (LONG y = 0; y <= (height - 1) / 2; y++)
+    {
+        const FLOAT dy = padding + radius - y - 0.5f;
+        PUCHAR row = pixels + y * width;
+
+        for (LONG x = 0; x <= (width - 1) / 2; x++)
+        {
+            const FLOAT dx = padding + radius - x - 0.5f;
+            const FLOAT distance = dx > 0.0f && dy > 0.0f ? sqrtf(dx * dx + dy * dy) : std::max(dx, dy);
+            const FLOAT t = std::clamp(0.5f + (radius - distance) * falloff, 0.0f, 1.0f);
+            const FLOAT alpha = t * t * t * (10.0f + t * (6.0f * t - 15.0f));
+
+            row[x] = row[width - 1 - x] = static_cast<UCHAR>(255.0f * opacity * alpha + 0.5f);
+        }
+
+        if (y != height - 1 - y)
+            memcpy(pixels + (height - 1 - y) * width, row, width);
+    }
+
     status = this->D2DDeviceContext->CreateBitmap(
-        D2D1::SizeU(static_cast<UINT32>(bodyWidth + paddingPixels * 2), static_cast<UINT32>(bodyHeight + paddingPixels * 2)),
-        nullptr,
-        0,
-        D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)),
-        &maskBitmap
+        D2D1::SizeU(width, height),
+        pixels,
+        width,
+        D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_NONE, D2D1::PixelFormat(DXGI_FORMAT_A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)),
+        &shadowBitmap
         );
+    PhFree(pixels);
 
+    if (HR_FAILED(status))
+        return status;
+
+    status = this->D2DDeviceContext->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::Black), &shadowBrush);
     if (HR_FAILED(status))
         return status;
 
     this->D2DDeviceContext->GetTarget(&previousTarget);
     this->D2DDeviceContext->GetDpi(&previousDpiX, &previousDpiY);
-    this->D2DDeviceContext->SetTarget(maskBitmap.Get());
-    this->D2DDeviceContext->SetDpi(PH_EMENU_DX_DPI_BASE, PH_EMENU_DX_DPI_BASE);
-    this->D2DDeviceContext->BeginDraw();
-    this->D2DDeviceContext->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
-    this->D2DDeviceContext->SetTransform(D2D1::Matrix3x2F::Identity());
-    this->D2DDeviceContext->Clear(PH_EMENU_DX_COLOR_TRANSPARENT);
 
-    // Only the alpha channel feeds the shadow, so the mask is opaque and matches
-    // the menu geometry exactly.
-    status = this->D2DDeviceContext->CreateSolidColorBrush(D2D1::ColorF(D2D1::ColorF::White), &maskBrush);
-
-    if (HR_SUCCESS(status))
-    {
-        if (FlagOn(this->Flags, PH_EMENU_SHOW_NO_ROUND_CORNERS))
-        {
-            this->D2DDeviceContext->FillRectangle(&maskRect, maskBrush.Get());
-        }
-        else
-        {
-            ComPtr<ID2D1Geometry> maskGeometry;
-            const FLOAT maskRadius = this->Metrics->RoundedCorner * this->Scale + spreadPixels;
-
-            if (HR_SUCCESS(this->CreateMenuGeometry(maskRect, maskRadius, &maskGeometry)))
-            {
-                this->D2DDeviceContext->FillGeometry(maskGeometry.Get(), maskBrush.Get());
-            }
-            else
-            {
-                const D2D1_ROUNDED_RECT maskRoundedRect = D2D1::RoundedRect(maskRect, maskRadius, maskRadius);
-                this->D2DDeviceContext->FillRoundedRectangle(&maskRoundedRect, maskBrush.Get());
-            }
-        }
-    }
-
-    if (HR_SUCCESS(status))
-        status = this->D2DDeviceContext->EndDraw();
-    else
-        this->D2DDeviceContext->EndDraw();
-    this->D2DDeviceContext->SetTarget(previousTarget.Get());
-    this->D2DDeviceContext->SetDpi(previousDpiX, previousDpiY);
-
-    if (HR_FAILED(status))
-    {
-        dprintf("PhEMenuDx: Shadow mask draw failed with 0x%08x\n", status);
-        return status;
-    }
-
-    // Blur the mask into the shadow surface.
 #ifdef PH_EMENU_DX_ENABLE_WINRT_COMPOSITION
     ComPtr<ICompositionDrawingSurfaceInterop> surfaceInterop;
     status = this->ShadowSurface->QueryInterface(IID_PPV_ARGS(&surfaceInterop));
@@ -3474,27 +3447,17 @@ HRESULT PH_EMENU_DX::DrawShadowSurface()
     this->D2DDeviceContext->SetTransform(D2D1::Matrix3x2F::Identity());
     this->D2DDeviceContext->Clear(PH_EMENU_DX_COLOR_TRANSPARENT);
 
-    status = this->D2DDeviceContext->CreateEffect(CLSID_D2D1Shadow, &shadowEffect);
-
-    if (HR_SUCCESS(status))
-    {
-        shadowEffect->SetInput(0, maskBitmap.Get());
-        status = shadowEffect->SetValue(D2D1_SHADOW_PROP_BLUR_STANDARD_DEVIATION, PH_EMENU_DX_DC_SHADOW_BLUR_RADIUS * this->Scale / 3.0f);
-    }
-    if (HR_SUCCESS(status))
-        status = shadowEffect->SetValue(D2D1_SHADOW_PROP_COLOR, shadowColor);
-    if (HR_SUCCESS(status))
-        status = shadowEffect->SetValue(D2D1_SHADOW_PROP_OPTIMIZATION, D2D1_SHADOW_OPTIMIZATION_QUALITY);
-    if (HR_SUCCESS(status))
-    {
-        this->D2DDeviceContext->DrawImage(shadowEffect.Get(), D2D1::Point2F(static_cast<FLOAT>(offset.x), static_cast<FLOAT>(offset.y)));
-        this->ExcludeOccludersFromShadow(offset);
-    }
-
-    if (HR_SUCCESS(status))
-        status = this->D2DDeviceContext->EndDraw();
-    else
-        this->D2DDeviceContext->EndDraw();
+    const D2D1_RECT_F target = D2D1::RectF(
+        static_cast<FLOAT>(offset.x),
+        static_cast<FLOAT>(offset.y),
+        static_cast<FLOAT>(offset.x + width),
+        static_cast<FLOAT>(offset.y + height)
+        );
+    this->D2DDeviceContext->SetAntialiasMode(D2D1_ANTIALIAS_MODE_ALIASED);
+    this->D2DDeviceContext->FillOpacityMask(shadowBitmap.Get(), shadowBrush.Get(), &target);
+    this->D2DDeviceContext->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+    this->ExcludeOccludersFromShadow(offset);
+    status = this->D2DDeviceContext->EndDraw();
     this->D2DDeviceContext->SetTarget(previousTarget.Get());
     this->D2DDeviceContext->SetDpi(previousDpiX, previousDpiY);
     if (HR_SUCCESS(status))
@@ -6026,9 +5989,11 @@ HRESULT PH_EMENU_DX::CreateSharedD3DDevice()
             D3D_FEATURE_LEVEL featureLevel;
             ComPtr<ID3D11DeviceContext> d3dContext;
 
+            // Repeatedly opening menus can grow driver allocations on the shared
+            // device. Use WARP for these small surfaces and keep composition.
             status = DynamicD3D11CreateDevice(
                 nullptr,
-                D3D_DRIVER_TYPE_HARDWARE,
+                D3D_DRIVER_TYPE_WARP,
                 D3D11_CREATE_DEVICE_BGRA_SUPPORT,
                 &SharedD3D11Device,
                 &featureLevel,
@@ -6325,6 +6290,7 @@ BOOLEAN PH_EMENU_DX::ShowInternal(
     _Out_ PPH_EMENU_ITEM* SelectedItem
     )
 {
+    PhPrepareEMenuItems(Menu);
     PH_EMENU_DX menuWindow(Menu, Flags, Align, DarkMode, ParentContext);
     return menuWindow.Run(WindowHandle, X, Y, SelectedItem);
 }

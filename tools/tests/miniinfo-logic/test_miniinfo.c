@@ -24,6 +24,9 @@ static uint64_t testAssertions;
 #define _In_opt_
 #endif
 #define VOID void
+#ifndef UNREFERENCED_PARAMETER
+#define UNREFERENCED_PARAMETER(x) ((void)(x))
+#endif
 #define NTAPI
 #define FORCEINLINE static inline
 #undef ULONG_MAX
@@ -484,6 +487,28 @@ static void SystemInformer_Refresh(void) { manualRefreshes++; }
 static void PhMipRequestUpdate(BOOLEAN automatic)
 { if (automatic) automaticMiniUpdates++; else manualMiniUpdates++; }
 
+#define WINDOWS_11_22H2 12
+#define TIMER_ICON_POPUPOPEN 123
+#define PH_MINIINFO_DONT_CHANGE_SECTION_IF_PINNED 0x4
+typedef void *PPH_NF_ICON;
+typedef struct { void *SectionName; } PH_NF_MSG_SHOWMINIINFOSECTION_DATA;
+static BOOLEAN PhNfMiniInfoEnabled = TRUE, IconDisableHover;
+static ULONG PopupIconIndex;
+static PPH_NF_ICON PopupRegisteredIcon;
+static unsigned hoverQueries;
+
+static BOOLEAN PhNfpGetShowMiniInfoSectionData(ULONG index, PPH_NF_ICON icon, PH_NF_MSG_SHOWMINIINFOSECTION_DATA *data)
+{
+    assert(index == 1 && icon == &hoverQueries);
+    assert(!PopupRegisteredIcon && PopupIconIndex == ULONG_MAX && killedTimers == 1);
+    hoverQueries++;
+    data->SectionName = icon;
+    return TRUE;
+}
+static void PhGetCursorPos(POINT *point) { *point = (POINT){ 0, 0 }; }
+static void *PhNfpGetMiniInfoInitialSectionName(PPH_NF_ICON icon, void *section)
+{ assert(icon == &hoverQueries && section == icon); return section; }
+
 /* CAPTURED_PRODUCTION_FUNCTIONS */
 
 static void Reset(void)
@@ -543,6 +568,27 @@ static void Reset(void)
     testAnchorRect = (RECT){ 10, 200, 70, 260 };
     panelRect = (RECT){ 0, 0, 400, 300 };
     workRect = (RECT){ 0, 0, 1920, 1040 };
+}
+
+static void TrayHoverCases(void)
+{
+    Reset();
+    WindowsVersion = WINDOWS_11_22H2;
+    PopupIconIndex = 1;
+    PopupRegisteredIcon = &hoverQueries;
+    PhNfpIconShowPopupHoverTimerProc(PhMainWndHandle, 0, TIMER_ICON_POPUPOPEN, 0);
+    assert(hoverQueries == 1 && PhMipPinCounts[MiniInfoIconPinType] == 1);
+
+    // A queued tick must not select the icon's section again.
+    PhNfpIconShowPopupHoverTimerProc(PhMainWndHandle, 0, TIMER_ICON_POPUPOPEN, 0);
+    assert(hoverQueries == 1);
+
+    PopupIconIndex = 1;
+    PopupRegisteredIcon = &hoverQueries;
+    PhNfpIconDisablePopupHoverWin11Workaround();
+    PhNfpIconShowPopupHoverTimerProc(PhMainWndHandle, 0, TIMER_ICON_POPUPOPEN, 0);
+    assert(hoverQueries == 1);
+    WindowsVersion = WINDOWS_11;
 }
 
 static void PinCases(void)
@@ -1190,6 +1236,7 @@ static void PauseCases(void)
 
 int main(void)
 {
+    TrayHoverCases();
     PinCases();
     KeyboardCases();
     RectangleCases();
@@ -1203,7 +1250,7 @@ int main(void)
     InactiveSectionCases();
     FloatingRefreshCases();
     PauseCases();
-    puts("miniinfo captured-C logic passed: pin lifecycle; 48 keyboard cases; 10000 geometry cases; reentrant movement; 6 font failure/recovery paths; borrowed font fallback; DPI detach; 100 graph/process refreshes; 32 ring cases; 2 settings snapshot cases");
+    puts("miniinfo captured-C logic passed: one-shot tray hover; pin lifecycle; 48 keyboard cases; 10000 geometry cases; reentrant movement; 6 font failure/recovery paths; borrowed font fallback; DPI detach; 100 graph/process refreshes; 32 ring cases; 2 settings snapshot cases");
     puts("Optimization: visible-only built-in grouping; plugin compatibility; early hidden notification; suspended/thread-mismatched cleanup; lazy rebuild; hidden animation and render-cache invalidation passed");
     puts("Graph buffers retained on tick and released on hide, CPU and memory ring interpolation and paused movement passed");
     puts("Pause: 8 plugin/network/window combinations, idempotent toggles, ordered notifications, enabled-provider resume boosts and paused manual-refresh suppression passed");

@@ -169,7 +169,7 @@
       "phlib/hndlinfo.c": "857f22b50cad826bc60a705f154fff168b8894d9389ed7440c702c6be758fd7c",
       "SystemInformer/appsup.c": "80c4dcb864233474a2710ee4273512494964f00eb7ca0a18254406628f80261d",
       "phlib/data.c": "38e2d00edd8c51409596e1008008f80b4515ed8f963e539409cf7e3e39638970",
-      "SystemInformer/modlist.c": "76cafe89e617bdf5186e8a27c2be63c9dc45b98656633b402b7c8735539c7fc3",
+      "SystemInformer/modlist.c": "e0a9ac1901b228311c1c600829857f41b253e3534f61c79a919717713e96a689",
       "phlib/secdata.c": "54bf3dacf77f60313d67b3f22b6221e4ea14b8239bb511faa0b095255af5ed90",
       "SystemInformer/memprv.c": "23dc42594ce1f57e628e51f7fb488d9b857db3d0fbee82e316fca6e6194753dc",
       "phlib/svcsup.c": "73ce0794eaa62dd376e2bc53a8600534ca3d624c7b5134eeccc8f3197a3a8c66",

@@ -97,6 +97,9 @@ def fixture():
     parts.append(function(logic, 'PhFbpEaseValue'))
     parts.extend(function(floating, name) for name in (
         'PhpFbpInvalidate', 'PhpFbpUpdateValues', 'PhpFbpAnimateFrame', 'PhApplyFloatingBallSettings'))
+    tray = (ROOT / 'SystemInformer/notifico.c').read_text('utf-8-sig')
+    parts.extend(function(tray, name) for name in (
+        'PhNfpIconDisablePopupHoverWin11Workaround', 'PhNfpIconShowPopupHoverTimerProc'))
     main_window = (ROOT / 'SystemInformer/mainwnd.c').read_text('utf-8-sig')
     parts.extend([function(main_window, 'PhMwpSetUpdateAutomatically'), function(source, 'PhMipRefresh')])
     if 'PhIsFloatingBallInformationActive' in source or 'PhIsFloatingBallInformationActive' in header:

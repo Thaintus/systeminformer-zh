@@ -3734,12 +3734,48 @@ VOID PhMwpActivateWindow(
     }
 }
 
-/**
- * Creates a computer menu.
- *
- * \param DelayLoadMenu Specifies whether the menu should be loaded with a delay.
- * \return A pointer to the created PPH_EMENU structure.
- */
+static VOID NTAPI PhpPopulateComputerMenu(
+    _In_opt_ HMENU Menu,
+    _In_ PPH_EMENU_ITEM MenuItem
+    )
+{
+    UNREFERENCED_PARAMETER(Menu);
+
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_LOCK, PhLocalizeString(L"&Lock"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_LOGOFF, PhLocalizeString(L"Log o&ff"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_SLEEP, PhLocalizeString(L"&Sleep"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_HIBERNATE, PhLocalizeString(L"&Hibernate"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART_UPDATE, PhLocalizeString(L"Update and restart"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN_UPDATE, PhLocalizeString(L"Update and shut down"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART, PhLocalizeString(L"R&estart"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(PhGetOwnTokenAttributes().Elevated ? 0 : PH_EMENU_DISABLED, ID_COMPUTER_RESTARTADVOPTIONS, PhLocalizeString(L"Restart to advanced options"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTARTBOOTOPTIONS, PhLocalizeString(L"Restart to boot options"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(PhGetOwnTokenAttributes().Elevated ? 0 : PH_EMENU_DISABLED, ID_COMPUTER_RESTARTFWOPTIONS, PhLocalizeString(L"Restart to firmware options"), NULL, NULL), ULONG_MAX);
+    if (PhGetIntegerSetting(SETTING_ENABLE_SHUTDOWN_BOOT_MENU))
+    {
+        PVOID bootApplicationMenu = PhUiCreateComputerBootDeviceMenu(FALSE);
+        if (WindowsVersion >= WINDOWS_10 && PhGetOwnTokenAttributes().Elevated)
+            PhInsertEMenuItem(bootApplicationMenu, PhCreateEMenuItem(0, ID_COMPUTER_RESTARTWDOSCAN, PhLocalizeString(L"Windows Defender Offline Scan"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(MenuItem, bootApplicationMenu, ULONG_MAX);
+        PhInsertEMenuItem(MenuItem, PhUiCreateComputerFirmwareDeviceMenu(FALSE), ULONG_MAX);
+    }
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN, PhLocalizeString(L"Shu&t down"), NULL, NULL), ULONG_MAX);
+    PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWNHYBRID, PhLocalizeString(L"H&ybrid shut down"), NULL, NULL), ULONG_MAX);
+    if (PhGetIntegerSetting(SETTING_ENABLE_SHUTDOWN_CRITICAL_MENU))
+    {
+        PhInsertEMenuItem(MenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
+        PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART_NATIVE, PhLocalizeString(L"R&estart (Native)"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN_NATIVE, PhLocalizeString(L"Shu&t down (Native)"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(MenuItem, PhCreateEMenuSeparator(), ULONG_MAX);
+        PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART_CRITICAL, PhLocalizeString(L"R&estart (Critical)"), NULL, NULL), ULONG_MAX);
+        PhInsertEMenuItem(MenuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN_CRITICAL, PhLocalizeString(L"Shu&t down (Critical)"), NULL, NULL), ULONG_MAX);
+    }
+}
+
 PPH_EMENU PhpCreateComputerMenu(
     _In_ BOOLEAN DelayLoadMenu
     )
@@ -3747,38 +3783,17 @@ PPH_EMENU PhpCreateComputerMenu(
     PPH_EMENU_ITEM menuItem;
 
     menuItem = PhCreateEMenuItem(0, 0, PhLocalizeString(L"&Computer"), NULL, NULL);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_LOCK, PhLocalizeString(L"&Lock"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_LOGOFF, PhLocalizeString(L"Log o&ff"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_SLEEP, PhLocalizeString(L"&Sleep"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_HIBERNATE, PhLocalizeString(L"&Hibernate"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART_UPDATE, PhLocalizeString(L"Update and restart"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN_UPDATE, PhLocalizeString(L"Update and shut down"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART, PhLocalizeString(L"R&estart"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(PhGetOwnTokenAttributes().Elevated ? 0 : PH_EMENU_DISABLED, ID_COMPUTER_RESTARTADVOPTIONS, PhLocalizeString(L"Restart to advanced options"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTARTBOOTOPTIONS, PhLocalizeString(L"Restart to boot options"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(PhGetOwnTokenAttributes().Elevated ? 0 : PH_EMENU_DISABLED, ID_COMPUTER_RESTARTFWOPTIONS, PhLocalizeString(L"Restart to firmware options"), NULL, NULL), ULONG_MAX);
-    if (PhGetIntegerSetting(SETTING_ENABLE_SHUTDOWN_BOOT_MENU))
+
+    if (DelayLoadMenu)
     {
-        PVOID bootApplicationMenu = PhUiCreateComputerBootDeviceMenu(DelayLoadMenu);
-        if (WindowsVersion >= WINDOWS_10 && PhGetOwnTokenAttributes().Elevated)
-            PhInsertEMenuItem(bootApplicationMenu, PhCreateEMenuItem(0, ID_COMPUTER_RESTARTWDOSCAN, PhLocalizeString(L"Windows Defender Offline Scan"), NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menuItem, bootApplicationMenu, ULONG_MAX);
-        PhInsertEMenuItem(menuItem, PhUiCreateComputerFirmwareDeviceMenu(DelayLoadMenu), ULONG_MAX);
+        // Keep the submenu arrow without querying boot devices for every tray click.
+        SetFlag(menuItem->Flags, PH_EMENU_LAZY);
+        menuItem->DelayFunction = PhpPopulateComputerMenu;
+        PhInsertEMenuItem(menuItem, PhCreateEMenuItemEmpty(), ULONG_MAX);
     }
-    PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN, PhLocalizeString(L"Shu&t down"), NULL, NULL), ULONG_MAX);
-    PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWNHYBRID, PhLocalizeString(L"H&ybrid shut down"), NULL, NULL), ULONG_MAX);
-    if (PhGetIntegerSetting(SETTING_ENABLE_SHUTDOWN_CRITICAL_MENU))
+    else
     {
-        PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART_NATIVE, PhLocalizeString(L"R&estart (Native)"), NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN_NATIVE, PhLocalizeString(L"Shu&t down (Native)"), NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menuItem, PhCreateEMenuSeparator(), ULONG_MAX);
-        PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_RESTART_CRITICAL, PhLocalizeString(L"R&estart (Critical)"), NULL, NULL), ULONG_MAX);
-        PhInsertEMenuItem(menuItem, PhCreateEMenuItem(0, ID_COMPUTER_SHUTDOWN_CRITICAL, PhLocalizeString(L"Shu&t down (Critical)"), NULL, NULL), ULONG_MAX);
+        PhpPopulateComputerMenu(NULL, menuItem);
     }
 
     return menuItem;
@@ -4485,6 +4500,17 @@ PPH_EMENU PhpCreateIconMenu(
     )
 {
     PPH_EMENU menu;
+    BOOLEAN deferComputer = WindowsVersion >= WINDOWS_11 && PhGetOwnTokenAttributes().Elevated;
+
+    // Plugins that inspect or edit the icon menu must see the full submenu.
+    if (deferComputer && PhPluginsEnabled)
+    {
+        PPH_CALLBACK callback = PhGetGeneralCallback(GeneralCallbackIconMenuInitializing);
+
+        PhAcquireQueuedLockShared(&callback->ListLock);
+        deferComputer = IsListEmpty(&callback->ListHead);
+        PhReleaseQueuedLockShared(&callback->ListLock);
+    }
 
     menu = PhCreateCheckableEMenu();
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ICON_SHOWMAINWINDOW, PhLocalizeString(L"&Show main window"), NULL, NULL), ULONG_MAX);
@@ -4495,7 +4521,7 @@ PPH_EMENU PhpCreateIconMenu(
     PhInsertEMenuItem(menu, PhpCreateNotificationSettingsMenu(), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_PROCESSES_DUMMY, PhLocalizeString(L"&Processes"), NULL, NULL), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuSeparator(), ULONG_MAX);
-    PhInsertEMenuItem(menu, PhpCreateComputerMenu(FALSE), ULONG_MAX);
+    PhInsertEMenuItem(menu, PhpCreateComputerMenu(deferComputer), ULONG_MAX);
     PhInsertEMenuItem(menu, PhCreateEMenuItem(0, ID_ICON_EXIT, PhLocalizeString(L"E&xit"), NULL, NULL), ULONG_MAX);
 
     return menu;
@@ -5491,7 +5517,7 @@ VOID PhShowIconContextMenu(
     numberOfProcesses = PhGetIntegerSetting(SETTING_ICON_PROCESSES);
     item = PhFindEMenuItem(menu, 0, 0, ID_PROCESSES_DUMMY);
 
-    if (item)
+    if (item && numberOfProcesses)
         PhMwpAddIconProcesses(item, numberOfProcesses);
 
     // Fix up the Computer menu.

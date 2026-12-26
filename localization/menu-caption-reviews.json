@@ -272,7 +272,7 @@
     "dependencies": {}
   },
   "SystemInformer/mainwnd.c": {
-    "sha256": "98a7cbb9d03138200a0a2cecc0b4e0be65f69dd30b0756fe3355e8ccf7401c3b",
+    "sha256": "cea683ebd33e06c1fb0f32039e46365cf8a4ab617ac5069fc26dbd993386a262",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -1529,7 +1529,7 @@
     "reason": "Application grouping review: application names are external metadata; fixed row-count and unavailable messages use lookup. Synthetic headers are intercepted before native/plugin record callbacks; owned text and values are released on rebuild/destruction. Native fixture covers identity, typed totals, unavailable data and deferred popup destruction. GUI interaction was declined for this round. Pause-refresh review: queued service events remain pending while display refresh is paused. Existing localized service action captions and numeric command/service identities are unchanged. Static pause review only; this does not establish runtime or GUI acceptance."
   },
   "SystemInformer/notifico.c": {
-    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "sha256": "0f54bdd2e3787e9e522bae21a1e9b5f150c6afdc6912505999403b10aac5b6ca",
     "producers": [
       [
         "PhNfRegisterIcon",
@@ -1670,7 +1670,7 @@
     "dependencies": {}
   },
   "SystemInformer/procprp.c": {
-    "sha256": "3b1e0cb4f5ca54772892383eb24e3cc3f2affd2dedbad97bc228e2c82614c4a4",
+    "sha256": "1ad6a3324764f248c5cf119fcf51fffafa54aacd024629ee9d7706e621f6a842",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -2769,7 +2769,7 @@
     "dependencies": {}
   },
   "phlib/emenu.c": {
-    "sha256": "7f7170e551a21feba8af31220c306831c0d74e8a63507233424296fdb50c7aee",
+    "sha256": "18dbfb2873b3c94598a71acc3d6d894898e3c7e870f8e3481c81976b848b4fcb",
     "producers": [
       [
         "PhCreateEMenuItem",
@@ -4457,7 +4457,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/main.c": {
-    "sha256": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
+    "sha256": "38b7cfca0fc15076c4cba92a3021314a6bd24ba719dfb2f481d6f8c9d011b7e7",
     "producers": [
       [
         "PhPluginCreateEMenuItem",
@@ -4475,7 +4475,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/wnddlg.c": {
-    "sha256": "5b108024fd4cefb289e6e01a0e1d6bde25f6e95e183abb5ac471764bbc0b9c13",
+    "sha256": "5eaff1eaa5222fc71a69843dbaaa9311609a0000cf2e041cd25f6112b2d55b65",
     "producers": [
       [
         "PhCreateEMenuItem",

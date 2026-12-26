@@ -7,6 +7,9 @@
 #include <srvprv.h>
 #include <thrdprv.h>
 #include <modprv.h>
+#include <modlist.h>
+#include <procprp.h>
+#include <graphprp.h>
 #include <hndlprv.h>
 #include <kphuser.h>
 #include <memprv.h>
@@ -752,7 +755,17 @@ static VOID FreeFilter(PVOID Entry) { FilterFrees++; PhFree(Entry); }
 #define PhSetTimer(Window, Id, Interval, Procedure) ((VOID)0)
 #define PhKillTimer(Window, Id) ((Id) == PH_MEMSTRINGS_FILTER_TIMER && InterlockedExchange(&PendingFilter, FALSE))
 #define PhEmCallObjectOperation(Type, Object, Operation) ((VOID)0)
+#define PhpReadDialogTemplateTitle(Instance, Template) PhCreateString(L"Page")
+#define PhGetImageListIcon(Index, Large) NULL
+#define PhpProcessPropertiesNewInitialized NULL
+#define PhpProcessPropertiesNewPreTranslate NULL
+#define PhPropSheetNewShowModal(Sheet) CHECK((Sheet)->PageCount == 2)
 #include "refresh.inc"
+#undef PhPropSheetNewShowModal
+#undef PhpProcessPropertiesNewPreTranslate
+#undef PhpProcessPropertiesNewInitialized
+#undef PhGetImageListIcon
+#undef PhpReadDialogTemplateTitle
 #undef PhEmCallObjectOperation
 #undef PhSetTimer
 #undef PhKillTimer
@@ -869,6 +882,76 @@ static VOID SnapshotLookupTests(VOID)
 static BOOLEAN NTAPI OddRow(PPH_TREENEW_NODE Node, PVOID Context)
 {
     return ((PPH_MEMSTRINGS_NODE)Node)->Index & 1;
+}
+
+static VOID ModuleNodeLifetimeTests(VOID)
+{
+    PH_MODULE_LIST_CONTEXT list = { 0 };
+    PPH_MODULE_NODE root = PhAllocateZero(sizeof(PH_MODULE_NODE));
+    PPH_MODULE_NODE leaf = PhAllocateZero(sizeof(PH_MODULE_NODE));
+    PPH_LIST children = PhCreateList(1);
+    PPH_LIST empty = PhCreateList(1);
+
+    list.NodeRootList = PhCreateList(1);
+    root->ModuleItem = PhCreateAlloc(sizeof(PH_MODULE_ITEM));
+    leaf->ModuleItem = PhCreateAlloc(sizeof(PH_MODULE_ITEM));
+    root->Children = PhReferenceObject(children);
+    leaf->Children = PhReferenceObject(empty);
+    leaf->Parent = root;
+    PhAddItemList(list.NodeRootList, root);
+    PhAddItemList(children, leaf);
+
+    PhpDestroyModuleNode(&list, root);
+    CHECK(PhGetObjectRefCount(children) == 1);
+    CHECK(list.NodeRootList->Count == 1 && list.NodeRootList->Items[0] == leaf && !leaf->Parent);
+    PhpDestroyModuleNode(&list, leaf);
+    CHECK(PhGetObjectRefCount(empty) == 1 && list.NodeRootList->Count == 0);
+    PhDereferenceObject(empty);
+    PhDereferenceObject(children);
+    PhDereferenceObject(list.NodeRootList);
+}
+
+static VOID PropertyPageLifetimeTests(VOID)
+{
+    PPH_OBJECT_TYPE sheetType = PhCreateObjectType(L"FixtureSheet", 0, PhpProcessPropContextDeleteProcedure);
+    PPH_OBJECT_TYPE pageType = PhCreateObjectType(L"FixturePage", 0, PhpProcessPropPageContextDeleteProcedure);
+    PH_OBJECT_TYPE_INFORMATION info;
+
+    for (ULONG retain = 0; retain < 2; retain++)
+    {
+        PPH_PROCESS_PROPCONTEXT sheet = PhCreateObjectZero(sizeof(PH_PROCESS_PROPCONTEXT), sheetType);
+        PPH_PROCESS_PROPPAGECONTEXT held = NULL;
+
+        sheet->Title = PhCreateString(L"fixture");
+        sheet->ProcessItem = PhCreateAlloc(sizeof(PH_PROCESS_ITEM));
+        sheet->PropSheetNewPages = PhAllocateZero(2 * sizeof(PH_PROPSHEETNEW_PAGE));
+        sheet->PropSheetNewPageContexts = PhAllocateZero(2 * sizeof(PVOID));
+        sheet->PropSheetNewPageTitles = PhAllocateZero(2 * sizeof(PVOID));
+
+        for (ULONG i = 0; i < 2; i++)
+        {
+            PPH_PROCESS_PROPPAGECONTEXT page = PhCreateObjectZero(sizeof(PH_PROCESS_PROPPAGECONTEXT), pageType);
+            CHECK(PhAddProcessPropPage(sheet, page));
+            if (retain && !i) held = PhReferenceObject(page);
+        }
+
+        CHECK(PhGetObjectRefCount(sheet) == 3);
+        TestModalHost(sheet);
+        PhGetObjectTypeInformation(pageType, &info);
+        CHECK(info.NumberOfObjects == retain);
+        PhGetObjectTypeInformation(sheetType, &info);
+        CHECK(info.NumberOfObjects == retain);
+        if (held)
+        {
+            CHECK(held->PropContext == sheet && PhGetObjectRefCount(sheet) == 1);
+            CHECK(!((PPH_PROCESS_PROPPAGECONTEXT *)sheet->PropSheetNewPageContexts)[0]);
+            PhDereferenceObject(held);
+            PhGetObjectTypeInformation(sheetType, &info);
+            CHECK(info.NumberOfObjects == 0);
+            PhGetObjectTypeInformation(pageType, &info);
+            CHECK(info.NumberOfObjects == 0);
+        }
+    }
 }
 
 static VOID MemoryRowTests(VOID)
@@ -1540,6 +1623,7 @@ int __cdecl main(VOID)
     CHECK(!PhpFindApplicationInstall(path));
     PhDereferenceObject(path);
     HashIdentityTests(); ClassifierTests(); SharedHostClassifierTests(); TreeTests();
+    ModuleNodeLifetimeTests(); PropertyPageLifetimeTests();
     SnapshotLookupTests(); MemoryRowTests(); StringWorkerTests(); StringViewTests();
     ProviderLifetimeTests(); NetworkEndpointTests(); ConnectionSnapshotTests(); SampleCacheTests();
     TcpColumnTests(); GeoCacheTests(); EnergySampleTests(); TelemetryTests(); GpuCounterTests();

@@ -1934,15 +1934,25 @@ VOID PhNfpIconShowPopupHoverTimerProc(
 {
     PH_NF_MSG_SHOWMINIINFOSECTION_DATA showMiniInfoSectionData;
     POINT location;
+    ULONG iconIndex = PopupIconIndex;
+    PPH_NF_ICON registeredIcon = PopupRegisteredIcon;
+
+    UNREFERENCED_PARAMETER(WindowHandle);
+    UNREFERENCED_PARAMETER(uMsg);
+    UNREFERENCED_PARAMETER(idEvent);
+    UNREFERENCED_PARAMETER(dwTime);
+
+    // Consume this hover before calling plugins. A repeating timer would reset the user's section.
+    PhNfpIconDisablePopupHoverWin11Workaround();
 
     if (
         PhNfMiniInfoEnabled && !IconDisableHover &&
-        PopupIconIndex != ULONG_MAX && PopupRegisteredIcon &&
-        PhNfpGetShowMiniInfoSectionData(PopupIconIndex, PopupRegisteredIcon, &showMiniInfoSectionData)
+        iconIndex != ULONG_MAX && registeredIcon &&
+        PhNfpGetShowMiniInfoSectionData(iconIndex, registeredIcon, &showMiniInfoSectionData)
         )
     {
         PhGetCursorPos(&location);
         PhPinMiniInformation(MiniInfoIconPinType, 1, 0, PH_MINIINFO_DONT_CHANGE_SECTION_IF_PINNED,
-            PhNfpGetMiniInfoInitialSectionName(PopupRegisteredIcon, showMiniInfoSectionData.SectionName), &location);
+            PhNfpGetMiniInfoInitialSectionName(registeredIcon, showMiniInfoSectionData.SectionName), &location);
     }
 }

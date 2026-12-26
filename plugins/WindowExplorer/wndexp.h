@@ -155,8 +155,7 @@ VOID WeShowWindowsDialog(
     );
 
 VOID WeShowWindowsPropPage(
-    _In_ PPH_PLUGIN_PROCESS_PROPCONTEXT Context,
-    _In_ PWE_WINDOW_SELECTOR Selector
+    _In_ PPH_PLUGIN_PROCESS_PROPCONTEXT Context
     );
 
 // wndprp

@@ -31,6 +31,7 @@ EXTERN_C_START
 #define PH_EMENU_SEPARATOR 0x200000
 #define PH_EMENU_MAINMENU 0x400000
 #define PH_EMENU_CALLBACK 0x800000
+#define PH_EMENU_LAZY 0x1000000 // Populate the EMENU model once before opening a submenu.
 
 #define PH_EMENU_TEXT_OWNED 0x80000000
 #define PH_EMENU_BITMAP_OWNED 0x40000000
@@ -45,7 +46,7 @@ typedef PH_EMENU_ITEM_DELETE_FUNCTION* PPH_EMENU_ITEM_DELETE_FUNCTION;
 
 typedef _Function_class_(PH_EMENU_ITEM_DELAY_FUNCTION)
 VOID NTAPI PH_EMENU_ITEM_DELAY_FUNCTION(
-    _In_ HMENU Menu,
+    _In_opt_ HMENU Menu,
     _In_ PPH_EMENU_ITEM Item
     );
 typedef PH_EMENU_ITEM_DELAY_FUNCTION* PPH_EMENU_ITEM_DELAY_FUNCTION;
@@ -389,6 +390,22 @@ VOID PhMenuCallbackDispatch(
     );
 
 // Convenience functions
+
+FORCEINLINE
+VOID PhPrepareEMenuItems(
+    _Inout_ PPH_EMENU_ITEM Item
+    )
+{
+    if (FlagOn(Item->Flags, PH_EMENU_LAZY) && Item->DelayFunction)
+    {
+        PPH_EMENU_ITEM_DELAY_FUNCTION populate = Item->DelayFunction;
+
+        ClearFlag(Item->Flags, PH_EMENU_LAZY);
+        Item->DelayFunction = NULL;
+        PhRemoveAllEMenuItems(Item); // Remove the placeholder before populating the model.
+        populate(NULL, Item);
+    }
+}
 
 FORCEINLINE
 PPH_EMENU PhCreateCheckableEMenu(

@@ -1600,15 +1600,15 @@
     "dependencies": {
       "SystemInformer/actions.c": "05d4bd2a2ab3f61eb9a7e445338a35c6392dc08299a787d69d98b81c027a58cf",
       "SystemInformer/envdlg.c": "9abedb953a4b5ef487ea988b8a3918ae36e7d1b50b556b77f0cc534bbf7c7ab8",
-      "SystemInformer/mainwnd.c": "98a7cbb9d03138200a0a2cecc0b4e0be65f69dd30b0756fe3355e8ccf7401c3b",
+      "SystemInformer/mainwnd.c": "cea683ebd33e06c1fb0f32039e46365cf8a4ab617ac5069fc26dbd993386a262",
       "SystemInformer/memedit.c": "acb48a1e959e39b628a799c33e817e9dea194e37f99df7c7fd406d21b001f9a9",
       "SystemInformer/memrslt.c": "ff2b5249c81a1e5f402bb8904f2a3c27f84cb58965e85475cdeb3d7a1c48dec9",
       "SystemInformer/prpgmem.c": "0bf44c556e95b7ad3242f3ee16e2ac1a585a4870952bff836b3f87b33bd958c0",
       "SystemInformer/tokprp.c": "5eff5ed6c86536152a21b8fb2996a2b8ad4234aef5265ba4b38eaefc683cf12c",
       "plugins/ExtendedServices/other.c": "efbaba009c32c5d9fef9bdfe6fe7ba7d0f757fe9e7be81f5b196c3c32117660d",
       "plugins/NetworkTools/main.c": "765874a426fa40659a962f344c82e3fc9ab4c7dd95f9c835131c67f0bfc150ac",
-      "plugins/WindowExplorer/main.c": "a859afc93dc976e63dd1356491714d189f1705326fa345fb91263c2074717ac3",
-      "plugins/WindowExplorer/wnddlg.c": "5b108024fd4cefb289e6e01a0e1d6bde25f6e95e183abb5ac471764bbc0b9c13"
+      "plugins/WindowExplorer/main.c": "38b7cfca0fc15076c4cba92a3021314a6bd24ba719dfb2f481d6f8c9d011b7e7",
+      "plugins/WindowExplorer/wnddlg.c": "5eaff1eaa5222fc71a69843dbaaa9311609a0000cf2e041cd25f6112b2d55b65"
     },
     "reason": "Fixed option captions use lookup at the caller. User entries, passwords, privilege and desktop identifiers and the option state remain separate. Window Explorer moved DPI input to a numeric slider."
   },
@@ -1700,7 +1700,7 @@
     "dependencies": {}
   },
   "SystemInformer/procprp.c": {
-    "sha256": "3b1e0cb4f5ca54772892383eb24e3cc3f2affd2dedbad97bc228e2c82614c4a4",
+    "sha256": "1ad6a3324764f248c5cf119fcf51fffafa54aacd024629ee9d7706e621f6a842",
     "producers": [
       [
         "CreateWindowEx:factory:WC_BUTTON",
@@ -2828,7 +2828,7 @@
     "dependencies": {}
   },
   "plugins/WindowExplorer/wnddlg.c": {
-    "sha256": "5b108024fd4cefb289e6e01a0e1d6bde25f6e95e183abb5ac471764bbc0b9c13",
+    "sha256": "5eaff1eaa5222fc71a69843dbaaa9311609a0000cf2e041cd25f6112b2d55b65",
     "producers": [
       [
         "PhSetWindowText:setter:IDC_PAUSERESUME",

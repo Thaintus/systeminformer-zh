@@ -47,7 +47,7 @@ typedef struct _PH_PROCESS_PROPCONTEXT
     // a PH_PROPSHEETNEW_PAGE[PH_PROCESS_PROPCONTEXT_MAXPAGES], typed as PVOID
     // here so graphprp.h doesn't have to be pulled into this header.
     // PropSheetNewPageContexts holds the matching PPH_PROCESS_PROPPAGECONTEXT
-    // refs so they can be released when the context is freed.
+    // references until the modal host returns.
     PVOID PropSheetNewPages;
     PVOID PropSheetNewPageContexts;
     PVOID PropSheetNewPageTitles;   // PPH_STRING[MAXPAGES], owns Name strings

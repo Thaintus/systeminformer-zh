@@ -1238,8 +1238,8 @@ BOOLEAN PhAddProcessPropPage(
         pages[idx].Flags = PropPageContext->Flags;
         pages[idx].DialogHandle = NULL;
 
-        // Consume the incoming refcount=1; released in
-        // PhpProcessPropContextDeleteProcedure.
+        // The sheet owns the incoming reference until the modal host returns.
+        // The page can outlive the host if a plugin holds another reference.
         ctxs[idx] = PropPageContext;
         PropContext->PropSheetNewPageCount++;
 
@@ -2077,15 +2077,14 @@ NTSTATUS PhpProcessPropertiesThreadStart(
     startPage = PhGetStringSetting(SETTING_PROC_PROP_PAGE);
     PropContext->PropSheetHeader.dwFlags |= PSH_USEPSTARTPAGE;
     PropContext->PropSheetHeader.pStartPage = PhGetString(startPage);
-#endif
 
     PhReferenceObject(PropContext);
-#ifndef PH_PROPSHEET_NEW
     SetMessageExtraInfo((LPARAM)PropContext);
 #endif
 
 #ifdef PH_PROPSHEET_NEW
     {
+        PPH_PROCESS_PROPPAGECONTEXT *pageContexts = PropContext->PropSheetNewPageContexts;
         PH_PROPSHEETNEW sheet;
 
         memset(&sheet, 0, sizeof(sheet));
@@ -2109,6 +2108,10 @@ NTSTATUS PhpProcessPropertiesThreadStart(
         sheet.PreTranslateMessage = PhpProcessPropertiesNewPreTranslate;
 
         PhPropSheetNewShowModal(&sheet);
+
+        // Each page retains PropContext. Drop the sheet's references while the thread still owns it.
+        for (ULONG i = 0; i < sheet.PageCount; i++)
+            PhClearReference(&pageContexts[i]);
 
         if (sheet.Icon)
             DestroyIcon(sheet.Icon);

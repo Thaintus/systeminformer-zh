@@ -6617,11 +6617,11 @@ File propert&ies,文件属性(&I),chinese-text,printf-and-numbered-expansion-mat
 Open &key,打开注册表项(&K),chinese-text,printf-and-numbered-expansion-match
 Read/Write &memory,读写内存(&M),chinese-text,printf-and-numbered-expansion-match
 Go to t&hread...,转到线程...(&H),chinese-text,printf-and-numbered-expansion-match
-&Computer,计算机(&C),chinese-text,printf-and-numbered-expansion-match
 R&estart (Native),重启（原生）(&E),chinese-text,printf-and-numbered-expansion-match
 Shu&t down (Native),关机（原生）(&T),chinese-text,printf-and-numbered-expansion-match
 R&estart (Critical),重启（关键）(&E),chinese-text,printf-and-numbered-expansion-match
 Shu&t down (Critical),关机（关键）(&T),chinese-text,printf-and-numbered-expansion-match
+&Computer,计算机(&C),chinese-text,printf-and-numbered-expansion-match
 &Run...Ctrl+R,运行...(&R)Ctrl+R,chinese-text,printf-and-numbered-expansion-match
 Run &as...Ctrl+Shift+R,以其他身份运行...(&A)Ctrl+Shift+R,chinese-text,printf-and-numbered-expansion-match
 Run as &package...Ctrl+Shift+P,以程序包身份运行...(&P)Ctrl+Shift+P,chinese-text,printf-and-numbered-expansion-match

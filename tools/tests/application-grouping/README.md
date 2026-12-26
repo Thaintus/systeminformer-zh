@@ -12,4 +12,6 @@ The telemetry checks cover exact and wildcard endpoint matching, endpoint reuse,
 
 Snapshot tests exercise thread ID reuse, module identity, service name matching, and handle reuse with and without object addresses. Memory rows check cache growth and the release of original-page counts. The string search runs with synthetic regions, real worker threads and simulated creation failures to verify that each region is covered exactly once. Synthetic string rows check batch publication, arena growth, index ordering, copying before a pending filter runs, both close orders of filtered views, and filter ownership.
 
+Lifetime cases exercise the module node destructor and the process property sheet with real phlib reference counts. They check reparenting a child, releasing empty and populated child lists, closing without opening a page and keeping a plugin reference to a page past host shutdown. The modal dialog is stubbed.
+
 The fixture never launches System Informer, enumerates real desktop windows, opens a real trace session, writes the clipboard, changes settings or controls any real process. Passing checks prove the exercised source behavior with supplied data. They do not establish real desktop interaction, driver acceptance, complete attribution of arbitrary third-party applications or end-to-end telemetry accuracy on a user machine.

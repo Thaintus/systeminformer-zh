@@ -11,6 +11,53 @@
 
 #include "tests.h"
 #include <graph.h>
+#include <emenu.h>
+
+static VOID NTAPI Test_populate_submenu(
+    _In_opt_ HMENU Menu,
+    _In_ PPH_EMENU_ITEM Item
+    )
+{
+    PULONG calls = Item->Context;
+
+    (*calls)++;
+    assert(!Menu && !Item->Items->Count && *calls == 1);
+    PhPrepareEMenuItems(Item); // Re-entry must not invoke the callback a second time.
+    PhInsertEMenuItem(Item, PhCreateEMenuItem(0, 42, L"Child", NULL, NULL), ULONG_MAX);
+}
+
+static VOID Test_deferred_menu(VOID)
+{
+    for (ULONG native = 0; native < 2; native++)
+    {
+        ULONG calls = 0;
+        PH_EMENU_DATA data;
+        PPH_EMENU root = PhCreateEMenu();
+        PPH_EMENU_ITEM parent = PhCreateEMenuItemCallback(PH_EMENU_LAZY, 0, L"Parent", NULL, &calls, Test_populate_submenu);
+        HMENU menu;
+
+        PhInsertEMenuItem(root, parent, ULONG_MAX);
+        assert(!calls && parent->Items->Count == 1);
+
+        if (!native)
+        {
+            PhPrepareEMenuItems(parent);
+            PhPrepareEMenuItems(parent);
+            assert(calls == 1);
+        }
+
+        PhInitializeEMenuData(&data);
+        menu = PhEMenuToHMenu(root, PH_EMENU_CONVERT_ID, &data);
+        assert(menu && calls == 1 && parent->Items->Count == 1);
+        assert(GetMenuItemCount(GetSubMenu(menu, 0)) == 1);
+        assert(data.IdToItem->Count == 2 && GetMenuItemID(GetSubMenu(menu, 0), 0) == 2);
+        assert(((PPH_EMENU_ITEM)data.IdToItem->Items[1])->Id == 42);
+        assert(data.IdToItem->Items[1] == parent->Items->Items[0]);
+        DestroyMenu(menu);
+        PhDeleteEMenuData(&data);
+        PhDestroyEMenu(root);
+    }
+}
 
 static VOID Test_graph_buffers(VOID)
 {
@@ -302,6 +349,7 @@ VOID Test_util(
     VOID
     )
 {
+    Test_deferred_menu();
     Test_graph_buffers();
     Test_rectangle();
     Test_guid();

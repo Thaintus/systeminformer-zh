@@ -555,6 +555,9 @@ VOID PhEMenuToHMenu2(
     MENUITEMINFO menuItemInfo;
     BOOLEAN ownerDrawPopups = PhpEMenuUsesOwnerDrawnPopups();
 
+    // Native menus need all command IDs mapped before TrackPopupMenu.
+    PhPrepareEMenuItems(Menu);
+
     for (i = 0; i < Menu->Items->Count; i++)
     {
         item = PhItemList(Menu->Items, i);

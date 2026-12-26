@@ -1967,7 +1967,7 @@ SystemInformer/mainwnd.c,418,PhAppendStringBuilder2,connected-ui,needs-context-r
 SystemInformer/mainwnd.c,1377,PhInitFormatS,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension.,System Informer ,
 SystemInformer/mainwnd.c,1379,PhInitFormatS,technical-format-preserved,technical-notation: RF is the compact Reduced Functionality capability abbreviation; the other fragments form the branded export basename and extension.,.txt,
 SystemInformer/mainwnd.c,2037,PhaFormatString,connected-ui,UI sink,all %lu selected processes,所选的全部 %lu 个进程
-SystemInformer/mainwnd.c,4582,PhaConcatStrings2,connected-ui,needs-context-review, (Unavailable),（不可用）
+SystemInformer/mainwnd.c,4608,PhaConcatStrings2,connected-ui,needs-context-review, (Unavailable),（不可用）
 SystemInformer/mdump.c,107,PhFormatString,technical-format-preserved,"path: Default minidump file name uses process, PID, timestamp and the .dmp extension.",%s_%s_%s.dmp,
 SystemInformer/mdump.c,286,PhFormatString,technical-format-preserved,needs-context-review,%s (%lu%%),
 "SystemInformer/mdump.c","360","PhInitFormatS","connected-ui","needs-context-review","Processing module ","正在处理模块 "
@@ -2062,36 +2062,36 @@ Total: ","
 总计: "
 SystemInformer/miniinfo.c,5804,PhInitFormatS,connected-ui,graph/tooltip,Processes,进程
 SystemInformer/miniinfo.c,5808,PhInitFormatS,connected-ui,graph/tooltip,Threads,线程
-"SystemInformer/modlist.c","814","PhAppendStringBuilder2","connected-ui","reviewed UI format","Packaged binary, ","打包的二进制文件, "
-"SystemInformer/modlist.c","816","PhAppendStringBuilder2","connected-ui","reviewed UI format","Marked for removal, ","已标记为移除, "
-"SystemInformer/modlist.c","818","PhAppendStringBuilder2","connected-ui","reviewed UI format","Image dll, ","DLL 映像, "
-"SystemInformer/modlist.c","820","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load notifications sent, ","已发送加载通知, "
-"SystemInformer/modlist.c","822","PhAppendStringBuilder2","connected-ui","reviewed UI format","Telemetry entry processed, ","已处理遥测条目, "
-"SystemInformer/modlist.c","824","PhAppendStringBuilder2","connected-ui","reviewed UI format","Static import, ","静态导入, "
-"SystemInformer/modlist.c","826","PhAppendStringBuilder2","connected-ui","reviewed UI format","In legacy lists, ","位于旧式列表中, "
-"SystemInformer/modlist.c","828","PhAppendStringBuilder2","connected-ui","reviewed UI format","In indexes, ","位于索引中, "
-"SystemInformer/modlist.c","830","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim dll, ","兼容性填充 DLL, "
-"SystemInformer/modlist.c","832","PhAppendStringBuilder2","connected-ui","reviewed UI format","In exception table, ","位于异常表中, "
-"SystemInformer/modlist.c","834","PhAppendStringBuilder2","connected-ui","reviewed UI format","Verifier provider, ","验证程序提供者, "
-"SystemInformer/modlist.c","836","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim engine callout sent, ","已发送 Shim 引擎回调, "
-"SystemInformer/modlist.c","838","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load in progress, ","正在加载, "
-"SystemInformer/modlist.c","840","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load config processed, ","已处理加载配置, "
-"SystemInformer/modlist.c","842","PhAppendStringBuilder2","connected-ui","reviewed UI format","Entry processed, ","已处理入口, "
-"SystemInformer/modlist.c","844","PhAppendStringBuilder2","connected-ui","reviewed UI format","Protect delay load, ","保护延迟加载, "
-"SystemInformer/modlist.c","846","PhAppendStringBuilder2","connected-ui","reviewed UI format","Aux IAT copy private, ","辅助 IAT 副本为私有, "
-"SystemInformer/modlist.c","848","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't call for threads, ","不发送线程调用, "
-"SystemInformer/modlist.c","850","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach called, ","已调用进程附加入口, "
-"SystemInformer/modlist.c","852","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach failed, ","进程附加失败, "
-"SystemInformer/modlist.c","854","PhAppendStringBuilder2","connected-ui","reviewed UI format","SCP in exception table, ","SCP 位于异常表中, "
-"SystemInformer/modlist.c","856","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR image, ","COR 映像, "
-"SystemInformer/modlist.c","858","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't relocate, ","不重定位, "
-"SystemInformer/modlist.c","860","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR IL only, ","仅含 COR IL, "
-"SystemInformer/modlist.c","862","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE image, ","CHPE 映像, "
-"SystemInformer/modlist.c","864","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE emulator image, ","CHPE 模拟器映像, "
-"SystemInformer/modlist.c","866","PhAppendStringBuilder2","connected-ui","reviewed UI format","Redirected, ","已重定向, "
-"SystemInformer/modlist.c","868","PhAppendStringBuilder2","connected-ui","reviewed UI format","Compat database processed, ","已处理兼容性数据库, "
-SystemInformer/modlist.c,876,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format,%s,
-SystemInformer/modlist.c,878,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format, (%s),
+"SystemInformer/modlist.c","815","PhAppendStringBuilder2","connected-ui","reviewed UI format","Packaged binary, ","打包的二进制文件, "
+"SystemInformer/modlist.c","817","PhAppendStringBuilder2","connected-ui","reviewed UI format","Marked for removal, ","已标记为移除, "
+"SystemInformer/modlist.c","819","PhAppendStringBuilder2","connected-ui","reviewed UI format","Image dll, ","DLL 映像, "
+"SystemInformer/modlist.c","821","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load notifications sent, ","已发送加载通知, "
+"SystemInformer/modlist.c","823","PhAppendStringBuilder2","connected-ui","reviewed UI format","Telemetry entry processed, ","已处理遥测条目, "
+"SystemInformer/modlist.c","825","PhAppendStringBuilder2","connected-ui","reviewed UI format","Static import, ","静态导入, "
+"SystemInformer/modlist.c","827","PhAppendStringBuilder2","connected-ui","reviewed UI format","In legacy lists, ","位于旧式列表中, "
+"SystemInformer/modlist.c","829","PhAppendStringBuilder2","connected-ui","reviewed UI format","In indexes, ","位于索引中, "
+"SystemInformer/modlist.c","831","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim dll, ","兼容性填充 DLL, "
+"SystemInformer/modlist.c","833","PhAppendStringBuilder2","connected-ui","reviewed UI format","In exception table, ","位于异常表中, "
+"SystemInformer/modlist.c","835","PhAppendStringBuilder2","connected-ui","reviewed UI format","Verifier provider, ","验证程序提供者, "
+"SystemInformer/modlist.c","837","PhAppendStringBuilder2","connected-ui","reviewed UI format","Shim engine callout sent, ","已发送 Shim 引擎回调, "
+"SystemInformer/modlist.c","839","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load in progress, ","正在加载, "
+"SystemInformer/modlist.c","841","PhAppendStringBuilder2","connected-ui","reviewed UI format","Load config processed, ","已处理加载配置, "
+"SystemInformer/modlist.c","843","PhAppendStringBuilder2","connected-ui","reviewed UI format","Entry processed, ","已处理入口, "
+"SystemInformer/modlist.c","845","PhAppendStringBuilder2","connected-ui","reviewed UI format","Protect delay load, ","保护延迟加载, "
+"SystemInformer/modlist.c","847","PhAppendStringBuilder2","connected-ui","reviewed UI format","Aux IAT copy private, ","辅助 IAT 副本为私有, "
+"SystemInformer/modlist.c","849","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't call for threads, ","不发送线程调用, "
+"SystemInformer/modlist.c","851","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach called, ","已调用进程附加入口, "
+"SystemInformer/modlist.c","853","PhAppendStringBuilder2","connected-ui","reviewed UI format","Process attach failed, ","进程附加失败, "
+"SystemInformer/modlist.c","855","PhAppendStringBuilder2","connected-ui","reviewed UI format","SCP in exception table, ","SCP 位于异常表中, "
+"SystemInformer/modlist.c","857","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR image, ","COR 映像, "
+"SystemInformer/modlist.c","859","PhAppendStringBuilder2","connected-ui","reviewed UI format","Don't relocate, ","不重定位, "
+"SystemInformer/modlist.c","861","PhAppendStringBuilder2","connected-ui","reviewed UI format","COR IL only, ","仅含 COR IL, "
+"SystemInformer/modlist.c","863","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE image, ","CHPE 映像, "
+"SystemInformer/modlist.c","865","PhAppendStringBuilder2","connected-ui","reviewed UI format","CHPE emulator image, ","CHPE 模拟器映像, "
+"SystemInformer/modlist.c","867","PhAppendStringBuilder2","connected-ui","reviewed UI format","Redirected, ","已重定向, "
+"SystemInformer/modlist.c","869","PhAppendStringBuilder2","connected-ui","reviewed UI format","Compat database processed, ","已处理兼容性数据库, "
+SystemInformer/modlist.c,877,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format,%s,
+SystemInformer/modlist.c,879,PhAppendFormatStringBuilder,technical-format-preserved,reviewed UI format, (%s),
 "SystemInformer/mwpgproc.c","1280","PhInitFormatS","connected-ui","needs-context-review","The process ","进程 "
 "SystemInformer/mwpgproc.c","1284","PhInitFormatS","connected-ui","needs-context-review",") was created by ",") 由以下进程创建: "
 SystemInformer/mwpgproc.c,1285,PhInitFormatS/default,connected-ui,needs-context-review,Unknown process,未知进程

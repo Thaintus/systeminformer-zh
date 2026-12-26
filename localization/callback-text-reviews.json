@@ -44,19 +44,19 @@
     "reason": "The shared renderer formats a single numeric value into a counted UTF-16 buffer, with a temporary string for overflow. The painter uses the same character count for measuring and drawing. The temporary string is released after use. Native layout and DPI rendering remain untested."
   },
   "SystemInformer/notifico.c|PhNfDrawIconValue:1": {
-    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "sha256": "0f54bdd2e3787e9e522bae21a1e9b5f150c6afdc6912505999403b10aac5b6ca",
     "reason": "The icon formats only the numeric value for CPU utilization. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
   "SystemInformer/notifico.c|PhNfDrawIconValue:2": {
-    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "sha256": "0f54bdd2e3787e9e522bae21a1e9b5f150c6afdc6912505999403b10aac5b6ca",
     "reason": "The icon formats only the numeric value for I/O utilization. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
   "SystemInformer/notifico.c|PhNfDrawIconValue:3": {
-    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "sha256": "0f54bdd2e3787e9e522bae21a1e9b5f150c6afdc6912505999403b10aac5b6ca",
     "reason": "The icon formats only the numeric value for commit usage. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
   "SystemInformer/notifico.c|PhNfDrawIconValue:4": {
-    "sha256": "688c6d48ebd6504758e4e9e40e5ed9175bca8395971dec636c121af0e918dbc7",
+    "sha256": "0f54bdd2e3787e9e522bae21a1e9b5f150c6afdc6912505999403b10aac5b6ca",
     "reason": "The icon formats only the numeric value for physical memory usage. The shared renderer draws it synchronously. Localized tooltip labels and process names stay separate. Native layout and DPI rendering remain untested."
   },
   "SystemInformer/syssccpu.c|SysInfoGraphDrawPanel:1": {

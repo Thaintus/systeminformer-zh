@@ -458,8 +458,8 @@ plugins/Updater/main.c,229,plugin.DisplayName,connected-at-display,Update Checke
 plugins/Updater/main.c,230,plugin.Description,connected-at-display,Plugin for checking new System Informer releases via the Help menu.,通过帮助菜单检查 System Informer 的新版本。
 plugins/UserNotes/main.c,2992,plugin.DisplayName,connected-at-display,User Notes,用户备注
 plugins/UserNotes/main.c,2993,plugin.Description,connected-at-display,"Allows the user to add comments for processes and services, save process priority and affinity, highlight individual processes and show processes collapsed by default.",为进程和服务添加备注，保存进程优先级与关联性，高亮单个进程，并设置进程默认折叠。
-plugins/WindowExplorer/main.c,299,plugin.DisplayName,connected-at-display,Window Explorer,窗口浏览器
-plugins/WindowExplorer/main.c,300,plugin.Description,connected-at-display,View and manipulate windows.,查看和操作窗口。
+plugins/WindowExplorer/main.c,295,plugin.DisplayName,connected-at-display,Window Explorer,窗口浏览器
+plugins/WindowExplorer/main.c,296,plugin.Description,connected-at-display,View and manipulate windows.,查看和操作窗口。
 phlib/controls/graphbar.c,61,memory graph legend,connected-at-display,Hardware Reserved,硬件保留
 phlib/controls/graphbar.c,64,memory graph legend,connected-at-display,In Use,使用中
 phlib/controls/graphbar.c,67,memory graph legend,connected-at-display,Modified,已修改
