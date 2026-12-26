@@ -3966,7 +3966,7 @@
     "dependencies": {}
   },
   "plugins/OnlineChecks/main.c": {
-    "sha256": "d7f54e06e63baef73a7f97780e5f6da805c1bbe2bdacf1eb07282e37fae7b65e",
+    "sha256": "b7f765c7b96002d7058eb0af41bb443c8825bb343512a94264b393c700bca2ac",
     "producers": [
       [
         "PhPluginCreateEMenuItem",

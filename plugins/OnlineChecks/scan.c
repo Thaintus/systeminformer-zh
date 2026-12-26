@@ -766,8 +766,9 @@ BOOLEAN TryApplyHybridAnalysisCacheHit(
     {
         SetScanResult(Item, PhReferenceObject(ScanRateLimitedString));
     }
-    else if (httpStatus == 202)
+    else if (httpStatus == 202 && ReadAcquire8(&Item->FileHash->Submitted))
     {
+        // A cached 202 alone can also come from older clients or a pending lookup.
         SetScanResult(Item, PhReferenceObject(ScanSubmittedString));
     }
     else
@@ -851,6 +852,7 @@ VOID ApplyHybridAnalysisReport(
     }
     else if (HttpStatus == 404 &&
              FlagOn(Item->Flags, SCAN_FLAG_SUBMIT) &&
+             OnlineChecksCanAutoSubmit() &&
              (FlagOn(Item->Flags, SCAN_FLAG_RESCAN) ||
               !ReadAcquire8(&Item->FileHash->Submitted)))
     {
@@ -859,7 +861,7 @@ VOID ApplyHybridAnalysisReport(
         if (!RtlInterlockedPushEntrySList(&ScanItemSubmitQueueListHead, &Item->Entry))
             PhQueueItemWorkQueue(&ScanItemSubmitWorkQueue, ScanItemSubmitWorkerRoutine, NULL);
     }
-    else if (HttpStatus == 404 && FlagOn(Item->Flags, SCAN_FLAG_SUBMITTED))
+    else if ((HttpStatus == 404 || HttpStatus == 202) && FlagOn(Item->Flags, SCAN_FLAG_SUBMITTED))
     {
         PPH_STRING empty1 = PhReferenceEmptyString();
         PPH_STRING empty2 = PhReferenceEmptyString();
@@ -897,7 +899,6 @@ VOID ProcessHybridAnalysis(
 {
     LARGE_INTEGER systemTime;
     ULONG httpStatus;
-    LARGE_INTEGER expiry;
     ULONG64 multiscanResult;
     PPH_STRING vxFamily = NULL;
     ULONG64 threatScore;
@@ -907,43 +908,11 @@ VOID ProcessHybridAnalysis(
 
     PhQuerySystemTime(&systemTime);
 
-    if (!FlagOn(Item->Flags, SCAN_FLAG_RESCAN))
-    {
-        if (QueryDBHybridAnalysis(Item->FileHash->Sha256, &httpStatus, &expiry, &multiscanResult, &vxFamily) &&
-            expiry.QuadPart > systemTime.QuadPart)
-        {
-            if (httpStatus == 200) // OK
-            {
-                WriteNoFence64(&Item->Expiry.QuadPart, expiry.QuadPart);
-                if (vxFamily->Length == 0)
-                    SetScanResult(Item, PhReferenceObject(ScanCleanString));
-                else
-                    SetScanResult(Item, PhFormatString(L"%llu%% %ls", multiscanResult, PhGetString(vxFamily)));
-            }
-            else if (httpStatus == 429) // Too many requests
-            {
-                WriteNoFence64(&Item->Expiry.QuadPart, expiry.QuadPart);
-                SetScanResult(Item, PhReferenceObject(ScanRateLimitedString));
-            }
-            else if (httpStatus == 202) // Accepted
-            {
-                WriteNoFence64(&Item->Expiry.QuadPart, expiry.QuadPart);
-                SetScanResult(Item, PhReferenceObject(ScanSubmittedString));
-            }
-            else
-            {
-                WriteNoFence64(&Item->Expiry.QuadPart, expiry.QuadPart);
-                SetScanResult(Item, PhReferenceObject(ScanUnknownString));
-            }
-
-            goto CleanupExit;
-        }
-    }
+    if (TryApplyHybridAnalysisCacheHit(Item, &systemTime))
+        return;
 
     if (FlagOn(Item->Flags, SCAN_FLAG_LOCAL_ONLY))
-        goto CleanupExit;
-
-    PhClearReference(&vxFamily);
+        return;
 
     if (ReadAcquire(&ScanHybridAnalysisUnauthorized))
     {
@@ -1421,10 +1390,19 @@ VOID ProcessScanItemsSubmit(
         if (ReadAcquire8(&item->Abort))
             continue;
 
+        ClearFlag(item->Flags, SCAN_FLAG_SUBMIT);
+
+        // A lookup may have queued this item before the user opted out.
+        if (!OnlineChecksCanAutoSubmit())
+            continue;
+
         if (InterlockedExchange8(&item->FileHash->SubmitGate, TRUE))
             continue;
 
         gated[i] = TRUE;
+
+        if (!FlagOn(item->Flags, SCAN_FLAG_RESCAN) && ReadAcquire8(&item->FileHash->Submitted))
+            continue;
 
         if (NT_SUCCESS(HybridAnalysisSubmitFile(
             item->FileHash->FileName,
@@ -1433,6 +1411,9 @@ VOID ProcessScanItemsSubmit(
             &finished
             )))
         {
+            SetFlag(item->Flags, SCAN_FLAG_SUBMITTED);
+            WriteRelease8(&item->FileHash->Submitted, TRUE);
+
             if (!finished)
             {
                 ids[i] = PhReferenceObject(id);
@@ -1465,7 +1446,7 @@ VOID ProcessScanItemsSubmit(
             if (!ids[i])
                 continue;
 
-            if (ReadAcquire8(&Items[i]->Abort))
+            if (ReadAcquire8(&Items[i]->Abort) || !OnlineChecksCanAutoSubmit())
             {
                 PhClearReference(&ids[i]);
                 continue;
@@ -1495,9 +1476,17 @@ VOID ProcessScanItemsSubmit(
         if (ReadAcquire8(&item->Abort))
             continue;
 
-        ClearFlag(item->Flags, SCAN_FLAG_SUBMIT);
-        SetFlag(item->Flags, SCAN_FLAG_SUBMITTED);
-        WriteRelease8(&item->FileHash->Submitted, TRUE);
+        if (!FlagOn(item->Flags, SCAN_FLAG_SUBMITTED))
+        {
+            // No accepted upload. Keep the lookup result without another network request.
+            LARGE_INTEGER systemTime;
+
+            PhQuerySystemTime(&systemTime);
+            SetScanResult(item, PhReferenceObject(ScanUnknownString));
+            WriteNoFence64(&item->Expiry.QuadPart, MakeExpiry(&systemTime, ScanNoResponseExpMin, ScanNoResponseExpMax));
+            continue;
+        }
+
         PhReferenceObject(item);
         if (!RtlInterlockedPushEntrySList(&ScanItemQueueListHead, &item->Entry))
             PhQueueItemWorkQueue(&ScanItemWorkQueue, ScanItemWorkerRoutine, NULL);

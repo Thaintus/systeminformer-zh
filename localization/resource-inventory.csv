@@ -1677,8 +1677,8 @@ plugins/OnlineChecks/OnlineChecks.rc,61,IDD_OPTIONS,translated,Options,选项
 plugins/OnlineChecks/OnlineChecks.rc,64,IDD_OPTIONS,translated,Enable scanning,启用扫描
 plugins/OnlineChecks/OnlineChecks.rc,65,IDD_OPTIONS,translated,Startup delay (seconds):,启动延迟（秒）：
 plugins/OnlineChecks/OnlineChecks.rc,67,IDD_OPTIONS,preserved,Hybrid-Analysis,
-plugins/OnlineChecks/OnlineChecks.rc,68,IDD_OPTIONS,translated,Automatic scanning,自动扫描
-plugins/OnlineChecks/OnlineChecks.rc,69,IDD_OPTIONS,translated,Automatic submission,自动提交
+plugins/OnlineChecks/OnlineChecks.rc,68,IDD_OPTIONS,translated,Look up file hashes,自动查询文件哈希
+plugins/OnlineChecks/OnlineChecks.rc,69,IDD_OPTIONS,translated,Auto-upload unknown files,自动上传未知文件
 plugins/OnlineChecks/OnlineChecks.rc,70,IDD_OPTIONS,translated,Change,更改
 plugins/OnlineChecks/OnlineChecks.rc,71,IDD_OPTIONS,translated,API key:,API 密钥：
 plugins/OnlineChecks/OnlineChecks.rc,72,IDD_OPTIONS,preserved,,
@@ -1702,11 +1702,11 @@ plugins/OnlineChecks/OnlineChecks.rc,105,IDD_PARTNER,translated,File reputation 
 plugins/OnlineChecks/OnlineChecks.rc,106,IDD_PARTNER,translated,"System Informer has partnered with Hybrid-Analysis to provide automatic reputation analysis for processes, loaded modules, and services.",System Informer 与 Hybrid-Analysis 合作为进程、已加载模块和服务提供自动信誉分析。
 plugins/OnlineChecks/OnlineChecks.rc,107,IDD_PARTNER,translated,What is shared with Hybrid-Analysis,与 Hybrid-Analysis 共享的内容
 plugins/OnlineChecks/OnlineChecks.rc,108,IDD_PARTNER,translated,"•  SHA-256 hashes of scanned images, for reputation lookup",•  已扫描映像的 SHA-256 哈希，用于信誉查询
-plugins/OnlineChecks/OnlineChecks.rc,109,IDD_PARTNER,translated,•  Files unknown to Hybrid-Analysis are uploaded for full analysis,•  向 Hybrid-Analysis 上传未知文件以进行完整分析
+plugins/OnlineChecks/OnlineChecks.rc,109,IDD_PARTNER,translated,•  Auto-upload of unknown files requires a separate opt-in,•  仅在设置中单独开启后，才会自动上传未知文件
 plugins/OnlineChecks/OnlineChecks.rc,110,IDD_PARTNER,translated,"Results appear in the Hybrid-Analysis column. To show it, right-click any column header and select ""Choose columns..."".",结果显示在 Hybrid-Analysis 列中。右键单击任意列标题，选择“选择列...”即可显示该列。
 plugins/OnlineChecks/OnlineChecks.rc,111,IDD_PARTNER,preserved,Hybrid-Analysis,
 plugins/OnlineChecks/OnlineChecks.rc,112,IDD_PARTNER,translated,Configure,配置
-plugins/OnlineChecks/OnlineChecks.rc,113,IDD_PARTNER,translated,Keep enabled,保持启用
+plugins/OnlineChecks/OnlineChecks.rc,113,IDD_PARTNER,translated,Enable lookup,启用查询
 plugins/ToolStatus/ToolStatus.rc,52,IDD_OPTIONS,translated,Options,选项
 plugins/ToolStatus/ToolStatus.rc,55,IDD_OPTIONS,translated,Toolbar configuration,工具栏配置
 plugins/ToolStatus/ToolStatus.rc,56,IDD_OPTIONS,translated,Enable toolbar,启用工具栏

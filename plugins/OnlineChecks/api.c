@@ -758,6 +758,26 @@ CleanupExit:
     return status;
 }
 
+// All parts of an automatic upload, including its file name, require live consent.
+static NTSTATUS HybridAnalysisWriteUploadData(
+    _In_ PPH_HTTP_CONTEXT HttpContext,
+    _In_ PVOID Buffer,
+    _In_ ULONG Length
+    )
+{
+    NTSTATUS status;
+    ULONG written;
+
+    if (!OnlineChecksCanAutoSubmit())
+        return STATUS_CANCELLED;
+
+    status = PhHttpWriteData(HttpContext, Buffer, Length, &written);
+    if (!NT_SUCCESS(status))
+        return status;
+
+    return written == Length ? STATUS_SUCCESS : STATUS_UNSUCCESSFUL;
+}
+
 NTSTATUS HybridAnalysisSubmitFile(
     _In_ PPH_STRING FileName,
     _In_opt_ PPH_STRING ApiKey,
@@ -780,13 +800,15 @@ NTSTATUS HybridAnalysisSubmitFile(
     PPH_BYTES jsonString = NULL;
     PVOID jsonRootObject = NULL;
     ULONG totalUploadLength;
-    ULONG totalWriteLength;
     ULONG numberOfBytesRead;
     ULONG httpStatus = 0;
     BYTE buffer[PAGE_SIZE];
 
     *Id = NULL;
     *Finished = FALSE;
+
+    if (!OnlineChecksCanAutoSubmit())
+        return STATUS_CANCELLED;
 
     if (!NT_SUCCESS(status = PhCreateFileWin32(
         &fileHandle,
@@ -898,10 +920,16 @@ NTSTATUS HybridAnalysisSubmitFile(
     if (!NT_SUCCESS(status = RtlULongAdd(totalUploadLength, (ULONG)asciiFooterData->Length, &totalUploadLength)))
         goto CleanupExit;
 
+    if (!OnlineChecksCanAutoSubmit())
+    {
+        status = STATUS_CANCELLED;
+        goto CleanupExit;
+    }
+
     if (!NT_SUCCESS(status = PhHttpSendRequest(httpContext, PH_HTTP_NO_ADDITIONAL_HEADERS, 0, PH_HTTP_NO_REQUEST_DATA, 0, totalUploadLength)))
         goto CleanupExit;
 
-    if (!NT_SUCCESS(status = PhHttpWriteData(httpContext, asciiPostData->Buffer, (ULONG)asciiPostData->Length, &totalWriteLength)))
+    if (!NT_SUCCESS(status = HybridAnalysisWriteUploadData(httpContext, asciiPostData->Buffer, (ULONG)asciiPostData->Length)))
         goto CleanupExit;
 
     for (;;)
@@ -917,11 +945,11 @@ NTSTATUS HybridAnalysisSubmitFile(
         if (!NT_SUCCESS(status))
             goto CleanupExit;
 
-        if (!NT_SUCCESS(status = PhHttpWriteData(httpContext, buffer, numberOfBytesRead, &totalWriteLength)))
+        if (!NT_SUCCESS(status = HybridAnalysisWriteUploadData(httpContext, buffer, numberOfBytesRead)))
             goto CleanupExit;
     }
 
-    if (!NT_SUCCESS(status = PhHttpWriteData(httpContext, asciiFooterData->Buffer, (ULONG)asciiFooterData->Length, &totalWriteLength)))
+    if (!NT_SUCCESS(status = HybridAnalysisWriteUploadData(httpContext, asciiFooterData->Buffer, (ULONG)asciiFooterData->Length)))
         goto CleanupExit;
 
     if (!NT_SUCCESS(status = PhHttpReceiveResponse(httpContext)))

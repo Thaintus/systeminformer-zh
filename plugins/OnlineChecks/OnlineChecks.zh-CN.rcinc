@@ -11,8 +11,8 @@ BEGIN
     RTEXT           "启动延迟（秒）：",IDC_SCAN_DELAY_LABEL,160,10,104,10
     EDITTEXT        IDC_SCAN_DELAY,268,6,41,16,ES_AUTOHSCROLL | ES_NUMBER
     GROUPBOX        "Hybrid-Analysis",IDC_HA_GROUP,7,24,302,46
-    CONTROL         "自动扫描",IDC_HA_LOOKUPS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,36,128,11
-    CONTROL         "自动提交",IDC_HA_SUBMIT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,150,36,148,11
+    CONTROL         "自动查询文件哈希",IDC_HA_LOOKUPS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,36,128,11
+    CONTROL         "自动上传未知文件",IDC_HA_SUBMIT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,150,36,148,11
     PUSHBUTTON      "更改",IDC_APIKEYIDBTN,16,50,54,15
     LTEXT           "API 密钥：",IDC_STATIC,76,53,42,10
     LTEXT           "",IDC_HA_KEY_STATUS,122,53,178,10
@@ -52,10 +52,10 @@ BEGIN
     LTEXT           "System Informer 与 Hybrid-Analysis 合作为进程、已加载模块和服务提供自动信誉分析。",IDC_STATIC,30,84,260,20
     GROUPBOX        "与 Hybrid-Analysis 共享的内容",IDC_STATIC,30,110,260,42
     LTEXT           "•  已扫描映像的 SHA-256 哈希，用于信誉查询",IDC_STATIC,38,124,244,9
-    LTEXT           "•  向 Hybrid-Analysis 上传未知文件以进行完整分析",IDC_STATIC,38,138,244,9
+    LTEXT           "•  仅在设置中单独开启后，才会自动上传未知文件",IDC_STATIC,38,138,244,9
     LTEXT           "结果显示在 Hybrid-Analysis 列中。右键单击任意列标题，选择“选择列...”即可显示该列。",IDC_STATIC,30,159,260,18
     CONTROL         "Hybrid-Analysis",IDC_PARTNER_LINK,"SysLink",WS_TABSTOP,7,187,90,10
     PUSHBUTTON      "配置",IDC_PARTNER_CONFIGURE,189,184,58,14
-    DEFPUSHBUTTON   "保持启用",IDOK,251,184,62,14
+    DEFPUSHBUTTON   "启用查询",IDOK,251,184,62,14
 END
 

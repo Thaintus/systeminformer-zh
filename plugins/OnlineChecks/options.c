@@ -56,6 +56,23 @@ static VOID OptionsSaveCheckRestart(
     PhSetIntegerSetting(SettingName, newValue);
 }
 
+static VOID OptionsUpdateAutoSubmit(
+    _In_ HWND WindowHandle
+    )
+{
+    HWND submit = GetDlgItem(WindowHandle, IDC_HA_SUBMIT);
+    BOOLEAN available = Button_GetCheck(GetDlgItem(WindowHandle, IDC_ENABLE_SCANNING)) == BST_CHECKED &&
+        Button_GetCheck(GetDlgItem(WindowHandle, IDC_HA_LOOKUPS)) == BST_CHECKED;
+
+    if (!available)
+    {
+        Button_SetCheck(submit, BST_UNCHECKED);
+        OnlineChecksSetAutoSubmit(FALSE);
+    }
+
+    EnableWindow(submit, available);
+}
+
 INT_PTR CALLBACK OptionsDlgProc(
     _In_ HWND WindowHandle,
     _In_ UINT WindowMessage,
@@ -76,7 +93,8 @@ INT_PTR CALLBACK OptionsDlgProc(
             Button_SetCheck(GetDlgItem(WindowHandle, IDC_HA_LOOKUPS),
                 (preEnable || PhGetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_LOOKUPS_ENABLED)) ? BST_CHECKED : BST_UNCHECKED);
             Button_SetCheck(GetDlgItem(WindowHandle, IDC_HA_SUBMIT),
-                (preEnable || PhGetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED)) ? BST_CHECKED : BST_UNCHECKED);
+                OnlineChecksCanAutoSubmit() ? BST_CHECKED : BST_UNCHECKED);
+            OptionsUpdateAutoSubmit(WindowHandle);
             Button_SetCheck(GetDlgItem(WindowHandle, IDC_VT_LOOKUPS),
                 PhGetIntegerSetting(SETTING_NAME_VIRUSTOTAL_LOOKUPS_ENABLED) ? BST_CHECKED : BST_UNCHECKED);
 
@@ -112,7 +130,6 @@ INT_PTR CALLBACK OptionsDlgProc(
 
             OptionsSaveCheckRestart(WindowHandle, IDC_ENABLE_SCANNING, SETTING_NAME_SCAN_ENABLED);
             OptionsSaveCheckRestart(WindowHandle, IDC_HA_LOOKUPS, SETTING_NAME_HYBRIDANALYSIS_LOOKUPS_ENABLED);
-            OptionsSaveCheckRestart(WindowHandle, IDC_HA_SUBMIT, SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED);
             OptionsSaveCheckRestart(WindowHandle, IDC_VT_LOOKUPS, SETTING_NAME_VIRUSTOTAL_LOOKUPS_ENABLED);
 
             PhSetIntegerSetting(SETTING_NAME_SCAN_STARTUP_DELAY, GetDlgItemInt(WindowHandle, IDC_SCAN_DELAY, NULL, FALSE));
@@ -140,6 +157,15 @@ INT_PTR CALLBACK OptionsDlgProc(
         {
             switch (GET_WM_COMMAND_ID(wParam, lParam))
             {
+            case IDC_ENABLE_SCANNING:
+            case IDC_HA_LOOKUPS:
+                if (HIWORD(wParam) == BN_CLICKED)
+                    OptionsUpdateAutoSubmit(WindowHandle);
+                break;
+            case IDC_HA_SUBMIT:
+                if (HIWORD(wParam) == BN_CLICKED && (HWND)lParam == GetDlgItem(WindowHandle, IDC_HA_SUBMIT))
+                    OnlineChecksSetAutoSubmit(Button_GetCheck((HWND)lParam) == BST_CHECKED);
+                break;
             case IDC_APIKEYIDBTN:
                 ShowHybridAnalysisConfigDialog(WindowHandle, UlongToPtr(IDC_APIKEYIDBTN));
                 OptionsRefreshKeyStatus(WindowHandle, IDC_HA_KEY_STATUS, SETTING_NAME_HYBRIDANALYSIS_DEFAULT_PAT, &OptionsHybridKeyConfigured);

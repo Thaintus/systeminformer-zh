@@ -29,6 +29,7 @@
 #define SETTING_NAME_SCAN_ENABLED (PLUGIN_NAME L".EnableScanning")
 #define SETTING_NAME_HYBRIDANALYSIS_LOOKUPS_ENABLED (PLUGIN_NAME L".HybridAnalysisEnableLookups")
 #define SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED (PLUGIN_NAME L".HybridAnalysisEnableAutoSubmit")
+#define SETTING_NAME_HYBRIDANALYSIS_SUBMIT_CONSENT (PLUGIN_NAME L".HybridAnalysisAutoSubmitConsent")
 #define SETTING_NAME_VIRUSTOTAL_LOOKUPS_ENABLED (PLUGIN_NAME L".VirusTotalEnableLookups")
 #define SETTING_NAME_SCAN_EXCLUDE_LIST (PLUGIN_NAME L".ScanExcludeList")
 #define SETTING_NAME_PARTNER_PROMPT_SHOWN (PLUGIN_NAME L".PartnerPromptShown")
@@ -47,6 +48,14 @@
 
 extern PPH_PLUGIN PluginInstance;
 extern ULONG ScanMaxFileSize;
+
+BOOLEAN OnlineChecksCanAutoSubmit(
+    VOID
+    );
+
+VOID OnlineChecksSetAutoSubmit(
+    _In_ BOOLEAN Enabled
+    );
 
 typedef struct _SERVICE_INFO
 {

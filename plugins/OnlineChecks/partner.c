@@ -248,17 +248,19 @@ VOID NTAPI MainWindowShowingCallback(
         NULL
         );
 
+    if (result == -1)
+        return;
+
     PhSetIntegerSetting(SETTING_NAME_PARTNER_PROMPT_SHOWN, TRUE);
 
     if (result == IDC_PARTNER_CONFIGURE)
     {
         SystemInformer_Invoke(OnlineChecksShowPartnerOptions, NULL);
     }
-    else
+    else if (result == IDOK)
     {
         PhSetIntegerSetting(SETTING_NAME_SCAN_ENABLED, TRUE);
         PhSetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_LOOKUPS_ENABLED, TRUE);
-        PhSetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED, TRUE);
         SystemInformer_Invoke(OnlineChecksRestartForPartner, NULL);
     }
 }

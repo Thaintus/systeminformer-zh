@@ -7,12 +7,12 @@ plugins/NetworkTools/main.c,451,PH_TREENEW_COLUMN.Text,connected-display-entry,T
 plugins/NetworkTools/main.c,457,PH_TREENEW_COLUMN.Text,connected-display-entry,Packet loss,丢包率
 plugins/NetworkTools/main.c,463,PH_TREENEW_COLUMN.Text,connected-display-entry,Jitter (ms),抖动 (ms)
 plugins/NetworkTools/main.c,469,PH_TREENEW_COLUMN.Text,connected-display-entry,Latency (ms),延迟 (ms)
-plugins/OnlineChecks/main.c,902,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
-plugins/OnlineChecks/main.c,911,PH_TREENEW_COLUMN.Text,technical-preserved,Hybrid-Analysis,
-plugins/OnlineChecks/main.c,930,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
-plugins/OnlineChecks/main.c,939,PH_TREENEW_COLUMN.Text,technical-preserved,Hybrid-Analysis,
-plugins/OnlineChecks/main.c,958,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
-plugins/OnlineChecks/main.c,967,PH_TREENEW_COLUMN.Text,technical-preserved,Hybrid-Analysis,
+plugins/OnlineChecks/main.c,923,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
+plugins/OnlineChecks/main.c,932,PH_TREENEW_COLUMN.Text,technical-preserved,Hybrid-Analysis,
+plugins/OnlineChecks/main.c,951,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
+plugins/OnlineChecks/main.c,960,PH_TREENEW_COLUMN.Text,technical-preserved,Hybrid-Analysis,
+plugins/OnlineChecks/main.c,979,PH_TREENEW_COLUMN.Text,technical-preserved,VirusTotal,
+plugins/OnlineChecks/main.c,988,PH_TREENEW_COLUMN.Text,technical-preserved,Hybrid-Analysis,
 plugins/UserNotes/main.c,2466,PH_TREENEW_COLUMN.Text,connected-display-entry,Comment,备注
 plugins/UserNotes/main.c,2561,PH_TREENEW_COLUMN.Text,connected-display-entry,Comment,备注
 plugins/DotNetTools/treeext.c,266,AddTreeNewColumn,technical-preserved,AppDomain,

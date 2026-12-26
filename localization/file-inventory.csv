@@ -386,8 +386,8 @@ plugins/NetworkTools/update.c,42,6,2,0,needs-human-review
 plugins/NetworkTools/whois.c,38,3,1,0,needs-human-review
 plugins/OnlineChecks/api.c,67,0,0,0,needs-human-review
 plugins/OnlineChecks/exclude.c,9,3,1,0,needs-human-review
-plugins/OnlineChecks/main.c,65,12,16,0,needs-human-review
-plugins/OnlineChecks/onlnchk.h,13,0,0,0,needs-human-review
+plugins/OnlineChecks/main.c,66,12,16,0,needs-human-review
+plugins/OnlineChecks/onlnchk.h,14,0,0,0,needs-human-review
 plugins/OnlineChecks/options.c,7,4,0,0,needs-human-review
 plugins/OnlineChecks/page1.c,2,2,0,0,needs-human-review
 plugins/OnlineChecks/page2.c,13,1,2,0,needs-human-review
@@ -395,7 +395,7 @@ plugins/OnlineChecks/page3.c,7,7,0,0,needs-human-review
 plugins/OnlineChecks/page4.c,2,2,0,0,needs-human-review
 plugins/OnlineChecks/partner.c,5,0,1,0,needs-human-review
 plugins/OnlineChecks/resource.h,0,0,0,0,needs-human-review
-plugins/OnlineChecks/scan.c,21,0,0,0,needs-human-review
+plugins/OnlineChecks/scan.c,20,0,0,0,needs-human-review
 plugins/OnlineChecks/upload.c,167,2,0,0,needs-human-review
 plugins/ToolStatus/customizesb.c,0,0,0,0,needs-human-review
 plugins/ToolStatus/customizetb.c,6,1,0,0,needs-human-review

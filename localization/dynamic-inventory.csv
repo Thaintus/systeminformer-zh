@@ -1827,38 +1827,38 @@ plugins/OnlineChecks/exclude.c,308,PhShowMessage2,3,marked,"This looks like a wi
 plugins/OnlineChecks/exclude.c,309,PhShowMessage2,4,marked,Convert it to a regular expression? Backslashes will be escaped and wildcards expanded.,是否将其转换为正则表达式？反斜杠将被转义，通配符将被展开。
 plugins/OnlineChecks/exclude.c,324,PhShowError2,1,marked,The regular expression could not be compiled.,无法编译正则表达式。
 plugins/OnlineChecks/exclude.c,324,PhShowError2,2,preserved,%s,
-plugins/OnlineChecks/main.c,561,PhPluginCreateEMenuItem,3,marked,&Online Checks,在线检查(&O)
-plugins/OnlineChecks/main.c,562,PhPluginCreateEMenuItem,3,marked,Upload file to &Filescan...,上传文件到 Filescan...(&F)
-plugins/OnlineChecks/main.c,563,PhPluginCreateEMenuItem,3,marked,Upload file to &Hybrid-Analysis...,上传文件到 Hybrid-Analysis...(&H)
-plugins/OnlineChecks/main.c,564,PhPluginCreateEMenuItem,3,marked,Upload file to &VirusTotal...,上传文件到 VirusTotal...(&V)
-plugins/OnlineChecks/main.c,565,PhPluginCreateEMenuItem,3,marked,Upload file to &Jotti...,上传文件到 Jotti...(&J)
-plugins/OnlineChecks/main.c,579,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
-plugins/OnlineChecks/main.c,580,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
-plugins/OnlineChecks/main.c,581,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
-plugins/OnlineChecks/main.c,582,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
-plugins/OnlineChecks/main.c,583,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
-plugins/OnlineChecks/main.c,628,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
-plugins/OnlineChecks/main.c,629,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
-plugins/OnlineChecks/main.c,630,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
-plugins/OnlineChecks/main.c,631,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
-plugins/OnlineChecks/main.c,632,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
-plugins/OnlineChecks/main.c,633,PhPluginCreateEMenuItem,3,marked,Scan with,扫描方式
-plugins/OnlineChecks/main.c,676,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
-plugins/OnlineChecks/main.c,677,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
-plugins/OnlineChecks/main.c,678,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
-plugins/OnlineChecks/main.c,679,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
-plugins/OnlineChecks/main.c,680,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
-plugins/OnlineChecks/main.c,681,PhPluginCreateEMenuItem,3,marked,Scan with,扫描方式
-plugins/OnlineChecks/main.c,711,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
-plugins/OnlineChecks/main.c,712,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
-plugins/OnlineChecks/main.c,713,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
-plugins/OnlineChecks/main.c,714,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
-plugins/OnlineChecks/main.c,715,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
-plugins/OnlineChecks/main.c,716,PhPluginCreateEMenuItem,3,marked,Scan with,扫描方式
+plugins/OnlineChecks/main.c,582,PhPluginCreateEMenuItem,3,marked,&Online Checks,在线检查(&O)
+plugins/OnlineChecks/main.c,583,PhPluginCreateEMenuItem,3,marked,Upload file to &Filescan...,上传文件到 Filescan...(&F)
+plugins/OnlineChecks/main.c,584,PhPluginCreateEMenuItem,3,marked,Upload file to &Hybrid-Analysis...,上传文件到 Hybrid-Analysis...(&H)
+plugins/OnlineChecks/main.c,585,PhPluginCreateEMenuItem,3,marked,Upload file to &VirusTotal...,上传文件到 VirusTotal...(&V)
+plugins/OnlineChecks/main.c,586,PhPluginCreateEMenuItem,3,marked,Upload file to &Jotti...,上传文件到 Jotti...(&J)
+plugins/OnlineChecks/main.c,600,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
+plugins/OnlineChecks/main.c,601,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
+plugins/OnlineChecks/main.c,602,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
+plugins/OnlineChecks/main.c,603,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
+plugins/OnlineChecks/main.c,604,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
+plugins/OnlineChecks/main.c,649,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
+plugins/OnlineChecks/main.c,650,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
+plugins/OnlineChecks/main.c,651,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
+plugins/OnlineChecks/main.c,652,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
+plugins/OnlineChecks/main.c,653,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
+plugins/OnlineChecks/main.c,654,PhPluginCreateEMenuItem,3,marked,Scan with,扫描方式
+plugins/OnlineChecks/main.c,697,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
+plugins/OnlineChecks/main.c,698,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
+plugins/OnlineChecks/main.c,699,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
+plugins/OnlineChecks/main.c,700,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
+plugins/OnlineChecks/main.c,701,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
+plugins/OnlineChecks/main.c,702,PhPluginCreateEMenuItem,3,marked,Scan with,扫描方式
+plugins/OnlineChecks/main.c,732,PhPluginCreateEMenuItem,3,marked,Sen&d to,发送到(&D)
+plugins/OnlineChecks/main.c,733,PhPluginCreateEMenuItem,3,preserved,&filescan.io,
+plugins/OnlineChecks/main.c,734,PhPluginCreateEMenuItem,3,preserved,&hybrid-analysis.com,
+plugins/OnlineChecks/main.c,735,PhPluginCreateEMenuItem,3,preserved,virusscan.&jotti.org,
+plugins/OnlineChecks/main.c,736,PhPluginCreateEMenuItem,3,preserved,&virustotal.com,
+plugins/OnlineChecks/main.c,737,PhPluginCreateEMenuItem,3,marked,Scan with,扫描方式
 plugins/OnlineChecks/options.c,35,PhSetDialogItemText,2,marked,Set - using your key,已设置 - 使用你的密钥
 plugins/OnlineChecks/options.c,35,PhSetDialogItemText,2,marked,Unset - optional,未设置 - 可选
-plugins/OnlineChecks/options.c,216,PhSetDialogItemText,2,marked,Paste the license key here:,在此粘贴许可密钥：
-plugins/OnlineChecks/options.c,221,PhSetDialogItemText,2,marked,Paste the license key here:,在此粘贴许可密钥：
+plugins/OnlineChecks/options.c,242,PhSetDialogItemText,2,marked,Paste the license key here:,在此粘贴许可密钥：
+plugins/OnlineChecks/options.c,247,PhSetDialogItemText,2,marked,Paste the license key here:,在此粘贴许可密钥：
 plugins/OnlineChecks/page1.c,63,UI.pszWindowTitle/format,0,marked,Uploading %s...,正在上传 %s...
 plugins/OnlineChecks/page1.c,64,UI.pszMainInstruction/format,0,marked,Uploading %s...,正在上传 %s...
 plugins/OnlineChecks/page2.c,98,UI.pszMainInstruction/format,0,marked,%s was last analyzed %s,%s 上次分析于 %s

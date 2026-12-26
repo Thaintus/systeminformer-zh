@@ -450,8 +450,8 @@ plugins/HardwareDevices/main.c,880,plugin.DisplayName,connected-at-display,Hardw
 plugins/HardwareDevices/main.c,881,plugin.Description,connected-at-display,Plugin for monitoring hardware devices like Disk drives and Network adapters via the System Information window.,通过系统信息窗口监控磁盘驱动器、网络适配器等硬件设备。
 plugins/NetworkTools/main.c,1088,plugin.DisplayName,connected-at-display,Network Tools,网络工具
 plugins/NetworkTools/main.c,1089,plugin.Description,connected-at-display,"Provides ping, traceroute and whois for network connections.",为网络连接提供 Ping、路由跟踪和 Whois 功能。
-plugins/OnlineChecks/main.c,1265,plugin.DisplayName,connected-at-display,Online Checks,在线检查
-plugins/OnlineChecks/main.c,1266,plugin.Description,connected-at-display,Allows files to be checked with online services.,使用在线服务检查文件。
+plugins/OnlineChecks/main.c,1287,plugin.DisplayName,connected-at-display,Online Checks,在线检查
+plugins/OnlineChecks/main.c,1288,plugin.Description,connected-at-display,Allows files to be checked with online services.,使用在线服务检查文件。
 plugins/ToolStatus/main.c,1995,plugin.DisplayName,connected-at-display,Toolbar and Status Bar,工具栏和状态栏
 plugins/ToolStatus/main.c,1996,plugin.Description,connected-at-display,"Adds a Toolbar, Status Bar and Search box.",添加工具栏、状态栏和搜索框。
 plugins/Updater/main.c,229,plugin.DisplayName,connected-at-display,Update Checker,更新检查器
@@ -470,13 +470,13 @@ plugins/AgentTools/consent.c,780,session policy selector,connected-at-display,Th
 plugins/AgentTools/consent.c,781,session policy selector,connected-at-display,Ask every time,每次询问
 plugins/AgentTools/consent.c,781,session policy selector,connected-at-display,Allow for this session,在本次会话中允许
 plugins/AgentTools/consent.c,781,session policy selector,connected-at-display,Delegate to client,交由客户端确认
-plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Scanning...,正在扫描...
-plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Unauthorized,未授权
-plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Clean,未检出威胁
-plugins/OnlineChecks/main.c,748,online scan display state,connected-at-display,Unknown,未知
-plugins/OnlineChecks/main.c,749,online scan display state,connected-at-display,Rate limited...,请求频率受限...
-plugins/OnlineChecks/main.c,749,online scan display state,connected-at-display,File too large,文件过大
-plugins/OnlineChecks/main.c,749,online scan display state,connected-at-display,Submitting...,正在提交...
+plugins/OnlineChecks/main.c,769,online scan display state,connected-at-display,Scanning...,正在扫描...
+plugins/OnlineChecks/main.c,769,online scan display state,connected-at-display,Unauthorized,未授权
+plugins/OnlineChecks/main.c,769,online scan display state,connected-at-display,Clean,未检出威胁
+plugins/OnlineChecks/main.c,769,online scan display state,connected-at-display,Unknown,未知
+plugins/OnlineChecks/main.c,770,online scan display state,connected-at-display,Rate limited...,请求频率受限...
+plugins/OnlineChecks/main.c,770,online scan display state,connected-at-display,File too large,文件过大
+plugins/OnlineChecks/main.c,770,online scan display state,connected-at-display,Submitting...,正在提交...
 plugins/AgentTools/schema.c,18,agent action.Verb,connected-at-display,connect,连接
 plugins/AgentTools/schema.c,18,agent action.Headline,connected-at-display,Allow this agent to connect to System Informer,允许此智能体连接到 System Informer
 plugins/AgentTools/schema.c,23,agent action.Verb,connected-at-display,list processes,列出进程

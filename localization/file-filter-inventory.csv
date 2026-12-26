@@ -11,7 +11,7 @@ plugins/ExtendedTools/wbcl.c,2182,connected-description,Measured boot logs (*.lo
 plugins/ExtendedTools/wbcl.c,2183,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 plugins/NetworkTools/options.c,131,connected-description,GeoIP.conf files (*.conf),GeoIP.conf 配置文件 (*.conf),*.conf,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 plugins/NetworkTools/options.c,132,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
-plugins/OnlineChecks/main.c,495,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
+plugins/OnlineChecks/main.c,516,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 plugins/UserNotes/main.c,342,connected-description,Executable files (*.exe),可执行文件 (*.exe),*.exe,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 plugins/UserNotes/main.c,343,connected-description,All files (*.*),所有文件 (*.*),*.*,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run
 SystemInformer/actions.c,4182,connected-description,DLL files (*.dll),DLL 文件 (*.dll),*.dll,Pattern stays raw; name lookup at PhSetFileDialogFilter; GUI not run

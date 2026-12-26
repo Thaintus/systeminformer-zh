@@ -155,7 +155,8 @@ Auto-hide main menu (Alt or F10 key toggle),自动隐藏主菜单（Alt 或 F10 
 Auto-scroll,自动滚动,chinese-text,printf-and-numbered-expansion-match
 Automatic,自动,chinese-text,printf-and-numbered-expansion-match
 Automatic scanning,自动扫描,chinese-text,printf-and-numbered-expansion-match
-Automatic submission,自动提交,chinese-text,printf-and-numbered-expansion-match
+Look up file hashes,自动查询文件哈希,chinese-text,printf-and-numbered-expansion-match
+Auto-upload unknown files,自动上传未知文件,chinese-text,printf-and-numbered-expansion-match
 Available status bar entries:,可用状态栏项目：,chinese-text,printf-and-numbered-expansion-match
 Available toolbar buttons:,可用工具栏按钮：,chinese-text,printf-and-numbered-expansion-match
 Average display latency,平均显示延迟,chinese-text,printf-and-numbered-expansion-match
@@ -390,7 +391,7 @@ Interrupts,中断,chinese-text,printf-and-numbered-expansion-match
 Interrupts delta,中断增量,chinese-text,printf-and-numbered-expansion-match
 It is recommended you close all other applications before continuing.,建议关闭其他应用程序后再继续。,chinese-text,printf-and-numbered-expansion-match
 Job,作业,chinese-text,printf-and-numbered-expansion-match
-Keep enabled,保持启用,chinese-text,printf-and-numbered-expansion-match
+Enable lookup,启用查询,chinese-text,printf-and-numbered-expansion-match
 Kernel WS,内核工作集,chinese-text,printf-and-numbered-expansion-match
 Kernel time,内核时间,chinese-text,printf-and-numbered-expansion-match
 Kernel time (period),内核时间（周期）,chinese-text,printf-and-numbered-expansion-match
@@ -865,7 +866,7 @@ Zombie Processes,僵尸进程,chinese-text,printf-and-numbered-expansion-match
 days,天,chinese-text,printf-and-numbered-expansion-match
 milliseconds,毫秒,chinese-text,printf-and-numbered-expansion-match
 minutes,分钟,chinese-text,printf-and-numbered-expansion-match
-•  Files unknown to Hybrid-Analysis are uploaded for full analysis,•  向 Hybrid-Analysis 上传未知文件以进行完整分析,chinese-text,printf-and-numbered-expansion-match
+•  Auto-upload of unknown files requires a separate opt-in,•  仅在设置中单独开启后，才会自动上传未知文件,chinese-text,printf-and-numbered-expansion-match
 "•  SHA-256 hashes of scanned images, for reputation lookup",•  已扫描映像的 SHA-256 哈希，用于信誉查询,chinese-text,printf-and-numbered-expansion-match
 "<a href=""https://systeminformer.sourceforge.io"">System Informer on SourceForge.net</a>","<a href=""https://systeminformer.sourceforge.io"">SourceForge.net 上的 System Informer</a>",chinese-text,printf-and-numbered-expansion-match
 "Checkout <a href="""">How-to-generate-a-license-key</a>","查看<a href="""">如何生成许可密钥</a>",chinese-text,printf-and-numbered-expansion-match

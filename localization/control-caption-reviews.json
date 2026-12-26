@@ -2542,7 +2542,7 @@
     "dependencies": {}
   },
   "plugins/OnlineChecks/OnlineChecks.rc": {
-    "sha256": "50658fccf676e201c79525c59a092bd22798c95bf90e85581892f627d0c0e12d",
+    "sha256": "d00f418e675aa3987d392c00eb3350a28344225e273f09ba9d6048bd90472cf1",
     "producers": [
       [
         "resource:IDC_ENABLE_SCANNING",
@@ -2554,11 +2554,11 @@
       ],
       [
         "resource:IDC_HA_LOOKUPS",
-        "Automatic scanning"
+        "Look up file hashes"
       ],
       [
         "resource:IDC_HA_SUBMIT",
-        "Automatic submission"
+        "Auto-upload unknown files"
       ],
       [
         "resource:IDC_APIKEYIDBTN",
@@ -2606,7 +2606,7 @@
       ],
       [
         "resource:IDOK",
-        "Keep enabled"
+        "Enable lookup"
       ]
     ],
     "dependencies": {}

@@ -37,7 +37,6 @@ ULONG ScanStartupDelay = 0;
 BOOLEAN ScanningInitialized = FALSE;
 BOOLEAN ScanningEnabled = FALSE;
 BOOLEAN HybridAnalysisLookupsEnabled = FALSE;
-BOOLEAN HybridAnalysisSubmitEnabled = FALSE;
 BOOLEAN VirusTotalLookupsEnabled = FALSE;
 LIST_ENTRY ScanExtensionsListHead = { &ScanExtensionsListHead, &ScanExtensionsListHead };
 PH_QUEUED_LOCK ScanExtensionsListLock = PH_QUEUED_LOCK_INIT;
@@ -182,6 +181,24 @@ static ONLINECHECKS_INTERFACE PluginInterface =
     OnlineChecksLookupHybridAnalysis,
 };
 
+BOOLEAN OnlineChecksCanAutoSubmit(
+    VOID
+    )
+{
+    return PhGetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED) == TRUE &&
+        PhGetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_SUBMIT_CONSENT) == TRUE &&
+        PhGetIntegerSetting(SETTING_NAME_SCAN_ENABLED) == TRUE &&
+        PhGetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_LOOKUPS_ENABLED) == TRUE;
+}
+
+VOID OnlineChecksSetAutoSubmit(
+    _In_ BOOLEAN Enabled
+    )
+{
+    PhSetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED, Enabled);
+    PhSetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_SUBMIT_CONSENT, Enabled);
+}
+
 _Function_class_(PH_CALLBACK_FUNCTION)
 VOID NTAPI LoadCallback(
     _In_ PVOID Parameter,
@@ -190,10 +207,14 @@ VOID NTAPI LoadCallback(
 {
     ScanningEnabled = !!PhGetIntegerSetting(SETTING_NAME_SCAN_ENABLED);
     HybridAnalysisLookupsEnabled = !!PhGetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_LOOKUPS_ENABLED);
-    HybridAnalysisSubmitEnabled = !!PhGetIntegerSetting(SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED);
     VirusTotalLookupsEnabled = !!PhGetIntegerSetting(SETTING_NAME_VIRUSTOTAL_LOOKUPS_ENABLED);
     ScanMaxFileSize = PhGetIntegerSetting(SETTING_NAME_SCAN_MAX_FILE_SIZE);
     ScanStartupDelay = PhGetIntegerSetting(SETTING_NAME_SCAN_STARTUP_DELAY);
+
+    // Older partner dialogs enabled uploads without a separate user choice.
+    if (!OnlineChecksCanAutoSubmit())
+        OnlineChecksSetAutoSubmit(FALSE);
+
     if (ScanningEnabled)
     {
         ScanLoadExclusions();
@@ -232,7 +253,7 @@ VOID ProcessesUpdatedCallback(
         scanFlags[SCAN_TYPE_VIRUSTOTAL] = SCAN_FLAG_LOCAL_ONLY;
 
     if (HybridAnalysisLookupsEnabled)
-        scanFlags[SCAN_TYPE_HYBRIDANALYSIS] = HybridAnalysisSubmitEnabled ? SCAN_FLAG_SUBMIT : 0;
+        scanFlags[SCAN_TYPE_HYBRIDANALYSIS] = OnlineChecksCanAutoSubmit() ? SCAN_FLAG_SUBMIT : 0;
     else
         scanFlags[SCAN_TYPE_HYBRIDANALYSIS] = SCAN_FLAG_LOCAL_ONLY;
 
@@ -407,7 +428,7 @@ static VOID ScanMenuItemObjects(
 {
     ULONG scanFlags = SCAN_FLAG_RESCAN;
 
-    if (ScanType == SCAN_TYPE_HYBRIDANALYSIS && HybridAnalysisSubmitEnabled)
+    if (ScanType == SCAN_TYPE_HYBRIDANALYSIS && OnlineChecksCanAutoSubmit())
         SetFlag(scanFlags, SCAN_FLAG_SUBMIT);
 
     for (ULONG i = 0; i < Objects->Count; i++)
@@ -1243,6 +1264,7 @@ LOGICAL DllMain(
                 { IntegerSettingType, SETTING_NAME_SCAN_ENABLED, L"0" },
                 { IntegerSettingType, SETTING_NAME_HYBRIDANALYSIS_LOOKUPS_ENABLED, L"0" },
                 { IntegerSettingType, SETTING_NAME_HYBRIDANALYSIS_SUBMIT_ENABLED, L"0" },
+                { IntegerSettingType, SETTING_NAME_HYBRIDANALYSIS_SUBMIT_CONSENT, L"0" },
                 { IntegerSettingType, SETTING_NAME_VIRUSTOTAL_LOOKUPS_ENABLED, L"0" },
                 { StringSettingType, SETTING_NAME_SCAN_EXCLUDE_LIST, L"" },
                 { IntegerSettingType, SETTING_NAME_PARTNER_PROMPT_SHOWN, L"0" },

@@ -65,8 +65,8 @@ BEGIN
     RTEXT           "Startup delay (seconds):",IDC_SCAN_DELAY_LABEL,160,10,104,10
     EDITTEXT        IDC_SCAN_DELAY,268,6,41,16,ES_AUTOHSCROLL | ES_NUMBER
     GROUPBOX        "Hybrid-Analysis",IDC_HA_GROUP,7,24,302,46
-    CONTROL         "Automatic scanning",IDC_HA_LOOKUPS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,36,128,11
-    CONTROL         "Automatic submission",IDC_HA_SUBMIT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,150,36,148,11
+    CONTROL         "Look up file hashes",IDC_HA_LOOKUPS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,16,36,128,11
+    CONTROL         "Auto-upload unknown files",IDC_HA_SUBMIT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,150,36,148,11
     PUSHBUTTON      "Change",IDC_APIKEYIDBTN,16,50,54,15
     LTEXT           "API key:",IDC_STATIC,76,53,42,10
     LTEXT           "",IDC_HA_KEY_STATUS,122,53,178,10
@@ -106,11 +106,11 @@ BEGIN
     LTEXT           "System Informer has partnered with Hybrid-Analysis to provide automatic reputation analysis for processes, loaded modules, and services.",IDC_STATIC,30,84,260,20
     GROUPBOX        "What is shared with Hybrid-Analysis",IDC_STATIC,30,110,260,42
     LTEXT           "•  SHA-256 hashes of scanned images, for reputation lookup",IDC_STATIC,38,124,244,9
-    LTEXT           "•  Files unknown to Hybrid-Analysis are uploaded for full analysis",IDC_STATIC,38,138,244,9
+    LTEXT           "•  Auto-upload of unknown files requires a separate opt-in",IDC_STATIC,38,138,244,9
     LTEXT           "Results appear in the Hybrid-Analysis column. To show it, right-click any column header and select ""Choose columns..."".",IDC_STATIC,30,159,260,18
     CONTROL         "Hybrid-Analysis",IDC_PARTNER_LINK,"SysLink",WS_TABSTOP,7,187,90,10
     PUSHBUTTON      "Configure",IDC_PARTNER_CONFIGURE,189,184,58,14
-    DEFPUSHBUTTON   "Keep enabled",IDOK,251,184,62,14
+    DEFPUSHBUTTON   "Enable lookup",IDOK,251,184,62,14
 END
 
 

@@ -1042,22 +1042,22 @@ plugins/OnlineChecks/api.c,73,PhFormatString,connected-ui,reviewed UI format,%s 
 plugins/OnlineChecks/api.c,104,PhConcatStrings,technical-format-preserved,reviewed technical format,x-apikey: ,
 plugins/OnlineChecks/api.c,278,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"{""sha256"":[",
 plugins/OnlineChecks/api.c,491,PhConcatStrings,technical-format-preserved,reviewed technical format,api-key: ,
-plugins/OnlineChecks/api.c,829,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"accept: application/json
+plugins/OnlineChecks/api.c,851,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"accept: application/json
 ",
-plugins/OnlineChecks/api.c,839,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,api-key: ,
-plugins/OnlineChecks/api.c,843,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,Content-Type: multipart/form-data; boundary=,
-plugins/OnlineChecks/api.c,850,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"Content-Disposition: form-data; name=""scan_type""
+plugins/OnlineChecks/api.c,861,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,api-key: ,
+plugins/OnlineChecks/api.c,865,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,Content-Type: multipart/form-data; boundary=,
+plugins/OnlineChecks/api.c,872,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"Content-Disposition: form-data; name=""scan_type""
 
 all
 ",
-plugins/OnlineChecks/api.c,857,PhAppendFormatStringBuilder,technical-format-preserved,reviewed technical format,"Content-Disposition: form-data; name=""file""; filename=""%s""
+plugins/OnlineChecks/api.c,879,PhAppendFormatStringBuilder,technical-format-preserved,reviewed technical format,"Content-Disposition: form-data; name=""file""; filename=""%s""
 ",
-plugins/OnlineChecks/api.c,860,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"Content-Type: application/octet-stream
+plugins/OnlineChecks/api.c,882,PhAppendStringBuilder2,technical-format-preserved,reviewed technical format,"Content-Type: application/octet-stream
 
 ",
-plugins/OnlineChecks/api.c,1002,PhConcatStrings,technical-format-preserved,reviewed technical format,/onlinechecks/hybrid-analysis/api/v2/quick-scan/,
-plugins/OnlineChecks/api.c,1004,PhConcatStrings,technical-format-preserved,reviewed technical format,/api/v2/quick-scan/,
-plugins/OnlineChecks/api.c,1031,PhConcatStrings,technical-format-preserved,reviewed technical format,api-key: ,
+plugins/OnlineChecks/api.c,1030,PhConcatStrings,technical-format-preserved,reviewed technical format,/onlinechecks/hybrid-analysis/api/v2/quick-scan/,
+plugins/OnlineChecks/api.c,1032,PhConcatStrings,technical-format-preserved,reviewed technical format,/api/v2/quick-scan/,
+plugins/OnlineChecks/api.c,1059,PhConcatStrings,technical-format-preserved,reviewed technical format,api-key: ,
 plugins/OnlineChecks/page1.c,63,PhaFormatString,connected-ui,UI sink,Uploading %s...,正在上传 %s...
 plugins/OnlineChecks/page1.c,64,PhaFormatString,connected-ui,UI sink,Uploading %s...,正在上传 %s...
 plugins/OnlineChecks/page2.c,98,PhaFormatString,connected-ui,UI sink,%s was last analyzed %s,%s 上次分析于 %s
@@ -1083,8 +1083,7 @@ plugins/OnlineChecks/scan.c,461,PhFormatString,technical-format-preserved,needs-
 plugins/OnlineChecks/scan.c,486,PhFormatString,technical-format-preserved,needs-context-review,%llu/%llu,
 plugins/OnlineChecks/scan.c,551,PhFormatString,technical-format-preserved,needs-context-review,%llu/%llu,
 plugins/OnlineChecks/scan.c,763,PhFormatString,technical-format-preserved,needs-context-review,%llu%% %ls,
-plugins/OnlineChecks/scan.c,806,PhFormatString,technical-format-preserved,needs-context-review,%llu%% %ls,
-plugins/OnlineChecks/scan.c,921,PhFormatString,technical-format-preserved,needs-context-review,%llu%% %ls,
+plugins/OnlineChecks/scan.c,807,PhFormatString,technical-format-preserved,needs-context-review,%llu%% %ls,
 plugins/OnlineChecks/upload.c,50,PhFormatString,technical-format-preserved,reviewed UI format,[%lu] %s,
 plugins/OnlineChecks/upload.c,60,PhFormatString,technical-format-preserved,reviewed UI format,[%lu] %s,
 plugins/OnlineChecks/upload.c,287,PhFormatString,technical-format-preserved,reviewed UI format,%s: %s,
