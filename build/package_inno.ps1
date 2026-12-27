@@ -1,7 +1,7 @@
 param(
     [string]$CompilerPath = '',
     [ValidatePattern('^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')]
-    [string]$BuildVersion = '1.7.2',
+    [string]$BuildVersion = '1.7.3',
     [switch]$KeepStaging
 )
 
